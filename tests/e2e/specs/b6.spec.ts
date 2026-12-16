@@ -248,6 +248,37 @@ test.describe("K1 edge cases", () => {
     }
   });
 
+  test("larger text keeps each heading word on one line at each phone width from 320 to 480 CSS px", async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem("pawkind-text-size", "large"));
+    const broken: string[] = [];
+    for (const locale of ["en", "ms"]) {
+      for (const path of pages) {
+        await page.setViewportSize({ width: 480, height: 800 });
+        await page.goto(`/${locale}${path}`);
+        expect((await attributes(page)).textSize).toBe("large");
+        for (let width = 320; width <= 480; width += 5) {
+          await page.setViewportSize({ width, height: 800 });
+          // overflow-wrap breaks a long word without a hyphen. Each word must fit on one line of its heading.
+          const words = await page.locator("h1, h2").evaluateAll((headings) =>
+            headings.flatMap((heading) =>
+              (heading.textContent ?? "").split(/\s+/).filter((word) => {
+                const probe = document.createElement("span");
+                probe.style.whiteSpace = "nowrap";
+                probe.textContent = word;
+                heading.append(probe);
+                const tooWide = probe.getBoundingClientRect().width > heading.clientWidth + 0.5;
+                probe.remove();
+                return tooWide;
+              }),
+            ),
+          );
+          for (const word of words) broken.push(`/${locale}${path} at ${width} CSS px: ${word}`);
+        }
+      }
+    }
+    expect(broken).toEqual([]);
+  });
+
   for (const region of [
     { locale: "sv-SE", timezoneId: "Europe/Stockholm" },
     { locale: "en-US", timezoneId: "America/New_York" },
