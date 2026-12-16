@@ -2,7 +2,8 @@
 
 import { Button, Radio, StatusMessage, TextField } from "@pawkind/design-system";
 import { useLocale, useTranslations } from "next-intl";
-import { useId, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useId, useRef, useState } from "react";
 import type { FormEvent } from "react";
 
 import { useRouter } from "../i18n/navigation";
@@ -13,17 +14,26 @@ import { formatMoney } from "../lib/money";
 
 const other = "other";
 
-interface Props {
-  campaignId: string;
-  /** A valid amount from the URL, for example after Back from the review page. */
-  initialAmount?: number;
-}
-
 /**
  * The amount step of the simulated donation. No amount is selected at the start.
- * A valid amount goes in the URL of the review page, and also in the URL of this step, so Back keeps it.
+ * A valid amount goes in the URL of the review page, and also in the URL of this step.
+ * The form reads the amount from the URL, so the Change link, the Back link and the browser Back button keep it.
  */
-export function DonationAmountForm({ campaignId, initialAmount }: Props) {
+export function DonationAmountForm({ campaignId }: { campaignId: string }) {
+  // useSearchParams needs a Suspense boundary on a static page. Until the URL is known, no amount is selected.
+  return (
+    <Suspense fallback={<AmountForm campaignId={campaignId} />}>
+      <AmountFormFromUrl campaignId={campaignId} />
+    </Suspense>
+  );
+}
+
+function AmountFormFromUrl({ campaignId }: { campaignId: string }) {
+  const result = parseAmount(useSearchParams().get("amount") ?? undefined);
+  return <AmountForm campaignId={campaignId} initialAmount={"amount" in result ? result.amount : undefined} />;
+}
+
+function AmountForm({ campaignId, initialAmount }: { campaignId: string; initialAmount?: number }) {
   const t = useTranslations("Donate");
   const locale = useLocale() as Locale;
   const router = useRouter();
@@ -57,7 +67,7 @@ export function DonationAmountForm({ campaignId, initialAmount }: Props) {
       return;
     }
     const query = `?amount=${result.amount}`;
-    // Next.js supports window.history.replaceState: it keeps its router state. Back from the review page then has the amount.
+    // Next.js supports window.history.replaceState and updates useSearchParams. Back from the review page then has the amount.
     window.history.replaceState(null, "", query);
     router.push(`/campaigns/${campaignId}/donate/review${query}`);
   }
