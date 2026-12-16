@@ -15,6 +15,11 @@
   }
 }
 
+/* The simplified view keeps one column at each width (memory #2182). */
+:root[data-view="simple"] .browse-filters {
+  grid-template-columns: 1fr;
+}
+
 .browse-count {
   font-weight: 700;
 }
