@@ -21,6 +21,9 @@ const cases = [
   { path: "/MS/xx", url: "/ms/xx", locale: "ms" },
   // A path with a dot does not go through the proxy, so the page uses the default locale.
   { path: "/xx/a.b", url: "/xx/a.b", locale: "en" },
+  { path: "/unknown.txt", url: "/unknown.txt", locale: "en" },
+  { path: "/unknown.txt/help", url: "/unknown.txt/help", locale: "en" },
+  { path: "/api", url: "/api", locale: "en" },
 ] as const;
 
 for (const { path, url, locale } of cases) {
@@ -38,6 +41,20 @@ for (const { path, url, locale } of cases) {
     expect(html).toMatch(new RegExp(`^<!DOCTYPE html><html lang="${locale}"`));
   });
 }
+
+test.describe("without JavaScript", () => {
+  test.use({ javaScriptEnabled: false });
+
+  for (const { path, locale } of cases) {
+    test(`${path} gives a 404 page with html lang ${locale} and text in ${locale}`, async ({ page }) => {
+      const response = await page.goto(path);
+      expect(response?.status()).toBe(404);
+      await expect(page.locator("html")).toHaveAttribute("lang", locale);
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText(messages[locale].NotFound.title);
+      await expect(page.getByRole("main")).toContainText(messages[locale].NotFound.text);
+    });
+  }
+});
 
 /** The critical and serious axe issues of the page as it shows now. */
 async function seriousIssues(page: Page) {
