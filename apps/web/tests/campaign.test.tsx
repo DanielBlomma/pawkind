@@ -77,11 +77,6 @@ test("the updates are newest first, each with a machine-readable date", () => {
   expect(dates).toEqual(["2026-12-12", "2026-12-05"]);
 });
 
-test("the updates heading has the id updates, the target of Follow this animal on the receipt", () => {
-  renderIn("en", <CampaignPage view={milo} />);
-  expect(document.getElementById("updates")?.textContent).toBe("Latest updates");
-});
-
 test("a campaign without updates says that the shelter has not posted one", () => {
   renderIn("en", <CampaignPage view={findCampaignView("putih-food")!} />);
   expect(screen.getByText("The shelter has not posted an update yet.")).toBeDefined();

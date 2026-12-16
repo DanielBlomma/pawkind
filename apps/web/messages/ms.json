@@ -162,11 +162,19 @@
     "receiptDate": "Tarikh",
     "nextTitle": "Seterusnya (pilihan)",
     "follow": "Ikuti haiwan ini",
-    "followHint": "Baca kemas kini daripada {shelter} tentang {animal}.",
     "sponsor": "Taja",
-    "sponsorHint": "Lihat cara anda boleh menaja kempen.",
+    "sponsorHint": "Baca tentang tajaan bulanan untuk {animal}.",
     "backToDiscover": "Kembali ke Teroka",
     "receiptNotFoundTitle": "Kami tidak dapat mencari resit ini",
-    "receiptNotFoundText": "Resit simulasi hanya kekal dalam tab pelayar tempat anda membuat derma, sehingga anda menutup tab itu."
+    "receiptNotFoundText": "Resit simulasi hanya kekal dalam tab pelayar tempat anda membuat derma, sehingga anda menutup tab itu.",
+    "following": "Sedang mengikuti haiwan ini",
+    "followingText": "Anda mengikuti {animal} dalam pelayar ini. Tekan butang sekali lagi untuk berhenti.",
+    "followError": "Kami tidak dapat menyimpan ikutan ini kerana pelayar ini tidak membenarkan demo menyimpannya. Cuba lagi."
+  },
+  "Sponsor": {
+    "title": "Taja {animal}",
+    "intro": "Dengan tajaan bulanan, anda membantu {animal} dengan jumlah yang sama setiap bulan.",
+    "later": "Tajaan bulanan akan datang dalam versi demo yang akan datang. Halaman ini tidak mengambil wang.",
+    "backToCampaign": "Kembali ke kempen"
   }
 }

@@ -9,6 +9,7 @@ import type { CampaignView } from "../lib/campaigns";
 import { formatDate } from "../lib/date";
 import { formatMoney } from "../lib/money";
 import { findReceipt, readStoredReceipts } from "../lib/receipts";
+import { FollowButton } from "./FollowButton";
 import { SimulationNotice } from "./SimulationNotice";
 
 // Only this tab writes the receipts, and it writes them before it opens this page. So the page does not subscribe to changes.
@@ -84,16 +85,13 @@ export function DonateReceiptPage({ view: { campaign, animal, shelter }, referen
       <h2>{t("nextTitle")}</h2>
       <ul className="donate-next">
         <li>
-          <Link href={`/campaigns/${campaign.id}#updates`} className="pk-link campaign-text-link">
-            {t("follow")}
-          </Link>
-          <p>{t("followHint", { shelter: shelter.name, animal: animal.name })}</p>
+          <FollowButton animalId={animal.id} animal={animal.name} />
         </li>
         <li>
-          <Link href="/sponsors" className="pk-link campaign-text-link">
+          <Link href={`/campaigns/${campaign.id}/sponsor`} className="pk-link campaign-text-link">
             {t("sponsor")}
           </Link>
-          <p>{t("sponsorHint")}</p>
+          <p>{t("sponsorHint", { animal: animal.name })}</p>
         </li>
       </ul>
       {discoverLink}

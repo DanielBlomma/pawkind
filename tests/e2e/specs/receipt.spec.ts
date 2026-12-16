@@ -56,7 +56,7 @@ test("a keyboard user goes from Discover to the receipt, and leaves without Foll
   const reference = await referenceOf(page);
   await expect(page).toHaveTitle("Simulated receipt – PawKind demo");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Thank you for your donation");
-  await expect(page.getByRole("main").getByRole("status")).toContainText("Simulated");
+  await expect(page.locator(".donate-notice")).toContainText("Simulated");
   const summary = page.locator(".donate-summary");
   await expect(summary).toContainText(`Receipt reference${reference}`);
   await expect(summary).toContainText(`Amount${rm("50")}`);
@@ -70,6 +70,7 @@ test("a keyboard user goes from Discover to the receipt, and leaves without Foll
   await tabTo(page, page.getByRole("link", { name: "Back to Discover" }));
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL("/en");
+  expect(await page.evaluate(() => localStorage.getItem("pawkind-follows"))).toBeNull();
 });
 
 test("a double click on Confirm makes one receipt", async ({ page }) => {
@@ -150,7 +151,7 @@ test("in ms, the receipt shows Simulasi as text, and a language change keeps the
   const reference = await referenceOf(page);
   await expect(page).toHaveTitle("Resit simulasi – Demo PawKind");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Terima kasih atas derma anda");
-  await expect(page.getByRole("main").getByRole("status")).toContainText("Simulasi");
+  await expect(page.locator(".donate-notice")).toContainText("Simulasi");
   const summary = page.locator(".donate-summary");
   await expect(summary).toContainText("PembayaranSimulasi");
   await expect(summary).toContainText(`Tarikh${await today(page, "ms")}`);
@@ -163,18 +164,51 @@ test("in ms, the receipt shows Simulasi as text, and a language change keeps the
   expect(await storedReceipts(page)).toHaveLength(1);
 });
 
-test("Follow this animal opens the updates of the campaign, and Sponsor opens the Sponsors page", async ({ page }) => {
+test("Follow this animal is a toggle, and the follow stays after a reload", async ({ page }) => {
   await page.goto("/en/campaigns/milo-vaccines/donate/review?amount=20");
   await page.getByRole("button", { name: "Confirm simulated donation" }).click();
   await referenceOf(page);
-  await page.getByRole("link", { name: "Follow this animal" }).click();
-  await expect(page).toHaveURL("/en/campaigns/milo-vaccines#updates");
-  await expect(page.getByRole("heading", { name: "Latest updates" })).toBeInViewport();
+  const follow = page.getByRole("button", { name: "Follow this animal" });
+  await expect(follow).toHaveAttribute("aria-pressed", "false");
+  await follow.click();
+  const following = page.getByRole("button", { name: "Following this animal" });
+  await expect(following).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(".donate-follow").getByRole("status")).toHaveText("You follow Milo in this browser. Push the button again to stop.");
+  expect(await page.evaluate(() => localStorage.getItem("pawkind-follows"))).toBe('["milo"]');
 
-  await page.goBack();
-  await page.getByRole("main").getByRole("link", { name: "Sponsor", exact: true }).click();
-  await expect(page).toHaveURL("/en/sponsors");
+  await page.reload();
+  await expect(following).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(".donate-follow").getByRole("status")).toContainText("You follow Milo");
+
+  await following.click();
+  await expect(follow).toHaveAttribute("aria-pressed", "false");
+  await expect(page.locator(".donate-follow").getByRole("status")).toHaveText("");
+  expect(await page.evaluate(() => localStorage.getItem("pawkind-follows"))).toBe("[]");
   expect(await storedReceipts(page)).toHaveLength(1);
+});
+
+test("a keyboard user opens the sponsor page from the receipt and goes back to the campaign", async ({ page }) => {
+  await page.goto("/ms/campaigns/milo-vaccines/donate/review?amount=20");
+  await tabTo(page, page.getByRole("button", { name: "Sahkan derma simulasi" }));
+  await page.keyboard.press("Enter");
+  await referenceOf(page);
+
+  await tabTo(page, page.getByRole("main").getByRole("link", { name: "Taja", exact: true }));
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL("/ms/campaigns/milo-vaccines/sponsor");
+  await expect(page).toHaveTitle("Taja Milo – Demo PawKind");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Taja Milo");
+  await expect(page.getByText("Tajaan bulanan akan datang dalam versi demo yang akan datang. Halaman ini tidak mengambil wang.")).toBeVisible();
+  await expect(page.locator("main").locator("form, input, select, textarea, button")).toHaveCount(0);
+
+  await tabTo(page, page.getByRole("link", { name: "Kembali ke kempen" }));
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL("/ms/campaigns/milo-vaccines");
+});
+
+test("/en/campaigns/no-such-campaign/sponsor gives 404", async ({ page }) => {
+  const response = await page.goto("/en/campaigns/no-such-campaign/sponsor");
+  expect(response?.status()).toBe(404);
 });
 
 test("an unknown reference says that the receipt is not found and makes no receipt", async ({ page }) => {
@@ -193,14 +227,15 @@ test.describe("at 320 CSS px", () => {
   test.use({ viewport: { width: 320, height: 640 } });
 
   for (const locale of ["en", "ms"] as const) {
-    test(`/${locale} the Confirm button and each link of the receipt are 44x44 CSS px or more`, async ({ page }) => {
+    test(`/${locale} the Confirm button and each link and button of the receipt are 44x44 CSS px or more`, async ({ page }) => {
       await page.goto(`/${locale}/campaigns/milo-vaccines/donate/review?amount=20`);
       const confirm = page.locator("main button");
       await expect(confirm).toHaveCount(1);
       const confirmBox = await confirm.boundingBox();
       await confirm.click();
       await referenceOf(page);
-      const links = page.locator("main a");
+      // Follow this animal, Sponsor and Back to Discover.
+      const links = page.locator("main a, main button");
       await expect(links).toHaveCount(3);
       expect(confirmBox?.width).toBeGreaterThanOrEqual(44);
       expect(confirmBox?.height).toBeGreaterThanOrEqual(44);
@@ -214,7 +249,7 @@ test.describe("at 320 CSS px", () => {
   }
 });
 
-// pages.ts checks a stored receipt. This checks a receipt that the flow made, in each theme and setting mode.
+// pages.ts checks a stored receipt. This checks a receipt that the flow made, with Follow pressed, in each theme and setting mode.
 for (const mode of settingModes) {
   for (const locale of ["en", "ms"] as const) {
     test(`/${locale} receipt after Confirm has no critical or serious axe issue in each theme (${mode.name})`, async ({ page }) => {
@@ -223,6 +258,9 @@ for (const mode of settingModes) {
       await page.locator("main button").click();
       await referenceOf(page);
       await expect(page.locator(".donate-summary")).toBeVisible();
+      // pages.ts checks the Follow button not pressed. This checks it pressed, with its status text.
+      await page.locator(".donate-follow button").click();
+      await expect(page.locator(".donate-follow button")).toHaveAttribute("aria-pressed", "true");
       const select = page.getByRole("banner").getByRole("combobox");
       const themes = await select.locator("option").evaluateAll((options) => options.map((option) => (option as HTMLOptionElement).value));
       expect(themes.length).toBeGreaterThan(1);

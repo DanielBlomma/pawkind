@@ -186,14 +186,16 @@ test.each([
   const { reference } = saveReceipt("SIM-AAAA-BBBB", { campaignId: "milo-vaccines", amount: 20 }, new Date(2026, 11, 16));
   renderIn(c.locale, <DonateReceiptPage view={milo} reference={reference} />);
   expect(screen.getAllByRole("heading", { level: 1 }).map((h) => h.textContent)).toEqual([c.title]);
-  expect(within(screen.getByRole("status")).getByText(c.label)).toBeDefined();
+  expect(within(document.querySelector<HTMLElement>(".donate-notice")!).getByText(c.label)).toBeDefined();
   expect(screen.getByText(c.intro)).toBeDefined();
   const cells = [...document.querySelectorAll(".donate-summary dt, .donate-summary dd")].map(text);
   expect(cells).toEqual(c.rows.map((cell) => (cell === "REF" ? reference : cell)));
-  expect(screen.getByRole("link", { name: c.follow }).getAttribute("href")).toBe(`/${c.locale}/campaigns/milo-vaccines#updates`);
-  expect(screen.getByRole("link", { name: c.sponsor }).getAttribute("href")).toBe(`/${c.locale}/sponsors`);
+  const follow = screen.getByRole("button", { name: c.follow });
+  expect(follow.getAttribute("aria-pressed")).toBe("false");
+  expect(screen.getByRole("link", { name: c.sponsor }).getAttribute("href")).toBe(`/${c.locale}/campaigns/milo-vaccines/sponsor`);
   expect(screen.getByRole("link", { name: c.leave }).getAttribute("href")).toBe(`/${c.locale}`);
-  expect(screen.queryAllByRole("button")).toEqual([]);
+  expect(screen.getAllByRole("button")).toEqual([follow]);
+  expect(localStorage.getItem("pawkind-follows")).toBeNull();
 });
 
 test("a second render of the receipt (a reload) makes no new receipt", () => {

@@ -162,11 +162,19 @@
     "receiptDate": "Date",
     "nextTitle": "What next (optional)",
     "follow": "Follow this animal",
-    "followHint": "Read the updates from {shelter} about {animal}.",
     "sponsor": "Sponsor",
-    "sponsorHint": "See how you can sponsor campaigns.",
+    "sponsorHint": "Read about monthly sponsorship of {animal}.",
     "backToDiscover": "Back to Discover",
     "receiptNotFoundTitle": "We cannot find this receipt",
-    "receiptNotFoundText": "A simulated receipt stays only in the browser tab where you made the donation, until you close the tab."
+    "receiptNotFoundText": "A simulated receipt stays only in the browser tab where you made the donation, until you close the tab.",
+    "following": "Following this animal",
+    "followingText": "You follow {animal} in this browser. Push the button again to stop.",
+    "followError": "We could not save the follow, because this browser does not let the demo keep it. Try again."
+  },
+  "Sponsor": {
+    "title": "Sponsor {animal}",
+    "intro": "With a monthly sponsorship, you help {animal} with the same amount each month.",
+    "later": "Monthly sponsorship comes in a later version of the demo. This page takes no money.",
+    "backToCampaign": "Back to the campaign"
   }
 }

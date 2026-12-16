@@ -56,7 +56,7 @@ export function CampaignPage({ view: { campaign, animal, shelter } }: { view: Ca
       <h2>{t("Campaign.shelterTitle")}</h2>
       <p>{t("Campaign.shelterText", { shelter: shelter.name, location })}</p>
 
-      <h2 id="updates">{t("Campaign.updatesTitle")}</h2>
+      <h2>{t("Campaign.updatesTitle")}</h2>
       {campaign.updates.length === 0 ? (
         <p>{t("Campaign.noUpdates")}</p>
       ) : (

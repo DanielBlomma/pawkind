@@ -16,6 +16,7 @@ export const pages = [
   "/campaigns/milo-vaccines/donate/review?amount=20",
   "/campaigns/milo-vaccines/donate/receipt?ref=SIM-PAGE-TEST",
   "/campaigns/milo-vaccines/donate/receipt?ref=SIM-NONE-NONE",
+  "/campaigns/milo-vaccines/sponsor",
   "/campaigns/no-such-campaign",
 ] as const;
 

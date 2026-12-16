@@ -52,3 +52,7 @@
 .donate-next .campaign-text-link {
   min-width: var(--pk-min-target);
 }
+
+.donate-follow p {
+  margin-block: var(--pk-space-2) var(--pk-space-3);
+}
