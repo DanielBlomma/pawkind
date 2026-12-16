@@ -73,5 +73,10 @@
     "submit": "Donate {amount} (simulated)",
     "resultTitle": "Simulated donation",
     "resultText": "You chose {amount} for Milo. This is a simulation. No money moved."
+  },
+  "NotFound": {
+    "title": "Page not found",
+    "text": "We cannot find this page. If you typed the web address, check that it is correct. If you pasted it, check that you copied all of it.",
+    "link": "Go to Discover"
   }
 }

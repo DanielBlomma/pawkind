@@ -73,5 +73,10 @@
     "submit": "Derma {amount} (simulasi)",
     "resultTitle": "Derma simulasi",
     "resultText": "Anda memilih {amount} untuk Milo. Ini ialah simulasi. Tiada wang dipindahkan."
+  },
+  "NotFound": {
+    "title": "Halaman tidak dijumpai",
+    "text": "Kami tidak dapat mencari halaman ini. Jika anda menaip alamat web, semak bahawa alamat itu betul. Jika anda menampalnya, semak bahawa anda menyalin semuanya.",
+    "link": "Pergi ke Teroka"
   }
 }
