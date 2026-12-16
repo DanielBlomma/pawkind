@@ -23,7 +23,13 @@ test("the Donate button opens the donation flow of this campaign", async ({ page
   await expect(page.getByText("Leg surgery for Bella")).toBeVisible();
 });
 
-for (const path of ["/ms/campaigns/no-such-campaign", "/ms/campaigns/no-such-campaign/donate"]) {
+// A path with a dot (a link copied with the full stop of a sentence) must also give the Malay page.
+for (const path of [
+  "/ms/campaigns/no-such-campaign",
+  "/ms/campaigns/no-such-campaign/donate",
+  "/ms/campaigns/milo-vaccines.",
+  "/ms/campaigns/milo-vaccines./donate",
+]) {
   test(`${path} gives 404 and a clear page with a link to the browse page`, async ({ page }) => {
     const response = await page.goto(path);
     expect(response?.status()).toBe(404);

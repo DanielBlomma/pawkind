@@ -4,9 +4,10 @@ import { Link } from "../i18n/navigation";
 import type { Locale } from "../i18n/routing";
 import type { CampaignView } from "../lib/campaigns";
 import { formatMoney } from "../lib/money";
+import { ConfirmDonation } from "./ConfirmDonation";
 import { SimulationNotice } from "./SimulationNotice";
 
-/** Screen 3, the review step: the donor checks the amount and the recipient before the simulated payment. */
+/** Screen 3, the review step: the donor checks the amount and the recipient before the simulated payment, and confirms it. */
 export function DonateReviewPage({ view: { campaign, shelter }, amount }: { view: CampaignView; amount: number }) {
   const t = useTranslations("Donate");
   const locale = useLocale() as Locale;
@@ -40,7 +41,7 @@ export function DonateReviewPage({ view: { campaign, shelter }, amount }: { view
           <dd>{shelter.name}</dd>
         </div>
       </dl>
-      <p>{t("reviewNext")}</p>
+      <ConfirmDonation campaignId={campaign.id} amount={amount} />
     </>
   );
 }
