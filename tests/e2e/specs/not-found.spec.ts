@@ -106,6 +106,11 @@ function strings(value: unknown): string[] {
 }
 const localeStrings: Record<string, Set<string>> = { en: new Set(strings(en)), ms: new Set(strings(ms)) };
 
+// A text that is the same in both message files passes the check below, so the 404 texts must have a translation.
+test("each Malay 404 text is not a copy of the English text", () => {
+  for (const key of ["title", "text", "link"] as const) expect(ms.NotFound[key], key).not.toBe(en.NotFound[key]);
+});
+
 /** Each text node and each text attribute in the body, with the lang of its closest element with a lang. */
 async function textsWithLang(page: Page) {
   return page.evaluate(() => {
