@@ -5,6 +5,7 @@ import type {
   HTMLAttributes,
   InputHTMLAttributes,
   ReactNode,
+  Ref,
   SelectHTMLAttributes,
 } from "react";
 
@@ -52,6 +53,8 @@ function useFieldText({ hint, error }: Omit<FieldTextProps, "label">, describedB
 
 export type TextFieldProps = FieldTextProps & Omit<InputHTMLAttributes<HTMLInputElement>, "type"> & {
   type?: "text" | "email" | "tel" | "url" | "search" | "password" | "number";
+  /** React 19 passes ref as a prop, so it goes to the input with the other props. */
+  ref?: Ref<HTMLInputElement>;
 };
 
 export function TextField({ label, hint, error, id: givenId, className, type = "text", ...props }: TextFieldProps) {

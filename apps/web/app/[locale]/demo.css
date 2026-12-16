@@ -1,4 +1,8 @@
-/* Layout of the demo page only. Colours come from the design system tokens. */
+/* Layout of the donation demo on the Discover page. Colours come from the design system tokens. */
+.demo-section {
+  margin-block-start: var(--pk-space-4);
+}
+
 .demo-story {
   margin-block-start: var(--pk-space-4);
 }

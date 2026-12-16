@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
-import { locales, pages, saveSettings, settingModes } from "./pages";
+import { locales, pages, saveReceipt, saveSettings, settingModes } from "./pages";
 
 const wcagTags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
@@ -10,7 +10,10 @@ for (const mode of settingModes) {
     for (const path of pages) {
       test(`/${locale}${path} has no critical or serious axe issue in each theme (${mode.name})`, async ({ page }) => {
         await saveSettings(page, mode.storage);
+        await saveReceipt(page);
         await page.goto(`/${locale}${path}`);
+        // The receipt page shows its content after the browser reads the storage.
+        await expect(page.locator("main h1")).toBeVisible();
         // The options of the theme select are the themes, so a new theme is tested without a change here.
         const select = page.getByRole("banner").getByRole("combobox");
         const themes = await select.locator("option").evaluateAll((options) =>
