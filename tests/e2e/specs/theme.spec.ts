@@ -27,6 +27,7 @@ const specimens = renderToStaticMarkup(
     h(TextField, { label: "Field with an error", hint: "A hint", error: "An error text", defaultValue: "abc" }),
     h(Select, { label: "Select with an error", error: "An error text" }, h("option", null, "One")),
     h(TextField, { label: "Disabled field", disabled: true, defaultValue: "abc" }),
+    h(Checkbox, { label: "Checked checkbox", defaultChecked: true }),
     h(Checkbox, { label: "Disabled checkbox", disabled: true }),
     h(Checkbox, { label: "Disabled checked checkbox", disabled: true, defaultChecked: true }),
     h(Radio, { label: "Disabled radio", name: "specimen-radio", disabled: true }),
@@ -90,6 +91,16 @@ function renderedPairs(page: Page) {
         const large = size >= 24 || (size >= 18.66 && Number(style.fontWeight) >= 700);
         found.push({ kind: large ? "large-text" : "text", foreground: style.color, background: background(element), where: name(element) });
       }
+      // The value of a text field and the selected option of a select are text too.
+      const value =
+        element instanceof HTMLInputElement && !["checkbox", "radio", "hidden"].includes(element.type)
+          ? element.value
+          : element instanceof HTMLSelectElement
+            ? element.selectedOptions[0]?.text
+            : "";
+      if (value?.trim()) {
+        found.push({ kind: "text", foreground: style.color, background: background(element), where: name(element) });
+      }
       if (element.tagName === "svg") {
         found.push({ kind: "ui", foreground: style.color, background: background(element), where: name(element) });
       }
@@ -137,8 +148,13 @@ for (const theme of themeNames) {
           const minimum = pair.kind === "text" ? 4.5 : 3;
           const fgTokens = tokensOf(foreground);
           const bgTokens = tokensOf(background);
+          // A text must be in the list as a text pair. A text pair also covers an icon or a border (4.5:1 is more than 3:1).
+          const kinds = { text: ["text"], "large-text": ["text", "large-text"], ui: ["text", "large-text", "ui"] }[pair.kind];
           const listed = contrastPairs.some(
-            (listedPair) => fgTokens.includes(listedPair.foreground) && bgTokens.includes(listedPair.background),
+            (listedPair) =>
+              fgTokens.includes(listedPair.foreground) &&
+              bgTokens.includes(listedPair.background) &&
+              kinds.includes(listedPair.kind),
           );
           if (ratio < minimum) problems.push(`${pair.kind} ${foreground} on ${background} is ${ratio.toFixed(2)}:1 at ${pair.where}`);
           if (!listed) problems.push(`${pair.kind} ${foreground} [${fgTokens}] on ${background} [${bgTokens}] is not in contrastPairs at ${pair.where}`);
@@ -190,41 +206,67 @@ for (const theme of themeNames) {
     expect(errors).toEqual([]);
   });
 
-  test(`K2: in theme ${theme}, each native checkbox and radio, also a disabled one, has 3:1 or more on its background`, async ({ page }) => {
+  test(`K2: in theme ${theme}, each native checkbox and radio, also a disabled one, has a boundary and a checked mark with 3:1 or more`, async ({ page }) => {
     await page.goto("/en");
     await selectTheme(page, theme);
     await showSpecimens(page);
     const controls = page.locator("main input[type=checkbox], main input[type=radio]");
-    expect(await controls.count()).toBeGreaterThanOrEqual(7);
+    expect(await controls.count()).toBeGreaterThanOrEqual(8);
     const problems: string[] = [];
     for (const control of await controls.all()) {
-      // The browser draws the native control, so the test reads the pixels of a screenshot of the control.
-      const png = (await control.screenshot()).toString("base64");
-      const ratio = await page.evaluate(async (data) => {
-        const image = new Image();
-        image.src = `data:image/png;base64,${data}`;
-        await image.decode();
-        const canvas = document.createElement("canvas");
-        canvas.width = image.width;
-        canvas.height = image.height;
-        const context = canvas.getContext("2d")!;
-        context.drawImage(image, 0, 0);
-        const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
-        const channel = (value: number) => {
-          const c = value / 255;
-          return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-        };
-        let darkest = 1;
-        let lightest = 0;
-        for (let i = 0; i < pixels.length; i += 4) {
-          const luminance = 0.2126 * channel(pixels[i]) + 0.7152 * channel(pixels[i + 1]) + 0.0722 * channel(pixels[i + 2]);
-          darkest = Math.min(darkest, luminance);
-          lightest = Math.max(lightest, luminance);
-        }
-        return (lightest + 0.05) / (darkest + 0.05);
-      }, png);
-      const name = await control.evaluate((input) => input.closest("label")?.textContent ?? "");
-      if (ratio < 3) problems.push(`${name}: ${ratio.toFixed(2)}:1`);
+      // The browser draws the native control, so the test reads the pixels of a picture of the control and 4 px around it.
+      await control.scrollIntoViewIfNeeded();
+      const box = (await control.boundingBox())!;
+      const pad = 4;
+      const png = await page.screenshot({ clip: { x: box.x - pad, y: box.y - pad, width: box.width + 2 * pad, height: box.height + 2 * pad } });
+      const result = await page.evaluate(
+        async ({ data, pad }) => {
+          const image = new Image();
+          image.src = `data:image/png;base64,${data}`;
+          await image.decode();
+          const [width, height] = [image.width, image.height];
+          const canvas = document.createElement("canvas");
+          canvas.width = width;
+          canvas.height = height;
+          const context = canvas.getContext("2d")!;
+          context.drawImage(image, 0, 0);
+          const pixels = context.getImageData(0, 0, width, height).data;
+          const channel = (value: number) => {
+            const c = value / 255;
+            return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+          };
+          const luminance = (x: number, y: number) => {
+            const i = (Math.round(y) * width + Math.round(x)) * 4;
+            return 0.2126 * channel(pixels[i]) + 0.7152 * channel(pixels[i + 1]) + 0.0722 * channel(pixels[i + 2]);
+          };
+          const ratio = (a: number, b: number) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+          // The boundary: on each side, from the background outside the control to 4 px into the control.
+          const outside = luminance(1, 1);
+          const [midX, midY] = [width / 2, height / 2];
+          const sides = {
+            left: Array.from({ length: pad + 4 }, (_, i) => luminance(i, midY)),
+            right: Array.from({ length: pad + 4 }, (_, i) => luminance(width - 1 - i, midY)),
+            top: Array.from({ length: pad + 4 }, (_, i) => luminance(midX, i)),
+            bottom: Array.from({ length: pad + 4 }, (_, i) => luminance(midX, height - 1 - i)),
+          };
+          const boundary = Math.min(...Object.values(sides).map((line) => Math.max(...line.map((l) => ratio(l, outside)))));
+          // The checked mark: the pixels inside the boundary that have 3:1 or more on the most frequent inside colour.
+          const inside: number[] = [];
+          for (let y = pad + 5; y < height - pad - 5; y++) for (let x = pad + 5; x < width - pad - 5; x++) inside.push(luminance(x, y));
+          const counts = new Map<number, number>();
+          for (const l of inside) counts.set(Math.round(l * 200), (counts.get(Math.round(l * 200)) ?? 0) + 1);
+          const fill = [...counts.entries()].sort((a, b) => b[1] - a[1])[0][0] / 200;
+          const mark = inside.filter((l) => ratio(l, fill) >= 3).length;
+          return { boundary, mark };
+        },
+        { data: png.toString("base64"), pad },
+      );
+      const { name, checked } = await control.evaluate((input) => ({
+        name: input.closest("label")?.textContent ?? "",
+        checked: (input as HTMLInputElement).checked,
+      }));
+      if (result.boundary < 3) problems.push(`${name}: boundary ${result.boundary.toFixed(2)}:1`);
+      if (checked && result.mark < 15) problems.push(`${name}: checked mark has ${result.mark} pixels with 3:1`);
     }
     expect(problems).toEqual([]);
   });
