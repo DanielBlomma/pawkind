@@ -70,6 +70,7 @@ const text = {
     choose: "Pilih jumlah, atau pilih Jumlah lain dan masukkannya",
     required: "Masukkan jumlah dalam RM",
     format: "Masukkan jumlah sebagai nombor, contohnya 25 atau 25.50",
+    comma: "Gunakan titik untuk sen, contohnya 25.50",
     min: `Jumlah terlalu kecil. Masukkan jumlah dari ${rm("5")} hingga ${rm("10,000")}`,
     max: `Jumlah terlalu besar. Masukkan jumlah dari ${rm("5")} hingga ${rm("10,000")}`,
     reviewTitle: "Semak derma anda",
@@ -262,12 +263,8 @@ for (const locale of locales) {
       await page.goto(amountStep(locale));
       await typeOther(page, locale, typed);
       const alert = mainAlert(page);
-      if (locale === "en") await expect(alert, typed).toHaveText(text.en.comma);
-      // The Malay text comes from the message file of the coder: it is not the number error, and it gives 25.50.
-      else await expect(alert, typed).toHaveText(/25\.50/);
-      const message = (await alert.textContent())!;
-      expect(message, typed).not.toBe(t.format);
-      if (locale === "ms") expect(message, typed).not.toBe(text.en.comma);
+      await expect(alert, typed).toHaveText(t.comma);
+      const message = t.comma;
       await expect(alert.locator('svg[data-icon="danger"]')).toBeVisible();
       await expect(field(page, locale)).toBeFocused();
       await expect(field(page, locale)).toHaveAttribute("aria-invalid", "true");
