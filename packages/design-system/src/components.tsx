@@ -69,7 +69,7 @@ export function TextField({ label, hint, error, id: givenId, className, type = "
         id={id}
         type={type}
         className={classes("pk-input", className)}
-        aria-invalid={error ? true : undefined}
+        aria-invalid={error ? true : props["aria-invalid"]}
         aria-describedby={text.describedBy}
       />
     </div>
@@ -92,7 +92,7 @@ export function Select({ label, hint, error, id: givenId, className, children, .
         {...props}
         id={id}
         className={classes("pk-select", className)}
-        aria-invalid={error ? true : undefined}
+        aria-invalid={error ? true : props["aria-invalid"]}
         aria-describedby={text.describedBy}
       >
         {children}

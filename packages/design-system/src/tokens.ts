@@ -85,7 +85,7 @@ export const fontFamily =
 
 /** Sizes that do not change with the theme. */
 export const sizes = {
-  minTarget: "2.75rem", // 44 CSS px at the default font size
+  minTarget: "max(44px, 2.75rem)", // 44 CSS px or more, also when the user sets a small default font size
   focusWidth: "3px",
   focusOffset: "2px",
   borderWidth: "2px",

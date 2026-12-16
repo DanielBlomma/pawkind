@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { describe, expect, test } from "vitest";
 
 import { contrastRatio } from "../src/contrast";
-import { contrastPairs, minimumRatio, themeCss, themeNames, themes } from "../src/tokens";
+import { contrastPairs, minimumRatio, sizes, themeCss, themeNames, themes } from "../src/tokens";
 
 const pairName = (pair: (typeof contrastPairs)[number]) =>
   `${pair.state} ${pair.kind}: ${pair.foreground} on ${pair.background}`;
@@ -48,5 +48,14 @@ test("the high-contrast theme overrides each colour token", () => {
   const block = themeCss().split('[data-theme="high-contrast"]')[1];
   for (const value of Object.values(themes["high-contrast"])) {
     expect(block).toContain(value);
+  }
+});
+
+test("the primary controls have a minimum size of 44 CSS px, also with a small default font size", () => {
+  expect(sizes.minTarget).toMatch(/^max\(44px, /);
+  const css = readFileSync(join(import.meta.dirname, "../src/styles.css"), "utf8");
+  for (const selector of [".pk-button {", ".pk-input,\n.pk-select {", ".pk-choice {"]) {
+    const rule = css.slice(css.indexOf(selector), css.indexOf("}", css.indexOf(selector)));
+    expect(rule, selector).toContain("min-height: var(--pk-min-target);");
   }
 });

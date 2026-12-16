@@ -54,6 +54,20 @@ describe("TextField", () => {
   });
 });
 
+test.each(["TextField", "Select"])("%s keeps a supplied aria-invalid when it has no error", (name) => {
+  if (name === "TextField") {
+    render(<TextField label="Field" aria-invalid="true" />);
+  } else {
+    render(
+      <Select label="Field" aria-invalid="true">
+        <option value="">-</option>
+      </Select>,
+    );
+  }
+
+  expect(screen.getByLabelText("Field").getAttribute("aria-invalid")).toBe("true");
+});
+
 test("Select is a native select with a label and an error", () => {
   render(
     <Select label="Shelter" error="Select a shelter">
