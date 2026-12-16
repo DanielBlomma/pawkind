@@ -12,19 +12,26 @@ import { saveSettings, settingModes } from "./pages";
 
 type Locale = "en" | "ms";
 
-// Each test fails on a page error or a console error, unless the test allows the console error.
-const test = base.extend<{ errors: { allow: (match: (text: string) => boolean) => void } }>({
-  errors: [async ({ page }, use) => {
-    const list: string[] = [];
+// Each test fails on a page error or a console error. A not-found test allows only the one 404 of its own document.
+const test = base.extend<{ errors: { allowDocument404: (path: string) => void } }>({
+  errors: [async ({ page, baseURL }, use) => {
+    const list: { text: string; url: string }[] = [];
     const pageErrors: string[] = [];
-    const allowed: ((text: string) => boolean)[] = [];
+    const documents: string[] = [];
     page.on("console", (message) => {
-      if (message.type() === "error") list.push(`${message.text()} ${message.location().url}`);
+      if (message.type() === "error") list.push({ text: message.text(), url: message.location().url });
     });
     page.on("pageerror", (error) => pageErrors.push(error.message));
-    await use({ allow: (match) => allowed.push(match) });
+    await use({ allowDocument404: (path) => documents.push(new URL(path, baseURL).href) });
     expect(pageErrors).toEqual([]);
-    expect(list.filter((text) => !allowed.some((match) => match(text)))).toEqual([]);
+    // Each allowed document removes one matching console error. All other console errors stay and fail the test.
+    const rest = list.filter((error) => {
+      const index = documents.findIndex((url) => error.url === url && error.text.includes("status of 404"));
+      if (index === -1) return true;
+      documents.splice(index, 1);
+      return false;
+    });
+    expect(rest).toEqual([]);
   }, { auto: true }],
 });
 
@@ -211,7 +218,7 @@ for (const locale of locales) {
   for (const { name, id } of unknownIds) {
     for (const suffix of ["", "/donate"]) {
       test(`K4 /${locale}/campaigns/{id}${suffix} with ${name} shows the not-found page in ${locale}`, async ({ page, errors }) => {
-        errors.allow((text) => text.includes("status of 404"));
+        errors.allowDocument404(`/${locale}/campaigns/${id}${suffix}`);
         const t = messages(locale);
         let dialog = false;
         page.on("dialog", async (opened) => {
@@ -237,7 +244,7 @@ for (const locale of locales) {
 
 for (const width of widths) {
   test(`K4 proof at ${width} CSS px`, async ({ page, errors }) => {
-    errors.allow((text) => text.includes("status of 404"));
+    errors.allowDocument404("/ms/campaigns/xyz");
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/ms/campaigns/xyz");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Kempen tidak ditemui");
@@ -253,7 +260,7 @@ for (const mode of settingModes) {
   for (const locale of locales) {
     for (const pagePath of pagePaths) {
       test(`K5 /${locale}${pagePath} has no critical or serious axe issue in each theme (${mode.name})`, async ({ page, errors }) => {
-        errors.allow((text) => pagePath.endsWith("/xyz") && text.includes("status of 404"));
+        if (pagePath.endsWith("/xyz")) errors.allowDocument404(`/${locale}${pagePath}`);
         await saveSettings(page, mode.storage);
         await page.goto(`/${locale}${pagePath}`);
         await expect(page.getByRole("main").getByRole("heading", { level: 1 })).toBeVisible();
@@ -346,7 +353,7 @@ for (const viewport of viewports) {
         });
 
         test(`K5 /${locale} the not-found page has its text and link without horizontal scroll (${mode.name})`, async ({ page, errors }) => {
-          errors.allow((text) => text.includes("status of 404"));
+          errors.allowDocument404(`/${locale}/campaigns/xyz`);
           const t = messages(locale).Campaign;
           await saveSettings(page, mode.storage);
           await page.goto(`/${locale}/campaigns/xyz`);
