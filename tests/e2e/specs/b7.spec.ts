@@ -18,11 +18,14 @@ const test = base.extend<{ errors: { list: string[]; allow: (match: (text: strin
     const list: string[] = [];
     // Task 3 builds the campaign page. Until then, the prefetch of a card link gets a 404, which is not this task.
     const allowed: ((text: string) => boolean)[] = [(text) => /status of 404 .*\/(en|ms)\/campaigns\/[\w-]+(\?|$)/.test(text)];
+    const pageErrors: string[] = [];
     page.on("console", (message) => {
       if (message.type() === "error") list.push(`${message.text()} ${message.location().url}`);
     });
-    page.on("pageerror", (error) => list.push(`pageerror: ${error.message}`));
+    // A page error always fails. The exceptions apply only to console errors.
+    page.on("pageerror", (error) => pageErrors.push(error.message));
     await use({ list, allow: (match) => allowed.push(match) });
+    expect(pageErrors).toEqual([]);
     expect(list.filter((text) => !allowed.some((match) => match(text)))).toEqual([]);
   }, { auto: true }],
 });
