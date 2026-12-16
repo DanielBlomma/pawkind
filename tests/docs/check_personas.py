@@ -113,10 +113,13 @@ def check_task_scripts(text: str) -> list[str]:
     for row in ACCESSIBILITY_ROWS:
         found = re.search(rf"^### (A-\d+ {re.escape(row)})\s*$", text, re.M)
         body = section(text, found.group(1), 3) if found else None
-        if body is None or not re.search(r"^\*\*Steps:\*\*\s*\S", body, re.M):
-            errors.append(f"accessibility row {row!r}: no scenario with steps")
-        elif not re.search(r"^\*\*Success condition:\*\*\s*\S", body, re.M):
-            errors.append(f"accessibility row {row!r}: the scenario has no success condition")
+        if body is None:
+            errors.append(f"accessibility row {row!r}: no scenario")
+            continue
+        for field in ("Steps", "Success condition"):
+            match = re.search(rf"^\*\*{field}:\*\*(.*?)(?=^\*\*|^#|\Z)", body, re.M | re.S)
+            if not match or not match.group(1).strip():
+                errors.append(f"accessibility row {row!r}: the scenario has no {field!r} or it is empty")
 
     plan = section(text, "Consent and data plan", 2)
     table_rows = []
