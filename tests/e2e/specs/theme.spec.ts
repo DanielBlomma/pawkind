@@ -31,6 +31,7 @@ const specimens = renderToStaticMarkup(
     h(Checkbox, { label: "Disabled checkbox", disabled: true }),
     h(Checkbox, { label: "Disabled checked checkbox", disabled: true, defaultChecked: true }),
     h(Radio, { label: "Disabled radio", name: "specimen-radio", disabled: true }),
+    h(Radio, { label: "Disabled checked radio", name: "specimen-checked-radio", disabled: true, defaultChecked: true }),
     h(
       "p",
       null,
@@ -211,7 +212,7 @@ for (const theme of themeNames) {
     await selectTheme(page, theme);
     await showSpecimens(page);
     const controls = page.locator("main input[type=checkbox], main input[type=radio]");
-    expect(await controls.count()).toBeGreaterThanOrEqual(8);
+    expect(await controls.count()).toBeGreaterThanOrEqual(9);
     const problems: string[] = [];
     for (const control of await controls.all()) {
       // The browser draws the native control, so the test reads the pixels of a picture of the control and 4 px around it.
