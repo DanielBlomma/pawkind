@@ -1,7 +1,9 @@
 import "@pawkind/design-system/styles.css";
 import "./shell.css";
 import "./browse.css";
+import "./campaign.css";
 import "./demo.css";
+import "./donate.css";
 import "./settings.css";
 
 import { themeCss } from "@pawkind/design-system";

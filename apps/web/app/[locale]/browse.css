@@ -54,24 +54,6 @@
   min-height: var(--pk-min-target);
 }
 
-.browse-progress-text {
-  font-weight: 700;
-}
-
-/* The bar repeats the progress text. The border shows the full target, the fill shows the raised amount. */
-.browse-bar {
-  height: 0.75rem;
-  border: 1px solid var(--pk-color-border);
-  border-radius: var(--pk-radius);
-  background: var(--pk-color-surface-raised);
-  overflow: hidden;
-}
-
-.browse-bar-fill {
-  height: 100%;
-  background: var(--pk-color-primary-action);
-}
-
 .browse-card > .demo-label {
   margin-block-end: var(--pk-space-2);
 }

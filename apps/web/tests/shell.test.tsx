@@ -5,11 +5,12 @@ import { afterEach, expect, test, vi } from "vitest";
 import en from "../messages/en.json";
 import ms from "../messages/ms.json";
 
-// The navigation of next-intl reads the path from Next.js, which a unit test does not have.
-const navigation = vi.hoisted(() => ({ pathname: "/en" }));
+// The navigation of next-intl reads the path and the query from Next.js, which a unit test does not have.
+const navigation = vi.hoisted(() => ({ pathname: "/en", search: "" }));
 vi.mock("next/navigation", async (importOriginal) => ({
   ...(await importOriginal<typeof import("next/navigation")>()),
   usePathname: () => navigation.pathname,
+  useSearchParams: () => new URLSearchParams(navigation.search),
 }));
 
 const { AppShell } = await import("../components/AppShell");
@@ -20,8 +21,9 @@ afterEach(cleanup);
 
 const messages = { en, ms };
 
-function renderShell(locale: "en" | "ms", pathname: string, children: React.ReactNode = null) {
+function renderShell(locale: "en" | "ms", pathname: string, children: React.ReactNode = null, search = "") {
   navigation.pathname = pathname;
+  navigation.search = search;
   return render(
     <NextIntlClientProvider locale={locale} messages={messages[locale]}>
       <AppShell>{children}</AppShell>
@@ -72,6 +74,19 @@ test("the language links keep the current page and have their own lang", () => {
   expect(malay.getAttribute("href")).toBe("/ms/help");
   expect(malay.getAttribute("lang")).toBe("ms");
   expect(malay.getAttribute("aria-current")).toBe("page");
+});
+
+test.each([
+  ["en", "/en/campaigns/milo-vaccines/donate"],
+  ["ms", "/ms/campaigns/milo-vaccines/donate/review"],
+] as const)("in %s, the language links keep the query of %s, so the donation amount stays", (locale, pathname) => {
+  renderShell(locale, pathname, null, "amount=25.5");
+  const nav = screen.getByRole("navigation", { name: messages[locale].Header.language });
+  const path = pathname.slice(3);
+  expect(within(nav).getAllByRole("link").map((link) => link.getAttribute("href"))).toEqual([
+    `/en${path}?amount=25.5`,
+    `/ms${path}?amount=25.5`,
+  ]);
 });
 
 test.each(["en", "ms"] as const)("the help page shows a title and five sections in %s", (locale) => {

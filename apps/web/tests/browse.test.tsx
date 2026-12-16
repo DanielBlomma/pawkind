@@ -39,7 +39,7 @@ test.each([
   expect(within(card).getByText(purpose)).toBeDefined();
   expect(within(card).getByText(progress)).toBeDefined();
   // The bar is not the only signal: it repeats the text and is hidden from screen readers.
-  const bar = card.querySelector(".browse-bar") as HTMLElement;
+  const bar = card.querySelector(".campaign-bar") as HTMLElement;
   expect(bar.getAttribute("aria-hidden")).toBe("true");
   expect((bar.firstChild as HTMLElement).style.width).toBe("24%");
 });
@@ -48,7 +48,7 @@ test("a fully funded campaign shows 100% and a full bar", () => {
   renderPage("en");
   const card = screen.getByRole("link", { name: "Fresh food for Coco" }).closest("li") as HTMLElement;
   expect(within(card).getByText("RM 400 raised of RM 400 (100%)")).toBeDefined();
-  expect((card.querySelector(".browse-bar-fill") as HTMLElement).style.width).toBe("100%");
+  expect((card.querySelector(".campaign-bar-fill") as HTMLElement).style.width).toBe("100%");
 });
 
 test("the search and each filter change the list and the count in the status region", () => {

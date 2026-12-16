@@ -1,7 +1,7 @@
 "use client";
 
 import { Button, Select, TextField } from "@pawkind/design-system";
-import { useFormatter, useLocale, useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 import { useRef, useState } from "react";
 
@@ -17,7 +17,7 @@ import {
   type CampaignFilters,
   type CampaignView,
 } from "../lib/campaigns";
-import { formatMoney } from "../lib/money";
+import { CampaignProgress } from "./CampaignProgress";
 
 /** Screen 1: browse, search and filter the demo campaigns. The list updates on each change. */
 export function BrowsePage() {
@@ -96,8 +96,6 @@ export function BrowsePage() {
 
 function CampaignCard({ view: { campaign, animal, shelter }, locale }: { view: CampaignView; locale: Locale }) {
   const t = useTranslations();
-  const format = useFormatter();
-  const ratio = campaign.target > 0 ? campaign.raised / campaign.target : 0;
   return (
     <li className="pk-card browse-card">
       {/* A mock drawing of the species. It gives no information that the text does not give, so it is decorative. */}
@@ -117,17 +115,7 @@ function CampaignCard({ view: { campaign, animal, shelter }, locale }: { view: C
       </p>
       <p>{t("Browse.facts", { cause: t(`Causes.${campaign.cause}`), species: t(`Species.${animal.species}`) })}</p>
       <p>{campaign.purpose[locale]}</p>
-      <p className="browse-progress-text">
-        {t("Browse.progress", {
-          raised: formatMoney(campaign.raised, locale),
-          target: formatMoney(campaign.target, locale),
-          percent: format.number(ratio, { style: "percent", maximumFractionDigits: 0 }),
-        })}
-      </p>
-      {/* The bar shows the same value as the text above, so it is hidden from screen readers. */}
-      <div className="browse-bar" aria-hidden="true">
-        <div className="browse-bar-fill" style={{ width: `${Math.min(ratio, 1) * 100}%` }} />
-      </div>
+      <CampaignProgress campaign={campaign} />
     </li>
   );
 }

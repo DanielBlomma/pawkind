@@ -72,8 +72,7 @@
     "clear": "Clear search and filters",
     "demoLabel": "Demo",
     "animalAt": "{animal} at {shelter}, {location}",
-    "facts": "{cause} · {species}",
-    "progress": "{raised} raised of {target} ({percent})"
+    "facts": "{cause} · {species}"
   },
   "Species": {
     "cat": "Cat",
@@ -109,5 +108,49 @@
     "submit": "Donate {amount} (simulated)",
     "resultTitle": "Simulated donation",
     "resultText": "You chose {amount} for Milo. This is a simulation. No money moved."
+  },
+  "Campaign": {
+    "demoLabel": "Demo",
+    "imageAlt": "{species, select, cat {A demo drawing of a cat, not a photo of {animal}} dog {A demo drawing of a dog, not a photo of {animal}} rabbit {A demo drawing of a rabbit, not a photo of {animal}} other {A demo drawing, not a photo of {animal}}}",
+    "progress": "{raised} raised of {target} ({percent})",
+    "donate": "Donate to {animal}",
+    "purposeTitle": "What the money pays for",
+    "target": "Target",
+    "raised": "Raised",
+    "verificationTitle": "Who verified the need",
+    "storyTitle": "The story of {animal}",
+    "shelterTitle": "The shelter",
+    "shelterText": "{shelter} in {location}",
+    "updatesTitle": "Latest updates",
+    "noUpdates": "The shelter has not posted an update yet.",
+    "notFoundTitle": "Campaign not found",
+    "notFoundText": "We cannot find this campaign. Check the web address, or find a campaign on the Discover page.",
+    "notFoundLink": "Find a campaign to support"
+  },
+  "Donate": {
+    "title": "Donate to {animal}",
+    "recipient": "{campaign}, by {shelter}",
+    "simulatedLabel": "Simulated",
+    "noticeTitle": "Simulated payment – no real money moves",
+    "noticeText": "You do not need an account. This demo never asks for card details.",
+    "amountLegend": "Choose an amount",
+    "otherOption": "Another amount",
+    "otherLabel": "Amount in RM",
+    "otherHint": "From {min} to {max}, for example 25 or 25.50",
+    "continue": "Continue to check",
+    "errorChoose": "Choose an amount, or choose Another amount and enter it",
+    "errorRequired": "Enter the amount in RM",
+    "errorFormat": "Enter the amount as a number, for example 25 or 25.50",
+    "errorMin": "The amount is too small. Enter an amount from {min} to {max}",
+    "errorMax": "The amount is too large. Enter an amount from {min} to {max}",
+    "backToCampaign": "Back to the campaign",
+    "reviewTitle": "Check your donation",
+    "reviewIntro": "Check the amount and who gets the donation.",
+    "reviewAmount": "Amount",
+    "reviewCampaign": "Campaign",
+    "reviewShelter": "Shelter",
+    "changeAmount": "Change the amount",
+    "backToAmount": "Back to the amount",
+    "reviewNext": "The confirm step comes in a later version of the demo."
   }
 }
