@@ -13,6 +13,7 @@ export const pages = [
   "/help",
   "/campaigns/milo-vaccines",
   "/campaigns/milo-vaccines/donate",
+  "/campaigns/milo-vaccines/donate/review?amount=20",
   "/campaigns/no-such-campaign",
 ] as const;
 
