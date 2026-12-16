@@ -1,0 +1,58 @@
+/* Layout of the donation flow. Colours come from the design system tokens. Mobile first, one column. */
+.donate-notice,
+.donate-error {
+  margin-block: var(--pk-space-3);
+}
+
+.donate-notice .demo-label {
+  margin-block: var(--pk-space-2);
+}
+
+.donate-notice p:last-child {
+  margin-block-end: 0;
+}
+
+.donate-other {
+  max-width: 12rem;
+}
+
+.donate-summary {
+  margin: 0 0 var(--pk-space-4);
+}
+
+.donate-summary > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--pk-space-3);
+  padding-block: var(--pk-space-2);
+  border-block-end: var(--pk-border-width) solid var(--pk-color-border);
+}
+
+.donate-summary dt {
+  flex: 0 0 100%;
+  font-weight: 700;
+}
+
+.donate-summary dd {
+  margin: 0;
+}
+
+.donate-next {
+  margin: 0 0 var(--pk-space-4);
+  padding: 0;
+  list-style: none;
+}
+
+.donate-next p {
+  margin-block: 0 var(--pk-space-3);
+}
+
+/* A short link text ("Taja") still gives a target of 44x44 CSS px or more. */
+.donate-next .campaign-text-link {
+  min-width: var(--pk-min-target);
+}
+
+.donate-follow p {
+  margin-block: var(--pk-space-2) var(--pk-space-3);
+}

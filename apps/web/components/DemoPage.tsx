@@ -5,20 +5,20 @@ import type { Locale } from "../i18n/routing";
 import { formatMoney } from "../lib/money";
 import { DonationForm } from "./DonationForm";
 
-/** The Discover page for now: the demo of the design system and the locales. All text comes from the message files. */
+/** The demo of the simulated donation, below the browse list on the Discover page. All text comes from the message files. */
 export function DemoPage() {
   const t = useTranslations();
   const locale = useLocale() as Locale;
   return (
-    <>
-      <h1>{t("Demo.title")}</h1>
+    <section className="demo-section">
+      <h2>{t("Demo.title")}</h2>
       <p>{t("Demo.intro")}</p>
       <StatusMessage tone="info" title={t("Demo.noticeTitle")}>
         <p>{t("Demo.noticeText")}</p>
       </StatusMessage>
       <Card className="demo-story">
         <p className="demo-label">{t("Demo.demoLabel")}</p>
-        <h2>{t("Demo.storyTitle")}</h2>
+        <h3>{t("Demo.storyTitle")}</h3>
         <p>{t("Demo.storyText")}</p>
         <ul>
           <li>{t("Demo.target", { amount: formatMoney(500, locale) })}</li>
@@ -26,6 +26,6 @@ export function DemoPage() {
         </ul>
         <DonationForm />
       </Card>
-    </>
+    </section>
   );
 }

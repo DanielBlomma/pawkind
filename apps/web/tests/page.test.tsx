@@ -24,7 +24,7 @@ test.each([
 ] as const)("the demo page shows the %s text", (locale, title, legend) => {
   renderPage(locale);
 
-  expect(screen.getByRole("heading", { level: 1, name: title })).toBeDefined();
+  expect(screen.getByRole("heading", { level: 2, name: title })).toBeDefined();
   expect(screen.getByRole("group", { name: legend })).toBeDefined();
   expect(screen.getByRole("radio", { name: "RM\u00a020" })).toBeDefined();
 });
@@ -32,7 +32,7 @@ test.each([
 test("the demo story has a visible Demo label in each locale", () => {
   for (const locale of ["en", "ms"] as const) {
     const { unmount } = renderPage(locale);
-    const story = screen.getByRole("heading", { level: 2, name: messages[locale].Demo.storyTitle }).closest(".pk-card") as HTMLElement;
+    const story = screen.getByRole("heading", { level: 3, name: messages[locale].Demo.storyTitle }).closest(".pk-card") as HTMLElement;
     expect(within(story).getByText("Demo")).toBeDefined();
     unmount();
   }
