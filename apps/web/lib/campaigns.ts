@@ -32,6 +32,11 @@ export interface Animal {
   image: string;
 }
 
+export interface CampaignUpdate {
+  date: string;
+  text: LocalText;
+}
+
 export interface Campaign {
   /** A stable id. The campaign page and the donation flow use it in the URL. */
   id: string;
@@ -43,6 +48,10 @@ export interface Campaign {
   cause: Cause;
   /** The source that verified the need. */
   verification: LocalText;
+  /** The story of the animal, as the shelter wrote it. */
+  story: LocalText;
+  /** The progress updates of the shelter, newest first. The date is YYYY-MM-DD. */
+  updates: CampaignUpdate[];
   /** Amounts in MYR. */
   target: number;
   raised: number;
@@ -91,6 +100,14 @@ export const campaigns: Campaign[] = [
     verification: vetEstimate,
     target: 500,
     raised: 120,
+    story: {
+      en: "Milo is a young cat. A volunteer found him alone near a market in Kuala Lumpur. He is friendly and he eats well.",
+      ms: "Milo ialah seekor kucing muda. Seorang sukarelawan menemuinya bersendirian dekat sebuah pasar di Kuala Lumpur. Dia mesra dan makan dengan baik.",
+    },
+    updates: [
+      { date: "2026-12-12", text: { en: "The vet did the health check. Milo is ready for his first vaccine.", ms: "Doktor veterinar membuat pemeriksaan kesihatan. Milo sedia untuk vaksin pertamanya." } },
+      { date: "2026-12-05", text: { en: "Milo arrived at the shelter and is in a quiet room.", ms: "Milo tiba di pusat perlindungan dan berada di bilik yang tenang." } },
+    ],
   },
   {
     id: "bella-leg-surgery",
@@ -105,6 +122,14 @@ export const campaigns: Campaign[] = [
     verification: vetEstimate,
     target: 3000,
     raised: 1850,
+    story: {
+      en: "Bella is an adult dog. A car hit her near a road in Selangor. She walks on three legs and needs surgery.",
+      ms: "Bella ialah seekor anjing dewasa. Sebuah kereta melanggarnya dekat jalan di Selangor. Dia berjalan dengan tiga kaki dan perlu dibedah.",
+    },
+    updates: [
+      { date: "2026-12-10", text: { en: "The vet set the date for the surgery.", ms: "Doktor veterinar menetapkan tarikh pembedahan." } },
+      { date: "2026-12-02", text: { en: "Bella gets medicine for the pain and rests in a cage.", ms: "Bella mendapat ubat untuk sakit dan berehat di dalam sangkar." } },
+    ],
   },
   {
     id: "coco-food",
@@ -119,6 +144,13 @@ export const campaigns: Campaign[] = [
     verification: shelterRecords,
     target: 400,
     raised: 400,
+    story: {
+      en: "Coco is a rabbit. Her old owner could not keep her. She needs fresh hay and vegetables each day.",
+      ms: "Coco ialah seekor arnab. Pemilik lamanya tidak dapat menjaganya. Dia memerlukan rumput kering dan sayur segar setiap hari.",
+    },
+    updates: [
+      { date: "2026-12-08", text: { en: "The target is complete. Thank you. The shelter bought the hay for three months.", ms: "Sasaran sudah dicapai. Terima kasih. Pusat perlindungan membeli rumput kering untuk tiga bulan." } },
+    ],
   },
   {
     id: "lucky-rescue",
@@ -136,6 +168,13 @@ export const campaigns: Campaign[] = [
     },
     target: 1200,
     raised: 300,
+    story: {
+      en: "Lucky is a young dog. The shelter team found him at the side of a road in Johor.",
+      ms: "Lucky ialah seekor anjing muda. Pasukan pusat perlindungan menemuinya di tepi jalan di Johor.",
+    },
+    updates: [
+      { date: "2026-12-11", text: { en: "Lucky is now at the shelter and eats on his own.", ms: "Lucky kini di pusat perlindungan dan makan sendiri." } },
+    ],
   },
   {
     id: "oyen-sterilisation",
@@ -150,6 +189,13 @@ export const campaigns: Campaign[] = [
     verification: vetEstimate,
     target: 250,
     raised: 75,
+    story: {
+      en: "Oyen is an orange cat. He lives at the shelter and is ready for sterilisation.",
+      ms: "Oyen ialah seekor kucing oren. Dia tinggal di pusat perlindungan dan sedia untuk dimandulkan.",
+    },
+    updates: [
+      { date: "2026-12-09", text: { en: "The vet did the check before the operation.", ms: "Doktor veterinar membuat pemeriksaan sebelum pembedahan." } },
+    ],
   },
   {
     id: "putih-food",
@@ -164,6 +210,11 @@ export const campaigns: Campaign[] = [
     verification: shelterRecords,
     target: 600,
     raised: 0,
+    story: {
+      en: "Putih is a white rabbit. She came to the shelter with two other rabbits.",
+      ms: "Putih ialah seekor arnab putih. Dia datang ke pusat perlindungan bersama dua ekor arnab lain.",
+    },
+    updates: [],
   },
   {
     id: "rimau-eye-treatment",
@@ -178,6 +229,14 @@ export const campaigns: Campaign[] = [
     verification: vetEstimate,
     target: 1500,
     raised: 990,
+    story: {
+      en: "Rimau is a striped cat. He has an infection in his left eye.",
+      ms: "Rimau ialah seekor kucing berbelang. Dia mempunyai jangkitan pada mata kirinya.",
+    },
+    updates: [
+      { date: "2026-12-13", text: { en: "Rimau started the eye drops. The eye is less red.", ms: "Rimau mula menggunakan ubat titis mata. Matanya kurang merah." } },
+      { date: "2026-12-06", text: { en: "The vet found the infection and gave a cost estimate.", ms: "Doktor veterinar menemui jangkitan dan memberi anggaran kos." } },
+    ],
   },
   {
     id: "max-sterilisation",
@@ -192,6 +251,13 @@ export const campaigns: Campaign[] = [
     verification: vetEstimate,
     target: 300,
     raised: 210,
+    story: {
+      en: "Max is a calm adult dog. After his sterilisation, he can go to a new home.",
+      ms: "Max ialah seekor anjing dewasa yang tenang. Selepas dimandulkan, dia boleh pergi ke rumah baharu.",
+    },
+    updates: [
+      { date: "2026-12-07", text: { en: "A family wants to meet Max after the operation.", ms: "Sebuah keluarga mahu berjumpa Max selepas pembedahan." } },
+    ],
   },
 ];
 
@@ -213,6 +279,11 @@ export const campaignViews: CampaignView[] = campaigns.map((campaign) => ({
   animal: byId(animals, campaign.animalId),
   shelter: byId(shelters, campaign.shelterId),
 }));
+
+/** The campaign with this id, or undefined for an unknown id. */
+export function findCampaignView(id: string): CampaignView | undefined {
+  return campaignViews.find((view) => view.campaign.id === id);
+}
 
 /** The search text and the filters of the browse page. An empty string means "all". */
 export interface CampaignFilters {
