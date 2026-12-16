@@ -33,10 +33,12 @@ const test = base.extend<{ errors: { list: string[]; allow: (match: (text: strin
 const messages = (locale: Locale) =>
   JSON.parse(readFileSync(path.join(import.meta.dirname, `../../../apps/web/messages/${locale}.json`), "utf8"));
 
-/** The screenshots of the proof go to BEVIS_DIR, only when it is set. */
-async function proof(page: Page, name: string) {
+/** The screenshots of the proof go to BEVIS_DIR, only when it is set. The picture is the viewport at the given element. */
+async function proof(page: Page, name: string, at: Locator) {
   const dir = process.env.BEVIS_DIR;
-  if (dir) await page.screenshot({ path: path.join(dir, `${name}.png`), fullPage: true });
+  if (!dir) return;
+  await at.evaluate((element) => element.scrollIntoView({ block: "start" }));
+  await page.screenshot({ path: path.join(dir, `${name}.png`) });
 }
 
 const cards = (page: Page) => page.locator(".browse-list > li");
@@ -87,7 +89,7 @@ for (const width of widths) {
         await expect(card.getByText("Demo", { exact: true })).toBeVisible();
         await expect(card.getByText(progressText(locale, campaign.raised, campaign.target), { exact: true })).toBeVisible();
       }
-      if (locale === "en") await proof(page, `k1-${width}`);
+      if (locale === "en") await proof(page, `k1-${width}`, cards(page).first());
     });
   }
 }
@@ -156,7 +158,7 @@ for (const width of widths) {
     await select(page, "en", "speciesLabel").selectOption("cat");
     await select(page, "en", "locationLabel").selectOption("penang");
     await expectList(page, "en", ["rimau-eye-treatment"]);
-    await proof(page, `k2-${width}`);
+    await proof(page, `k2-${width}`, search(page, "en"));
 
     // The search and a filter together.
     await select(page, "en", "locationLabel").selectOption("");
@@ -211,7 +213,7 @@ for (const width of widths) {
       await select(page, locale, "causeLabel").selectOption("medical");
       await expectList(page, locale, []);
       await expect(noResult).toBeVisible();
-      if (locale === "en") await proof(page, `k3-${width}`);
+      if (locale === "en") await proof(page, `k3-${width}`, search(page, locale));
       await clear.click();
       await expectList(page, locale, allIds);
       await expect(search(page, locale)).toHaveValue("");
@@ -245,8 +247,7 @@ for (const width of widths) {
     // Putih has 0% and Coco has 100%: the text gives the value also when the bar is empty or full.
     await expect(page.getByText("RM 0 raised of RM 600 (0%)", { exact: true })).toBeVisible();
     await expect(page.getByText("RM 400 raised of RM 400 (100%)", { exact: true })).toBeVisible();
-    await cards(page).nth(5).scrollIntoViewIfNeeded();
-    await proof(page, `k4-${width}`);
+    await proof(page, `k4-${width}`, cards(page).nth(4));
   });
 }
 
@@ -310,7 +311,7 @@ for (const mode of settingModes) {
       await search(page, locale).fill("zebra");
       await expectList(page, locale, []);
       expect(await overflow(page)).toEqual({ scroll: 0, outside: [] });
-      if (locale === "en" && mode.name === "standard") await proof(page, "k5-320");
+      if (locale === "en" && mode.name === "standard") await proof(page, "k5-320", search(page, locale));
     });
   }
 }
@@ -360,7 +361,7 @@ for (const width of widths) {
     await page.keyboard.press("Tab");
     const clear = page.getByRole("button", { name: messages("ms").Browse.clear });
     await expectVisibleFocus(clear);
-    await proof(page, `k5-${width}`);
+    await proof(page, `k5-${width}`, search(page, "ms"));
     await page.keyboard.press("Enter");
     await expectList(page, "ms", allIds);
     await expectVisibleFocus(search(page, "ms"));
