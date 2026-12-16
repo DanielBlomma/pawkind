@@ -1,0 +1,117 @@
+# PawKind
+
+PawKind is a mobile-first, accessible, multilingual fundraising web app for animal shelters,
+rescuers, donors and company sponsors. PawKind is a working name. All payments are simulated.
+
+## Repository layout
+
+| Folder                   | Content                                                     |
+| ------------------------ | ----------------------------------------------------------- |
+| `apps/web`               | Web app: Next.js (App Router), TypeScript, ESLint, Vitest   |
+| `services/api`           | API: FastAPI on Python 3.12, uv, ruff, mypy, pytest         |
+| `services/workflows`     | Background jobs (later task)                                |
+| `packages/design-system` | Shared design system (later task)                           |
+| `ml/notebooks`           | ML notebooks (later task)                                   |
+| `ml/models`              | ML model artifacts (later task)                             |
+| `infra`                  | Deployment configuration (later task)                       |
+| `tests/e2e`              | End-to-end and accessibility tests (later task)             |
+| `docs`                   | Documentation                                               |
+
+`apps/web` and `packages/design-system` are pnpm workspaces.
+
+## Prerequisites
+
+- Node.js 24 (see `.nvmrc`)
+- pnpm 12: run `corepack enable`. Corepack uses the version in the `packageManager` field of
+  `package.json`.
+- [uv](https://docs.astral.sh/uv/). uv installs Python 3.12 when it is not on your computer.
+- Docker with Docker Compose
+
+## Local setup
+
+1. Clone the repository and go into the folder.
+2. Copy the environment file, then give each variable a value:
+
+   ```sh
+   cp .env.example .env
+   ```
+
+   Never commit `.env`. Use a local password only, not a real credential.
+
+3. Start PostgreSQL 16:
+
+   ```sh
+   docker compose up -d --wait
+   ```
+
+   PostgreSQL listens on `127.0.0.1` at the port in `POSTGRES_PORT`. Stop it with
+   `docker compose down`. Add `-v` to delete the data too.
+
+4. Install the web dependencies and start the web app on http://localhost:3000:
+
+   ```sh
+   pnpm install
+   pnpm dev
+   ```
+
+5. In a second terminal, install the API dependencies and start the API on
+   http://localhost:8000:
+
+   ```sh
+   cd services/api
+   uv sync
+   uv run uvicorn app.main:app --reload --port 8000
+   ```
+
+   Check that the API runs: `curl http://localhost:8000/health` returns `{"status":"ok"}`.
+
+## Checks
+
+The CI runs the same commands on each pull request.
+
+Web app (from the repository root):
+
+```sh
+pnpm lint
+pnpm typecheck
+pnpm test
+pnpm build
+```
+
+API (from `services/api`):
+
+```sh
+uv run ruff check
+uv run ruff format --check
+uv run mypy
+uv run pytest
+```
+
+## Continuous integration
+
+`.github/workflows/ci.yml` runs on each pull request and on each push to `main`. It has two
+jobs:
+
+- `web`: lint, type check, unit tests and build of `apps/web`.
+- `api`: lint, format check, type check and unit tests of `services/api`.
+
+A job fails when a step fails, for example a lint error or a failing test.
+
+## Branch protection (Daniel sets this on GitHub)
+
+Go to **Settings → Branches** (or **Settings → Rules → Rulesets**) and add a rule for `main`:
+
+1. Require a pull request before merging.
+2. Require 1 approval.
+3. Dismiss stale pull request approvals when new commits are pushed.
+4. Require status checks to pass before merging. Select the checks `web` and `api`.
+   GitHub shows the checks after the CI has run one time.
+5. Require branches to be up to date before merging.
+6. Require conversation resolution before merging.
+7. Do not allow force pushes.
+8. Do not allow deletions.
+
+## Secrets
+
+Do not put secrets in the repository. `.env.example` lists each environment variable without a
+value. Keep real values in `.env` (ignored by git) or in GitHub secrets.
