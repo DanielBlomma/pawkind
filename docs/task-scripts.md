@@ -35,8 +35,9 @@ accessibility table, and the consent and data plan for the test persons.
    2 minutes. The observer records each help as "help".
 8. After each task, the facilitator asks: "What was easy? What was difficult?
    What did you expect to see?"
-9. After the session, the facilitator resets the demo data
-   ([section 4](#4-consent-and-data-plan)).
+9. After the session, the facilitator resets the demo data. If the test person
+   agrees, the facilitator also removes the browser preferences of the
+   prototype from the test device ([section 4](#4-consent-and-data-plan)).
 
 **Measure:** the UX target is that at least 80% of the test persons complete
 each core task without help. The report gives the sample size and each
@@ -343,7 +344,26 @@ does not record a face on video.
 | Session notes with the code (P1 to P8), not the name | To find and rank the barriers | Daniel's private research folder | Daniel, and the team for the analysis | Deleted on 31 May 2027 |
 | The setup: device, browser, assistive technology, settings and language | To repeat a barrier | In the session notes | Daniel, and the team for the analysis | Deleted with the session notes |
 | Data typed into the prototype | Necessary for the tasks | The demo database of the prototype | The team | Deleted when the facilitator resets the demo data after each session |
+| Browser preferences of the prototype: theme, larger text, simplified view and reduced motion | The prototype applies the choices of the test person | The localStorage of the browser on the test device, keys `pawkind-theme`, `pawkind-text-size`, `pawkind-view` and `pawkind-motion` (`pawkind-*`). The prototype does not send them to a server. | The test person, on the test device | The demo data reset does not remove them. At the end of the session, the facilitator removes the `pawkind-*` keys with the [removal steps](#remove-the-browser-preferences), if the test person agrees. If the test person does not want the removal, or the removal is not possible, the keys stay on the device until the test person removes them or clears the browser data. |
+| The language of the prototype (`en` or `ms`) | The prototype shows the language that the test person selected | The URL (`/en` or `/ms`) and the `NEXT_LOCALE` session cookie of the browser on the test device. The browser sends both to the prototype server with each request. | The test person on the test device, and the prototype server when it gets a request | The prototype server does not store the language. The browser removes the `NEXT_LOCALE` session cookie when it closes. |
 | Anonymous findings: barriers, completion rates, sample size, quotes with consent | To correct the design and to report the result | `docs/` in the public repo | Everybody | Kept |
+
+### Remove the browser preferences
+
+Remove only the `pawkind-*` keys. Do not clear the other browser data of the
+test person.
+
+- **Desktop browser:** open the prototype, open the console of the developer
+  tools, and run this command:
+
+  ```js
+  Object.keys(localStorage).filter((k) => k.startsWith("pawkind-")).forEach((k) => localStorage.removeItem(k));
+  ```
+
+- **Mobile browser:** connect the phone to a computer, open the remote
+  developer tools for the prototype page, and run the same command in the
+  console. If the remote developer tools are not available, do not remove the
+  site data. Leave the preferences on the device, and tell the test person.
 
 **Data that the team never collects:** age, disability, health, nationality or
 ethnic origin, real card or bank data, and photos of the test person. The

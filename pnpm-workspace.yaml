@@ -1,6 +1,7 @@
 packages:
   - apps/web
   - packages/design-system
+  - tests/e2e
 
 # next-intl depends on these packages for its message extractor, which the app does not use.
 # Their install scripts are not necessary, so they do not run.

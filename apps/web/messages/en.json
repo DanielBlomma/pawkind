@@ -7,11 +7,54 @@
     "language": "Language",
     "theme": "Theme",
     "themeDefault": "Standard",
-    "themeHighContrast": "High contrast"
+    "themeHighContrast": "High contrast",
+    "mainNav": "Main",
+    "skipLink": "Skip to main content"
+  },
+  "Nav": {
+    "discover": "Discover",
+    "shelters": "For shelters",
+    "sponsors": "For sponsors",
+    "settings": "Settings",
+    "help": "Help"
   },
   "Languages": {
     "en": "English",
     "ms": "Bahasa Melayu"
+  },
+  "Footer": {
+    "text": "PawKind is a demo. All payments are simulated. No real money moves."
+  },
+  "Placeholder": {
+    "text": "This page is not ready yet. It comes in a later version of the demo."
+  },
+  "Help": {
+    "title": "Help",
+    "intro": "Short answers about how to use PawKind.",
+    "navTitle": "Find your way",
+    "navText": "Use the menu at the top of each page. With a keyboard, press Tab to go to the next link or control. The first link takes you past the menu to the main content.",
+    "languageTitle": "Change the language",
+    "languageText": "Choose English or Bahasa Melayu at the top of the page. You stay on the same page. We do not choose the language from where you are.",
+    "themeTitle": "Change how the page looks",
+    "themeText": "Choose a theme at the top of the page. High contrast makes text and borders darker. Your browser keeps your choice on this device.",
+    "settingsTitle": "Accessibility settings",
+    "settingsText": "Open Settings in the menu. You can choose high contrast, larger text, a simplified view and reduced motion. A change of the language does not change these settings.",
+    "moneyTitle": "Payments are simulated",
+    "moneyText": "PawKind is a demo. No real money moves. Do not enter real card details."
+  },
+  "Settings": {
+    "title": "Accessibility settings",
+    "intro": "Change how PawKind looks and moves. A change applies at once.",
+    "legend": "Display and motion",
+    "contrastLabel": "High contrast",
+    "contrastHint": "Black text and borders on a white background.",
+    "largeTextLabel": "Larger text",
+    "largeTextHint": "Makes all text and controls bigger.",
+    "simplifiedLabel": "Simplified view",
+    "simplifiedHint": "One column, a simple menu and more space. All functions stay.",
+    "reducedMotionLabel": "Reduced motion",
+    "reducedMotionHint": "No animation and no moving content.",
+    "note": "At first, PawKind uses the contrast and motion settings of your device. Your browser keeps your choices on this device only. PawKind does not send them anywhere."
   },
   "Demo": {
     "title": "Help an animal in a few steps",
