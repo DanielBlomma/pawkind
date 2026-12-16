@@ -76,9 +76,10 @@
 
 /*
  * A narrow screen: smaller headings, so a long word fits on one line, also with larger text.
- * Else overflow-wrap breaks the word without a hyphen, for example "kebolehcapaian" at 320 CSS px.
+ * Else overflow-wrap breaks the word without a hyphen, for example "kebolehcapaian" from 320 to 400 CSS px.
+ * The breakpoint is 25rem, not 24rem: with larger text, 24rem let the word break at 385 and 390 CSS px.
  */
-@media (max-width: 24rem) {
+@media (max-width: 25rem) {
   h1 {
     font-size: 1.4em;
   }
