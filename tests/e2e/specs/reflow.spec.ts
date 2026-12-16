@@ -30,6 +30,26 @@ for (const viewport of viewports) {
             });
             expect(result).toEqual({ scroll: 0, outside: [] });
           });
+
+          test(`/${locale}${path} has no heading word that breaks inside the word (${mode.name})`, async ({ page }) => {
+            await saveSettings(page, mode.storage);
+            await page.goto(`/${locale}${path}`);
+            // overflow-wrap breaks a long word without a hyphen. Each word must fit on one line of its heading.
+            const broken = await page.locator("h1, h2").evaluateAll((headings) =>
+              headings.flatMap((heading) =>
+                (heading.textContent ?? "").split(/\s+/).filter((word) => {
+                  const probe = document.createElement("span");
+                  probe.style.whiteSpace = "nowrap";
+                  probe.textContent = word;
+                  heading.append(probe);
+                  const tooWide = probe.getBoundingClientRect().width > heading.clientWidth + 0.5;
+                  probe.remove();
+                  return tooWide;
+                }),
+              ),
+            );
+            expect(broken).toEqual([]);
+          });
         }
       }
     }
