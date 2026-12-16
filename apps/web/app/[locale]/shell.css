@@ -3,15 +3,16 @@
 /* The skip link is hidden until it gets the keyboard focus. */
 .shell-skip-link {
   position: absolute;
-  inset-block-start: 0;
-  inset-inline-start: 0;
+  /* Space around the link, so its focus outline shows on all four sides. */
+  inset-block-start: var(--pk-space-2);
+  inset-inline-start: var(--pk-space-2);
   z-index: 1;
   display: inline-flex;
   align-items: center;
   min-height: var(--pk-min-target);
   padding: var(--pk-space-2) var(--pk-space-3);
   background: var(--pk-color-surface-raised);
-  transform: translateY(-200%);
+  transform: translateY(-300%);
 }
 
 .shell-skip-link:focus {

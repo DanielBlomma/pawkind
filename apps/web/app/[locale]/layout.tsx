@@ -25,8 +25,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Omit<Props, "children">): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "Metadata" });
-  // Each page gives its own title, for example "Help – PawKind demo".
-  return { title: { default: t("title"), template: `%s – ${t("title")}` } };
+  return { title: t("title") };
 }
 
 export default async function LocaleLayout({ children, params }: Props) {

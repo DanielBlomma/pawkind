@@ -68,6 +68,7 @@ test("each main navigation link opens its page and marks it as current", async (
     await expect(page).toHaveURL(path);
     await expect(nav.getByRole("link", { name })).toHaveAttribute("aria-current", "page");
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(page).toHaveTitle(`${name} – PawKind demo`);
   }
 });
 
