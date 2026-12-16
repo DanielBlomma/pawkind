@@ -56,6 +56,42 @@
     "reducedMotionHint": "No animation and no moving content.",
     "note": "At first, PawKind uses the contrast and motion settings of your device. Your browser keeps your choices on this device only. PawKind does not send them anywhere."
   },
+  "Browse": {
+    "title": "Find an animal to help",
+    "intro": "Each campaign pays for one need of one animal. Search or filter the list, then open a campaign.",
+    "searchLabel": "Search campaigns",
+    "searchHint": "Animal name, shelter or need",
+    "speciesLabel": "Animal",
+    "allSpecies": "All animals",
+    "locationLabel": "Location",
+    "allLocations": "All locations",
+    "causeLabel": "Type of help",
+    "allCauses": "All types of help",
+    "results": "{count, plural, =0 {No campaigns found} one {# campaign found} other {# campaigns found}}",
+    "noResults": "No campaign matches your search and filters. Clear them to see all campaigns.",
+    "clear": "Clear search and filters",
+    "demoLabel": "Demo",
+    "animalAt": "{animal} at {shelter}, {location}",
+    "facts": "{cause} · {species}",
+    "progress": "{raised} raised of {target} ({percent})"
+  },
+  "Species": {
+    "cat": "Cat",
+    "dog": "Dog",
+    "rabbit": "Rabbit"
+  },
+  "Locations": {
+    "kuala-lumpur": "Kuala Lumpur",
+    "selangor": "Selangor",
+    "penang": "Penang",
+    "johor": "Johor"
+  },
+  "Causes": {
+    "medical": "Medical care",
+    "food": "Food and care",
+    "sterilisation": "Sterilisation",
+    "rescue": "Rescue"
+  },
   "Demo": {
     "title": "Help an animal in a few steps",
     "intro": "Choose an amount, check it and confirm. You can change the language and the theme at the top of the page.",
