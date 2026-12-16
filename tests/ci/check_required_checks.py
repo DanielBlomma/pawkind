@@ -12,7 +12,12 @@ import sys
 from pathlib import Path
 
 ci = Path(".github/workflows/ci.yml").read_text(encoding="utf-8")
-jobs = set(re.findall(r"^    name: (\S+)$", ci.split("\njobs:\n", 1)[1], re.M))
+# Each job block starts with "  <id>:". GitHub shows its name, else its id.
+blocks = re.split(r"^  ([A-Za-z0-9_-]+):[ \t]*$", ci.split("\njobs:\n", 1)[1], flags=re.M)
+jobs = set()
+for job_id, body in zip(blocks[1::2], blocks[2::2], strict=True):
+    name = re.search(r"^    name:[ \t]*(\S+)[ \t]*$", body, re.M)
+    jobs.add(name.group(1) if name else job_id)
 
 readme = Path("README.md").read_text(encoding="utf-8")
 steps = [line for line in readme.splitlines() if line.startswith("4. Require status checks")]
