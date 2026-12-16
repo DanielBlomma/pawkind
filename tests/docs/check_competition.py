@@ -24,7 +24,6 @@ OFFICIAL_LINK = re.compile(
     r"(petfinder-ai-fur-good|petfinder-pawpularity-score)/(overview|rules|data)$"
 )
 LINK = re.compile(r"\[[^\]]+\]\(([^)\s]*)\)")
-SECTION = re.compile(r"^## (\d+)\. ")
 
 # Facts from plan sections 1 and 11 and from the task. Each regex must match one fact row
 # (lower case). The fact row also needs a value, a source link and a status.
@@ -63,8 +62,22 @@ REQUIRED = {
     "notebook publication": r"automatic publication",
     "license of the Pawpularity data": r"license of the data \|",
     "allowed use of the Pawpularity data": r"\| allowed use \|",
-    # Fur Good rule C.6.b: each participant licenses the submission, not only the winners.
-    "participant license (rule C.6.b)": r"participant.*c\.6\.b",
+    # Fur Good rule C.6.b: each participant licenses the submission and the source code, not only the winners.
+    "participant license (rule C.6.b)": (
+        r"\| each participant licenses (the|its|their) submission and (the )?source code[^|]*osi[^|]*\|.*c\.6\.b"
+    ),
+}
+
+# Each provisional fact (the start of its fact name, lower case) and the title of its item in "Daniel must confirm".
+# A new provisional fact fails until it is added here and to the list.
+DANIEL_ITEMS = {
+    "anticipated winners announcement": "end of judging",
+    "entry deadline and team merger deadline": "entry deadline and team merger deadline",
+    "how long the live demo stays online": "end of judging",
+    "runtime, accelerator and internet limits": "notebook limits",
+    "files in the starter folders": "files in the starter data folders",
+    "pawpularity photos in the public live demo": "pawpularity photos in the public live demo",
+    "a model trained on the pawpularity data": "a model trained on the pawpularity data",
 }
 
 DATE = r"(\d{1,2} [A-Z][a-z]+ \d{4} \d{2}:\d{2})"
@@ -86,13 +99,9 @@ def check(text: str) -> list[str]:
     lines = text.splitlines()
 
     # The fact rows: the rows of each table whose last column is "Status".
-    rows: list[tuple[int, str, str, list[str]]] = []  # (line number, section, line, cells)
-    section = ""
+    rows: list[tuple[int, str, list[str]]] = []  # (line number, line, cells)
     in_fact_table = False
     for number, line in enumerate(lines, start=1):
-        heading = SECTION.match(line)
-        if heading:
-            section = heading.group(1)
         if not line.startswith("|"):
             in_fact_table = False
             continue
@@ -101,12 +110,12 @@ def check(text: str) -> list[str]:
             in_fact_table = True
             continue
         if in_fact_table and not set(line) <= set("|-: "):
-            rows.append((number, section, line, row))
+            rows.append((number, line, row))
 
     if not rows:
         errors.append("no fact table with a Status column")
 
-    for number, _, _, row in rows:
+    for number, _, row in rows:
         where = f"line {number} ({row[0]!r})"
         if len(row) != 4:
             errors.append(f"{where}: {len(row)} columns, expected 4 (fact, value, source, status)")
@@ -124,29 +133,26 @@ def check(text: str) -> list[str]:
                 if not OFFICIAL_LINK.match(link):
                     errors.append(f"{where}: confirmed fact with a link that is not an official Kaggle page: {link}")
 
-    lower_rows = [line.lower() for _, _, line, _ in rows]
+    lower_rows = [line.lower() for _, line, _ in rows]
     for name, pattern in REQUIRED.items():
         if not any(re.search(pattern, row) for row in lower_rows):
             errors.append(f"required fact missing: {name}")
 
-    # "Daniel must confirm": each section with a provisional fact has an item that refers to it.
+    # "Daniel must confirm": each provisional fact has its item in the list.
     match = re.search(r"^## Daniel must confirm\n(.*?)(?=^## |\Z)", text, re.M | re.S)
     if not match:
         errors.append('the list "Daniel must confirm" is missing')
     else:
-        items = re.findall(r"^\d+\. (.*?)(?=^\d+\. |\Z)", match.group(1), re.M | re.S)
-        covered: set[str] = set()
-        for item in items:
-            refs = re.search(r"\(sections? ([\d, and]+)\)", item)
-            if refs:
-                covered.update(re.findall(r"\d+", refs.group(1)))
-        for number, sec, _, row in rows:
-            if row[-1] == "provisional" and sec not in covered:
-                errors.append(
-                    f"line {number} ({row[0]!r}): provisional fact in section {sec}, "
-                    'but no item in "Daniel must confirm" refers to that section'
-                )
-        if not items:
+        titles = [t.strip().rstrip(".").lower() for t in re.findall(r"^\d+\. \*\*(.+?)\*\*", match.group(1), re.M)]
+        for number, _, row in rows:
+            if row[-1] != "provisional":
+                continue
+            item = next((v for k, v in DANIEL_ITEMS.items() if row[0].lower().startswith(k)), None)
+            if item is None:
+                errors.append(f"line {number} ({row[0]!r}): provisional fact that this script does not know; add it to DANIEL_ITEMS")
+            elif item not in titles:
+                errors.append(f'line {number} ({row[0]!r}): provisional fact without the item "{item}" in "Daniel must confirm"')
+        if not titles:
             errors.append('the list "Daniel must confirm" has no items')
 
     # Swedish time: calculated again from the UTC time.
@@ -154,8 +160,8 @@ def check(text: str) -> list[str]:
         for utc_text, swedish_text, zone in UTC_SWEDISH_PAIR.findall(line):
             if (swedish_text, zone) != stockholm(utc_text):
                 errors.append(f"line {number}: {utc_text} UTC is {stockholm(utc_text)}, not {swedish_text} {zone}")
-    deadline = next((r for _, _, _, r in rows if r[0].lower().startswith("final submission deadline (utc)")), None)
-    swedish = next((r for _, _, _, r in rows if r[0].lower().startswith("final submission deadline (swedish")), None)
+    deadline = next((r for _, _, r in rows if r[0].lower().startswith("final submission deadline (utc)")), None)
+    swedish = next((r for _, _, r in rows if r[0].lower().startswith("final submission deadline (swedish")), None)
     if deadline and swedish:
         utc_found = re.search(DATE + " UTC", deadline[1])
         swedish_found = re.search(DATE + r" (CET|CEST)", swedish[1])
