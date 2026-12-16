@@ -8,20 +8,29 @@ export const presetAmounts = [20, 50, 100] as const;
  */
 export const amountLimits = { min: 5, max: 10_000 } as const;
 
-export type AmountError = "required" | "format" | "min" | "max";
+/** "comma" is a comma in a wrong place or as a decimal mark, for example "25,50". */
+export type AmountError = "required" | "format" | "comma" | "min" | "max";
 
 export type AmountResult = { amount: number } | { error: AmountError };
 
-/** Digits with 0 to 2 decimals, after an optional "RM" prefix. For example "20", "25.5", "RM 25.50". */
-const amountPattern = /^(?:rm\s*)?(\d+(?:\.\d{1,2})?)$/i;
+const prefix = /^rm\s*/i;
+/**
+ * Digits with 0 to 2 decimals. A comma is allowed only between groups of three digits (en-MY and ms-MY),
+ * for example "20", "25.5", "1,000" or "10,000.00". Daniel decided the comma rules (choice A).
+ */
+const amountPattern = /^(\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{1,2})?$/;
+const plainNumber = /^\d+(?:\.\d{1,2})?$/;
 
 /** Reads an amount that the donor typed, or that came in the URL. */
 export function parseAmount(text: string | undefined): AmountResult {
-  const value = (text ?? "").trim();
+  const value = (text ?? "").trim().replace(prefix, "");
   if (value === "") return { error: "required" };
-  const match = amountPattern.exec(value);
-  if (!match) return { error: "format" };
-  const amount = Number(match[1]);
+  if (!amountPattern.test(value)) {
+    // A number with a comma in a wrong place gets its own error, so the donor knows what to change.
+    const commaOnly = value.includes(",") && plainNumber.test(value.replaceAll(",", ""));
+    return { error: commaOnly ? "comma" : "format" };
+  }
+  const amount = Number(value.replaceAll(",", ""));
   if (amount < amountLimits.min) return { error: "min" };
   if (amount > amountLimits.max) return { error: "max" };
   return { amount };

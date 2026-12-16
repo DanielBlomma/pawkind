@@ -49,6 +49,7 @@ function AmountForm({ campaignId, initialAmount }: { campaignId: string; initial
   const errorText: Record<AmountError, string> = {
     required: t("errorRequired"),
     format: t("errorFormat"),
+    comma: t("errorComma"),
     min: t("errorMin", limits),
     max: t("errorMax", limits),
   };

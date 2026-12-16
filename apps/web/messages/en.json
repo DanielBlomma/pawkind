@@ -141,6 +141,7 @@
     "errorChoose": "Choose an amount, or choose Another amount and enter it",
     "errorRequired": "Enter the amount in RM",
     "errorFormat": "Enter the amount as a number, for example 25 or 25.50",
+    "errorComma": "Use a full stop for cents, for example 25.50",
     "errorMin": "The amount is too small. Enter an amount from {min} to {max}",
     "errorMax": "The amount is too large. Enter an amount from {min} to {max}",
     "backToCampaign": "Back to the campaign",
