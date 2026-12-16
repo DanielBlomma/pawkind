@@ -1,0 +1,245 @@
+/*
+ * PawKind base styles. The values come from the CSS custom properties that themeCss() makes.
+ * Mobile first: the base rules work from 320 CSS px. No function needs hover or drag.
+ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--pk-color-surface);
+  color: var(--pk-color-foreground);
+  font-family: var(--pk-font-family);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+/* Focus: an outline with an offset, so it sits on the surface around the control. */
+:focus-visible {
+  outline: var(--pk-focus-width) solid var(--pk-color-focus);
+  outline-offset: var(--pk-focus-offset);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+.pk-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Button */
+.pk-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--pk-space-2);
+  min-width: var(--pk-min-target);
+  min-height: var(--pk-min-target);
+  padding: var(--pk-space-2) var(--pk-space-3);
+  border: var(--pk-border-width) solid var(--pk-color-primary-action);
+  border-radius: var(--pk-radius);
+  font: inherit;
+  font-weight: 700;
+  text-align: center;
+  cursor: pointer;
+}
+
+.pk-button--primary {
+  background: var(--pk-color-primary-action);
+  color: var(--pk-color-on-primary-action);
+}
+
+.pk-button--secondary {
+  background: var(--pk-color-surface-raised);
+  color: var(--pk-color-primary-action);
+}
+
+.pk-button:disabled {
+  border-style: dashed;
+  border-color: var(--pk-color-disabled-border);
+  background: var(--pk-color-disabled-surface);
+  color: var(--pk-color-disabled-foreground);
+  cursor: not-allowed;
+}
+
+/* Link: always underlined, so the link does not show by colour alone. */
+.pk-link {
+  color: var(--pk-color-link);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+/* Form fields */
+.pk-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pk-space-1);
+  margin-block-end: var(--pk-space-3);
+}
+
+.pk-label,
+.pk-legend {
+  font-weight: 700;
+}
+
+.pk-hint {
+  color: var(--pk-color-foreground-muted);
+}
+
+.pk-input,
+.pk-select {
+  width: 100%;
+  max-width: 30rem;
+  min-height: var(--pk-min-target);
+  padding: var(--pk-space-2);
+  border: var(--pk-border-width) solid var(--pk-color-border);
+  border-radius: var(--pk-radius);
+  background: var(--pk-color-surface-raised);
+  color: var(--pk-color-foreground);
+  font: inherit;
+}
+
+.pk-input[aria-invalid="true"],
+.pk-select[aria-invalid="true"] {
+  border-width: var(--pk-error-border-width);
+  border-color: var(--pk-color-danger);
+}
+
+.pk-input:disabled,
+.pk-select:disabled {
+  border-style: dashed;
+  border-color: var(--pk-color-disabled-border);
+  background: var(--pk-color-disabled-surface);
+  color: var(--pk-color-disabled-foreground);
+}
+
+.pk-error {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--pk-space-1);
+  color: var(--pk-color-danger);
+  font-weight: 700;
+}
+
+/* Checkbox and radio: the native control with a label row of 44 CSS px or more. */
+.pk-fieldset {
+  margin: 0 0 var(--pk-space-3);
+  padding: 0;
+  border: 0;
+}
+
+.pk-choice {
+  display: flex;
+  align-items: center;
+  gap: var(--pk-space-2);
+  min-height: var(--pk-min-target);
+  cursor: pointer;
+}
+
+.pk-choice input {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin: 0;
+  accent-color: var(--pk-color-primary-action);
+}
+
+.pk-choice:has(input:disabled) {
+  color: var(--pk-color-disabled-foreground);
+  cursor: not-allowed;
+}
+
+/* Status message: an icon and a title text, not only a colour. */
+.pk-status {
+  display: flex;
+  gap: var(--pk-space-2);
+  padding: var(--pk-space-3);
+  border: var(--pk-border-width) solid;
+  border-inline-start-width: 0.5rem;
+  border-radius: var(--pk-radius);
+  color: var(--pk-color-foreground);
+}
+
+.pk-status__icon {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.pk-status__title {
+  margin: 0;
+  font-weight: 700;
+}
+
+.pk-status--info {
+  border-color: var(--pk-color-info);
+  background: var(--pk-color-info-surface);
+}
+
+.pk-status--success {
+  border-color: var(--pk-color-success);
+  background: var(--pk-color-success-surface);
+}
+
+.pk-status--warning {
+  border-color: var(--pk-color-warning);
+  background: var(--pk-color-warning-surface);
+}
+
+.pk-status--danger {
+  border-color: var(--pk-color-danger);
+  background: var(--pk-color-danger-surface);
+}
+
+.pk-status--info .pk-status__icon,
+.pk-status--info .pk-status__title {
+  color: var(--pk-color-info);
+}
+
+.pk-status--success .pk-status__icon,
+.pk-status--success .pk-status__title {
+  color: var(--pk-color-success);
+}
+
+.pk-status--warning .pk-status__icon,
+.pk-status--warning .pk-status__title {
+  color: var(--pk-color-warning);
+}
+
+.pk-status--danger .pk-status__icon,
+.pk-status--danger .pk-status__title {
+  color: var(--pk-color-danger);
+}
+
+/* Card */
+.pk-card {
+  padding: var(--pk-space-3);
+  border: 1px solid var(--pk-color-border);
+  border-radius: var(--pk-radius);
+  background: var(--pk-color-surface-raised);
+  color: var(--pk-color-foreground);
+}
+
+@media (min-width: 40rem) {
+  .pk-card {
+    padding: var(--pk-space-4);
+  }
+}

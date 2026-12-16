@@ -1,0 +1,34 @@
+{
+  "Metadata": {
+    "title": "PawKind demo"
+  },
+  "Header": {
+    "brand": "PawKind",
+    "language": "Language",
+    "theme": "Theme",
+    "themeDefault": "Standard",
+    "themeHighContrast": "High contrast"
+  },
+  "Languages": {
+    "en": "English",
+    "ms": "Bahasa Melayu"
+  },
+  "Demo": {
+    "title": "Help an animal in a few steps",
+    "intro": "Choose an amount, check it and confirm. You can change the language and the theme at the top of the page.",
+    "noticeTitle": "Demo page",
+    "noticeText": "This page uses demo data. All payments are simulated. No real money moves.",
+    "demoLabel": "Demo",
+    "storyTitle": "Milo needs vaccines",
+    "storyText": "Milo is a young cat at a shelter in Kuala Lumpur. The shelter needs money for his vaccines.",
+    "target": "Target: {amount}",
+    "raised": "Raised: {amount}",
+    "amountLegend": "Choose an amount",
+    "messageLabel": "Message to the shelter (optional)",
+    "messageHint": "This demo does not send the message.",
+    "anonymousLabel": "Do not show my name",
+    "submit": "Donate {amount} (simulated)",
+    "resultTitle": "Simulated donation",
+    "resultText": "You chose {amount} for Milo. This is a simulation. No money moved."
+  }
+}
