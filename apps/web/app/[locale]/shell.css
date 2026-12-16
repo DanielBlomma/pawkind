@@ -74,6 +74,20 @@
   overflow-wrap: anywhere;
 }
 
+/*
+ * A narrow screen: smaller headings, so a long word fits on one line, also with larger text.
+ * Else overflow-wrap breaks the word without a hyphen, for example "kebolehcapaian" at 320 CSS px.
+ */
+@media (max-width: 24rem) {
+  h1 {
+    font-size: 1.4em;
+  }
+
+  h2 {
+    font-size: 1.2em;
+  }
+}
+
 /* The main element gets the focus from the skip link only. It is not a control, so it has no outline. */
 .shell-main:focus {
   outline: none;

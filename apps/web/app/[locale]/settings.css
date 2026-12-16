@@ -49,11 +49,3 @@
   margin: 0;
   padding-inline-start: calc(1.5rem + var(--pk-space-2));
 }
-
-/*
- * Larger text on a narrow screen: the main heading grows only up to 9vw, so a long word fits on one line.
- * Else overflow-wrap breaks the word without a hyphen, for example "kebolehcapaian" at 320 CSS px.
- */
-:root[data-text-size="large"] h1 {
-  font-size: min(2em, 9vw);
-}
