@@ -43,6 +43,7 @@
   max-width: 40rem;
   margin: 0 auto;
   padding: var(--pk-space-3);
+  overflow-wrap: anywhere;
 }
 
 .demo-story {
@@ -56,4 +57,8 @@
   border: var(--pk-border-width) solid var(--pk-color-foreground);
   border-radius: var(--pk-radius);
   font-weight: 700;
+}
+
+.demo-result:not(:empty) {
+  margin-block-start: var(--pk-space-3);
 }

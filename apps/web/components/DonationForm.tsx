@@ -43,7 +43,7 @@ export function DonationForm() {
       <TextField label={t("messageLabel")} hint={t("messageHint")} name="message" />
       <Checkbox label={t("anonymousLabel")} name="anonymous" />
       <Button type="submit">{t("submit", { amount: money })}</Button>
-      <div aria-live="polite">
+      <div className="demo-result" aria-live="polite">
         {done ? (
           <StatusMessage tone="success" title={t("resultTitle")}>
             <p>{t("resultText", { amount: money })}</p>
