@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { locales, pages, saveSettings, settingModes } from "./pages";
+import { locales, pages, saveReceipt, saveSettings, settingModes } from "./pages";
 
 // 320 CSS px is the smallest mobile width. 1280x720 at 200% zoom gives the same CSS width as 640x360.
 const viewports = [
@@ -17,7 +17,10 @@ for (const viewport of viewports) {
         for (const path of pages) {
           test(`/${locale}${path} has no horizontal scroll and no content outside the page (${mode.name})`, async ({ page }) => {
             await saveSettings(page, mode.storage);
+            await saveReceipt(page);
             await page.goto(`/${locale}${path}`);
+            // The receipt page shows its content after the browser reads the storage.
+            await expect(page.locator("main h1")).toBeVisible();
             const result = await page.evaluate(() => {
               const width = document.documentElement.clientWidth;
               const outside = [...document.body.querySelectorAll("*")]
@@ -33,7 +36,10 @@ for (const viewport of viewports) {
 
           test(`/${locale}${path} has no heading word that breaks inside the word (${mode.name})`, async ({ page }) => {
             await saveSettings(page, mode.storage);
+            await saveReceipt(page);
             await page.goto(`/${locale}${path}`);
+            // The receipt page shows its content after the browser reads the storage.
+            await expect(page.locator("main h1")).toBeVisible();
             // overflow-wrap breaks a long word without a hyphen. Each word must fit on one line of its heading.
             const broken = await page.locator("h1, h2").evaluateAll((headings) =>
               headings.flatMap((heading) =>

@@ -14,6 +14,8 @@ export const pages = [
   "/campaigns/milo-vaccines",
   "/campaigns/milo-vaccines/donate",
   "/campaigns/milo-vaccines/donate/review?amount=20",
+  "/campaigns/milo-vaccines/donate/receipt?ref=SIM-PAGE-TEST",
+  "/campaigns/milo-vaccines/donate/receipt?ref=SIM-NONE-NONE",
   "/campaigns/no-such-campaign",
 ] as const;
 
@@ -31,4 +33,12 @@ export async function saveSettings(page: Page, storage: Record<string, string>) 
   await page.addInitScript((values) => {
     for (const [key, value] of Object.entries(values)) localStorage.setItem(key, value);
   }, storage);
+}
+
+/** A receipt in the sessionStorage of the tab before each page load, so the receipt page has a receipt to show. */
+export async function saveReceipt(page: Page) {
+  await page.addInitScript(() => {
+    const receipt = { reference: "SIM-PAGE-TEST", campaignId: "milo-vaccines", amount: 20, date: "2026-12-16" };
+    sessionStorage.setItem("pawkind-receipts", JSON.stringify({ [receipt.reference]: receipt }));
+  });
 }
