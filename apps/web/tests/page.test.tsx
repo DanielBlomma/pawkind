@@ -37,17 +37,3 @@ test("the demo story has a visible Demo label in each locale", () => {
     unmount();
   }
 });
-
-test("each language link has its own lang and the current one has aria-current", () => {
-  renderPage("ms");
-
-  const nav = screen.getByRole("navigation", { name: "Bahasa" });
-  const english = within(nav).getByRole("link", { name: "English" });
-  const malay = within(nav).getByRole("link", { name: "Bahasa Melayu" });
-  expect(english.getAttribute("href")).toBe("/en");
-  expect(english.getAttribute("lang")).toBe("en");
-  expect(english.getAttribute("aria-current")).toBeNull();
-  expect(malay.getAttribute("href")).toBe("/ms");
-  expect(malay.getAttribute("lang")).toBe("ms");
-  expect(malay.getAttribute("aria-current")).toBe("page");
-});

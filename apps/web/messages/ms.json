@@ -7,11 +7,38 @@
     "language": "Bahasa",
     "theme": "Tema",
     "themeDefault": "Standard",
-    "themeHighContrast": "Kontras tinggi"
+    "themeHighContrast": "Kontras tinggi",
+    "mainNav": "Utama",
+    "skipLink": "Langkau ke kandungan utama"
+  },
+  "Nav": {
+    "discover": "Teroka",
+    "shelters": "Untuk pusat perlindungan",
+    "sponsors": "Untuk penaja",
+    "settings": "Tetapan",
+    "help": "Bantuan"
   },
   "Languages": {
     "en": "English",
     "ms": "Bahasa Melayu"
+  },
+  "Footer": {
+    "text": "PawKind ialah demo. Semua bayaran ialah simulasi. Tiada wang sebenar dipindahkan."
+  },
+  "Placeholder": {
+    "text": "Halaman ini belum siap. Ia akan datang dalam versi demo yang akan datang."
+  },
+  "Help": {
+    "title": "Bantuan",
+    "intro": "Jawapan ringkas tentang cara menggunakan PawKind.",
+    "navTitle": "Cari jalan anda",
+    "navText": "Gunakan menu di bahagian atas setiap halaman. Dengan papan kekunci, tekan Tab untuk pergi ke pautan atau kawalan seterusnya. Pautan pertama membawa anda terus ke kandungan utama.",
+    "languageTitle": "Tukar bahasa",
+    "languageText": "Pilih English atau Bahasa Melayu di bahagian atas halaman. Anda kekal di halaman yang sama. Kami tidak memilih bahasa berdasarkan lokasi anda.",
+    "themeTitle": "Tukar rupa halaman",
+    "themeText": "Pilih tema di bahagian atas halaman. Kontras tinggi menjadikan teks dan sempadan lebih gelap. Pelayar anda menyimpan pilihan anda pada peranti ini.",
+    "moneyTitle": "Bayaran ialah simulasi",
+    "moneyText": "PawKind ialah demo. Tiada wang sebenar dipindahkan. Jangan masukkan butiran kad sebenar."
   },
   "Demo": {
     "title": "Bantu haiwan dalam beberapa langkah",

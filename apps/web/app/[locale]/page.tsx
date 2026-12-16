@@ -1,8 +1,17 @@
 import { setRequestLocale } from "next-intl/server";
 
 import { DemoPage } from "../../components/DemoPage";
+import { pageMetadata } from "../../lib/pageTitle";
 
-export default async function LocalePage({ params }: { params: Promise<{ locale: string }> }) {
+interface Props {
+  params: Promise<{ locale: string }>;
+}
+
+export function generateMetadata({ params }: Props) {
+  return pageMetadata(params, "discover");
+}
+
+export default async function LocalePage({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
   return <DemoPage />;

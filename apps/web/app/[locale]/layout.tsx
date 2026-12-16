@@ -1,4 +1,5 @@
 import "@pawkind/design-system/styles.css";
+import "./shell.css";
 import "./demo.css";
 
 import { themeCss } from "@pawkind/design-system";
@@ -8,6 +9,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 
+import { AppShell } from "../../components/AppShell";
 import { routing } from "../../i18n/routing";
 import { themeScript } from "../../lib/theme";
 
@@ -23,7 +25,8 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Omit<Props, "children">): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "Metadata" });
-  return { title: t("title") };
+  // Each page gives its own title, for example "Help – PawKind demo".
+  return { title: { default: t("title"), template: `%s – ${t("title")}` } };
 }
 
 export default async function LocaleLayout({ children, params }: Props) {
@@ -41,7 +44,9 @@ export default async function LocaleLayout({ children, params }: Props) {
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body>
-        <NextIntlClientProvider>{children}</NextIntlClientProvider>
+        <NextIntlClientProvider>
+          <AppShell>{children}</AppShell>
+        </NextIntlClientProvider>
       </body>
     </html>
   );
