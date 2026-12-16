@@ -104,14 +104,15 @@ Source: example journey 2 and the shelter P0 journey in
 - The fact card has: the name of the animal, the species, the need (for
   example a leg operation), the funding target (RM 1,500) and the evidence
   (a demo vet estimate).
-- The demo data has the draft function ready. The draft contains one
-  statement that the test person must correct.
+- The demo data has the draft function ready. The draft contains only the
+  facts from the fact card (memory #2132).
 
 **Task text (read aloud)**
 
 > You work at an animal shelter. Make a campaign for the animal on this card,
 > with this photo. Make sure that the text is correct before the campaign is
-> public. Then tell the donors that the animal had a check-up.
+> public, and add one sentence of your own that thanks the donors. Then tell
+> the donors that the animal had a check-up.
 
 **Expected steps (observer only)**
 
@@ -119,20 +120,21 @@ Source: example journey 2 and the shelter P0 journey in
 2. Upload the demo photo, enter the facts from the fact card and the funding
    target, and add the evidence [screen 5].
 3. Read the draft and the photo recommendations [screen 6].
-4. Correct the statement in the draft that does not agree with the fact card
-   [screen 6].
+4. Compare the draft with the fact card. Add one sentence that thanks the
+   donors. Do not change the facts [screen 6].
 5. Approve and publish the campaign [screen 6].
 6. Open the progress page and write a progress update. Approve it [screen 7].
 
 **Success condition**
 
-- The campaign is published. It shows the funding target RM 1,500 and only
-  the facts from the fact card (memory #2132).
+- The campaign is published. It shows the funding target RM 1,500, only the
+  facts from the fact card (memory #2132) and the sentence of the test person.
 - The progress update is public after the approval of the test person.
 - The test person completes the task without help.
 
-**The observer records:** if the test person found the statement to correct,
-if the test person understood that nothing is public before the approval, and
+**The observer records:** if the test person compared the draft with the
+fact card, if the test person could edit the draft, if the test person
+understood that nothing is public before the approval, and
 how the test person used the photo recommendations.
 
 ### TS-3 Company sponsor: a simulated sponsorship and its impact
@@ -222,7 +224,8 @@ scrolls in one direction only. The lines of text are not too long to read.
 ### A-3 Blind users
 
 **Steps:** do TS-1 with a screen reader, with gestures on the mobile phone or
-with the keyboard on desktop.
+with the keyboard on desktop. Before the confirmation, enter RM 0. Check the
+error announcement. Correct the amount to RM 20. Complete TS-1.
 
 **Success condition:** the test person finds the campaign with the headings
 and landmarks. The photo of the animal has a meaningful description that the
