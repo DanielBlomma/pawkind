@@ -1,50 +1,23 @@
 "use client";
 
-import { Select, type ThemeName } from "@pawkind/design-system";
+import { Select } from "@pawkind/design-system";
 import { useTranslations } from "next-intl";
-import { useSyncExternalStore } from "react";
 
-import { isThemeName, themeStorageKey } from "../lib/theme";
+import { setSetting, settings } from "../lib/settings";
+import { useSetting } from "../lib/useSetting";
 
-const themeEvent = "pawkind-theme-change";
-
-function subscribe(onChange: () => void) {
-  window.addEventListener(themeEvent, onChange);
-  return () => window.removeEventListener(themeEvent, onChange);
-}
-
-function currentTheme(): ThemeName {
-  const theme = document.documentElement.dataset.theme;
-  return isThemeName(theme) ? theme : "default";
-}
-
-function selectTheme(theme: ThemeName) {
-  if (theme === "default") {
-    delete document.documentElement.dataset.theme;
-  } else {
-    document.documentElement.dataset.theme = theme;
-  }
-  try {
-    localStorage.setItem(themeStorageKey, theme);
-  } catch {
-    // The browser can block localStorage. Then the choice applies to this page only.
-  }
-  window.dispatchEvent(new Event(themeEvent));
-}
-
+/** The theme select of the header. It shows and changes the high contrast setting of the settings page. */
 export function ThemeSelect() {
   const t = useTranslations("Header");
-  const theme = useSyncExternalStore(subscribe, currentTheme, () => "default" as const);
+  const highContrast = useSetting("contrast");
   return (
     <Select
       label={t("theme")}
-      value={theme}
-      onChange={(event) => {
-        if (isThemeName(event.target.value)) selectTheme(event.target.value);
-      }}
+      value={highContrast ? settings.contrast.on : settings.contrast.off}
+      onChange={(event) => setSetting("contrast", event.target.value === settings.contrast.on)}
     >
-      <option value="default">{t("themeDefault")}</option>
-      <option value="high-contrast">{t("themeHighContrast")}</option>
+      <option value={settings.contrast.off}>{t("themeDefault")}</option>
+      <option value={settings.contrast.on}>{t("themeHighContrast")}</option>
     </Select>
   );
 }

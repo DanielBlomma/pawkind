@@ -1,6 +1,7 @@
 import "@pawkind/design-system/styles.css";
 import "./shell.css";
 import "./demo.css";
+import "./settings.css";
 
 import { themeCss } from "@pawkind/design-system";
 import type { Metadata } from "next";
@@ -11,7 +12,7 @@ import type { ReactNode } from "react";
 
 import { AppShell } from "../../components/AppShell";
 import { routing } from "../../i18n/routing";
-import { themeScript } from "../../lib/theme";
+import { settingsScript } from "../../lib/settings";
 
 interface Props {
   children: ReactNode;
@@ -36,11 +37,11 @@ export default async function LocaleLayout({ children, params }: Props) {
   setRequestLocale(locale);
 
   return (
-    // The theme script sets data-theme before React loads, so React must not warn about it.
+    // The settings script sets data attributes before React loads, so React must not warn about them.
     <html lang={locale} suppressHydrationWarning>
       <head>
         <style>{themeCss()}</style>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <script dangerouslySetInnerHTML={{ __html: settingsScript }} />
       </head>
       <body>
         <NextIntlClientProvider>

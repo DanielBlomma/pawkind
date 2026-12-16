@@ -1,0 +1,51 @@
+/*
+ * The effect of the accessibility settings on all pages. lib/settings.ts sets the data attributes on <html>.
+ * High contrast is the data-theme of the design system, so it has no rule here.
+ */
+
+/* Larger text: all rem sizes grow, also the touch targets. */
+:root[data-text-size="large"] {
+  font-size: 125%;
+}
+
+/* Reduced motion: no animation, no transition and no smooth scroll. */
+:root[data-motion="reduce"],
+:root[data-motion="reduce"] *,
+:root[data-motion="reduce"] *::before,
+:root[data-motion="reduce"] *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+
+/* Simplified view: one column, one large menu link on each row and more space. No element is hidden. */
+:root[data-view="simple"] body {
+  line-height: 1.75;
+}
+
+:root[data-view="simple"] .shell-bar {
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+:root[data-view="simple"] .shell-nav .shell-list {
+  flex-direction: column;
+  gap: var(--pk-space-2);
+}
+
+:root[data-view="simple"] .shell-nav .shell-link {
+  width: 100%;
+  padding-inline: var(--pk-space-3);
+  border: var(--pk-border-width) solid var(--pk-color-border);
+  border-radius: var(--pk-radius);
+}
+
+/* The settings page: the hint is under its checkbox, in line with the label text. */
+.settings-item {
+  margin-block-end: var(--pk-space-3);
+}
+
+.settings-hint {
+  margin: 0;
+  padding-inline-start: calc(1.5rem + var(--pk-space-2));
+}

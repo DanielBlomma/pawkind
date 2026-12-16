@@ -37,8 +37,24 @@
     "languageText": "Pilih English atau Bahasa Melayu di bahagian atas halaman. Anda kekal di halaman yang sama. Kami tidak memilih bahasa berdasarkan lokasi anda.",
     "themeTitle": "Tukar rupa halaman",
     "themeText": "Pilih tema di bahagian atas halaman. Kontras tinggi menjadikan teks dan sempadan lebih gelap. Pelayar anda menyimpan pilihan anda pada peranti ini.",
+    "settingsTitle": "Tetapan kebolehcapaian",
+    "settingsText": "Buka Tetapan dalam menu. Anda boleh pilih kontras tinggi, teks lebih besar, paparan ringkas dan kurangkan gerakan. Pertukaran bahasa tidak mengubah tetapan ini.",
     "moneyTitle": "Bayaran ialah simulasi",
     "moneyText": "PawKind ialah demo. Tiada wang sebenar dipindahkan. Jangan masukkan butiran kad sebenar."
+  },
+  "Settings": {
+    "title": "Tetapan kebolehcapaian",
+    "intro": "Tukar rupa dan pergerakan PawKind. Perubahan berlaku serta-merta.",
+    "legend": "Paparan dan gerakan",
+    "contrastLabel": "Kontras tinggi",
+    "contrastHint": "Teks dan sempadan hitam pada latar putih.",
+    "largeTextLabel": "Teks lebih besar",
+    "largeTextHint": "Menjadikan semua teks dan kawalan lebih besar.",
+    "simplifiedLabel": "Paparan ringkas",
+    "simplifiedHint": "Satu lajur, menu ringkas dan lebih ruang. Semua fungsi kekal.",
+    "reducedMotionLabel": "Kurangkan gerakan",
+    "reducedMotionHint": "Tiada animasi dan tiada kandungan yang bergerak.",
+    "note": "Pada mulanya, PawKind menggunakan tetapan kontras dan gerakan peranti anda. Pelayar anda menyimpan pilihan anda pada peranti ini sahaja. PawKind tidak menghantarnya ke mana-mana."
   },
   "Demo": {
     "title": "Bantu haiwan dalam beberapa langkah",

@@ -1,7 +1,7 @@
 import { useTranslations } from "next-intl";
 import { Fragment } from "react";
 
-const sections = ["nav", "language", "theme", "money"] as const;
+const sections = ["nav", "language", "theme", "settings", "money"] as const;
 
 /** Short plain-language help. All text comes from the message files. */
 export function HelpPage() {

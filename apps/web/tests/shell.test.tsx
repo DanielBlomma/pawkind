@@ -74,11 +74,12 @@ test("the language links keep the current page and have their own lang", () => {
   expect(malay.getAttribute("aria-current")).toBe("page");
 });
 
-test.each(["en", "ms"] as const)("the help page shows a title and four sections in %s", (locale) => {
+test.each(["en", "ms"] as const)("the help page shows a title and five sections in %s", (locale) => {
   renderShell(locale, `/${locale}/help`, <HelpPage />);
   const main = screen.getByRole("main");
   expect(within(main).getByRole("heading", { level: 1, name: messages[locale].Help.title })).toBeDefined();
-  expect(within(main).getAllByRole("heading", { level: 2 })).toHaveLength(4);
+  expect(within(main).getAllByRole("heading", { level: 2 })).toHaveLength(5);
+  expect(within(main).getByText(messages[locale].Help.settingsText)).toBeDefined();
   expect(within(main).getByText(messages[locale].Help.moneyText)).toBeDefined();
 });
 
