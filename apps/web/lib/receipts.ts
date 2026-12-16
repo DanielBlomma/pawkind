@@ -50,18 +50,48 @@ export function readStoredReceipts(): string | null {
   }
 }
 
-/** Makes and keeps one receipt. It throws when the browser does not allow the storage. */
-export function saveReceipt(donation: { campaignId: string; amount: number }, moment = new Date()): Receipt {
-  const receipt: Receipt = { reference: newReference(), ...donation, date: localDate(moment) };
+const referencePattern = /^SIM-[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{4}$/;
+
+type Donation = Pick<Receipt, "campaignId" | "amount">;
+
+const sameDonation = (receipt: Receipt, donation: Donation) =>
+  receipt.campaignId === donation.campaignId && receipt.amount === donation.amount;
+
+function storedReceipt(receipts: Record<string, Receipt>, reference: string): Receipt | undefined {
+  return Object.hasOwn(receipts, reference) ? receipts[reference] : undefined;
+}
+
+/**
+ * The reference of one confirmation. The review URL keeps it, so a reload or a second try uses the same reference.
+ * A reference from the URL is used when no receipt has it, or when its receipt is the same donation. Else a new one starts.
+ */
+export function confirmationReference(stored: string | null | undefined, fromUrl: string | null, donation: Donation): string {
+  if (fromUrl && referencePattern.test(fromUrl)) {
+    const receipt = storedReceipt(parseReceipts(stored), fromUrl);
+    if (!receipt || sameDonation(receipt, donation)) return fromUrl;
+  }
+  return newReference();
+}
+
+/**
+ * Keeps the receipt of one confirmation. When the reference has a receipt for the same donation, it returns that receipt
+ * and keeps no second one. It throws when the reference belongs to another donation, or when the browser does not allow the storage.
+ */
+export function saveReceipt(reference: string, donation: Donation, moment = new Date()): Receipt {
   const receipts = parseReceipts(sessionStorage.getItem(receiptsKey));
-  receipts[receipt.reference] = receipt;
+  const existing = storedReceipt(receipts, reference);
+  if (existing) {
+    if (sameDonation(existing, donation)) return existing;
+    throw new Error(`The reference ${reference} belongs to another donation`);
+  }
+  const receipt: Receipt = { reference, ...donation, date: localDate(moment) };
+  receipts[reference] = receipt;
   sessionStorage.setItem(receiptsKey, JSON.stringify(receipts));
   return receipt;
 }
 
 /** The receipt with this reference for this campaign, or undefined. */
 export function findReceipt(stored: string | null | undefined, reference: string, campaignId: string): Receipt | undefined {
-  const receipts = parseReceipts(stored);
-  const receipt = Object.hasOwn(receipts, reference) ? receipts[reference] : undefined;
+  const receipt = storedReceipt(parseReceipts(stored), reference);
   return receipt?.campaignId === campaignId ? receipt : undefined;
 }

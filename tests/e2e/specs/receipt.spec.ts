@@ -90,6 +90,39 @@ test("Enter two times on Confirm makes one receipt", async ({ page }) => {
   expect(await storedReceipts(page)).toHaveLength(1);
 });
 
+test("a reload of the review page before the receipt opens, then Confirm again, makes no second receipt", async ({ page }) => {
+  await page.goto("/en/campaigns/milo-vaccines/donate/review?amount=20");
+  // The first confirmation never gets the receipt page, as on a slow network.
+  let delay = true;
+  await page.route(/\/donate\/receipt\?/, async (route) => {
+    if (!delay) return route.continue();
+    await new Promise(() => {});
+  });
+  await page.getByRole("button", { name: "Confirm simulated donation" }).click();
+  await expect(page).toHaveURL(/\/donate\/review\?amount=20&ref=SIM-/);
+  const reference = new URL(page.url()).searchParams.get("ref");
+  expect(await storedReceipts(page)).toHaveLength(1);
+
+  delay = false;
+  await page.reload();
+  await page.getByRole("button", { name: "Confirm simulated donation" }).click();
+  expect(await referenceOf(page)).toBe(reference);
+  await expect(page.locator(".donate-summary")).toContainText(reference!);
+  expect(await storedReceipts(page)).toHaveLength(1);
+});
+
+test("a new donation from the amount step gets a new reference", async ({ page }) => {
+  await page.goto("/en/campaigns/milo-vaccines/donate/review?amount=20");
+  await page.getByRole("button", { name: "Confirm simulated donation" }).click();
+  const first = await referenceOf(page);
+  await page.goto("/en/campaigns/milo-vaccines/donate");
+  await page.getByRole("radio", { name: rm("20") }).check();
+  await page.getByRole("button", { name: "Continue to check" }).click();
+  await page.getByRole("button", { name: "Confirm simulated donation" }).click();
+  expect(await referenceOf(page)).not.toBe(first);
+  expect(await storedReceipts(page)).toHaveLength(2);
+});
+
 test("a reload of the receipt, Back and Forward make no second receipt", async ({ page }) => {
   await page.goto("/en/campaigns/milo-vaccines/donate");
   await page.getByRole("radio", { name: rm("20") }).check();

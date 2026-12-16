@@ -4,7 +4,16 @@ import type { ReactNode } from "react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
 import { findCampaignView } from "../lib/campaigns";
-import { findReceipt, localDate, newReference, parseReceipts, readStoredReceipts, receiptsKey, saveReceipt } from "../lib/receipts";
+import {
+  confirmationReference,
+  findReceipt,
+  localDate,
+  newReference,
+  parseReceipts,
+  readStoredReceipts,
+  receiptsKey,
+  saveReceipt,
+} from "../lib/receipts";
 import en from "../messages/en.json";
 import ms from "../messages/ms.json";
 
@@ -21,6 +30,7 @@ const { DonateReceiptPage } = await import("../components/DonateReceiptPage");
 beforeEach(() => {
   router.replace.mockClear();
   sessionStorage.clear();
+  window.history.replaceState(null, "", "/en/campaigns/milo-vaccines/donate/review?amount=20");
 });
 afterEach(() => {
   cleanup();
@@ -52,8 +62,8 @@ test("localDate gives the date in the time zone of the browser as YYYY-MM-DD", (
 });
 
 test("saveReceipt keeps each receipt, and findReceipt finds it only for its campaign", () => {
-  const first = saveReceipt({ campaignId: "milo-vaccines", amount: 20 }, new Date(2026, 11, 16));
-  const second = saveReceipt({ campaignId: "bella-leg-surgery", amount: 50 });
+  const first = saveReceipt("SIM-AAAA-BBBB", { campaignId: "milo-vaccines", amount: 20 }, new Date(2026, 11, 16));
+  const second = saveReceipt("SIM-CCCC-DDDD", { campaignId: "bella-leg-surgery", amount: 50 });
   const stored = readStoredReceipts();
   expect(findReceipt(stored, first.reference, "milo-vaccines")).toEqual({
     reference: first.reference,
@@ -65,6 +75,32 @@ test("saveReceipt keeps each receipt, and findReceipt finds it only for its camp
   expect(findReceipt(stored, first.reference, "bella-leg-surgery")).toBeUndefined();
   expect(findReceipt(stored, "SIM-NONE-NONE", "milo-vaccines")).toBeUndefined();
   expect(findReceipt(stored, "toString", "milo-vaccines")).toBeUndefined();
+});
+
+test("saveReceipt with the reference of the same donation keeps no second receipt", () => {
+  const first = saveReceipt("SIM-AAAA-BBBB", { campaignId: "milo-vaccines", amount: 20 }, new Date(2026, 11, 16));
+  expect(saveReceipt("SIM-AAAA-BBBB", { campaignId: "milo-vaccines", amount: 20 }, new Date(2026, 11, 17))).toEqual(first);
+  expect(storedReceipts()).toEqual([first]);
+});
+
+test("saveReceipt rejects a reference that belongs to another donation", () => {
+  saveReceipt("SIM-AAAA-BBBB", { campaignId: "milo-vaccines", amount: 20 });
+  expect(() => saveReceipt("SIM-AAAA-BBBB", { campaignId: "milo-vaccines", amount: 50 })).toThrow();
+  expect(() => saveReceipt("SIM-AAAA-BBBB", { campaignId: "bella-leg-surgery", amount: 20 })).toThrow();
+  expect(storedReceipts()).toHaveLength(1);
+});
+
+test("confirmationReference keeps a free or matching reference from the URL, and else starts a new one", () => {
+  saveReceipt("SIM-AAAA-BBBB", { campaignId: "milo-vaccines", amount: 20 });
+  const stored = readStoredReceipts();
+  const milo20 = { campaignId: "milo-vaccines", amount: 20 };
+  expect(confirmationReference(stored, "SIM-AAAA-BBBB", milo20)).toBe("SIM-AAAA-BBBB");
+  expect(confirmationReference(stored, "SIM-CCCC-DDDD", milo20)).toBe("SIM-CCCC-DDDD");
+  for (const fromUrl of [null, "", "SIM-0000-1111", "toString", "SIM-AAAA-BBBB-X"]) {
+    expect(confirmationReference(stored, fromUrl, milo20)).toMatch(/^SIM-[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{4}$/);
+    expect(confirmationReference(stored, fromUrl, milo20)).not.toBe(fromUrl);
+  }
+  expect(confirmationReference(stored, "SIM-AAAA-BBBB", { campaignId: "milo-vaccines", amount: 50 })).not.toBe("SIM-AAAA-BBBB");
 });
 
 test.each([null, "", "not json", "[]", "42"])("stored text %j gives no receipts", (stored) => {
@@ -83,8 +119,28 @@ test("a double click on Confirm makes one receipt and opens its receipt page one
   expect(receipts[0]).toMatchObject({ campaignId: "milo-vaccines", amount: 20 });
   expect(router.replace).toHaveBeenCalledTimes(1);
   expect(router.replace).toHaveBeenCalledWith(`/en/campaigns/milo-vaccines/donate/receipt?ref=${receipts[0].reference}`);
+  expect(window.location.search).toBe(`?amount=20&ref=${receipts[0].reference}`);
   expect(button.textContent).toBe("Confirming…");
   expect(button.getAttribute("aria-disabled")).toBe("true");
+});
+
+test("after a reload of the review page, Confirm uses the reference in the URL and makes no second receipt", () => {
+  const first = saveReceipt("SIM-AAAA-BBBB", { campaignId: "milo-vaccines", amount: 20 });
+  window.history.replaceState(null, "", "?amount=20&ref=SIM-AAAA-BBBB");
+  renderIn("en", <ConfirmDonation campaignId="milo-vaccines" amount={20} />);
+  fireEvent.click(screen.getByRole("button", { name: "Confirm simulated donation" }));
+  expect(storedReceipts()).toEqual([first]);
+  expect(router.replace).toHaveBeenCalledWith("/en/campaigns/milo-vaccines/donate/receipt?ref=SIM-AAAA-BBBB");
+});
+
+test("a reference in the URL from another donation is not used, and a new receipt starts", () => {
+  saveReceipt("SIM-AAAA-BBBB", { campaignId: "milo-vaccines", amount: 50 });
+  window.history.replaceState(null, "", "?amount=20&ref=SIM-AAAA-BBBB");
+  renderIn("en", <ConfirmDonation campaignId="milo-vaccines" amount={20} />);
+  fireEvent.click(screen.getByRole("button", { name: "Confirm simulated donation" }));
+  const created = storedReceipts().find((receipt) => receipt.reference !== "SIM-AAAA-BBBB");
+  expect(created).toMatchObject({ campaignId: "milo-vaccines", amount: 20 });
+  expect(window.location.search).toBe(`?amount=20&ref=${created!.reference}`);
 });
 
 test("when the browser does not allow the storage, an alert shows and a second try works", () => {
@@ -96,11 +152,12 @@ test("when the browser does not allow the storage, an alert shows and a second t
   fireEvent.click(button);
   expect(text(screen.getByRole("alert"))).toBe(ms.Donate.confirmError);
   expect(router.replace).not.toHaveBeenCalled();
+  const reference = new URLSearchParams(window.location.search).get("ref");
 
   setItem.mockRestore();
   fireEvent.click(button);
   expect(screen.queryByRole("alert")).toBeNull();
-  expect(storedReceipts()).toHaveLength(1);
+  expect(storedReceipts()).toEqual([expect.objectContaining({ reference })]);
   expect(router.replace).toHaveBeenCalledTimes(1);
 });
 
@@ -126,7 +183,7 @@ test.each([
     leave: "Kembali ke Teroka",
   },
 ] as const)("in $locale, the receipt shows the reference, the amount, the campaign, the date and Simulated as text", (c) => {
-  const { reference } = saveReceipt({ campaignId: "milo-vaccines", amount: 20 }, new Date(2026, 11, 16));
+  const { reference } = saveReceipt("SIM-AAAA-BBBB", { campaignId: "milo-vaccines", amount: 20 }, new Date(2026, 11, 16));
   renderIn(c.locale, <DonateReceiptPage view={milo} reference={reference} />);
   expect(screen.getAllByRole("heading", { level: 1 }).map((h) => h.textContent)).toEqual([c.title]);
   expect(within(screen.getByRole("status")).getByText(c.label)).toBeDefined();
@@ -140,7 +197,7 @@ test.each([
 });
 
 test("a second render of the receipt (a reload) makes no new receipt", () => {
-  const { reference } = saveReceipt({ campaignId: "milo-vaccines", amount: 20 });
+  const { reference } = saveReceipt("SIM-AAAA-BBBB", { campaignId: "milo-vaccines", amount: 20 });
   renderIn("en", <DonateReceiptPage view={milo} reference={reference} />);
   cleanup();
   renderIn("en", <DonateReceiptPage view={milo} reference={reference} />);
@@ -152,7 +209,7 @@ test.each([
   ["an unknown reference", "SIM-NONE-NONE"],
   ["no reference", ""],
 ])("%s shows that the receipt is not found, with links to the campaign and to Discover", async (_, reference) => {
-  saveReceipt({ campaignId: "bella-leg-surgery", amount: 20 });
+  saveReceipt("SIM-AAAA-BBBB", { campaignId: "bella-leg-surgery", amount: 20 });
   await act(async () => {
     renderIn("en", <DonateReceiptPage view={milo} reference={reference} />);
   });

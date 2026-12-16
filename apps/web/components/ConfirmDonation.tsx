@@ -6,12 +6,15 @@ import { useRef, useState } from "react";
 import type { FormEvent } from "react";
 
 import { useRouter } from "../i18n/navigation";
-import { saveReceipt } from "../lib/receipts";
+import { confirmationReference, readStoredReceipts, saveReceipt } from "../lib/receipts";
 
 /**
  * The Confirm action of the review page. One confirmation makes one receipt:
- * a second click or Enter does nothing, and router.replace removes the review page from the history,
- * so the browser Back button and a reload never show this button again for the same donation.
+ * - a second click or Enter does nothing;
+ * - the review URL gets the reference before the receipt is kept, so a reload of the review page or a second try
+ *   uses the same reference, and saveReceipt keeps no second receipt;
+ * - router.replace removes the review page from the history, so Back goes to the amount step.
+ * The amount step opens the review page without a reference, so another donation gets a new reference.
  */
 export function ConfirmDonation({ campaignId, amount }: { campaignId: string; amount: number }) {
   const t = useTranslations("Donate");
@@ -24,11 +27,15 @@ export function ConfirmDonation({ campaignId, amount }: { campaignId: string; am
     event.preventDefault();
     if (confirmed.current) return;
     confirmed.current = true;
-    let reference: string;
+    const donation = { campaignId, amount };
+    const fromUrl = new URLSearchParams(window.location.search).get("ref");
+    const reference = confirmationReference(readStoredReceipts(), fromUrl, donation);
+    // Next.js supports window.history.replaceState. A reload of the review page then keeps the reference.
+    window.history.replaceState(null, "", `?amount=${amount}&ref=${reference}`);
     try {
-      reference = saveReceipt({ campaignId, amount }).reference;
+      saveReceipt(reference, donation);
     } catch {
-      // The browser does not allow the storage. No receipt exists, so the donor can try again.
+      // The browser does not allow the storage. The donor can try again with the same reference.
       confirmed.current = false;
       setFailed(true);
       return;
