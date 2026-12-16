@@ -14,7 +14,7 @@ rescuers, donors and company sponsors. PawKind is a working name. All payments a
 | `ml/notebooks`           | ML notebooks (later task)                                   |
 | `ml/models`              | ML model artifacts (later task)                             |
 | `infra`                  | Deployment configuration (later task)                       |
-| `tests/e2e`              | End-to-end and accessibility tests (later task)             |
+| `tests/e2e`              | End-to-end and accessibility tests: Playwright and axe-core |
 | `docs`                   | Documentation                                               |
 
 `apps/web` and `packages/design-system` are pnpm workspaces.
@@ -95,13 +95,22 @@ uv run mypy
 uv run pytest
 ```
 
+End-to-end and accessibility tests (from the repository root). The first command installs
+Chromium one time. The tests build the web app and start it on port `E2E_PORT_BASE`, else 11000:
+
+```sh
+pnpm --filter @pawkind/e2e exec playwright install chromium
+pnpm e2e
+```
+
 ## Continuous integration
 
-`.github/workflows/ci.yml` runs on each pull request and on each push to `main`. It has two
+`.github/workflows/ci.yml` runs on each pull request and on each push to `main`. It has three
 jobs:
 
 - `web`: lint, type check, unit tests and build of `apps/web`.
 - `api`: lint, format check, type check and unit tests of `services/api`.
+- `e2e`: Playwright and axe-core tests of `tests/e2e` in Chromium.
 
 A job fails when a step fails, for example a lint error or a failing test.
 

@@ -35,6 +35,24 @@ jobs:
       - name: Build
         run: pnpm build
 
+  e2e:
+    name: e2e
+    runs-on: ubuntu-latest
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Install Chromium
+        run: pnpm --filter @pawkind/e2e exec playwright install --with-deps chromium
+      - name: End-to-end and accessibility tests
+        run: pnpm e2e
+
   api:
     name: api
     runs-on: ubuntu-latest
