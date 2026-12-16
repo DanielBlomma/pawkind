@@ -57,7 +57,7 @@ function countText(locale: Locale, count: number) {
 
 function progressText(locale: Locale, raised: number, target: number) {
   const percent = new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 0 }).format(raised / target);
-  return (messages(locale).Browse.progress as string)
+  return (messages(locale).Campaign.progress as string)
     .replace("{raised}", formatMoney(raised, locale))
     .replace("{target}", formatMoney(target, locale))
     .replace("{percent}", percent);
@@ -234,7 +234,7 @@ for (const width of widths) {
     for (const [index, { campaign }] of campaignViews.entries()) {
       const card = cards(page).nth(index);
       await expect(card.getByText(progressText("en", campaign.raised, campaign.target), { exact: true })).toBeVisible();
-      const bar = card.locator(".browse-bar");
+      const bar = card.locator(".campaign-bar");
       await expect(bar).toBeVisible();
       await expect(bar).toHaveAttribute("aria-hidden", "true");
       const { content, fill } = await bar.evaluate((element) => ({
