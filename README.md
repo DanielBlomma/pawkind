@@ -69,6 +69,14 @@ rescuers, donors and company sponsors. PawKind is a working name. All payments a
 
 The CI runs the same commands on each pull request.
 
+Run all checks for the web app and the API with one command (from the repository root):
+
+```sh
+pnpm check
+```
+
+The command stops at the first check that fails. You can also run each check alone.
+
 Web app (from the repository root):
 
 ```sh
