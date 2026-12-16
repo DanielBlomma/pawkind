@@ -27,10 +27,10 @@ const test = base.extend<{ errors: void }>({
 });
 
 /** The screenshots of the proof go to BEVIS_DIR, only when it is set. The picture is the viewport at the given element. */
-async function proof(page: Page, name: string, at: Locator) {
+async function proof(page: Page, name: string, at: Locator, block: ScrollLogicalPosition = "start") {
   const dir = process.env.BEVIS_DIR;
   if (!dir) return;
-  await at.evaluate((element) => element.scrollIntoView({ block: "start" }));
+  await at.evaluate((element, position) => element.scrollIntoView({ block: position }), block);
   await page.screenshot({ path: path.join(dir, `${name}.png`) });
 }
 
@@ -346,7 +346,20 @@ test.describe("K2: a double click or a reload of the confirm step does not make 
     expect(await storedReceipts(page)).toHaveLength(1);
   });
 
-  for (const query of ["", "?ref=", "?ref=SIM-AAAA-AAAA&ref=SIM-BBBB-BBBB"]) {
+  test("a receipt URL with the reference two times shows no receipt, also when one of them has a receipt", async ({ page }) => {
+    await page.goto("/en/campaigns/milo-vaccines/donate/review?amount=20");
+    await confirmButton(page, "en").click();
+    const reference = await receiptReference(page, "en");
+
+    for (const query of [`?ref=${reference}&ref=SIM-AAAA-AAAA`, `?ref=SIM-AAAA-AAAA&ref=${reference}`]) {
+      await page.goto(`/en/campaigns/milo-vaccines/donate/receipt${query}`);
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText(text.en.notFound);
+      await expect(page.locator(".donate-summary")).toHaveCount(0);
+      expect(await storedReceipts(page)).toEqual([expect.objectContaining({ reference })]);
+    }
+  });
+
+  for (const query of ["", "?ref="]) {
     test(`the receipt URL with "${query}" shows no receipt and makes none`, async ({ page }) => {
       await page.goto(`/en/campaigns/milo-vaccines/donate/receipt${query}`);
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(text.en.notFound);
@@ -628,7 +641,10 @@ test.describe("K5: the full donor journey from browse to receipt with the keyboa
 
       const discover = page.getByRole("main").getByRole("link", { name: t.discover });
       await tabTo(page, discover);
-      await proof(page, `k5-${locale === "en" ? width : `ms-${width}`}`, page.getByRole("heading", { level: 1 }));
+      await discover.evaluate((element) => element.scrollIntoView({ block: "center" }));
+      await expect(discover).toBeFocused();
+      await expect(discover).toBeInViewport();
+      await proof(page, `k5-${locale === "en" ? width : `ms-${width}`}`, discover, "center");
       await page.keyboard.press("Enter");
       await expect(page).toHaveURL(`/${locale}`);
 
