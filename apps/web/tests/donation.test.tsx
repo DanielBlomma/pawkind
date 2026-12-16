@@ -212,6 +212,7 @@ test.each([
     rows: ["Amount", "RM 25.50", "Change the amount", "Campaign", "Vaccines for Milo", "Shelter", "Paws Haven KL"],
     back: "Back to the amount",
     change: "Change the amount",
+    confirm: "Confirm simulated donation",
   },
   {
     locale: "ms",
@@ -220,8 +221,9 @@ test.each([
     rows: ["Jumlah", "RM 25.50", "Tukar jumlah", "Kempen", "Vaksin untuk Milo", "Pusat perlindungan", "Paws Haven KL"],
     back: "Kembali ke jumlah",
     change: "Tukar jumlah",
+    confirm: "Sahkan derma simulasi",
   },
-] as const)("in $locale, the review page shows the amount, the campaign and the shelter, and links to the amount step", (c) => {
+] as const)("in $locale, the review page shows the amount, the campaign and the shelter, links to the amount step, and has Confirm", (c) => {
   renderIn(c.locale, <DonateReviewPage view={milo} amount={25.5} />);
   expect(screen.getAllByRole("heading", { level: 1 }).map((h) => h.textContent)).toEqual([c.title]);
   expect(within(screen.getByRole("status")).getByText(c.notice)).toBeDefined();
@@ -231,4 +233,5 @@ test.each([
   expect(screen.getByRole("link", { name: c.back }).getAttribute("href")).toBe(amountStep);
   expect(screen.getByRole("link", { name: c.change }).getAttribute("href")).toBe(amountStep);
   expect(screen.queryAllByRole("textbox")).toEqual([]);
+  expect(screen.getAllByRole("button").map((button) => button.textContent)).toEqual([c.confirm]);
 });

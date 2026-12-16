@@ -151,6 +151,22 @@
     "reviewShelter": "Pusat perlindungan",
     "changeAmount": "Tukar jumlah",
     "backToAmount": "Kembali ke jumlah",
-    "reviewNext": "Langkah pengesahan akan datang dalam versi demo yang seterusnya."
+    "confirm": "Sahkan derma simulasi",
+    "confirming": "Sedang mengesahkan…",
+    "confirmError": "Kami tidak dapat mengesahkan derma ini kerana pelayar ini tidak membenarkan demo menyimpan resit. Cuba lagi.",
+    "receiptPageTitle": "Resit simulasi",
+    "receiptTitle": "Terima kasih atas derma anda",
+    "receiptIntro": "Ini resit simulasi anda. Tiada wang sebenar berpindah, dan ini bukan resit cukai.",
+    "receiptPayment": "Pembayaran",
+    "receiptReference": "Rujukan resit",
+    "receiptDate": "Tarikh",
+    "nextTitle": "Seterusnya (pilihan)",
+    "follow": "Ikuti haiwan ini",
+    "followHint": "Baca kemas kini daripada {shelter} tentang {animal}.",
+    "sponsor": "Taja",
+    "sponsorHint": "Lihat cara anda boleh menaja kempen.",
+    "backToDiscover": "Kembali ke Teroka",
+    "receiptNotFoundTitle": "Kami tidak dapat mencari resit ini",
+    "receiptNotFoundText": "Resit simulasi hanya kekal dalam tab pelayar tempat anda membuat derma, sehingga anda menutup tab itu."
   }
 }

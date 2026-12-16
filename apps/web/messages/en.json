@@ -151,6 +151,22 @@
     "reviewShelter": "Shelter",
     "changeAmount": "Change the amount",
     "backToAmount": "Back to the amount",
-    "reviewNext": "The confirm step comes in a later version of the demo."
+    "confirm": "Confirm simulated donation",
+    "confirming": "Confirming…",
+    "confirmError": "We could not confirm the donation, because this browser does not let the demo keep the receipt. Try again.",
+    "receiptPageTitle": "Simulated receipt",
+    "receiptTitle": "Thank you for your donation",
+    "receiptIntro": "This is your simulated receipt. No real money moved, and this is not a tax receipt.",
+    "receiptPayment": "Payment",
+    "receiptReference": "Receipt reference",
+    "receiptDate": "Date",
+    "nextTitle": "What next (optional)",
+    "follow": "Follow this animal",
+    "followHint": "Read the updates from {shelter} about {animal}.",
+    "sponsor": "Sponsor",
+    "sponsorHint": "See how you can sponsor campaigns.",
+    "backToDiscover": "Back to Discover",
+    "receiptNotFoundTitle": "We cannot find this receipt",
+    "receiptNotFoundText": "A simulated receipt stays only in the browser tab where you made the donation, until you close the tab."
   }
 }

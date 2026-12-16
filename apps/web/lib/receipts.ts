@@ -1,0 +1,67 @@
+/**
+ * The receipts of simulated donations. The prototype has no server, so the receipts are local state:
+ * the sessionStorage of the browser tab. A reload, a language change and a bookmark in the same tab keep a receipt.
+ * The browser removes the receipts when the tab closes. No real payment and no personal data are kept.
+ */
+export interface Receipt {
+  /** For example "SIM-7KQ4-M2XD". The prefix SIM shows that the donation is simulated. */
+  reference: string;
+  campaignId: string;
+  /** The amount in MYR. */
+  amount: number;
+  /** The date of the donation in the time zone of the browser, as YYYY-MM-DD. */
+  date: string;
+}
+
+export const receiptsKey = "pawkind-receipts";
+
+/** Letters and digits without 0, O, 1 and I, so that a person can read the reference without errors. */
+const alphabet = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
+
+export function newReference(): string {
+  const values = crypto.getRandomValues(new Uint8Array(8));
+  const chars = Array.from(values, (value) => alphabet[value % alphabet.length]).join("");
+  return `SIM-${chars.slice(0, 4)}-${chars.slice(4)}`;
+}
+
+/** The local date of a moment as YYYY-MM-DD. */
+export function localDate(moment: Date): string {
+  const pad = (value: number) => String(value).padStart(2, "0");
+  return `${moment.getFullYear()}-${pad(moment.getMonth() + 1)}-${pad(moment.getDate())}`;
+}
+
+/** Reads the stored receipts. Text that is not a receipt list gives no receipts. */
+export function parseReceipts(stored: string | null | undefined): Record<string, Receipt> {
+  if (!stored) return {};
+  try {
+    const value: unknown = JSON.parse(stored);
+    return value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, Receipt>) : {};
+  } catch {
+    return {};
+  }
+}
+
+/** The stored text, or null when the browser does not allow the storage. */
+export function readStoredReceipts(): string | null {
+  try {
+    return sessionStorage.getItem(receiptsKey);
+  } catch {
+    return null;
+  }
+}
+
+/** Makes and keeps one receipt. It throws when the browser does not allow the storage. */
+export function saveReceipt(donation: { campaignId: string; amount: number }, moment = new Date()): Receipt {
+  const receipt: Receipt = { reference: newReference(), ...donation, date: localDate(moment) };
+  const receipts = parseReceipts(sessionStorage.getItem(receiptsKey));
+  receipts[receipt.reference] = receipt;
+  sessionStorage.setItem(receiptsKey, JSON.stringify(receipts));
+  return receipt;
+}
+
+/** The receipt with this reference for this campaign, or undefined. */
+export function findReceipt(stored: string | null | undefined, reference: string, campaignId: string): Receipt | undefined {
+  const receipts = parseReceipts(stored);
+  const receipt = Object.hasOwn(receipts, reference) ? receipts[reference] : undefined;
+  return receipt?.campaignId === campaignId ? receipt : undefined;
+}
