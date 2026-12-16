@@ -177,5 +177,10 @@
     "intro": "Dengan tajaan bulanan, anda membantu {animal} dengan jumlah yang sama setiap bulan.",
     "later": "Tajaan bulanan akan datang dalam versi demo yang akan datang. Halaman ini tidak mengambil wang.",
     "backToCampaign": "Kembali ke kempen"
+  },
+  "NotFound": {
+    "title": "Halaman tidak dijumpai",
+    "text": "Kami tidak dapat mencari halaman ini. Jika anda menaip alamat web, semak bahawa alamat itu betul. Jika anda menampalnya, semak bahawa anda menyalin semuanya.",
+    "link": "Pergi ke Teroka"
   }
 }

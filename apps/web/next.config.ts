@@ -1,12 +1,27 @@
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 
+import { routing } from "./i18n/routing";
+
 // Do not let "next dev" or "next build" write an AGENTS.md file into the app folder.
 const nextConfig: NextConfig = {
   agentRules: false,
   experimental: { agentUpgrade: false },
   // The design system is TypeScript source without a build step.
   transpilePackages: ["@pawkind/design-system"],
+  // A first segment that is not a locale and that the proxy does not redirect (for example /unknown.txt) goes to the
+  // 404 page. Without this, the locale layout throws notFound() and the server HTML has no lang and no text.
+  // afterFiles: files of the app come first.
+  async rewrites() {
+    return {
+      afterFiles: [
+        {
+          source: `/:locale((?!(?:${routing.locales.join("|")})(?:/|$))[^/]+)/:path*`,
+          destination: "/_not-found",
+        },
+      ],
+    };
+  },
 };
 
 const withNextIntl = createNextIntlPlugin("./i18n/request.ts");

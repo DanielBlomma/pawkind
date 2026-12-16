@@ -177,5 +177,10 @@
     "intro": "With a monthly sponsorship, you help {animal} with the same amount each month.",
     "later": "Monthly sponsorship comes in a later version of the demo. This page takes no money.",
     "backToCampaign": "Back to the campaign"
+  },
+  "NotFound": {
+    "title": "Page not found",
+    "text": "We cannot find this page. If you typed the web address, check that it is correct. If you pasted it, check that you copied all of it.",
+    "link": "Go to Discover"
   }
 }
