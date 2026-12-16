@@ -1,8 +1,35 @@
 import createMiddleware from "next-intl/middleware";
+import { NextRequest } from "next/server";
 
 import { routing } from "./i18n/routing";
+import { findCampaignView } from "./lib/campaigns";
+import { campaignNotFoundHeader } from "./lib/not-found";
 
-export default createMiddleware(routing);
+const handleI18nRouting = createMiddleware(routing);
+
+// The campaign id of a path such as /ms/campaigns/{id} or /ms/campaigns/{id}/donate.
+const campaignPath = new RegExp(
+  `^/(?:${routing.locales.join("|")})/campaigns/([^/]+)`,
+);
+
+/** True when the encoded id of the path is a demo campaign. A bad encoding is an unknown id. */
+function isKnownCampaign(encodedId: string) {
+  try {
+    return findCampaignView(decodeURIComponent(encodedId)) !== undefined;
+  } catch {
+    return false;
+  }
+}
+
+export default function proxy(request: NextRequest) {
+  // Only the proxy sets the header, so a header from the browser does not count.
+  const headers = new Headers(request.headers);
+  headers.delete(campaignNotFoundHeader);
+  const id = campaignPath.exec(request.nextUrl.pathname)?.[1];
+  if (id !== undefined && !isKnownCampaign(id))
+    headers.set(campaignNotFoundHeader, "1");
+  return handleI18nRouting(new NextRequest(request, { headers }));
+}
 
 export const config = {
   matcher: [
