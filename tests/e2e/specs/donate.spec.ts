@@ -68,8 +68,8 @@ test("the Back link of the review page keeps the amount", async ({ page }) => {
 for (const { input, message } of [
   { input: "", message: "Enter the amount in RM" },
   { input: "abc", message: "Enter the amount as a number, for example 25 or 25.50" },
-  { input: "2", message: `Enter an amount of ${rm("5")} or more` },
-  { input: "20000", message: `Enter an amount of ${rm("10,000")} or less` },
+  { input: "4.99", message: `The amount is too small. Enter an amount from ${rm("5")} to ${rm("10,000")}` },
+  { input: "10000.01", message: `The amount is too large. Enter an amount from ${rm("5")} to ${rm("10,000")}` },
 ]) {
   test(`another amount "${input}" shows an alert, and the focus goes to the field`, async ({ page }) => {
     await page.goto("/en/campaigns/milo-vaccines/donate");
@@ -82,6 +82,17 @@ for (const { input, message } of [
     await expect(field).toHaveAttribute("aria-invalid", "true");
     await expect(field).toHaveAccessibleDescription(new RegExp(message.replace(/[.()]/g, "\\$&")));
     await expect(page).toHaveURL("/en/campaigns/milo-vaccines/donate");
+  });
+}
+
+for (const amount of ["5", "10000"]) {
+  test(`the limit RM ${amount} is valid and the review page shows it`, async ({ page }) => {
+    await page.goto("/en/campaigns/milo-vaccines/donate");
+    await page.getByRole("radio", { name: "Another amount" }).check();
+    await page.getByRole("textbox", { name: "Amount in RM" }).fill(amount);
+    await page.getByRole("button", { name: "Continue to check" }).click();
+    await expect(page).toHaveURL(`/en/campaigns/milo-vaccines/donate/review?amount=${amount}`);
+    await expect(page.locator(".donate-summary")).toContainText(rm(amount === "5" ? "5" : "10,000"));
   });
 }
 
@@ -120,7 +131,7 @@ test("a language change on the amount step keeps the amount", async ({ page }) =
   await expect(page.getByRole("radio", { name: rm("50") })).toBeChecked();
 });
 
-for (const query of ["", "?amount=abc", "?amount=1"]) {
+for (const query of ["", "?amount=abc", "?amount=4.99", "?amount=10000.01"]) {
   test(`the review page without a valid amount (${query || "no amount"}) opens the amount step`, async ({ page }) => {
     await page.goto(`/en/campaigns/milo-vaccines/donate/review${query}`);
     await expect(page).toHaveURL("/en/campaigns/milo-vaccines/donate");

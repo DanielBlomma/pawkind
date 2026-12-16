@@ -105,8 +105,8 @@ test("without a choice, an alert asks for an amount and the focus goes to the fi
 test.each([
   ["", "Enter the amount in RM"],
   ["abc", "Enter the amount as a number, for example 25 or 25.50"],
-  ["4", "Enter an amount of RM 5 or more"],
-  ["10001", "Enter an amount of RM 10,000 or less"],
+  ["4.99", "The amount is too small. Enter an amount from RM 5 to RM 10,000"],
+  ["10000.01", "The amount is too large. Enter an amount from RM 5 to RM 10,000"],
 ])("another amount %j shows the alert %j on the field", (input, message) => {
   renderIn("en", <DonationAmountForm campaignId="milo-vaccines" />);
   fireEvent.click(screen.getByRole("radio", { name: "Another amount" }));
@@ -141,7 +141,34 @@ test("in ms, the errors are in Malay", () => {
   fireEvent.click(screen.getByRole("radio", { name: "Jumlah lain" }));
   fireEvent.change(screen.getByRole("textbox", { name: "Jumlah dalam RM" }), { target: { value: "1" } });
   fireEvent.click(screen.getByRole("button", { name: "Teruskan untuk semak" }));
-  expect(text(screen.getByRole("alert"))).toBe("Masukkan jumlah RM 5 atau lebih");
+  expect(text(screen.getByRole("alert"))).toBe("Jumlah terlalu kecil. Masukkan jumlah dari RM 5 hingga RM 10,000");
+  fireEvent.change(screen.getByRole("textbox", { name: "Jumlah dalam RM" }), { target: { value: "10000.01" } });
+  fireEvent.click(screen.getByRole("button", { name: "Teruskan untuk semak" }));
+  expect(text(screen.getByRole("alert"))).toBe("Jumlah terlalu besar. Masukkan jumlah dari RM 5 hingga RM 10,000");
+});
+
+test.each([
+  ["en", "From RM 5 to RM 10,000, for example 25 or 25.50"],
+  ["ms", "Dari RM 5 hingga RM 10,000, contohnya 25 atau 25.50"],
+] as const)("in %s, the hint of the amount field gives the limits", (locale, hint) => {
+  renderIn(locale, <DonationAmountForm campaignId="milo-vaccines" />);
+  fireEvent.click(screen.getAllByRole("radio")[3]);
+  const field = screen.getByRole("textbox");
+  const hintNode = [...document.querySelectorAll(".pk-hint")].find((node) => text(node) === hint);
+  expect(hintNode).toBeDefined();
+  expect(field.getAttribute("aria-describedby")).toContain(hintNode!.id);
+});
+
+test.each([
+  ["5", "5"],
+  ["10000", "10000"],
+])("the limit %j is valid and goes to the review page", (input, amount) => {
+  renderIn("en", <DonationAmountForm campaignId="milo-vaccines" />);
+  fireEvent.click(screen.getByRole("radio", { name: "Another amount" }));
+  fireEvent.change(screen.getByRole("textbox", { name: "Amount in RM" }), { target: { value: input } });
+  fireEvent.click(screen.getByRole("button", { name: "Continue to check" }));
+  expect(screen.queryByRole("alert")).toBeNull();
+  expect(router.push).toHaveBeenCalledWith(`/en/campaigns/milo-vaccines/donate/review?amount=${amount}`);
 });
 
 test("a preset amount from the URL selects its radio", () => {

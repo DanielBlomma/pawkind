@@ -1,10 +1,12 @@
-/**
- * The amount rules of the simulated donation flow. All amounts are in MYR.
- * The limits are a proposal until Daniel decides them.
- */
+/** The amount rules of the simulated donation flow. All amounts are in MYR. */
 export const presetAmounts = [20, 50, 100] as const;
-export const minAmount = 5;
-export const maxAmount = 10_000;
+
+/**
+ * The smallest and the largest amount of one simulated donation.
+ * A product decision of Daniel (2026-12-16), which he can change later. Change the limits only here.
+ * The amount that the campaign still needs is not a limit.
+ */
+export const amountLimits = { min: 5, max: 10_000 } as const;
 
 export type AmountError = "required" | "format" | "min" | "max";
 
@@ -20,7 +22,7 @@ export function parseAmount(text: string | undefined): AmountResult {
   const match = amountPattern.exec(value);
   if (!match) return { error: "format" };
   const amount = Number(match[1]);
-  if (amount < minAmount) return { error: "min" };
-  if (amount > maxAmount) return { error: "max" };
+  if (amount < amountLimits.min) return { error: "min" };
+  if (amount > amountLimits.max) return { error: "max" };
   return { amount };
 }

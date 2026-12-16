@@ -8,7 +8,7 @@ import type { FormEvent } from "react";
 
 import { useRouter } from "../i18n/navigation";
 import type { Locale } from "../i18n/routing";
-import { maxAmount, minAmount, parseAmount, presetAmounts } from "../lib/donation";
+import { amountLimits, parseAmount, presetAmounts } from "../lib/donation";
 import type { AmountError } from "../lib/donation";
 import { formatMoney } from "../lib/money";
 
@@ -45,7 +45,7 @@ function AmountForm({ campaignId, initialAmount }: { campaignId: string; initial
   const [otherText, setOtherText] = useState(initialAmount === undefined || isPreset ? "" : String(initialAmount));
   const [error, setError] = useState<string | null>(null);
 
-  const limits = { min: formatMoney(minAmount, locale), max: formatMoney(maxAmount, locale) };
+  const limits = { min: formatMoney(amountLimits.min, locale), max: formatMoney(amountLimits.max, locale) };
   const errorText: Record<AmountError, string> = {
     required: t("errorRequired"),
     format: t("errorFormat"),
