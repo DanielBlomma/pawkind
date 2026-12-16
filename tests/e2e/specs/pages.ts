@@ -5,7 +5,16 @@ import { settingNames, settings } from "../../../apps/web/lib/settings";
 /** The locales and the pages of the app shell. The path is without the locale prefix. */
 export const locales = ["en", "ms"] as const;
 
-export const pages = ["", "/shelters", "/sponsors", "/settings", "/help"] as const;
+export const pages = [
+  "",
+  "/shelters",
+  "/sponsors",
+  "/settings",
+  "/help",
+  "/campaigns/milo-vaccines",
+  "/campaigns/milo-vaccines/donate",
+  "/campaigns/no-such-campaign",
+] as const;
 
 /** The page checks run with no saved setting and with each accessibility setting on. */
 export const settingModes = [
