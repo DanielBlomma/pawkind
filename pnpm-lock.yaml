@@ -187,6 +187,9 @@ importers:
 
   apps/web:
     dependencies:
+      '@pawkind/design-system':
+        specifier: workspace:*
+        version: link:../../packages/design-system
       next:
         specifier: 16.5.1
         version: 16.5.1(@babel/core@7.29.19(supports-color@7.2.0))(@types/node@24.19.5)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)

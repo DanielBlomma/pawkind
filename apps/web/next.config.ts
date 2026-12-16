@@ -4,6 +4,8 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   agentRules: false,
   experimental: { agentUpgrade: false },
+  // The design system is TypeScript source without a build step.
+  transpilePackages: ["@pawkind/design-system"],
 };
 
 export default nextConfig;
