@@ -16,8 +16,16 @@ ci = Path(".github/workflows/ci.yml").read_text(encoding="utf-8")
 blocks = re.split(r"^  ([A-Za-z0-9_-]+):[ \t]*$", ci.split("\njobs:\n", 1)[1], flags=re.M)
 jobs = set()
 for job_id, body in zip(blocks[1::2], blocks[2::2], strict=True):
-    name = re.search(r"^    name:[ \t]*(\S+)[ \t]*$", body, re.M)
-    jobs.add(name.group(1) if name else job_id)
+    match = re.search(r"^    name:[ \t]*(.*?)[ \t]*$", body, re.M)
+    if not match:
+        jobs.add(job_id)
+        continue
+    name = match.group(1)
+    if len(name) >= 2 and name[0] == name[-1] and name[0] in "\"'":
+        name = name[1:-1]
+    if not name or "${{" in name or "#" in name or name[0] in "\"'|>&*[{":
+        sys.exit(f"FAIL: this test cannot read the name of job {job_id}: {match.group(1)}")
+    jobs.add(name)
 
 readme = Path("README.md").read_text(encoding="utf-8")
 steps = [line for line in readme.splitlines() if line.startswith("4. Require status checks")]
