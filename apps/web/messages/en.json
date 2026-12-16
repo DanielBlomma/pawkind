@@ -125,10 +125,32 @@
     "noUpdates": "The shelter has not posted an update yet.",
     "notFoundTitle": "Campaign not found",
     "notFoundText": "We cannot find this campaign. Check the web address, or find a campaign on the Discover page.",
-    "notFoundLink": "Find a campaign to support",
-    "donateTitle": "Donate to {animal}",
+    "notFoundLink": "Find a campaign to support"
+  },
+  "Donate": {
+    "title": "Donate to {animal}",
+    "recipient": "{campaign}, by {shelter}",
     "simulatedLabel": "Simulated",
-    "donateText": "The donation steps come in a later version of the demo. All payments in this demo are simulated. No real money moves.",
-    "backToCampaign": "Back to the campaign"
+    "noticeTitle": "Simulated payment – no real money moves",
+    "noticeText": "You do not need an account. This demo never asks for card details.",
+    "amountLegend": "Choose an amount",
+    "otherOption": "Another amount",
+    "otherLabel": "Amount in RM",
+    "otherHint": "From {min} to {max}, for example 25 or 25.50",
+    "continue": "Continue to check",
+    "errorChoose": "Choose an amount, or choose Another amount and enter it",
+    "errorRequired": "Enter the amount in RM",
+    "errorFormat": "Enter the amount as a number, for example 25 or 25.50",
+    "errorMin": "Enter an amount of {min} or more",
+    "errorMax": "Enter an amount of {max} or less",
+    "backToCampaign": "Back to the campaign",
+    "reviewTitle": "Check your donation",
+    "reviewIntro": "Check the amount and who gets the donation.",
+    "reviewAmount": "Amount",
+    "reviewCampaign": "Campaign",
+    "reviewShelter": "Shelter",
+    "changeAmount": "Change the amount",
+    "backToAmount": "Back to the amount",
+    "reviewNext": "The confirm step comes in a later version of the demo."
   }
 }

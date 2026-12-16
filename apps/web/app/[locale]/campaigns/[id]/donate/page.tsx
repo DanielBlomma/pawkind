@@ -3,29 +3,29 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 
 import { DonatePage } from "../../../../../components/DonatePage";
-import { campaigns, findCampaignView } from "../../../../../lib/campaigns";
+import { findCampaignView } from "../../../../../lib/campaigns";
+import { parseAmount } from "../../../../../lib/donation";
 
 interface Props {
   params: Promise<{ locale: string; id: string }>;
-}
-
-export function generateStaticParams() {
-  return campaigns.map((campaign) => ({ id: campaign.id }));
+  searchParams: Promise<{ amount?: string | string[] }>;
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, id } = await params;
   const t = await getTranslations({ locale });
   const view = findCampaignView(id);
-  const title = view ? t("Campaign.donateTitle", { animal: view.animal.name }) : t("Campaign.notFoundTitle");
+  const title = view ? t("Donate.title", { animal: view.animal.name }) : t("Campaign.notFoundTitle");
   return { title: `${title} – ${t("Metadata.title")}` };
 }
 
-/** The route of the donation flow for one campaign. A later task builds the flow on this route. */
-export default async function Donate({ params }: Props) {
+/** The amount step. A valid ?amount= (from Back or the Change link of the review page) fills in the form. */
+export default async function Donate({ params, searchParams }: Props) {
   const { locale, id } = await params;
   setRequestLocale(locale);
   const view = findCampaignView(id);
   if (!view) notFound();
-  return <DonatePage view={view} />;
+  const { amount } = await searchParams;
+  const result = typeof amount === "string" ? parseAmount(amount) : undefined;
+  return <DonatePage view={view} initialAmount={result && "amount" in result ? result.amount : undefined} />;
 }

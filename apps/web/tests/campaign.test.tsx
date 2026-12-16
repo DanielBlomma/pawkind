@@ -5,7 +5,6 @@ import { afterEach, expect, test } from "vitest";
 
 import { CampaignNotFound } from "../components/CampaignNotFound";
 import { CampaignPage } from "../components/CampaignPage";
-import { DonatePage } from "../components/DonatePage";
 import { campaigns, findCampaignView } from "../lib/campaigns";
 import en from "../messages/en.json";
 import ms from "../messages/ms.json";
@@ -110,15 +109,4 @@ test.each([
   renderIn(locale, <CampaignNotFound />);
   expect(screen.getAllByRole("heading", { level: 1 }).map((h) => h.textContent)).toEqual([title]);
   expect(screen.getByRole("link", { name: link }).getAttribute("href")).toBe(`/${locale}`);
-});
-
-test.each([
-  ["en", "Donate to Milo", "Simulated", "Back to the campaign"],
-  ["ms", "Derma kepada Milo", "Simulasi", "Kembali ke kempen"],
-] as const)("in %s, the donate page names the campaign, is marked as simulated and links back", (locale, title, label, back) => {
-  renderIn(locale, <DonatePage view={milo} />);
-  expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(title);
-  expect(screen.getByText(label)).toBeDefined();
-  expect(screen.getByText(milo.campaign.name[locale])).toBeDefined();
-  expect(screen.getByRole("link", { name: back }).getAttribute("href")).toBe(`/${locale}/campaigns/milo-vaccines`);
 });
