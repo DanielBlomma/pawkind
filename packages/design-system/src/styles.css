@@ -154,12 +154,71 @@ body {
   cursor: pointer;
 }
 
+/*
+ * The checkbox and the radio stay native inputs, but the CSS draws them with the tokens.
+ * The browser draws a disabled native control in its own light grey, with less than 3:1.
+ */
 .pk-choice input {
+  appearance: none;
+  display: grid;
+  place-content: center;
   flex: none;
   width: 1.5rem;
   height: 1.5rem;
   margin: 0;
-  accent-color: var(--pk-color-primary-action);
+  border: var(--pk-border-width) solid var(--pk-color-border);
+  border-radius: 0.25rem;
+  background: var(--pk-color-surface-raised);
+  cursor: inherit;
+}
+
+.pk-choice input[type="radio"] {
+  border-radius: 50%;
+}
+
+/* The checked mark: a tick for the checkbox and a dot for the radio. */
+.pk-choice input::before {
+  content: "";
+  width: 0.875rem;
+  height: 0.875rem;
+  background: var(--pk-color-on-primary-action);
+  clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+  visibility: hidden;
+}
+
+.pk-choice input[type="radio"]::before {
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 50%;
+  clip-path: none;
+}
+
+.pk-choice input:checked {
+  border-color: var(--pk-color-primary-action);
+  background: var(--pk-color-primary-action);
+}
+
+.pk-choice input:checked::before {
+  visibility: visible;
+}
+
+/* Disabled: a solid border and a dashed outline, so the state does not show by colour alone. */
+.pk-choice input:disabled {
+  border-color: var(--pk-color-disabled-border);
+  background: var(--pk-color-disabled-surface);
+  outline: 1px dashed var(--pk-color-disabled-border);
+  outline-offset: 2px;
+}
+
+.pk-choice input:disabled::before {
+  background: var(--pk-color-disabled-foreground);
+}
+
+@media (forced-colors: active) {
+  .pk-choice input::before,
+  .pk-choice input:disabled::before {
+    background: CanvasText;
+  }
 }
 
 .pk-choice:has(input:disabled) {
