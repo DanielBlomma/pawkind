@@ -1,0 +1,90 @@
+/* Layout of the campaign page and the campaign progress. Colours come from the design system tokens. Mobile first. */
+.campaign-progress-text {
+  font-weight: 700;
+}
+
+/* The bar repeats the progress text. The border shows the full target, the fill shows the raised amount. */
+.campaign-bar {
+  height: 0.75rem;
+  border: 1px solid var(--pk-color-border);
+  border-radius: var(--pk-radius);
+  background: var(--pk-color-surface-raised);
+  overflow: hidden;
+}
+
+.campaign-bar-fill {
+  height: 100%;
+  background: var(--pk-color-primary-action);
+}
+
+.campaign-image {
+  display: block;
+  width: 100%;
+  max-width: 40rem;
+  height: auto;
+  margin-block: var(--pk-space-3);
+  border-radius: var(--pk-radius);
+}
+
+.campaign-progress {
+  margin-block-end: var(--pk-space-4);
+}
+
+.campaign-progress > .campaign-progress-text {
+  margin-block: 0 var(--pk-space-2);
+}
+
+/* The Donate link looks like the primary button and is a touch target of 44 CSS px or more (pk-button). */
+.campaign-donate {
+  text-decoration: none;
+}
+
+.campaign-money {
+  display: grid;
+  gap: var(--pk-space-2);
+  margin: 0;
+}
+
+.campaign-money > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--pk-space-2);
+}
+
+.campaign-money dt {
+  font-weight: 700;
+}
+
+.campaign-money dt::after {
+  content: ":";
+}
+
+.campaign-money dd {
+  margin: 0;
+}
+
+.campaign-updates {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.campaign-updates > li {
+  padding-block: var(--pk-space-3);
+  border-block-start: var(--pk-border-width) solid var(--pk-color-border);
+}
+
+.campaign-updates p {
+  margin-block: var(--pk-space-1) 0;
+}
+
+.campaign-update-date {
+  font-weight: 700;
+}
+
+/* A text link alone on its line: a touch target of 44 CSS px or more. */
+.campaign-text-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--pk-min-target);
+}

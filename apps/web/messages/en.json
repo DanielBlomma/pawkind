@@ -72,8 +72,7 @@
     "clear": "Clear search and filters",
     "demoLabel": "Demo",
     "animalAt": "{animal} at {shelter}, {location}",
-    "facts": "{cause} · {species}",
-    "progress": "{raised} raised of {target} ({percent})"
+    "facts": "{cause} · {species}"
   },
   "Species": {
     "cat": "Cat",
@@ -109,5 +108,27 @@
     "submit": "Donate {amount} (simulated)",
     "resultTitle": "Simulated donation",
     "resultText": "You chose {amount} for Milo. This is a simulation. No money moved."
+  },
+  "Campaign": {
+    "demoLabel": "Demo",
+    "imageAlt": "{species, select, cat {A demo drawing of a cat, not a photo of {animal}} dog {A demo drawing of a dog, not a photo of {animal}} rabbit {A demo drawing of a rabbit, not a photo of {animal}} other {A demo drawing, not a photo of {animal}}}",
+    "progress": "{raised} raised of {target} ({percent})",
+    "donate": "Donate to {animal}",
+    "purposeTitle": "What the money pays for",
+    "target": "Target",
+    "raised": "Raised",
+    "verificationTitle": "Who verified the need",
+    "storyTitle": "The story of {animal}",
+    "shelterTitle": "The shelter",
+    "shelterText": "{shelter} in {location}",
+    "updatesTitle": "Latest updates",
+    "noUpdates": "The shelter has not posted an update yet.",
+    "notFoundTitle": "Campaign not found",
+    "notFoundText": "We cannot find this campaign. Check the web address, or find a campaign on the Discover page.",
+    "notFoundLink": "Find a campaign to support",
+    "donateTitle": "Donate to {animal}",
+    "simulatedLabel": "Simulated",
+    "donateText": "The donation steps come in a later version of the demo. All payments in this demo are simulated. No real money moves.",
+    "backToCampaign": "Back to the campaign"
   }
 }

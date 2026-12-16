@@ -72,8 +72,7 @@
     "clear": "Kosongkan carian dan penapis",
     "demoLabel": "Demo",
     "animalAt": "{animal} di {shelter}, {location}",
-    "facts": "{cause} · {species}",
-    "progress": "{raised} terkumpul daripada {target} ({percent})"
+    "facts": "{cause} · {species}"
   },
   "Species": {
     "cat": "Kucing",
@@ -109,5 +108,27 @@
     "submit": "Derma {amount} (simulasi)",
     "resultTitle": "Derma simulasi",
     "resultText": "Anda memilih {amount} untuk Milo. Ini ialah simulasi. Tiada wang dipindahkan."
+  },
+  "Campaign": {
+    "demoLabel": "Demo",
+    "imageAlt": "{species, select, cat {Lukisan demo seekor kucing, bukan foto {animal}} dog {Lukisan demo seekor anjing, bukan foto {animal}} rabbit {Lukisan demo seekor arnab, bukan foto {animal}} other {Lukisan demo, bukan foto {animal}}}",
+    "progress": "{raised} terkumpul daripada {target} ({percent})",
+    "donate": "Derma kepada {animal}",
+    "purposeTitle": "Untuk apa wang ini digunakan",
+    "target": "Sasaran",
+    "raised": "Terkumpul",
+    "verificationTitle": "Siapa yang mengesahkan keperluan ini",
+    "storyTitle": "Kisah {animal}",
+    "shelterTitle": "Pusat perlindungan",
+    "shelterText": "{shelter} di {location}",
+    "updatesTitle": "Berita terkini",
+    "noUpdates": "Pusat perlindungan belum menghantar berita terkini.",
+    "notFoundTitle": "Kempen tidak ditemui",
+    "notFoundText": "Kami tidak dapat mencari kempen ini. Semak alamat web, atau cari kempen di halaman Teroka.",
+    "notFoundLink": "Cari kempen untuk dibantu",
+    "donateTitle": "Derma kepada {animal}",
+    "simulatedLabel": "Simulasi",
+    "donateText": "Langkah derma akan datang dalam versi demo yang kemudian. Semua bayaran dalam demo ini ialah simulasi. Tiada wang sebenar berpindah.",
+    "backToCampaign": "Kembali ke kempen"
   }
 }
