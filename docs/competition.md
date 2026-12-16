@@ -5,8 +5,9 @@ the Kaggle competition. The team uses it before it builds on a competition fact.
 
 - **Read on:** 16 December 2026, from the public Kaggle pages, without a Kaggle
   login. Each page was opened one time in a browser. No page was scraped.
-- **Status `confirmed`:** an official Kaggle page shows the value. The source
-  column links to that page.
+- **Status `confirmed`:** an official Kaggle page shows the value, or the value
+  is converted from a confirmed UTC time (the Swedish time). The source column
+  links to that page.
 - **Status `provisional`:** no official Kaggle page shows the value, the value
   needs a Kaggle login, or the value is our interpretation of a rule. Each
   provisional fact is also in the list [Daniel must confirm](#daniel-must-confirm).
@@ -86,7 +87,8 @@ Each category gets a grade from 0 to 4, scaled to its weight (grade ÷ 4 × weig
 | Live demo | A link to the live working system (website, mobile app, component, plugin or service). It stays online through judging. Gated or judge-only access is allowed to protect paid API usage. Rate limits, spending caps or a demo quota are recommended. | [Fur Good overview](https://www.kaggle.com/competitions/petfinder-ai-fur-good/overview) | confirmed |
 | How long the live demo stays online | "Through judging". The page gives no end date for judging. See the anticipated winners announcement in section 1. | [Fur Good overview](https://www.kaggle.com/competitions/petfinder-ai-fur-good/overview) | provisional |
 | Repository | A public GitHub repository when system code is outside the Kaggle Notebook | [Fur Good overview](https://www.kaggle.com/competitions/petfinder-ai-fur-good/overview) | confirmed |
-| Winner license | Winners license the submission and all source code (ML code and app code) under an OSI-approved license, such as Apache 2.0 or MIT, and written documentation under CC BY 4.0. The license must not limit commercial or nonprofit use. Input data and pretrained models with an incompatible license are excluded. | [Fur Good rules](https://www.kaggle.com/competitions/petfinder-ai-fur-good/rules), sections B.5 and C.6.b | confirmed |
+| Participant license | Each participant licenses the submission and the source code used to generate the submission under an OSI-approved license that does not limit commercial use. Input data and pretrained models with an incompatible license are excluded. Commercially available software that the sponsor can buy for less than a prize is also excluded. | [Fur Good rules](https://www.kaggle.com/competitions/petfinder-ai-fur-good/rules), sections C.6.b and C.6.c | confirmed |
+| Winner license | Winners license the submission and all source code (ML code and app code) under an OSI-approved license, such as Apache 2.0 or MIT, and written documentation under CC BY 4.0. The license must not limit commercial or nonprofit use. Input data and pretrained models with an incompatible license are excluded. | [Fur Good rules](https://www.kaggle.com/competitions/petfinder-ai-fur-good/rules), section B.5 | confirmed |
 | Winner obligations | Winners deliver training code, inference code and a description of the compute environment, so that others can reproduce the result. | [Fur Good rules](https://www.kaggle.com/competitions/petfinder-ai-fur-good/rules), section B.7 | confirmed |
 | Data provenance | The submission clearly shows how the data is used and how the results are produced. | [Fur Good overview](https://www.kaggle.com/competitions/petfinder-ai-fur-good/overview) | confirmed |
 
@@ -166,7 +168,7 @@ data for this competition, with these conditions:
 | Demo video, maximum 3 minutes, on YouTube | The same | [Fur Good overview](https://www.kaggle.com/competitions/petfinder-ai-fur-good/overview) | confirmed |
 | Public notebook that runs end to end, with metrics, baselines and error analysis | The same | [Fur Good overview](https://www.kaggle.com/competitions/petfinder-ai-fur-good/overview) | confirmed |
 | Live demo available during judging | The same. Judge-only access is allowed. The end of judging is provisional (section 5). | [Fur Good overview](https://www.kaggle.com/competitions/petfinder-ai-fur-good/overview) | confirmed |
-| Public GitHub repository, setup and architecture documents, allowed licenses | A public repository for code outside the Notebook. Winners use an OSI license for code and CC BY 4.0 for documentation. | [Fur Good overview](https://www.kaggle.com/competitions/petfinder-ai-fur-good/overview), [Fur Good rules](https://www.kaggle.com/competitions/petfinder-ai-fur-good/rules) | confirmed |
+| Public GitHub repository, setup and architecture documents, allowed licenses | A public repository for code outside the Notebook. Each participant licenses the submission and the source code under an OSI license (rule C.6.b). Winners also use CC BY 4.0 for documentation (rule B.5). | [Fur Good overview](https://www.kaggle.com/competitions/petfinder-ai-fur-good/overview), [Fur Good rules](https://www.kaggle.com/competitions/petfinder-ai-fur-good/rules) | confirmed |
 | Payment simulation, funding flow, model validation, cost for each 1,000 active users | The same, in the Writeup | [Fur Good overview](https://www.kaggle.com/competitions/petfinder-ai-fur-good/overview) | confirmed |
 | Data provenance, no scraping, license and disclosure rules | The same. See sections 8 and 9. | [Fur Good data](https://www.kaggle.com/competitions/petfinder-ai-fur-good/data), [Fur Good rules](https://www.kaggle.com/competitions/petfinder-ai-fur-good/rules) | confirmed |
 | Final submission status confirmed and release version recorded | The Writeup can be unsubmitted and submitted again until the deadline. Unsubmitted drafts are not judged. | [Fur Good overview](https://www.kaggle.com/competitions/petfinder-ai-fur-good/overview) | confirmed |
