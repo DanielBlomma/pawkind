@@ -425,6 +425,7 @@ const wcagTags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 const states: Record<string, (page: Page, locale: Locale) => Promise<void>> = {
   "the amount step": async (page, locale) => {
     await page.goto(amountStep(locale));
+    await expect(page.getByRole("group", { name: text[locale].legend }).getByRole("radio")).toHaveCount(4);
   },
   "the amount step with Another amount": async (page, locale) => {
     await page.goto(amountStep(locale));
