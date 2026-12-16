@@ -21,6 +21,7 @@ const cases = [
   { path: "/MS/xx", url: "/ms/xx", locale: "ms" },
   // A path with a dot does not go through the proxy, so the page uses the default locale.
   { path: "/xx/a.b", url: "/xx/a.b", locale: "en" },
+  { path: "/ms/a.b", url: "/ms/a.b", locale: "en" },
   { path: "/unknown.txt", url: "/unknown.txt", locale: "en" },
   { path: "/unknown.txt/help", url: "/unknown.txt/help", locale: "en" },
   { path: "/api", url: "/api", locale: "en" },
