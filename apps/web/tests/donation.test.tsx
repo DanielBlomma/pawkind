@@ -56,7 +56,12 @@ test.each([
   ["abc", { error: "format" }],
   ["-20", { error: "format" }],
   ["20.555", { error: "format" }],
-  ["1,000", { error: "format" }],
+  ["1,000", { amount: 1000 }],
+  ["RM 10,000.00", { amount: 10000 }],
+  ["25,50", { error: "comma" }],
+  ["1,0000", { error: "comma" }],
+  ["10,000.001", { error: "format" }],
+  ["20,000", { error: "max" }],
   ["1e3", { error: "format" }],
   ["4.99", { error: "min" }],
   ["0", { error: "min" }],
@@ -105,6 +110,7 @@ test("without a choice, an alert asks for an amount and the focus goes to the fi
 test.each([
   ["", "Enter the amount in RM"],
   ["abc", "Enter the amount as a number, for example 25 or 25.50"],
+  ["25,50", "Use a full stop for cents, for example 25.50"],
   ["4.99", "The amount is too small. Enter an amount from RM 5 to RM 10,000"],
   ["10000.01", "The amount is too large. Enter an amount from RM 5 to RM 10,000"],
 ])("another amount %j shows the alert %j on the field", (input, message) => {
@@ -145,6 +151,9 @@ test("in ms, the errors are in Malay", () => {
   fireEvent.change(screen.getByRole("textbox", { name: "Jumlah dalam RM" }), { target: { value: "10000.01" } });
   fireEvent.click(screen.getByRole("button", { name: "Teruskan untuk semak" }));
   expect(text(screen.getByRole("alert"))).toBe("Jumlah terlalu besar. Masukkan jumlah dari RM 5 hingga RM 10,000");
+  fireEvent.change(screen.getByRole("textbox", { name: "Jumlah dalam RM" }), { target: { value: "25,50" } });
+  fireEvent.click(screen.getByRole("button", { name: "Teruskan untuk semak" }));
+  expect(text(screen.getByRole("alert"))).toBe("Gunakan titik untuk sen, contohnya 25.50");
 });
 
 test.each([
@@ -162,7 +171,8 @@ test.each([
 test.each([
   ["5", "5"],
   ["10000", "10000"],
-])("the limit %j is valid and goes to the review page", (input, amount) => {
+  ["1,000.50", "1000.5"],
+])("the amount %j is valid and goes to the review page", (input, amount) => {
   renderIn("en", <DonationAmountForm campaignId="milo-vaccines" />);
   fireEvent.click(screen.getByRole("radio", { name: "Another amount" }));
   fireEvent.change(screen.getByRole("textbox", { name: "Amount in RM" }), { target: { value: input } });

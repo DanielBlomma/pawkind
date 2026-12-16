@@ -141,6 +141,7 @@
     "errorChoose": "Pilih jumlah, atau pilih Jumlah lain dan masukkannya",
     "errorRequired": "Masukkan jumlah dalam RM",
     "errorFormat": "Masukkan jumlah sebagai nombor, contohnya 25 atau 25.50",
+    "errorComma": "Gunakan titik untuk sen, contohnya 25.50",
     "errorMin": "Jumlah terlalu kecil. Masukkan jumlah dari {min} hingga {max}",
     "errorMax": "Jumlah terlalu besar. Masukkan jumlah dari {min} hingga {max}",
     "backToCampaign": "Kembali ke kempen",
