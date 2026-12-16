@@ -48,6 +48,7 @@ const text = {
     choose: "Choose an amount, or choose Another amount and enter it",
     required: "Enter the amount in RM",
     format: "Enter the amount as a number, for example 25 or 25.50",
+    comma: "Use a full stop for cents, for example 25.50",
     min: `The amount is too small. Enter an amount from ${rm("5")} to ${rm("10,000")}`,
     max: `The amount is too large. Enter an amount from ${rm("5")} to ${rm("10,000")}`,
     reviewTitle: "Check your donation",
@@ -151,7 +152,6 @@ for (const locale of locales) {
     ["-5", "format"],
     ["abc", "format"],
     ["25.555", "format"],
-    ["25,50", "format"],
     ["1e3", "format"],
     ["10000.01", "max"],
     ["99999999999999999999", "max"],
@@ -241,11 +241,68 @@ for (const locale of locales) {
   });
 }
 
+// K1, the comma rules (Daniel, choice A): a comma between thousands is valid; a comma in another place gets its own error.
+for (const locale of locales) {
+  const t = text[locale];
+  test(`K1 /${locale} a comma between thousands is valid, and a wrong comma says to use a full stop for cents`, async ({ page }) => {
+    for (const [typed, query, shown] of [
+      ["1,000", "1000", "1,000"],
+      ["10,000", "10000", "10,000"],
+      ["1,000.50", "1000.5", "1,000.50"],
+      ["10,000.00", "10000", "10,000"],
+    ] as const) {
+      await page.goto(amountStep(locale));
+      await typeOther(page, locale, typed);
+      // The URL keeps a plain number, and the review page formats it.
+      await expect(page, typed).toHaveURL(review(locale, `?amount=${query}`));
+      await expectSummary(page, locale, shown);
+    }
+
+    for (const typed of ["25,50", "1,00", "10,00,0", "1,0000"]) {
+      await page.goto(amountStep(locale));
+      await typeOther(page, locale, typed);
+      const alert = mainAlert(page);
+      if (locale === "en") await expect(alert, typed).toHaveText(text.en.comma);
+      // The Malay text comes from the message file of the coder: it is not the number error, and it gives 25.50.
+      else await expect(alert, typed).toHaveText(/25\.50/);
+      const message = (await alert.textContent())!;
+      expect(message, typed).not.toBe(t.format);
+      if (locale === "ms") expect(message, typed).not.toBe(text.en.comma);
+      await expect(alert.locator('svg[data-icon="danger"]')).toBeVisible();
+      await expect(field(page, locale)).toBeFocused();
+      await expect(field(page, locale)).toHaveAttribute("aria-invalid", "true");
+      await expect(field(page, locale)).toHaveAccessibleDescription(`${message} ${t.hint}`);
+      await expect(page).toHaveURL(amountStep(locale));
+    }
+
+    await page.goto(amountStep(locale));
+    await typeOther(page, locale, "10,000.01");
+    await expect(mainAlert(page)).toHaveText(t.max);
+    await field(page, locale).fill("10,000.001");
+    await page.getByRole("button", { name: t.continue }).click();
+    await expect(mainAlert(page)).toHaveText(t.format);
+  });
+}
+
+for (const width of widths) {
+  test(`K1 comma proof at ${width} CSS px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(amountStep("en"));
+    await typeOther(page, "en", "25,50");
+    await expect(mainAlert(page)).toHaveText(text.en.comma);
+    await proof(page, `k1-comma-error-${width}`, page.getByRole("heading", { level: 1 }));
+    await field(page, "en").fill("1,000");
+    await page.getByRole("button", { name: text.en.continue }).click();
+    await expectSummary(page, "en", "1,000");
+    await proof(page, `k1-comma-review-${width}`, page.getByRole("heading", { level: 1 }));
+  });
+}
+
 for (const width of widths) {
   test(`K1 proof at ${width} CSS px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto(amountStep("en"));
-    await typeOther(page, "en", "25,50");
+    await typeOther(page, "en", "abc");
     await expect(mainAlert(page)).toHaveText(text.en.format);
     await proof(page, `k1-${width}`, page.getByRole("heading", { level: 1 }));
   });
