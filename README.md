@@ -11,7 +11,7 @@ rescuers, donors and company sponsors. PawKind is a working name. All payments a
 | `services/api`           | API: FastAPI on Python 3.12, uv, ruff, mypy, pytest         |
 | `services/workflows`     | Background jobs (later task)                                |
 | `packages/design-system` | Shared design system (later task)                           |
-| `ml/notebooks`           | ML notebooks (later task)                                   |
+| `ml/notebooks`           | ML notebooks: Python 3.12, uv, Jupyter, ruff, pytest        |
 | `ml/models`              | ML model artifacts (later task)                             |
 | `infra`                  | Deployment configuration (later task)                       |
 | `tests/e2e`              | End-to-end and accessibility tests: Playwright and axe-core |
@@ -65,11 +65,51 @@ rescuers, donors and company sponsors. PawKind is a working name. All payments a
 
    Check that the API runs: `curl http://localhost:8000/health` returns `{"status":"ok"}`.
 
+## API database
+
+The API keeps its data in PostgreSQL 16. The models are in `services/api/app/db/models`, and the
+Alembic migrations are in `services/api/migrations`.
+
+1. Start PostgreSQL (step 3 of "Local setup").
+2. In `.env`, set `DATABASE_URL` with the values of `POSTGRES_USER`, `POSTGRES_PASSWORD`,
+   `POSTGRES_PORT` and `POSTGRES_DB`, for example
+   `postgresql+psycopg://USER:PASSWORD@localhost:PORT/DB`.
+3. Export the variables of `.env` in your terminal:
+
+   ```sh
+   set -a; . ./.env; set +a
+   ```
+
+4. Go to `services/api` and upgrade the database to the newest schema:
+
+   ```sh
+   cd services/api
+   uv run alembic upgrade head
+   ```
+
+5. Load the demo fixtures (the same demo shelters, animals, campaigns and progress updates as the
+   web prototype). Each record has `is_demo` set. You can run the command again: it adds no
+   duplicate records.
+
+   ```sh
+   uv run python -m app.seed
+   ```
+
+To remove all tables, roll back the schema with `uv run alembic downgrade base`. To add a
+migration after a change to the models, run `uv run alembic revision --autogenerate -m "..."` and
+read the new file before you commit it.
+
+The tables where each row belongs to one shelter are in `TENANT_SCOPED_TABLES`
+(`services/api/app/db/tenancy.py`). Each of them has a `shelter_id` that is not null.
+
+The database tests make a new database on the server of `DATABASE_URL` and delete it after the
+test. Without `DATABASE_URL`, `uv run pytest` skips them on your computer. In CI they never skip.
+
 ## Checks
 
 The CI runs the same commands on each pull request.
 
-Run all checks for the web app and the API with one command (from the repository root):
+Run all checks for the web app, the API and the ML code with one command (from the repository root):
 
 ```sh
 pnpm check
@@ -95,6 +135,14 @@ uv run mypy
 uv run pytest
 ```
 
+ML code (from `ml`). To run the notebook, see `ml/notebooks/README.md`:
+
+```sh
+uv run ruff check
+uv run ruff format --check
+uv run pytest
+```
+
 End-to-end and accessibility tests (from the repository root). The first command installs
 Chromium one time. The tests build the web app and start it on port `E2E_PORT_BASE`, else 11000:
 
@@ -105,11 +153,13 @@ pnpm e2e
 
 ## Continuous integration
 
-`.github/workflows/ci.yml` runs on each pull request and on each push to `main`. It has three
+`.github/workflows/ci.yml` runs on each pull request and on each push to `main`. It has four
 jobs:
 
 - `web`: lint, type check, unit tests and build of `apps/web`.
-- `api`: lint, format check, type check and unit tests of `services/api`.
+- `api`: lint, format check, type check, unit tests and database tests of `services/api`, with
+  a PostgreSQL 16 service.
+- `ml`: lint, format check and unit tests of `ml`. The CI does not download the Kaggle data.
 - `e2e`: Playwright and axe-core tests of `tests/e2e` in Chromium.
 
 A job fails when a step fails, for example a lint error or a failing test.
@@ -121,7 +171,7 @@ Go to **Settings → Branches** (or **Settings → Rules → Rulesets**) and add
 1. Require a pull request before merging.
 2. Require 1 approval.
 3. Dismiss stale pull request approvals when new commits are pushed.
-4. Require status checks to pass before merging. Select the checks `web`, `api` and `e2e`.
+4. Require status checks to pass before merging. Select the checks `web`, `api`, `ml` and `e2e`.
    GitHub shows the checks after the CI has run one time.
 5. Require branches to be up to date before merging.
 6. Require conversation resolution before merging.

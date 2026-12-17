@@ -30,5 +30,12 @@ __pycache__/
 .idea/
 .vscode/
 
+# Kaggle token files and Pawpularity data. The repository is public: never commit them.
+kaggle.json
+access_token
+access_token.txt
+ml/data/
+ml/notebooks/output/
+
 # Orkestern factory files
 .orkestern/

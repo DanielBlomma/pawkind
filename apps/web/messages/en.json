@@ -125,7 +125,8 @@
     "noUpdates": "The shelter has not posted an update yet.",
     "notFoundTitle": "Campaign not found",
     "notFoundText": "We cannot find this campaign. Check the web address, or find a campaign on the Discover page.",
-    "notFoundLink": "Find a campaign to support"
+    "notFoundLink": "Find a campaign to support",
+    "updatePhotoAlt": "Photo from the shelter"
   },
   "Donate": {
     "title": "Donate to {animal}",
@@ -170,13 +171,64 @@
     "receiptNotFoundText": "A simulated receipt stays only in the browser tab where you made the donation, until you close the tab.",
     "following": "Following this animal",
     "followingText": "You follow {animal} in this browser. Push the button again to stop.",
-    "followError": "We could not save the follow, because this browser does not let the demo keep it. Try again."
+    "followError": "We could not save the follow, because this browser does not let the demo keep it. Try again.",
+    "shareHint": "Ask your friends to support {campaign}.",
+    "share": "Share",
+    "copyLink": "Copy link",
+    "linkCopied": "Link copied.",
+    "copyByHand": "Copy the link by hand:",
+    "shareOnWhatsApp": "Share on WhatsApp",
+    "shareOnFacebook": "Share on Facebook",
+    "shareOnX": "Share on X",
+    "shareText": "Please support {campaign} on PawKind."
   },
   "Sponsor": {
     "title": "Sponsor {animal}",
     "intro": "With a monthly sponsorship, you help {animal} with the same amount each month.",
     "later": "Monthly sponsorship comes in a later version of the demo. This page takes no money.",
     "backToCampaign": "Back to the campaign"
+  },
+  "Sponsors": {
+    "title": "Sponsor animal campaigns",
+    "intro": "Choose a type of help. Then select one campaign, or more campaigns as a portfolio, and enter one amount.",
+    "rule": "The list shows each campaign that still needs money. Campaigns that reached their target do not show.",
+    "simulatedLabel": "Simulated",
+    "noticeTitle": "Simulated sponsorship – no real money moves",
+    "noticeText": "You do not need an account or a company name. This demo never asks for card details.",
+    "campaignsLegend": "Select one campaign or more",
+    "campaignsHint": "The amount splits in equal parts over the campaigns that you select.",
+    "why": "Why it shows: {cause}, and it still needs {amount}",
+    "selected": "{count, plural, =0 {No campaign selected} one {# campaign selected} other {# campaigns selected}}",
+    "amountLabel": "Amount in RM",
+    "amountHint": "From {min} to {max}, for example 500",
+    "errorChoose": "Select one campaign or more",
+    "reviewTitle": "Check your sponsorship",
+    "reviewIntro": "Check the campaigns and the part of the amount that each campaign gets.",
+    "partsTitle": "Where the money goes",
+    "total": "Total",
+    "change": "Change the sponsorship",
+    "back": "Back to the campaigns",
+    "confirm": "Confirm simulated sponsorship",
+    "confirming": "Confirming…",
+    "confirmError": "We could not confirm the sponsorship, because this browser does not let the demo keep it. Try again.",
+    "confirmationPageTitle": "Simulated sponsorship",
+    "confirmationTitle": "Thank you for your sponsorship",
+    "confirmationIntro": "This is your simulated confirmation. No real money moved, and the progress of the campaigns does not change.",
+    "reference": "Reference",
+    "date": "Date",
+    "payment": "Payment",
+    "notFoundTitle": "We cannot find this sponsorship",
+    "notFoundText": "A simulated sponsorship stays only in the browser tab where you confirmed it, until you close the tab.",
+    "newSponsorship": "Sponsor more campaigns",
+    "openDashboard": "Open your sponsor dashboard",
+    "dashboardPageTitle": "Sponsor dashboard",
+    "dashboardTitle": "Your sponsor dashboard",
+    "dashboardIntro": "Each campaign shows the amount of your simulated sponsorships and its public progress. Your sponsorships do not change this progress.",
+    "illustrativeLabel": "Illustrative – not verified impact",
+    "yourPart": "Your simulated amount",
+    "campaignProgress": "Public progress of the campaign",
+    "dashboardEmpty": "This browser tab has no simulated sponsorship. A sponsorship stays only in the tab where you confirmed it, until you close the tab.",
+    "findCampaigns": "Find campaigns to sponsor"
   },
   "NotFound": {
     "title": "Page not found",
@@ -199,7 +251,14 @@
       "draft": "Only your shelter can see it.",
       "inReview": "The PawKind team checks it before donors can see it.",
       "published": "Donors can see it and give."
-    }
+    },
+    "donationsTitle": "Demo donations",
+    "donationDate": "Date",
+    "donationAmount": "Amount",
+    "raised": "Raised",
+    "noDonations": "No donations yet.",
+    "raisedHint": "The raised amount is the sum of the recorded donations. You cannot change it.",
+    "writeUpdate": "Write update"
   },
   "NewCampaign": {
     "title": "New campaign",
@@ -307,5 +366,21 @@
     "editLink": "Edit draft",
     "previewLink": "View preview",
     "backToDashboard": "Back to the dashboard"
+  },
+  "Update": {
+    "title": "Write an update",
+    "previewTitle": "Preview of the update",
+    "campaign": "Campaign: {campaign}",
+    "textLabel": "Text of the update",
+    "textHint": "Tell donors what is new. Plain text, a maximum of {max, number} characters.",
+    "textRequired": "Enter the text of the update",
+    "photoLabel": "Photo (optional)",
+    "photoHint": "One of your own photos, for example a JPG or PNG file.",
+    "preview": "Preview",
+    "cancel": "Back to the dashboard",
+    "previewIntro": "Donors will see the update like this on the campaign page. Nobody sees it before you approve and publish it.",
+    "publish": "Approve and publish",
+    "change": "Change the update",
+    "publishError": "We could not publish the update, because this browser does not let the demo keep it. Try again."
   }
 }

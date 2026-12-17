@@ -4,6 +4,7 @@ import "./browse.css";
 import "./campaign.css";
 import "./demo.css";
 import "./donate.css";
+import "./sponsors.css";
 import "./settings.css";
 import "./shelters.css";
 

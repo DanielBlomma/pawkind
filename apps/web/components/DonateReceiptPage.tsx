@@ -10,6 +10,7 @@ import { formatDate } from "../lib/date";
 import { formatMoney } from "../lib/money";
 import { findReceipt, readStoredReceipts } from "../lib/receipts";
 import { FollowButton } from "./FollowButton";
+import { ShareCampaign } from "./ShareCampaign";
 import { SimulationNotice } from "./SimulationNotice";
 
 // Only this tab writes the receipts, and it writes them before it opens this page. So the page does not subscribe to changes.
@@ -17,7 +18,7 @@ const subscribe = () => () => {};
 // The server has no receipts. Until the browser reads the storage, the page shows no receipt and no error.
 const notRead = () => undefined;
 
-/** Screen 4: the simulated receipt of one confirmed donation, with the optional Follow and Sponsor actions. */
+/** Screen 4: the simulated receipt of one confirmed donation, with the optional Follow, Sponsor and Share actions. */
 export function DonateReceiptPage({ view: { campaign, animal, shelter }, reference }: { view: CampaignView; reference: string }) {
   const t = useTranslations("Donate");
   const locale = useLocale() as Locale;
@@ -92,6 +93,9 @@ export function DonateReceiptPage({ view: { campaign, animal, shelter }, referen
             {t("sponsor")}
           </Link>
           <p>{t("sponsorHint", { animal: animal.name })}</p>
+        </li>
+        <li>
+          <ShareCampaign campaignId={campaign.id} campaignName={campaign.name[locale]} />
         </li>
       </ul>
       {discoverLink}

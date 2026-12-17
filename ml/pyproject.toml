@@ -1,0 +1,40 @@
+[project]
+name = "pawkind-ml"
+version = "0.0.0"
+description = "PawKind ML notebooks"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "ipykernel>=7",
+    "kaggle==2.2.5",
+    "matplotlib>=3.11",
+    "nbconvert>=7",
+    "numpy>=2.5",
+    "pandas>=3",
+    "pillow>=13",
+    # kaggle 2.2.5 imports six but does not declare it.
+    "six>=1.17",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2",
+    "ruff>=0.17",
+]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-include = ["*.ipynb"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["exploration", "kaggle_data"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["notebooks"]

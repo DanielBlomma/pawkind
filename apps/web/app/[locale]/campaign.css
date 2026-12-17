@@ -88,3 +88,16 @@
   align-items: center;
   min-height: var(--pk-min-target);
 }
+
+/* The text of an update keeps the line breaks of the shelter. A long word breaks, so 320 CSS px has no horizontal scroll. */
+.campaign-update-text {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.campaign-update-photo {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin-block-start: var(--pk-space-2);
+}

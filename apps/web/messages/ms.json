@@ -125,7 +125,8 @@
     "noUpdates": "Pusat perlindungan belum menghantar berita terkini.",
     "notFoundTitle": "Kempen tidak ditemui",
     "notFoundText": "Kami tidak dapat mencari kempen ini. Semak alamat web, atau cari kempen di halaman Teroka.",
-    "notFoundLink": "Cari kempen untuk dibantu"
+    "notFoundLink": "Cari kempen untuk dibantu",
+    "updatePhotoAlt": "Foto daripada pusat perlindungan"
   },
   "Donate": {
     "title": "Derma kepada {animal}",
@@ -170,13 +171,64 @@
     "receiptNotFoundText": "Resit simulasi hanya kekal dalam tab pelayar tempat anda membuat derma, sehingga anda menutup tab itu.",
     "following": "Sedang mengikuti haiwan ini",
     "followingText": "Anda mengikuti {animal} dalam pelayar ini. Tekan butang sekali lagi untuk berhenti.",
-    "followError": "Kami tidak dapat menyimpan ikutan ini kerana pelayar ini tidak membenarkan demo menyimpannya. Cuba lagi."
+    "followError": "Kami tidak dapat menyimpan ikutan ini kerana pelayar ini tidak membenarkan demo menyimpannya. Cuba lagi.",
+    "shareHint": "Minta rakan anda menyokong {campaign}.",
+    "share": "Kongsi",
+    "copyLink": "Salin pautan",
+    "linkCopied": "Pautan disalin.",
+    "copyByHand": "Salin pautan ini sendiri:",
+    "shareOnWhatsApp": "Kongsi di WhatsApp",
+    "shareOnFacebook": "Kongsi di Facebook",
+    "shareOnX": "Kongsi di X",
+    "shareText": "Sila sokong {campaign} di PawKind."
   },
   "Sponsor": {
     "title": "Taja {animal}",
     "intro": "Dengan tajaan bulanan, anda membantu {animal} dengan jumlah yang sama setiap bulan.",
     "later": "Tajaan bulanan akan datang dalam versi demo yang akan datang. Halaman ini tidak mengambil wang.",
     "backToCampaign": "Kembali ke kempen"
+  },
+  "Sponsors": {
+    "title": "Taja kempen haiwan",
+    "intro": "Pilih jenis bantuan. Kemudian pilih satu kempen, atau beberapa kempen sebagai portfolio, dan masukkan satu jumlah.",
+    "rule": "Senarai ini menunjukkan setiap kempen yang masih memerlukan wang. Kempen yang sudah mencapai sasaran tidak ditunjukkan.",
+    "simulatedLabel": "Simulasi",
+    "noticeTitle": "Tajaan simulasi – tiada wang sebenar berpindah",
+    "noticeText": "Anda tidak perlu akaun atau nama syarikat. Demo ini tidak pernah meminta butiran kad.",
+    "campaignsLegend": "Pilih satu kempen atau lebih",
+    "campaignsHint": "Jumlah dibahagi sama rata antara kempen yang anda pilih.",
+    "why": "Sebab ia ditunjukkan: {cause}, dan ia masih memerlukan {amount}",
+    "selected": "{count, plural, =0 {Tiada kempen dipilih} other {# kempen dipilih}}",
+    "amountLabel": "Jumlah dalam RM",
+    "amountHint": "Dari {min} hingga {max}, contohnya 500",
+    "errorChoose": "Pilih satu kempen atau lebih",
+    "reviewTitle": "Semak tajaan anda",
+    "reviewIntro": "Semak kempen dan bahagian jumlah yang diterima oleh setiap kempen.",
+    "partsTitle": "Ke mana wang pergi",
+    "total": "Jumlah keseluruhan",
+    "change": "Tukar tajaan",
+    "back": "Kembali ke kempen",
+    "confirm": "Sahkan tajaan simulasi",
+    "confirming": "Sedang mengesahkan…",
+    "confirmError": "Kami tidak dapat mengesahkan tajaan ini kerana pelayar ini tidak membenarkan demo menyimpannya. Cuba lagi.",
+    "confirmationPageTitle": "Tajaan simulasi",
+    "confirmationTitle": "Terima kasih atas tajaan anda",
+    "confirmationIntro": "Ini pengesahan simulasi anda. Tiada wang sebenar berpindah, dan kemajuan kempen tidak berubah.",
+    "reference": "Rujukan",
+    "date": "Tarikh",
+    "payment": "Pembayaran",
+    "notFoundTitle": "Kami tidak dapat mencari tajaan ini",
+    "notFoundText": "Tajaan simulasi hanya kekal dalam tab pelayar tempat anda mengesahkannya, sehingga anda menutup tab itu.",
+    "newSponsorship": "Taja lebih banyak kempen",
+    "openDashboard": "Buka papan pemuka penaja anda",
+    "dashboardPageTitle": "Papan pemuka penaja",
+    "dashboardTitle": "Papan pemuka penaja anda",
+    "dashboardIntro": "Setiap kempen menunjukkan jumlah tajaan simulasi anda dan kemajuan awamnya. Tajaan anda tidak mengubah kemajuan ini.",
+    "illustrativeLabel": "Ilustrasi – bukan impak yang disahkan",
+    "yourPart": "Jumlah simulasi anda",
+    "campaignProgress": "Kemajuan awam kempen",
+    "dashboardEmpty": "Tab pelayar ini tiada tajaan simulasi. Tajaan hanya kekal dalam tab tempat anda mengesahkannya, sehingga anda menutup tab itu.",
+    "findCampaigns": "Cari kempen untuk ditaja"
   },
   "NotFound": {
     "title": "Halaman tidak dijumpai",
@@ -199,7 +251,14 @@
       "draft": "Hanya pusat perlindungan anda boleh melihatnya.",
       "inReview": "Pasukan PawKind menyemaknya sebelum penderma boleh melihatnya.",
       "published": "Penderma boleh melihatnya dan menderma."
-    }
+    },
+    "donationsTitle": "Derma demo",
+    "donationDate": "Tarikh",
+    "donationAmount": "Jumlah",
+    "raised": "Terkumpul",
+    "noDonations": "Belum ada derma.",
+    "raisedHint": "Jumlah terkumpul ialah jumlah semua derma yang direkodkan. Anda tidak boleh mengubahnya.",
+    "writeUpdate": "Tulis berita"
   },
   "NewCampaign": {
     "title": "Kempen baharu",
@@ -307,5 +366,21 @@
     "editLink": "Sunting draf",
     "previewLink": "Lihat pratonton",
     "backToDashboard": "Kembali ke papan pemuka"
+  },
+  "Update": {
+    "title": "Tulis berita terkini",
+    "previewTitle": "Pratonton berita",
+    "campaign": "Kempen: {campaign}",
+    "textLabel": "Teks berita",
+    "textHint": "Beritahu penderma apa yang baharu. Teks biasa, maksimum {max, number} aksara.",
+    "textRequired": "Masukkan teks berita",
+    "photoLabel": "Foto (pilihan)",
+    "photoHint": "Satu foto anda sendiri, contohnya fail JPG atau PNG.",
+    "preview": "Pratonton",
+    "cancel": "Kembali ke papan pemuka",
+    "previewIntro": "Penderma akan melihat berita ini seperti ini di halaman kempen. Tiada sesiapa melihatnya sebelum anda meluluskan dan menerbitkannya.",
+    "publish": "Luluskan dan terbitkan",
+    "change": "Ubah berita",
+    "publishError": "Kami tidak dapat menerbitkan berita, kerana pelayar ini tidak membenarkan demo menyimpannya. Cuba lagi."
   }
 }
