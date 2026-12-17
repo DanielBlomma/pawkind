@@ -199,7 +199,13 @@
       "draft": "Hanya pusat perlindungan anda boleh melihatnya.",
       "inReview": "Pasukan PawKind menyemaknya sebelum penderma boleh melihatnya.",
       "published": "Penderma boleh melihatnya dan menderma."
-    }
+    },
+    "donationsTitle": "Derma demo",
+    "donationDate": "Tarikh",
+    "donationAmount": "Jumlah",
+    "raised": "Terkumpul",
+    "noDonations": "Belum ada derma.",
+    "raisedHint": "Jumlah terkumpul ialah jumlah semua derma yang direkodkan. Anda tidak boleh mengubahnya."
   },
   "NewCampaign": {
     "title": "Kempen baharu",

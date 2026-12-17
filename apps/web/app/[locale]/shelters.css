@@ -59,3 +59,37 @@
   gap: var(--pk-space-3);
   margin-block-start: var(--pk-space-3);
 }
+
+/* The demo donations of a published campaign: date and amount, then the raised amount as text. Mobile first. */
+.shelter-donations {
+  width: 100%;
+  margin-block: var(--pk-space-3) var(--pk-space-2);
+  border-collapse: collapse;
+}
+
+.shelter-donations caption {
+  font-weight: 700;
+  text-align: start;
+}
+
+.shelter-donations th,
+.shelter-donations td {
+  padding: var(--pk-space-1) 0;
+  border-block-end: var(--pk-border-width) solid var(--pk-color-border);
+  text-align: start;
+}
+
+/* The amounts align at the end, so the eye can compare them. */
+.shelter-donations td:last-child {
+  text-align: end;
+}
+
+.shelter-donations tfoot th,
+.shelter-donations tfoot td {
+  border-block-end: 0;
+  font-weight: 700;
+}
+
+.shelter-donations td[colspan] {
+  text-align: start;
+}
