@@ -4,7 +4,7 @@ import { expect, test } from "./b15t";
 // K1 error cases: no campaign, an empty amount, below RM 100 and above RM 50,000. The limits themselves pass.
 test("the sponsor sees an error for no campaign and for each wrong amount, and the limits pass", async ({ page }) => {
   await page.goto("/en/sponsors");
-  await page.waitForLoadState("networkidle");
+  await expect(page.getByRole("main").getByRole("button").last()).toBeEnabled(); // Enabled after hydration.
   const amount = page.getByRole("textbox", { name: "Amount in RM" });
   const go = page.getByRole("button", { name: "Continue to check" });
   await amount.fill("500");

@@ -13,7 +13,7 @@ const found = { en: (n: number) => `${n} campaign${n === 1 ? "" : "s"} found`, m
 for (const locale of ["en", "ms"] as const) {
   test(`/${locale}/sponsors: each type of help shows exactly its open campaigns`, async ({ page }) => {
     await page.goto(`/${locale}/sponsors`);
-    await page.waitForLoadState("networkidle");
+    await expect(page.getByRole("main").getByRole("button").last()).toBeEnabled(); // Enabled after hydration.
     const filter = page.getByRole("main").getByRole("combobox");
     for (const cause of ["medical", "food", "sterilisation", "rescue", ""]) {
       await filter.selectOption(cause);

@@ -13,7 +13,7 @@ function checkParts(table: string[][]) {
 
 test("in ms, a portfolio of 7 campaigns splits RM 100 in equal parts, and the sum is RM 100 on each page", async ({ page }) => {
   await page.goto("/ms/sponsors");
-  await page.waitForLoadState("networkidle");
+  await expect(page.getByRole("main").getByRole("button").last()).toBeEnabled(); // Enabled after hydration.
   for (const box of await page.getByRole("checkbox").all()) await box.check();
   await expect(page.getByText("7 kempen dipilih")).toBeVisible();
   await page.getByRole("textbox", { name: "Jumlah dalam RM" }).fill("100");
