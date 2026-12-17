@@ -8,7 +8,7 @@ import { proof } from "./b12t-proof";
  * each element of main inside the viewport and not cut, each control 44×44 CSS px or more (#2249), and no critical or serious axe issue.
  */
 export async function checkPage(page: Page, width: number) {
-  const shown = page.locator("main :is(h1, h2, h3, legend, label, .pk-hint, .pk-error, button, a, input, img, p, dt, dd)");
+  const shown = page.locator("main :is(h1, h2, h3, legend, label, .pk-hint, .pk-error, button, a, input, textarea, img, p, dt, dd)");
   for (const element of await shown.all()) await expect(element).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   const faults = await page.evaluate((w) => {
@@ -20,7 +20,7 @@ export async function checkPage(page: Page, width: number) {
       if (box.left < -0.5 || box.right > w + 0.5) found.push(`outside: ${name}`);
       const cut = getComputedStyle(element).overflowX !== "visible" && element.scrollWidth > element.clientWidth + 1;
       if (cut) found.push(`cut: ${name}`);
-      const control = element.matches("a, button, input:not([type=radio]), .pk-choice");
+      const control = element.matches("a, button, input:not([type=radio]), textarea, .pk-choice");
       if (control && (box.width < 44 || box.height < 44)) found.push(`small: ${name}`);
     }
     return found;
