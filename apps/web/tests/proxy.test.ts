@@ -5,10 +5,8 @@ import { routing } from "../i18n/routing";
 import { campaignNotFoundHeader } from "../lib/not-found";
 import proxy, { config } from "../proxy";
 
-test("the campaign matcher of the proxy has the same locales as the routing", () => {
-  expect(config.matcher).toContain(
-    `/(${routing.locales.join("|")})/campaigns/:path*`,
-  );
+test("the locale matcher of the proxy has the same locales as the routing", () => {
+  expect(config.matcher).toContain(`/(${routing.locales.join("|")})/:path*`);
 });
 
 // The proxy passes its request headers on with the x-middleware-request- prefix (NextResponse.next and rewrite).
