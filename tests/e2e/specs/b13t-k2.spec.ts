@@ -5,15 +5,14 @@ import { proof } from "./b12t-proof";
 import { field, openDraft, parts } from "./b13t";
 
 const edits = {
-  en: { title: "A clear eye for Luna", story: "Luna came in May.\nShe likes sun.", need: "Eye surgery and pills." },
-  ms: { title: "Mata jelas untuk Luna", story: "Luna datang pada Mei.\nDia suka matahari.", need: "Pembedahan dan ubat." },
+  en: { title: "Clear eyes", story: "Luna came.\nShe naps.", need: "Pills." },
+  ms: { title: "Mata jelas", story: "Luna datang.\nDia tidur.", need: "Ubat." },
 };
-// The visible text of the paragraphs, with the line breaks.
 const lines = (a: Locator) => a.locator("p").evaluateAll((p) => p.map((x) => (x as HTMLElement).innerText));
 
-// K2: the preview, the dashboard and the published preview show each edit.
+// K2: the preview and the published preview show each edit.
 for (const locale of locales) {
-  test(`${locale}: K2 each edited part shows in the preview and after publish`, async ({ page }) => {
+  test(`${locale}: K2 each edit shows in the previews`, async ({ page }) => {
     const [t, main, e] = [texts[locale].DraftEditor, page.getByRole("main"), edits[locale]];
     const done = noConsoleErrors(page);
     await openDraft(page, locale);
