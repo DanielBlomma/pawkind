@@ -30,8 +30,8 @@ export async function checkPage(page: Page, width: number) {
   expect(results.violations.filter((v) => v.impact === "critical" || v.impact === "serious")).toEqual([]);
 }
 
-/** checkPage at 320 CSS px, then a picture of the state at 320 CSS px. */
+/** checkPage at 320 CSS px, then pictures of the state at 320, 1280 and 390 CSS px. */
 export async function at320(page: Page, name: string) {
   await checkPage(page, 320);
-  await proof(page, name, [320]);
+  await proof(page, name, [320, 1280, 390]);
 }
