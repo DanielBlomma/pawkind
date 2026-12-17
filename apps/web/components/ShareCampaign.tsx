@@ -3,6 +3,7 @@
 import { Button } from "@pawkind/design-system";
 import { useLocale, useTranslations } from "next-intl";
 import { useState, useSyncExternalStore } from "react";
+import { flushSync } from "react-dom";
 
 import { getPathname } from "../i18n/navigation";
 import type { Locale } from "../i18n/routing";
@@ -27,6 +28,7 @@ export function ShareCampaign({ campaignId, campaignName }: { campaignId: string
   // After a failed share, the same click cannot share again, so the donor gets the links.
   const [shareFailed, setShareFailed] = useState(false);
   const [copy, setCopy] = useState<"copied" | "failed" | null>(null);
+  const native = nativeShare && !shareFailed;
 
   async function onShare() {
     try {
@@ -38,10 +40,14 @@ export function ShareCampaign({ campaignId, campaignName }: { campaignId: string
   }
 
   async function onCopy() {
+    // A live region speaks only when its text changes, so each press clears the text first.
+    flushSync(() => setCopy(null));
     try {
       await navigator.clipboard.writeText(url);
       setCopy("copied");
     } catch {
+      // Without a clipboard API the error is synchronous: wait one microtask, so the empty text is seen before the result.
+      await Promise.resolve();
       setCopy("failed");
     }
   }
@@ -57,15 +63,12 @@ export function ShareCampaign({ campaignId, campaignName }: { campaignId: string
   return (
     <div className="donate-share">
       <p>{t("shareHint", { campaign: campaignName })}</p>
-      {nativeShare && !shareFailed ? (
-        <Button variant="secondary" onClick={onShare}>
-          {t("share")}
-        </Button>
-      ) : (
+      {/* One button for both modes: after a failed share it becomes Copy link and keeps the focus. */}
+      <Button variant="secondary" onClick={native ? onShare : onCopy}>
+        {native ? t("share") : t("copyLink")}
+      </Button>
+      {native ? null : (
         <>
-          <Button variant="secondary" onClick={onCopy}>
-            {t("copyLink")}
-          </Button>
           {/* Always on the page, so a screen reader says the result of Copy link. */}
           <p role="status">
             {copy === "copied" ? t("linkCopied") : null}
