@@ -31,7 +31,8 @@ export function ReviewStep({ photo, facts, goTo }: { photo: Photo; facts: FactsI
         <Button type="submit" disabled={savingNow}>
           {t("save")}
         </Button>
-        <Button variant="secondary" onClick={() => goTo(2)}>
+        {/* Back is closed during a save, because a new step 3 has a new guard. */}
+        <Button variant="secondary" onClick={() => goTo(2)} disabled={savingNow}>
           {t("back")}
         </Button>
       </div>
