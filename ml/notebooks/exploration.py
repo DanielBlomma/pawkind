@@ -69,34 +69,32 @@ def photo_facts(photo_dir: Path, ids: list[str]) -> pd.DataFrame:
     )
 
 
-def close_pairs(hashes: np.ndarray, max_distance: int) -> pd.DataFrame:
-    """Return each pair (a < b) of hashes with a Hamming distance of max_distance or less.
+def close_pairs(hashes: pd.Series, max_distance: int) -> pd.DataFrame:
+    """Return each pair of hashes with a Hamming distance of max_distance or less.
 
-    The columns a and b are positions in hashes. The distance column is the
-    count of different bits.
+    hashes is indexed by Id. The columns a and b are the Ids of the pair, with a
+    before b in the index of hashes. The distance column is the count of
+    different bits.
     """
-    hashes = np.asarray(hashes, dtype=np.uint64)
-    found = []
-    for start in range(0, len(hashes), PAIR_CHUNK):
-        block = hashes[start : start + PAIR_CHUNK]
-        distance = np.bitwise_count(block[:, None] ^ hashes[None, :])
+    values = hashes.to_numpy(dtype=np.uint64)
+    parts = [pd.DataFrame({"a": [], "b": [], "distance": []}, dtype="int64")]
+    for start in range(0, len(values), PAIR_CHUNK):
+        block = values[start : start + PAIR_CHUNK]
+        distance = np.bitwise_count(block[:, None] ^ values[None, :])
         row, b = np.nonzero(distance <= max_distance)
-        a = row + start
-        keep = a < b
-        found.append(
-            pd.DataFrame({"a": a[keep], "b": b[keep], "distance": distance[row[keep], b[keep]]})
-        )
-    pairs = pd.concat(found, ignore_index=True) if found else pd.DataFrame()
-    return pairs.reindex(columns=["a", "b", "distance"]).astype("int64")
+        keep = row + start < b
+        a, b, row = row[keep] + start, b[keep], row[keep]
+        parts.append(pd.DataFrame({"a": a, "b": b, "distance": distance[row, b]}))
+    pairs = pd.concat(parts, ignore_index=True).astype("int64")
+    return pairs.assign(a=hashes.index[pairs["a"]], b=hashes.index[pairs["b"]])
 
 
 def duplicate_groups(ids: list[str], pairs: pd.DataFrame) -> pd.Series:
     """Join the pairs into groups, and return the group id of each Id.
 
-    pairs has the columns a and b (positions in ids). An Id without a pair
-    gets a group of its own. The group ids are 0, 1, 2 ... in the order of
-    the first Id of each group in sorted ids, so the same input gives the same
-    groups each time.
+    pairs has the columns a and b (Ids). An Id without a pair gets a group of
+    its own. The group ids are 0, 1, 2 ... in the order of the first Id of each
+    group in sorted ids, so the same input gives the same groups each time.
     """
     parent = list(range(len(ids)))
 
@@ -106,8 +104,9 @@ def duplicate_groups(ids: list[str], pairs: pd.DataFrame) -> pd.Series:
             i = parent[i]
         return i
 
+    position = {photo_id: i for i, photo_id in enumerate(ids)}
     for a, b in zip(pairs["a"], pairs["b"], strict=True):
-        parent[root(a)] = root(b)
+        parent[root(position[a])] = root(position[b])
 
     numbers: dict[int, int] = {}
     group = [0] * len(ids)

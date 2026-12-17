@@ -36,8 +36,7 @@ def save_jpeg(image: Image.Image, path: Path, quality=90) -> None:
 def groups_of(folder: Path, ids: list[str], max_distance=6) -> pd.Series:
     facts = photo_facts(folder, ids)
     ok = facts[facts["status"] == "ok"]
-    pairs = close_pairs(ok["dhash"].to_numpy("uint64"), max_distance)
-    return duplicate_groups(list(ok.index), pairs)
+    return duplicate_groups(ids, close_pairs(ok["dhash"], max_distance))
 
 
 def test_exact_and_resized_copies_are_one_group_and_other_photos_are_not(tmp_path):
@@ -53,29 +52,46 @@ def test_exact_and_resized_copies_are_one_group_and_other_photos_are_not(tmp_pat
 
 
 def test_a_chain_of_close_pairs_is_one_group():
-    pairs = pd.DataFrame({"a": [0, 1], "b": [1, 2]})
+    pairs = pd.DataFrame({"a": ["x", "y"], "b": ["y", "z"]})
     groups = duplicate_groups(["x", "y", "z", "w"], pairs)
     assert groups.nunique() == 2
     assert groups["x"] == groups["y"] == groups["z"]
 
 
 def test_group_ids_follow_the_sorted_ids_and_not_the_input_order():
-    pairs = pd.DataFrame({"a": [0], "b": [2]})
+    pairs = pd.DataFrame({"a": ["c"], "b": ["a"]})
     groups = duplicate_groups(["c", "b", "a"], pairs)
     assert groups.to_dict() == {"c": 0, "b": 1, "a": 0}
 
 
-def test_close_pairs_gives_each_pair_one_time_with_its_distance():
-    hashes = np.array([0b0000, 0b0001, 0b0111, 2**64 - 1], dtype=np.uint64)
-    pairs = close_pairs(hashes, 2)
-    assert pairs.to_dict("list") == {"a": [0, 1], "b": [1, 2], "distance": [1, 2]}
+def hash_series(values: list[int]) -> pd.Series:
+    ids = [f"p{i}" for i in range(len(values))]
+    return pd.Series(values, index=ids, dtype="UInt64")
+
+
+def test_close_pairs_gives_each_pair_one_time_with_its_ids_and_distance():
+    pairs = close_pairs(hash_series([0b0000, 0b0001, 0b0111, 2**64 - 1]), 2)
+    assert pairs.to_dict("list") == {"a": ["p0", "p1"], "b": ["p1", "p2"], "distance": [1, 2]}
 
 
 def test_close_pairs_finds_pairs_across_chunks(monkeypatch):
     monkeypatch.setattr("exploration.PAIR_CHUNK", 2)
-    hashes = np.array([5, 1, 2, 5, 3], dtype=np.uint64)
-    pairs = close_pairs(hashes, 0)
-    assert pairs[["a", "b"]].to_dict("list") == {"a": [0], "b": [3]}
+    pairs = close_pairs(hash_series([5, 1, 2, 5, 3]), 0)
+    assert pairs[["a", "b"]].to_dict("list") == {"a": ["p0"], "b": ["p3"]}
+
+
+def test_close_pairs_with_no_pair_is_empty():
+    pairs = close_pairs(hash_series([0, 2**64 - 1]), 3)
+    assert pairs.empty
+    assert list(pairs.columns) == ["a", "b", "distance"]
+
+
+def test_a_photo_without_a_hash_gets_a_group_of_its_own(tmp_path):
+    save_jpeg(drawing(5), tmp_path / "a.jpg")
+    (tmp_path / "b.jpg").write_bytes((tmp_path / "a.jpg").read_bytes())
+    groups = groups_of(tmp_path, ["a", "b", "gone"])
+    assert groups.index.tolist() == ["a", "b", "gone"]
+    assert groups["a"] == groups["b"] != groups["gone"]
 
 
 def test_dhash_is_64_bits_and_stable_after_recompression():
