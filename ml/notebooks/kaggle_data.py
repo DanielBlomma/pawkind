@@ -65,10 +65,11 @@ def _downloader(data_dir: Path) -> Callable[[str], None]:
         )
     try:
         api = _kaggle_api()
-    except (Exception, SystemExit) as error:
+    except (Exception, SystemExit):
+        # The SDK calls exit() for a bad token. In a Jupyter kernel that gives NameError.
         raise KaggleDataError(
-            f"Kaggle did not accept the token in {TOKEN_VARIABLE}, or Kaggle is not reachable "
-            f"({type(error).__name__}). Check that the token is correct and not expired."
+            f"Kaggle did not accept the token in {TOKEN_VARIABLE}, or Kaggle is not reachable. "
+            "Check that the token is correct and not expired, and that you are online."
         ) from None
 
     partial = data_dir / ".partial"

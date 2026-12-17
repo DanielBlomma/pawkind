@@ -78,7 +78,9 @@ def test_missing_token_names_the_variable(tmp_path, monkeypatch):
         ensure_data(tmp_path)
 
 
-@pytest.mark.parametrize("error", [SystemExit(1), OSError(36, "File name too long", TOKEN)])
+@pytest.mark.parametrize(
+    "error", [SystemExit(1), NameError("exit"), OSError(36, "File name too long", TOKEN)]
+)
 def test_rejected_token_gives_a_message_without_the_token(tmp_path, monkeypatch, error):
     def fail():
         raise error
@@ -113,6 +115,13 @@ def test_real_sdk_with_a_long_false_token_gives_a_message_without_the_token(tmp_
     """The real kaggle package raises OSError with the token in it for a long token."""
     monkeypatch.setenv("KAGGLE_API_TOKEN", TOKEN)
 
-    with pytest.raises(KaggleDataError, match=r"\(OSError\)") as info:
+    with pytest.raises(KaggleDataError, match="did not accept the token") as info:
         ensure_data(tmp_path)
     assert TOKEN not in error_text(info)
+
+
+def test_the_kaggle_package_imports():
+    """kaggle 2.2.5 needs six, which it does not declare."""
+    from kaggle.api.kaggle_api_extended import KaggleApi
+
+    assert KaggleApi
