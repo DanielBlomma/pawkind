@@ -18,10 +18,10 @@ for (const locale of locales) {
     await expect(main.getByRole("alert").getByRole("link")).toHaveText([t.errors.evidence.type]);
     await expect(evidence).toHaveAccessibleDescription(new RegExp(t.errors.evidence.type));
     await expect(evidence).toHaveAttribute("aria-invalid", "true");
+    await proof(page, `k3-${locale}-evidence`);
     // The step does not say that it keeps the file that it does not accept, the same as the photo step.
     await expect(main.getByText(t.selectedFile.replace("{name}", "notes.txt"))).toHaveCount(0);
     await expect(main.getByRole("heading", { level: 1 })).toContainText(stepText(locale, 2));
-    await proof(page, `k3-${locale}-evidence`);
     done();
   });
 }
