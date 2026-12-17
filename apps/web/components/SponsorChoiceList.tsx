@@ -10,10 +10,11 @@ interface Props {
   selected: string[];
   error: boolean;
   onToggle: (id: string, checked: boolean) => void;
+  disabled: boolean;
 }
 
 /** The checkboxes of the shown opportunities, the error when no campaign is selected, and the count of the selection. */
-export function SponsorChoiceList({ shown, selected, error, onToggle }: Props) {
+export function SponsorChoiceList({ shown, selected, error, onToggle, disabled }: Props) {
   const t = useTranslations("Sponsors");
   const errorId = useId();
   return (
@@ -28,6 +29,7 @@ export function SponsorChoiceList({ shown, selected, error, onToggle }: Props) {
             view={view}
             checked={selected.includes(view.campaign.id)}
             onToggle={onToggle}
+            disabled={disabled}
           />
         ))}
       </ul>

@@ -10,10 +10,11 @@ interface Props {
   value: string;
   error: AmountError | null;
   onChange: (text: string) => void;
+  disabled: boolean;
 }
 
 /** The one amount of a sponsorship, with the limits in the hint and in the errors. */
-export function SponsorAmountField({ value, error, onChange }: Props) {
+export function SponsorAmountField({ value, error, onChange, disabled }: Props) {
   const t = useTranslations();
   const locale = useLocale() as Locale;
   const limits = { min: formatMoney(sponsorshipLimits.min, locale), max: formatMoney(sponsorshipLimits.max, locale) };
@@ -33,6 +34,7 @@ export function SponsorAmountField({ value, error, onChange }: Props) {
       inputMode="decimal"
       autoComplete="off"
       value={value}
+      disabled={disabled}
       onChange={(event) => onChange(event.target.value)}
       className="donate-other"
     />
