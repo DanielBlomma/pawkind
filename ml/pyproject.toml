@@ -11,6 +11,7 @@ dependencies = [
     "numpy>=2.5",
     "pandas>=3",
     "pillow>=13",
+    "scikit-learn>=1.8",
     # kaggle 2.2.5 imports six but does not declare it.
     "six>=1.17",
 ]
@@ -33,7 +34,7 @@ extend-include = ["*.ipynb"]
 select = ["E", "F", "W", "I", "B", "UP"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["exploration", "kaggle_data"]
+known-first-party = ["baselines", "exploration", "kaggle_data"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
