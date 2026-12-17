@@ -79,7 +79,8 @@
   text-align: start;
 }
 
-/* The amounts align at the end, so the eye can compare them. */
+/* The amounts and their column head align at the end, so the eye can compare them. */
+.shelter-donations th:last-child,
 .shelter-donations td:last-child {
   text-align: end;
 }
