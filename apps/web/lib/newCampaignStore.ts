@@ -1,19 +1,20 @@
+import type { DraftParts } from "./draftParts";
 import { newCampaignSpecies, type NewCampaignSpecies } from "./newCampaign";
 
-/**
- * The saved new campaigns: Drafts in the sessionStorage of the tab (#2302). A reload keeps them, a new tab does not.
- * Only the name of the evidence file is kept. The photo is a small JPEG data URL.
- */
+/** The new campaigns in the sessionStorage of the tab (#2302). The photo is a small JPEG data URL. */
 export interface NewCampaign {
   id: string;
   animalName: string;
   species: NewCampaignSpecies;
   age: string;
   careNeed: string;
-  /** The funding target in MYR. */
+  /** In MYR. */
   target: number;
   evidenceName: string;
   photo: string;
+  /** The approved text of a published campaign. */
+  parts?: DraftParts;
+  status?: "draft" | "published";
 }
 
 export const newCampaignsKey = "pawkind-new-campaigns";
@@ -25,7 +26,7 @@ function isNewCampaign(value: unknown): value is NewCampaign {
   return texts && newCampaignSpecies.includes(item.species) && item.photo.startsWith("data:image/");
 }
 
-/** The stored campaigns, the newest first. Text that is not a campaign list gives no campaigns. */
+/** The stored campaigns, the newest first. Bad text gives no campaigns. */
 export function parseNewCampaigns(stored: string | null | undefined): NewCampaign[] {
   if (!stored) return [];
   try {
@@ -36,7 +37,7 @@ export function parseNewCampaigns(stored: string | null | undefined): NewCampaig
   }
 }
 
-/** The stored text, or null when the browser does not allow the storage. */
+/** The stored text, or null when the browser does not allow it. */
 export function readStoredNewCampaigns(): string | null {
   try {
     return sessionStorage.getItem(newCampaignsKey);
@@ -45,7 +46,7 @@ export function readStoredNewCampaigns(): string | null {
   }
 }
 
-/** Keeps a campaign as the first of the list. It throws when the storage is not allowed or full. */
+/** Keeps a campaign as the first of the list. It throws when the storage is blocked or full. */
 export function saveNewCampaign(campaign: Omit<NewCampaign, "id">): NewCampaign {
   const saved: NewCampaign = { id: crypto.randomUUID(), ...campaign };
   const list = [saved, ...parseNewCampaigns(sessionStorage.getItem(newCampaignsKey))];
