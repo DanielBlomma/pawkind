@@ -1,0 +1,19 @@
+import { expect, type Page } from "@playwright/test";
+
+/** Confirms a sponsorship with a choice in the URL of the discovery page. */
+export async function sponsor(page: Page, locale: string, ids: string, amount: string) {
+  await page.goto(`/${locale}/sponsors?campaigns=${ids}&amount=${amount}`);
+  await page.getByRole("main").getByRole("button").last().click();
+  await expect(page).toHaveURL(/\/sponsors\/review\?/);
+  await page.getByRole("main").getByRole("button").last().click();
+  await expect(page).toHaveURL(/\/sponsors\/confirmation\?ref=SIM-/);
+}
+
+/** The proof pictures at 1280 and 390 CSS px, only when BEVIS_DIR is set. */
+export async function pictures(page: Page, name: string) {
+  if (!process.env.BEVIS_DIR) return;
+  for (const [width, height] of [[1280, 800], [390, 844]]) {
+    await page.setViewportSize({ width, height });
+    await page.screenshot({ path: `${process.env.BEVIS_DIR}/${name}-${width}.png`, fullPage: true });
+  }
+}
