@@ -82,3 +82,24 @@ def test_metrics_table_has_a_row_for_each_model_and_set():
         ["exact", "test", 1],
     ]
     assert table["rmse"].tolist() == [5.0, 15.0, 25.0, 0.0, 0.0, 0.0]
+
+
+def test_a_group_larger_than_one_set_stays_whole_in_one_set():
+    groups = pd.Series([0] * 40 + list(range(1, 61)), index=[f"id{i:03d}" for i in range(100)])
+    split = group_split(groups)
+    assert split.notna().all()
+    assert split[groups == 0].nunique() == 1
+    check_one_split_per_group(groups, split)
+
+
+def test_a_group_with_one_photo_gets_one_set():
+    split = group_split(pd.Series([5], index=["only"]))
+    assert split.tolist() == ["train"]
+    check_one_split_per_group(pd.Series([5], index=["only"]), split)
+
+
+def test_data_without_near_duplicates_gives_70_15_15_photos():
+    groups = pd.Series(range(1000), index=[f"id{i:04d}" for i in range(1000)])
+    split = group_split(groups)
+    assert split.value_counts().to_dict() == {"train": 700, "validation": 150, "test": 150}
+    check_one_split_per_group(groups, split)
