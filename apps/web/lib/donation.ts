@@ -21,8 +21,8 @@ const prefix = /^rm\s*/i;
 const amountPattern = /^(\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{1,2})?$/;
 const plainNumber = /^\d+(?:\.\d{1,2})?$/;
 
-/** Reads an amount that the donor typed, or that came in the URL. */
-export function parseAmount(text: string | undefined): AmountResult {
+/** Reads an amount that the donor typed, or that came in the URL. Other limits are for other amounts, for example a funding target. */
+export function parseAmount(text: string | undefined, limits: { min: number; max: number } = amountLimits): AmountResult {
   const value = (text ?? "").trim().replace(prefix, "");
   if (value === "") return { error: "required" };
   if (!amountPattern.test(value)) {
@@ -31,7 +31,7 @@ export function parseAmount(text: string | undefined): AmountResult {
     return { error: commaOnly ? "comma" : "format" };
   }
   const amount = Number(value.replaceAll(",", ""));
-  if (amount < amountLimits.min) return { error: "min" };
-  if (amount > amountLimits.max) return { error: "max" };
+  if (amount < limits.min) return { error: "min" };
+  if (amount > limits.max) return { error: "max" };
   return { amount };
 }

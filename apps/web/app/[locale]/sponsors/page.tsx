@@ -1,6 +1,6 @@
 import { setRequestLocale } from "next-intl/server";
 
-import { PlaceholderPage } from "../../../components/PlaceholderPage";
+import { SponsorDiscoveryPage } from "../../../components/SponsorDiscoveryPage";
 import { pageMetadata } from "../../../lib/pageTitle";
 
 interface Props {
@@ -14,5 +14,5 @@ export function generateMetadata({ params }: Props) {
 export default async function SponsorsPage({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
-  return <PlaceholderPage page="sponsors" />;
+  return <SponsorDiscoveryPage />;
 }
