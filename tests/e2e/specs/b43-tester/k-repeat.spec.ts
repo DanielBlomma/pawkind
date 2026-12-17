@@ -1,17 +1,24 @@
 import { expect, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
 
 import { box, campaignUrl, locales, messages, openReceipt } from "./share";
 import { blockClipboard } from "./stub";
 
-// B-43 K2: a screen reader announces each copy. A live region speaks only when its content changes in the DOM.
-const watch = (page: import("@playwright/test").Page) =>
+// B-43 K2: a live region speaks only when its text changes. A second copy must clear the text and then show the result again.
+// This proves the DOM change, not the speech of a screen reader.
+const watch = (page: Page) =>
   page.evaluate(() => {
-    const w = window as unknown as { changes: number };
-    w.changes = 0;
+    const w = window as unknown as { texts: string[] };
+    w.texts = [];
     const status = document.querySelector(".donate-share [role=status]")!;
-    new MutationObserver((list) => void (w.changes += list.length)).observe(status, { childList: true, subtree: true, characterData: true });
+    new MutationObserver(() => void w.texts.push(status.textContent ?? "")).observe(status, { childList: true, subtree: true, characterData: true });
   });
-const changes = (page: import("@playwright/test").Page) => page.evaluate(() => (window as unknown as { changes: number }).changes);
+/** The status text was empty, and then it had the result. */
+const clearedThenShown = (page: Page, result: string) =>
+  page.evaluate((r) => {
+    const texts = (window as unknown as { texts: string[] }).texts;
+    return texts.includes("") && texts.slice(texts.indexOf("") + 1).includes(r);
+  }, result);
 
 for (const l of locales) {
   for (const blocked of [false, true]) {
@@ -27,7 +34,7 @@ for (const l of locales) {
       await expect(status).toHaveText(result);
       await watch(page);
       await copy.press("Enter");
-      await expect.poll(() => changes(page)).toBeGreaterThan(0);
+      await expect.poll(() => clearedThenShown(page, result)).toBe(true);
       await expect(status).toHaveText(result);
       expect(errors).toEqual([]);
     });
