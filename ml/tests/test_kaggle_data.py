@@ -113,6 +113,6 @@ def test_real_sdk_with_a_long_false_token_gives_a_message_without_the_token(tmp_
     """The real kaggle package raises OSError with the token in it for a long token."""
     monkeypatch.setenv("KAGGLE_API_TOKEN", TOKEN)
 
-    with pytest.raises(KaggleDataError) as info:
+    with pytest.raises(KaggleDataError, match=r"\(OSError\)") as info:
         ensure_data(tmp_path)
     assert TOKEN not in error_text(info)

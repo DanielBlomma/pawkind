@@ -8,6 +8,8 @@ dependencies = [
     "kaggle==2.2.5",
     "nbconvert>=7",
     "pandas>=3",
+    # kaggle 2.2.5 imports six but does not declare it.
+    "six>=1.17",
 ]
 
 [dependency-groups]
