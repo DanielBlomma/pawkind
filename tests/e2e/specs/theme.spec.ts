@@ -61,10 +61,13 @@ async function selectTheme(page: Page, theme: ThemeName) {
   await (theme === "default" ? expect(html).not.toHaveAttribute("data-theme", /./) : expect(html).toHaveAttribute("data-theme", theme));
 }
 
-function failOnConsoleErrors(page: Page) {
+/** The console errors of the page. With document404, except the 404 status of the document itself (not of a script, an image or a font). */
+function failOnConsoleErrors(page: Page, document404 = false) {
   const errors: string[] = [];
   page.on("console", (message) => {
-    if (message.type() === "error") errors.push(message.text());
+    if (message.type() !== "error") return;
+    if (document404 && message.text().includes("status of 404") && message.location().url === page.url()) return;
+    errors.push(message.text());
   });
   page.on("pageerror", (error) => errors.push(error.message));
   return errors;
@@ -134,8 +137,11 @@ for (const theme of themeNames) {
   for (const locale of locales) {
     for (const path of pages) {
       test(`K1 K2: /${locale}${path} in theme ${theme}: each rendered colour pair is in the contrast list and has the contrast of its use`, async ({ page }) => {
-        const errors = failOnConsoleErrors(page);
-        await page.goto(`/${locale}${path}`);
+        // The page of an unknown campaign has the 404 status by design (B-44).
+        const notFound = path === "/campaigns/no-such-campaign";
+        const errors = failOnConsoleErrors(page, notFound);
+        const response = await page.goto(`/${locale}${path}`);
+        if (notFound) expect(response?.status()).toBe(404);
         await selectTheme(page, theme);
         await showSpecimens(page);
         const form = page.locator("main form");
