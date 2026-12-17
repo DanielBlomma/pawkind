@@ -5,7 +5,7 @@ import { box, campaignUrl, locales, messages, openReceipt } from "./share";
 import { blockClipboard } from "./stub";
 
 // B-43 K2: a live region speaks only when its text changes. A second copy must clear the text and then show the result again.
-// This proves the DOM change, not the speech of a screen reader.
+// It proves the DOM change, not the speech.
 const watch = (page: Page) =>
   page.evaluate(() => {
     const w = window as unknown as { texts: string[] };
