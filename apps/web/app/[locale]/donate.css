@@ -56,3 +56,14 @@
 .donate-follow p {
   margin-block: var(--pk-space-2) var(--pk-space-3);
 }
+
+.donate-share ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A long link breaks at 320 CSS px, so the page does not scroll to the side. */
+.donate-share-url {
+  overflow-wrap: anywhere;
+}

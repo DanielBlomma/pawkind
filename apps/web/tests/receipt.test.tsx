@@ -170,6 +170,7 @@ test.each([
     rows: ["Receipt reference", "REF", "Amount", "RM 20", "Campaign", "Vaccines for Milo", "Shelter", "Paws Haven KL", "Date", "16 December 2026", "Payment", "Simulated"],
     follow: "Follow this animal",
     sponsor: "Sponsor",
+    copy: "Copy link",
     leave: "Back to Discover",
   },
   {
@@ -180,6 +181,7 @@ test.each([
     rows: ["Rujukan resit", "REF", "Jumlah", "RM 20", "Kempen", "Vaksin untuk Milo", "Pusat perlindungan", "Paws Haven KL", "Tarikh", "16 Disember 2026", "Pembayaran", "Simulasi"],
     follow: "Ikuti haiwan ini",
     sponsor: "Taja",
+    copy: "Salin pautan",
     leave: "Kembali ke Teroka",
   },
 ] as const)("in $locale, the receipt shows the reference, the amount, the campaign, the date and Simulated as text", (c) => {
@@ -194,7 +196,8 @@ test.each([
   expect(follow.getAttribute("aria-pressed")).toBe("false");
   expect(screen.getByRole("link", { name: c.sponsor }).getAttribute("href")).toBe(`/${c.locale}/campaigns/milo-vaccines/sponsor`);
   expect(screen.getByRole("link", { name: c.leave }).getAttribute("href")).toBe(`/${c.locale}`);
-  expect(screen.getAllByRole("button")).toEqual([follow]);
+  // jsdom has no Web Share API, so Share gives Copy link.
+  expect(screen.getAllByRole("button")).toEqual([follow, screen.getByRole("button", { name: c.copy })]);
   expect(localStorage.getItem("pawkind-follows")).toBeNull();
 });
 
