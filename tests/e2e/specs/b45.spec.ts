@@ -80,21 +80,22 @@ for (const locale of locales) {
   for (const rest of rests) {
     const path = `/${locale}/${rest}`;
     test(`K1 the language links on ${path} change only the locale segment`, async ({ page }) => {
+      const errors = collectConsoleErrors(page);
+      expect((await page.goto(path))?.status()).toBe(404);
+      await page.waitForLoadState("networkidle");
+      const hrefs = await page.locator("a[href]").evaluateAll((links) => links.map((link) => link.getAttribute("href")));
+      expect(hrefs.filter((href) => /^\/(en|ms)\/(en|ms)(\/|$|\?)/.test(href ?? ""))).toEqual([]);
+      await expect(languageLink(page, "en")).toHaveAttribute("href", `/en/${rest}`);
+      await expect(languageLink(page, "ms")).toHaveAttribute("href", `/ms/${rest}`);
+      await expect404PageIn(page, locale);
+
+      // The server HTML has the same lang and h1, so the page does not need JavaScript.
       const t = messages[locale];
       const response = await page.request.get(path, { maxRedirects: 0 });
       expect(response.status()).toBe(404);
       const html = await response.text();
       expect(html).toMatch(new RegExp(`<html[^>]* lang="${locale}"`));
       expect(html).toContain(`<h1>${t.NotFound.title}</h1>`);
-
-      const errors = collectConsoleErrors(page);
-      expect((await page.goto(path))?.status()).toBe(404);
-      await page.waitForLoadState("networkidle");
-      await expect404PageIn(page, locale);
-      await expect(languageLink(page, "en")).toHaveAttribute("href", `/en/${rest}`);
-      await expect(languageLink(page, "ms")).toHaveAttribute("href", `/ms/${rest}`);
-      const hrefs = await page.locator("a[href]").evaluateAll((links) => links.map((link) => link.getAttribute("href")));
-      expect(hrefs.filter((href) => /^\/(en|ms)\/(en|ms)(\/|$|\?)/.test(href ?? ""))).toEqual([]);
       if (path === "/ms/a.b") await takePictures(page, "k1");
       expect(errors).toEqual([]);
     });
