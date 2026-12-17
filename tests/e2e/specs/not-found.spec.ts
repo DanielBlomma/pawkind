@@ -19,9 +19,11 @@ const cases = [
   // A locale with uppercase letters: the proxy redirects to the locale in lowercase.
   { path: "/EN/xx", url: "/en/xx", locale: "en" },
   { path: "/MS/xx", url: "/ms/xx", locale: "ms" },
-  // A path with a dot does not go through the proxy, so the page uses the default locale.
+  // A path with a dot and no locale segment does not go through the proxy, so the page uses the default locale.
   { path: "/xx/a.b", url: "/xx/a.b", locale: "en" },
-  { path: "/ms/a.b", url: "/ms/a.b", locale: "en" },
+  // A locale path with a dot goes through the proxy, so the page uses the locale of the path (B-45).
+  { path: "/ms/a.b", url: "/ms/a.b", locale: "ms" },
+  { path: "/en/a.b", url: "/en/a.b", locale: "en" },
   { path: "/unknown.txt", url: "/unknown.txt", locale: "en" },
   { path: "/unknown.txt/help", url: "/unknown.txt/help", locale: "en" },
   { path: "/api", url: "/api", locale: "en" },
@@ -237,17 +239,36 @@ for (const javaScriptEnabled of [true, false]) {
       });
     }
 
-    for (const from of ["en", "ms"] as const) {
-      const to = otherLocale[from];
-      test(`the language link on /${from}/xx opens the 404 page in ${to}`, async ({ page }) => {
-        await page.goto(`/${from}/xx`);
-        const response = page.waitForResponse((answer) => new URL(answer.url()).pathname === `/${to}/xx`);
-        await page.getByRole("link", { name: messages[to].Languages[to] }).click();
-        expect((await response).status()).toBe(404);
-        await expect(page).toHaveURL(`/${to}/xx`);
-        await expectPageInLocale(page, to);
-      });
+    // "a.b": a path with a dot (B-45).
+    for (const rest of ["xx", "a.b"]) {
+      for (const from of ["en", "ms"] as const) {
+        const to = otherLocale[from];
+        test(`the language link on /${from}/${rest} opens the 404 page in ${to}`, async ({ page }) => {
+          await page.goto(`/${from}/${rest}`);
+          const response = page.waitForResponse((answer) => new URL(answer.url()).pathname === `/${to}/${rest}`);
+          await page.getByRole("link", { name: messages[to].Languages[to] }).click();
+          expect((await response).status()).toBe(404);
+          await expect(page).toHaveURL(`/${to}/${rest}`);
+          await expectPageInLocale(page, to);
+        });
+      }
     }
+
+    // B-45: the language link changes only the locale segment, and never adds a second one.
+    test("on /ms/a.b the language links change only the locale, and Bahasa Melayu gives the 404 page in ms", async ({
+      page,
+    }) => {
+      await page.goto("/ms/a.b");
+      const languages = page.getByRole("banner");
+      await expect(languages.getByRole("link", { name: en.Languages.en })).toHaveAttribute("href", "/en/a.b");
+      await expect(languages.getByRole("link", { name: ms.Languages.ms })).toHaveAttribute("href", "/ms/a.b");
+      const response = page.waitForResponse((answer) => new URL(answer.url()).pathname === "/ms/a.b");
+      await languages.getByRole("link", { name: ms.Languages.ms }).click();
+      expect((await response).status()).toBe(404);
+      await expect(page).toHaveURL("/ms/a.b");
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText(ms.NotFound.title);
+      await expectPageInLocale(page, "ms");
+    });
 
     test("the Discover link of /ms/a/b/c opens Discover in ms", async ({ page }) => {
       await page.goto("/ms/a/b/c");
