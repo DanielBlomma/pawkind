@@ -131,3 +131,24 @@ def test_dependency_versions_are_read_from_the_environment():
     assert versions["pillow"] == Image.__version__
     assert versions["numpy"] == np.__version__
     assert {"pandas", "matplotlib", "nbconvert", "ipykernel", "six"} <= set(versions.index)
+
+
+def test_photo_facts_keeps_all_64_bits_of_the_hash_next_to_a_missing_photo(tmp_path):
+    gradient = Image.linear_gradient("L").rotate(90).resize((90, 80))  # Bright to the right.
+    save_jpeg(gradient.convert("RGB"), tmp_path / "bright.jpg", quality=95)
+
+    facts = photo_facts(tmp_path, ["bright", "gone"])
+
+    assert facts.loc["bright", "dhash"] == 2**64 - 1
+
+
+def test_photo_facts_keeps_the_low_bits_of_large_hashes(tmp_path, monkeypatch):
+    values = iter([2**63 + 0b11111111111, 2**63])
+    monkeypatch.setattr("exploration.dhash", lambda image: next(values))
+    for name in ("x", "y"):
+        save_jpeg(drawing(6), tmp_path / f"{name}.jpg")
+
+    facts = photo_facts(tmp_path, ["x", "y", "gone"])
+
+    assert facts.loc[["x", "y"], "dhash"].tolist() == [2**63 + 0b11111111111, 2**63]
+    assert close_pairs(facts["dhash"].dropna(), 6).empty

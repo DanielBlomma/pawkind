@@ -63,7 +63,7 @@ def photo_facts(photo_dir: Path, ids: list[str]) -> pd.DataFrame:
                 }
         rows.append(row)
     columns = ["Id", "status", "width", "height", "file_bytes", "sha256", "dhash"]
-    facts = pd.DataFrame(rows, columns=columns).set_index("Id")
+    facts = pd.DataFrame(rows, columns=columns, dtype=object).set_index("Id")
     return facts.astype(
         {"width": "Int64", "height": "Int64", "file_bytes": "Int64", "dhash": "UInt64"}
     )
