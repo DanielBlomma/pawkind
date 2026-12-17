@@ -5,7 +5,7 @@ import { Link } from "../i18n/navigation";
 import type { Locale } from "../i18n/routing";
 import { findCampaignView } from "../lib/campaigns";
 import type { DashboardCampaign } from "../lib/shelterDashboard";
-import { DemoDonations } from "./DemoDonations";
+import { PublishedCardParts } from "./PublishedCardParts";
 
 /** One campaign of the demo shelter on the dashboard, with its status as text. */
 export function DashboardCard({ campaign }: { campaign: DashboardCampaign }) {
@@ -32,7 +32,7 @@ export function DashboardCard({ campaign }: { campaign: DashboardCampaign }) {
       {/* The status is a word in a bordered label, never a colour alone (#2126). */}
       <p className="shelter-status">{t(`Shelter.status.${campaign.status}`)}</p>
       <p>{t(`Shelter.statusHint.${campaign.status}`)}</p>
-      {view && <DemoDonations campaign={view.campaign} />}
+      {view && <PublishedCardParts campaign={view.campaign} />}
     </li>
   );
 }
