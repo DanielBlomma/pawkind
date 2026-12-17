@@ -256,5 +256,11 @@
     "save": "Save as draft",
     "saveError": "We could not save the campaign, because this browser does not let the demo keep it. Try again.",
     "campaignName": "Campaign for {animal}"
+  },
+  "CampaignDraft": {
+    "title": "Help {animalName}: {careNeed}",
+    "story": "{animalName} is {species, select, cat {a cat} dog {a dog} other {an animal}}.",
+    "storyAge": "{animalName} is {species, select, cat {a cat} dog {a dog} other {an animal}}. Age: {age}.",
+    "need": "The funding target is {target}. The money pays for: {careNeed}"
   }
 }

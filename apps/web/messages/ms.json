@@ -256,5 +256,11 @@
     "save": "Simpan sebagai draf",
     "saveError": "Kami tidak dapat menyimpan kempen, kerana pelayar ini tidak membenarkan demo menyimpannya. Cuba lagi.",
     "campaignName": "Kempen untuk {animal}"
+  },
+  "CampaignDraft": {
+    "title": "Bantu {animalName}: {careNeed}",
+    "story": "{animalName} ialah seekor {species, select, cat {kucing} dog {anjing} other {haiwan}}.",
+    "storyAge": "{animalName} ialah seekor {species, select, cat {kucing} dog {anjing} other {haiwan}}. Umur: {age}.",
+    "need": "Sasaran dana ialah {target}. Wang ini membayar untuk: {careNeed}"
   }
 }
