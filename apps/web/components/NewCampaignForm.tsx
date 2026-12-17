@@ -13,6 +13,7 @@ import { parseAmount } from "../lib/donation";
 import { formatMoney } from "../lib/money";
 import {
   checkFacts,
+  isEvidenceFile,
   isPhotoFile,
   newCampaignSpecies,
   photoDataUrl,
@@ -53,6 +54,9 @@ export function NewCampaignForm() {
   /** True while the browser reads the selected photo. */
   const [reading, setReading] = useState(false);
   const photoRequest = useRef(0);
+  /** True from the start of a save. A ref, because two fast clicks come before React renders again. */
+  const saving = useRef(false);
+  const [savingNow, setSavingNow] = useState(false);
 
   const limits = { min: formatMoney(targetLimits.min, locale), max: formatMoney(targetLimits.max, locale) };
 
@@ -116,7 +120,10 @@ export function NewCampaignForm() {
   function onSave(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const target = parseAmount(facts.target, targetLimits);
-    if (!photo || !facts.evidence || facts.species === "" || "error" in target) return;
+    if (saving.current || !photo || !facts.evidence || facts.species === "" || "error" in target) return;
+    // One Save makes one Draft. The guard stays set after a save, until the dashboard opens.
+    saving.current = true;
+    setSavingNow(true);
     try {
       saveNewCampaign({
         animalName: facts.animalName.trim(),
@@ -128,6 +135,9 @@ export function NewCampaignForm() {
         photo: photo.url,
       });
     } catch {
+      // The Draft is not kept, so the shelter can try Save again.
+      saving.current = false;
+      setSavingNow(false);
       setSaveFailed(true);
       return;
     }
@@ -241,7 +251,8 @@ export function NewCampaignForm() {
             label={t("evidenceLabel")}
             hint={t("evidenceHint")}
             error={errors.evidence}
-            selected={facts.evidence?.name}
+            // A file that the step does not accept is not kept: the field shows only its error.
+            selected={facts.evidence && isEvidenceFile(facts.evidence) ? facts.evidence.name : undefined}
           >
             {(describedBy) => (
               <input
@@ -289,7 +300,9 @@ export function NewCampaignForm() {
           </dl>
           {saveFailed ? <StatusMessage tone="danger" title={t("saveError")} className="donate-error" /> : null}
           <div className="new-campaign-actions">
-            <Button type="submit">{t("save")}</Button>
+            <Button type="submit" disabled={savingNow}>
+              {t("save")}
+            </Button>
             <Button variant="secondary" onClick={() => goTo(2)}>
               {t("back")}
             </Button>

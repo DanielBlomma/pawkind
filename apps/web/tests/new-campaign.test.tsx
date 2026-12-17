@@ -203,6 +203,52 @@ test("a file that is not a photo gives an error in step 1, and a failed save sho
   setItem.mockRestore();
   expect(screen.getByRole("alert").textContent).toContain(t.saveError);
   expect(router.push).not.toHaveBeenCalled();
+
+  // A second Save after the failed save works and makes one Draft.
+  fireEvent.click(screen.getByRole("button", { name: t.save }));
+  expect(parseNewCampaigns(sessionStorage.getItem(newCampaignsKey))).toHaveLength(1);
+  expect(router.push).toHaveBeenCalledTimes(1);
+});
+
+/** Fills all steps with valid data and goes to step 3. */
+async function fillToReview(t: typeof en.NewCampaign) {
+  await selectFile(t.photoLabel, photo);
+  fireEvent.click(screen.getByRole("button", { name: t.continue }));
+  fireEvent.change(screen.getByLabelText(t.animalNameLabel), { target: { value: "Luna" } });
+  fireEvent.click(screen.getByLabelText(t.species.cat));
+  fireEvent.change(screen.getByLabelText(t.careNeedLabel), { target: { value: "Vaccines" } });
+  fireEvent.change(screen.getByLabelText(t.targetLabel), { target: { value: "120" } });
+  await selectFile(t.evidenceLabel, pdf);
+  fireEvent.click(screen.getByRole("button", { name: t.continue }));
+}
+
+test("two fast submits of Save make one Draft, and Save is disabled after the first", async () => {
+  const t = en.NewCampaign;
+  renderIn("en", <NewCampaignForm />);
+  await fillToReview(t);
+  const save = screen.getByRole("button", { name: t.save }) as HTMLButtonElement;
+  const form = save.closest("form")!;
+  // Two submits in the same task, before React renders again, as a double click or two fast Enter presses.
+  act(() => {
+    form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+    form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+  });
+  expect(parseNewCampaigns(sessionStorage.getItem(newCampaignsKey))).toHaveLength(1);
+  expect(router.push).toHaveBeenCalledTimes(1);
+  expect(save.disabled).toBe(true);
+});
+
+test("evidence that is not a photo or a PDF shows only its error, not the kept-file text", async () => {
+  const t = en.NewCampaign;
+  renderIn("en", <NewCampaignForm />);
+  await fillToReview(t);
+  fireEvent.click(screen.getByRole("button", { name: t.back }));
+  await selectFile(t.evidenceLabel, new File(["x"], "notes.txt", { type: "text/plain" }));
+  expect(screen.queryByText(t.selectedFile.replace("{name}", "notes.txt"))).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: t.continue }));
+  expect(description(screen.getByLabelText(t.evidenceLabel))).toContain(t.errors.evidence.type);
+  expect(description(screen.getByLabelText(t.evidenceLabel))).not.toContain("notes.txt");
+  expect(screen.getByRole("heading", { level: 1 }).textContent).toContain(t.stepCount.replace("{step}", "2"));
 });
 
 /** A photo read that the test ends itself, so that the test can set the sequence of two reads. */

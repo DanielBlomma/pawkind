@@ -35,7 +35,7 @@ export interface FactsErrors {
 }
 
 export const isPhotoFile = (file: File) => file.type.startsWith("image/");
-const isEvidenceFile = (file: File) => isPhotoFile(file) || file.type === "application/pdf";
+export const isEvidenceFile = (file: File) => isPhotoFile(file) || file.type === "application/pdf";
 
 /** The errors of step 2, in the sequence of the fields. No key means no error. */
 export function checkFacts(input: FactsInput): FactsErrors {
