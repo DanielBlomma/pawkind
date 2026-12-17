@@ -1,0 +1,28 @@
+/* Layout of the sponsor pages. The cards use the browse card classes. Colours come from the design system tokens. Mobile first. */
+.sponsor-list {
+  margin-block: var(--pk-space-3);
+}
+
+/* The campaign name is the label of the checkbox. The label is a touch target of 44 CSS px or more (pk-choice). */
+.sponsor-choice {
+  align-items: flex-start;
+  padding-block: var(--pk-space-2);
+}
+
+.sponsor-details > * {
+  margin-block: 0 var(--pk-space-2);
+}
+
+/* The progress text and bar of the dashboard are in a dd. The dd uses the full width, so the bar shows the full target. */
+.sponsor-progress {
+  flex: 1 1 100%;
+}
+
+.sponsor-progress > * {
+  margin-block: 0 var(--pk-space-2);
+}
+
+/* The summary list is the last part of a dashboard card, so it needs no space below it. */
+.sponsor-list .donate-summary {
+  margin-block-end: 0;
+}
