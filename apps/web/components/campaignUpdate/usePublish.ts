@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 
 import { useRouter } from "../../i18n/navigation";
 import { saveUpdate, type StoredUpdate } from "../../lib/campaignUpdates";
+import { localDate } from "../../lib/receipts";
 
 /** Saves the approved update and opens its campaign page. One click publishes one update, also after a double click. */
 export function usePublish() {
@@ -16,7 +17,8 @@ export function usePublish() {
     publishing.current = true;
     setPublishingNow(true);
     try {
-      saveUpdate(update);
+      // The date of the publication, also when the shelter publishes after midnight.
+      saveUpdate({ ...update, date: localDate(new Date()) });
     } catch {
       // The update is not kept, so the shelter can try again.
       publishing.current = false;
