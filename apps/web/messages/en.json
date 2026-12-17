@@ -200,5 +200,61 @@
       "inReview": "The PawKind team checks it before donors can see it.",
       "published": "Donors can see it and give."
     }
+  },
+  "NewCampaign": {
+    "title": "New campaign",
+    "stepCount": "Step {step} of 3",
+    "photoTitle": "Add a photo",
+    "factsTitle": "Enter the facts",
+    "reviewTitle": "Check the campaign",
+    "photoLabel": "Photo of the animal",
+    "photoHint": "Use your own photo, for example a JPG or PNG file.",
+    "photoPreview": "Preview of your photo",
+    "selectedFile": "Selected file: {name}",
+    "animalNameLabel": "Name of the animal",
+    "speciesLegend": "Type of animal",
+    "species": {
+      "cat": "Cat",
+      "dog": "Dog",
+      "other": "Other animal"
+    },
+    "ageLabel": "Age (optional)",
+    "ageHint": "For example: 2 years. Leave it empty if you do not know the age.",
+    "ageTerm": "Age",
+    "careNeedLabel": "Care need",
+    "careNeedHint": "What the money pays for, for example: surgery on a broken leg",
+    "targetLabel": "Funding target in RM",
+    "targetHint": "From {min} to {max}, for example 500 or 500.50",
+    "targetTerm": "Funding target",
+    "evidenceLabel": "Evidence of the need",
+    "evidenceHint": "One photo or PDF, for example a vet estimate. The file stays in this browser.",
+    "errorSummary": "There is a problem",
+    "errors": {
+      "photoRequired": "Select a photo of the animal",
+      "photoType": "Select a photo file, for example a JPG or PNG file",
+      "animalNameRequired": "Enter the name of the animal",
+      "speciesRequired": "Choose the type of animal",
+      "careNeedRequired": "Enter the care need",
+      "target": {
+        "required": "Enter the funding target in RM",
+        "format": "Enter the funding target as a number, for example 500 or 500.50",
+        "comma": "Use a full stop for cents, for example 500.50",
+        "min": "The funding target is too small. Enter an amount from {min} to {max}",
+        "max": "The funding target is too large. Enter an amount from {min} to {max}"
+      },
+      "evidence": {
+        "required": "Select a photo or a PDF as evidence",
+        "type": "Select a photo or a PDF file"
+      }
+    },
+    "continue": "Continue",
+    "back": "Back",
+    "cancel": "Back to the dashboard",
+    "reviewIntro": "Check the photo and the facts. When you save, the campaign is a draft. Only your shelter can see it.",
+    "photoAlt": "Your photo of {animal}",
+    "notProvided": "Not provided",
+    "save": "Save as draft",
+    "saveError": "We could not save the campaign, because this browser does not let the demo keep it. Try again.",
+    "campaignName": "Campaign for {animal}"
   }
 }

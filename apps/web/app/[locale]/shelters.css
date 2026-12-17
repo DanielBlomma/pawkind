@@ -12,3 +12,50 @@
   border-radius: var(--pk-radius);
   font-weight: 700;
 }
+
+/* The 3 steps of a new campaign. One column, mobile first. */
+.new-campaign-step {
+  display: block;
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+.new-campaign-summary {
+  margin-block: var(--pk-space-3);
+}
+
+.new-campaign-summary ul {
+  margin: var(--pk-space-2) 0 0;
+  padding-inline-start: var(--pk-space-3);
+}
+
+/* Each link of the error summary is a target of 44 CSS px height or more. */
+.new-campaign-summary a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--pk-min-target);
+}
+
+.new-campaign-target {
+  max-width: 12rem;
+}
+
+.new-campaign-selected {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.new-campaign-photo {
+  display: block;
+  width: 100%;
+  max-width: 30rem;
+  height: auto;
+  margin-block-end: var(--pk-space-3);
+}
+
+.new-campaign-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pk-space-3);
+  margin-block-start: var(--pk-space-3);
+}

@@ -4,6 +4,7 @@ import Image from "next/image";
 import { Link } from "../i18n/navigation";
 import type { Locale } from "../i18n/routing";
 import { dashboardCampaigns, demoShelter, type DashboardCampaign } from "../lib/shelterDashboard";
+import { NewCampaignCards } from "./NewCampaignCards";
 
 /** Screen 5: the dashboard of the demo shelter. It lists the campaigns of the shelter with their status as text. */
 export function ShelterDashboard() {
@@ -16,8 +17,14 @@ export function ShelterDashboard() {
         <span className="demo-label">{t("Shelter.demoLabel")}</span>
       </p>
       <p>{t("Shelter.noLogin")}</p>
+      <p>
+        <Link href="/shelters/new" className="pk-button pk-button--primary">
+          {t("NewCampaign.title")}
+        </Link>
+      </p>
       <h2>{t("Shelter.campaignsTitle")}</h2>
       <ul className="browse-list">
+        <NewCampaignCards />
         {dashboardCampaigns.map((campaign) => (
           <DashboardCard key={campaign.id} campaign={campaign} />
         ))}
