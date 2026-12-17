@@ -1,7 +1,8 @@
 """Run 01-exploration.ipynb from start to end on a small generated data set.
 
 The data set has generated drawings, one real photo from the matplotlib sample
-data, a resized copy of it, an exact copy of a drawing and an unreadable file.
+data, a resized copy and a cropped copy of it (dHash distance 0 and 5), an exact
+copy of a drawing and an unreadable file.
 No Pawpularity data is used, and no token is set, so the run must not download.
 """
 
@@ -30,7 +31,7 @@ def make_data(data_dir: Path) -> pd.DataFrame:
     photos = data_dir / "petfinder-pawpularity-score" / "train"
     photos.mkdir(parents=True)
     rng = np.random.default_rng(11)
-    ids = ["".join(rng.choice(list("0123456789abcdef"), 32)) for _ in range(DRAWINGS + 4)]
+    ids = ["".join(rng.choice(list("0123456789abcdef"), 32)) for _ in range(DRAWINGS + 5)]
     for i in range(DRAWINGS):
         drawing(100 + i).save(photos / f"{ids[i]}.jpg", "JPEG", quality=90)
     hopper = Image.open(cbook.get_sample_data("grace_hopper.jpg"))
@@ -39,6 +40,9 @@ def make_data(data_dir: Path) -> pd.DataFrame:
     small.save(photos / f"{ids[DRAWINGS + 1]}.jpg", "JPEG", quality=70)
     shutil.copy(photos / f"{ids[0]}.jpg", photos / f"{ids[DRAWINGS + 2]}.jpg")
     (photos / f"{ids[DRAWINGS + 3]}.jpg").write_bytes(b"not a jpeg")
+    w, h = hopper.size  # A 3 percent crop on each side gives a dHash distance of 5.
+    crop = hopper.crop((w * 3 // 100, h * 3 // 100, w * 97 // 100, h * 97 // 100))
+    crop.save(photos / f"{ids[DRAWINGS + 4]}.jpg", "JPEG", quality=70)
 
     train = pd.DataFrame(rng.integers(0, 2, (len(ids), len(FLAGS))), columns=FLAGS)
     train.insert(0, "Id", ids)
@@ -149,10 +153,12 @@ def test_the_groups_file_joins_the_copies_and_only_the_copies(run):
     group = groups.set_index("Id")["group_id"]
     ids = train["Id"]
     assert group[ids[DRAWINGS]] == group[ids[DRAWINGS + 1]]  # The photo and its resized copy.
+    assert group[ids[DRAWINGS]] == group[ids[DRAWINGS + 4]]  # The photo and its cropped copy.
     assert group[ids[0]] == group[ids[DRAWINGS + 2]]  # The drawing and its exact copy.
     sizes = group.value_counts()
     assert sorted(sizes[sizes > 1].index) == sorted({group[ids[0]], group[ids[DRAWINGS]]})
-    assert (sizes[sizes > 1] == 2).all()
+    assert sizes[group[ids[0]]] == 2
+    assert sizes[group[ids[DRAWINGS]]] == 3
 
     shown = cell_text(notebook, "MAX_DISTANCE = 6")
     assert "Exact duplicates: 2 photos in 1 sets of the same file" in shown
