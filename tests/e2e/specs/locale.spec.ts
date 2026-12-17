@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
+import { shelters } from "../../../apps/web/lib/campaigns";
 import { formatMoney } from "../../../apps/web/lib/money";
 import en from "../../../apps/web/messages/en.json" with { type: "json" };
 import ms from "../../../apps/web/messages/ms.json" with { type: "json" };
@@ -53,9 +54,12 @@ for (const width of [1280, 390]) {
           const amount = key === "Demo.target" ? 500 : key === "Demo.raised" ? 120 : 20;
           expect(text, key).toContain(normal(value.replace("{amount}", formatMoney(amount, locale))));
         }
-        await expect(page.getByRole("heading", { level: 1 })).toHaveText(messages[locale].Demo.title);
-        // The language links show each language in its own name on each page, so the checks below leave them out.
-        const otherText = text.replace(messages.en.Languages.en, "").replace(messages.ms.Languages.ms, "");
+        // The Discover page starts with the campaign list, so its h1 is Browse.title.
+        await expect(page.getByRole("heading", { level: 1 })).toHaveText(messages[locale].Browse.title);
+        // The language links show each language in its own name on each page, and the shelter names are the same
+        // in each language (for example "Island Animal Rescue"), so the checks below leave them out.
+        let otherText = text.replace(messages.en.Languages.en, "").replace(messages.ms.Languages.ms, "");
+        for (const shelter of shelters) otherText = otherText.replaceAll(shelter.name, "");
         result[locale] = { structure: await structure(page), text: otherText };
         if (process.env.BEVIS_DIR) {
           await page.screenshot({ path: `${process.env.BEVIS_DIR}/k3-${locale}-${width}.png`, fullPage: true });
