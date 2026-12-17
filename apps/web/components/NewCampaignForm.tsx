@@ -50,6 +50,9 @@ export function NewCampaignForm() {
   const [facts, setFacts] = useState<FactsInput>(emptyFacts);
   const [errors, setErrors] = useState<Errors>({});
   const [saveFailed, setSaveFailed] = useState(false);
+  /** True while the browser reads the selected photo. */
+  const [reading, setReading] = useState(false);
+  const photoRequest = useRef(0);
 
   const limits = { min: formatMoney(targetLimits.min, locale), max: formatMoney(targetLimits.max, locale) };
 
@@ -73,19 +76,26 @@ export function NewCampaignForm() {
     const file = event.target.files?.[0];
     // No file means that the shelter closed the file dialog. The photo that it selected before stays.
     if (!file) return;
+    // Only the last selection counts. A slow read of an earlier photo must not replace it.
+    const request = ++photoRequest.current;
+    setPhoto(null);
+    setReading(true);
     try {
       if (!isPhotoFile(file)) throw new Error("Not a photo");
       const url = await photoDataUrl(file);
+      if (request !== photoRequest.current) return;
       setPhoto({ file, url });
       setErrors({});
     } catch {
-      setPhoto(null);
+      if (request !== photoRequest.current) return;
       setErrors({ photo: t("errors.photoType") });
     }
+    setReading(false);
   }
 
   function onPhotoSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (reading) return;
     if (photo) goTo(2);
     else showErrors({ photo: errors.photo ?? t("errors.photoRequired") });
   }
@@ -170,7 +180,9 @@ export function NewCampaignForm() {
             <Image className="new-campaign-photo" src={photo.url} alt={t("photoPreview")} width={640} height={480} unoptimized />
           ) : null}
           <div className="new-campaign-actions">
-            <Button type="submit">{t("continue")}</Button>
+            <Button type="submit" disabled={reading}>
+              {t("continue")}
+            </Button>
             <Link href="/shelters" className="pk-button pk-button--secondary">
               {t("cancel")}
             </Link>

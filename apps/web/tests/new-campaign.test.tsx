@@ -22,15 +22,19 @@ vi.mock("next/navigation", async (importOriginal) => ({
 }));
 // jsdom has no canvas, so the small copy of the photo is a fixed data URL.
 const photoUrl = "data:image/jpeg;base64,AAAA";
+const decode = vi.hoisted(() => ({ photo: (file: File): Promise<string> => Promise.resolve(file && "data:image/jpeg;base64,AAAA") }));
 vi.mock("../lib/newCampaign", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../lib/newCampaign")>()),
-  photoDataUrl: async () => photoUrl,
+  photoDataUrl: (file: File) => decode.photo(file),
 }));
 
 const { NewCampaignForm } = await import("../components/NewCampaignForm");
 const { NewCampaignCards } = await import("../components/NewCampaignCards");
 
+const decodeNow = decode.photo;
+
 beforeEach(() => {
+  decode.photo = decodeNow;
   router.push.mockClear();
   sessionStorage.clear();
 });
@@ -199,4 +203,42 @@ test("a file that is not a photo gives an error in step 1, and a failed save sho
   setItem.mockRestore();
   expect(screen.getByRole("alert").textContent).toContain(t.saveError);
   expect(router.push).not.toHaveBeenCalled();
+});
+
+/** A photo read that the test ends itself, so that the test can set the sequence of two reads. */
+function slowReads() {
+  const reads: { file: File; resolve: (url: string) => void; reject: () => void }[] = [];
+  decode.photo = (file) => new Promise((resolve, reject) => reads.push({ file, resolve, reject: () => reject(new Error("bad")) }));
+  return reads;
+}
+
+test("only the last selected photo counts, also when an earlier photo is read later", async () => {
+  const t = en.NewCampaign;
+  const reads = slowReads();
+  renderIn("en", <NewCampaignForm />);
+  await selectFile(t.photoLabel, new File(["a"], "first.jpg", { type: "image/jpeg" }));
+  await selectFile(t.photoLabel, new File(["b"], "second.jpg", { type: "image/jpeg" }));
+  await act(async () => reads[1].resolve("data:image/jpeg;base64,SECOND"));
+  await act(async () => reads[0].resolve("data:image/jpeg;base64,FIRST"));
+  expect(screen.getByRole("img", { name: t.photoPreview }).getAttribute("src")).toBe("data:image/jpeg;base64,SECOND");
+  expect(screen.getByText(t.selectedFile.replace("{name}", "second.jpg"))).toBeTruthy();
+});
+
+test("Continue waits for the read of a new photo, and a failed read stays on step 1 with an error", async () => {
+  const t = en.NewCampaign;
+  const reads = slowReads();
+  renderIn("en", <NewCampaignForm />);
+  await selectFile(t.photoLabel, new File(["a"], "first.jpg", { type: "image/jpeg" }));
+  await act(async () => reads[0].resolve(photoUrl));
+  await selectFile(t.photoLabel, new File(["b"], "broken.jpg", { type: "image/jpeg" }));
+  const next = screen.getByRole("button", { name: t.continue }) as HTMLButtonElement;
+  expect(next.disabled).toBe(true);
+  fireEvent.submit(next.closest("form")!);
+  expect(screen.getByRole("heading", { level: 1 }).textContent).toContain(t.stepCount.replace("{step}", "1"));
+  await act(async () => reads[1].reject());
+  expect(next.disabled).toBe(false);
+  expect(screen.queryByRole("img", { name: t.photoPreview })).toBeNull();
+  fireEvent.click(next);
+  expect(screen.getByRole("heading", { level: 1 }).textContent).toContain(t.stepCount.replace("{step}", "1"));
+  expect(description(screen.getByLabelText(t.photoLabel))).toContain(t.errors.photoType);
 });
