@@ -1,4 +1,4 @@
-import { expect, type Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 
 import { milo, texts, type Loc } from "./b14u";
 
@@ -18,4 +18,10 @@ export const updateWith = (page: Page, text: string) =>
 export async function publish(page: Page, locale: Loc) {
   await main(page).getByRole("button", { name: texts[locale].Update.publish }).click();
   await expect(page).toHaveURL(`/${locale}/campaigns/${milo.id}#updates`);
+}
+
+/** Presses Tab, and the focus must then be on the control. */
+export async function tab(page: Page, control: Locator) {
+  await page.keyboard.press("Tab");
+  await expect(control).toBeFocused();
 }
