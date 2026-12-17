@@ -42,13 +42,21 @@ function useFieldText({ hint, error }: Omit<FieldTextProps, "label">, describedB
         {hint}
       </span>
     ) : null,
-    errorNode: error ? (
-      <span id={errorId} className="pk-error">
-        <StatusIcon tone="danger" />
-        <span>{error}</span>
-      </span>
-    ) : null,
+    errorNode: error ? <FieldError id={errorId}>{error}</FieldError> : null,
   };
+}
+
+/**
+ * The error text of a field, with an icon, so the error does not show by colour alone.
+ * Connect it to the control with aria-describedby. TextField and Select use it; use it also for a fieldset or a file input.
+ */
+export function FieldError({ id, children }: { id?: string; children: ReactNode }) {
+  return (
+    <span id={id} className="pk-error">
+      <StatusIcon tone="danger" />
+      <span>{children}</span>
+    </span>
+  );
 }
 
 export type TextFieldProps = FieldTextProps & Omit<InputHTMLAttributes<HTMLInputElement>, "type"> & {

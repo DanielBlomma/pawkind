@@ -182,5 +182,79 @@
     "title": "Halaman tidak dijumpai",
     "text": "Kami tidak dapat mencari halaman ini. Jika anda menaip alamat web, semak bahawa alamat itu betul. Jika anda menampalnya, semak bahawa anda menyalin semuanya.",
     "link": "Pergi ke Teroka"
+  },
+  "Shelter": {
+    "title": "Papan pemuka pusat perlindungan",
+    "shelterAt": "{shelter}, {location}",
+    "demoLabel": "Demo",
+    "noLogin": "Ini ialah pusat perlindungan demo. Anda tidak perlu log masuk.",
+    "campaignsTitle": "Kempen anda",
+    "animal": "{animal} · {species}",
+    "status": {
+      "draft": "Status: Draf",
+      "inReview": "Status: Dalam semakan",
+      "published": "Status: Diterbitkan"
+    },
+    "statusHint": {
+      "draft": "Hanya pusat perlindungan anda boleh melihatnya.",
+      "inReview": "Pasukan PawKind menyemaknya sebelum penderma boleh melihatnya.",
+      "published": "Penderma boleh melihatnya dan menderma."
+    }
+  },
+  "NewCampaign": {
+    "title": "Kempen baharu",
+    "stepCount": "Langkah {step} daripada 3",
+    "photoTitle": "Tambah foto",
+    "factsTitle": "Masukkan fakta",
+    "reviewTitle": "Semak kempen",
+    "photoLabel": "Foto haiwan",
+    "photoHint": "Gunakan foto anda sendiri, contohnya fail JPG atau PNG.",
+    "photoPreview": "Pratonton foto anda",
+    "selectedFile": "Kami simpan fail anda: {name}. Pilih fail hanya untuk menukarnya.",
+    "animalNameLabel": "Nama haiwan",
+    "speciesLegend": "Jenis haiwan",
+    "species": {
+      "cat": "Kucing",
+      "dog": "Anjing",
+      "other": "Haiwan lain"
+    },
+    "ageLabel": "Umur (pilihan)",
+    "ageHint": "Contohnya: 2 tahun. Biarkan kosong jika anda tidak tahu umurnya.",
+    "ageTerm": "Umur",
+    "careNeedLabel": "Keperluan rawatan",
+    "careNeedHint": "Apa yang dibayar oleh wang itu, contohnya: pembedahan kaki patah",
+    "targetLabel": "Sasaran dana dalam RM",
+    "targetHint": "Dari {min} hingga {max}, contohnya 500 atau 500.50",
+    "targetTerm": "Sasaran dana",
+    "evidenceLabel": "Bukti keperluan",
+    "evidenceHint": "Satu foto atau PDF, contohnya anggaran kos doktor haiwan. Fail kekal dalam pelayar ini.",
+    "errorSummary": "Terdapat masalah",
+    "errors": {
+      "photoRequired": "Pilih foto haiwan",
+      "photoType": "Pilih fail foto, contohnya fail JPG atau PNG",
+      "animalNameRequired": "Masukkan nama haiwan",
+      "speciesRequired": "Pilih jenis haiwan",
+      "careNeedRequired": "Masukkan keperluan rawatan",
+      "target": {
+        "required": "Masukkan sasaran dana dalam RM",
+        "format": "Masukkan sasaran dana sebagai nombor, contohnya 500 atau 500.50",
+        "comma": "Gunakan noktah untuk sen, contohnya 500.50",
+        "min": "Sasaran dana terlalu kecil. Masukkan jumlah dari {min} hingga {max}",
+        "max": "Sasaran dana terlalu besar. Masukkan jumlah dari {min} hingga {max}"
+      },
+      "evidence": {
+        "required": "Pilih foto atau PDF sebagai bukti",
+        "type": "Pilih fail foto atau PDF"
+      }
+    },
+    "continue": "Teruskan",
+    "back": "Kembali",
+    "cancel": "Kembali ke papan pemuka",
+    "reviewIntro": "Semak foto dan fakta. Apabila anda simpan, kempen ini ialah draf. Hanya pusat perlindungan anda boleh melihatnya.",
+    "photoAlt": "Foto {animal} anda",
+    "notProvided": "Tidak diberikan",
+    "save": "Simpan sebagai draf",
+    "saveError": "Kami tidak dapat menyimpan kempen, kerana pelayar ini tidak membenarkan demo menyimpannya. Cuba lagi.",
+    "campaignName": "Kempen untuk {animal}"
   }
 }

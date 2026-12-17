@@ -1,6 +1,6 @@
 import { setRequestLocale } from "next-intl/server";
 
-import { PlaceholderPage } from "../../../components/PlaceholderPage";
+import { ShelterDashboard } from "../../../components/ShelterDashboard";
 import { pageMetadata } from "../../../lib/pageTitle";
 
 interface Props {
@@ -11,8 +11,9 @@ export function generateMetadata({ params }: Props) {
   return pageMetadata(params, "shelters");
 }
 
+/** "For shelters" opens the demo shelter dashboard without login (decision #2302). */
 export default async function SheltersPage({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
-  return <PlaceholderPage page="shelters" />;
+  return <ShelterDashboard />;
 }
