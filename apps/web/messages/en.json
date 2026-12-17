@@ -316,6 +316,57 @@
     "saveError": "We could not save the campaign, because this browser does not let the demo keep it. Try again.",
     "campaignName": "Campaign for {animal}"
   },
+  "CampaignDraft": {
+    "title": "Help {animalName}: {careNeed}",
+    "story": "{animalName} is {species, select, cat {a cat} dog {a dog} other {an animal}}.",
+    "storyAge": "{animalName} is {species, select, cat {a cat} dog {a dog} other {an animal}}. Age: {age}.",
+    "need": "The funding target is {target}. The money pays for: {careNeed}"
+  },
+  "DraftEditor": {
+    "editTitle": "Edit the draft",
+    "editIntro": "We wrote this draft from your facts. Check each part and change it. Nothing is public before you approve it.",
+    "suggestion": "Suggestion",
+    "textTitle": "Campaign text",
+    "parts": {
+      "title": "Title",
+      "story": "Story",
+      "need": "What the money is for"
+    },
+    "partHint": "Up to {max, number} characters.",
+    "sourcesTitle": "From your facts",
+    "errors": {
+      "required": {
+        "title": "Enter the title",
+        "story": "Enter the story",
+        "need": "Enter what the money is for"
+      },
+      "tooLong": {
+        "title": "The title is too long. Use {max, number} characters or fewer",
+        "story": "The story is too long. Use {max, number} characters or fewer",
+        "need": "The text about the money is too long. Use {max, number} characters or fewer"
+      }
+    },
+    "tipsTitle": "Photo tips",
+    "tipsIntro": "Tips only. You can publish with the photo that you have.",
+    "tips": {
+      "light": "Take the photo in daylight, without flash.",
+      "eyes": "Hold the camera at the eye level of the animal.",
+      "background": "Use a simple background, so the animal is easy to see."
+    },
+    "preview": "Preview",
+    "previewTitle": "Preview of the campaign",
+    "previewIntro": "This is how the campaign page shows your text. Check it. Then approve and publish it.",
+    "approve": "Approve and publish",
+    "backToEdit": "Back to edit",
+    "publishError": "We could not publish the campaign, because this browser does not let the demo keep it. Try again.",
+    "publishedTitle": "Status: Published",
+    "publishedText": "Demo: this campaign is a preview only. Donors do not see it in Discover.",
+    "notFoundTitle": "We cannot find this draft",
+    "notFoundText": "The demo keeps new campaigns only in this browser tab.",
+    "editLink": "Edit draft",
+    "previewLink": "View preview",
+    "backToDashboard": "Back to the dashboard"
+  },
   "Update": {
     "title": "Write an update",
     "previewTitle": "Preview of the update",

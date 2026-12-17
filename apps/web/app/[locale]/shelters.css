@@ -60,6 +60,71 @@
   margin-block-start: var(--pk-space-3);
 }
 
+/* The draft editor (screen 6). One column, then the source facts next to each field from 48rem. */
+.draft-part {
+  margin-block-end: var(--pk-space-4);
+}
+
+.draft-text {
+  display: block;
+  resize: vertical;
+  white-space: pre-wrap;
+}
+
+.draft-sources {
+  margin-block-start: var(--pk-space-2);
+  padding: var(--pk-space-2) var(--pk-space-3);
+  border-inline-start: var(--pk-border-width) solid var(--pk-color-border);
+}
+
+.draft-sources-title {
+  margin: 0;
+  font-weight: 700;
+}
+
+.draft-sources dl {
+  margin: 0;
+}
+
+.draft-sources dd {
+  margin: 0 0 var(--pk-space-1);
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 48rem) {
+  .draft-part {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: var(--pk-space-4);
+    align-items: start;
+  }
+
+  .draft-sources {
+    margin-block-start: 0;
+  }
+}
+
+.draft-preview,
+.draft-tips {
+  margin-block: var(--pk-space-4);
+}
+
+.draft-preview h2 {
+  overflow-wrap: anywhere;
+}
+
+.draft-preview-text {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+/* A text link of 44 CSS px height or more. */
+.draft-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--pk-min-target);
+}
+
 /* The demo donations of a published campaign: date and amount, then the raised amount as text. Mobile first. */
 .shelter-donations {
   width: 100%;

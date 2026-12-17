@@ -316,6 +316,57 @@
     "saveError": "Kami tidak dapat menyimpan kempen, kerana pelayar ini tidak membenarkan demo menyimpannya. Cuba lagi.",
     "campaignName": "Kempen untuk {animal}"
   },
+  "CampaignDraft": {
+    "title": "Bantu {animalName}: {careNeed}",
+    "story": "{animalName} ialah seekor {species, select, cat {kucing} dog {anjing} other {haiwan}}.",
+    "storyAge": "{animalName} ialah seekor {species, select, cat {kucing} dog {anjing} other {haiwan}}. Umur: {age}.",
+    "need": "Sasaran dana ialah {target}. Wang ini membayar untuk: {careNeed}"
+  },
+  "DraftEditor": {
+    "editTitle": "Sunting draf",
+    "editIntro": "Kami menulis draf ini daripada fakta anda. Semak setiap bahagian dan ubahnya. Tiada apa-apa yang awam sebelum anda meluluskannya.",
+    "suggestion": "Cadangan",
+    "textTitle": "Teks kempen",
+    "parts": {
+      "title": "Tajuk",
+      "story": "Cerita",
+      "need": "Kegunaan wang"
+    },
+    "partHint": "Sehingga {max, number} aksara.",
+    "sourcesTitle": "Daripada fakta anda",
+    "errors": {
+      "required": {
+        "title": "Masukkan tajuk",
+        "story": "Masukkan cerita",
+        "need": "Masukkan kegunaan wang"
+      },
+      "tooLong": {
+        "title": "Tajuk terlalu panjang. Gunakan {max, number} aksara atau kurang",
+        "story": "Cerita terlalu panjang. Gunakan {max, number} aksara atau kurang",
+        "need": "Teks tentang wang terlalu panjang. Gunakan {max, number} aksara atau kurang"
+      }
+    },
+    "tipsTitle": "Petua foto",
+    "tipsIntro": "Petua sahaja. Anda boleh menerbitkan dengan foto yang anda ada.",
+    "tips": {
+      "light": "Ambil foto pada waktu siang, tanpa denyar.",
+      "eyes": "Pegang kamera pada paras mata haiwan.",
+      "background": "Gunakan latar belakang yang ringkas, supaya haiwan mudah dilihat."
+    },
+    "preview": "Pratonton",
+    "previewTitle": "Pratonton kempen",
+    "previewIntro": "Beginilah halaman kempen menunjukkan teks anda. Semaknya. Kemudian luluskan dan terbitkannya.",
+    "approve": "Luluskan dan terbitkan",
+    "backToEdit": "Kembali untuk menyunting",
+    "publishError": "Kami tidak dapat menerbitkan kempen, kerana pelayar ini tidak membenarkan demo menyimpannya. Cuba lagi.",
+    "publishedTitle": "Status: Diterbitkan",
+    "publishedText": "Demo: kempen ini hanya pratonton. Penderma tidak melihatnya dalam Teroka.",
+    "notFoundTitle": "Kami tidak dapat mencari draf ini",
+    "notFoundText": "Demo menyimpan kempen baharu hanya dalam tab pelayar ini.",
+    "editLink": "Sunting draf",
+    "previewLink": "Lihat pratonton",
+    "backToDashboard": "Kembali ke papan pemuka"
+  },
   "Update": {
     "title": "Tulis berita terkini",
     "previewTitle": "Pratonton berita",
