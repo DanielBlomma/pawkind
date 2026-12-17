@@ -10,10 +10,11 @@ interface Props {
   view: CampaignView;
   checked: boolean;
   onToggle: (id: string, checked: boolean) => void;
+  disabled: boolean;
 }
 
 /** One opportunity on the discovery page: a checkbox with the campaign name, and why the campaign shows. */
-export function SponsorOpportunityCard({ view: { campaign, animal, shelter }, checked, onToggle }: Props) {
+export function SponsorOpportunityCard({ view: { campaign, animal, shelter }, checked, onToggle, disabled }: Props) {
   const t = useTranslations();
   const locale = useLocale() as Locale;
   const detailsId = `sponsor-${campaign.id}`;
@@ -23,6 +24,7 @@ export function SponsorOpportunityCard({ view: { campaign, animal, shelter }, ch
         name="campaigns"
         value={campaign.id}
         checked={checked}
+        disabled={disabled}
         onChange={(event) => onToggle(campaign.id, event.target.checked)}
         label={<strong>{campaign.name[locale]}</strong>}
         aria-describedby={detailsId}
