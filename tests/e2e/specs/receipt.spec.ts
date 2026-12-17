@@ -234,9 +234,9 @@ test.describe("at 320 CSS px", () => {
       const confirmBox = await confirm.boundingBox();
       await confirm.click();
       await referenceOf(page);
-      // Follow this animal, Sponsor and Back to Discover.
+      // Follow this animal, Sponsor, Copy link, the WhatsApp, Facebook and X links, and Back to Discover.
       const links = page.locator("main a, main button");
-      await expect(links).toHaveCount(3);
+      await expect(links).toHaveCount(7);
       expect(confirmBox?.width).toBeGreaterThanOrEqual(44);
       expect(confirmBox?.height).toBeGreaterThanOrEqual(44);
       for (const link of await links.all()) {

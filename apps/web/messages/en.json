@@ -170,7 +170,16 @@
     "receiptNotFoundText": "A simulated receipt stays only in the browser tab where you made the donation, until you close the tab.",
     "following": "Following this animal",
     "followingText": "You follow {animal} in this browser. Push the button again to stop.",
-    "followError": "We could not save the follow, because this browser does not let the demo keep it. Try again."
+    "followError": "We could not save the follow, because this browser does not let the demo keep it. Try again.",
+    "shareHint": "Ask your friends to support {campaign}.",
+    "share": "Share",
+    "copyLink": "Copy link",
+    "linkCopied": "Link copied.",
+    "copyByHand": "Copy the link by hand:",
+    "shareOnWhatsApp": "Share on WhatsApp",
+    "shareOnFacebook": "Share on Facebook",
+    "shareOnX": "Share on X",
+    "shareText": "Please support {campaign} on PawKind."
   },
   "Sponsor": {
     "title": "Sponsor {animal}",

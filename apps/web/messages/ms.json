@@ -170,7 +170,16 @@
     "receiptNotFoundText": "Resit simulasi hanya kekal dalam tab pelayar tempat anda membuat derma, sehingga anda menutup tab itu.",
     "following": "Sedang mengikuti haiwan ini",
     "followingText": "Anda mengikuti {animal} dalam pelayar ini. Tekan butang sekali lagi untuk berhenti.",
-    "followError": "Kami tidak dapat menyimpan ikutan ini kerana pelayar ini tidak membenarkan demo menyimpannya. Cuba lagi."
+    "followError": "Kami tidak dapat menyimpan ikutan ini kerana pelayar ini tidak membenarkan demo menyimpannya. Cuba lagi.",
+    "shareHint": "Minta rakan anda menyokong {campaign}.",
+    "share": "Kongsi",
+    "copyLink": "Salin pautan",
+    "linkCopied": "Pautan disalin.",
+    "copyByHand": "Salin pautan ini sendiri:",
+    "shareOnWhatsApp": "Kongsi di WhatsApp",
+    "shareOnFacebook": "Kongsi di Facebook",
+    "shareOnX": "Kongsi di X",
+    "shareText": "Sila sokong {campaign} di PawKind."
   },
   "Sponsor": {
     "title": "Taja {animal}",
