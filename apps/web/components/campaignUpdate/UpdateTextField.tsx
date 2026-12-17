@@ -7,10 +7,11 @@ interface Props {
   value: string;
   onChange: (value: string) => void;
   error?: string;
+  disabled?: boolean;
 }
 
 /** The required text of the update: a native textarea. The id nc-text is the target of the link in the error summary. */
-export function UpdateTextField({ value, onChange, error }: Props) {
+export function UpdateTextField({ value, onChange, error, disabled }: Props) {
   const t = useTranslations("Update");
   const describedBy = error ? "nc-text-hint nc-text-error" : "nc-text-hint";
   return (
@@ -28,6 +29,7 @@ export function UpdateTextField({ value, onChange, error }: Props) {
         rows={6}
         maxLength={updateTextMax}
         value={value}
+        disabled={disabled}
         onChange={(event) => onChange(event.target.value)}
         aria-describedby={describedBy}
         aria-invalid={error ? true : undefined}
