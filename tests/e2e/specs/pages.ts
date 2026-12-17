@@ -21,6 +21,7 @@ export const pages = [
   "/sponsors/review?campaigns=milo-vaccines,lucky-rescue&amount=500",
   "/sponsors/confirmation?ref=SIM-PAGE-TEST",
   "/sponsors/confirmation?ref=SIM-NONE-NONE",
+  "/sponsors/dashboard",
 ] as const;
 
 /** The page checks run with no saved setting and with each accessibility setting on. */
