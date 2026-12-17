@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { locales, texts } from "./b12t";
+import { locales, noConsoleErrors, texts } from "./b12t";
 import { fillSteps } from "./b12t-flow";
 
 const stored = () => JSON.parse(sessionStorage.getItem("pawkind-new-campaigns") ?? "[]").length;
@@ -10,6 +10,7 @@ for (const locale of locales) {
   const t = texts[locale].NewCampaign;
 
   test(`${locale}: Save after a failed save makes one Draft`, async ({ page }) => {
+    const done = noConsoleErrors(page);
     const main = page.getByRole("main");
     await page.addInitScript(() => {
       const original = Storage.prototype.setItem;
@@ -29,5 +30,6 @@ for (const locale of locales) {
     await main.getByRole("button", { name: t.save }).click();
     await expect(page).toHaveURL(`/${locale}/shelters`);
     expect(await page.evaluate(stored)).toBe(1);
+    done();
   });
 }

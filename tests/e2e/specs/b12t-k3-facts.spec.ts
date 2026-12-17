@@ -31,7 +31,7 @@ for (const locale of locales) {
       await expect(main.getByLabel(label)).toHaveAttribute("aria-invalid", "true");
     }
     await expect(main.getByLabel(t.ageLabel)).not.toHaveAttribute("aria-invalid");
-    await proof(page, locale === "en" ? "k3" : "k3-ms");
+    await proof(page, `k3-${locale}`);
     for (const [label, error] of [...fields, [t.species.cat, e.speciesRequired]]) {
       await alert.getByRole("link", { name: error }).click();
       await expect(main.getByLabel(label)).toBeFocused();

@@ -23,7 +23,7 @@ for (const locale of locales) {
     `);
     await expect(input).toHaveAccessibleDescription(new RegExp(t.errors.photoRequired));
     await expect(input).toHaveAttribute("aria-invalid", "true");
-    await proof(page, locale === "en" ? "k3-photo" : "k3-ms-photo");
+    await proof(page, `k3-${locale}-photo`);
 
     await input.setInputFiles(pdf);
     await expect(summary.getByRole("alert")).toContainText(t.errors.photoType);

@@ -30,7 +30,7 @@ for (const locale of locales) {
     }
     // The same colours for each status: only the text tells the status.
     expect(looks.size).toBe(1);
-    await proof(page, locale === "en" ? "k1" : "k1-ms");
+    await proof(page, `k1-${locale}`);
 
     done();
   });

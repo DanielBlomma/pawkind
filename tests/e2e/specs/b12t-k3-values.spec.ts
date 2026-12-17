@@ -2,12 +2,13 @@ import { expect, test } from "@playwright/test";
 
 import { locales, noConsoleErrors, stepText, texts } from "./b12t";
 import { fillSteps } from "./b12t-flow";
+import { proof } from "./b12t-proof";
 
-// B-12 K3: only RM 50 to RM 50,000 is a correct target (#2302).
+// B-12 K3 (#2302).
 const fill = (text: string) => new RegExp(text.replace("{min}", "RM\\s50").replace("{max}", "RM\\s50,000").replace(/\./g, "\\."));
 
 for (const locale of locales) {
-  test(`${locale}: K3 the target and the evidence type give clear errors`, async ({ page }) => {
+  test(`${locale}: K3 only RM 50 to RM 50,000 is a correct target`, async ({ page }) => {
     const done = noConsoleErrors(page);
     const t = texts[locale].NewCampaign;
     const main = page.getByRole("main");
@@ -22,12 +23,14 @@ for (const locale of locales) {
       await expect(main.getByRole("alert").getByRole("link")).toHaveText([fill(error)]);
       await expect(target).toHaveAccessibleDescription(fill(error));
       await expect(target).toHaveAttribute("aria-invalid", "true");
+      await proof(page, `k3-${locale}-${value}`);
     }
     for (const [value, shown] of [["50", "RM 50"], ["50,000", "RM 50,000"]]) {
       await target.fill(value);
       await next();
       await expect(h1).toContainText(stepText(locale, 3));
       await expect(main.locator("dd").nth(4)).toHaveText(shown);
+      await proof(page, `k3-${locale}-${value}`);
       await main.getByRole("button", { name: t.back }).click();
     }
     done();

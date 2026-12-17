@@ -20,7 +20,7 @@ for (const locale of locales) {
     expect(box.height / box.width).toBeCloseTo(400 / 300, 2);
     expect(box.x + box.width).toBeLessThanOrEqual(page.viewportSize()!.width);
     expect(await preview.evaluate((e) => getComputedStyle(e).objectFit)).not.toBe("cover");
-    await proof(page, locale === "en" ? "k4" : "k4-ms");
+    await proof(page, `k4-${locale}`);
     await tabTo(page, main.getByRole("button", { name: t.continue }));
     await page.keyboard.press("Enter");
     await expect(main.getByRole("heading", { level: 1 })).toContainText(stepText(locale, 2));

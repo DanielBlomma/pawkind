@@ -1,9 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { locales, photo, texts } from "./b12t";
+import { locales, noConsoleErrors, photo, texts } from "./b12t";
 import { saveSettings, settingModes } from "./pages";
 
-/** The words of headings, labels and buttons in main that are wider than their element (#2248). */
+/** The words in main that are wider than their element (#2248). */
 const broken = (page: Page) =>
   page.evaluate(() => {
     const found: string[] = [];
@@ -21,10 +21,11 @@ const broken = (page: Page) =>
     return found;
   });
 
-// B-12 K5 with Larger text: no word of a heading or a label breaks, from 320 to 400 CSS px.
+// B-12 K5 with Larger text: no word breaks, from 320 to 400 CSS px.
 for (const locale of locales) {
   for (const width of [320, 360, 390, 400]) {
     test(`${locale}: K5 Larger text keeps each word whole at ${width} CSS px`, async ({ page }) => {
+      const done = noConsoleErrors(page);
       const t = texts[locale].NewCampaign;
       const main = page.getByRole("main");
       await saveSettings(page, settingModes[1].storage);
@@ -38,6 +39,7 @@ for (const locale of locales) {
       await main.getByRole("button", { name: t.continue }).click();
       await expect(main.getByRole("alert")).toBeVisible();
       expect(await broken(page)).toEqual([]);
+      done();
     });
   }
 }

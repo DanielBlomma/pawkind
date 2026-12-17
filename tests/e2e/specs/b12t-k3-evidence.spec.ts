@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 
 import { locales, noConsoleErrors, stepText, texts } from "./b12t";
 import { fillSteps } from "./b12t-flow";
+import { proof } from "./b12t-proof";
 
 // B-12 K3: evidence that is not a photo or a PDF gives an error at the field, and step 2 stays.
 for (const locale of locales) {
@@ -18,6 +19,7 @@ for (const locale of locales) {
     await expect(evidence).toHaveAccessibleDescription(new RegExp(t.errors.evidence.type));
     await expect(evidence).toHaveAttribute("aria-invalid", "true");
     await expect(main.getByRole("heading", { level: 1 })).toContainText(stepText(locale, 2));
+    await proof(page, `k3-${locale}-evidence`);
     done();
   });
 }

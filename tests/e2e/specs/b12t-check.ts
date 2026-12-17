@@ -1,11 +1,15 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page } from "@playwright/test";
 
+import { proof } from "./b12t-proof";
+
 /**
- * The checks of B-12 K5 on the page as it is now: no horizontal scroll, each element of main inside the viewport and
- * not cut, each control 44×44 CSS px or more (#2249), and no critical or serious axe issue.
+ * The checks of B-12 K5 on the page as it is now: each text and control of main is visible, no horizontal scroll,
+ * each element of main inside the viewport and not cut, each control 44×44 CSS px or more (#2249), and no critical or serious axe issue.
  */
 export async function checkPage(page: Page, width: number) {
+  const shown = page.locator("main :is(h1, h2, h3, legend, label, .pk-hint, .pk-error, button, a, input, img, p, dt, dd)");
+  for (const element of await shown.all()) await expect(element).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   const faults = await page.evaluate((w) => {
     const found: string[] = [];
@@ -24,4 +28,10 @@ export async function checkPage(page: Page, width: number) {
   expect(faults).toEqual([]);
   const results = await new AxeBuilder({ page }).analyze();
   expect(results.violations.filter((v) => v.impact === "critical" || v.impact === "serious")).toEqual([]);
+}
+
+/** checkPage at 320 CSS px, then a picture of the state at 320 CSS px. */
+export async function at320(page: Page, name: string) {
+  await checkPage(page, 320);
+  await proof(page, name, [320]);
 }

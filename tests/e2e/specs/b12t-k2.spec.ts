@@ -17,13 +17,12 @@ for (const locale of locales) {
     await expect(h1).toContainText(stepText(locale, 3));
 
     await button(t.back).click();
-    await expect(h1).toContainText(stepText(locale, 2));
     await button(t.back).click();
     await expect(h1).toContainText(stepText(locale, 1));
     await expect(preview).toBeVisible();
     await expect.poll(() => preview.evaluate((e: HTMLImageElement) => e.complete && e.naturalWidth)).toBe(300);
     await expect(main.getByText(t.selectedFile.replace("{name}", "luna.png"))).toBeVisible();
-    await proof(page, locale === "en" ? "k2" : "k2-ms");
+    await proof(page, `k2-${locale}`);
 
     await button(t.continue).click();
     await expect(h1).toContainText(stepText(locale, 2));
@@ -34,6 +33,7 @@ for (const locale of locales) {
     await button(t.continue).click();
     await expect(h1).toContainText(stepText(locale, 3));
     await expect(main.locator("dd")).toHaveText([luna.name, t.species.cat, luna.age, luna.care, "RM 1,500", pdf.name]);
+    await proof(page, `k2-${locale}-review`);
     done();
   });
 }

@@ -14,6 +14,13 @@ export async function fillSteps(page: Page, locale: Loc) {
   await expect(main.getByRole("img", { name: t.photoPreview })).toBeVisible();
   await main.getByRole("button", { name: t.continue }).click();
   await expect(main.getByRole("heading", { level: 1 })).toContainText(stepText(locale, 2));
+  await fillFacts(page, locale);
+}
+
+/** Fills all facts of step 2, also the age. */
+export async function fillFacts(page: Page, locale: Loc) {
+  const t = texts[locale].NewCampaign;
+  const main = page.getByRole("main");
   await main.getByLabel(t.animalNameLabel).fill(luna.name);
   await main.getByLabel(t.species.cat).check();
   await main.getByLabel(t.ageLabel).fill(luna.age);
