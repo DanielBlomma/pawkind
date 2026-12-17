@@ -5,11 +5,18 @@ Notebooks for the photo coaching model.
 | Notebook               | Content                                            |
 | ---------------------- | -------------------------------------------------- |
 | `01-exploration.ipynb` | Downloads, loads and explores the Pawpularity data |
+| `02-baselines.ipynb`   | Group split and the two baselines (RMSE and MAE)   |
 
 `01-exploration.ipynb` shows the score distribution, the missing values, the 12 photo flags,
 the photo properties, possible proxy bias and duplicate photos. It records the data source,
 the license and the dependency versions, and ends with a summary for the model choice. The
 helpers are in `exploration.py` and `kaggle_data.py`, with tests in `ml/tests/`.
+
+`02-baselines.ipynb` splits the data into training, validation and held-out test sets with a
+fixed seed. All near-duplicate photos of a group go to one set, and a check stops the run when a
+group is in two sets. It gives the RMSE and the MAE of a mean-score baseline and a
+metadata-only baseline, with the sample sizes. It writes `ml/data/split.csv` (`Id`, `group_id`,
+`split`) for the later photo model. The split and the metrics are in `baselines.py`.
 
 ## The data and its rules
 
@@ -43,6 +50,8 @@ Run this command from the repository root. It runs the notebook from start to en
 ```sh
 uv run --locked --project ml jupyter nbconvert --to notebook --execute ml/notebooks/01-exploration.ipynb --output-dir ml/notebooks/output
 ```
+
+For the baselines, use the same command with `02-baselines.ipynb`.
 
 The executed notebook with its output is `ml/notebooks/output/01-exploration.ipynb`.
 The committed notebook has no output, because the output can show rows of the data.
