@@ -1,0 +1,31 @@
+import { expect, type Page } from "@playwright/test";
+
+import { pdf, photo, stepText, texts, type Loc } from "./b12t";
+
+/** The facts of Luna that the flow types in step 2. */
+export const luna = { name: "Luna", age: "3 years", care: "Eye surgery", target: "1,500" };
+
+/** Opens New campaign, selects the photo and fills all facts of step 2, also the age. It stays on step 2. */
+export async function fillSteps(page: Page, locale: Loc) {
+  const t = texts[locale].NewCampaign;
+  const main = page.getByRole("main");
+  await page.goto(`/${locale}/shelters/new`);
+  await main.getByLabel(t.photoLabel).setInputFiles(await photo(page));
+  await expect(main.getByRole("img", { name: t.photoPreview })).toBeVisible();
+  await main.getByRole("button", { name: t.continue }).click();
+  await expect(main.getByRole("heading", { level: 1 })).toContainText(stepText(locale, 2));
+  await main.getByLabel(t.animalNameLabel).fill(luna.name);
+  await main.getByLabel(t.species.cat).check();
+  await main.getByLabel(t.ageLabel).fill(luna.age);
+  await main.getByLabel(t.careNeedLabel).fill(luna.care);
+  await main.getByLabel(t.targetLabel).fill(luna.target);
+  await main.getByLabel(t.evidenceLabel).setInputFiles(pdf);
+}
+
+/** Goes to step 3 and saves the Draft. */
+export async function saveDraft(page: Page, locale: Loc) {
+  const t = texts[locale].NewCampaign;
+  await page.getByRole("button", { name: t.continue }).click();
+  await page.getByRole("button", { name: t.save }).click();
+  await expect(page).toHaveURL(`/${locale}/shelters`);
+}
