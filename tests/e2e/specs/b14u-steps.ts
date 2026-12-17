@@ -26,3 +26,9 @@ export async function eachState(page: Page, locale: Loc, check: (state: string) 
   await expect(page.locator("main .campaign-updates > li").first().getByRole("img")).toBeVisible();
   await check("campaign");
 }
+
+/** The boxes of the text field, the file input, the buttons and the action links of main. */
+export function controlBoxes(page: Page) {
+  const controls = page.locator("main textarea, main input, main button, main .new-campaign-actions a");
+  return controls.evaluateAll((items) => items.map((item) => item.getBoundingClientRect().toJSON() as DOMRect));
+}
