@@ -27,6 +27,7 @@ test("the dashboard shows the amount and the progress as text with the label, an
   await pictures(page, "k3");
 
   await page.reload();
+  await expect(list.locator("> li")).toHaveCount(2);
   expect(await cards()).toEqual(expected);
   expect([await progress("milo-vaccines"), await progress("lucky-rescue")]).toEqual(before);
 

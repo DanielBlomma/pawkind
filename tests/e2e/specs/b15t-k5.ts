@@ -5,10 +5,11 @@ import { expect } from "./b15t";
 
 type Locale = "en" | "ms";
 
-/** K5: each state of the sponsor pages, reached as a user reaches it. */
+/** K5: each state of the sponsor pages. */
 export const states: Record<string, (page: Page, locale: Locale) => Promise<void>> = {
   "discovery with errors": async (page, locale) => {
     await page.goto(`/${locale}/sponsors?amount=abc`);
+    await expect(page.getByRole("main").getByRole("textbox")).toHaveValue("abc");
     await page.getByRole("main").getByRole("button").last().click();
     await expect(page.getByRole("main").getByRole("alert")).toBeVisible();
     await expect(page.getByRole("main").getByRole("textbox")).toHaveAttribute("aria-invalid", "true");
@@ -36,5 +37,5 @@ export const states: Record<string, (page: Page, locale: Locale) => Promise<void
   },
 };
 
-/** The controls in main that a user touches or reaches with Tab. A checkbox label is the touch target of its checkbox. */
+/** The controls in main that a user touches. A checkbox label is the target of its checkbox. */
 export const controls = "a, button, select, input:not([type=checkbox]), label.pk-choice";

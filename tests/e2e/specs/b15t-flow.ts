@@ -3,6 +3,8 @@ import { expect, type Page } from "@playwright/test";
 /** Confirms a sponsorship with a choice in the URL of the discovery page. */
 export async function sponsor(page: Page, locale: string, ids: string, amount: string) {
   await page.goto(`/${locale}/sponsors?campaigns=${ids}&amount=${amount}`);
+  // The field gets the amount of the URL only after hydration. A click before it sends the native form.
+  await expect(page.getByRole("main").getByRole("textbox")).toHaveValue(amount);
   await page.getByRole("main").getByRole("button").last().click();
   await expect(page).toHaveURL(/\/sponsors\/review\?/);
   await page.getByRole("main").getByRole("button").last().click();

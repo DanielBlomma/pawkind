@@ -5,6 +5,7 @@ import { expect, rows, tabTo, test } from "./b15t";
 test("at 320 CSS px the sponsor filters by Sterilisation and selects one campaign with the keyboard", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   await page.goto("/en/sponsors");
+  await page.waitForLoadState("networkidle");
   const filter = page.getByRole("combobox", { name: "Type of help" });
   await tabTo(page, filter);
   await page.keyboard.type("Sterilisation");
