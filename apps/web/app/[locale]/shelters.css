@@ -1,0 +1,14 @@
+/* Layout of the shelter dashboard. The list and the cards use the browse classes. Mobile first. */
+.shelter-name {
+  font-weight: 700;
+}
+
+/* The status is a word in a bordered label, so it never shows by colour alone. */
+.browse-card > .shelter-status {
+  display: inline-block;
+  margin-block-end: var(--pk-space-1);
+  padding: 0 var(--pk-space-2);
+  border: var(--pk-border-width) solid var(--pk-color-foreground);
+  border-radius: var(--pk-radius);
+  font-weight: 700;
+}

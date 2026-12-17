@@ -75,6 +75,9 @@ export const animals: Animal[] = [
   { id: "putih", name: "Putih", species: "rabbit", shelterId: "paws-haven-kl", image: image("rabbit") },
   { id: "rimau", name: "Rimau", species: "cat", shelterId: "island-animal-rescue", image: image("cat") },
   { id: "max", name: "Max", species: "dog", shelterId: "paws-haven-kl", image: image("dog") },
+  // Animals of campaigns that are not public yet. Only the shelter dashboard shows them.
+  { id: "tompok", name: "Tompok", species: "cat", shelterId: "paws-haven-kl", image: image("cat") },
+  { id: "gebu", name: "Gebu", species: "rabbit", shelterId: "paws-haven-kl", image: image("rabbit") },
 ];
 
 const vetEstimate: LocalText = {

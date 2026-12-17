@@ -182,5 +182,23 @@
     "title": "Page not found",
     "text": "We cannot find this page. If you typed the web address, check that it is correct. If you pasted it, check that you copied all of it.",
     "link": "Go to Discover"
+  },
+  "Shelter": {
+    "title": "Shelter dashboard",
+    "shelterAt": "{shelter}, {location}",
+    "demoLabel": "Demo",
+    "noLogin": "This is a demo shelter. You do not need to log in.",
+    "campaignsTitle": "Your campaigns",
+    "animal": "{animal} · {species}",
+    "status": {
+      "draft": "Status: Draft",
+      "inReview": "Status: In review",
+      "published": "Status: Published"
+    },
+    "statusHint": {
+      "draft": "Only your shelter can see it.",
+      "inReview": "The PawKind team checks it before donors can see it.",
+      "published": "Donors can see it and give."
+    }
   }
 }

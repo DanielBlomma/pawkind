@@ -5,6 +5,7 @@ import "./campaign.css";
 import "./demo.css";
 import "./donate.css";
 import "./settings.css";
+import "./shelters.css";
 
 import { themeCss } from "@pawkind/design-system";
 import type { Metadata } from "next";
