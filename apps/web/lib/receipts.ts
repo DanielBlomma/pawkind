@@ -50,7 +50,7 @@ export function readStoredReceipts(): string | null {
   }
 }
 
-const referencePattern = /^SIM-[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{4}$/;
+export const referencePattern = /^SIM-[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{4}$/;
 
 type Donation = Pick<Receipt, "campaignId" | "amount">;
 
