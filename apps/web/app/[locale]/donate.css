@@ -57,6 +57,15 @@
   margin-block: var(--pk-space-2) var(--pk-space-3);
 }
 
+/* A gap from the Sponsor hint, so the Share item is clearly separate. The status text has the same gap as the Follow status. */
+.donate-share {
+  margin-block-start: var(--pk-space-4);
+}
+
+.donate-share [role="status"] {
+  margin-block-start: var(--pk-space-2);
+}
+
 .donate-share ul {
   margin: 0;
   padding: 0;
