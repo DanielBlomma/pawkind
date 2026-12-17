@@ -1,0 +1,108 @@
+"""The demo fixtures: the same demo data as the web prototype (apps/web/lib).
+
+Each record has is_demo = true. Each id is a uuid5 of the fixture key, and the seed uses
+merge, so a second run updates the same rows and adds no duplicates.
+"""
+
+import json
+import uuid
+from collections.abc import Iterator
+from datetime import date
+from decimal import Decimal
+from pathlib import Path
+from typing import Any
+
+from sqlalchemy.orm import Session
+
+from app.db.base import Record
+from app.db.models import Animal, Campaign, MediaAsset, ProgressUpdate, Shelter
+
+FIXTURES = Path(__file__).with_name("demo_fixtures.json")
+NAMESPACE = uuid.UUID("6f1c2b0e-3d4a-4b6e-9a51-2f0d7c8e9b13")
+
+
+def demo_id(kind: str, key: str) -> uuid.UUID:
+    """The fixed id of a demo record, for example demo_id("campaign", "milo-vaccines")."""
+    return uuid.uuid5(NAMESPACE, f"{kind}:{key}")
+
+
+def load_fixtures() -> dict[str, Any]:
+    data: dict[str, Any] = json.loads(FIXTURES.read_text(encoding="utf-8"))
+    return data
+
+
+def _money(value: float | None) -> Decimal | None:
+    return None if value is None else Decimal(str(value))
+
+
+def _animal_records(item: dict[str, Any]) -> Iterator[Record]:
+    shelter_id = demo_id("shelter", item["shelter"])
+    animal_id = demo_id("animal", item["key"])
+    yield Animal(
+        id=animal_id,
+        shelter_id=shelter_id,
+        name=item["name"],
+        species=item["species"],
+        is_demo=True,
+    )
+    yield MediaAsset(
+        id=demo_id("media", item["key"]),
+        shelter_id=shelter_id,
+        animal_id=animal_id,
+        uri=item["image"],
+        content_type="image/svg+xml",
+        is_demo=True,
+    )
+
+
+def _campaign_records(item: dict[str, Any]) -> Iterator[Record]:
+    shelter_id = demo_id("shelter", item["shelter"])
+    campaign_id = demo_id("campaign", item["slug"])
+    yield Campaign(
+        id=campaign_id,
+        shelter_id=shelter_id,
+        animal_id=demo_id("animal", item["animal"]),
+        slug=item["slug"],
+        status=item["status"],
+        cause=item.get("cause"),
+        name=item["name"],
+        purpose=item.get("purpose"),
+        verification=item.get("verification"),
+        story=item.get("story"),
+        target_amount=_money(item.get("target")),
+        raised_amount=_money(item.get("raised", 0)),
+        is_demo=True,
+    )
+    for update in item.get("updates", []):
+        yield ProgressUpdate(
+            id=demo_id("update", f"{item['slug']}:{update['date']}"),
+            shelter_id=shelter_id,
+            campaign_id=campaign_id,
+            published_on=date.fromisoformat(update["date"]),
+            text=update["text"],
+            is_demo=True,
+        )
+
+
+def demo_records(fixtures: dict[str, Any]) -> Iterator[Record]:
+    """All demo records, parents before children."""
+    for shelter in fixtures["shelters"]:
+        yield Shelter(
+            id=demo_id("shelter", shelter["slug"]),
+            slug=shelter["slug"],
+            name=shelter["name"],
+            location=shelter["location"],
+            is_demo=True,
+        )
+    for animal in fixtures["animals"]:
+        yield from _animal_records(animal)
+    for campaign in fixtures["campaigns"]:
+        yield from _campaign_records(campaign)
+
+
+def seed(session: Session) -> None:
+    """Add or update the demo records. The caller commits."""
+    for record in demo_records(load_fixtures()):
+        session.merge(record)
+        # Flush each record, so that a parent row exists before its children.
+        session.flush()

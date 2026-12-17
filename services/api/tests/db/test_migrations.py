@@ -1,0 +1,53 @@
+from alembic import command
+from alembic.autogenerate import compare_metadata
+from alembic.migration import MigrationContext
+from sqlalchemy import URL, Engine, create_engine, inspect
+
+import app.db.models  # noqa: F401  (registers the tables)
+from app.db.base import Base
+from tests.db.conftest import alembic_config
+
+P0_TABLES = {
+    "shelters",
+    "members",
+    "animals",
+    "campaigns",
+    "media_assets",
+    "evidence",
+    "campaign_revisions",
+    "donation_simulations",
+    "sponsor_preferences",
+    "progress_updates",
+    "model_results",
+    "workflow_runs",
+    "audit_events",
+}
+
+
+def table_names(url: URL) -> set[str]:
+    engine = create_engine(url)
+    try:
+        return set(inspect(engine).get_table_names())
+    finally:
+        engine.dispose()
+
+
+def test_upgrade_downgrade_and_upgrade_again_on_an_empty_database(empty_db: URL) -> None:
+    config = alembic_config(empty_db)
+    assert table_names(empty_db) == set()
+
+    command.upgrade(config, "head")
+    assert table_names(empty_db) == P0_TABLES | {"alembic_version"}
+
+    command.downgrade(config, "base")
+    assert table_names(empty_db) == {"alembic_version"}
+
+    command.upgrade(config, "head")
+    assert table_names(empty_db) == P0_TABLES | {"alembic_version"}
+
+
+def test_the_models_and_the_migrations_agree(engine: Engine) -> None:
+    assert set(Base.metadata.tables) == P0_TABLES
+    with engine.connect() as connection:
+        context = MigrationContext.configure(connection)
+        assert compare_metadata(context, Base.metadata) == []
