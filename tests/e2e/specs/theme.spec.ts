@@ -61,12 +61,21 @@ async function selectTheme(page: Page, theme: ThemeName) {
   await (theme === "default" ? expect(html).not.toHaveAttribute("data-theme", /./) : expect(html).toHaveAttribute("data-theme", theme));
 }
 
-/** The console errors of the page. With document404, except the 404 status of the document itself (not of a script, an image or a font). */
+/**
+ * The console errors of the page. With document404, except one native 404 message of the document itself (the test loads the page once).
+ * A second message of the same kind (for example an image with the URL of the page) and each other error stay in the list.
+ */
 function failOnConsoleErrors(page: Page, document404 = false) {
   const errors: string[] = [];
+  let allowed = document404 ? 1 : 0;
   page.on("console", (message) => {
     if (message.type() !== "error") return;
-    if (document404 && message.text().includes("status of 404") && message.location().url === page.url()) return;
+    const { url, lineNumber, columnNumber } = message.location();
+    const native404 = message.text() === "Failed to load resource: the server responded with a status of 404 (Not Found)";
+    if (allowed > 0 && native404 && url === page.url() && lineNumber === 0 && columnNumber === 0) {
+      allowed--;
+      return;
+    }
     errors.push(message.text());
   });
   page.on("pageerror", (error) => errors.push(error.message));
