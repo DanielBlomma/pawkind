@@ -1,0 +1,35 @@
+[project]
+name = "pawkind-ml"
+version = "0.0.0"
+description = "PawKind ML notebooks"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "ipykernel>=7",
+    "kaggle==2.2.5",
+    "nbconvert>=7",
+    "pandas>=3",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2",
+    "ruff>=0.17",
+]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-include = ["*.ipynb"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["kaggle_data"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["notebooks"]

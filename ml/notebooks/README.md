@@ -1,3 +1,50 @@
 # ML notebooks
 
-Notebooks for the photo coaching model. Do not add the Pawpularity data before docs/competition.md shows that the license allows it.
+Notebooks for the photo coaching model.
+
+| Notebook               | Content                                            |
+| ---------------------- | -------------------------------------------------- |
+| `01-exploration.ipynb` | Downloads, loads and explores the Pawpularity data |
+
+## The data and its rules
+
+The notebooks use the Pawpularity data from the Fur Good competition on Kaggle
+(`petfinder-ai-fur-good`, folder `petfinder-pawpularity-score`). The data is "Subject to
+Competition Rules" (`docs/competition.md`, section 9):
+
+- Use the data only for the competition. No commercial use.
+- Never commit the data (photos, `train.csv`, `test.csv`). The repository is public.
+- Do not show the photos in the public demo, and do not publish trained model weights,
+  until Daniel confirms that it is allowed.
+
+The notebook downloads only `train.csv` and the train photos (about 1 GB) to `ml/data/`.
+`.gitignore` keeps `ml/data/`, the executed notebooks in `ml/notebooks/output/` and Kaggle
+token files out of git. A file that is already in `ml/data/` is not downloaded again.
+
+## Before the first run
+
+1. Install [uv](https://docs.astral.sh/uv/). uv installs Python 3.12 and the locked
+   dependencies from `ml/uv.lock`.
+2. Accept the rules at <https://www.kaggle.com/competitions/petfinder-ai-fur-good/rules>
+   with your Kaggle account.
+3. Create an API token at <https://www.kaggle.com/settings/api>.
+4. Set the token in the environment variable `KAGGLE_API_TOKEN`. Do not write the token
+   in a file in the repository.
+
+## Run the notebook
+
+Run this command from the repository root. It runs the notebook from start to end:
+
+```sh
+uv run --locked --project ml jupyter nbconvert --to notebook --execute ml/notebooks/01-exploration.ipynb --output-dir ml/notebooks/output
+```
+
+The executed notebook with its output is `ml/notebooks/output/01-exploration.ipynb`.
+The committed notebook has no output, because the output can show rows of the data.
+
+When the notebook stops with a `KaggleDataError`, the message tells you what to do:
+
+- `KAGGLE_API_TOKEN is not set`: set the variable (step 4).
+- `Kaggle did not accept the token`: the token is wrong or expired. Create a new token.
+- `Kaggle refused the download (HTTP 403)`: accept the competition rules (step 2) with the
+  account of the token.
