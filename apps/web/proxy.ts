@@ -21,6 +21,24 @@ function isKnownCampaign(encodedId: string) {
   }
 }
 
+/**
+ * The path with each segment that does not decode (for example %ZZ) encoded again. next-intl cannot decode such a
+ * path and then drops our request headers, so the campaign header and the locale get lost and Next.js gives a 500.
+ */
+function decodablePath(pathname: string) {
+  return pathname
+    .split("/")
+    .map((segment) => {
+      try {
+        decodeURIComponent(segment);
+        return segment;
+      } catch {
+        return encodeURIComponent(segment);
+      }
+    })
+    .join("/");
+}
+
 export default function proxy(request: NextRequest) {
   // Only the proxy sets the header, so a header from the browser does not count.
   const headers = new Headers(request.headers);
@@ -28,7 +46,10 @@ export default function proxy(request: NextRequest) {
   const id = campaignPath.exec(request.nextUrl.pathname)?.[1];
   if (id !== undefined && !isKnownCampaign(id))
     headers.set(campaignNotFoundHeader, "1");
-  return handleI18nRouting(new NextRequest(request, { headers }));
+  const url = request.nextUrl.clone();
+  url.pathname = decodablePath(url.pathname);
+  const input = url.pathname === request.nextUrl.pathname ? request : url;
+  return handleI18nRouting(new NextRequest(input, { headers }));
 }
 
 export const config = {

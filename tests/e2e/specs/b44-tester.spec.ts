@@ -53,8 +53,8 @@ for (const { name, suffix } of routes) {
     });
 
     for (const id of badlyEncodedIds) {
-      // B-47 (own plan): a bad percent encoding gives 500 without lang and h1. Remove fixme when B-47 is fixed.
-      test.fixme(`${name} server HTML of /${locale}/campaigns/${id}${suffix} (bad encoding) has status 404, lang and h1`, async ({
+      // B-47: a bad percent encoding gave HTTP 500 without lang and h1.
+      test(`${name} server HTML of /${locale}/campaigns/${id}${suffix} (bad encoding) has status 404, lang and h1`, async ({
         page,
       }) => {
         await expectServerNotFound(page, `/${locale}/campaigns/${id}${suffix}`, locale);

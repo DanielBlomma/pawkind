@@ -26,6 +26,9 @@ test.each([
   "/en/campaigns/unknown",
   "/ms/campaigns/unknown/donate",
   "/en/campaigns/milo-vaccines.",
+  // B-47: a bad percent encoding. Without the marker, the server gave HTTP 500.
+  "/en/campaigns/%ZZ",
+  "/ms/campaigns/%E0%A4%A/donate",
 ])("the proxy marks %s as an unknown campaign", (path) => {
   expect(campaignMarker(path)).toBe("1");
 });
