@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect } from "@playwright/test";
 
 import { test } from "../consoleErrors";
-import { seriousAxeIssues } from "../proofSteps";
+import { optionValues, seriousAxeIssues } from "../axeSteps";
 import { expectCampaignNotFound } from "./expectCampaignNotFound";
 import { locales, routes } from "./steps";
 
@@ -15,9 +15,7 @@ for (const { name, suffix } of routes) {
       expect((await page.goto(path))?.status()).toBe(404);
       await expectCampaignNotFound(page, locale);
       const select = page.getByRole("banner").getByRole("combobox");
-      const themes = await select.locator("option").evaluateAll((options) =>
-        options.map((option) => (option as HTMLOptionElement).value),
-      );
+      const themes = await optionValues(select);
       expect(themes.length).toBeGreaterThan(1);
       for (const theme of themes) {
         await select.selectOption(theme);

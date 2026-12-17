@@ -1,7 +1,8 @@
 import { expect } from "@playwright/test";
 
 import { test } from "../consoleErrors";
-import { seriousAxeIssues, takePictures } from "../proofSteps";
+import { seriousAxeIssues } from "../axeSteps";
+import { takePictures } from "../proofSteps";
 import { locales, messages, otherLocale, suffixOf } from "./steps";
 
 test.use({ document404: true });

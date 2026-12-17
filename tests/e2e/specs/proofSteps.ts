@@ -1,15 +1,6 @@
-import AxeBuilder from "@axe-core/playwright";
-import { expect, type Page } from "@playwright/test";
+import path from "node:path";
 
-/** The ids of the critical and serious axe issues of the WCAG 2.2 A and AA rules. */
-export async function seriousAxeIssues(page: Page) {
-  const results = await new AxeBuilder({ page })
-    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
-    .analyze();
-  return results.violations
-    .filter((violation) => violation.impact === "critical" || violation.impact === "serious")
-    .map((violation) => violation.id);
-}
+import { expect, type Locator, type Page } from "@playwright/test";
 
 /** The pictures of the proof go to BEVIS_DIR at 1280 and 390 CSS px, only when it is set. */
 export async function takePictures(page: Page, name: string, fullPage = true) {
@@ -22,4 +13,12 @@ export async function takePictures(page: Page, name: string, fullPage = true) {
     await expect(page.getByRole("heading", { level: 1 })).toBeInViewport();
     await page.screenshot({ path: `${process.env.BEVIS_DIR}/${name}-${width}.png`, fullPage });
   }
+}
+
+/** One picture of the viewport at the element goes to BEVIS_DIR, only when it is set. */
+export async function proof(page: Page, name: string, at: Locator) {
+  const dir = process.env.BEVIS_DIR;
+  if (!dir) return;
+  await at.evaluate((element) => element.scrollIntoView({ block: "start" }));
+  await page.screenshot({ path: path.join(dir, `${name}.png`) });
 }
