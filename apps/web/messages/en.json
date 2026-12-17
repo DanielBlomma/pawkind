@@ -209,7 +209,16 @@
     "payment": "Payment",
     "notFoundTitle": "We cannot find this sponsorship",
     "notFoundText": "A simulated sponsorship stays only in the browser tab where you confirmed it, until you close the tab.",
-    "newSponsorship": "Sponsor more campaigns"
+    "newSponsorship": "Sponsor more campaigns",
+    "openDashboard": "Open your sponsor dashboard",
+    "dashboardPageTitle": "Sponsor dashboard",
+    "dashboardTitle": "Your sponsor dashboard",
+    "dashboardIntro": "Each campaign shows the amount of your simulated sponsorships and its public progress. Your sponsorships do not change this progress.",
+    "illustrativeLabel": "Illustrative – not verified impact",
+    "yourPart": "Your simulated amount",
+    "campaignProgress": "Public progress of the campaign",
+    "dashboardEmpty": "This browser tab has no simulated sponsorship. A sponsorship stays only in the tab where you confirmed it, until you close the tab.",
+    "findCampaigns": "Find campaigns to sponsor"
   },
   "NotFound": {
     "title": "Page not found",

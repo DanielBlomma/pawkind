@@ -1,35 +1,25 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { useSyncExternalStore } from "react";
 
-import { Link } from "../i18n/navigation";
 import type { Locale } from "../i18n/routing";
 import { formatDate } from "../lib/date";
-import { findSponsorship, readStoredSponsorships } from "../lib/sponsorship";
+import { findSponsorship } from "../lib/sponsorship";
+import { useStoredSponsorships } from "../lib/useStoredSponsorships";
 import { SimulationNotice } from "./SimulationNotice";
+import { SponsorLink } from "./SponsorLink";
 import { SponsorshipParts } from "./SponsorshipParts";
 
-// Only this tab writes the sponsorships, and it writes them before it opens this page. So the page does not subscribe to changes.
-const subscribe = () => () => {};
-// The server has no sponsorships. Until the browser reads the storage, the page shows nothing.
-const notRead = () => undefined;
-
-/** Screen 8: the simulated confirmation of one sponsorship, with the part of the amount for each campaign. */
+/** Screen 8: the simulated confirmation of one sponsorship, with the part for each campaign. */
 export function SponsorConfirmationPage({ reference }: { reference: string }) {
   const t = useTranslations("Sponsors");
   const locale = useLocale() as Locale;
-  const stored = useSyncExternalStore(subscribe, readStoredSponsorships, notRead);
+  const stored = useStoredSponsorships();
+  // The page shows nothing until the browser reads the storage.
   if (stored === undefined) return null;
   const sponsorship = findSponsorship(stored, reference);
 
-  const sponsorMore = (
-    <p>
-      <Link href="/sponsors" className="pk-link campaign-text-link">
-        {t("newSponsorship")}
-      </Link>
-    </p>
-  );
+  const sponsorMore = <SponsorLink href="/sponsors">{t("newSponsorship")}</SponsorLink>;
 
   if (!sponsorship) {
     return (
@@ -63,6 +53,7 @@ export function SponsorConfirmationPage({ reference }: { reference: string }) {
         </div>
       </dl>
       <SponsorshipParts parts={sponsorship.parts} amount={sponsorship.amount} />
+      <SponsorLink href="/sponsors/dashboard">{t("openDashboard")}</SponsorLink>
       {sponsorMore}
     </>
   );

@@ -209,7 +209,16 @@
     "payment": "Pembayaran",
     "notFoundTitle": "Kami tidak dapat mencari tajaan ini",
     "notFoundText": "Tajaan simulasi hanya kekal dalam tab pelayar tempat anda mengesahkannya, sehingga anda menutup tab itu.",
-    "newSponsorship": "Taja lebih banyak kempen"
+    "newSponsorship": "Taja lebih banyak kempen",
+    "openDashboard": "Buka papan pemuka penaja anda",
+    "dashboardPageTitle": "Papan pemuka penaja",
+    "dashboardTitle": "Papan pemuka penaja anda",
+    "dashboardIntro": "Setiap kempen menunjukkan jumlah tajaan simulasi anda dan kemajuan awamnya. Tajaan anda tidak mengubah kemajuan ini.",
+    "illustrativeLabel": "Ilustrasi – bukan impak yang disahkan",
+    "yourPart": "Jumlah simulasi anda",
+    "campaignProgress": "Kemajuan awam kempen",
+    "dashboardEmpty": "Tab pelayar ini tiada tajaan simulasi. Tajaan hanya kekal dalam tab tempat anda mengesahkannya, sehingga anda menutup tab itu.",
+    "findCampaigns": "Cari kempen untuk ditaja"
   },
   "NotFound": {
     "title": "Halaman tidak dijumpai",
