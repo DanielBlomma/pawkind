@@ -207,8 +207,7 @@
     "raised": "Terkumpul",
     "noDonations": "Belum ada derma.",
     "raisedHint": "Jumlah terkumpul ialah jumlah semua derma yang direkodkan. Anda tidak boleh mengubahnya.",
-    "writeUpdate": "Tulis berita",
-    "writeUpdateFor": "Tulis berita: {campaign}"
+    "writeUpdate": "Tulis berita"
   },
   "NewCampaign": {
     "title": "Kempen baharu",

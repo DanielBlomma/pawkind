@@ -18,7 +18,7 @@ export function DashboardCard({ campaign }: { campaign: DashboardCampaign }) {
     <li className="pk-card browse-card shelter-card">
       {/* A mock drawing of the species. The text gives the animal name and the Demo label marks it (#2192). */}
       <Image className="browse-image" src={campaign.animal.image} alt="" width={160} height={90} unoptimized />
-      <h3 className="browse-name">
+      <h3 className="browse-name" id={`card-${campaign.id}`}>
         {view ? (
           <Link href={`/campaigns/${campaign.id}`} className="pk-link browse-link">
             {name}

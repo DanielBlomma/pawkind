@@ -207,8 +207,7 @@
     "raised": "Raised",
     "noDonations": "No donations yet.",
     "raisedHint": "The raised amount is the sum of the recorded donations. You cannot change it.",
-    "writeUpdate": "Write update",
-    "writeUpdateFor": "Write update: {campaign}"
+    "writeUpdate": "Write update"
   },
   "NewCampaign": {
     "title": "New campaign",
