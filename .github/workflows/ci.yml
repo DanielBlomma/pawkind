@@ -56,6 +56,23 @@ jobs:
   api:
     name: api
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: pawkind
+          POSTGRES_PASSWORD: pawkind-ci
+          POSTGRES_DB: pawkind
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U pawkind -d pawkind"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      # A throwaway database of the CI job. The database tests make their own databases on it.
+      DATABASE_URL: postgresql+psycopg://pawkind:pawkind-ci@localhost:5432/pawkind
     defaults:
       run:
         working-directory: services/api
@@ -72,5 +89,5 @@ jobs:
         run: uv run ruff format --check
       - name: Type check
         run: uv run mypy
-      - name: Unit tests
+      - name: Unit and database tests
         run: uv run pytest

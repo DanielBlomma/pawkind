@@ -65,6 +65,46 @@ rescuers, donors and company sponsors. PawKind is a working name. All payments a
 
    Check that the API runs: `curl http://localhost:8000/health` returns `{"status":"ok"}`.
 
+## API database
+
+The API keeps its data in PostgreSQL 16. The models are in `services/api/app/db/models`, and the
+Alembic migrations are in `services/api/migrations`.
+
+1. Start PostgreSQL (step 3 of "Local setup").
+2. In `.env`, set `DATABASE_URL` with the values of `POSTGRES_USER`, `POSTGRES_PASSWORD`,
+   `POSTGRES_PORT` and `POSTGRES_DB`, for example
+   `postgresql+psycopg://USER:PASSWORD@localhost:PORT/DB`.
+3. Export the variables of `.env` in your terminal:
+
+   ```sh
+   set -a; . ./.env; set +a
+   ```
+
+4. Go to `services/api` and upgrade the database to the newest schema:
+
+   ```sh
+   cd services/api
+   uv run alembic upgrade head
+   ```
+
+5. Load the demo fixtures (the same demo shelters, animals, campaigns and progress updates as the
+   web prototype). Each record has `is_demo` set. You can run the command again: it adds no
+   duplicate records.
+
+   ```sh
+   uv run python -m app.seed
+   ```
+
+To remove all tables, roll back the schema with `uv run alembic downgrade base`. To add a
+migration after a change to the models, run `uv run alembic revision --autogenerate -m "..."` and
+read the new file before you commit it.
+
+The tables where each row belongs to one shelter are in `TENANT_SCOPED_TABLES`
+(`services/api/app/db/tenancy.py`). Each of them has a `shelter_id` that is not null.
+
+The database tests make a new database on the server of `DATABASE_URL` and delete it after the
+test. Without `DATABASE_URL`, `uv run pytest` skips them on your computer. In CI they never skip.
+
 ## Checks
 
 The CI runs the same commands on each pull request.
@@ -109,7 +149,8 @@ pnpm e2e
 jobs:
 
 - `web`: lint, type check, unit tests and build of `apps/web`.
-- `api`: lint, format check, type check and unit tests of `services/api`.
+- `api`: lint, format check, type check, unit tests and database tests of `services/api`, with
+  a PostgreSQL 16 service.
 - `e2e`: Playwright and axe-core tests of `tests/e2e` in Chromium.
 
 A job fails when a step fails, for example a lint error or a failing test.
