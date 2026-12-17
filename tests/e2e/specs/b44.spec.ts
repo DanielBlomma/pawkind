@@ -15,6 +15,10 @@ const unknownIds = [
   encodeURIComponent("milo/vaccines"),
   encodeURIComponent("kucing-✓-ü"),
   "x".repeat(3000),
+  // B-47: a bad percent encoding gave HTTP 500.
+  "%ZZ",
+  "a%ZZb",
+  "%E0%A4%A",
 ];
 
 test.use({ javaScriptEnabled: false });
