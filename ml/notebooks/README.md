@@ -6,6 +6,11 @@ Notebooks for the photo coaching model.
 | ---------------------- | -------------------------------------------------- |
 | `01-exploration.ipynb` | Downloads, loads and explores the Pawpularity data |
 
+`01-exploration.ipynb` shows the score distribution, the missing values, the 12 photo flags,
+the photo properties, possible proxy bias and duplicate photos. It records the data source,
+the license and the dependency versions, and ends with a summary for the model choice. The
+helpers are in `exploration.py` and `kaggle_data.py`, with tests in `ml/tests/`.
+
 ## The data and its rules
 
 The notebooks use the Pawpularity data from the Fur Good competition on Kaggle
@@ -41,6 +46,10 @@ uv run --locked --project ml jupyter nbconvert --to notebook --execute ml/notebo
 
 The executed notebook with its output is `ml/notebooks/output/01-exploration.ipynb`.
 The committed notebook has no output, because the output can show rows of the data.
+
+The run also writes `ml/data/duplicate_groups.csv` with the columns `Id` and `group_id`.
+Photos that are exact or near duplicates have the same `group_id`. Use it as the group of
+the later train and validation split. Each run makes the file again, so it is not in git.
 
 When the notebook stops with a `KaggleDataError`, the message tells you what to do:
 
