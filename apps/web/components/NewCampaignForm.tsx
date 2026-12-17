@@ -304,7 +304,7 @@ function Row({ term, children }: { term: string; children: ReactNode }) {
 
 /**
  * A native file input with its label, hint, error and the name of the selected file.
- * The browser cannot put a file back into a new file input, so after Back the text "Selected file" shows the kept file.
+ * The browser cannot put a file back into a new file input, so after Back a text gives the name of the kept file.
  */
 function FileField({
   id,

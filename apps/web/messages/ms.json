@@ -210,7 +210,7 @@
     "photoLabel": "Foto haiwan",
     "photoHint": "Gunakan foto anda sendiri, contohnya fail JPG atau PNG.",
     "photoPreview": "Pratonton foto anda",
-    "selectedFile": "Fail dipilih: {name}",
+    "selectedFile": "Kami simpan fail anda: {name}. Pilih fail hanya untuk menukarnya.",
     "animalNameLabel": "Nama haiwan",
     "speciesLegend": "Jenis haiwan",
     "species": {

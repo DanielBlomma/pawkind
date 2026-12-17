@@ -210,7 +210,7 @@
     "photoLabel": "Photo of the animal",
     "photoHint": "Use your own photo, for example a JPG or PNG file.",
     "photoPreview": "Preview of your photo",
-    "selectedFile": "Selected file: {name}",
+    "selectedFile": "We keep your file: {name}. Choose a file only to change it.",
     "animalNameLabel": "Name of the animal",
     "speciesLegend": "Type of animal",
     "species": {
