@@ -1,0 +1,38 @@
+"""B-18 K4: the donation table keeps no card data and no free-text private details."""
+
+from sqlalchemy import Engine, text
+
+TEXT_TYPES = {
+    "text",
+    "character varying",
+    "character",
+    "json",
+    "jsonb",
+    "bytea",
+    "ARRAY",
+    "USER-DEFINED",
+}
+
+
+def test_the_donation_table_has_only_ids_the_amount_the_demo_flag_and_the_time(
+    engine: Engine,
+) -> None:
+    with engine.connect() as connection:
+        columns: dict[str, str] = dict(
+            connection.execute(
+                text(
+                    "SELECT column_name, data_type FROM information_schema.columns"
+                    " WHERE table_name = 'donation_simulations'"
+                )
+            ).all()
+        )
+
+    assert columns == {
+        "id": "uuid",
+        "shelter_id": "uuid",
+        "campaign_id": "uuid",
+        "amount": "numeric",
+        "is_demo": "boolean",
+        "created_at": "timestamp with time zone",
+    }
+    assert not TEXT_TYPES & set(columns.values())
