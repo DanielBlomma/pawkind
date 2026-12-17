@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
-import { NewCampaignForm } from "../../../../components/NewCampaignForm";
+import { NewCampaignForm } from "../../../../components/newCampaign/NewCampaignForm";
 
 interface Props {
   params: Promise<{ locale: string }>;

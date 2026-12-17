@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { useMemo, useSyncExternalStore } from "react";
 
-import { parseNewCampaigns, readStoredNewCampaigns } from "../lib/newCampaign";
+import { parseNewCampaigns, readStoredNewCampaigns } from "../lib/newCampaignStore";
 
 // The new campaigns change only on the page of the form, so the dashboard reads them once and does not listen.
 const subscribe = () => () => {};
