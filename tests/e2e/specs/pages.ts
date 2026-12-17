@@ -2,6 +2,8 @@ import type { Page } from "@playwright/test";
 
 import { settingNames, settings } from "../../../apps/web/lib/settings";
 
+export { saveReceipt } from "./saveReceipt";
+
 /** The locales and the pages of the app shell. The path is without the locale prefix. */
 export const locales = ["en", "ms"] as const;
 
@@ -38,21 +40,4 @@ export async function saveSettings(page: Page, storage: Record<string, string>) 
   await page.addInitScript((values) => {
     for (const [key, value] of Object.entries(values)) localStorage.setItem(key, value);
   }, storage);
-}
-
-/**
- * A receipt and a sponsorship in the sessionStorage of the tab before each page load,
- * so the receipt page and the sponsorship confirmation have something to show.
- */
-export async function saveReceipt(page: Page) {
-  await page.addInitScript(() => {
-    const receipt = { reference: "SIM-PAGE-TEST", campaignId: "milo-vaccines", amount: 20, date: "2026-12-16" };
-    sessionStorage.setItem("pawkind-receipts", JSON.stringify({ [receipt.reference]: receipt }));
-    const parts = [
-      { campaignId: "milo-vaccines", amount: 250 },
-      { campaignId: "lucky-rescue", amount: 250 },
-    ];
-    const sponsorship = { reference: "SIM-PAGE-TEST", amount: 500, parts, date: "2026-12-17" };
-    sessionStorage.setItem("pawkind-sponsorships", JSON.stringify({ [sponsorship.reference]: sponsorship }));
-  });
 }
