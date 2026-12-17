@@ -20,6 +20,7 @@ export const pages = [
   "/campaigns/milo-vaccines/donate/receipt?ref=SIM-PAGE-TEST",
   "/campaigns/milo-vaccines/donate/receipt?ref=SIM-NONE-NONE",
   "/campaigns/milo-vaccines/sponsor",
+  "/campaigns/milo-vaccines/update",
   "/campaigns/no-such-campaign",
   "/sponsors/review?campaigns=milo-vaccines,lucky-rescue&amount=500",
   "/sponsors/confirmation?ref=SIM-PAGE-TEST",

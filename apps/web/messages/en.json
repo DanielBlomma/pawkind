@@ -125,7 +125,8 @@
     "noUpdates": "The shelter has not posted an update yet.",
     "notFoundTitle": "Campaign not found",
     "notFoundText": "We cannot find this campaign. Check the web address, or find a campaign on the Discover page.",
-    "notFoundLink": "Find a campaign to support"
+    "notFoundLink": "Find a campaign to support",
+    "updatePhotoAlt": "Photo from the shelter"
   },
   "Donate": {
     "title": "Donate to {animal}",
@@ -250,7 +251,14 @@
       "draft": "Only your shelter can see it.",
       "inReview": "The PawKind team checks it before donors can see it.",
       "published": "Donors can see it and give."
-    }
+    },
+    "donationsTitle": "Demo donations",
+    "donationDate": "Date",
+    "donationAmount": "Amount",
+    "raised": "Raised",
+    "noDonations": "No donations yet.",
+    "raisedHint": "The raised amount is the sum of the recorded donations. You cannot change it.",
+    "writeUpdate": "Write update"
   },
   "NewCampaign": {
     "title": "New campaign",
@@ -307,5 +315,21 @@
     "save": "Save as draft",
     "saveError": "We could not save the campaign, because this browser does not let the demo keep it. Try again.",
     "campaignName": "Campaign for {animal}"
+  },
+  "Update": {
+    "title": "Write an update",
+    "previewTitle": "Preview of the update",
+    "campaign": "Campaign: {campaign}",
+    "textLabel": "Text of the update",
+    "textHint": "Tell donors what is new. Plain text, a maximum of {max, number} characters.",
+    "textRequired": "Enter the text of the update",
+    "photoLabel": "Photo (optional)",
+    "photoHint": "One of your own photos, for example a JPG or PNG file.",
+    "preview": "Preview",
+    "cancel": "Back to the dashboard",
+    "previewIntro": "Donors will see the update like this on the campaign page. Nobody sees it before you approve and publish it.",
+    "publish": "Approve and publish",
+    "change": "Change the update",
+    "publishError": "We could not publish the update, because this browser does not let the demo keep it. Try again."
   }
 }

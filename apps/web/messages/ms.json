@@ -125,7 +125,8 @@
     "noUpdates": "Pusat perlindungan belum menghantar berita terkini.",
     "notFoundTitle": "Kempen tidak ditemui",
     "notFoundText": "Kami tidak dapat mencari kempen ini. Semak alamat web, atau cari kempen di halaman Teroka.",
-    "notFoundLink": "Cari kempen untuk dibantu"
+    "notFoundLink": "Cari kempen untuk dibantu",
+    "updatePhotoAlt": "Foto daripada pusat perlindungan"
   },
   "Donate": {
     "title": "Derma kepada {animal}",
@@ -250,7 +251,14 @@
       "draft": "Hanya pusat perlindungan anda boleh melihatnya.",
       "inReview": "Pasukan PawKind menyemaknya sebelum penderma boleh melihatnya.",
       "published": "Penderma boleh melihatnya dan menderma."
-    }
+    },
+    "donationsTitle": "Derma demo",
+    "donationDate": "Tarikh",
+    "donationAmount": "Jumlah",
+    "raised": "Terkumpul",
+    "noDonations": "Belum ada derma.",
+    "raisedHint": "Jumlah terkumpul ialah jumlah semua derma yang direkodkan. Anda tidak boleh mengubahnya.",
+    "writeUpdate": "Tulis berita"
   },
   "NewCampaign": {
     "title": "Kempen baharu",
@@ -307,5 +315,21 @@
     "save": "Simpan sebagai draf",
     "saveError": "Kami tidak dapat menyimpan kempen, kerana pelayar ini tidak membenarkan demo menyimpannya. Cuba lagi.",
     "campaignName": "Kempen untuk {animal}"
+  },
+  "Update": {
+    "title": "Tulis berita terkini",
+    "previewTitle": "Pratonton berita",
+    "campaign": "Kempen: {campaign}",
+    "textLabel": "Teks berita",
+    "textHint": "Beritahu penderma apa yang baharu. Teks biasa, maksimum {max, number} aksara.",
+    "textRequired": "Masukkan teks berita",
+    "photoLabel": "Foto (pilihan)",
+    "photoHint": "Satu foto anda sendiri, contohnya fail JPG atau PNG.",
+    "preview": "Pratonton",
+    "cancel": "Kembali ke papan pemuka",
+    "previewIntro": "Penderma akan melihat berita ini seperti ini di halaman kempen. Tiada sesiapa melihatnya sebelum anda meluluskan dan menerbitkannya.",
+    "publish": "Luluskan dan terbitkan",
+    "change": "Ubah berita",
+    "publishError": "Kami tidak dapat menerbitkan berita, kerana pelayar ini tidak membenarkan demo menyimpannya. Cuba lagi."
   }
 }
