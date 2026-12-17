@@ -5,21 +5,21 @@ import { saveSettings, settingModes } from "./pages";
 
 /** The words of headings, labels and buttons in main that are wider than their element (#2248). */
 const broken = (page: Page) =>
-  page.evaluate(() =>
-    [...document.querySelectorAll("main :is(h1, h2, h3, legend, label, dt, button, a)")].flatMap((element) => {
-      const style = getComputedStyle(element);
-      const words = (element.textContent ?? "").split(/\s+/).filter(Boolean);
-      return words.filter((word) => {
-        const probe = document.createElement("span");
+  page.evaluate(() => {
+    const found: string[] = [];
+    const probe = document.createElement("span");
+    Object.assign(probe.style, { whiteSpace: "nowrap", position: "absolute" });
+    document.body.append(probe);
+    for (const element of document.querySelectorAll("main :is(h1, h2, h3, legend, label, dt, button, a)")) {
+      probe.style.font = getComputedStyle(element).font;
+      for (const word of (element.textContent ?? "").split(/\s+/).filter(Boolean)) {
         probe.textContent = word;
-        Object.assign(probe.style, { font: style.font, whiteSpace: "nowrap", position: "absolute" });
-        document.body.append(probe);
-        const wide = probe.getBoundingClientRect().width > element.getBoundingClientRect().width + 0.5;
-        probe.remove();
-        return wide;
-      });
-    }),
-  );
+        if (probe.getBoundingClientRect().width > element.getBoundingClientRect().width + 0.5) found.push(word);
+      }
+    }
+    probe.remove();
+    return found;
+  });
 
 // B-12 K5 with Larger text: no word of a heading or a label breaks, from 320 to 400 CSS px.
 for (const locale of locales) {
