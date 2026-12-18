@@ -13,7 +13,7 @@ from app.sponsorships.schemas import SPONSOR_MAX, SPONSOR_MIN
 from tests.api.sponsorships import TWO, records, sponsor
 from tests.conftest import API_DIR
 
-WEB_LIMITS = API_DIR.parents[1] / "apps/web/lib/sponsorship.ts"
+WEB_LIMITS = API_DIR.parents[1] / "apps/web/lib/sponsorshipChoice.ts"
 
 
 @pytest.mark.parametrize(

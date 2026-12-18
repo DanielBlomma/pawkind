@@ -11,7 +11,7 @@ from app.campaigns.schemas import Strict
 from app.donations.schemas import json_number
 
 # The limits of one simulated sponsorship in MYR (#2329). Keep them the same as
-# sponsorshipLimits in apps/web/lib/sponsorship.ts. A test compares the two.
+# sponsorshipLimits in apps/web/lib/sponsorshipChoice.ts. A test compares the two.
 SPONSOR_MIN = Decimal(100)
 SPONSOR_MAX = Decimal(50_000)
 MAX_CAMPAIGNS = 50
