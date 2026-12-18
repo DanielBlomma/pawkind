@@ -49,14 +49,17 @@ def campaign_donations(
     status_code=204,
     responses={
         401: {"model": ErrorOut, "description": "Login required."},
-        403: {"model": ErrorOut, "description": "Not of this shelter, or waiting for review."},
+        403: {"model": ErrorOut, "description": "Not of this shelter, or not approved."},
     },
 )
 def publish(shelter: ShelterScope, session: SessionDep) -> None:
     """Let a member of the shelter publish a campaign. 204 when the moderator approved the shelter.
 
-    A shelter that waits for review gets 403 (B-62). The campaign itself stays in the browser tab
-    (#2302, #2366), so the API keeps no campaign here.
+    A shelter that waits for review gets 403 (B-62), and a rejected shelter too (B-26). The campaign
+    itself stays in the browser tab (#2302, #2366), so the API keeps no campaign here.
     """
-    if queries.review_status(session, shelter) != "approved":
+    status = queries.review_status(session, shelter)
+    if status == "rejected":
+        raise HTTPException(status_code=403, detail="Shelter rejected")
+    if status != "approved":
         raise HTTPException(status_code=403, detail="Waiting for review")

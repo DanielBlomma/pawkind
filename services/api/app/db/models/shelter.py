@@ -15,7 +15,8 @@ class Shelter(Record):
     __tablename__ = "shelters"
     __table_args__ = (
         CheckConstraint(
-            "review_status IN ('waiting_for_review', 'approved', 'rejected')", name="review_status_is_known"
+            "review_status IN ('waiting_for_review', 'approved', 'rejected')",
+            name="review_status_is_known",
         ),
     )
 

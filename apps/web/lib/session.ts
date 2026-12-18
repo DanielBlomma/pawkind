@@ -11,8 +11,8 @@ export interface Account {
   role: "shelter_member" | "moderator";
   shelter_id: string | null;
   shelter_name: string | null;
-  /** A new shelter waits for review and cannot publish (B-62). */
-  shelter_status: "waiting_for_review" | "approved" | null;
+  /** A new shelter waits for review and cannot publish (B-62). The moderator approves or rejects it (B-26). */
+  shelter_status: "waiting_for_review" | "approved" | "rejected" | null;
 }
 
 /** The Cookie header that gives the API the session of this request, or no header without a session. */

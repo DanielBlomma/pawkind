@@ -20,9 +20,7 @@ class Campaign(TenantRecord):
     """A fundraising campaign for one animal. Only the name is required in a draft."""
 
     __tablename__ = "campaigns"
-    __table_args__ = (
-        CheckConstraint(STATUS_CHECK, name="status_is_known"),
-    )
+    __table_args__ = (CheckConstraint(STATUS_CHECK, name="status_is_known"),)
 
     animal_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("animals.id"))
     slug: Mapped[str] = mapped_column(String(100), unique=True)

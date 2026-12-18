@@ -72,7 +72,9 @@ def upgrade() -> None:
         *record_columns(),
         sa.CheckConstraint(REASONS, name=op.f("ck_campaign_reports_reason_is_known")),
         sa.ForeignKeyConstraint(
-            ["campaign_id"], ["campaigns.id"], name=op.f("fk_campaign_reports_campaign_id_campaigns")
+            ["campaign_id"],
+            ["campaigns.id"],
+            name=op.f("fk_campaign_reports_campaign_id_campaigns"),
         ),
         sa.ForeignKeyConstraint(
             ["shelter_id"], ["shelters.id"], name=op.f("fk_campaign_reports_shelter_id_shelters")
@@ -92,5 +94,7 @@ def downgrade() -> None:
     # An event of a moderator has no actor after this. The rejected records wait for review again.
     op.drop_column("audit_events", "actor_moderator_id")
     op.execute("UPDATE campaigns SET status = 'in_review' WHERE status = 'rejected'")
-    op.execute("UPDATE shelters SET review_status = 'waiting_for_review' WHERE review_status = 'rejected'")
+    op.execute(
+        "UPDATE shelters SET review_status = 'waiting_for_review' WHERE review_status = 'rejected'"
+    )
     statuses("")

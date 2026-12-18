@@ -11,8 +11,8 @@ from app.db.models import Animal, Campaign, MediaAsset, ProgressUpdate, Shelter
 CardRow = Row[Campaign, Animal, Shelter, str]
 
 
-def _published() -> Select[Campaign, Animal, Shelter, str]:
-    """The published campaigns with the animal, the shelter and the first image of the animal.
+def cards() -> Select[Campaign, Animal, Shelter, str]:
+    """The campaigns of each status with the animal, the shelter and the first image of the animal.
 
     The sequence is the creation sequence. It never uses a photo score (ModelResult).
     """
@@ -27,9 +27,12 @@ def _published() -> Select[Campaign, Animal, Shelter, str]:
         select(Campaign, Animal, Shelter, image)
         .join(Animal, Campaign.animal_id == Animal.id)
         .join(Shelter, Campaign.shelter_id == Shelter.id)
-        .where(Campaign.status == "published")
         .order_by(Campaign.created_at, Campaign.id)
     )
+
+
+def _published() -> Select[Campaign, Animal, Shelter, str]:
+    return cards().where(Campaign.status == "published")
 
 
 def published_cards(
@@ -53,7 +56,7 @@ def published_card(session: Session, slug: str) -> CardRow | None:
     return session.execute(_published().where(Campaign.slug == slug)).first()
 
 
-def updates(session: Session, campaign: Campaign) -> list[ProgressUpdate]:
+def updates_of(session: Session, campaign: Campaign) -> list[ProgressUpdate]:
     """The progress updates of the campaign, newest first."""
     query = (
         select(ProgressUpdate)
@@ -81,4 +84,16 @@ def card_fields(row: CardRow) -> dict[str, Any]:
             "image": image,
         },
         "shelter": {"id": shelter.slug, "name": shelter.name, "location": shelter.location},
+    }
+
+
+def detail_fields(session: Session, row: CardRow) -> dict[str, Any]:
+    """The fields of a campaign page, in the shape of CampaignDetail."""
+    campaign = row[0]
+    updates = [{"date": u.published_on, "text": u.text} for u in updates_of(session, campaign)]
+    return {
+        **card_fields(row),
+        "verification": campaign.verification,
+        "story": campaign.story,
+        "updates": updates,
     }

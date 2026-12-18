@@ -5,7 +5,7 @@ from sqlalchemy import Engine
 from sqlalchemy.orm import Session
 
 from app.auth import review
-from tests.api.login import client_of
+from tests.api.login import account, client_of
 from tests.api.signup import new_shelter
 
 WAITING = (403, {"detail": "Waiting for review"})
@@ -23,7 +23,7 @@ def test_a_shelter_that_waits_for_review_cannot_publish(client: TestClient, engi
     assert publish(member, slug) == WAITING
 
     with Session(engine) as session, session.begin():
-        review.approve(session, slug)
+        review.approve(session, slug, account(engine, None))
     assert publish(member, slug) == (204, None)
     assert member.get("/auth/me").json()["shelter_status"] == "approved"
 
