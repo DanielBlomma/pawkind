@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 import { locales, noConsoleErrors, texts } from "./b12t";
 import { draftId, lunaParts, publishedId, saveNewCampaigns } from "./b13-seed";
 
-/** B-13: a published campaign is a preview only. The editor fits 320 CSS px. */
+/** B-13: a published campaign is a preview only. The editor fits 320 px. */
 for (const locale of locales) {
   test(`${locale}: a published campaign shows a preview only, and Discover does not show it`, async ({ page }) => {
     const t = texts[locale].DraftEditor;

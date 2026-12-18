@@ -13,11 +13,7 @@ import { NewCampaignCards } from "./NewCampaignCards";
 
 type Props = { dashboard: Dashboard; shelter: Shelter; donations: DashboardDonations | null; email?: string };
 
-/**
- * Screen 5: the dashboard of the demo shelter, or of the shelter of the logged-in member (email). It lists the
- * campaigns of the shelter with their status as text, and the donations of the API on each published card (null
- * when the API does not answer).
- */
+/** Screen 5: the dashboard of the demo, or of the shelter of the member (email). donations is null without the API. */
 export function ShelterDashboard({ dashboard, shelter, donations, email }: Props) {
   const t = useTranslations();
   return (

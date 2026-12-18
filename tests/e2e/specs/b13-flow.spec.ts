@@ -4,7 +4,7 @@ import { fillSteps, luna, saveDraft } from "./b12t-flow";
 import { locales, noConsoleErrors, texts } from "./b12t";
 import { lunaParts as edited } from "./b13-seed";
 
-/** B-13 criteria 2 to 5: edit, see the facts, preview, then Approve and publish. */
+/** B-13 criteria 2 to 5: edit, see the facts, preview, Approve and publish. */
 for (const locale of locales) {
   test(`${locale}: the shelter edits each part, sees the preview, approves and publishes`, async ({ page }) => {
     const t = texts[locale].DraftEditor;
