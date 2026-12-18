@@ -8,7 +8,10 @@ import { apiView } from "./apiView";
 // The server functions of next-intl need the Next.js request scope, which a unit test does not have.
 vi.mock("next-intl/server", () => ({ setRequestLocale: vi.fn(), getTranslations: vi.fn() }));
 const fetchCampaigns = vi.fn();
-vi.mock("../../lib/campaignApi", () => ({ fetchCampaigns: (...args: unknown[]) => fetchCampaigns(...args) }));
+vi.mock("../../lib/campaignApi", () => ({
+  fetchCampaigns: (...args: unknown[]) => fetchCampaigns(...args),
+  fetchCampaign: async () => null,
+}));
 afterEach(cleanup);
 
 const { default: LocalePage } = await import("../../app/[locale]/page");

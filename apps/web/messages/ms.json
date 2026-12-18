@@ -9,7 +9,8 @@
     "themeDefault": "Standard",
     "themeHighContrast": "Kontras tinggi",
     "mainNav": "Utama",
-    "skipLink": "Langkau ke kandungan utama"
+    "skipLink": "Langkau ke kandungan utama",
+    "donate": "Derma"
   },
   "Nav": {
     "discover": "Teroka",
@@ -23,7 +24,9 @@
     "ms": "Bahasa Melayu"
   },
   "Footer": {
-    "text": "PawKind ialah demo. Semua bayaran ialah simulasi. Tiada wang sebenar dipindahkan."
+    "text": "PawKind ialah demo. Semua bayaran ialah simulasi. Tiada wang sebenar dipindahkan.",
+    "copyright": "© 2026 PawKind · AI untuk kebajikan haiwan",
+    "nav": "Kaki halaman"
   },
   "Placeholder": {
     "text": "Halaman ini belum siap. Ia akan datang dalam versi demo yang akan datang."
@@ -57,7 +60,7 @@
     "note": "Pada mulanya, PawKind menggunakan tetapan kontras dan gerakan peranti anda. Pelayar anda menyimpan pilihan anda pada peranti ini sahaja. PawKind tidak menghantarnya ke mana-mana."
   },
   "Browse": {
-    "title": "Cari haiwan untuk dibantu",
+    "title": "Setiap haiwan layak mendapat pengakhiran gembira.",
     "intro": "Setiap kempen membayar satu keperluan untuk seekor haiwan. Cari atau tapis senarai, kemudian buka kempen.",
     "searchLabel": "Cari kempen",
     "searchHint": "Nama haiwan, pusat perlindungan atau keperluan",
@@ -74,7 +77,9 @@
     "animalAt": "{animal} di {shelter}, {location}",
     "facts": "{cause} · {species}",
     "loadError": "Maaf, kami tidak dapat menunjukkan kempen sekarang.",
-    "tryAgain": "Cuba lagi"
+    "tryAgain": "Cuba lagi",
+    "listTitle": "Cari haiwan untuk dibantu",
+    "chapter": "Bab 03 – Teroka"
   },
   "Species": {
     "cat": "Kucing",
@@ -371,5 +376,39 @@
     "publish": "Luluskan dan terbitkan",
     "change": "Ubah berita",
     "publishError": "Kami tidak dapat menerbitkan berita, kerana pelayar ini tidak membenarkan demo menyimpannya. Cuba lagi."
+  },
+  "Discover": {
+    "heroText": "Pilih seekor haiwan, beri apa yang anda mampu, dan ikuti kisahnya hingga hari ia pulang ke rumah.",
+    "heroLink": "Baca kisah Milo",
+    "heroPhotoAlt": "Foto demo: seekor anak anjing dan seekor anak kucing saling memandang.",
+    "demoLabel": "Demo",
+    "countsLabel": "PawKind sekarang",
+    "openCampaigns": "{count} kempen dibuka",
+    "shelters": "{count} pusat perlindungan",
+    "storyChapter": "Bab 01 – Sedang ditayangkan",
+    "storyTitle": "Satu keperluan. Seekor haiwan. Satu kisah yang anda boleh ikuti.",
+    "storyText": "Pusat perlindungan menghantar berita sebenar semasa wang digunakan – dari pemeriksaan doktor haiwan yang pertama hingga hari haiwan pulang ke rumah.",
+    "storyQuote": "Saat seseorang berkata ya, kisahnya berubah.",
+    "storyPhotoAlt": "Foto demo: seekor anak kucing kecil di tangan seseorang.",
+    "timecode": "00:01:24:07",
+    "featuredChapter": "Bab 02 – {shelter}",
+    "featuredPhotoAlt": "Foto demo seekor anak kucing di pasar. Ini bukan foto {animal}.",
+    "featuredSmallPhotoAlt": "Foto demo seekor anak kucing dengan bunga. Ini bukan foto {animal}.",
+    "latestUpdate": "Berita terkini · {date}",
+    "verifiedBy": "Keperluan disahkan oleh: {source}",
+    "howChapter": "Bab 04 – Cara ia berfungsi",
+    "howTitle": "Tiga babak dari keperluan hingga pengakhiran gembira.",
+    "step1Title": "Pusat perlindungan menunjukkan keperluan",
+    "step1Text": "Pusat perlindungan memberitahu keperluan seekor haiwan dan kosnya.",
+    "step2Title": "Anda beri apa yang anda mampu",
+    "step2Text": "Pilih jumlah. Setiap pemberian menggerakkan bar.",
+    "step3Title": "Ikuti kisahnya",
+    "step3Text": "Pusat perlindungan menghantar berita semasa wang digunakan.",
+    "sheltersText": "PawKind membantu anda menulis kempen yang jelas dalam bahasa Inggeris dan Bahasa Melayu.",
+    "sheltersLink": "Mulakan kempen",
+    "sponsorsText": "Sokong banyak haiwan dengan satu jumlah.",
+    "sponsorsLink": "Jadi penaja",
+    "closingTitle": "Jadilah sebahagian daripada <accent>pengakhiran gembira.</accent>",
+    "closingLink": "Cari haiwan untuk dibantu"
   }
 }
