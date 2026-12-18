@@ -11,6 +11,7 @@ from fastapi.dependencies.models import Dependant
 from fastapi.routing import iter_route_contexts
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine
+from starlette.routing import Mount
 
 from app.auth.scope import DEMO_SHELTER, shelter_scope
 from tests.api.login import client_of
@@ -28,8 +29,11 @@ def routes(app: FastAPI) -> list[tuple[str, str, Dependant | None]]:
     """(method, path, dependencies) of each route of the app.
 
     FastAPI 0.168 hides the routes of an included router in app.routes, but not in this list.
+    The list does not look into a mounted app, so the guard refuses a mount (B-19 criterion 3).
     """
-    contexts = iter_route_contexts(app.routes)
+    contexts = list(iter_route_contexts(app.routes))
+    mounts = [c.path for c in contexts if isinstance(c.original_route, Mount)]
+    assert not mounts, f"The isolation guard cannot see the routes of a mounted app: {mounts}"
     found = [(c.methods or set(), c.path or "", getattr(c, "dependant", None)) for c in contexts]
     return [(method, path, dependant) for methods, path, dependant in found for method in methods]
 

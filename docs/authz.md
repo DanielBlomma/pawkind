@@ -24,6 +24,14 @@ The table calls them "No login".
 | `GET /campaigns/{campaign_id}` | Yes | Yes | Yes |
 | `POST /donations` (simulated) | Yes | Yes | Yes |
 | `POST /sponsorships` (simulated) | Yes | Yes | Yes |
+| `GET /openapi.json` (API documentation) | Yes | Yes | Yes |
+| `HEAD /openapi.json` (API documentation) | Yes | Yes | Yes |
+| `GET /docs` (API documentation) | Yes | Yes | Yes |
+| `HEAD /docs` (API documentation) | Yes | Yes | Yes |
+| `GET /docs/oauth2-redirect` (API documentation) | Yes | Yes | Yes |
+| `HEAD /docs/oauth2-redirect` (API documentation) | Yes | Yes | Yes |
+| `GET /redoc` (API documentation) | Yes | Yes | Yes |
+| `HEAD /redoc` (API documentation) | Yes | Yes | Yes |
 | `POST /auth/signup` | Yes: a new shelter and its first member | Yes | Yes |
 | `POST /auth/login` | Yes | Yes | Yes |
 | `POST /auth/logout` | Yes (no effect) | Yes | Yes |
