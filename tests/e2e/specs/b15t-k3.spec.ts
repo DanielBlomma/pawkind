@@ -19,8 +19,8 @@ test("the dashboard shows the amount and the progress as text with the label, an
   await expect(list).toHaveAccessibleDescription("Illustrative – not verified impact");
   expect(await label.evaluate((l) => !!(l.compareDocumentPosition(document.querySelector("ul.sponsor-list")!) & 4))).toBe(true);
   const expected = [
-    ["Vaccines for Milo", "Paws Haven KL", "Your simulated amount", "RM 500", "Public progress of the campaign", before[0]],
-    ["A safe place for Lucky", "Johor Furry Friends", "Your simulated amount", "RM 500", "Public progress of the campaign", before[1]],
+    ["Vaccines for Milo", "Demo", "Paws Haven KL", "Your simulated amount", "RM 500", "Public progress of the campaign", before[0]],
+    ["A safe place for Lucky", "Demo", "Johor Furry Friends", "Your simulated amount", "RM 500", "Public progress of the campaign", before[1]],
   ];
   const cards = async () => Promise.all((await list.locator("> li").all()).map(lines));
   expect(await cards()).toEqual(expected);
