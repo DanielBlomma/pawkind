@@ -101,6 +101,14 @@ Alembic migrations are in `services/api/migrations`.
    uv run python -m app.seed
    ```
 
+6. To reset the demo data, delete the simulated donations and sponsorships that the prototype
+   added (`is_demo` false). The command keeps the demo fixtures. The facilitator of a usability
+   session runs it after each session (`docs/usability/moderator-guide.md`, section 5):
+
+   ```sh
+   uv run python -m app.seed.reset
+   ```
+
 To remove all tables, roll back the schema with `uv run alembic downgrade base`. To add a
 migration after a change to the models, run `uv run alembic revision --autogenerate -m "..."` and
 read the new file before you commit it.
@@ -224,7 +232,8 @@ pnpm e2e
 A simulated donation adds to the raised amount in the API database. Thus the Playwright projects
 run in this sequence:
 
-1. `reset-first` deletes the donations of earlier e2e runs. The seed donations stay.
+1. `reset-first` deletes the donations and sponsorships of earlier e2e runs with the reset command
+   (`app.seed.reset`). The seed donations stay.
 2. `chromium` runs the specs that do not make a donation. They read the seed amounts.
 3. `donations` runs the specs that make a donation (`specs/donate/` and `specs/b9.spec.ts`), one
    at a time. Put each new spec that pushes Confirm on the review page in `specs/donate/`.
