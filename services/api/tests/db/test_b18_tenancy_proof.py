@@ -24,7 +24,12 @@ REQUIRED = text(
     "SELECT column_name, data_type FROM information_schema.columns WHERE table_name = :table"
     " AND is_nullable = 'NO' AND column_default IS NULL AND column_name <> 'shelter_id'"
 )
-DUMMY: dict[str, object] = {"jsonb": "{}", "ARRAY": "{}", "date": "2026-12-17"}
+DUMMY: dict[str, object] = {
+    "jsonb": "{}",
+    "ARRAY": "{}",
+    "date": "2026-12-17",
+    "timestamp with time zone": "2026-12-17",
+}
 
 
 def test_the_tables_with_a_required_shelter_id_are_the_tenant_tables(engine: Engine) -> None:
