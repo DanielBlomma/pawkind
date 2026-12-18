@@ -1,29 +1,23 @@
 import { useTranslations } from "next-intl";
 
 import { Link } from "../i18n/navigation";
-import type { Shelter } from "../lib/campaigns";
 import type { Dashboard } from "../lib/dashboardScope";
 import type { DashboardDonations } from "../lib/shelterApi";
 import { shelterCampaigns } from "../lib/shelterDashboard";
 import { DashboardCard } from "./DashboardCard";
 import { DashboardProvider } from "./DashboardContext";
+import { DashboardHeader, type DashboardShelter } from "./DashboardHeader";
 import { DonationsError } from "./DonationsError";
-import { LogOut } from "./login/LogOut";
 import { NewCampaignCards } from "./NewCampaignCards";
 
-type Props = { dashboard: Dashboard; shelter: Shelter; donations: DashboardDonations | null; email?: string };
+type Props = { dashboard: Dashboard; shelter: DashboardShelter; donations: DashboardDonations | null; email?: string };
 
 /** Screen 5: the dashboard of the demo, or of the shelter of the member (email). donations is null without the API. */
 export function ShelterDashboard({ dashboard, shelter, donations, email }: Props) {
   const t = useTranslations();
   return (
     <DashboardProvider value={dashboard}>
-      <h1>{t("Shelter.title")}</h1>
-      <p className="shelter-name">
-        {t("Shelter.shelterAt", { shelter: shelter.name, location: t(`Locations.${shelter.location}`) })}{" "}
-        {!email && <span className="demo-label">{t("Shelter.demoLabel")}</span>}
-      </p>
-      {email ? <LogOut email={email} /> : <p>{t("Shelter.noLogin")}</p>}
+      <DashboardHeader shelter={shelter} email={email} canPublish={dashboard.canPublish} />
       <p>
         <Link href={`/shelters/new${dashboard.query}`} className="pk-button pk-button--primary">
           {t("NewCampaign.title")}

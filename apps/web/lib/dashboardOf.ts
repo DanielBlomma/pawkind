@@ -10,5 +10,5 @@ export type SearchParams = Promise<Record<string, string | string[] | undefined>
 export async function dashboardOf(searchParams: SearchParams): Promise<Dashboard | null> {
   if ((await searchParams).dashboard !== "own") return demoDashboard;
   const account = await currentAccount();
-  return account?.shelter_id ? ownDashboard(account.shelter_id) : null;
+  return account?.shelter_id ? ownDashboard(account.shelter_id, account.shelter_status === "approved") : null;
 }

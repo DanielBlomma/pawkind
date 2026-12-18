@@ -23,14 +23,14 @@ test("the demo keeps its drafts under the old key, and a member does not see the
   expect(demoDashboard.draftsKey).toBe(newCampaignsKey);
   const saved = saveNewCampaign(draft, demoDashboard.draftsKey);
   expect(cards(demoDashboard)).toEqual([`/en/shelters/drafts/${saved.id}`]);
-  expect(cards(ownDashboard("selangor-stray-care"))).toEqual([]);
-  expect(cards(ownDashboard("paws-haven-kl"))).toEqual([]);
+  expect(cards(ownDashboard("selangor-stray-care", true))).toEqual([]);
+  expect(cards(ownDashboard("paws-haven-kl", true))).toEqual([]);
 });
 
 test("a draft of a member shows only on the dashboard of its shelter, with the link of that dashboard", () => {
-  const own = ownDashboard("selangor-stray-care");
+  const own = ownDashboard("selangor-stray-care", true);
   const saved = saveNewCampaign(draft, own.draftsKey);
   expect(cards(own)).toEqual([`/en/shelters/drafts/${saved.id}?dashboard=own`]);
-  expect(cards(ownDashboard("island-animal-rescue"))).toEqual([]);
+  expect(cards(ownDashboard("island-animal-rescue", true))).toEqual([]);
   expect(cards(demoDashboard)).toEqual([]);
 });
