@@ -12,6 +12,9 @@ the photo properties, possible proxy bias and duplicate photos. It records the d
 the license and the dependency versions, and ends with a summary for the model choice. The
 helpers are in `exploration.py` and `kaggle_data.py`, with tests in `ml/tests/`.
 
+The results of the two notebooks on the real data are in
+[`results-real-data.md`](results-real-data.md).
+
 `02-baselines.ipynb` splits the data into training, validation and held-out test sets with a
 fixed seed. All near-duplicate photos of a group go to one set, and a check stops the run when a
 group is in two sets. It gives the RMSE and the MAE of a mean-score baseline and a
