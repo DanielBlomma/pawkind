@@ -20,6 +20,16 @@ for ideas. We did not copy their code, text or design.
 
 Two other sites (Petfinder.my and Kitabisa) blocked the headless browser, so we did not examine them.
 
+For the demo animal drawings, we examined the animal pictures of these pet adoption sites:
+
+| Site | What we saw | What we use |
+| --- | --- | --- |
+| [Dogs Trust](https://www.dogstrust.org.uk/) | Drawn dogs in one warm colour with dark details, happy eyes, a smile, a collar with a tag and a small shadow on the ground. Icons in one rust colour on cream. | A friendly face, a collar with a tag and a ground shadow. One warm colour for each animal. |
+| [Cats Protection](https://www.cats.org.uk/) | A simple cat shape in the logo, in one brand colour. | A clear, simple outline that a person knows at once. |
+| [RSPCA](https://www.rspca.org.uk/findapet) | The animal of the logo sits in a rounded square. | The animal sits in the middle of a soft round shape. |
+
+Petfinder and Blue Cross blocked the headless browser, so we did not examine them.
+
 ## Design principles
 
 1. **The animal comes first.** Each card and each campaign page starts with the animal: the drawing, the name and the
@@ -71,6 +81,20 @@ photo. No photo comes from the Kaggle data.
 | `kitten-in-hand.webp` | [A kitten in the hand (Flickr).jpg](https://commons.wikimedia.org/wiki/File:A_kitten_in_the_hand_(Flickr).jpg) | Leo Rodman | CC0 1.0 |
 | `kitten-at-market.webp` | [9568Black and white kitten portraits in the Philippines 05.jpg](https://commons.wikimedia.org/wiki/File:9568Black_and_white_kitten_portraits_in_the_Philippines_05.jpg) (cropped) | Judgefloro | CC0 1.0 |
 | `kitten-with-flower.webp` | [A curious kitten (Pixabay).jpg](https://commons.wikimedia.org/wiki/File:A_curious_kitten_(Pixabay).jpg) | Dimitri Houtteman | CC0 1.0 |
+
+### Demo drawings
+
+The campaign cards, the campaign pages and the shelter dashboard show one local SVG drawing for each species
+(`apps/web/public/demo/dog.svg`, `cat.svg` and `rabbit.svg`). They are not photos of the animals, and no drawing
+comes from the Kaggle data.
+
+- Each animal sits in front view and looks at the user, with a smile, pink cheeks, a cream chest and paws, and a
+  forest collar with a marigold tag.
+- The outline is a warm dark brown, 2 units wide with round joins. Each drawing has a light tint of the palette as the
+  background (sage, light marigold or light peach), a soft circle behind the animal and a ground shadow.
+- The viewBox is `0 0 160 90` (16:9), and each shape stays inside it, so no part is cut at any width.
+- A drawing has no text, no external link and no transform. The Demo mark and the text alternative are in the page,
+  from the message files.
 
 ## Scales
 
