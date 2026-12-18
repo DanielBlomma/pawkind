@@ -4,7 +4,7 @@ from typing import Annotated, Literal
 
 from pydantic import Field, StringConstraints, field_validator
 
-from app.auth.passwords import MAXIMUM_LENGTH, MINIMUM_LENGTH
+from app.auth.passwords import MAXIMUM_LENGTH, MINIMUM_LENGTH, normal_email
 from app.campaigns.schemas import Strict
 
 Role = Literal["shelter_member", "moderator"]
@@ -46,6 +46,8 @@ class SignupIn(Strict):
     @field_validator("email")
     @classmethod
     def has_at(cls, value: str) -> str:
-        if "@" not in value:
+        """The normal form of the email. Lower case can make it longer: check the length again."""
+        email = normal_email(value)
+        if "@" not in email or len(email) > 320:
             raise ValueError("Give a valid email")
-        return value
+        return email

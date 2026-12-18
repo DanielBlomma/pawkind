@@ -5,7 +5,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, Response
 from sqlalchemy.orm import Session
 
-from app.auth import passwords, sessions
+from app.auth import sessions
 from app.auth.accounts import AccountError, make_shelter
 from app.auth.schemas import Me, SignupIn
 from app.campaigns.schemas import ErrorOut
@@ -26,7 +26,7 @@ def signup(
 
     The shelter cannot publish before the moderator approves it. An email has one account only.
     """
-    email = passwords.normal_email(body.email)
+    email = body.email  # The schema gives the normal form.
     try:
         make_shelter(session, body.shelter_name, email, body.password)
     except AccountError:

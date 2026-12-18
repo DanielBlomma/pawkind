@@ -85,6 +85,7 @@ def test_the_id_of_a_new_shelter(client: TestClient, name: str, start: str) -> N
         {"shelter_name": NAME, "email": "no-at-sign", "password": PASSWORD},
         {"shelter_name": NAME, "email": "a\x00@b.example", "password": PASSWORD},
         {"shelter_name": NAME, "email": "a@" + "b" * 320, "password": PASSWORD},
+        {"shelter_name": NAME, "email": "İ" * 160 + "@example.org", "password": PASSWORD},
         {"email": EMAIL, "password": PASSWORD},
         {"shelter_name": NAME, "email": EMAIL, "password": PASSWORD, "location": "Ipoh"},
     ],
