@@ -6,7 +6,7 @@ import { test } from "../../consoleErrors";
 import { recordsOfKey } from "../db";
 import { receiptRef } from "../steps";
 import { enter } from "./keys";
-import { locales, picture } from "./seen";
+import { locales } from "./seen";
 import { expectReviewError } from "./themes";
 import { texts } from "./texts";
 
@@ -29,7 +29,6 @@ for (const locale of locales) {
     await expect(page).toHaveURL(`${review}?amount=30&key=${key}`);
     expect(recordsOfKey(key)).toEqual([expect.objectContaining({ amount: 20 })]);
     expect(await page.evaluate(receipts)).toBe(1);
-    await page.screenshot({ path: picture(`rejected-${locale}-390`), fullPage: true });
 
     await enter(page, t.toAmount);
     await expect(page).toHaveURL(`/${locale}/campaigns/milo-vaccines/donate?amount=30`);

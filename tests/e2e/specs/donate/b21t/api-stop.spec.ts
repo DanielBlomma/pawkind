@@ -6,7 +6,7 @@ import { recordsOfKey } from "../db";
 import { receiptRef, reviewKey } from "../steps";
 import { startGate, type Gate } from "./gate";
 import { enter } from "./keys";
-import { locales, picture } from "./seen";
+import { locales } from "./seen";
 import { expectReviewError } from "./themes";
 import { texts } from "./texts";
 
@@ -29,7 +29,6 @@ for (const locale of locales) {
         await expectReviewError(page, t.unavailable, "unavailable");
         const key = await reviewKey(page);
         expect(recordsOfKey(key)).toHaveLength(recorded);
-        await page.screenshot({ path: picture(`unavailable-${locale}-${recorded}`), fullPage: true });
 
         if (recorded) gate.state.drop = false;
         else gate = await startGate();
