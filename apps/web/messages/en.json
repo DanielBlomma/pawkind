@@ -241,11 +241,14 @@
       "inReview": "The PawKind team checks it before donors can see it.",
       "published": "Donors can see it and give."
     },
-    "donationsTitle": "Demo donations",
+    "donationsTitle": "Donations",
     "donationDate": "Date",
     "donationAmount": "Amount",
+    "donationType": "Type",
     "raised": "Raised",
     "noDonations": "No donations yet.",
+    "simulatedLabel": "Simulated",
+    "donationsError": "Sorry, we cannot show the donations now.",
     "raisedHint": "The raised amount is the sum of the recorded donations. You cannot change it.",
     "writeUpdate": "Write update"
   },

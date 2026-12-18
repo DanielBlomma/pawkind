@@ -2,6 +2,7 @@ import { setRequestLocale } from "next-intl/server";
 
 import { ShelterDashboard } from "../../../components/ShelterDashboard";
 import { pageMetadata } from "../../../lib/pageTitle";
+import { fetchDashboardDonations } from "../../../lib/shelterApi";
 
 interface Props {
   params: Promise<{ locale: string }>;
@@ -15,5 +16,5 @@ export function generateMetadata({ params }: Props) {
 export default async function SheltersPage({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
-  return <ShelterDashboard />;
+  return <ShelterDashboard donations={await fetchDashboardDonations()} />;
 }

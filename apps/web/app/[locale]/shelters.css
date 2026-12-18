@@ -144,6 +144,12 @@
   text-align: start;
 }
 
+/* A gap between the columns, also at 320 CSS px. */
+.shelter-donations th:not(:last-child),
+.shelter-donations td:not(:last-child) {
+  padding-inline-end: var(--pk-space-2);
+}
+
 /* The amounts and their column head align at the end, so the eye can compare them. */
 .shelter-donations th:last-child,
 .shelter-donations td:last-child {

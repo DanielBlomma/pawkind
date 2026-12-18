@@ -241,11 +241,14 @@
       "inReview": "Pasukan PawKind menyemaknya sebelum penderma boleh melihatnya.",
       "published": "Penderma boleh melihatnya dan menderma."
     },
-    "donationsTitle": "Derma demo",
+    "donationsTitle": "Derma",
     "donationDate": "Tarikh",
     "donationAmount": "Jumlah",
+    "donationType": "Jenis",
     "raised": "Terkumpul",
     "noDonations": "Belum ada derma.",
+    "simulatedLabel": "Simulasi",
+    "donationsError": "Maaf, kami tidak dapat menunjukkan derma sekarang.",
     "raisedHint": "Jumlah terkumpul ialah jumlah semua derma yang direkodkan. Anda tidak boleh mengubahnya.",
     "writeUpdate": "Tulis berita"
   },
