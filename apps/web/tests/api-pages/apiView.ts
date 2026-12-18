@@ -9,6 +9,7 @@ export const apiView: DetailView = {
     cause: "rescue",
     target: 777,
     raised: 111,
+    verified: true,
     verification: { en: "API verification", ms: "Pengesahan API" },
     story: { en: "API story", ms: "Kisah API" },
     updates: [{ date: "2026-12-01", text: { en: "API update", ms: "Kemas kini API" } }],

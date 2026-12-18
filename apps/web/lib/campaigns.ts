@@ -19,7 +19,11 @@ export function raisedAmount({ donations }: { donations: readonly DemoDonation[]
   return donations.reduce((sum, donation) => sum + donation.amount, 0);
 }
 
-const withRaised = (fixture: CampaignFixture): Campaign => ({ ...fixture, raised: raisedAmount(fixture) });
+const withRaised = (fixture: CampaignFixture): Campaign => ({
+  ...fixture,
+  raised: raisedAmount(fixture),
+  verified: Boolean(fixture.verification),
+});
 
 export const campaigns: Campaign[] = campaignFixtures.map(withRaised);
 
