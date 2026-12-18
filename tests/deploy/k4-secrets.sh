@@ -10,7 +10,7 @@ gitleaks() { docker run --rm -v "$PWD:/repo:ro" ${LOGS:+-v "$LOGS:/logs:ro"} zri
   "$@" --config /repo/tests/deploy/gitleaks.toml --redact --no-banner --log-level warn; }
 
 # 1. gitleaks on each commit of each branch (keys, tokens, private keys, passwords in URLs).
-if gitleaks git /repo --log-opts=--all; then echo "ok   gitleaks: no secret in $(git rev-list --all | wc -l) commits"; else fail "gitleaks found a secret in the history"; fi
+if gitleaks git /repo --log-opts=--all; then echo "ok   gitleaks: no secret in the commits of all branches"; else fail "gitleaks found a secret in the history"; fi
 
 # 2. The real secrets of the environment, compared as fixed strings, in each version of each file.
 history() { git log --all -p --no-color --no-ext-diff; }
