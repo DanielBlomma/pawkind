@@ -26,7 +26,8 @@ export function useLogin() {
     }
     sending.current = true;
     setSendingNow(true);
-    const result = await logIn(email.value.trim(), password.value);
+    // A failed request (no network) is the same as no answer of the server.
+    const result = await logIn(email.value.trim(), password.value).catch(() => ({ error: "unavailable" as const }));
     if ("ok" in result) return router.replace("/shelters");
     sending.current = false;
     setSendingNow(false);
