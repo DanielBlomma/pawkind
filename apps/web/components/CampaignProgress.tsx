@@ -5,7 +5,7 @@ import type { Campaign } from "../lib/campaigns";
 import { formatMoney } from "../lib/money";
 
 /** The progress of a campaign as text, and a bar that repeats the text. The browse card and the campaign page use it. */
-export function CampaignProgress({ campaign }: { campaign: Campaign }) {
+export function CampaignProgress({ campaign }: { campaign: Pick<Campaign, "raised" | "target"> }) {
   const t = useTranslations("Campaign");
   const format = useFormatter();
   const locale = useLocale() as Locale;

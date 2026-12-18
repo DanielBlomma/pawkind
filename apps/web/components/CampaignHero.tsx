@@ -3,11 +3,11 @@ import Image from "next/image";
 
 import { Link } from "../i18n/navigation";
 import type { Locale } from "../i18n/routing";
-import type { CampaignView } from "../lib/campaigns";
+import type { DetailView } from "../lib/publicCampaign";
 import { CampaignProgress } from "./CampaignProgress";
 
 /** The top of the campaign page: the name, the image, the progress and the donate button. */
-export function CampaignHero({ view: { campaign, animal, shelter } }: { view: CampaignView }) {
+export function CampaignHero({ view: { campaign, animal, shelter } }: { view: DetailView }) {
   const t = useTranslations();
   const locale = useLocale() as Locale;
   const location = t(`Locations.${shelter.location}`);

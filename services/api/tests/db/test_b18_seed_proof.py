@@ -14,7 +14,7 @@ from sqlalchemy.orm import Session
 from app.db.base import Base
 from app.db.models import Animal, Campaign, MediaAsset, ProgressUpdate, Shelter
 from app.seed import demo_id, load_fixtures
-from tests.db.conftest import API_DIR
+from tests.conftest import API_DIR
 from tests.db.test_seed import run_seed_command
 
 

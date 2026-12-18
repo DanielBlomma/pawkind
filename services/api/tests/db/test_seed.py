@@ -10,7 +10,7 @@ import app.db.models  # noqa: F401  (registers the tables)
 from app.db.base import Base
 from app.db.models import Animal, Campaign, MediaAsset, ProgressUpdate, Shelter
 from app.seed import demo_id, load_fixtures
-from tests.db.conftest import API_DIR
+from tests.conftest import API_DIR
 
 
 def run_seed_command(url: URL) -> None:

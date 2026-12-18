@@ -1,6 +1,6 @@
 import type { Locale } from "../i18n/routing";
-import type { CampaignView } from "./campaigns";
 import type { Cause, Location, Species } from "./demoTypes";
+import type { PublicView } from "./publicCampaign";
 
 /** The search text and the filters of the browse page. An empty string means "all". */
 export interface CampaignFilters {
@@ -20,7 +20,7 @@ const normalize = (text: string, locale: Locale) =>
  * The campaigns that agree with the search and all filters, in the fixture sequence.
  * The search looks in the campaign name, the purpose, the animal name and the shelter name.
  */
-export function filterCampaigns(views: CampaignView[], filters: CampaignFilters, locale: Locale): CampaignView[] {
+export function filterCampaigns<V extends PublicView>(views: V[], filters: CampaignFilters, locale: Locale): V[] {
   const query = normalize(filters.query.trim(), locale);
   return views.filter(({ campaign, animal, shelter }) => {
     if (filters.species && animal.species !== filters.species) return false;

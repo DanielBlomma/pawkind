@@ -2,6 +2,9 @@ import { setRequestLocale } from "next-intl/server";
 
 import { BrowsePage } from "../../components/BrowsePage";
 import { DemoPage } from "../../components/DemoPage";
+import type { Locale } from "../../i18n/routing";
+import { fetchCampaigns } from "../../lib/campaignApi";
+import { noFilters } from "../../lib/campaigns";
 import { pageMetadata } from "../../lib/pageTitle";
 
 interface Props {
@@ -17,7 +20,7 @@ export default async function LocalePage({ params }: Props) {
   setRequestLocale(locale);
   return (
     <>
-      <BrowsePage />
+      <BrowsePage initial={await fetchCampaigns(noFilters, locale as Locale)} />
       <DemoPage />
     </>
   );

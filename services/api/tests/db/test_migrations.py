@@ -5,7 +5,7 @@ from sqlalchemy import URL, Engine, create_engine, inspect
 
 import app.db.models  # noqa: F401  (registers the tables)
 from app.db.base import Base
-from tests.db.conftest import alembic_config
+from tests.conftest import alembic_config
 
 P0_TABLES = {
     "shelters",
