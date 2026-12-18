@@ -19,10 +19,12 @@ event() { # conclusion event branch repo
 act_run() { (cd "$tmp/r" && "$act" workflow_run -W .github/workflows/deploy.yml -e "$tmp/event.json" \
   -P ubuntu-latest=catthehacker/ubuntu:act-latest --pull=false "$@" 2>&1); }
 # The jobs whose condition is true, for example "deploy" or "skip"; "none" when no job starts.
+# "error" when act did not evaluate the conditions of the 2 jobs (for example, no workflow file).
 jobs_that_start() {
-  local out
-  out=$(act_run -n -v "$@" | grep "workflow_run.conclusion" | grep "evaluated to 'true'" \
-    | sed -E 's/.*\[Deploy staging\/([a-z]+) *\].*/\1/' | sort -u | tr '\n' ' ')
+  local log out
+  log=$(act_run -n -v "$@" | grep "workflow_run.conclusion" | grep "evaluated to")
+  [ "$(grep -c . <<<"$log")" = 2 ] || { echo "error "; return; }
+  out=$(grep "evaluated to 'true'" <<<"$log" | sed -E 's/.*\[Deploy staging\/([a-z]+) *\].*/\1/' | sort -u | tr '\n' ' ')
   echo "${out:-none }"
 }
 check() { # NAME EXPECTED CONCLUSION EVENT BRANCH REPO [act vars...]
