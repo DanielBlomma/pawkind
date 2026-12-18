@@ -1,0 +1,38 @@
+[project]
+name = "pawkind-workflows"
+version = "0.0.0"
+description = "PawKind job queue and workflow runner"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "psycopg[binary]>=3.3.10",
+    "sqlalchemy>=2.1.10",
+]
+
+[dependency-groups]
+dev = [
+    "alembic>=1.20.1",
+    "mypy>=2.4",
+    "pytest>=9.2",
+    "ruff>=0.17",
+]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+# The models and the settings come from services/api (app.db). See the README.
+mypy_path = "../api"
+files = ["workflows", "tests"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = [".", "../api"]
