@@ -9,6 +9,7 @@ NOT_TENANT_SCOPED = {
     "alembic_version",
     "moderators",
     "login_sessions",
+    "decision_reasons",  # B-26: it belongs to an audit event, which has the shelter.
 }
 
 

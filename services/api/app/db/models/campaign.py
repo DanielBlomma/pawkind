@@ -11,7 +11,9 @@ from app.db.base import TenantRecord
 from app.db.models.money import DonationSimulation
 from app.db.types import LocalText, Money
 
-CAMPAIGN_STATUSES = ("draft", "in_review", "published")
+# Only a moderator decision sets "rejected" (app/moderation/decisions.py, B-26).
+CAMPAIGN_STATUSES = ("draft", "in_review", "published", "rejected")
+STATUS_CHECK = "status IN ('draft', 'in_review', 'published', 'rejected')"
 
 
 class Campaign(TenantRecord):
@@ -19,7 +21,7 @@ class Campaign(TenantRecord):
 
     __tablename__ = "campaigns"
     __table_args__ = (
-        CheckConstraint("status IN ('draft', 'in_review', 'published')", name="status_is_known"),
+        CheckConstraint(STATUS_CHECK, name="status_is_known"),
     )
 
     animal_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("animals.id"))

@@ -9,12 +9,13 @@ class Shelter(Record):
 
     A shelter of a sign-up waits for review, and it cannot publish before the moderator
     approves it (B-62). A new shelter waits for review when it does not give the status.
+    A shelter that the moderator rejects cannot publish (B-26).
     """
 
     __tablename__ = "shelters"
     __table_args__ = (
         CheckConstraint(
-            "review_status IN ('waiting_for_review', 'approved')", name="review_status_is_known"
+            "review_status IN ('waiting_for_review', 'approved', 'rejected')", name="review_status_is_known"
         ),
     )
 
