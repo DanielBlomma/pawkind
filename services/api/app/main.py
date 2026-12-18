@@ -5,11 +5,13 @@ from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
+from app.auth.routes import router as auth_router
 from app.campaigns.routes import router as campaigns_router
 from app.donations.routes import router as donations_router
 from app.shelters.routes import router as shelters_router
 
 app = FastAPI(title="PawKind API")
+app.include_router(auth_router)
 app.include_router(campaigns_router)
 app.include_router(donations_router)
 app.include_router(shelters_router)
@@ -17,9 +19,15 @@ app.include_router(shelters_router)
 
 @app.exception_handler(RequestValidationError)
 async def validation_error(request: Request, error: RequestValidationError) -> JSONResponse:
-    """The standard 422 answer. NaN and Infinity in the input become text, because JSON has none."""
+    """The standard 422 answer. NaN and Infinity in the input become text, because JSON has none.
+
+    On /auth the answer has no input, so that it never shows a password.
+    """
+    errors = error.errors()
+    if request.url.path.startswith("/auth/"):
+        errors = [{k: v for k, v in e.items() if k not in ("input", "ctx")} for e in errors]
     finite = {float: lambda value: value if math.isfinite(value) else str(value)}
-    detail = jsonable_encoder(error.errors(), custom_encoder=finite)
+    detail = jsonable_encoder(errors, custom_encoder=finite)
     return JSONResponse(status_code=422, content={"detail": detail})
 
 

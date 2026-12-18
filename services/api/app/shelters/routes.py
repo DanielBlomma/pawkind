@@ -4,6 +4,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
+from app.auth.scope import ShelterScope
 from app.campaigns.schemas import ErrorOut
 from app.db.session import get_session
 from app.shelters import queries
@@ -15,14 +16,21 @@ SessionDep = Annotated[Session, Depends(get_session)]
 
 @router.get(
     "/{shelter_id}/campaigns/{campaign_id}/donations",
-    responses={404: {"model": ErrorOut, "description": "The shelter has no such campaign."}},
+    responses={
+        401: {"model": ErrorOut, "description": "Login required (not for the demo shelter)."},
+        403: {"model": ErrorOut, "description": "The login is not of this shelter."},
+        404: {"model": ErrorOut, "description": "The shelter has no such campaign."},
+    },
 )
-def campaign_donations(shelter_id: str, campaign_id: str, session: SessionDep) -> CampaignDonations:
+def campaign_donations(
+    shelter: ShelterScope, campaign_id: str, session: SessionDep
+) -> CampaignDonations:
     """The recorded donations of one campaign of the shelter, newest first, and the raised amount.
 
-    An unknown shelter, an unknown campaign and a campaign of another shelter give the same 404.
+    Only a member of the shelter can read it, and everyone can read the demo shelter (B-19).
+    An unknown campaign and a campaign of another shelter give the same 404.
     """
-    campaign = queries.owned_campaign(session, shelter_id, campaign_id)
+    campaign = queries.owned_campaign(session, shelter, campaign_id)
     if campaign is None:
         raise HTTPException(status_code=404, detail="Campaign not found")
     # One read of the rows: the raised amount is their sum, so it always agrees with the list.

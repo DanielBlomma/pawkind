@@ -1,1 +1,1 @@
-"""The endpoints of one shelter. Until login exists (B-19), the path gives the shelter (#2490)."""
+"""The endpoints of one shelter. Each uses the shelter scope of app.auth.scope (B-19)."""
