@@ -1,9 +1,10 @@
 import { expect } from "@playwright/test";
 
-import { downPort, startApiAgain } from "../../b20t/down";
+import { downPort } from "../../b20t/down";
 import { test } from "../../consoleErrors";
 import { recordsOfKey } from "../db";
 import { receiptRef, reviewKey } from "../steps";
+import { startApiAgain } from "./apiAgain";
 
 // The API does not answer: API_URL of the web app is the closed port B20_API_DOWN_PORT (b20t/api-down.spec.ts).
 test.skip(!downPort, "Only for the API down run.");
