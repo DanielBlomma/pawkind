@@ -42,3 +42,21 @@ def campaign_donations(
         for row in rows
     ]
     return CampaignDonations(campaign_id=campaign.slug, raised=float(raised), donations=listed)
+
+
+@router.post(
+    "/{shelter_id}/publish",
+    status_code=204,
+    responses={
+        401: {"model": ErrorOut, "description": "Login required."},
+        403: {"model": ErrorOut, "description": "Not of this shelter, or waiting for review."},
+    },
+)
+def publish(shelter: ShelterScope, session: SessionDep) -> None:
+    """Let a member of the shelter publish a campaign. 204 when the moderator approved the shelter.
+
+    A shelter that waits for review gets 403 (B-62). The campaign itself stays in the browser tab
+    (#2302, #2366), so the API keeps no campaign here.
+    """
+    if queries.review_status(session, shelter) != "approved":
+        raise HTTPException(status_code=403, detail="Waiting for review")

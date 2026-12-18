@@ -14,6 +14,7 @@ from sqlalchemy import Engine
 
 from app.auth.scope import DEMO_SHELTER, shelter_scope
 from tests.api.login import client_of
+from tests.api.signup import new_shelter
 from tests.api.test_shelter_donations_tenant import OWNER, SHELTERS
 
 Check = Callable[[TestClient, Engine], None]
@@ -60,6 +61,21 @@ def donations_check(client: TestClient, engine: Engine) -> None:
                     assert response.json()["campaign_id"] == campaign
 
 
+def publish_check(client: TestClient, engine: Engine) -> None:
+    """A member publishes only for its own shelter (B-62). The demo shelter is not open for it."""
+    members = [(client_of(client, engine, shelter), shelter, 204) for shelter in SHELTERS]
+    new_member, new_slug = new_shelter(client)
+    members.append((new_member, new_slug, 403))  # It waits for review.
+    for member, member_of, own in members:
+        for shelter in [*SHELTERS, new_slug]:
+            response = member.post(f"/shelters/{shelter}/publish")
+            expected = own if shelter == member_of else 403
+            assert response.status_code == expected, (member_of, shelter)
+            if shelter != member_of:
+                assert response.json() == {"detail": "No access to this shelter"}
+
+
 ISOLATION_CHECKS: dict[str, Check] = {
     "GET /shelters/{shelter_id}/campaigns/{campaign_id}/donations": donations_check,
+    "POST /shelters/{shelter_id}/publish": publish_check,
 }
