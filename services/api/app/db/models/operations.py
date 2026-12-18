@@ -29,9 +29,7 @@ class WorkflowRun(TenantRecord):
     # A short error code, never the exception message, so that no secret goes into the table.
     error: Mapped[str | None] = mapped_column(String(200))
     # One entry for each node that ran. Only codes and times, never the data of the job.
-    history: Mapped[list[dict[str, Any]]] = mapped_column(
-        JSONB, server_default=text("'[]'::jsonb")
-    )
+    history: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, server_default=text("'[]'::jsonb"))
 
 
 class AuditEvent(TenantRecord):

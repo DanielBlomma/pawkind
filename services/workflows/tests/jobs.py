@@ -1,6 +1,7 @@
 """Helpers for the tests: the demo workflow without a retry delay, and the row of a job."""
 
 import uuid
+from collections.abc import Mapping
 from dataclasses import replace
 from datetime import timedelta
 from typing import Any
@@ -10,16 +11,19 @@ from sqlalchemy import Engine, Row, select
 from workflows.demo import DEMO
 from workflows.model import Data, Job, Node, Workflow
 from workflows.queue import RUNS
-from workflows.tools import Toolbox
+from workflows.tools import TOOLS, Tool, Toolbox
 from workflows.worker import Worker
 
 FAST_DEMO = replace(DEMO, retry_delay=timedelta(0))
 
 
 def worker(
-    engine: Engine, workflow: Workflow = FAST_DEMO, lease: timedelta = timedelta(minutes=1)
+    engine: Engine,
+    workflow: Workflow = FAST_DEMO,
+    lease: timedelta = timedelta(minutes=1),
+    tools: Mapping[str, Tool] = TOOLS,
 ) -> Worker:
-    return Worker(engine, {workflow.kind: workflow}, lease)
+    return Worker(engine, {workflow.kind: workflow}, lease, tools)
 
 
 def run_all(job_worker: Worker) -> int:

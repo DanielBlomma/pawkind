@@ -17,8 +17,11 @@ API and the worker use one database with one migration history.
   the data in the table (a checkpoint). After the last node, the same statement sets the end
   state. When a worker stops, the lease ends, and another worker
   continues the job at the node of the last checkpoint.
-- `workflows/demo.py`: the demo workflow. The node `work` fails on purpose up to
-  `data["fail_attempts"]` tries.
+- `workflows/tools.py`: the tools and the guard. See "Tools and the allowlist".
+- `workflows/history.py`: one entry of the history. See "The history of a run".
+- `workflows/demo.py`: the demo workflow. The node `prepare` counts the words of `data["text"]`
+  with the tool `word_count`. The node `work` fails on purpose up to `data["fail_attempts"]`
+  tries.
 
 The states of a job:
 
@@ -36,6 +39,42 @@ has only a short code, never the exception message, so that no secret goes into 
 
 A node must end before the lease ends (default 1 minute). A node must be safe to run again,
 because a worker can stop during a node, and the next worker then runs that node again.
+
+## The history of a run
+
+The column `workflow_runs.history` (JSONB, a list) has one entry for each node that ran. The
+statement that keeps the checkpoint, or the failed try, also adds the entry. Thus a worker that
+lost its lease adds no entry. A node where the worker stopped has no entry, and the next try
+adds its own entry. An entry has:
+
+| Key          | Value                                                              |
+| ------------ | ------------------------------------------------------------------ |
+| `node`       | The name of the node.                                              |
+| `attempt`    | The try (1 for the first try).                                     |
+| `started_at` | The start time of the node (ISO 8601, UTC).                        |
+| `ended_at`   | The end time of the node (ISO 8601, UTC).                          |
+| `result`     | `ok` or `error`.                                                   |
+| `error`      | The exception class name, or `null`.                               |
+| `tools`      | Each tool call: `{"tool": name, "outcome": "called" or "refused"}` |
+
+The history has no secrets, because it never keeps the data of the job, the arguments or results
+of a tool, or the message of an exception. It keeps only codes, names and times.
+
+Do not put secrets in the data of a job, because the `data` column keeps the data as it is. A
+tool reads its keys from the environment.
+
+## Tools and the allowlist
+
+A step gets the job and a `Toolbox`, and calls a tool with `tools.call(name, args)`. The worker
+has all the tools (`TOOLS` in `workflows/tools.py`). A workflow can call only the names in its
+`tools` (the allowlist). The guard refuses each other name: the tool does not run, the call gets
+`ToolRefused`, and the history records `refused`. When `ToolRefused` comes out of the node, the
+job stops at once as `failed` with the error `ToolRefused`, because a new try gives the same
+refusal.
+
+Text in uploaded content is untrusted. Only the code of the workflow sets the allowlist, and only
+the code of a node selects the name of a tool. Never take the name of a tool or the allowlist
+from the data of a job.
 
 ## Run the worker
 
