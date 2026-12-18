@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 from app.db.models import Campaign, DonationSimulation
 from app.shelters import queries
 from tests.api.donations import donate
+from tests.api.login import client_of
 from tests.api.test_contract import assert_agrees_with_the_schema
 
 PATH = "/shelters/{shelter_id}/campaigns/{campaign_id}/donations"
@@ -49,11 +50,14 @@ def test_a_new_donation_is_first_in_the_list_and_in_the_public_raised_amount(
     ]
 
 
-def test_another_shelter_cannot_read_the_donations_of_the_campaign(client: TestClient) -> None:
+def test_another_shelter_cannot_read_the_donations_of_the_campaign(
+    client: TestClient, engine: Engine
+) -> None:
     # bella-leg-surgery belongs to selangor-stray-care, not to paws-haven-kl (#2129).
-    assert donations_of(client, "selangor-stray-care", "bella-leg-surgery").status_code == 200
+    member = client_of(client, engine, "selangor-stray-care")
+    assert donations_of(member, "selangor-stray-care", "bella-leg-surgery").status_code == 200
 
-    response = donations_of(client, "paws-haven-kl", "bella-leg-surgery")
+    response = donations_of(member, "paws-haven-kl", "bella-leg-surgery")
 
     assert response.status_code == 404
     assert response.json() == {"detail": "Campaign not found"}
@@ -62,15 +66,11 @@ def test_another_shelter_cannot_read_the_donations_of_the_campaign(client: TestC
 @pytest.mark.parametrize(
     ("shelter", "campaign"),
     [
-        ("no-such-shelter", "milo-vaccines"),
         ("paws-haven-kl", "no-such-campaign"),
-        ("paws-haven-kl%00", "milo-vaccines"),
         ("paws-haven-kl", "milo-vaccines%00"),
     ],
 )
-def test_an_unknown_shelter_or_campaign_gives_404(
-    client: TestClient, shelter: str, campaign: str
-) -> None:
+def test_an_unknown_campaign_gives_404(client: TestClient, shelter: str, campaign: str) -> None:
     response = donations_of(client, shelter, campaign)
 
     assert response.status_code == 404

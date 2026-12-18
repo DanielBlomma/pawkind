@@ -12,7 +12,7 @@ const url = (id: string) => `http://api.test/shelters/paws-haven-kl/campaigns/${
 
 test("the dashboard asks the donations of each published campaign of paws-haven-kl", async () => {
   const fetchMock = stubFetch(200, twoDonations);
-  const data = await fetchDashboardDonations();
+  const data = await fetchDashboardDonations("paws-haven-kl");
   expect(fetchMock.mock.calls.map((call) => call[0])).toEqual(published.map((campaign) => url(campaign.id)));
   expect(fetchMock.mock.calls.every((call) => call[1]?.signal instanceof AbortSignal)).toBe(true);
   expect(data).toEqual(Object.fromEntries(published.map((campaign) => [campaign.id, twoDonations])));
@@ -28,5 +28,5 @@ test.each([
   const last = url(published.at(-1)!.id);
   const ok = () => new Response(JSON.stringify(twoDonations), { status: 200 });
   vi.stubGlobal("fetch", vi.fn(async (target: string) => (target === last ? fail() : ok())));
-  expect(await fetchDashboardDonations()).toBeNull();
+  expect(await fetchDashboardDonations("paws-haven-kl")).toBeNull();
 });

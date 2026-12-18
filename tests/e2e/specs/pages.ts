@@ -10,6 +10,9 @@ export const locales = ["en", "ms"] as const;
 export const pages = [
   "",
   "/shelters",
+  "/shelters/demo",
+  "/shelters/login",
+  "/shelters/signup",
   "/shelters/new",
   "/sponsors",
   "/settings",

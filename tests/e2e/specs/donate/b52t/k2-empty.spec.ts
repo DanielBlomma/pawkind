@@ -14,7 +14,7 @@ test.beforeEach(() => deleteTestDonations());
 for (const { locale, width } of cases) {
   test(`B-52 k2 /${locale} ${width}: the empty campaign lists two new donations newest first`, async ({ page, request }) => {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto(`/${locale}/shelters`);
+    await page.goto(`/${locale}/shelters/demo`);
     await expectCard(page, locale, "putih-food", [], 0);
     const putih = await apiCampaign(request, "putih-food");
     await donate(page, locale, putih, "10000");
@@ -22,7 +22,7 @@ for (const { locale, width } of cases) {
     await donate(page, locale, await apiCampaign(request, "bella-leg-surgery"), "50");
     await page.goto(`/${locale}/campaigns/putih-food`);
     await expect(page.getByRole("main").locator(".campaign-progress-text")).toHaveText(progressText(locale, 10_005, 600));
-    await page.goto(`/${locale}/shelters`);
+    await page.goto(`/${locale}/shelters/demo`);
     await expectCard(page, locale, "putih-food", [simRow(locale, 5), simRow(locale, 10_000)], 10_005);
     for (const id of ["milo-vaccines", "max-sterilisation"]) {
       const raised = seed[id].reduce((total, [, amount]) => total + amount, 0);

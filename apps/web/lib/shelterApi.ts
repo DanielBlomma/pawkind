@@ -1,5 +1,5 @@
 import { apiGet } from "./apiGet";
-import { dashboardCampaigns, demoShelterId } from "./shelterDashboard";
+import { shelterCampaigns } from "./shelterDashboard";
 
 /** The donation list of one campaign for the shelter that owns it (services/api/app/shelters). */
 export interface ShelterDonations {
@@ -11,15 +11,18 @@ export interface ShelterDonations {
 
 export type DashboardDonations = Record<string, ShelterDonations>;
 
-const path = (id: string) => `/shelters/${demoShelterId}/campaigns/${encodeURIComponent(id)}/donations`;
+const path = (shelterId: string, id: string) =>
+  `/shelters/${encodeURIComponent(shelterId)}/campaigns/${encodeURIComponent(id)}/donations`;
 
 /**
- * The donations of each published campaign of the demo shelter (#2490), or null when one request fails or gives 404.
- * The dashboard then shows the error of Discover and no amount.
+ * The donations of each published campaign of the shelter, or null when one request fails or gives 404 (#2490). The
+ * dashboard then shows the error of Discover and no amount. The headers give the session of the member (B-19).
  */
-export async function fetchDashboardDonations(): Promise<DashboardDonations | null> {
-  const ids = dashboardCampaigns.filter((campaign) => campaign.status === "published").map((campaign) => campaign.id);
-  const answers = await Promise.all(ids.map((id) => apiGet<ShelterDonations>(path(id))));
+export async function fetchDashboardDonations(shelterId: string, headers?: HeadersInit): Promise<DashboardDonations | null> {
+  const ids = shelterCampaigns(shelterId)
+    .filter((campaign) => campaign.status === "published")
+    .map((campaign) => campaign.id);
+  const answers = await Promise.all(ids.map((id) => apiGet<ShelterDonations>(path(shelterId, id), headers)));
   if (answers.some((answer) => answer === null || answer === "not-found")) return null;
   return Object.fromEntries(ids.map((id, index) => [id, answers[index] as ShelterDonations]));
 }

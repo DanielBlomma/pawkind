@@ -1,39 +1,36 @@
 import { useTranslations } from "next-intl";
 
 import { Link } from "../i18n/navigation";
+import type { Dashboard } from "../lib/dashboardScope";
 import type { DashboardDonations } from "../lib/shelterApi";
-import { dashboardCampaigns, demoShelter } from "../lib/shelterDashboard";
+import { shelterCampaigns } from "../lib/shelterDashboard";
 import { DashboardCard } from "./DashboardCard";
+import { DashboardProvider } from "./DashboardContext";
+import { DashboardHeader, type DashboardShelter } from "./DashboardHeader";
 import { DonationsError } from "./DonationsError";
 import { NewCampaignCards } from "./NewCampaignCards";
 
-/**
- * Screen 5: the dashboard of the demo shelter. It lists the campaigns of the shelter with their status as text, and
- * the donations of the API on each published card (null when the API does not answer).
- */
-export function ShelterDashboard({ donations }: { donations: DashboardDonations | null }) {
+type Props = { dashboard: Dashboard; shelter: DashboardShelter; donations: DashboardDonations | null; email?: string };
+
+/** Screen 5: the dashboard of the demo, or of the shelter of the member (email). donations is null without the API. */
+export function ShelterDashboard({ dashboard, shelter, donations, email }: Props) {
   const t = useTranslations();
   return (
-    <>
-      <h1>{t("Shelter.title")}</h1>
-      <p className="shelter-name">
-        {t("Shelter.shelterAt", { shelter: demoShelter.name, location: t(`Locations.${demoShelter.location}`) })}{" "}
-        <span className="demo-label">{t("Shelter.demoLabel")}</span>
-      </p>
-      <p>{t("Shelter.noLogin")}</p>
+    <DashboardProvider value={dashboard}>
+      <DashboardHeader shelter={shelter} email={email} canPublish={dashboard.canPublish} />
       <p>
-        <Link href="/shelters/new" className="pk-button pk-button--primary">
+        <Link href={`/shelters/new${dashboard.query}`} className="pk-button pk-button--primary">
           {t("NewCampaign.title")}
         </Link>
       </p>
       <h2>{t("Shelter.campaignsTitle")}</h2>
-      {!donations && <DonationsError />}
+      {!donations && <DonationsError href={dashboard.href} />}
       <ul className="browse-list">
         <NewCampaignCards />
-        {dashboardCampaigns.map((campaign) => (
-          <DashboardCard key={campaign.id} campaign={campaign} donations={donations?.[campaign.id]} />
+        {shelterCampaigns(dashboard.shelterId).map((campaign) => (
+          <DashboardCard key={campaign.id} campaign={campaign} donations={donations?.[campaign.id]} query={dashboard.query} />
         ))}
       </ul>
-    </>
+    </DashboardProvider>
   );
 }

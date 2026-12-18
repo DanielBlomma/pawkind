@@ -7,7 +7,7 @@ for (const locale of locales) {
   const text = messages[locale].Shelter;
 
   test(`${locale}: each published campaign shows the seed donations of the API and the raised amount as text, with no control`, async ({ page }) => {
-    await page.goto(`/${locale}/shelters`);
+    await page.goto(`/${locale}/shelters/demo`);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(text.title);
     // B-52: the title does not say that all donations are demo donations.
     expect(text.donationsTitle).not.toMatch(/demo/i);

@@ -5,6 +5,7 @@ import { ShelterDashboard } from "../components/ShelterDashboard";
 import { formatMoney } from "../lib/money";
 import { cells, dashboardDonations, published } from "./shelter-donations/data";
 import { messages, renderIn } from "./new-campaign/helpers";
+import { demo } from "./shelter-donations/demo";
 
 afterEach(cleanup);
 
@@ -16,7 +17,7 @@ const rows = {
 // B-52: a published card lists the donations of the API, newest first, each marked Demo or Simulated, and the raised
 // amount of the API as text. No control can change it.
 test.each(["en", "ms"] as const)("in %s, each published card lists the API donations and the raised amount", (locale) => {
-  renderIn(locale, <ShelterDashboard donations={dashboardDonations} />);
+  renderIn(locale, <ShelterDashboard {...demo} donations={dashboardDonations} />);
   const text = messages[locale].Shelter;
   expect(text.donationsTitle).not.toMatch(/demo/i);
   expect(document.querySelectorAll("li input, li select, li textarea, li button, li [contenteditable]")).toHaveLength(0);

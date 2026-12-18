@@ -11,7 +11,8 @@ for (const locale of locales) {
   test(`${locale}: For shelters opens the dashboard without login, with each campaign, its photo and its status as text`, async ({ page }) => {
     await page.goto(`/${locale}`);
     await page.getByRole("navigation", { name: text.Header.mainNav }).getByRole("link", { name: text.Nav.shelters }).click();
-    await expect(page).toHaveURL(`/${locale}/shelters`);
+    await page.getByRole("main").getByRole("link", { name: text.ShelterStart.tryDemo }).click();
+    await expect(page).toHaveURL(`/${locale}/shelters/demo`);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(text.Shelter.title);
     await expect(page.getByText(text.Shelter.noLogin)).toBeVisible();
     await expect(page.getByText("Paws Haven KL, Kuala Lumpur")).toBeVisible();

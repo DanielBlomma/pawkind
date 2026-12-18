@@ -16,7 +16,7 @@ for (const locale of ["en", "ms"] as const) {
     test(`B-52 k2 /${locale} ${width}: the donation tables break no word over two lines`, async ({ page, request }) => {
       await page.setViewportSize({ width, height: 900 });
       await donate(page, locale, await apiCampaign(request, "max-sterilisation"), "10000");
-      await page.goto(`/${locale}/shelters`);
+      await page.goto(`/${locale}/shelters/demo`);
       await expect(table(page, locale, "max-sterilisation").locator("tbody tr").first()).toHaveText(
         simRow(locale, 10_000).join(""),
       );

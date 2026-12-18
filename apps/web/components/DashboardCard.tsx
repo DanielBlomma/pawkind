@@ -7,10 +7,10 @@ import type { ShelterDonations } from "../lib/shelterApi";
 import type { DashboardCampaign } from "../lib/shelterDashboard";
 import { PublishedCardParts } from "./PublishedCardParts";
 
-type Props = { campaign: DashboardCampaign; donations?: ShelterDonations };
+type Props = { campaign: DashboardCampaign; donations?: ShelterDonations; query: string };
 
-/** One campaign of the demo shelter on the dashboard, with its status as text. */
-export function DashboardCard({ campaign, donations }: Props) {
+/** One campaign of the shelter on the dashboard, with its status as text. query keeps the dashboard of the flows. */
+export function DashboardCard({ campaign, donations, query }: Props) {
   const t = useTranslations();
   const locale = useLocale() as Locale;
   const name = campaign.name[locale];
@@ -34,7 +34,7 @@ export function DashboardCard({ campaign, donations }: Props) {
       {/* The status is a word in a bordered label, never a colour alone (#2126). */}
       <p className="shelter-status">{t(`Shelter.status.${campaign.status}`)}</p>
       <p>{t(`Shelter.statusHint.${campaign.status}`)}</p>
-      {published && <PublishedCardParts id={campaign.id} donations={donations} />}
+      {published && <PublishedCardParts id={campaign.id} donations={donations} query={query} />}
     </li>
   );
 }

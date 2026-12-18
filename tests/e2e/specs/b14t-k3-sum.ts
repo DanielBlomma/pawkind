@@ -8,7 +8,7 @@ export const amountOf = (text: string) => Number(text.replace(/[^\d.]/g, ""));
 
 /** The raised amount of Milo as each page shows it: the dashboard Raised, the campaign page and the Discover card. */
 export async function raisedTexts(page: Page, locale: Loc) {
-  await page.goto(`/${locale}/shelters`);
+  await page.goto(`/${locale}/shelters/demo`);
   const dashboard = await card(page, milo.name[locale]).locator("tfoot td").innerText();
   await page.goto(`/${locale}/campaigns/${milo.id}`);
   const money = await main(page).locator(".campaign-money").innerText();

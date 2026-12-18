@@ -260,7 +260,12 @@
     "simulatedLabel": "Simulasi",
     "donationsError": "Maaf, kami tidak dapat menunjukkan derma sekarang.",
     "raisedHint": "Jumlah terkumpul ialah jumlah semua derma yang direkodkan. Anda tidak boleh mengubahnya.",
-    "writeUpdate": "Tulis berita"
+    "writeUpdate": "Tulis berita",
+    "loggedInAs": "Anda log masuk sebagai {email}.",
+    "logOut": "Log keluar",
+    "noDashboard": "Akaun ini tiada papan pemuka pusat perlindungan.",
+    "waiting": "Status: Menunggu semakan",
+    "waitingText": "Anda belum boleh menerbitkan kempen. Pasukan PawKind menyemak setiap pusat perlindungan baharu dahulu. Anda boleh menyediakan kempen sekarang dan menerbitkannya selepas semakan."
   },
   "NewCampaign": {
     "title": "Kempen baharu",
@@ -384,5 +389,41 @@
     "publish": "Luluskan dan terbitkan",
     "change": "Ubah berita",
     "publishError": "Kami tidak dapat menerbitkan berita, kerana pelayar ini tidak membenarkan demo menyimpannya. Cuba lagi."
+  },
+  "Login": {
+    "title": "Log masuk",
+    "intro": "Log masuk dengan e-mel dan kata laluan akaun pusat perlindungan anda.",
+    "email": "E-mel",
+    "password": "Kata laluan",
+    "submit": "Log masuk",
+    "sending": "Sedang log masuk…",
+    "errorEmpty": "Masukkan e-mel dan kata laluan anda.",
+    "errorWrong": "E-mel atau kata laluan salah. Semak dan cuba lagi.",
+    "errorUnavailable": "Kami tidak dapat menghubungi pelayan sekarang. Cuba lagi kemudian."
+  },
+  "Signup": {
+    "title": "Daftar pusat perlindungan anda",
+    "intro": "Buat akaun untuk pusat perlindungan anda. Ia mengambil masa kurang daripada satu minit.",
+    "shelterName": "Nama pusat perlindungan",
+    "email": "E-mel",
+    "password": "Kata laluan",
+    "passwordHint": "12 aksara atau lebih.",
+    "submit": "Daftar",
+    "sending": "Sedang mendaftar…",
+    "errorEmpty": "Masukkan nama pusat perlindungan, e-mel anda dan kata laluan.",
+    "errorEmail": "Masukkan e-mel yang sah, contohnya nama@example.org.",
+    "errorShort": "Kata laluan mesti mempunyai 12 aksara atau lebih.",
+    "errorTaken": "Akaun dengan e-mel ini sudah wujud. Log masuk, atau gunakan e-mel lain.",
+    "errorInvalid": "Semak nama pusat perlindungan, e-mel dan kata laluan, kemudian cuba lagi.",
+    "errorUnavailable": "Kami tidak dapat menghubungi pelayan sekarang. Cuba lagi kemudian.",
+    "haveAccount": "Sudah ada akaun?",
+    "logIn": "Log masuk"
+  },
+  "ShelterStart": {
+    "intro": "Kakitangan pusat perlindungan log masuk untuk melihat papan pemuka pusat perlindungan mereka. Pusat perlindungan baharu boleh mendaftar.",
+    "signUp": "Daftar",
+    "logIn": "Log masuk",
+    "demoText": "Tiada akaun? Cuba papan pemuka pusat perlindungan demo. Anda tidak perlu log masuk.",
+    "tryDemo": "Cuba pusat perlindungan demo"
   }
 }

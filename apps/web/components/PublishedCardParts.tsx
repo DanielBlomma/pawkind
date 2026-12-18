@@ -8,13 +8,13 @@ import { Donations } from "./Donations";
  * The parts of a published campaign card: the donations of the API and "Write update". A Draft has neither. With no
  * data (the API does not answer), the card has no donations; the dashboard shows the error.
  */
-export function PublishedCardParts({ id, donations }: { id: string; donations?: ShelterDonations }) {
+export function PublishedCardParts({ id, donations, query }: { id: string; donations?: ShelterDonations; query: string }) {
   const t = useTranslations("Shelter");
   return (
     <>
       {donations && <Donations data={donations} />}
       {/* The card heading describes the link, so a screen reader says which campaign "Write update" is for. */}
-      <Link href={`/campaigns/${id}/update`} className="pk-button pk-button--secondary" aria-describedby={`card-${id}`}>
+      <Link href={`/campaigns/${id}/update${query}`} className="pk-button pk-button--secondary" aria-describedby={`card-${id}`}>
         {t("writeUpdate")}
       </Link>
     </>

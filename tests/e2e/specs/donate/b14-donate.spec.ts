@@ -21,7 +21,7 @@ for (const locale of locales) {
     const raised = await raisedOnPage(page);
 
     await page.setViewportSize({ width: 320, height: 640 });
-    await page.goto(`/${locale}/shelters`);
+    await page.goto(`/${locale}/shelters/demo`);
     const rows = card(page, milo.name[locale]).locator("tbody tr");
     // The dashboard shows the UTC day of the API time.
     const today = formatDate(new Date().toISOString().slice(0, 10), locale);

@@ -15,7 +15,7 @@ for (const locale of locales) {
     await fillSteps(page, locale);
     await main(page).getByRole("button", { name: t.NewCampaign.continue }).click();
     await main(page).getByRole("button", { name: t.NewCampaign.save }).click();
-    await expect(page).toHaveURL(`/${locale}/shelters`);
+    await expect(page).toHaveURL(`/${locale}/shelters/demo`);
     const write = main(page).getByRole("link", { name: t.Shelter.writeUpdate });
     await expect(write).toHaveCount(published.length);
     for (const campaign of notPublished) {

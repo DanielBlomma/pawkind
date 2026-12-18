@@ -16,7 +16,7 @@ for (const locale of locales) {
   const t = texts[locale];
 
   test(`B-52 /${locale}: the dashboard shows the error, and Try again shows the donations again`, async ({ page }) => {
-    await page.goto(`/${locale}/shelters`);
+    await page.goto(`/${locale}/shelters/demo`);
     const main = page.getByRole("main");
     await expect(main.locator(".browse-count[role=status]")).toHaveText(t.Shelter.donationsError);
     await expect(main.getByRole("table")).toHaveCount(0);
@@ -37,7 +37,7 @@ for (const locale of locales) {
   });
 
   test(`B-52 /${locale}: the dashboard error has no serious axe issue`, async ({ page }) => {
-    for (const { storage } of settingModes) await axe(page, `/${locale}/shelters`, storage);
+    for (const { storage } of settingModes) await axe(page, `/${locale}/shelters/demo`, storage);
     await expect(page.getByRole("main").getByRole("status")).toHaveText(t.Shelter.donationsError);
   });
 }

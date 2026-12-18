@@ -1,10 +1,14 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
+import { DashboardProvider } from "../../../../components/DashboardContext";
 import { NewCampaignForm } from "../../../../components/newCampaign/NewCampaignForm";
+import { redirect } from "../../../../i18n/navigation";
+import { dashboardOf, type SearchParams } from "../../../../lib/dashboardOf";
 
 interface Props {
   params: Promise<{ locale: string }>;
+  searchParams: SearchParams;
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -13,9 +17,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: `${t("NewCampaign.title")} – ${t("Metadata.title")}` };
 }
 
-/** "New campaign" on the shelter dashboard opens the 3 steps: photo, verified facts and review (screen 5). */
-export default async function NewCampaign({ params }: Props) {
+/**
+ * "New campaign" on the shelter dashboard opens the 3 steps: photo, verified facts and review (screen 5). The draft
+ * goes to the dashboard where the flow started.
+ */
+export default async function NewCampaign({ params, searchParams }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
-  return <NewCampaignForm />;
+  const dashboard = await dashboardOf(searchParams);
+  if (!dashboard) return redirect({ href: "/shelters", locale });
+  return (
+    <DashboardProvider value={dashboard}>
+      <NewCampaignForm />
+    </DashboardProvider>
+  );
 }

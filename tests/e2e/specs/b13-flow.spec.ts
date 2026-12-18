@@ -4,7 +4,7 @@ import { fillSteps, luna, saveDraft } from "./b12t-flow";
 import { locales, noConsoleErrors, texts } from "./b12t";
 import { lunaParts as edited } from "./b13-seed";
 
-/** B-13 criteria 2 to 5: edit, see the facts, preview, then Approve and publish. */
+/** B-13 criteria 2 to 5: edit, see the facts, preview, Approve and publish. */
 for (const locale of locales) {
   test(`${locale}: the shelter edits each part, sees the preview, approves and publishes`, async ({ page }) => {
     const t = texts[locale].DraftEditor;
@@ -25,7 +25,7 @@ for (const locale of locales) {
     await expect(main.getByRole("article").getByRole("heading", { level: 2 })).toHaveText(edited.title);
     await expect(main.getByRole("article")).toContainText(edited.need);
     await main.getByRole("button", { name: t.approve }).click();
-    await expect(page).toHaveURL(`/${locale}/shelters`);
+    await expect(page).toHaveURL(`/${locale}/shelters/demo`);
     const card = main.getByRole("listitem").filter({ hasText: edited.title });
     await expect(card).toContainText(texts[locale].Shelter.status.published);
     checkConsole();

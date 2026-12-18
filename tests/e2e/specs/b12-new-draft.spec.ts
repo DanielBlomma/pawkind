@@ -18,7 +18,7 @@ for (const locale of locales) {
   test(`${locale}: New campaign makes a Draft in 3 steps, Back keeps the data, and errors show at the fields`, async ({ page }) => {
     const form = newCampaign(page, locale);
     const photo = await pngPhoto(page);
-    await page.goto(`/${locale}/shelters`);
+    await page.goto(`/${locale}/shelters/demo`);
     await page.getByRole("link", { name: form.t.title }).click();
     await expect(page).toHaveURL(`/${locale}/shelters/new`);
     await photoErrors(form, photo);

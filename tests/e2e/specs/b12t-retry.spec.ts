@@ -28,7 +28,7 @@ for (const locale of locales) {
     await main.getByRole("button", { name: t.save }).click();
     await expect(main.getByRole("alert")).toContainText(t.saveError);
     await main.getByRole("button", { name: t.save }).click();
-    await expect(page).toHaveURL(`/${locale}/shelters`);
+    await expect(page).toHaveURL(`/${locale}/shelters/demo`);
     expect(await page.evaluate(stored)).toBe(1);
     done();
   });

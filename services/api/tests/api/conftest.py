@@ -22,6 +22,7 @@ def client(engine: Engine) -> Iterator[TestClient]:
 
     app.dependency_overrides[get_session] = session_of_the_test
     try:
-        yield TestClient(app)
+        # https, because the session cookie is Secure.
+        yield TestClient(app, base_url="https://testserver")
     finally:
         app.dependency_overrides.clear()

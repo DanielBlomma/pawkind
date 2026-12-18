@@ -11,7 +11,7 @@ for (const locale of locales) {
     const t = texts[locale].Update;
     const m = main(page);
     const text = `Milo is well (${locale}).`;
-    await page.goto(`/${locale}/shelters`);
+    await page.goto(`/${locale}/shelters/demo`);
     await card(page, milo.name[locale]).getByRole("link", { name: texts[locale].Shelter.writeUpdate }).click();
     const h1 = m.getByRole("heading", { level: 1 });
     await expect(h1).toHaveText(t.title);
