@@ -17,7 +17,7 @@ test("the seed has the shelters and the animals of the web fixtures", () => {
   );
 });
 
-test("the seed has each campaign of the web fixtures with its texts, status and amounts", () => {
+test("the seed has each campaign of the web fixtures with its texts, status, target and demo donations", () => {
   const published = campaigns.map((c) => ({
     slug: c.id,
     shelter: c.shelterId,
@@ -29,7 +29,7 @@ test("the seed has each campaign of the web fixtures with its texts, status and 
     verification: c.verification,
     story: c.story,
     target: c.target,
-    raised: c.raised,
+    donations: c.donations,
     updates: c.updates,
   }));
   const unpublished = dashboardCampaigns
