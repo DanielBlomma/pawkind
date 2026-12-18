@@ -3,8 +3,9 @@
 import json
 import uuid
 from dataclasses import replace
-from datetime import datetime
+from datetime import UTC, datetime, timedelta
 
+import pytest
 from sqlalchemy import Engine
 
 from tests.jobs import FAST_DEMO, row, run_all, worker
@@ -21,7 +22,9 @@ def test_each_node_run_gets_one_entry_with_its_times_and_result(
 ) -> None:
     job_id = enqueue(engine, FAST_DEMO, shelter, "history", {"fail_attempts": 1})
 
+    before = datetime.now(UTC)
     assert run_all(worker(engine)) == 2
+    after = datetime.now(UTC)
 
     history = row(engine, job_id).history
     short = [(e["node"], e["attempt"], e["result"], e["error"]) for e in history]
@@ -33,6 +36,8 @@ def test_each_node_run_gets_one_entry_with_its_times_and_result(
     assert history[0]["tools"] == [{"tool": "word_count", "outcome": "called"}]
     times = [datetime.fromisoformat(e[key]) for e in history for key in ("started_at", "ended_at")]
     assert times == sorted(times)
+    assert all(time.utcoffset() == timedelta(0) for time in times)
+    assert all(before <= time <= after for time in times)
 
 
 class Leak(Exception):
@@ -48,7 +53,7 @@ def leaky(job: Job, tools: Toolbox) -> Data:
 
 
 def test_a_secret_that_goes_into_a_node_does_not_come_out_in_the_history(
-    engine: Engine, shelter: uuid.UUID
+    engine: Engine, shelter: uuid.UUID, capfd: pytest.CaptureFixture[str]
 ) -> None:
     workflow = replace(FAST_DEMO, nodes=(Node("leaky", leaky, None),))
     data = {"api_key": PLANTED, "text": f"Authorization: Bearer {PLANTED}"}
@@ -61,3 +66,6 @@ def test_a_secret_that_goes_into_a_node_does_not_come_out_in_the_history(
     assert [e["result"] for e in job.history] == ["error", "ok"]
     assert job.history[0]["error"] == "Leak"
     assert PLANTED not in json.dumps(job.history)
+    out, err = capfd.readouterr()
+    assert PLANTED not in out
+    assert PLANTED not in err
