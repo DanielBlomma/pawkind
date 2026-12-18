@@ -18,14 +18,15 @@ event() { # conclusion event branch repo
 }
 act_run() { (cd "$tmp/r" && "$act" workflow_run -W .github/workflows/deploy.yml -e "$tmp/event.json" \
   -P ubuntu-latest=catthehacker/ubuntu:act-latest --pull=false "$@" 2>&1); }
-# The jobs whose condition is true, for example "deploy" or "skip"; "none" when no job starts.
-# "error" when act did not evaluate the conditions of the 2 jobs (for example, no workflow file).
+# The jobs that start ("deploy", "skip" or "none"). act prints "Start image" for a job that starts and
+# "Skipping job" for a job that does not. "error" when act did not decide for the 2 jobs (for example, no workflow).
 jobs_that_start() {
-  local log out
-  log=$(act_run -n -v "$@" | grep "workflow_run.conclusion" | grep "evaluated to")
-  [ "$(grep -c . <<<"$log")" = 2 ] || { echo "error "; return; }
-  out=$(grep "evaluated to 'true'" <<<"$log" | sed -E 's/.*\[Deploy staging\/([a-z]+) *\].*/\1/' | sort -u | tr '\n' ' ')
-  echo "${out:-none }"
+  local log started skipped
+  log=$(act_run -n -v "$@")
+  started=$(grep "Start image" <<<"$log" | sed -E 's/.*\[Deploy staging\/([a-z]+) *\].*/\1/' | sort -u)
+  skipped=$(grep -oE "Skipping job '[a-z]+'" <<<"$log" | cut -d"'" -f2 | sort -u)
+  [ "$(printf '%s\n%s\n' "$started" "$skipped" | grep . | sort | tr '\n' ' ')" = "deploy skip " ] || { echo "error "; return; }
+  echo "${started:-none}" | tr '\n' ' '
 }
 check() { # NAME EXPECTED CONCLUSION EVENT BRANCH REPO [act vars...]
   local name=$1 want=$2
