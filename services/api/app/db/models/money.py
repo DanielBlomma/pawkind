@@ -16,6 +16,8 @@ class DonationSimulation(TenantRecord):
 
     campaign_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("campaigns.id"))
     amount: Mapped[Decimal] = mapped_column(Money)
+    # The Idempotency-Key of the request: a uuid, so it cannot keep free text. The seed has none.
+    idempotency_key: Mapped[uuid.UUID | None] = mapped_column(unique=True)
 
 
 class SponsorPreference(Record):

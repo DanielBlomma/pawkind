@@ -7,7 +7,7 @@ merge, so a second run updates the same rows and adds no duplicates.
 import json
 import uuid
 from collections.abc import Iterator
-from datetime import UTC, date, datetime, timedelta
+from datetime import UTC, date, datetime, time, timedelta
 from decimal import Decimal
 from pathlib import Path
 from typing import Any
@@ -15,7 +15,14 @@ from typing import Any
 from sqlalchemy.orm import Session
 
 from app.db.base import Record
-from app.db.models import Animal, Campaign, MediaAsset, ProgressUpdate, Shelter
+from app.db.models import (
+    Animal,
+    Campaign,
+    DonationSimulation,
+    MediaAsset,
+    ProgressUpdate,
+    Shelter,
+)
 
 FIXTURES = Path(__file__).with_name("demo_fixtures.json")
 NAMESPACE = uuid.UUID("6f1c2b0e-3d4a-4b6e-9a51-2f0d7c8e9b13")
@@ -73,7 +80,6 @@ def _campaign_records(item: dict[str, Any], index: int) -> Iterator[Record]:
         verification=item.get("verification"),
         story=item.get("story"),
         target_amount=_money(item.get("target")),
-        raised_amount=_money(item.get("raised", 0)),
         created_at=CAMPAIGNS_CREATED_AT + timedelta(seconds=index),
         is_demo=True,
     )
@@ -84,6 +90,16 @@ def _campaign_records(item: dict[str, Any], index: int) -> Iterator[Record]:
             campaign_id=campaign_id,
             published_on=date.fromisoformat(update["date"]),
             text=update["text"],
+            is_demo=True,
+        )
+    # The demo donations are the first records. The raised amount is their sum.
+    for index, donation in enumerate(item.get("donations", [])):
+        yield DonationSimulation(
+            id=demo_id("donation", f"{item['slug']}:{index}"),
+            shelter_id=shelter_id,
+            campaign_id=campaign_id,
+            amount=_money(donation["amount"]),
+            created_at=datetime.combine(date.fromisoformat(donation["date"]), time(), UTC),
             is_demo=True,
         )
 

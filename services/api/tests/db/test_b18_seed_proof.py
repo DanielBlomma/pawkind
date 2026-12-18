@@ -12,7 +12,14 @@ from sqlalchemy import URL, Engine, func, select
 from sqlalchemy.orm import Session
 
 from app.db.base import Base
-from app.db.models import Animal, Campaign, MediaAsset, ProgressUpdate, Shelter
+from app.db.models import (
+    Animal,
+    Campaign,
+    DonationSimulation,
+    MediaAsset,
+    ProgressUpdate,
+    Shelter,
+)
 from app.seed import demo_id, load_fixtures
 from tests.conftest import API_DIR
 from tests.db.test_seed import run_seed_command
@@ -56,7 +63,7 @@ def expected(fx: dict[str, Any]) -> dict[str, set[tuple[Any, ...]]]:
                 str(c.get("verification")),
                 str(c.get("story")),
                 money(c.get("target")),
-                money(c.get("raised", 0)),
+                money(sum(d["amount"] for d in c.get("donations", []))),
             )
             for c in fx["campaigns"]
         },
@@ -70,6 +77,11 @@ def expected(fx: dict[str, Any]) -> dict[str, set[tuple[Any, ...]]]:
             )
             for c in fx["campaigns"]
             for u in c.get("updates", [])
+        },
+        "donations": {
+            (demo_id("campaign", c["slug"]), shelter(c["shelter"]), money(d["amount"]), d["date"])
+            for c in fx["campaigns"]
+            for d in c.get("donations", [])
         },
     }
 
@@ -103,6 +115,10 @@ def actual(session: Session) -> dict[str, set[tuple[Any, ...]]]:
         "media": rows(session, MediaAsset, "animal_id", "shelter_id", "uri"),
         "campaigns": campaigns,
         "updates": updates,
+        "donations": {
+            (d.campaign_id, d.shelter_id, d.amount, d.created_at.date().isoformat())
+            for d in session.scalars(select(DonationSimulation))
+        },
     }
 
 
@@ -127,7 +143,7 @@ def test_each_row_is_a_demo_and_a_second_seed_adds_no_row(migrated_db: URL, engi
             assert set(session.scalars(select(table.c.id))) == first[name], name
             not_demo = select(func.count()).select_from(table).where(table.c.is_demo.is_not(True))
             assert session.scalar(not_demo) == 0, name
-    assert sum(len(ids) for ids in first.values()) == 44
+    assert sum(len(ids) for ids in first.values()) == 66
 
 
 def test_the_seed_without_migrations_gives_a_clear_error(empty_db: URL) -> None:
