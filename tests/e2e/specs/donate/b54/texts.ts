@@ -14,6 +14,7 @@ export const texts = {
     // The old Demo box at the end of Discover.
     oldBox: "Help an animal in a few steps",
     oldButton: /simulated\)/,
+    oldRaised: "Raised: RM",
   },
   ms: {
     bella: "Pembedahan kaki untuk Bella",
@@ -28,6 +29,7 @@ export const texts = {
     dashboard: "Buka papan pemuka penaja anda",
     oldBox: "Bantu haiwan dalam beberapa langkah",
     oldButton: /simulasi\)/,
+    oldRaised: "Terkumpul: RM",
   },
 } as const;
 

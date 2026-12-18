@@ -20,7 +20,7 @@ for (const locale of locales) {
     await expect(card.locator(".campaign-progress-text")).toHaveText(expected(locale, after).progress);
     await expect(main.getByRole("heading", { name: t.oldBox })).toHaveCount(0);
     await expect(main.getByRole("button", { name: t.oldButton })).toHaveCount(0);
-    await expect(main.locator("form")).toHaveCount(0);
+    await expect(main).not.toContainText(t.oldRaised);
     await picture(page, `k2-discover-${locale}`);
   });
 }
