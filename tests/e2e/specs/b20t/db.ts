@@ -4,10 +4,9 @@ const api = new URL("../../../../services/api", import.meta.url).pathname;
 const run = (args: string[]) => execFileSync("uv", ["run", ...args], { cwd: api, stdio: "pipe" });
 
 const changeMilo = `
-import json, sys
-from sqlalchemy import text
-from app.db.session import engine
-with engine().begin() as c:
+import json, os, sys
+from sqlalchemy import create_engine, text
+with create_engine(os.environ["DATABASE_URL"]).begin() as c:
     c.execute(text("UPDATE campaigns SET name = CAST(:n AS jsonb), raised_amount = 345 WHERE slug = 'milo-vaccines'"),
               {"n": json.dumps({"en": sys.argv[1], "ms": sys.argv[2]})})
 `;

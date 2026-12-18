@@ -7,8 +7,8 @@ import { test } from "../consoleErrors";
 import { settingModes } from "../pages";
 import { downPort } from "./down";
 
-// The API does not answer: the web app has API_URL=http://127.0.0.1:$B20_API_DOWN_PORT, a closed port. Run with --workers=1.
-test.skip(!downPort, "Only the API down run (B20_API_DOWN_PORT) runs this file.");
+// The API does not answer: API_URL of the web app is the closed port B20_API_DOWN_PORT. Use --workers=1.
+test.skip(!downPort, "Only for the API down run.");
 
 for (const locale of locales) {
   test(`/${locale}: the browse page and the campaign page show a clear error`, async ({ page }) => {
@@ -29,9 +29,12 @@ for (const locale of locales) {
   });
 
   test(`/${locale}: the error pages have no serious axe issue in each theme and setting`, async ({ page }) => {
+    const t = messages[locale];
     for (const { storage } of settingModes) {
       await expectNoAxeIssueInEachTheme(page, `/${locale}`, storage);
+      await expect(page.locator(".browse-count")).toHaveText(t.Browse.loadError);
       await expectNoAxeIssueInEachTheme(page, `/${locale}/campaigns/milo-vaccines`, storage);
+      await expect(page.locator("h1")).toHaveText(t.Campaign.loadErrorTitle);
     }
   });
 }

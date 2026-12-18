@@ -3,7 +3,7 @@ import { expect } from "@playwright/test";
 import { test } from "../consoleErrors";
 import { downPort, startApiAgain } from "./down";
 
-test.skip(!downPort, "Only the API down run (B20_API_DOWN_PORT) runs this file.");
+test.skip(!downPort, "Only for the API down run.");
 
 test("Try again shows the campaigns and the campaign when the API answers again", async ({ page, context }) => {
   await page.goto("/ms");
