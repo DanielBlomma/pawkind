@@ -14,7 +14,8 @@ API and the worker use one database with one migration history.
   first job, and no work runs again. Two shelters can use the same key.
 - `workflows/worker.py`: the worker takes the oldest job that is ready (with a row lock and
   `SKIP LOCKED`), and gets a lease (`locked_until`). After each node, it keeps the next node and
-  the data in the table (a checkpoint). When a worker stops, the lease ends, and another worker
+  the data in the table (a checkpoint). After the last node, the same statement sets the end
+  state. When a worker stops, the lease ends, and another worker
   continues the job at the node of the last checkpoint.
 - `workflows/demo.py`: the demo workflow. The node `work` fails on purpose up to
   `data["fail_attempts"]` tries.
@@ -27,7 +28,7 @@ The states of a job:
 | `running`   | A worker has the lease.                                                    |
 | `succeeded` | All nodes ran.                                                             |
 | `failed`    | The last try failed. `error` has the exception class or `worker_stopped`.   |
-| `timed_out` | The run passed its deadline. `error` is `deadline`.                        |
+| `timed_out` | The run passed its deadline, also in its last node. `error` is `deadline`. |
 
 Each try adds 1 to `attempts`, also a try where the worker stopped. `attempts` also is the
 ownership token: a worker that lost its lease cannot change the job any more. The `error` column

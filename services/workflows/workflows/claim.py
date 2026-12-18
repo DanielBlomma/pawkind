@@ -8,10 +8,10 @@ from sqlalchemy import Connection, Row, func, select, update
 
 from workflows.model import Job
 from workflows.queue import RUNS
-from workflows.store import EXPIRED
 
 # A running job with an old lease lost its worker. Another worker can take it.
 FREE = RUNS.c.locked_until.is_(None) | (RUNS.c.locked_until < func.now())
+EXPIRED = (RUNS.c.deadline_at <= func.now()).label("expired")
 
 
 def next_job(connection: Connection, kinds: list[str]) -> Row[Any] | None:

@@ -29,11 +29,10 @@ def test_an_old_worker_cannot_replace_the_checkpoint_of_the_new_worker(
     time.sleep(0.6)
     new_job = take(engine, timedelta(minutes=1))
     with engine.begin() as connection:
-        assert store.checkpoint(connection, new_job, "finish", timedelta(minutes=1)) is False
+        assert store.checkpoint(connection, new_job, "finish", timedelta(minutes=1))
 
     with engine.begin() as connection:
-        assert store.checkpoint(connection, old_job, "work", timedelta(minutes=1)) is None
-        store.end(connection, old_job, "failed", "old")
+        assert not store.checkpoint(connection, old_job, None, timedelta(minutes=1))
         store.fail(connection, old_job, "old", timedelta(0))
 
     job = row(engine, job_id)

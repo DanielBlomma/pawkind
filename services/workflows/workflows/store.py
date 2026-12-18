@@ -2,12 +2,10 @@
 
 from datetime import timedelta
 
-from sqlalchemy import ColumnElement, Connection, case, func, update
+from sqlalchemy import ColumnElement, Connection, case, func, literal, or_, update
 
 from workflows.model import Job
 from workflows.queue import RUNS
-
-EXPIRED = (RUNS.c.deadline_at <= func.now()).label("expired")
 
 
 def owned(job: Job) -> ColumnElement[bool]:
@@ -21,19 +19,24 @@ def owned(job: Job) -> ColumnElement[bool]:
     )
 
 
-def checkpoint(connection: Connection, job: Job, node: str | None, lease: timedelta) -> bool | None:
-    """Keep the next node and the data, and extend the lease.
+def checkpoint(connection: Connection, job: Job, node: str | None, lease: timedelta) -> bool:
+    """Keep the data and the next node in one statement. True when the job continues here.
 
-    None: the worker lost the job. True: the run passed its deadline.
+    After the deadline the job ends as timed_out. After the last node it ends as succeeded.
+    False also when another worker has the job now.
     """
-    values = {"node": node, "data": job.data, "locked_until": func.now() + lease}
-    query = update(RUNS).where(owned(job)).values(values).returning(EXPIRED)
-    return connection.scalar(query)
-
-
-def end(connection: Connection, job: Job, state: str, error: str | None = None) -> None:
-    values = {"state": state, "error": error, "finished_at": func.now(), "locked_until": None}
-    connection.execute(update(RUNS).where(owned(job)).values(values))
+    late = RUNS.c.deadline_at <= func.now()
+    ended = or_(late, literal(node is None))
+    values = {
+        "node": node,
+        "data": job.data,
+        "state": case((late, "timed_out"), else_="running" if node else "succeeded"),
+        "error": case((late, "deadline"), else_=None),
+        "finished_at": case((ended, func.now()), else_=None),
+        "locked_until": case((ended, None), else_=func.now() + lease),
+    }
+    query = update(RUNS).where(owned(job)).values(values).returning(RUNS.c.state)
+    return bool(connection.scalar(query) == "running")
 
 
 def fail(connection: Connection, job: Job, error: str, delay: timedelta) -> None:

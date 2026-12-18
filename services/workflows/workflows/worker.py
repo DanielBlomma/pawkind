@@ -36,11 +36,7 @@ class Worker:
 
     def run_job(self, job: Job, workflow: Workflow) -> None:
         name: str | None = job.node
-        expired: bool | None = False
         while name is not None:
-            if expired:
-                self.end(job, "timed_out", "deadline")
-                return
             node = workflow.node(name)
             job = replace(job, node=name)
             try:
@@ -52,11 +48,5 @@ class Worker:
             job = replace(job, data=data)
             name = node.next
             with self.engine.begin() as connection:
-                expired = store.checkpoint(connection, job, name, self.lease)
-            if expired is None:
-                return  # Another worker has the job now.
-        self.end(job, "succeeded")
-
-    def end(self, job: Job, state: str, error: str | None = None) -> None:
-        with self.engine.begin() as connection:
-            store.end(connection, job, state, error)
+                if not store.checkpoint(connection, job, name, self.lease):
+                    return  # The job ended, or another worker has it now.
