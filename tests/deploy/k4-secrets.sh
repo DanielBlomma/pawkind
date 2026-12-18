@@ -1,38 +1,56 @@
 #!/usr/bin/env bash
-# B-25 criterion 4: no secret in the git history of the repo, and no secret in the given log files.
-# Run from the repo root: bash tests/deploy/k4-secrets.sh [LOG_DIR]
-# It never prints a secret: gitleaks redacts, and the other checks print only counts and file names.
+# B-25 criterion 4: no secret in the git history, in the work tree (tracked files and untracked files that git does
+# not ignore), in the workflows, and in the given log files. Run from the repo root:
+#   bash tests/deploy/k4-secrets.sh [LOG_DIR]
+# It never prints a secret: gitleaks redacts, and the other checks print only counts and names.
 set -uo pipefail
 status=0
 fail() { echo "FAIL $1"; status=1; }
-# gitleaks ARGS...: the repo is /repo, and the folder LOGS (when set) is /logs.
-gitleaks() { docker run --rm -v "$PWD:/repo:ro" ${LOGS:+-v "$LOGS:/logs:ro"} zricethezav/gitleaks:latest \
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+# gitleaks ARGS...: the repo is /repo, and the folder SCAN (when set) is /scan.
+gitleaks() { docker run --rm -v "$PWD:/repo:ro" ${SCAN:+-v "$SCAN:/scan:ro"} zricethezav/gitleaks:latest \
   "$@" --config /repo/tests/deploy/gitleaks.toml --redact --no-banner --log-level warn; }
 
-# 1. gitleaks on each commit of each branch (keys, tokens, private keys, passwords in URLs).
-if gitleaks git /repo --log-opts=--all; then echo "ok   gitleaks: no secret in the commits of all branches"; else fail "gitleaks found a secret in the history"; fi
-
-# 2. The real secrets of the environment, compared as fixed strings, in each version of each file.
+# The work tree: a copy of the tracked files and of the untracked files that git does not ignore.
+mkdir "$tmp/tree"
+git ls-files -co --exclude-standard -z | xargs -0 cp --parents -t "$tmp/tree" 2>/dev/null
+# shellcheck disable=SC2329 # history and tree are called as $source below.
 history() { git log --all -p --no-color --no-ext-diff; }
-for name in KAGGLE_API_TOKEN OPENAI_API_KEY; do
-  value=${!name:-}
-  if [ -z "$value" ]; then echo "skip $name: not in the environment"; continue; fi
-  hits=$(grep -cFf <(printf '%s\n' "$value") < <(history))
-  if [ "$hits" = 0 ]; then echo "ok   $name: 0 hits in the history"; else fail "$name: $hits hits in the history"; fi
+# shellcheck disable=SC2329
+tree() { find "$tmp/tree" -type f -exec cat {} +; }
+
+# 1. gitleaks (keys, tokens, private keys, passwords) on each commit of all branches and on the work tree.
+if gitleaks git /repo --log-opts=--all; then echo "ok   gitleaks: no secret in the commits of all branches"
+else fail "gitleaks found a secret in the history"; fi
+if SCAN=$tmp/tree gitleaks dir /scan; then echo "ok   gitleaks: no secret in the work tree"
+else fail "gitleaks found a secret in the work tree"; fi
+
+# 2. The real secrets of the environment, compared as fixed strings. A SOURCE is history or tree.
+for source in history tree; do
+  for name in KAGGLE_API_TOKEN OPENAI_API_KEY; do
+    [ -n "${!name:-}" ] || { echo "skip $name: not in the environment"; continue; }
+    hits=$(grep -acFf <(printf '%s\n' "${!name}") < <($source))
+    if [ "$hits" = 0 ]; then echo "ok   $name: 0 hits in the $source"; else fail "$name: $hits hits in the $source"; fi
+  done
 done
 
 # 3. Database URLs with a password. Only the throwaway CI password and placeholders are allowed.
-urls=$(history | grep -oE 'postgres(ql)?(\+[a-z0-9]+)?://[^:/@ "]+:[^@ "]+@' | sort -u)
-bad=$(grep -vxE 'postgresql\+psycopg://(pawkind:pawkind-ci|USER:PASSWORD|\$\{POSTGRES_USER\}:\$\{POSTGRES_PASSWORD\})@' <<<"$urls" | grep -c .)
-if [ "$bad" = 0 ]; then echo "ok   database URLs: only the CI and placeholder passwords"; else fail "database URLs: $bad with an unknown password"; fi
+known='postgresql\+psycopg://(pawkind:pawkind-ci|USER:PASSWORD|\$\{POSTGRES_USER\}:\$\{POSTGRES_PASSWORD\})@'
+for source in history tree; do
+  bad=$($source | grep -aoE 'postgres(ql)?(\+[a-z0-9]+)?://[^:/@ "]+:[^@ "]+@' | sort -u | grep -vxEc "$known")
+  if [ "$bad" = 0 ]; then echo "ok   database URLs in the $source: only the CI and placeholder passwords"
+  else fail "database URLs in the $source: $bad with an unknown password"; fi
+done
 
-# 4. The workflows use no repo secret and do not print the environment.
-if grep -nE 'secrets\.|printenv|set -x|^\s*env\s*$' .github/workflows/*.yml; then fail "a workflow reads a secret or prints the environment"
+# 4. The workflows use no repo secret and do not print the environment. Only the result is printed.
+if grep -qE 'secrets\.|printenv|set -x|^\s*env\s*$' .github/workflows/*.yml; then
+  fail "a workflow reads a secret or prints the environment"
 else echo "ok   workflows: no secrets.*, no printenv, no set -x"; fi
 
 # 5. Optional: the log files of runs (for example of act or of the deploy steps).
 if [ -n "${1:-}" ]; then
-  if LOGS=$(cd "$1" && pwd) gitleaks dir /logs; then echo "ok   gitleaks: no secret in $1"
+  if SCAN=$(cd "$1" && pwd) gitleaks dir /scan; then echo "ok   gitleaks: no secret in $1"
   else fail "gitleaks found a secret in $1"; fi
   for name in KAGGLE_API_TOKEN OPENAI_API_KEY; do
     [ -n "${!name:-}" ] || continue
