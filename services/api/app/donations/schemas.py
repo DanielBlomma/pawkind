@@ -5,7 +5,8 @@ from datetime import datetime
 from decimal import Decimal
 from typing import Annotated, Literal
 
-from pydantic import Field
+from pydantic import BeforeValidator, Field, WithJsonSchema
+from pydantic_core import PydanticCustomError
 
 from app.campaigns.schemas import Strict
 
@@ -14,8 +15,26 @@ from app.campaigns.schemas import Strict
 AMOUNT_MIN = Decimal(5)
 AMOUNT_MAX = Decimal(10_000)
 
+
+def json_number(value: object) -> object:
+    """Only a JSON number: no text such as "25", and no true or false."""
+    if isinstance(value, bool) or not isinstance(value, int | float):
+        raise PydanticCustomError("number_type", "Input should be a number")
+    return value
+
+
 Amount = Annotated[
-    Decimal, Field(ge=AMOUNT_MIN, le=AMOUNT_MAX, decimal_places=2, allow_inf_nan=False)
+    Decimal,
+    Field(ge=AMOUNT_MIN, le=AMOUNT_MAX, decimal_places=2, allow_inf_nan=False),
+    BeforeValidator(json_number),
+    WithJsonSchema(
+        {
+            "type": "number",
+            "minimum": float(AMOUNT_MIN),
+            "maximum": float(AMOUNT_MAX),
+            "description": "MYR, with a maximum of two decimals.",
+        }
+    ),
 ]
 
 
@@ -23,7 +42,7 @@ class DonationIn(Strict):
     """A simulated donation to one published campaign. It has no card data and no donor details."""
 
     campaign_id: str = Field(max_length=100)  # The slug of the campaign.
-    amount: Amount  # MYR
+    amount: Amount
 
 
 class Receipt(Strict):

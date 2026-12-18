@@ -9,6 +9,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import Engine
 
 from app.donations.schemas import AMOUNT_MAX, AMOUNT_MIN
+from app.main import app
 from tests.api.donations import donate, new_records
 from tests.conftest import API_DIR
 
@@ -16,7 +17,9 @@ WEB_LIMITS = API_DIR.parents[1] / "apps/web/lib/donation.ts"
 
 
 @pytest.mark.parametrize(
-    "amount", [0, -1, -25, 4.99, 10000.01, 1e9, 5.001, "abc", "", None, True, [25], {"rm": 25}]
+    "amount",
+    [0, -1, -25, 4.99, 10000.01, 1e9, 5.001, "abc", "", "25", "25.00", "2.5e1", None, True]
+    + [False, [25], {"rm": 25}],
 )
 def test_a_wrong_amount_gives_422_and_no_record(
     client: TestClient, engine: Engine, amount: Any
@@ -72,6 +75,12 @@ def test_a_missing_or_wrong_key_gives_422(client: TestClient, engine: Engine, ke
 def test_an_extra_field_gives_422(client: TestClient, engine: Engine) -> None:
     assert donate(client, donor_name="Demo").status_code == 422
     assert new_records(engine) == 0
+
+
+def test_the_schema_describes_the_amount_as_a_number_in_the_limits() -> None:
+    amount = app.openapi()["components"]["schemas"]["DonationIn"]["properties"]["amount"]
+
+    assert (amount["type"], amount["minimum"], amount["maximum"]) == ("number", 5, 10000)
 
 
 def test_the_limits_are_the_same_as_amount_limits_of_the_web_app() -> None:
