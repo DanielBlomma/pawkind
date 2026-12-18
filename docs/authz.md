@@ -24,16 +24,20 @@ The table calls them "No login".
 | `GET /campaigns/{campaign_id}` | Yes | Yes | Yes |
 | `POST /donations` (simulated) | Yes | Yes | Yes |
 | `POST /sponsorships` (simulated) | Yes | Yes | Yes |
+| `POST /auth/signup` | Yes: a new shelter and its first member | Yes | Yes |
 | `POST /auth/login` | Yes | Yes | Yes |
 | `POST /auth/logout` | Yes (no effect) | Yes | Yes |
 | `GET /auth/me` | 401 | Yes: its own account | Yes: its own account |
 | `GET /shelters/{shelter_id}/campaigns/{campaign_id}/donations`, shelter A | 401 | Yes | 403 |
 | The same, another shelter B | 401 | 403 | 403 |
 | The same, the demo shelter `paws-haven-kl` | Yes (read only) | Yes (read only) | Yes (read only) |
+| `POST /shelters/{shelter_id}/publish`, shelter A | 401 | Yes, when shelter A is approved | 403 |
+| The same, another shelter B or the demo shelter | 401 | 403 | 403 |
 
 - 401 `Login required`: the request has no valid session cookie.
 - 403 `No access to this shelter`: the login is not of that shelter. An unknown shelter gives
   the same 403, so that nobody learns which shelters exist.
+- 403 `Waiting for review`: the shelter of the member waits for review, so it cannot publish.
 - 404 `Campaign not found`: the shelter has no such campaign. A campaign of another shelter in
   the path of shelter A also gives this 404.
 
@@ -59,11 +63,38 @@ PATCH, DELETE) to the demo shelter needs the login of a member of the demo shelt
   `Wrong email or password`.
 - The answer sets the cookie `pawkind_session`: HttpOnly, Secure, SameSite=Lax, Path=/, for
   12 hours. The cookie has a random token. The database has only the SHA-256 hash of the token.
-- `GET /auth/me` gives `{"email", "role", "shelter_id"}`. The role is `shelter_member` or
-  `moderator`. The `shelter_id` of the moderator is `null`.
+- `GET /auth/me` gives `{"email", "role", "shelter_id", "shelter_name", "shelter_status"}`. The
+  role is `shelter_member` or `moderator`. The `shelter_status` is `waiting_for_review` or
+  `approved`. The three shelter fields of the moderator are `null`.
 - `POST /auth/logout` deletes the session in the database and removes the cookie.
 - The passwords are argon2id hashes. No password and no session token is in the logs or in an
   API answer. On `/auth`, a 422 answer does not show the input.
+
+## Sign-up and review
+
+- `POST /auth/signup` with `{"shelter_name": "...", "email": "...", "password": "..."}` and no
+  other field (#2215). The name has 1 to 200 characters, the password 12 to 1,024. The answer is
+  201 with the same body as `GET /auth/me`, and it sets the same session cookie as the login.
+- The sign-up makes a new shelter with the status `waiting_for_review`, and its first member.
+  The id (`shelter_id`) of the new shelter is the name in ASCII with a random end, for example
+  `happy-tails-ipoh-3f9a1c`. The shelter has no location.
+- An email that has an account (a member or the moderator) gives 409
+  `An account with this email exists`, and the API makes no shelter and no member. This answer
+  shows that the email has an account; B-62 asks for this clear error.
+- `POST /shelters/{shelter_id}/publish` is the publish of a campaign of the own dashboard. The
+  campaign stays in the browser tab (#2302, #2366), so the API keeps no campaign. The API gives
+  204 when the shelter is approved, and 403 `Waiting for review` when it is not.
+- The seed shelters are approved. Until the review screen exists (B-26), the moderator approves
+  a shelter with a command. In `services/api`, with `DATABASE_URL` set:
+
+```sh
+# The shelters that wait for review: id, name and the email of the member.
+uv run python -m app.auth waiting
+# Approve one shelter. After this, its members can publish.
+uv run python -m app.auth approve --shelter happy-tails-ipoh-3f9a1c
+```
+
+No email is sent: the factory has no mail service.
 
 ## Web app
 
@@ -84,8 +115,8 @@ The browser never calls the API. The server of the web app (`apps/web`) calls th
 
 ## Make an account
 
-Only a person with access to the database makes an account. Sign-up comes later (B-62).
-In `services/api`, with `DATABASE_URL` set:
+A shelter makes its own account with `POST /auth/signup`. A person with access to the database
+makes a member of an existing shelter and the moderator. In `services/api`, with `DATABASE_URL` set:
 
 ```sh
 # A member of one shelter:
