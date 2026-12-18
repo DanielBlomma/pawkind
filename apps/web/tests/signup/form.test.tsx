@@ -34,7 +34,7 @@ test("nothing stops a paste in the fields", () => {
   }
 });
 
-test("a good sign-up trims the name and email, and opens the own dashboard", async () => {
+test("a good sign-up trims the name and email, then opens the dashboard", async () => {
   await fillAndSubmit(["  Happy Tails ", " staff@example.org ", "  a good password"]);
   expect(mocks.signUp).toHaveBeenCalledWith("Happy Tails", "staff@example.org", "  a good password");
   expect(mocks.replace).toHaveBeenCalledWith("/en/shelters");
