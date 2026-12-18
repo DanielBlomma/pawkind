@@ -1,4 +1,4 @@
-from sqlalchemy import String, UniqueConstraint
+from sqlalchemy import CheckConstraint, String
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Record, TenantRecord
@@ -15,10 +15,11 @@ class Shelter(Record):
 
 
 class Member(TenantRecord):
-    """A person who works for a shelter, with one role in that shelter."""
+    """A person who works for a shelter and logs in. The email is lower case and unique."""
 
     __tablename__ = "members"
-    __table_args__ = (UniqueConstraint("shelter_id", "email", name="uq_members_shelter_email"),)
+    __table_args__ = (CheckConstraint("email = lower(email)", name="email_lower_case"),)
 
-    email: Mapped[str] = mapped_column(String(320))
+    email: Mapped[str] = mapped_column(String(320), unique=True)
     role: Mapped[str] = mapped_column(String(50))
+    password_hash: Mapped[str] = mapped_column(String(200))  # argon2, never the password
