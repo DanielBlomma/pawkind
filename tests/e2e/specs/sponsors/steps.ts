@@ -31,12 +31,13 @@ export async function tabTo(page: Page, target: Locator) {
   throw new Error(`Tab did not reach ${target}`);
 }
 
-
 /** The rows of the summary lists as [term, value] pairs. formatMoney gives a no-break space. */
 export async function rows(page: Page) {
-  return page.locator(".donate-summary > div").evaluateAll((divs) =>
-    divs.map((div) => [...div.children].map((cell) => (cell.textContent ?? "").replace(/ /g, " "))),
-  );
+  return page.locator(".donate-summary > div").evaluateAll((divs) => {
+    const result: string[][] = [];
+    for (const div of divs) result.push(Array.from(div.children, (cell) => (cell.textContent ?? "").replace(/ /g, " ")));
+    return result;
+  });
 }
 
 export const notice = (page: Page) => page.locator(".donate-notice");
