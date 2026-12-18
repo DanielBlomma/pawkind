@@ -1,13 +1,14 @@
 """The bodies of the login endpoints. They give the OpenAPI schema."""
 
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import Field
+from pydantic import Field, StringConstraints, field_validator
 
-from app.auth.passwords import MAXIMUM_LENGTH
+from app.auth.passwords import MAXIMUM_LENGTH, MINIMUM_LENGTH
 from app.campaigns.schemas import Strict
 
 Role = Literal["shelter_member", "moderator"]
+ReviewStatus = Literal["waiting_for_review", "approved"]
 
 
 class LoginIn(Strict):
@@ -21,3 +22,30 @@ class Me(Strict):
     email: str
     role: Role
     shelter_id: str | None  # The slug of the shelter of a member. None for the moderator.
+    shelter_name: str | None
+    shelter_status: ReviewStatus | None  # A new shelter waits for review (B-62).
+
+
+class SignupIn(Strict):
+    """A new shelter and its first member: only three fields (#2215)."""
+
+    shelter_name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)] = Field(
+        max_length=200
+    )
+    email: str = Field(max_length=320)
+    password: str = Field(min_length=MINIMUM_LENGTH, max_length=MAXIMUM_LENGTH)
+
+    @field_validator("shelter_name", "email")
+    @classmethod
+    def no_nul(cls, value: str) -> str:
+        # PostgreSQL text cannot have a NUL character.
+        if "\x00" in value:
+            raise ValueError("NUL is not allowed")
+        return value
+
+    @field_validator("email")
+    @classmethod
+    def has_at(cls, value: str) -> str:
+        if "@" not in value:
+            raise ValueError("Give a valid email")
+        return value

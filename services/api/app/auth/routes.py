@@ -28,15 +28,7 @@ def login(body: LoginIn, response: Response, session: SessionDep) -> Me:
     agrees = passwords.verify(account.password_hash if account else None, body.password)
     if account is None or not agrees:
         raise HTTPException(status_code=401, detail="Wrong email or password")
-    token = sessions.start(session, account)
-    response.set_cookie(
-        sessions.COOKIE,
-        token,
-        max_age=int(sessions.LIFETIME.total_seconds()),
-        httponly=True,
-        secure=True,
-        samesite="lax",
-    )
+    sessions.set_cookie(response, sessions.start(session, account))
     return account.me
 
 
