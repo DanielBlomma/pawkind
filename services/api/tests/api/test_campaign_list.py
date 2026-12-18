@@ -48,6 +48,8 @@ def test_the_search_has_the_same_results_as_the_browse_page(client: TestClient) 
     assert ids(client, q="island animal", locale="ms") == ["coco-food", "rimau-eye-treatment"]
     assert ids(client, q="bélla", locale="en") == ["bella-leg-surgery"]
     assert ids(client, q="vaccines") == ["milo-vaccines"]  # The default locale is en.
+    # JavaScript trim() removes U+FEFF and U+3000; Python strip() keeps U+FEFF.
+    assert ids(client, q="\ufeffMilo\u3000") == ["milo-vaccines"]
 
 
 def test_the_search_ignores_case_and_accents() -> None:
@@ -55,6 +57,9 @@ def test_the_search_ignores_case_and_accents() -> None:
     assert matches("cafe", ["Kucing di CAFÉ"])
     assert matches("CAFÉ", ["cafe"])
     assert matches("  ", ["any text"])
+    assert matches("\ufeff\u00a0milo\u2000", ["Milo"])
+    # JavaScript trim() keeps U+001C, so the query does not match.
+    assert not matches("milo\u001c", ["Milo"])
     assert not matches("dog", ["cat"])
 
 
