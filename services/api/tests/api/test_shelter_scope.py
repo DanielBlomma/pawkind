@@ -16,9 +16,14 @@ def things(shelter: ShelterScope) -> str:
     return shelter
 
 
-MEMBER_A = Me(email="a@a.example", role="shelter_member", shelter_id="selangor-stray-care")
-DEMO_MEMBER = Me(email="d@d.example", role="shelter_member", shelter_id="paws-haven-kl")
-MODERATOR = Me(email="m@m.example", role="moderator", shelter_id=None)
+NO_SHELTER = {"shelter_name": None, "shelter_status": None}
+MEMBER_A = Me(
+    email="a@a.example", role="shelter_member", shelter_id="selangor-stray-care", **NO_SHELTER
+)
+DEMO_MEMBER = Me(
+    email="d@d.example", role="shelter_member", shelter_id="paws-haven-kl", **NO_SHELTER
+)
+MODERATOR = Me(email="m@m.example", role="moderator", shelter_id=None, **NO_SHELTER)
 OK, LOGIN, NO = 200, 401, 403
 NO_ACCESS = "No access to this shelter"
 

@@ -27,3 +27,7 @@ def donations(session: Session, campaign: Campaign) -> list[DonationSimulation]:
         .order_by(DonationSimulation.created_at.desc(), DonationSimulation.id.desc())
     )
     return list(session.scalars(query))
+
+
+def review_status(session: Session, shelter_slug: str) -> str | None:
+    return session.scalar(select(Shelter.review_status).where(Shelter.slug == shelter_slug))

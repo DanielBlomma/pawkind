@@ -112,6 +112,7 @@ def demo_records(fixtures: dict[str, Any]) -> Iterator[Record]:
             slug=shelter["slug"],
             name=shelter["name"],
             location=shelter["location"],
+            review_status="approved",
             is_demo=True,
         )
     for animal in fixtures["animals"]:
