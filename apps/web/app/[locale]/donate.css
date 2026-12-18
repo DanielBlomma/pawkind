@@ -76,3 +76,8 @@
 .donate-share-url {
   overflow-wrap: anywhere;
 }
+
+/* The receipt reference is a uuid of 36 characters. It breaks at any place, so it fits at 320 CSS px. */
+.donate-reference {
+  overflow-wrap: anywhere;
+}

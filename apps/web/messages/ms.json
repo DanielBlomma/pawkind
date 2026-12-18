@@ -161,6 +161,8 @@
     "confirm": "Sahkan derma simulasi",
     "confirming": "Sedang mengesahkan…",
     "confirmError": "Kami tidak dapat mengesahkan derma ini kerana pelayar ini tidak membenarkan demo menyimpan resit. Cuba lagi.",
+    "apiRejected": "Kami tidak dapat merekodkan derma ini. Tiada wang berpindah. Kembali ke jumlah dan cuba lagi.",
+    "apiUnavailable": "Kami tidak dapat menghubungi pelayan demo sekarang. Tiada wang berpindah. Cuba lagi, atau kembali ke jumlah.",
     "receiptPageTitle": "Resit simulasi",
     "receiptTitle": "Terima kasih atas derma anda",
     "receiptIntro": "Ini resit simulasi anda. Tiada wang sebenar berpindah, dan ini bukan resit cukai.",
