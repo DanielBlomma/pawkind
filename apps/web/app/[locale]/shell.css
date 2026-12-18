@@ -35,7 +35,8 @@
   justify-items: start;
   align-items: center;
   gap: var(--pk-space-2) var(--pk-space-3);
-  padding: var(--pk-space-3);
+  /* On a wide screen, the header lines up with the 72rem content of the Discover sections. */
+  padding: var(--pk-space-3) max(var(--pk-space-3), calc((100% - 72rem) / 2));
   background: var(--pk-color-surface);
   color: var(--pk-color-foreground);
 }
@@ -128,7 +129,7 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--pk-space-2) var(--pk-space-4);
-  padding: var(--pk-space-4) var(--pk-space-3);
+  padding: var(--pk-space-4) max(var(--pk-space-3), calc((100% - 72rem) / 2));
   background: var(--pk-color-surface-raised);
   color: var(--pk-color-foreground);
   overflow-wrap: anywhere;

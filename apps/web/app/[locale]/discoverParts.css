@@ -119,6 +119,21 @@
   outline-color: var(--pk-color-on-primary-action);
 }
 
+/* The high-contrast theme has no dark area: the sponsor card is white with black text, as the shelter card. */
+[data-theme="high-contrast"] .discover-card--sponsors {
+  border-color: var(--pk-color-border);
+  background: var(--pk-color-surface-raised);
+  color: var(--pk-color-foreground);
+}
+
+[data-theme="high-contrast"] .discover-card--sponsors .pk-button {
+  border-color: var(--pk-color-primary-action);
+}
+
+[data-theme="high-contrast"] .discover-card--sponsors :focus-visible {
+  outline-color: var(--pk-color-focus);
+}
+
 .discover-closing {
   background: var(--pk-color-surface-raised);
   text-align: center;
