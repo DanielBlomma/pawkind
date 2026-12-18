@@ -1,9 +1,10 @@
 import { expect, type Page } from "@playwright/test";
 
 import type { Input } from "./input";
+import { impact } from "./impact";
 import { row } from "./row";
 
-/** The two medical care campaigns that the sponsor selects, with their shelters. */
+/** The two campaigns and their shelters. */
 const picks = [
   ["Vaccines for Milo", "Paws Haven KL"],
   ["Leg surgery for Bella", "Selangor Stray Care"],
@@ -14,7 +15,7 @@ export async function sponsor(page: Page, use: Input) {
   const main = page.getByRole("main");
   await page.goto("/en");
   await use.press(page.getByRole("navigation").getByRole("link", { name: "For sponsors" }));
-  // The home page has the same filter, so wait for the sponsor page before the next key.
+  // Wait, because the home page has the same filter.
   await expect(page).toHaveURL("/en/sponsors");
   await use.choose(main.getByRole("combobox", { name: "Type of help" }), "Medical care");
   await expect(main.getByRole("checkbox")).toHaveCount(3);
@@ -31,11 +32,5 @@ export async function sponsor(page: Page, use: Input) {
   await expect(row(page, "Total")).toHaveText("RM 500");
   await use.press(main.getByRole("link", { name: "Open your sponsor dashboard" }));
 
-  await expect(page).toHaveURL("/en/sponsors/dashboard");
-  await expect(main).toContainText("Illustrative – not verified impact");
-  const cards = main.locator("li");
-  await expect(cards.getByRole("heading", { level: 2 })).toHaveText(picks.map(([name]) => name));
-  for (const [name] of picks) {
-    await expect(cards.filter({ hasText: name }).getByRole("definition").first()).toHaveText("RM 250");
-  }
+  await impact(page, picks);
 }
