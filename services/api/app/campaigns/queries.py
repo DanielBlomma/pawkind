@@ -46,6 +46,10 @@ def published_cards(
 
 
 def published_card(session: Session, slug: str) -> CardRow | None:
+    # PostgreSQL text cannot have a NUL character, so such a slug is unknown.
+    # Without this check, the query fails and the API gives 500.
+    if "\x00" in slug:
+        return None
     return session.execute(_published().where(Campaign.slug == slug)).first()
 
 

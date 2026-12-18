@@ -37,3 +37,11 @@ def test_an_unknown_id_gives_404(client: TestClient) -> None:
 
     assert response.status_code == 404
     assert response.json() == {"detail": "Campaign not found"}
+
+
+def test_an_id_with_a_nul_character_gives_404(client: TestClient) -> None:
+    # PostgreSQL text cannot have a NUL character. Before the fix, the query failed with 500.
+    response = client.get("/campaigns/%00")
+
+    assert response.status_code == 404
+    assert response.json() == {"detail": "Campaign not found"}
