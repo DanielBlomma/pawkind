@@ -22,21 +22,22 @@ export function Donations({ data }: { data: ShelterDonations }) {
         <thead>
           <tr>
             <th scope="col">{t("donationDate")}</th>
-            <th scope="col">{t("donationType")}</th>
             <th scope="col">{t("donationAmount")}</th>
           </tr>
         </thead>
         <tbody>
           {data.donations.length === 0 ? (
             <tr>
-              <td colSpan={3}>{t("noDonations")}</td>
+              <td colSpan={2}>{t("noDonations")}</td>
             </tr>
           ) : (
             data.donations.map((donation, index) => (
               <tr key={index}>
-                <td>{formatDate(day(donation.created_at), locale)}</td>
-                {/* The mark of each row as text (#2127). */}
-                <td>{t(donation.demo ? "demoLabel" : "simulatedLabel")}</td>
+                <td>
+                  {formatDate(day(donation.created_at), locale)}
+                  {/* The mark of each row as text, under the date, so the table fits at 320 CSS px (#2127). */}
+                  <span className="shelter-donation-type">{t(donation.demo ? "demoLabel" : "simulatedLabel")}</span>
+                </td>
                 <td>{formatMoney(donation.amount, locale)}</td>
               </tr>
             ))
@@ -44,9 +45,7 @@ export function Donations({ data }: { data: ShelterDonations }) {
         </tbody>
         <tfoot>
           <tr>
-            <th scope="row" colSpan={2}>
-              {t("raised")}
-            </th>
+            <th scope="row">{t("raised")}</th>
             <td>{formatMoney(data.raised, locale)}</td>
           </tr>
         </tfoot>

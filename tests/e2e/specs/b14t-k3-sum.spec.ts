@@ -13,7 +13,7 @@ for (const locale of locales) {
     await page.goto(`/${locale}/shelters`);
     for (const campaign of published) {
       const table = card(page, campaign.name[locale]).getByRole("table", { name: texts[locale].Shelter.donationsTitle });
-      const rows = await table.locator("tbody tr td:nth-child(3)").allInnerTexts();
+      const rows = await table.locator("tbody tr td:nth-child(2)").allInnerTexts();
       const total = rows.map(amountOf).reduce((a, b) => a + b, 0);
       expect(total, campaign.id).toBe(sum(campaign.id));
       await expect(table.locator("tfoot td")).toHaveText(formatMoney(total, locale));
