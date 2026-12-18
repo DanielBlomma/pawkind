@@ -25,7 +25,7 @@ for (const locale of locales) {
       await expect(card.getByRole("heading", { level: 3 })).toHaveText(item.name);
       const label = card.getByText(s.status[item.status], { exact: true });
       await expect(label).toBeVisible();
-      if (index > 0) await expect(card.getByText(s.demoLabel, { exact: true })).toBeVisible();
+      if (index > 0) await expect(card.locator("p.demo-label")).toHaveText(s.demoLabel);
       looks.add(await label.evaluate((e) => ["color", "background-color", "border-color"].map((p) => getComputedStyle(e).getPropertyValue(p)).join()));
     }
     // The same colours for each status: only the text tells the status.

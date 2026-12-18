@@ -125,7 +125,7 @@
   min-height: var(--pk-min-target);
 }
 
-/* The demo donations of a published campaign: date and amount, then the raised amount as text. Mobile first. */
+/* The donations of a published campaign: date with its mark, and amount, then the raised amount. Mobile first. */
 .shelter-donations {
   width: 100%;
   margin-block: var(--pk-space-3) var(--pk-space-2);
@@ -137,11 +137,24 @@
   text-align: start;
 }
 
+/* overflow-wrap: normal, so the table layout never breaks a word or an amount inside (.shell-main has anywhere). */
 .shelter-donations th,
 .shelter-donations td {
   padding: var(--pk-space-1) 0;
   border-block-end: var(--pk-border-width) solid var(--pk-color-border);
   text-align: start;
+  overflow-wrap: normal;
+}
+
+/* A gap between the columns, also at 320 CSS px. */
+.shelter-donations th:not(:last-child),
+.shelter-donations td:not(:last-child) {
+  padding-inline-end: var(--pk-space-2);
+}
+
+/* The Demo or Simulated mark is a line under the date. */
+.shelter-donation-type {
+  display: block;
 }
 
 /* The amounts and their column head align at the end, so the eye can compare them. */

@@ -22,7 +22,7 @@ for (const locale of locales) {
       const card = cards.nth(index);
       await expect(card.getByRole("heading", { level: 3 })).toHaveText(campaign.name[locale]);
       await expect(card.getByText(text.Shelter.status[campaign.status], { exact: true })).toBeVisible();
-      await expect(card.getByText("Demo", { exact: true })).toBeVisible();
+      await expect(card.locator("p.demo-label")).toHaveText("Demo");
       // The photo loaded and shows at full width of the card.
       const image = card.locator("img");
       await expect(image).toBeVisible();

@@ -7,10 +7,12 @@ from fastapi.responses import JSONResponse
 
 from app.campaigns.routes import router as campaigns_router
 from app.donations.routes import router as donations_router
+from app.shelters.routes import router as shelters_router
 
 app = FastAPI(title="PawKind API")
 app.include_router(campaigns_router)
 app.include_router(donations_router)
+app.include_router(shelters_router)
 
 
 @app.exception_handler(RequestValidationError)
