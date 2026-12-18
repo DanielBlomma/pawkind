@@ -18,7 +18,9 @@ export async function expectCard(page: Page, locale: Locale, id: string, rows: s
   const body = table(page, locale, id).locator("tbody tr");
   const cells: string[][] = [];
   for (const tr of await body.all()) cells.push(await tr.locator("td").allTextContents());
-  expect(cells).toEqual(rows.length ? rows : [[texts[locale].none]]);
+  // A row has 2 cells: the date with its mark (a line under the date), and the amount.
+  const expected = rows.map(([date, mark, amount]) => [date + mark, amount]);
+  expect(cells).toEqual(expected.length ? expected : [[texts[locale].none]]);
   await expect(table(page, locale, id).locator("tfoot tr")).toHaveText(texts[locale].raised + formatMoney(raised, locale));
 }
 
