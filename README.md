@@ -229,19 +229,23 @@ pnpm --filter @pawkind/e2e exec playwright install chromium
 pnpm e2e
 ```
 
-A simulated donation adds to the raised amount in the API database. Thus the Playwright projects
-run in this sequence:
+A simulated donation adds to the raised amount in the API database. Thus Playwright runs the tests
+in this sequence:
 
-1. `reset-first` deletes the donations and sponsorships of earlier e2e runs with the reset command
-   (`app.seed.reset`). The seed donations stay.
+1. The global setup deletes the donations and sponsorships of earlier e2e runs with the reset
+   command (`app.seed.reset`). The seed donations stay.
 2. `chromium` runs the specs that do not make a donation. They read the seed amounts.
-3. `donations` runs the specs that make a donation (`specs/donate/` and `specs/b9.spec.ts`), one
-   at a time. Put each new spec that pushes Confirm on the review page in `specs/donate/`.
-4. `reset-last` deletes the donations of the e2e run again.
-5. `db` runs the specs that change the demo data (`specs/b20t/db/`).
+3. `donations` runs the specs that add or delete donations (`specs/donate/`, `specs/b9.spec.ts` and
+   `specs/b52t/k2-seed.spec.ts`), one at a time. Put each new spec that pushes Confirm on the review
+   page, or that deletes donations, in this project.
+4. `db` runs the specs that change the demo data (`specs/b20t/db/`, `specs/b31t/db/` and
+   `specs/b61t/db/`). Each spec resets the data before it starts.
+5. The global teardown deletes the donations of the e2e run again.
 
 A project runs all the projects before it. To run only one file, add `--no-deps`, for example
-`pnpm --filter @pawkind/e2e exec playwright test --no-deps specs/donate/journey`.
+`pnpm --filter @pawkind/e2e exec playwright test --no-deps specs/donate/journey`. With `--no-deps`,
+the projects run at the same time, but the reset of steps 1 and 5 still runs only before and after
+all tests.
 
 ## Continuous integration
 

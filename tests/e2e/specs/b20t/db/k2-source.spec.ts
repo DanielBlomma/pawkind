@@ -8,6 +8,7 @@ import { changeMiloInDatabase, seedAgain } from "../db";
 const names = { en: "Vaccines for Milo at the Café", ms: "Vaksin untuk Milo di Kafé" };
 
 test.describe.configure({ mode: "serial" });
+test.beforeAll(seedAgain);
 test.afterAll(seedAgain);
 
 for (const locale of ["en", "ms"] as const) {
