@@ -47,12 +47,18 @@ rescuers, donors and company sponsors. PawKind is a working name. All payments a
    PostgreSQL listens on `127.0.0.1` at the port in `POSTGRES_PORT`. Stop it with
    `docker compose down`. Add `-v` to delete the data too.
 
-4. Install the web dependencies and start the web app on http://localhost:3000:
+4. Install the web dependencies and start the web app on http://localhost:3000. The browse page
+   and the campaign page get the campaigns from the API at `API_URL` (see "Start the API with the
+   demo data"). Export the variables of `.env` first, because the web app does not read the
+   `.env` file of the repository root:
 
    ```sh
    pnpm install
+   set -a; . ./.env; set +a
    pnpm dev
    ```
+
+   When the API does not answer, these pages show a short error message.
 
 5. In a second terminal, install the API dependencies and start the API on
    http://localhost:8000:
@@ -170,7 +176,9 @@ uv run pytest
 ```
 
 End-to-end and accessibility tests (from the repository root). The first command installs
-Chromium one time. The tests build the web app and start it on port `E2E_PORT_BASE`, else 11000:
+Chromium one time. The tests build the web app and start it on port `E2E_PORT_BASE`, else 11000.
+They also start the API on the next port, after they upgrade the database and load the demo data.
+Thus PostgreSQL must run, and `DATABASE_URL` must be in the environment (see "API database"):
 
 ```sh
 pnpm --filter @pawkind/e2e exec playwright install chromium
@@ -186,7 +194,8 @@ jobs:
 - `api`: lint, format check, type check, unit tests and database tests of `services/api`, with
   a PostgreSQL 16 service.
 - `ml`: lint, format check and unit tests of `ml`. The CI does not download the Kaggle data.
-- `e2e`: Playwright and axe-core tests of `tests/e2e` in Chromium.
+- `e2e`: Playwright and axe-core tests of `tests/e2e` in Chromium, against the API with the
+  demo data and a PostgreSQL 16 service.
 
 A job fails when a step fails, for example a lint error or a failing test.
 
