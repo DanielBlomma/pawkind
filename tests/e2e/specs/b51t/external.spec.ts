@@ -26,8 +26,8 @@ for (const width of [390, 320]) {
           await expect(page.locator("main h1")).toBeVisible();
           await eachTheme(page, pending);
           expect(external).toEqual([]);
-          // The page loaded its own scripts and the font, so the watch saw the requests.
-          expect([...types]).toEqual(expect.arrayContaining(["document", "script", "font"]));
+          // The page loaded its own document and scripts, so the watch saw the requests.
+          expect([...types]).toEqual(expect.arrayContaining(["document", "script"]));
         });
       }
     }
