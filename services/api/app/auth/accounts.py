@@ -1,4 +1,8 @@
-"""Make the account of a shelter member or of the moderator."""
+"""Make the account of a shelter member or of the moderator, and a new shelter of a sign-up."""
+
+import re
+import secrets
+import unicodedata
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -38,3 +42,23 @@ def make_account(session: Session, email: str, password: str, shelter_slug: str 
             password_hash=hash_password(password),
         )
     )
+
+
+def new_slug(name: str) -> str:
+    """The id of a new shelter: the name in ASCII with a random end, at most 100 characters."""
+    ascii_name = unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode().lower()
+    prefix = re.sub(r"[^a-z0-9]+", "-", ascii_name)[:93].strip("-") or "shelter"
+    return f"{prefix}-{secrets.token_hex(3)}"
+
+
+def make_shelter(session: Session, name: str, email: str, password: str) -> None:
+    """A new shelter that waits for review, and its first member (B-62).
+
+    It raises AccountError when the email has an account. Then roll back, so that no shelter stays.
+    """
+    shelter = Shelter(
+        slug=new_slug(name), name=name, location=None, review_status="waiting_for_review"
+    )
+    session.add(shelter)
+    session.flush()
+    make_account(session, email, password, shelter.slug)
