@@ -1,3 +1,4 @@
+from decimal import Decimal
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -24,10 +25,12 @@ def campaign_donations(shelter_id: str, campaign_id: str, session: SessionDep) -
     campaign = queries.owned_campaign(session, shelter_id, campaign_id)
     if campaign is None:
         raise HTTPException(status_code=404, detail="Campaign not found")
+    # One read of the rows: the raised amount is their sum, so it always agrees with the list.
+    # It is the same sum as Campaign.raised_amount of the public campaign data.
+    rows = queries.donations(session, campaign)
+    raised = sum((row.amount for row in rows), Decimal(0))
     listed = [
-        DonationOut(created_at=d.created_at, amount=float(d.amount), demo=d.is_demo)
-        for d in queries.donations(session, campaign)
+        DonationOut(created_at=row.created_at, amount=float(row.amount), demo=row.is_demo)
+        for row in rows
     ]
-    return CampaignDonations(
-        campaign_id=campaign.slug, raised=float(campaign.raised_amount), donations=listed
-    )
+    return CampaignDonations(campaign_id=campaign.slug, raised=float(raised), donations=listed)

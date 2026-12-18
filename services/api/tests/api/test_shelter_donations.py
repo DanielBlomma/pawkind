@@ -1,10 +1,15 @@
 """B-52: the donation list of one campaign for the shelter that owns it (criteria 1, 2 and 3)."""
 
+from decimal import Decimal
 from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import Engine
+from sqlalchemy.orm import Session
 
+from app.db.models import Campaign, DonationSimulation
+from app.shelters import queries
 from tests.api.donations import donate
 from tests.api.test_contract import assert_agrees_with_the_schema
 
@@ -84,3 +89,25 @@ def test_the_answer_agrees_with_the_schema(client: TestClient, campaign: str) ->
     response = donations_of(client, "paws-haven-kl", campaign)
 
     assert_agrees_with_the_schema(PATH, response)
+
+
+def test_a_donation_between_the_two_queries_is_in_the_list_and_in_the_raised_amount(
+    client: TestClient, engine: Engine, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    owned_campaign = queries.owned_campaign
+
+    def then_a_donation(session: Session, shelter: str, slug: str) -> Campaign | None:
+        campaign = owned_campaign(session, shelter, slug)
+        assert campaign is not None
+        with Session(engine) as other, other.begin():
+            other.add(
+                DonationSimulation(
+                    shelter_id=campaign.shelter_id, campaign_id=campaign.id, amount=Decimal("25.5")
+                )
+            )
+        return campaign
+
+    monkeypatch.setattr(queries, "owned_campaign", then_a_donation)
+    body = donations_of(client, "paws-haven-kl", "milo-vaccines").json()
+
+    assert body["raised"] == sum(d["amount"] for d in body["donations"]) == 145.5
