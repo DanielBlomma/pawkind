@@ -50,17 +50,33 @@ jobs:
     env:
       SHA: ${{ github.event.workflow_run.head_sha }}
     steps:
+      # An old CI run (for example a re-run) must not replace a newer deploy. Deploy only the newest commit of main.
+      - name: Check that the commit is the newest on main
+        id: newest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          main_sha=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
+          if [ "$main_sha" = "$SHA" ]; then
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice title=Staging deploy skipped::Commit $SHA is not the newest commit on main ($main_sha)."
+          fi
       # The commit that the green CI run tested.
-      - uses: actions/checkout@v7
+      - if: steps.newest.outputs.deploy == 'true'
+        uses: actions/checkout@v7
         with:
           ref: ${{ github.event.workflow_run.head_sha }}
           persist-credentials: false
-      - uses: google-github-actions/auth@v3
+      - if: steps.newest.outputs.deploy == 'true'
+        uses: google-github-actions/auth@v3
         with:
           workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
           service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
-      - uses: google-github-actions/setup-gcloud@v3
-      - name: Set the names
+      - if: steps.newest.outputs.deploy == 'true'
+        uses: google-github-actions/setup-gcloud@v3
+      - if: steps.newest.outputs.deploy == 'true'
+        name: Set the names
         run: |
           registry="$REGION-docker.pkg.dev/$PROJECT_ID/pawkind"
           connection="$PROJECT_ID:$REGION:pawkind-staging"
@@ -74,27 +90,31 @@ jobs:
             # The Secret Manager secret that Cloud Run gives to the app as PGPASSWORD.
             echo "DB_SM_REF=pawkind-db-password:latest"
           } >> "$GITHUB_ENV"
-      - name: Build and push the images
+      - if: steps.newest.outputs.deploy == 'true'
+        name: Build and push the images
         run: |
           gcloud auth configure-docker "$REGION-docker.pkg.dev" --quiet
           docker build -f apps/web/Dockerfile -t "$WEB_IMAGE" .
           docker build -t "$API_IMAGE" services/api
           docker push "$WEB_IMAGE"
           docker push "$API_IMAGE"
-      - name: Migrate the database and load the demo fixtures
+      - if: steps.newest.outputs.deploy == 'true'
+        name: Migrate the database and load the demo fixtures
         run: >-
           gcloud run jobs deploy pawkind-migrate --region "$REGION" --image "$API_IMAGE"
           --command /app/migrate-and-seed.sh --service-account "$RUN_ACCOUNT"
           --set-cloudsql-instances "$SQL_CONNECTION" --set-env-vars "$DB_ENV"
           --set-secrets "PGPASSWORD=${DB_SM_REF}"
           --max-retries 0 --task-timeout 10m --execute-now --wait
-      - name: Deploy the API
+      - if: steps.newest.outputs.deploy == 'true'
+        name: Deploy the API
         run: >-
           gcloud run deploy pawkind-api --region "$REGION" --image "$API_IMAGE"
           --service-account "$RUN_ACCOUNT" --allow-unauthenticated --min-instances 0 --max-instances 2
           --set-cloudsql-instances "$SQL_CONNECTION" --set-env-vars "$DB_ENV"
           --set-secrets "PGPASSWORD=${DB_SM_REF}"
-      - name: Deploy the web app
+      - if: steps.newest.outputs.deploy == 'true'
+        name: Deploy the web app
         run: |
           api_url=$(gcloud run services describe pawkind-api --region "$REGION" --format 'value(status.url)')
           gcloud run deploy pawkind-web --region "$REGION" --image "$WEB_IMAGE" \
@@ -103,7 +123,8 @@ jobs:
           web_url=$(gcloud run services describe pawkind-web --region "$REGION" --format 'value(status.url)')
           echo "API_URL=$api_url" >> "$GITHUB_ENV"
           echo "WEB_URL=$web_url" >> "$GITHUB_ENV"
-      - name: Smoke check
+      - if: steps.newest.outputs.deploy == 'true'
+        name: Smoke check
         run: |
           ./infra/smoke-check.sh "$WEB_URL" "$API_URL"
           echo "Staging: $WEB_URL (API: $API_URL), commit $SHA" >> "$GITHUB_STEP_SUMMARY"
