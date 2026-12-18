@@ -6,6 +6,7 @@ import { useRef } from "react";
 
 import { noFilters } from "../lib/campaigns";
 import type { PublicView } from "../lib/publicCampaign";
+import { useHydrated } from "../lib/useHydrated";
 import { BrowseCard } from "./BrowseCard";
 import { BrowseFilters } from "./BrowseFilters";
 import { useCampaignSearch } from "./useCampaignSearch";
@@ -13,9 +14,9 @@ import { useCampaignSearch } from "./useCampaignSearch";
 /** Screen 1: browse, search and filter the published campaigns of the API. */
 export function BrowsePage({ initial }: { initial: PublicView[] | null }) {
   const t = useTranslations("Browse");
-  const { locale, filters, results, search } = useCampaignSearch(initial);
+  const { locale, filters, filtered, results, search } = useCampaignSearch(initial);
   const searchRef = useRef<HTMLInputElement>(null);
-  const filtered = filters.query.trim() !== "" || filters.species !== "" || filters.location !== "" || filters.cause !== "";
+  const hydrated = useHydrated();
 
   function clear() {
     search(noFilters);
@@ -43,7 +44,8 @@ export function BrowsePage({ initial }: { initial: PublicView[] | null }) {
           {t("clear")}
         </Button>
       )}
-      <ul className="browse-list">
+      {/* The e2e tests wait for data-hydrated. */}
+      <ul className="browse-list" data-hydrated={hydrated}>
         {results?.map((view) => <BrowseCard key={view.campaign.id} view={view} locale={locale} />)}
       </ul>
     </>
