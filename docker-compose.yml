@@ -21,8 +21,14 @@ services:
     profiles: [images]
     build: services/api
     image: pawkind-api
+    # psycopg takes the connection from the PG* variables, so a password with @ or : needs no URL encoding.
     environment:
-      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      DATABASE_URL: postgresql+psycopg://
+      PGHOST: postgres
+      PGPORT: "5432"
+      PGUSER: ${POSTGRES_USER}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: ${POSTGRES_DB}
     ports:
       - "127.0.0.1:${API_IMAGE_PORT:-8000}:8080"
     depends_on:
