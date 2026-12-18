@@ -6,24 +6,24 @@
 set -uo pipefail
 status=0
 fail() { echo "FAIL $1"; status=1; }
-tmp=$(mktemp -d)
-trap 'rm -rf "$tmp"' EXIT
-# gitleaks ARGS...: the repo is /repo, and the folder SCAN (when set) is /scan.
-gitleaks() { docker run --rm -v "$PWD:/repo:ro" ${SCAN:+-v "$SCAN:/scan:ro"} zricethezav/gitleaks:latest \
+# gitleaks ARGS...: the repo is /repo (the history and the config).
+gitleaks() { docker run --rm -v "$PWD:/repo:ro" zricethezav/gitleaks:latest \
   "$@" --config /repo/tests/deploy/gitleaks.toml --redact --no-banner --log-level warn; }
+# gitleaks on a tar stream from stdin. The Docker daemon cannot see each folder of the host (for example /tmp).
+gitleaks_tar() { docker run -i --rm -v "$PWD:/repo:ro" --entrypoint sh zricethezav/gitleaks:latest -c \
+  'mkdir /scan && tar -xf - -C /scan && gitleaks dir /scan --config /repo/tests/deploy/gitleaks.toml --redact --no-banner --log-level warn'; }
 
-# The work tree: a copy of the tracked files and of the untracked files that git does not ignore.
-mkdir "$tmp/tree"
-git ls-files -co --exclude-standard -z | xargs -0 cp --parents -t "$tmp/tree" 2>/dev/null
+# The work tree: the tracked files and the untracked files that git does not ignore.
+files() { git ls-files -co --exclude-standard -z; }
 # shellcheck disable=SC2329 # history and tree are called as $source below.
 history() { git log --all -p --no-color --no-ext-diff; }
 # shellcheck disable=SC2329
-tree() { find "$tmp/tree" -type f -exec cat {} +; }
+tree() { files | xargs -0 cat 2>/dev/null; }
 
 # 1. gitleaks (keys, tokens, private keys, passwords) on each commit of all branches and on the work tree.
 if gitleaks git /repo --log-opts=--all; then echo "ok   gitleaks: no secret in the commits of all branches"
 else fail "gitleaks found a secret in the history"; fi
-if SCAN=$tmp/tree gitleaks dir /scan; then echo "ok   gitleaks: no secret in the work tree"
+if files | tar --null --ignore-failed-read -T - -cf - 2>/dev/null | gitleaks_tar; then echo "ok   gitleaks: no secret in the work tree"
 else fail "gitleaks found a secret in the work tree"; fi
 
 # 2. The real secrets of the environment, compared as fixed strings. A SOURCE is history or tree.
@@ -50,7 +50,7 @@ else echo "ok   workflows: no secrets.*, no printenv, no set -x"; fi
 
 # 5. Optional: the log files of runs (for example of act or of the deploy steps).
 if [ -n "${1:-}" ]; then
-  if SCAN=$(cd "$1" && pwd) gitleaks dir /scan; then echo "ok   gitleaks: no secret in $1"
+  if tar -C "$1" -cf - . | gitleaks_tar; then echo "ok   gitleaks: no secret in $1"
   else fail "gitleaks found a secret in $1"; fi
   for name in KAGGLE_API_TOKEN OPENAI_API_KEY; do
     [ -n "${!name:-}" ] || continue
