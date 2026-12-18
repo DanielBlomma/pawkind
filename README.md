@@ -147,6 +147,16 @@ test. Without `DATABASE_URL`, `uv run pytest` skips them on your computer. In CI
    RM 5 or above RM 10,000 gives 422. The raised amount of a campaign is the sum of its donation
    records: the seed demo donations and the recorded simulated donations.
 
+5. Make a login account for a shelter member or the moderator. The command asks for the
+   password and does not show it:
+
+   ```sh
+   uv run python -m app.auth member --shelter paws-haven-kl --email staff@example.org
+   ```
+
+   The roles, the endpoints that each role can use and the login are in
+   [docs/authz.md](docs/authz.md).
+
 The OpenAPI schema is at http://localhost:8000/openapi.json, and the API documentation is at
 http://localhost:8000/docs. The contract tests in `services/api/tests/api` check the responses
 against this schema.
