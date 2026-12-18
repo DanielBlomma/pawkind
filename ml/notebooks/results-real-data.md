@@ -34,12 +34,21 @@ We keep the threshold of 6 bits. The reasons:
 - From 0 to 7 bits, each distance has 16 pairs or fewer. From 8 bits, the count grows by about
   2.5 times for each bit (9, 21, 64, 165, 461). This is the start of the pairs of unrelated
   photos.
-- We looked at the pairs on the screen (not in the repository). At 0 to 2 bits, all the pairs
-  that we looked at are copies of the same photo. At 4 and 5 bits, 1 of 3 pairs is a copy.
-- Above 6 bits, copies are rare. In 56 pairs at 7 to 10 bits, only 2 pairs are copies (one at
-  8 bits and one at 9 bits). A threshold of 9 bits adds 32 pairs to find these 2 copies.
-- 2 missed copies are 4 photos of 9912 (0.04%), so they cannot change the metrics of
-  notebook 02 in a measurable way.
+- We looked at the pairs on the screen (not in the repository). We took the pairs in the order
+  that `close_pairs` gives them, not a random sample. The table below gives the inspected pairs
+  and the copies at each distance.
+- Above 6 bits, copies are rare in the inspected pairs. There are 96 pairs at 7 to 10 bits. We
+  inspected 56 of them, and only 2 of these 56 are copies (one at 8 bits and one at 9 bits). A
+  threshold of 9 bits adds 32 pairs to find these 2 copies.
+
+| Bits                     |  0 |  1 |  2 |  4 |  5 |  7 |  8 |  9 |      10 |
+| ------------------------ | -: | -: | -: | -: | -: | -: | -: | -: | ------: |
+| Pairs in the run         | 16 |  7 |  3 |  1 |  2 |  2 |  9 | 21 |      64 |
+| Inspected pairs          | 12 |  7 |  3 |  1 |  2 |  2 |  9 | 21 |      24 |
+| Which pairs              | 1–12 | all | all | all | all | all | all | all | 13–36 |
+| Copies in the inspected  | 12 |  7 |  3 |  0 |  1 |  0 |  1 |  1 |       0 |
+
+Distances 3 and 6 have no pairs.
 
 ## Notebook 02 (baselines)
 
