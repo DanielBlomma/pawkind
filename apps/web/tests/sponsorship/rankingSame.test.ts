@@ -16,3 +16,12 @@ test("the same input gives the same ranking each time, in each sequence of the l
   expect(recommend([...campaignViews].reverse(), input)).toEqual(first);
   expect(first.map(({ view: { campaign } }) => campaign.id)).toEqual(["milo-vaccines", "rimau-eye-treatment", "bella-leg-surgery"]);
 });
+
+test("the remaining need is in whole sen, so an equal amount matches and an equal need goes to the id", () => {
+  const need = (id: string, target: number, raised: number) => {
+    const base = view(id, "food", 0, false);
+    return { ...base, campaign: { ...base.campaign, target, raised } };
+  };
+  expect(ids([need("a", 1000, 899.9)], "", 100.1)).toEqual(["a:amount"]);
+  expect(ids([need("z", 2000, 1899.9), need("a", 1000, 899.9)], "", 100.1)).toEqual(["a:amount", "z:amount"]);
+});
