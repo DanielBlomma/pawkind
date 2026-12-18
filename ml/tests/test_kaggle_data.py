@@ -16,11 +16,15 @@ class FakeApi:
 
     def __init__(self, error: BaseException | None = None) -> None:
         self.error = error
+        self.fail_times: int | None = None  # None: each call with an error fails.
+        self.calls = 0
         self.names: list[str] = []
+        self.waits: list[float] = []
 
     def competition_download_file(self, competition, name, path, **kwargs):
         assert competition == "petfinder-ai-fur-good"
-        if self.error:
+        self.calls += 1
+        if self.error and (self.fail_times is None or self.calls <= self.fail_times):
             raise self.error
         self.names.append(name)
         target = Path(path) / name
@@ -37,6 +41,7 @@ def write_files(data_dir: Path, names: list[str]) -> None:
 def api(monkeypatch):
     fake = FakeApi()
     monkeypatch.setattr(kaggle_data, "_kaggle_api", lambda: fake)
+    monkeypatch.setattr(kaggle_data, "sleep", fake.waits.append)
     monkeypatch.setenv("KAGGLE_API_TOKEN", TOKEN)
     return fake
 
@@ -100,6 +105,31 @@ def test_refused_download_gives_the_status_and_the_rules(tmp_path, api):
 
     with pytest.raises(KaggleDataError, match=r"HTTP 403.*petfinder-ai-fur-good/rules") as info:
         ensure_data(tmp_path)
+    assert TOKEN not in error_text(info)
+
+
+def http_error(status: int) -> requests.HTTPError:
+    response = requests.Response()
+    response.status_code = status
+    return requests.HTTPError(f"{status} {TOKEN}", response=response)
+
+
+def test_a_false_404_is_retried_and_the_download_continues(tmp_path, api):
+    api.error, api.fail_times = http_error(404), 2
+
+    folder = ensure_data(tmp_path)
+
+    assert api.waits == [2, 4]
+    assert sorted(p.name for p in (folder / "train").iterdir()) == ["a1.jpg", "b2.jpg"]
+
+
+def test_the_download_stops_after_four_attempts(tmp_path, api):
+    api.error = http_error(404)
+
+    with pytest.raises(KaggleDataError, match=r"train\.csv \(HTTP 404\)") as info:
+        ensure_data(tmp_path)
+    assert api.calls == 4
+    assert api.waits == [2, 4, 6]
     assert TOKEN not in error_text(info)
 
 

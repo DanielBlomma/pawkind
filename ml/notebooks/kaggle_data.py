@@ -12,6 +12,7 @@ import os
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from time import sleep
 from typing import Any
 
 import pandas as pd
@@ -22,6 +23,8 @@ FOLDER = "petfinder-pawpularity-score"
 TOKEN_VARIABLE = "KAGGLE_API_TOKEN"
 RULES_URL = f"https://www.kaggle.com/competitions/{COMPETITION}/rules"
 DOWNLOAD_WORKERS = 8
+ATTEMPTS = 4  # Kaggle sometimes gives a false HTTP 404, and the next attempt works.
+RETRY_WAIT = 2  # Seconds; the wait after attempt n is RETRY_WAIT * n.
 
 
 class KaggleDataError(RuntimeError):
@@ -72,28 +75,37 @@ def _downloader(data_dir: Path) -> Callable[[str], None]:
             "Check that the token is correct and not expired, and that you are online."
         ) from None
 
-    partial = data_dir / ".partial"
-
     def download(name: str) -> None:
-        try:
-            api.competition_download_file(
-                COMPETITION, name, path=str(partial), force=True, quiet=True, unzip=True
-            )
-        except requests.HTTPError as error:
-            status = getattr(error.response, "status_code", "unknown")
-            raise KaggleDataError(
-                f"Kaggle refused the download of {name} (HTTP {status}). Accept the competition "
-                f"rules at {RULES_URL} with the Kaggle account of the token."
-            ) from None
-        except (Exception, SystemExit) as error:
-            raise KaggleDataError(
-                f"The download of {name} from Kaggle failed ({type(error).__name__})."
-            ) from None
-        target = data_dir / name
-        target.parent.mkdir(parents=True, exist_ok=True)
-        os.replace(partial / name, target)
+        for attempt in range(1, ATTEMPTS):
+            try:
+                return _download_once(api, name, data_dir)
+            except KaggleDataError:
+                sleep(RETRY_WAIT * attempt)
+        _download_once(api, name, data_dir)
 
     return download
+
+
+def _download_once(api: Any, name: str, data_dir: Path) -> None:
+    """Download one file to .partial, then move it to its place."""
+    partial = data_dir / ".partial"
+    try:
+        api.competition_download_file(
+            COMPETITION, name, path=str(partial), force=True, quiet=True, unzip=True
+        )
+    except requests.HTTPError as error:
+        status = getattr(error.response, "status_code", "unknown")
+        raise KaggleDataError(
+            f"Kaggle refused the download of {name} (HTTP {status}). Accept the competition "
+            f"rules at {RULES_URL} with the Kaggle account of the token."
+        ) from None
+    except (Exception, SystemExit) as error:
+        raise KaggleDataError(
+            f"The download of {name} from Kaggle failed ({type(error).__name__})."
+        ) from None
+    target = data_dir / name
+    target.parent.mkdir(parents=True, exist_ok=True)
+    os.replace(partial / name, target)
 
 
 def _kaggle_api() -> Any:
