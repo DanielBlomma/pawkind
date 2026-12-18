@@ -73,6 +73,7 @@ def card_fields(row: CardRow) -> dict[str, Any]:
         "cause": campaign.cause,
         "target": campaign.target_amount,
         "raised": campaign.raised_amount,
+        "verified": campaign.verification is not None,
         "animal": {
             "id": str(animal.id),
             "name": animal.name,
