@@ -7,14 +7,14 @@ import { locales } from "./b12t";
 for (const locale of locales) {
   test(`${locale}: a published campaign opens its public page`, async ({ page }) => {
     const published = dashboardCampaigns.find((campaign) => campaign.status === "published")!;
-    await page.goto(`/${locale}/shelters`);
+    await page.goto(`/${locale}/shelters/demo`);
     await page.getByRole("link", { name: published.name[locale] }).click();
     await expect(page).toHaveURL(`/${locale}/campaigns/${published.id}`);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(published.name[locale]);
   });
 
   test(`${locale}: the keyboard reaches each published campaign link`, async ({ page }) => {
-    await page.goto(`/${locale}/shelters`);
+    await page.goto(`/${locale}/shelters/demo`);
     const links = page.locator("main li a");
     const count = await links.count();
     const reached = new Set<string>();

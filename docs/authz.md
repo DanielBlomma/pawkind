@@ -1,0 +1,138 @@
+# Roles and access (authorization)
+
+This file gives the roles of PawKind and what each role can do on each API endpoint.
+The API in `services/api` enforces it. The tests in `services/api/tests/api` prove it.
+
+## Roles
+
+| Role | Account | How the API knows the role |
+|---|---|---|
+| Donor | No account. A donor donates without login. | No session cookie. |
+| Sponsor | No account (decision #2595). | No session cookie. |
+| Shelter member | Yes. A member belongs to one shelter. | The session cookie of a member. |
+| Moderator | Yes, one account with no shelter. | The session cookie of the moderator. |
+
+The donor and the sponsor use the same open endpoints as each person without login.
+The table calls them "No login".
+
+## Endpoints
+
+| Endpoint | No login (donor, sponsor) | Shelter member of shelter A | Moderator |
+|---|---|---|---|
+| `GET /health` | Yes | Yes | Yes |
+| `GET /campaigns` | Yes | Yes | Yes |
+| `GET /campaigns/{campaign_id}` | Yes | Yes | Yes |
+| `POST /donations` (simulated) | Yes | Yes | Yes |
+| `POST /sponsorships` (simulated) | Yes | Yes | Yes |
+| `GET /openapi.json` (API documentation) | Yes | Yes | Yes |
+| `HEAD /openapi.json` (API documentation) | Yes | Yes | Yes |
+| `GET /docs` (API documentation) | Yes | Yes | Yes |
+| `HEAD /docs` (API documentation) | Yes | Yes | Yes |
+| `GET /docs/oauth2-redirect` (API documentation) | Yes | Yes | Yes |
+| `HEAD /docs/oauth2-redirect` (API documentation) | Yes | Yes | Yes |
+| `GET /redoc` (API documentation) | Yes | Yes | Yes |
+| `HEAD /redoc` (API documentation) | Yes | Yes | Yes |
+| `POST /auth/signup` | Yes: a new shelter and its first member | Yes | Yes |
+| `POST /auth/login` | Yes | Yes | Yes |
+| `POST /auth/logout` | Yes (no effect) | Yes | Yes |
+| `GET /auth/me` | 401 | Yes: its own account | Yes: its own account |
+| `GET /shelters/{shelter_id}/campaigns/{campaign_id}/donations`, shelter A | 401 | Yes | 403 |
+| The same, another shelter B | 401 | 403 | 403 |
+| The same, the demo shelter `paws-haven-kl` | Yes (read only) | Yes (read only) | Yes (read only) |
+| `POST /shelters/{shelter_id}/publish`, shelter A | 401 | Yes, when shelter A is approved | 403 |
+| The same, another shelter B or the demo shelter | 401 | 403 | 403 |
+
+- 401 `Login required`: the request has no valid session cookie.
+- 403 `No access to this shelter`: the login is not of that shelter. An unknown shelter gives
+  the same 403, so that nobody learns which shelters exist.
+- 403 `Waiting for review`: the shelter of the member waits for review, so it cannot publish.
+- 404 `Campaign not found`: the shelter has no such campaign. A campaign of another shelter in
+  the path of shelter A also gives this 404.
+
+## Shelter scope
+
+Each endpoint with data of one shelter has `{shelter_id}` in its path and uses the shared
+dependency `ShelterScope` (`services/api/app/auth/scope.py`). The dependency gives the shelter
+only when the logged-in member belongs to it. Each new scoped endpoint must also get an
+isolation check in `services/api/tests/api/isolation.py`. The test
+`tests/api/test_tenant_isolation.py` fails when a scoped endpoint has no isolation check.
+
+### Exception: the demo shelter
+
+Each person can read (GET and HEAD) the data of the demo shelter `paws-haven-kl` without login.
+The open demo shelter dashboard needs this, because judges and test persons use it without an
+account (decisions #2302 and #2595). The exception is for reading only: a change (POST, PUT,
+PATCH, DELETE) to the demo shelter needs the login of a member of the demo shelter.
+
+## Login and session
+
+- `POST /auth/login` with `{"email": "...", "password": "..."}`. The email ignores case and the
+  spaces at the ends. A wrong email and a wrong password give the same 401
+  `Wrong email or password`.
+- The answer sets the cookie `pawkind_session`: HttpOnly, Secure, SameSite=Lax, Path=/, for
+  12 hours. The cookie has a random token. The database has only the SHA-256 hash of the token.
+- `GET /auth/me` gives `{"email", "role", "shelter_id", "shelter_name", "shelter_status"}`. The
+  role is `shelter_member` or `moderator`. The `shelter_status` is `waiting_for_review` or
+  `approved`. The three shelter fields of the moderator are `null`.
+- `POST /auth/logout` deletes the session in the database and removes the cookie.
+- The passwords are argon2id hashes. No password and no session token is in the logs or in an
+  API answer. On `/auth`, a 422 answer does not show the input.
+
+## Sign-up and review
+
+- `POST /auth/signup` with `{"shelter_name": "...", "email": "...", "password": "..."}` and no
+  other field (#2215). The name has 1 to 200 characters, the password 12 to 1,024. The answer is
+  201 with the same body as `GET /auth/me`, and it sets the same session cookie as the login.
+- The sign-up makes a new shelter with the status `waiting_for_review`, and its first member.
+  The id (`shelter_id`) of the new shelter is the name in ASCII with a random end, for example
+  `happy-tails-ipoh-3f9a1c`. The shelter has no location.
+- An email that has an account (a member or the moderator) gives 409
+  `An account with this email exists`, and the API makes no shelter and no member. This answer
+  shows that the email has an account; B-62 asks for this clear error.
+- `POST /shelters/{shelter_id}/publish` is the publish of a campaign of the own dashboard. The
+  campaign stays in the browser tab (#2302, #2366), so the API keeps no campaign. The API gives
+  204 when the shelter is approved, and 403 `Waiting for review` when it is not.
+- The seed shelters are approved. Until the review screen exists (B-26), the moderator approves
+  a shelter with a command. In `services/api`, with `DATABASE_URL` set:
+
+```sh
+# The shelters that wait for review: id, name and the email of the member.
+uv run python -m app.auth waiting
+# Approve one shelter. After this, its members can publish.
+uv run python -m app.auth approve --shelter happy-tails-ipoh-3f9a1c
+```
+
+No email is sent: the factory has no mail service.
+
+## Web app
+
+The browser never calls the API. The server of the web app (`apps/web`) calls the API with
+`API_URL`:
+
+- `/{locale}/shelters/login` posts the email and the password to `POST /auth/login` in a server
+  action. The web app keeps the same cookie `pawkind_session` on its own origin, HttpOnly, Secure,
+  SameSite=Lax. It sends the cookie to the API on each request for a member.
+- `/{locale}/shelters`: with the session of a member, the dashboard of the own shelter. Without
+  login, the links "Log in" and "Try the demo shelter". The moderator has no shelter dashboard.
+- `/{locale}/shelters/demo`: the demo shelter dashboard, without login.
+- The flows of a dashboard (new campaign, draft editor, update) of a member have
+  `?dashboard=own` in the URL, and go back to that dashboard. Without it, they are demo flows.
+  The new campaigns stay in the browser tab, with one sessionStorage key for each dashboard:
+  `pawkind-new-campaigns` for the demo, `pawkind-new-campaigns-{shelter_id}` for a member.
+- "Log out" posts to `POST /auth/logout` and removes the cookie.
+
+## Make an account
+
+A shelter makes its own account with `POST /auth/signup`. A person with access to the database
+makes a member of an existing shelter and the moderator. In `services/api`, with `DATABASE_URL` set:
+
+```sh
+# A member of one shelter:
+uv run python -m app.auth member --shelter paws-haven-kl --email staff@example.org
+# The moderator:
+uv run python -m app.auth moderator --email moderator@example.org
+```
+
+The command asks for the password two times and does not show it (no echo). The password must
+have 12 to 1,024 characters. An email can have one account only, as a member or as the moderator.
+The command writes only `The account EMAIL is ready.` and never the password.

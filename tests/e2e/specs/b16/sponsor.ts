@@ -27,7 +27,7 @@ export async function sponsor(page: Page, use: Input) {
   for (const [name, shelter] of picks) await expect(row(page, `${name} – ${shelter}`)).toHaveText("RM 250");
   await use.press(main.getByRole("button", { name: "Confirm simulated sponsorship" }));
 
-  await expect(page).toHaveURL(/\/en\/sponsors\/confirmation\?ref=SIM-/);
+  await expect(page).toHaveURL(/\/en\/sponsors\/confirmation\?ref=[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/);
   await expect(row(page, "Payment")).toHaveText("Simulated");
   await expect(row(page, "Total")).toHaveText("RM 500");
   await use.press(main.getByRole("link", { name: "Open your sponsor dashboard" }));

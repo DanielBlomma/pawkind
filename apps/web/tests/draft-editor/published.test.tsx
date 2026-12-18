@@ -3,7 +3,7 @@ import { afterEach, beforeEach, expect, test } from "vitest";
 
 import { DraftEditorPage } from "../../components/draftEditor/DraftEditorPage";
 import { NewCampaignCards } from "../../components/NewCampaignCards";
-import { saveNewCampaign } from "../../lib/newCampaignStore";
+import { newCampaignsKey, saveNewCampaign } from "../../lib/newCampaignStore";
 import { publishNewCampaign } from "../../lib/publishCampaign";
 import { renderIn } from "../new-campaign/helpers";
 import { bobby, messages } from "./helpers";
@@ -14,8 +14,8 @@ const parts = { title: "A new leg for Bobby", story: "Bobby likes walks.", need:
 
 test.each(["en", "ms"] as const)("in %s, a published campaign shows Published and a preview only", (locale) => {
   const t = messages[locale];
-  const saved = saveNewCampaign(bobby);
-  publishNewCampaign(saved.id, parts);
+  const saved = saveNewCampaign(bobby, newCampaignsKey);
+  publishNewCampaign(saved.id, parts, newCampaignsKey);
   renderIn(locale, <ul><NewCampaignCards /></ul>);
   const card = screen.getByRole("listitem");
   expect(within(card).getByRole("heading").textContent).toBe(parts.title);

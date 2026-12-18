@@ -10,7 +10,7 @@ import { amountOf } from "./b14t-k3-sum";
 // donate/b14t-k3-donate.spec.ts.
 for (const locale of locales) {
   test(`${locale}: each Raised on the dashboard is the sum of the amounts that its table lists`, async ({ page }) => {
-    await page.goto(`/${locale}/shelters`);
+    await page.goto(`/${locale}/shelters/demo`);
     for (const campaign of published) {
       const table = card(page, campaign.name[locale]).getByRole("table", { name: texts[locale].Shelter.donationsTitle });
       const rows = await table.locator("tbody tr td:nth-child(2)").allInnerTexts();

@@ -12,7 +12,7 @@ for (const locale of locales) {
     const [t, main] = [texts[locale].DraftEditor, page.getByRole("main")];
     const done = noConsoleErrors(page);
     await openDraft(page, locale);
-    await page.goto(`/${locale}/shelters`);
+    await page.goto(`/${locale}/shelters/demo`);
     await tabTo(page, main.getByRole("link", { name: t.editLink }));
     await page.keyboard.press("Enter");
     await expect(main.locator("h1")).toHaveText(t.editTitle);

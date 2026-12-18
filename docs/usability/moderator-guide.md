@@ -173,9 +173,9 @@ verification.
 
 **Start state**
 
-- The prototype is open on the home page. The test person is not logged in. The
-  prototype has no login: "For shelters" opens the dashboard of the demo
-  shelter Paws Haven KL (memory #2302).
+- The prototype is open on the home page. The test person is not logged in and
+  does not need an account: "For shelters", then "Try the demo shelter", opens
+  the dashboard of the demo shelter Paws Haven KL (memory #2302, #2595).
 - The facilitator gives the test person the demo photo file, the demo evidence
   file and the two [fact cards](#fact-cards-for-ts-2). The files are on the
   test device. The test person does not use their own photos or real personal
@@ -192,7 +192,8 @@ verification.
 
 **Expected steps (observer only)**
 
-1. Open "For shelters" and start a new campaign [screen 5].
+1. Open "For shelters", then "Try the demo shelter", and start a new campaign
+   [screen 5].
 2. Step 1 of 3: add the demo photo [screen 5].
 3. Step 2 of 3: enter the facts from card 1, the funding target and the
    evidence file [screen 5].
@@ -378,11 +379,35 @@ not tested in P0.
 
 ## 5. Reset the demo data
 
-The prototype keeps each change of a test person in the browser, not on a
-server. The demo database has only the fixed demo data, and the prototype
-never writes to it. Thus you do not restart the prototype between sessions.
+The prototype keeps most changes of a test person in the browser. Two actions
+also add a record to the demo database of the prototype server:
 
-After each session, do these steps on the test device:
+- A simulated donation (Confirm on the review page of a donation) adds one
+  record: the campaign, the amount, the date and a random key. The raised
+  amount of the campaign on Discover increases.
+- A simulated sponsorship (Confirm on the review page of a sponsorship) adds
+  one record: the amount, the selected campaigns, the date and a random key.
+
+These records have no personal data: no name, no contact details, no company
+name and no card data. They have no link to the test person. The other demo
+data in the database does not change.
+
+After each session, do this step on the computer of the prototype server:
+
+1. Delete the records of the session. In the root folder of the repository,
+   run these commands:
+
+   ```sh
+   set -a; . ./.env; set +a
+   cd services/api
+   uv run python -m app.seed.reset
+   ```
+
+   The command deletes all simulated donations and simulated sponsorships of
+   the prototype. It keeps the fixed demo data, also the demo donations. It
+   prints the number of deleted records. You do not restart the prototype.
+
+Then do these steps on the test device:
 
 1. Close each browser tab of the prototype. This removes the simulated
    receipts, the sponsorships, the new campaigns and the updates (the
@@ -396,10 +421,12 @@ After each session, do these steps on the test device:
 3. Close the browser. This removes the language cookie `NEXT_LOCALE`.
 4. Before the next session, open the prototype in a new tab. The dashboard of
    the shelter must show no new campaign, and the sponsor dashboard must show
-   no sponsorship.
+   no sponsorship. On Discover, the raised amount of each campaign must be the
+   same as before the first session.
 
 On a device of the team, you can also use a private browser window for each
-session. Close the private window after the session to remove all data.
+session. Close the private window after the session to remove all its browser
+data.
 
 ## 6. The automated tests
 

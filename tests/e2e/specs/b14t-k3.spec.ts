@@ -10,7 +10,7 @@ for (const locale of locales) {
   test(`${locale}: each shelter page has only its own controls, and none for the raised amount`, async ({ page }) => {
     const want = expected(locale);
     const seen: Record<string, string[]> = {};
-    await page.goto(`/${locale}/shelters`);
+    await page.goto(`/${locale}/shelters/demo`);
     seen.dashboard = await controls(page);
     await page.goto(`/${locale}/shelters/new`);
     seen.step1 = await controls(page);
@@ -20,14 +20,14 @@ for (const locale of locales) {
     await expect(main(page).getByRole("button", { name: texts[locale].NewCampaign.save })).toBeVisible();
     seen.step3 = await controls(page);
     await main(page).getByRole("button", { name: texts[locale].NewCampaign.save }).click();
-    await expect(page).toHaveURL(`/${locale}/shelters`);
+    await expect(page).toHaveURL(`/${locale}/shelters/demo`);
     expect(await controls(page), "dashboard with a new Draft").toEqual([]);
     await page.goto(`/${locale}${milo.update}`);
     seen.write = await controls(page);
     await toPreview(page, locale, "Text");
     seen.preview = await controls(page);
     expect(seen).toEqual(want);
-    await page.goto(`/${locale}/shelters`);
+    await page.goto(`/${locale}/shelters/demo`);
     await expectDonations(page, locale);
     await expect(main(page).locator("li table")).toHaveCount(published.length);
     await proof(page, locale === "en" ? "k3" : "k3-ms");

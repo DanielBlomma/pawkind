@@ -1,7 +1,7 @@
 import { screen } from "@testing-library/react";
 
 import { DraftEditorPage } from "../../components/draftEditor/DraftEditorPage";
-import { saveNewCampaign, type NewCampaign } from "../../lib/newCampaignStore";
+import { newCampaignsKey, saveNewCampaign, type NewCampaign } from "../../lib/newCampaignStore";
 import { messages, renderIn } from "../new-campaign/helpers";
 
 export { messages };
@@ -20,7 +20,7 @@ export const bobby: Omit<NewCampaign, "id"> = {
 
 /** Saves a campaign in the tab and opens its editor. */
 export function openEditor(locale: "en" | "ms", facts: Omit<NewCampaign, "id"> = bobby) {
-  const saved = saveNewCampaign(facts);
+  const saved = saveNewCampaign(facts, newCampaignsKey);
   renderIn(locale, <DraftEditorPage id={saved.id} />);
   return saved;
 }

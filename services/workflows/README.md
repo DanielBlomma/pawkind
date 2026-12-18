@@ -1,3 +1,104 @@
 # Workflows
 
-The job queue and the typed state machine for background work (PostgreSQL table, no Redis). A later task adds the code.
+The durable job queue and the workflow runner of PawKind. The queue is the PostgreSQL table
+`workflow_runs` (no Redis). The table and its migrations are in `services/api`, because the
+API and the worker use one database with one migration history.
+
+## How it works
+
+- `workflows/model.py`: the typed parts. A `Workflow` has a `kind`, a list of `Node`s, a retry
+  limit (`max_attempts`), a `deadline` for the run and a `retry_delay`. A `Node` has a name, a
+  step function (it gets the `Job` and gives the new data) and the name of the next node.
+- `workflows/queue.py`: `enqueue()` adds a job for a shelter. A job has an idempotency key. A
+  second job with the same key and the same shelter adds no row: `enqueue()` gives the id of the
+  first job, and no work runs again. Two shelters can use the same key.
+- `workflows/worker.py`: the worker takes the oldest job that is ready (with a row lock and
+  `SKIP LOCKED`), and gets a lease (`locked_until`). After each node, it keeps the next node and
+  the data in the table (a checkpoint). After the last node, the same statement sets the end
+  state. When a worker stops, the lease ends, and another worker
+  continues the job at the node of the last checkpoint.
+- `workflows/tools.py`: the tools and the guard. See "Tools and the allowlist".
+- `workflows/history.py`: one entry of the history. See "The history of a run".
+- `workflows/demo.py`: the demo workflow. The node `prepare` counts the words of `data["text"]`
+  with the tool `word_count`. The node `work` fails on purpose up to `data["fail_attempts"]`
+  tries.
+
+The states of a job:
+
+| State       | Meaning                                                                    |
+| ----------- | -------------------------------------------------------------------------- |
+| `queued`    | The job waits for a worker. After a failed try, it waits for `retry_delay`. |
+| `running`   | A worker has the lease.                                                    |
+| `succeeded` | All nodes ran.                                                             |
+| `failed`    | The last try failed. `error` has the exception class or `worker_stopped`.   |
+| `timed_out` | The run passed its deadline, also in its last node. `error` is `deadline`. |
+
+Each try adds 1 to `attempts`, also a try where the worker stopped. `attempts` also is the
+ownership token: a worker that lost its lease cannot change the job any more. The `error` column
+has only a short code, never the exception message, so that no secret goes into the table.
+
+A node must end before the lease ends (default 1 minute). A node must be safe to run again,
+because a worker can stop during a node, and the next worker then runs that node again.
+
+## The history of a run
+
+The column `workflow_runs.history` (JSONB, a list) has one entry for each node that ran. The
+statement that keeps the checkpoint, or the failed try, also adds the entry. Thus a worker that
+lost its lease adds no entry. A node where the worker stopped has no entry, and the next try
+adds its own entry. An entry has:
+
+| Key          | Value                                                              |
+| ------------ | ------------------------------------------------------------------ |
+| `node`       | The name of the node.                                              |
+| `attempt`    | The try (1 for the first try).                                     |
+| `started_at` | The start time of the node (ISO 8601, UTC).                        |
+| `ended_at`   | The end time of the node (ISO 8601, UTC).                          |
+| `result`     | `ok` or `error`.                                                   |
+| `error`      | The exception class name, or `null`.                               |
+| `tools`      | Each tool call: `{"tool": name, "outcome": "called" or "refused"}` |
+
+The history has no secrets, because it never keeps the data of the job, the arguments or results
+of a tool, or the message of an exception. It keeps only codes, names and times.
+
+Do not put secrets in the data of a job, because the `data` column keeps the data as it is. A
+tool reads its keys from the environment.
+
+## Tools and the allowlist
+
+A step gets the job and a `Toolbox`, and calls a tool with `tools.call(name, args)`. The worker
+has all the tools (`TOOLS` in `workflows/tools.py`). A workflow can call only the names in its
+`tools` (the allowlist). The guard refuses each other name: the tool does not run, the call gets
+`ToolRefused`, and the history records `refused`. When `ToolRefused` comes out of the node, the
+job stops at once as `failed` with the error `ToolRefused`, because a new try gives the same
+refusal.
+
+Text in uploaded content is untrusted. Only the code of the workflow sets the allowlist, and only
+the code of a node selects the name of a tool. Never take the name of a tool or the allowlist
+from the data of a job.
+
+## Run the worker
+
+PostgreSQL must run, and `DATABASE_URL` must be in the environment, with the newest schema (see
+"API database" in the README at the root). From `services/workflows`:
+
+```sh
+uv sync
+PYTHONPATH=../api uv run python -m workflows
+```
+
+`PYTHONPATH=../api` is necessary, because the worker uses the models of `services/api`. Push
+Ctrl+C to stop the worker. A job that it did not finish continues in the next worker after the
+lease ends.
+
+## Run the tests
+
+The tests make a new database for each test on the `DATABASE_URL` server, with the migrations of
+`services/api`, and delete it after the test. Without `DATABASE_URL` the tests skip, but in CI
+they fail. From `services/workflows`:
+
+```sh
+uv run ruff check
+uv run ruff format --check
+uv run mypy
+uv run pytest
+```

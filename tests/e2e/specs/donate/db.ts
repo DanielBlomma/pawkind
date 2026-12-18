@@ -22,14 +22,8 @@ export const recordsOfKey = (key: string): DonationRecord[] => JSON.parse(python
 /** The donation records in the database of the API with this id (the receipt reference). */
 export const recordsWithId = (reference: string): DonationRecord[] => JSON.parse(python(select, "id", reference));
 
-const reset = `
-import os
-from sqlalchemy import create_engine, text
-with create_engine(os.environ["DATABASE_URL"]).begin() as c:
-    c.execute(text("DELETE FROM donation_simulations WHERE idempotency_key IS NOT NULL"))
-`;
-
-/** Deletes the donations of the e2e tests. They have an idempotency key; the seed donations have none. */
+/** Deletes the donations and sponsorships of the e2e tests (is_demo false). The seed stays.
+ * It is the same reset command as the facilitator uses (docs/usability/moderator-guide.md). */
 export function deleteTestDonations() {
-  python(reset);
+  execFileSync("uv", ["run", "python", "-m", "app.seed.reset"], { cwd: api, stdio: "pipe" });
 }

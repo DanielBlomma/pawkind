@@ -30,7 +30,7 @@ for (const locale of locales) {
       const main = page.getByRole("main");
       await saveSettings(page, settingModes[1].storage);
       await page.setViewportSize({ width, height: 700 });
-      await page.goto(`/${locale}/shelters`);
+      await page.goto(`/${locale}/shelters/demo`);
       expect(await broken(page)).toEqual([]);
       await page.goto(`/${locale}/shelters/new`);
       await main.getByLabel(t.photoLabel).setInputFiles(await photo(page));

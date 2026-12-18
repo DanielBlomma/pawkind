@@ -11,7 +11,8 @@ for (const locale of locales) {
   test(`${locale}: For shelters opens the dashboard without login, with each campaign, its photo and its status as text`, async ({ page }) => {
     await page.goto(`/${locale}`);
     await page.getByRole("navigation", { name: text.Header.mainNav }).getByRole("link", { name: text.Nav.shelters }).click();
-    await expect(page).toHaveURL(`/${locale}/shelters`);
+    await page.getByRole("main").getByRole("link", { name: text.ShelterStart.tryDemo }).click();
+    await expect(page).toHaveURL(`/${locale}/shelters/demo`);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(text.Shelter.title);
     await expect(page.getByText(text.Shelter.noLogin)).toBeVisible();
     await expect(page.getByText("Paws Haven KL, Kuala Lumpur")).toBeVisible();
@@ -22,7 +23,7 @@ for (const locale of locales) {
       const card = cards.nth(index);
       await expect(card.getByRole("heading", { level: 3 })).toHaveText(campaign.name[locale]);
       await expect(card.getByText(text.Shelter.status[campaign.status], { exact: true })).toBeVisible();
-      await expect(card.getByText("Demo", { exact: true })).toBeVisible();
+      await expect(card.locator("p.demo-label")).toHaveText("Demo");
       // The photo loaded and shows at full width of the card.
       const image = card.locator("img");
       await expect(image).toBeVisible();

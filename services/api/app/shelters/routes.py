@@ -1,0 +1,62 @@
+from decimal import Decimal
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy.orm import Session
+
+from app.auth.scope import ShelterScope
+from app.campaigns.schemas import ErrorOut
+from app.db.session import get_session
+from app.shelters import queries
+from app.shelters.schemas import CampaignDonations, DonationOut
+
+router = APIRouter(prefix="/shelters", tags=["shelters"])
+SessionDep = Annotated[Session, Depends(get_session)]
+
+
+@router.get(
+    "/{shelter_id}/campaigns/{campaign_id}/donations",
+    responses={
+        401: {"model": ErrorOut, "description": "Login required (not for the demo shelter)."},
+        403: {"model": ErrorOut, "description": "The login is not of this shelter."},
+        404: {"model": ErrorOut, "description": "The shelter has no such campaign."},
+    },
+)
+def campaign_donations(
+    shelter: ShelterScope, campaign_id: str, session: SessionDep
+) -> CampaignDonations:
+    """The recorded donations of one campaign of the shelter, newest first, and the raised amount.
+
+    Only a member of the shelter can read it, and everyone can read the demo shelter (B-19).
+    An unknown campaign and a campaign of another shelter give the same 404.
+    """
+    campaign = queries.owned_campaign(session, shelter, campaign_id)
+    if campaign is None:
+        raise HTTPException(status_code=404, detail="Campaign not found")
+    # One read of the rows: the raised amount is their sum, so it always agrees with the list.
+    # It is the same sum as Campaign.raised_amount of the public campaign data.
+    rows = queries.donations(session, campaign)
+    raised = sum((row.amount for row in rows), Decimal(0))
+    listed = [
+        DonationOut(created_at=row.created_at, amount=float(row.amount), demo=row.is_demo)
+        for row in rows
+    ]
+    return CampaignDonations(campaign_id=campaign.slug, raised=float(raised), donations=listed)
+
+
+@router.post(
+    "/{shelter_id}/publish",
+    status_code=204,
+    responses={
+        401: {"model": ErrorOut, "description": "Login required."},
+        403: {"model": ErrorOut, "description": "Not of this shelter, or waiting for review."},
+    },
+)
+def publish(shelter: ShelterScope, session: SessionDep) -> None:
+    """Let a member of the shelter publish a campaign. 204 when the moderator approved the shelter.
+
+    A shelter that waits for review gets 403 (B-62). The campaign itself stays in the browser tab
+    (#2302, #2366), so the API keeps no campaign here.
+    """
+    if queries.review_status(session, shelter) != "approved":
+        raise HTTPException(status_code=403, detail="Waiting for review")

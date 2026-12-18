@@ -10,7 +10,7 @@ for (const locale of locales) {
     const t = texts[locale].NewCampaign;
     const main = page.getByRole("main");
     const key = (name: string) => page.keyboard.press(name);
-    await page.goto(`/${locale}/shelters`);
+    await page.goto(`/${locale}/shelters/demo`);
     await tabTo(page, main.getByRole("link", { name: t.title }));
     await key("Enter");
     await choose(page, main.getByLabel(t.photoLabel), await photo(page));
@@ -34,7 +34,7 @@ for (const locale of locales) {
     await key("Enter");
     await tabTo(page, main.getByRole("button", { name: t.save }));
     await key("Enter");
-    await expect(page).toHaveURL(`/${locale}/shelters`);
+    await expect(page).toHaveURL(`/${locale}/shelters/demo`);
     await expect(main.locator("li").first()).toContainText(`Luna · ${t.species.dog}`);
     done();
   });

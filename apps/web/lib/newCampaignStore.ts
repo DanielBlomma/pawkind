@@ -38,18 +38,18 @@ export function parseNewCampaigns(stored: string | null | undefined): NewCampaig
 }
 
 /** The stored text, or null when the browser does not allow it. */
-export function readStoredNewCampaigns(): string | null {
+export function readStoredNewCampaigns(key: string): string | null {
   try {
-    return sessionStorage.getItem(newCampaignsKey);
+    return sessionStorage.getItem(key);
   } catch {
     return null;
   }
 }
 
-/** Keeps a campaign as the first of the list. It throws when the storage is blocked or full. */
-export function saveNewCampaign(campaign: Omit<NewCampaign, "id">): NewCampaign {
+/** Keeps a campaign first in the list. It throws when the storage is blocked or full. The key is of a dashboard. */
+export function saveNewCampaign(campaign: Omit<NewCampaign, "id">, key: string): NewCampaign {
   const saved: NewCampaign = { id: crypto.randomUUID(), ...campaign };
-  const list = [saved, ...parseNewCampaigns(sessionStorage.getItem(newCampaignsKey))];
-  sessionStorage.setItem(newCampaignsKey, JSON.stringify(list));
+  const list = [saved, ...parseNewCampaigns(sessionStorage.getItem(key))];
+  sessionStorage.setItem(key, JSON.stringify(list));
   return saved;
 }
