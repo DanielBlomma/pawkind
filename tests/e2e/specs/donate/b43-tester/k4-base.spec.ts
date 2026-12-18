@@ -1,6 +1,8 @@
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
 
-import { locales } from "./share";
+import { test } from "../../consoleErrors";
+import { receiptRef } from "../steps";
+import { locales } from "../../b43-tester/share";
 
 // B-43 K4 keeps a rule that was true before: the donation flow loads nothing from another host.
 // This test does not need the share action, so it passes on the base and fails when a page adds a social pixel.
@@ -11,7 +13,7 @@ for (const l of locales) {
     await page.goto(`/${l}/campaigns/milo-vaccines/donate/review?amount=20`);
     await page.waitForLoadState("networkidle");
     await page.locator("main form button").click();
-    await expect(page).toHaveURL(/\/donate\/receipt\?ref=SIM-/);
+    await receiptRef(page);
     await expect(page.locator("main h1")).toBeVisible();
     await page.waitForLoadState("networkidle");
     const origin = new URL(page.url()).origin;

@@ -199,6 +199,19 @@ pnpm --filter @pawkind/e2e exec playwright install chromium
 pnpm e2e
 ```
 
+A simulated donation adds to the raised amount in the API database. Thus the Playwright projects
+run in this sequence:
+
+1. `reset-first` deletes the donations of earlier e2e runs. The seed donations stay.
+2. `chromium` runs the specs that do not make a donation. They read the seed amounts.
+3. `donations` runs the specs that make a donation (`specs/donate/` and `specs/b9.spec.ts`), one
+   at a time. Put each new spec that pushes Confirm on the review page in `specs/donate/`.
+4. `reset-last` deletes the donations of the e2e run again.
+5. `db` runs the specs that change the demo data (`specs/b20t/db/`).
+
+A project runs all the projects before it. To run only one file, add `--no-deps`, for example
+`pnpm --filter @pawkind/e2e exec playwright test --no-deps specs/donate/journey`.
+
 ## Continuous integration
 
 `.github/workflows/ci.yml` runs on each pull request and on each push to `main`. It has four
