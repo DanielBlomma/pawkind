@@ -4,7 +4,7 @@ import { afterEach, beforeEach } from "vitest";
 
 import { DonateReceiptPage } from "../components/DonateReceiptPage";
 import { findCampaignView } from "../lib/campaigns";
-import { saveReceipt } from "../lib/receipts";
+import { saveReceipt } from "../lib/saveReceipt";
 import en from "../messages/en.json";
 import ms from "../messages/ms.json";
 

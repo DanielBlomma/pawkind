@@ -161,6 +161,8 @@
     "confirm": "Confirm simulated donation",
     "confirming": "Confirming…",
     "confirmError": "We could not confirm the donation, because this browser does not let the demo keep the receipt. Try again.",
+    "apiRejected": "We could not record this donation. No money moved. Go back to the amount and try again.",
+    "apiUnavailable": "We cannot reach the demo server now. No money moved. Try again, or go back to the amount.",
     "receiptPageTitle": "Simulated receipt",
     "receiptTitle": "Thank you for your donation",
     "receiptIntro": "This is your simulated receipt. No real money moved, and this is not a tax receipt.",

@@ -1,10 +1,11 @@
 import { defineConfig, devices } from "@playwright/test";
 
-// The app runs on the first port of the port block of the agent (E2E_PORT_BASE), else on 11000. The API runs on the
-// next port. The API needs DATABASE_URL (README "API database").
+// The app runs on E2E_PORT_BASE, else on 11000, and the API on the next port. The API needs DATABASE_URL (README).
 const port = Number(process.env.E2E_PORT_BASE ?? 11000);
 const baseURL = `http://127.0.0.1:${port}`;
 const apiURL = `http://127.0.0.1:${port + 1}`;
+const use = { ...devices["Desktop Chrome"] };
+const donations = /specs\/(donate\/.*\.spec\.ts|b9\.spec\.ts)$/;
 
 export default defineConfig({
   testDir: "./specs",
@@ -12,10 +13,13 @@ export default defineConfig({
   forbidOnly: Boolean(process.env.CI),
   reporter: process.env.CI ? "github" : "list",
   use: { baseURL },
+  // In sequence, because a donation changes the raised amounts (README). To run one file, add --no-deps.
   projects: [
-    { name: "chromium", use: { ...devices["Desktop Chrome"] }, testIgnore: /b20t\/db\// },
-    // The specs that change the database of the API run alone, after the others.
-    { name: "db", use: { ...devices["Desktop Chrome"] }, testMatch: /b20t\/db\/.*\.spec\.ts$/, dependencies: ["chromium"] },
+    { name: "reset-first", testMatch: /donate\/reset\.ts$/ },
+    { name: "chromium", use, testIgnore: [/b20t\/db\//, donations], dependencies: ["reset-first"] },
+    { name: "donations", use, testMatch: donations, workers: 1, dependencies: ["chromium"] },
+    { name: "reset-last", testMatch: /donate\/reset\.ts$/, dependencies: ["donations"] },
+    { name: "db", use, testMatch: /b20t\/db\/.*\.spec\.ts$/, dependencies: ["reset-last"] },
   ],
   webServer: [
     {

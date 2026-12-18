@@ -3,11 +3,12 @@ from datetime import date
 from decimal import Decimal
 from typing import Any
 
-from sqlalchemy import CheckConstraint, ForeignKey, String, UniqueConstraint, text
+from sqlalchemy import CheckConstraint, ForeignKey, String, UniqueConstraint, func, select
 from sqlalchemy.dialects.postgresql import JSONB
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, column_property, declared_attr, mapped_column
 
 from app.db.base import TenantRecord
+from app.db.models.money import DonationSimulation
 from app.db.types import LocalText, Money
 
 CAMPAIGN_STATUSES = ("draft", "in_review", "published")
@@ -30,7 +31,16 @@ class Campaign(TenantRecord):
     verification: Mapped[dict[str, str] | None] = mapped_column(LocalText)
     story: Mapped[dict[str, str] | None] = mapped_column(LocalText)
     target_amount: Mapped[Decimal | None] = mapped_column(Money)
-    raised_amount: Mapped[Decimal] = mapped_column(Money, server_default=text("0"))
+
+    # The raised amount is always the sum of the simulated donations of the campaign (B-21).
+    @declared_attr
+    def raised_amount(cls) -> Mapped[Decimal]:
+        return column_property(
+            select(func.coalesce(func.sum(DonationSimulation.amount), 0))
+            .where(DonationSimulation.campaign_id == cls.id)
+            .correlate_except(DonationSimulation)
+            .scalar_subquery()
+        )
 
 
 class CampaignRevision(TenantRecord):
