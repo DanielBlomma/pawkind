@@ -12,7 +12,11 @@ export default defineConfig({
   forbidOnly: Boolean(process.env.CI),
   reporter: process.env.CI ? "github" : "list",
   use: { baseURL },
-  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+  projects: [
+    { name: "chromium", use: { ...devices["Desktop Chrome"] }, testIgnore: /b20t\/db\// },
+    // The specs that change the database of the API run alone, after the others.
+    { name: "db", use: { ...devices["Desktop Chrome"] }, testMatch: /b20t\/db\/.*\.spec\.ts$/, dependencies: ["chromium"] },
+  ],
   webServer: [
     {
       // The newest schema and the demo data (a second seed adds no duplicates), then the API.
