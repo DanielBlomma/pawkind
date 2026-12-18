@@ -1,8 +1,9 @@
 import { expect, type Page } from "@playwright/test";
 
-import { cutContent, textOutsideOfPage } from "./cut";
+import { cutContent } from "./cut";
 import { cutFileFields } from "./fileField";
 import { imageFaults } from "./images";
+import { textOutsideOfPage } from "./outside";
 import { overlaps } from "./overlap";
 import { smallTargets } from "./targets";
 
