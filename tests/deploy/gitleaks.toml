@@ -1,0 +1,8 @@
+# gitleaks rules for tests/deploy/k4-secrets.sh: the default rules, but a uuid is not a secret.
+# The tests use fixed uuids as idempotency keys (for example "Idempotency-Key": "8d1c...").
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "A uuid (an idempotency key in a test) is not a secret"
+regexes = ['''^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$''']
