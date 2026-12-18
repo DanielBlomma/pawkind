@@ -2,11 +2,11 @@ import { StatusMessage } from "@pawkind/design-system";
 import { useTranslations } from "next-intl";
 import { useId } from "react";
 
-import type { CampaignView } from "../lib/campaigns";
+import type { PublicView } from "../lib/publicCampaign";
 import { SponsorOpportunityCard } from "./SponsorOpportunityCard";
 
 interface Props {
-  shown: CampaignView[];
+  shown: PublicView[];
   selected: string[];
   error: boolean;
   onToggle: (id: string, checked: boolean) => void;
