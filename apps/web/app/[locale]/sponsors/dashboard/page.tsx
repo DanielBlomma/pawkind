@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { SponsorDashboardPage } from "../../../../components/SponsorDashboardPage";
+import type { Locale } from "../../../../i18n/routing";
+import { fetchCampaigns } from "../../../../lib/campaignApi";
+import { noFilters } from "../../../../lib/campaigns";
 
 interface Props {
   params: Promise<{ locale: string }>;
@@ -13,9 +16,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: `${t("Sponsors.dashboardPageTitle")} – ${t("Metadata.title")}` };
 }
 
-/** The sponsor dashboard. The sponsorships come from the storage of the browser tab. */
+/** The sponsor dashboard. The sponsorships come from the storage of the browser tab, the progress from the API. */
 export default async function SponsorDashboard({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
-  return <SponsorDashboardPage />;
+  return <SponsorDashboardPage initial={await fetchCampaigns(noFilters, locale as Locale)} />;
 }

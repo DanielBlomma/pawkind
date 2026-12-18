@@ -93,24 +93,6 @@
     "sterilisation": "Pemandulan",
     "rescue": "Penyelamatan"
   },
-  "Demo": {
-    "title": "Bantu haiwan dalam beberapa langkah",
-    "intro": "Pilih jumlah, semak dan sahkan. Anda boleh tukar bahasa dan tema di bahagian atas halaman.",
-    "noticeTitle": "Halaman demo",
-    "noticeText": "Halaman ini menggunakan data demo. Semua bayaran ialah simulasi. Tiada wang sebenar dipindahkan.",
-    "demoLabel": "Demo",
-    "storyTitle": "Milo perlukan vaksin",
-    "storyText": "Milo ialah kucing muda di sebuah pusat perlindungan haiwan di Kuala Lumpur. Pusat itu perlukan wang untuk vaksinnya.",
-    "target": "Sasaran: {amount}",
-    "raised": "Terkumpul: {amount}",
-    "amountLegend": "Pilih jumlah",
-    "messageLabel": "Mesej kepada pusat perlindungan (pilihan)",
-    "messageHint": "Demo ini tidak menghantar mesej.",
-    "anonymousLabel": "Jangan tunjukkan nama saya",
-    "submit": "Derma {amount} (simulasi)",
-    "resultTitle": "Derma simulasi",
-    "resultText": "Anda memilih {amount} untuk Milo. Ini ialah simulasi. Tiada wang dipindahkan."
-  },
   "Campaign": {
     "demoLabel": "Demo",
     "imageAlt": "{species, select, cat {Lukisan demo seekor kucing, bukan foto {animal}} dog {Lukisan demo seekor anjing, bukan foto {animal}} rabbit {Lukisan demo seekor arnab, bukan foto {animal}} other {Lukisan demo, bukan foto {animal}}}",
