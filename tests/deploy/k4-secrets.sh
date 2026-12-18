@@ -19,6 +19,11 @@ files() { git ls-files -co --exclude-standard -z; }
 history() { git log --all -p --no-color --no-ext-diff; }
 # shellcheck disable=SC2329
 tree() { files | xargs -0 cat 2>/dev/null; }
+# shellcheck disable=SC2329
+logs() { find "$LOG_DIR" -type f -exec cat {} +; }
+LOG_DIR=${1:-}
+sources=(history tree)
+[ -z "$LOG_DIR" ] || sources+=(logs)
 
 # 1. gitleaks (keys, tokens, private keys, passwords) on each commit of all branches and on the work tree.
 if gitleaks git /repo --log-opts=--all; then echo "ok   gitleaks: no secret in the commits of all branches"
@@ -35,9 +40,9 @@ for source in history tree; do
   done
 done
 
-# 3. Database URLs with a password. Only the throwaway CI password and placeholders are allowed.
+# 3. Database URLs with a password, also in the logs. Only the throwaway CI password and placeholders are allowed.
 known='postgresql\+psycopg://(pawkind:pawkind-ci|USER:PASSWORD|\$\{POSTGRES_USER\}:\$\{POSTGRES_PASSWORD\})@'
-for source in history tree; do
+for source in "${sources[@]}"; do
   bad=$($source | grep -aoE 'postgres(ql)?(\+[a-z0-9]+)?://[^:/@ "]+:[^@ "]+@' | sort -u | grep -vxEc "$known")
   if [ "$bad" = 0 ]; then echo "ok   database URLs in the $source: only the CI and placeholder passwords"
   else fail "database URLs in the $source: $bad with an unknown password"; fi
