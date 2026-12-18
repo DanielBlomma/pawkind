@@ -23,7 +23,7 @@ export function SponsorRecommendations({ items, selected, onToggle, disabled }: 
       <h2 id={headingId}>{t("recommendedTitle")}</h2>
       <p>{items.length > 0 ? t("recommendedIntro") : t("recommendedNone")}</p>
       {items.length > 0 ? (
-        <ol className="browse-list sponsor-list">
+        <ol className="browse-list">
           {items.map((item) => (
             <SponsorRecommendationCard
               key={item.view.campaign.id}
