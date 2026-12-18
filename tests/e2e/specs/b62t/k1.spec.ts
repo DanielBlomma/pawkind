@@ -4,7 +4,7 @@ import { test } from "../consoleErrors";
 import { texts } from "../b19/login";
 import { picture, widths } from "../b19t/steps";
 import { newShelter, signupForm, submitSignup } from "../b62/signup";
-import { review, waitingIdOf } from "./review";
+import { approve, waitingIdOf } from "./review";
 
 const t = texts.en.Shelter;
 
@@ -33,7 +33,7 @@ for (const width of widths) {
     await picture(page, `k1-${width}`);
 
     // After the approve command, the status goes.
-    review("approve", "--shelter", waitingIdOf(shelter.email));
+    approve(waitingIdOf(shelter.email));
     await page.reload();
     await expect(main.getByText(shelter.name, { exact: true })).toBeVisible();
     await expect(main.getByText(t.waiting)).toHaveCount(0);
