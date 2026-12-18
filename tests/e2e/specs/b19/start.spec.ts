@@ -3,17 +3,17 @@ import { expect } from "@playwright/test";
 import { test } from "../consoleErrors";
 import { locales, loginForm, texts } from "./login";
 
-/** B-19: "For shelters" without login shows Log in and Try the demo shelter (#2595). */
+/** B-19 and B-62: "For shelters" without login shows Sign up, Log in and Try the demo shelter (#2595). */
 for (const locale of locales) {
   const t = texts[locale];
 
-  test(`${locale}: For shelters shows Log in and Try the demo shelter, and the demo opens without login`, async ({ page }) => {
+  test(`${locale}: For shelters shows Sign up, Log in and Try the demo shelter, and the demo opens without login`, async ({ page }) => {
     const main = page.getByRole("main");
     await page.goto(`/${locale}`);
     await page.getByRole("navigation", { name: t.Header.mainNav }).getByRole("link", { name: t.Nav.shelters }).click();
     await expect(page).toHaveURL(`/${locale}/shelters`);
     await expect(main.getByRole("heading", { level: 1 })).toHaveText(t.Nav.shelters);
-    await expect(main.getByRole("link")).toHaveText([t.ShelterStart.logIn, t.ShelterStart.tryDemo]);
+    await expect(main.getByRole("link")).toHaveText([t.ShelterStart.signUp, t.ShelterStart.logIn, t.ShelterStart.tryDemo]);
 
     await main.getByRole("link", { name: t.ShelterStart.tryDemo }).click();
     await expect(page).toHaveURL(`/${locale}/shelters/demo`);
