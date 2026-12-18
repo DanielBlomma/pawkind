@@ -4,8 +4,8 @@ import { test } from "../consoleErrors";
 import { saveSettings, settingModes } from "../pages";
 import { makeMember } from "../b19/accounts";
 import { locales, openLogin, texts } from "../b19/login";
-import { sendAgain, sendEmpty } from "./again";
-import { checkPage, paste, picture, widths } from "./steps";
+import { loginPictures, sendAgain, sendEmpty } from "./again";
+import { checkPage, paste, widths } from "./steps";
 
 test.use({ permissions: ["clipboard-read", "clipboard-write"] });
 
@@ -30,7 +30,7 @@ for (const width of widths) for (const mode of settingModes) for (const locale o
     await expect(form.password).toHaveValue("");
     await expect(form.password).toBeFocused();
     await checkPage(page);
-    if (mode.name === "standard") await picture(page, `k4-${locale === "en" ? "" : "ms-"}${width}`);
+    await loginPictures(page, locale, mode.name === "standard", width);
 
     await sendAgain(page, `x${email}`, password);
     await expect(form.password).toHaveValue("");

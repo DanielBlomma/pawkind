@@ -18,9 +18,8 @@ def matrix() -> list[list[str]]:
 
 
 def endpoints() -> set[str]:
-    """Each "METHOD /path" of the app. HEAD of a GET path is a part of that GET."""
-    found = {f"{method} {path}" for method, path, _ in routes(app)}
-    return {e for e in found if not (e.startswith("HEAD ") and "GET" + e[4:] in found)}
+    """Each "METHOD /path" of the app, also each HEAD."""
+    return {f"{method} {path}" for method, path, _ in routes(app)}
 
 
 def test_each_endpoint_of_the_api_has_a_row_and_each_row_is_an_endpoint() -> None:

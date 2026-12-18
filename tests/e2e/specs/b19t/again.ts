@@ -1,6 +1,6 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 
-import { checkPage, paste, tabTo } from "./steps";
+import { checkPage, paste, picture, tabTo } from "./steps";
 
 type Form = { email: Locator; password: Locator };
 
@@ -26,4 +26,10 @@ export async function sendAgain(page: Page, email: string, password: string) {
   await page.keyboard.press("Tab");
   await paste(page, password);
   await page.keyboard.press("Enter");
+}
+
+/** The login pictures: locale, mode and width in the name. en standard is also k4-WIDTH. */
+export async function loginPictures(page: Page, locale: string, standard: boolean, width: number) {
+  await picture(page, `k4-${locale}-${standard ? "standard" : "all-settings"}-${width}`);
+  if (locale === "en" && standard) await picture(page, `k4-${width}`);
 }
