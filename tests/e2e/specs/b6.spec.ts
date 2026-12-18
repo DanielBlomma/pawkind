@@ -634,14 +634,6 @@ for (const viewport of widths) {
         expect((await attributes(page)).view).toBe("simple");
       }
 
-      // The simulated donation on Discover.
-      await page.getByRole("radio", { name: /RM\s50/ }).check();
-      await page.getByRole("textbox", { name: /Message to the shelter/ }).fill("For Milo");
-      await page.getByRole("checkbox", { name: "Do not show my name" }).check();
-      await page.getByRole("button", { name: /Donate RM\s50/ }).click();
-      await expect(page.getByText(/You chose RM\s50 for Milo/)).toBeVisible();
-      await shot(page, `k6-discover-${viewport.width}`);
-
       // The user can switch the simplified view off again.
       await nav.getByRole("link", { name: "Settings" }).click();
       await page.getByRole("checkbox", { name: "Simplified view" }).uncheck();

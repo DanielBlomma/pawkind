@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { pages, saveReceipt, saveSettings, settingModes } from "./pages";
+import { pages, saveReceipt } from "./pages";
 
 const labels = ["High contrast", "Larger text", "Simplified view", "Reduced motion"] as const;
 
@@ -207,12 +207,4 @@ test.describe("the simplified view", () => {
       });
     }
   }
-});
-
-test("the simplified view keeps the simulated donation of the Discover page", async ({ page }) => {
-  await saveSettings(page, settingModes[1].storage);
-  await page.goto("/en");
-  await page.getByRole("radio", { name: /RM\s50/ }).check();
-  await page.getByRole("button", { name: /Donate RM\s50/ }).click();
-  await expect(page.getByText(/You chose RM\s50 for Milo/)).toBeVisible();
 });

@@ -5,7 +5,7 @@ import ms from "../messages/ms.json";
 
 type Messages = { [key: string]: string | Messages };
 
-/** All keys of a message file as dot paths, for example "Demo.title". */
+/** All keys of a message file as dot paths, for example "Browse.title". */
 function keysOf(messages: Messages, prefix = ""): string[] {
   return Object.entries(messages).flatMap(([key, value]) =>
     typeof value === "string" ? [`${prefix}${key}`] : keysOf(value, `${prefix}${key}.`),
@@ -26,6 +26,6 @@ test("each message key in ms is also in en", () => {
 });
 
 test("the check finds a key that is in en but not in ms", () => {
-  const demoWithoutTitle = Object.fromEntries(Object.entries(ms.Demo).filter(([key]) => key !== "title"));
-  expect(missingKeys(en, { ...ms, Demo: demoWithoutTitle })).toEqual(["Demo.title"]);
+  const browseWithoutTitle = Object.fromEntries(Object.entries(ms.Browse).filter(([key]) => key !== "title"));
+  expect(missingKeys(en, { ...ms, Browse: browseWithoutTitle })).toEqual(["Browse.title"]);
 });

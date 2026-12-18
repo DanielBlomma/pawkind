@@ -1,14 +1,13 @@
 import { expect, test, type Page } from "@playwright/test";
 
 import { shelters } from "../../../apps/web/lib/campaigns";
-import { formatMoney } from "../../../apps/web/lib/money";
 import en from "../../../apps/web/messages/en.json" with { type: "json" };
 import ms from "../../../apps/web/messages/ms.json" with { type: "json" };
 
 type Messages = { [key: string]: string | Messages };
 const messages = { en, ms } as const;
 
-/** All texts of a message file by key, for example "Demo.title". */
+/** All texts of a message file by key, for example "Browse.title". */
 function texts(file: Messages, prefix = ""): [string, string][] {
   return Object.entries(file).flatMap(([key, value]) =>
     typeof value === "string" ? [[`${prefix}${key}`, value] as [string, string]] : texts(value, `${prefix}${key}.`),
@@ -45,15 +44,9 @@ for (const width of [1280, 390]) {
         const response = await page.goto(`/${locale}`);
         expect(response?.status()).toBe(200);
         await expect(page.locator("html")).toHaveAttribute("lang", locale);
-        await page.locator("main form").getByRole("button").last().click(); // Show the result status too.
         await expect(page.getByRole("main").getByRole("status").last()).toBeVisible();
 
         const text = await visibleText(page);
-        // Each text of the demo page comes from the message file of the locale, with the RM amounts.
-        for (const [key, value] of texts(messages[locale].Demo, "Demo.")) {
-          const amount = key === "Demo.target" ? 500 : key === "Demo.raised" ? 120 : 20;
-          expect(text, key).toContain(normal(value.replace("{amount}", formatMoney(amount, locale))));
-        }
         // The Discover page starts with the campaign list, so its h1 is Browse.title.
         await expect(page.getByRole("heading", { level: 1 })).toHaveText(messages[locale].Browse.title);
         // The language links show each language in its own name on each page, and the shelter names are the same
