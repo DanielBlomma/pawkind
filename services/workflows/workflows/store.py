@@ -30,7 +30,7 @@ def checkpoint(connection: Connection, job: Job, node: str | None, lease: timede
     values = {
         "node": node,
         "data": job.data,
-        "state": case((late, "timed_out"), else_="running" if node else "succeeded"),
+        "state": case((late, "timed_out"), else_="running" if node is not None else "succeeded"),
         "error": case((late, "deadline"), else_=None),
         "finished_at": case((ended, func.now()), else_=None),
         "locked_until": case((ended, None), else_=func.now() + lease),
@@ -40,13 +40,15 @@ def checkpoint(connection: Connection, job: Job, node: str | None, lease: timede
 
 
 def fail(connection: Connection, job: Job, error: str, delay: timedelta) -> None:
-    """Try again after the delay, or stop with failed after the last try."""
+    """Try again after the delay. Stop with timed_out after the deadline, or with failed
+    after the last try."""
+    late = RUNS.c.deadline_at <= func.now()
     last = RUNS.c.attempts >= RUNS.c.max_attempts
     values = {
-        "state": case((last, "failed"), else_="queued"),
-        "finished_at": case((last, func.now()), else_=None),
+        "state": case((late, "timed_out"), (last, "failed"), else_="queued"),
+        "finished_at": case((late | last, func.now()), else_=None),
         "run_after": func.now() + delay,
         "locked_until": None,
-        "error": error,
+        "error": case((late, "deadline"), else_=error),
     }
     connection.execute(update(RUNS).where(owned(job)).values(values))

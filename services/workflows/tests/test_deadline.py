@@ -59,3 +59,17 @@ def test_a_last_node_that_ends_after_the_deadline_gives_timed_out(
     assert (job.state, job.error, job.node) == ("timed_out", "deadline", None)
     assert job.finished_at is not None
     assert job.locked_until is None
+
+
+def test_a_node_that_fails_after_the_deadline_gives_timed_out(
+    engine: Engine, shelter: uuid.UUID
+) -> None:
+    prepare, work = FAST_DEMO.nodes
+    workflow = replace(FAST_DEMO, nodes=(prepare, slow(work)), deadline=timedelta(seconds=1))
+    job_id = enqueue(engine, workflow, shelter, "slow-fail", {"fail_attempts": 99})
+
+    assert run_all(worker(engine, workflow)) == 1
+
+    job = row(engine, job_id)
+    assert (job.state, job.error, job.attempts) == ("timed_out", "deadline", 1)
+    assert job.finished_at is not None
