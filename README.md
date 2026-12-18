@@ -9,7 +9,7 @@ rescuers, donors and company sponsors. PawKind is a working name. All payments a
 | ------------------------ | ----------------------------------------------------------- |
 | `apps/web`               | Web app: Next.js (App Router), TypeScript, ESLint, Vitest   |
 | `services/api`           | API: FastAPI on Python 3.12, uv, ruff, mypy, pytest         |
-| `services/workflows`     | Background jobs (later task)                                |
+| `services/workflows`     | Job queue and workflow runner on PostgreSQL (no Redis)      |
 | `packages/design-system` | Shared design system (later task)                           |
 | `ml/notebooks`           | ML notebooks: Python 3.12, uv, Jupyter, ruff, pytest        |
 | `ml/models`              | ML model artifacts (later task)                             |
@@ -181,6 +181,15 @@ uv run mypy
 uv run pytest
 ```
 
+Workflows (from `services/workflows`). See `services/workflows/README.md`:
+
+```sh
+uv run ruff check
+uv run ruff format --check
+uv run mypy
+uv run pytest
+```
+
 ML code (from `ml`). To run the notebook, see `ml/notebooks/README.md`:
 
 ```sh
@@ -214,11 +223,13 @@ A project runs all the projects before it. To run only one file, add `--no-deps`
 
 ## Continuous integration
 
-`.github/workflows/ci.yml` runs on each pull request and on each push to `main`. It has four
+`.github/workflows/ci.yml` runs on each pull request and on each push to `main`. It has five
 jobs:
 
 - `web`: lint, type check, unit tests and build of `apps/web`.
 - `api`: lint, format check, type check, unit tests and database tests of `services/api`, with
+  a PostgreSQL 16 service.
+- `workflows`: lint, format check, type check and database tests of `services/workflows`, with
   a PostgreSQL 16 service.
 - `ml`: lint, format check and unit tests of `ml`. The CI does not download the Kaggle data.
 - `e2e`: Playwright and axe-core tests of `tests/e2e` in Chromium, against the API with the
@@ -233,7 +244,7 @@ Go to **Settings → Branches** (or **Settings → Rules → Rulesets**) and add
 1. Require a pull request before merging.
 2. Require 1 approval.
 3. Dismiss stale pull request approvals when new commits are pushed.
-4. Require status checks to pass before merging. Select the checks `web`, `api`, `ml` and `e2e`.
+4. Require status checks to pass before merging. Select the checks `web`, `api`, `workflows`, `ml` and `e2e`.
    GitHub shows the checks after the CI has run one time.
 5. Require branches to be up to date before merging.
 6. Require conversation resolution before merging.
