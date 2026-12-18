@@ -23,6 +23,7 @@ PAGES = ["discover", "campaign"]
 MAX_BYTES = 300_000
 DESCRIPTION = ["Palette:", "Font:", "Card style:"]
 METADATA = {b"tEXt", b"zTXt", b"iTXt", b"eXIf"}
+CRITICAL = {b"IHDR", b"PLTE", b"IDAT", b"IEND"}
 IMAGE = re.compile(r"!\[[^\]]*\]\(([^)\s]*)\)")
 
 
@@ -49,6 +50,10 @@ def png_error(data: bytes) -> str | None:
     kinds = [kind for kind, _ in found]
     if kinds[0] != b"IHDR" or kinds[-1] != b"IEND" or b"IDAT" not in kinds:
         return f"wrong chunk order {kinds}"
+    if kinds.count(b"IHDR") != 1 or kinds.count(b"IEND") != 1:
+        return "needs exactly one IHDR and one IEND"
+    if unknown := [kind for kind in kinds if kind[:1].isupper() and kind not in CRITICAL]:
+        return f"unknown critical chunk {unknown}"
     if METADATA & set(kinds):
         return "has text or Exif metadata"
     width, height, depth, colour, method, filt, lace = struct.unpack(">IIBBBBB", found[0][1])
