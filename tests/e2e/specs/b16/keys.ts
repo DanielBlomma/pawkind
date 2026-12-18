@@ -28,6 +28,8 @@ export function keys(page: Page): Input {
     },
     async write(field, text) {
       await tabTo(page, field);
+      // The text goes after the text that the field has.
+      await page.keyboard.press("ControlOrMeta+End");
       await page.keyboard.type(text);
     },
     async choose(select, label) {
