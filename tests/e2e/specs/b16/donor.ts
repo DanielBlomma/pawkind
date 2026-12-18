@@ -1,5 +1,6 @@
 import { expect, type Page } from "@playwright/test";
 
+import { receiptRef } from "../donate/steps";
 import type { Input } from "./input";
 import { row } from "./row";
 
@@ -23,10 +24,11 @@ export async function donor(page: Page, use: Input) {
   await expect(main).toContainText("Simulated payment – no real money moves");
   await use.press(main.getByRole("button", { name: "Confirm simulated donation" }));
 
-  await expect(page).toHaveURL(/\/en\/campaigns\/rimau-eye-treatment\/donate\/receipt\?ref=SIM-/);
+  // Since B-21 the reference is the uuid of the API record, also the storage key.
+  const ref = await receiptRef(page, "rimau-eye-treatment");
   await expect(row(page, "Amount")).toHaveText("RM 20");
   await expect(row(page, "Campaign")).toHaveText("Eye treatment for Rimau");
   await expect(row(page, "Payment")).toHaveText("Simulated");
-  const receipts = await page.evaluate(() => Object.values(JSON.parse(sessionStorage.getItem("pawkind-receipts") ?? "{}")));
-  expect(receipts).toHaveLength(1);
+  const receipts = await page.evaluate(() => Object.keys(JSON.parse(sessionStorage.getItem("pawkind-receipts") ?? "{}")));
+  expect(receipts).toEqual([ref]);
 }
