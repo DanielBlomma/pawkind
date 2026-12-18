@@ -1,5 +1,14 @@
 /* Layout of the app shell. Colours come from the design system tokens. Mobile first from 320 CSS px. */
 
+/* Plus Jakarta Sans (SIL OFL 1.1, public/fonts/plus-jakarta-sans-OFL.txt), self-hosted, Latin subset. */
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  src: url("/fonts/plus-jakarta-sans.woff2") format("woff2");
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+
 /* The skip link is hidden until it gets the keyboard focus. */
 .shell-skip-link {
   position: absolute;
@@ -19,8 +28,11 @@
   transform: none;
 }
 
+/* The header is a dark section (pk-dark): forest green with cream text and a marigold Donate button. */
 .shell-header {
   padding: var(--pk-space-3);
+  background: var(--pk-color-surface);
+  color: var(--pk-color-foreground);
   border-block-end: 1px solid var(--pk-color-border);
 }
 
@@ -60,11 +72,16 @@
 
 .shell-brand {
   font-size: 1.25rem;
-  font-weight: 700;
+  font-weight: 800;
 }
 
-.shell-nav {
+.shell-row {
+  align-items: center;
   margin-block-start: var(--pk-space-2);
+}
+
+.shell-donate {
+  text-decoration: none;
 }
 
 .shell-main {
@@ -94,8 +111,19 @@
   outline: none;
 }
 
+/* The footer is near-black (the raised surface of a dark section), with the notice and the links in one line. */
 .shell-footer {
-  padding: var(--pk-space-3);
-  border-block-start: 1px solid var(--pk-color-border);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--pk-space-2) var(--pk-space-4);
+  padding: var(--pk-space-4) var(--pk-space-3);
+  background: var(--pk-color-surface-raised);
+  color: var(--pk-color-foreground);
   overflow-wrap: anywhere;
+}
+
+.shell-footer > p {
+  margin: 0;
 }
