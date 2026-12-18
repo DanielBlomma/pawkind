@@ -24,7 +24,8 @@ class Me(Strict):
     shelter_id: str | None  # The slug of the shelter of a member. None for the moderator.
     shelter_name: str | None
     shelter_status: ReviewStatus | None  # A new shelter waits for review (B-62).
-    # The moderator approves or rejects it (B-26).
+    # The moderator approves or rejects it (B-26). The reason of the rejection, else None.
+    shelter_reason: str | None
 
 
 class SignupIn(Strict):

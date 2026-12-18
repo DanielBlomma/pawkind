@@ -89,9 +89,10 @@ PATCH, DELETE) to the demo shelter needs the login of a member of the demo shelt
   `Wrong email or password`.
 - The answer sets the cookie `pawkind_session`: HttpOnly, Secure, SameSite=Lax, Path=/, for
   12 hours. The cookie has a random token. The database has only the SHA-256 hash of the token.
-- `GET /auth/me` gives `{"email", "role", "shelter_id", "shelter_name", "shelter_status"}`. The
-  role is `shelter_member` or `moderator`. The `shelter_status` is `waiting_for_review`,
-  `approved` or `rejected`. The three shelter fields of the moderator are `null`.
+- `GET /auth/me` gives `{"email", "role", "shelter_id", "shelter_name", "shelter_status",
+  "shelter_reason"}`. The role is `shelter_member` or `moderator`. The `shelter_status` is
+  `waiting_for_review`, `approved` or `rejected`. The `shelter_reason` is the reason of the newest
+  rejection of a rejected shelter, else `null`. The four shelter fields of the moderator are `null`.
 - `POST /auth/logout` deletes the session in the database and removes the cookie.
 - The passwords are argon2id hashes. No password and no session token is in the logs or in an
   API answer. On `/auth`, a 422 answer does not show the input.
