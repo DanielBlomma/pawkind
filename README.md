@@ -147,6 +147,19 @@ test. Without `DATABASE_URL`, `uv run pytest` skips them on your computer. In CI
    RM 5 or above RM 10,000 gives 422. The raised amount of a campaign is the sum of its donation
    records: the seed demo donations and the recorded simulated donations.
 
+5. Record a simulated sponsorship: one amount that splits in equal parts over the campaigns.
+   No money moves, and the request has no company name and no card data:
+
+   ```sh
+   curl -X POST "http://localhost:8000/sponsorships" \
+     -H "Content-Type: application/json" -H "Idempotency-Key: $(uuidgen)" \
+     -d '{"campaign_ids": ["milo-vaccines", "bella-leg-surgery"], "amount": 500}'
+   ```
+
+   The answer has `"simulated": true`. The same key again adds no record. The same key with
+   other campaigns or another amount gives 409. An amount below RM 100 or above RM 50,000 gives
+   422, and an unknown campaign gives 404. A sponsorship does not change the raised amounts.
+
 The OpenAPI schema is at http://localhost:8000/openapi.json, and the API documentation is at
 http://localhost:8000/docs. The contract tests in `services/api/tests/api` check the responses
 against this schema.
