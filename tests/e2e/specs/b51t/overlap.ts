@@ -1,11 +1,9 @@
-/** In the browser: each two visible parts (text lines, controls, images) that overlap, not a part in the other. */
+/** In the browser: each two visible parts (text lines, controls, images) that overlap, not one in the other. */
 export function overlaps() {
-  type Part = { node: Node; rect: DOMRect; name: string };
-  const parts: Part[] = [];
-  // A visually hidden text: 1x1 px or less, overflow hidden and a zero clip.
+  const parts: { node: Node; rect: DOMRect; name: string }[] = [];
+  // Visually hidden: 1x1 px or less, overflow hidden and a zero clip.
   const hidden = (element: Element) => {
-    const box = element.getBoundingClientRect();
-    const style = getComputedStyle(element);
+    const [box, style] = [element.getBoundingClientRect(), getComputedStyle(element)];
     return box.width <= 1 && box.height <= 1 && style.overflow === "hidden" && /^rect\((0px,? ?){4}\)$/.test(style.clip);
   };
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
@@ -17,8 +15,9 @@ export function overlaps() {
     const name = `"${node.textContent.trim().slice(0, 40)}"`;
     for (const rect of range.getClientRects()) parts.push({ node, rect, name });
   }
-  for (const element of document.body.querySelectorAll("a, button, input, select, textarea, img, svg")) {
-    parts.push({ node: element, rect: element.getBoundingClientRect(), name: element.outerHTML.slice(0, 60) });
+  // One box for each line of a link, without the space between the lines.
+  for (const node of document.body.querySelectorAll("a, button, input, select, textarea, img, svg")) {
+    for (const rect of node.getClientRects()) parts.push({ node, rect, name: node.outerHTML.slice(0, 60) });
   }
   const shown = parts.filter(({ rect: r }) => r.width > 1 && r.height > 1 && r.bottom + scrollY > 0);
   const found: string[] = [];
