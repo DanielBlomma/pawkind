@@ -249,7 +249,10 @@
     "simulatedLabel": "Simulated",
     "donationsError": "Sorry, we cannot show the donations now.",
     "raisedHint": "The raised amount is the sum of the recorded donations. You cannot change it.",
-    "writeUpdate": "Write update"
+    "writeUpdate": "Write update",
+    "loggedInAs": "You are logged in as {email}.",
+    "logOut": "Log out",
+    "noDashboard": "This account has no shelter dashboard."
   },
   "NewCampaign": {
     "title": "New campaign",
@@ -373,5 +376,22 @@
     "publish": "Approve and publish",
     "change": "Change the update",
     "publishError": "We could not publish the update, because this browser does not let the demo keep it. Try again."
+  },
+  "Login": {
+    "title": "Log in",
+    "intro": "Log in with the email and the password of your shelter account.",
+    "email": "Email",
+    "password": "Password",
+    "submit": "Log in",
+    "sending": "Logging in…",
+    "errorEmpty": "Enter your email and your password.",
+    "errorWrong": "Wrong email or password. Check them and try again.",
+    "errorUnavailable": "We cannot reach the server now. Try again later."
+  },
+  "ShelterStart": {
+    "intro": "Shelter staff log in to see the dashboard of their shelter.",
+    "logIn": "Log in",
+    "demoText": "No account? Try the dashboard of a demo shelter. You do not need to log in.",
+    "tryDemo": "Try the demo shelter"
   }
 }

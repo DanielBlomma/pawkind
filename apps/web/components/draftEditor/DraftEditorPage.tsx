@@ -3,6 +3,7 @@
 import { useMemo, useSyncExternalStore } from "react";
 
 import { parseNewCampaigns, readStoredNewCampaigns } from "../../lib/newCampaignStore";
+import { useDashboard } from "../DashboardContext";
 import { DraftEditor } from "./DraftEditor";
 import { DraftNotFound } from "./DraftNotFound";
 import { PublishedView } from "./PublishedView";
@@ -15,7 +16,8 @@ const subscribe = () => () => {};
  * control exists before the page scripts run. A published campaign shows only its preview.
  */
 export function DraftEditorPage({ id }: { id: string }) {
-  const stored = useSyncExternalStore(subscribe, readStoredNewCampaigns, () => undefined);
+  const { draftsKey } = useDashboard();
+  const stored = useSyncExternalStore(subscribe, () => readStoredNewCampaigns(draftsKey), () => undefined);
   const campaign = useMemo(
     () => (stored === undefined ? undefined : (parseNewCampaigns(stored).find((item) => item.id === id) ?? null)),
     [stored, id],

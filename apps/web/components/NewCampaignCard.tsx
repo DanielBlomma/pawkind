@@ -3,10 +3,12 @@ import Image from "next/image";
 
 import { Link } from "../i18n/navigation";
 import type { NewCampaign } from "../lib/newCampaignStore";
+import { useDashboard } from "./DashboardContext";
 
 /** One new campaign: a Draft with "Edit draft", or a published preview with "View preview" (B-13). */
 export function NewCampaignCard({ campaign }: { campaign: NewCampaign }) {
   const t = useTranslations();
+  const { query } = useDashboard();
   const published = campaign.status === "published" && campaign.parts;
   const headingId = `new-campaign-${campaign.id}`;
   return (
@@ -21,7 +23,7 @@ export function NewCampaignCard({ campaign }: { campaign: NewCampaign }) {
       <p>{t(published ? "DraftEditor.publishedText" : "Shelter.statusHint.draft")}</p>
       <p>
         {/* The link name stays short. The card heading is its description (#2363). */}
-        <Link href={`/shelters/drafts/${campaign.id}`} className="pk-link draft-link" aria-describedby={headingId}>
+        <Link href={`/shelters/drafts/${campaign.id}${query}`} className="pk-link draft-link" aria-describedby={headingId}>
           {t(published ? "DraftEditor.previewLink" : "DraftEditor.editLink")}
         </Link>
       </p>

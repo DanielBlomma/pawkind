@@ -1,8 +1,8 @@
 import { animals, campaignViews, shelters, type Animal, type LocalText, type Shelter } from "./campaigns";
 
 /**
- * Demo data of the shelter dashboard (screen 5). The demo has no login: "For shelters" opens the dashboard of one
- * demo shelter (decision #2302). Draft and in-review campaigns are not public, so Discover never shows them.
+ * Data of the shelter dashboard (screen 5): the demo shelter (#2302) or the shelter of a member (B-19). Draft and
+ * in-review campaigns are not public, so Discover never shows them.
  */
 
 /** The statuses in the sequence of the workflow. */
@@ -26,7 +26,7 @@ function find<T extends { id: string }>(items: T[], id: string): T {
 
 export const demoShelter: Shelter = find(shelters, demoShelterId);
 
-/** Campaigns that are not public yet. They have no campaign page. */
+/** Campaigns of the demo shelter that are not public yet. They have no campaign page. */
 const unpublished: DashboardCampaign[] = [
   {
     id: "tompok-skin-treatment",
@@ -42,10 +42,15 @@ const unpublished: DashboardCampaign[] = [
   },
 ];
 
-/** The campaigns of the demo shelter: first the unpublished ones, then the public campaigns of the shelter. */
-export const dashboardCampaigns: DashboardCampaign[] = [
-  ...unpublished,
-  ...campaignViews
-    .filter((view) => view.shelter.id === demoShelterId)
-    .map((view) => ({ id: view.campaign.id, name: view.campaign.name, animal: view.animal, status: "published" as const })),
-];
+/** The campaigns of a shelter: first the unpublished ones, then the public campaigns of the shelter. */
+export function shelterCampaigns(shelterId: string): DashboardCampaign[] {
+  return [
+    ...(shelterId === demoShelterId ? unpublished : []),
+    ...campaignViews
+      .filter((view) => view.shelter.id === shelterId)
+      .map((view) => ({ id: view.campaign.id, name: view.campaign.name, animal: view.animal, status: "published" as const })),
+  ];
+}
+
+/** The campaigns of the demo shelter. */
+export const dashboardCampaigns = shelterCampaigns(demoShelterId);

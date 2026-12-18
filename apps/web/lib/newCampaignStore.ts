@@ -17,6 +17,7 @@ export interface NewCampaign {
   status?: "draft" | "published";
 }
 
+/** The key of the demo shelter. A logged-in member has its own key (lib/dashboardScope.ts). */
 export const newCampaignsKey = "pawkind-new-campaigns";
 
 function isNewCampaign(value: unknown): value is NewCampaign {
@@ -37,19 +38,19 @@ export function parseNewCampaigns(stored: string | null | undefined): NewCampaig
   }
 }
 
-/** The stored text, or null when the browser does not allow it. */
-export function readStoredNewCampaigns(): string | null {
+/** The stored text of the key, or null when the browser does not allow it. */
+export function readStoredNewCampaigns(key: string): string | null {
   try {
-    return sessionStorage.getItem(newCampaignsKey);
+    return sessionStorage.getItem(key);
   } catch {
     return null;
   }
 }
 
 /** Keeps a campaign as the first of the list. It throws when the storage is blocked or full. */
-export function saveNewCampaign(campaign: Omit<NewCampaign, "id">): NewCampaign {
+export function saveNewCampaign(campaign: Omit<NewCampaign, "id">, key: string): NewCampaign {
   const saved: NewCampaign = { id: crypto.randomUUID(), ...campaign };
-  const list = [saved, ...parseNewCampaigns(sessionStorage.getItem(newCampaignsKey))];
-  sessionStorage.setItem(newCampaignsKey, JSON.stringify(list));
+  const list = [saved, ...parseNewCampaigns(sessionStorage.getItem(key))];
+  sessionStorage.setItem(key, JSON.stringify(list));
   return saved;
 }

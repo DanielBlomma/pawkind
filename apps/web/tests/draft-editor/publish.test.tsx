@@ -31,5 +31,5 @@ test.each(["en", "ms"] as const)("in %s, the shelter edits each part, sees the p
   const [stored] = parseNewCampaigns(sessionStorage.getItem(newCampaignsKey));
   const parts = { title: "A new leg for Bobby", story: "Bobby likes walks.", need: "The vet bill." };
   expect(stored).toEqual({ ...saved, status: "published", parts });
-  expect(mocks.push).toHaveBeenCalledWith(`/${locale}/shelters`);
+  expect(mocks.push).toHaveBeenCalledWith(`/${locale}/shelters/demo`);
 });

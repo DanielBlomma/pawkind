@@ -172,3 +172,21 @@
 .shelter-donations td[colspan] {
   text-align: start;
 }
+
+/* The login form: one column with a readable width (B-19). */
+.login-form {
+  max-width: 30rem;
+}
+
+.login-form .pk-input {
+  width: 100%;
+}
+
+/* "You are logged in as …" and Log out on the dashboard of a member. */
+.shelter-account {
+  margin-block-end: var(--pk-space-3);
+}
+
+.shelter-account p {
+  overflow-wrap: anywhere;
+}
