@@ -13,7 +13,7 @@ test.describe.configure({ mode: "serial" });
 
 /** The page shows the error. Then the API answers again, and the user pushes Try again. */
 async function tryAgain(page: Page, locale: Locale, check: () => Promise<void>) {
-  await expect(page.locator(".browse-count")).toHaveText(texts[locale].loadError);
+  await expect(page.locator(".browse-count[role=status]")).toHaveText(texts[locale].loadError);
   const server = await startApiAgain();
   try {
     await page.getByRole("button", { name: texts[locale].tryAgain }).click();
