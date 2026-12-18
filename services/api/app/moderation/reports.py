@@ -3,15 +3,28 @@
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.campaigns.schemas import ErrorOut
-from app.db.models import CampaignReport
+from app.db.models import Campaign, CampaignReport
 from app.db.session import get_session
-from app.donations.queries import published_campaign
 from app.moderation.schemas import ReportIn
 
 router = APIRouter(prefix="/campaigns", tags=["reports"])
+
+
+def locked_published(session: Session, slug: str) -> Campaign | None:
+    """The published campaign, locked until the report commits.
+
+    A decision of the moderator locks the same row (app/moderation/decisions.py). Thus a report
+    waits for a rejection and then gives 404, and no report stays open outside the queue.
+    """
+    # PostgreSQL text cannot have a NUL character, so such a slug is unknown.
+    if "\x00" in slug:
+        return None
+    query = select(Campaign).where(Campaign.slug == slug, Campaign.status == "published")
+    return session.scalar(query.with_for_update())
 
 
 @router.post(
@@ -27,7 +40,7 @@ def report(
     The report only adds a record. It never changes the campaign, and its text never starts or
     authorizes an action (#2135).
     """
-    campaign = published_campaign(session, campaign_id)
+    campaign = locked_published(session, campaign_id)
     if campaign is None:
         raise HTTPException(status_code=404, detail="Campaign not found")
     session.add(
