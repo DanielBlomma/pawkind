@@ -10,7 +10,7 @@ import { locales, texts } from "./texts";
 
 const status = ".browse-count[role=status]";
 
-// Criterion 1, error case: API_URL of the web app is the closed B20_API_DOWN_PORT.
+// Criterion 1, error case: API_URL of the web app is the closed port.
 test.skip(!downPort, "Only for the API down run.");
 
 for (const locale of locales) {
