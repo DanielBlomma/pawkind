@@ -7,6 +7,9 @@ import { prepare, prototypePages } from "./prototypePages";
 // The not-found campaign page is a 404 document. consoleErrors removes only the native 404 message of that document.
 test.use({ document404: true });
 
+/** The path and the query without the locale prefix. The same page in another language is not another page. */
+const pageOf = (url: URL) => url.pathname.replace(new RegExp(`^/(${locales.join("|")})(?=/|$)`), "") + url.search;
+
 const links = (page: Page) => page.locator("main a[href]:visible, header nav a[href]:visible");
 
 /** The index of each visible link to another page of the app: first in main, then in the header navigation. */
@@ -18,7 +21,7 @@ async function exits(page: Page) {
   return targets
     .filter(({ href }) => {
       const url = new URL(href);
-      return url.origin === here.origin && url.pathname + url.search !== here.pathname + here.search;
+      return url.origin === here.origin && pageOf(url) !== pageOf(here);
     })
     .sort((a, b) => Number(b.inMain) - Number(a.inMain));
 }
