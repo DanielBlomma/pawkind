@@ -46,6 +46,7 @@ class CampaignCard(Strict):
     cause: Cause
     target: float  # MYR
     raised: float  # MYR
+    verified: bool  # The need has a verification source.
     animal: AnimalOut
     shelter: ShelterOut
 

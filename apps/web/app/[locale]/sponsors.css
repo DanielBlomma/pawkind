@@ -26,3 +26,8 @@
 .sponsor-list .donate-summary {
   margin-block-end: 0;
 }
+
+/* The recommendations (B-31) are above the full list. Their list has its own class, so the selectors of the full list stay. */
+.sponsor-recommended > .browse-list {
+  margin-block: var(--pk-space-3);
+}

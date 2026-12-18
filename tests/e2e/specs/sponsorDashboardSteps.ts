@@ -15,7 +15,7 @@ export async function sponsor(page: Page, locale: "en" | "ms", campaigns: string
   await page.getByRole("main").getByRole("button").last().click();
   await expect(page).toHaveURL(/\/sponsors\/review\?/);
   await page.getByRole("main").getByRole("button").last().click();
-  await expect(page).toHaveURL(/\/sponsors\/confirmation\?ref=SIM-/);
+  await expect(page).toHaveURL(/\/sponsors\/confirmation\?ref=[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/);
 }
 
 /** The lines of each card of the dashboard. formatMoney gives a no-break space. */

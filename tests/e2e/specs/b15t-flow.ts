@@ -8,7 +8,7 @@ export async function sponsor(page: Page, locale: string, ids: string, amount: s
   await page.getByRole("main").getByRole("button").last().click();
   await expect(page).toHaveURL(/\/sponsors\/review\?/);
   await page.getByRole("main").getByRole("button").last().click();
-  await expect(page).toHaveURL(/\/sponsors\/confirmation\?ref=SIM-/);
+  await expect(page).toHaveURL(/\/sponsors\/confirmation\?ref=[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/);
 }
 
 /** The proof pictures at 1280 and 390 CSS px, only when BEVIS_DIR is set. */
