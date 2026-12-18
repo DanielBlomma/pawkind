@@ -1,0 +1,28 @@
+import { expect, type Page } from "@playwright/test";
+
+import { formatMoney } from "../../../../apps/web/lib/money";
+import { proof } from "../b12t-proof";
+import { texts, type Locale } from "./data";
+
+export * from "./data";
+
+/** The donation table of the card that links to the campaign page. */
+export const table = (page: Page, locale: Locale, id: string) =>
+  page
+    .locator("main li")
+    .filter({ has: page.locator(`a[href="/${locale}/campaigns/${id}"]`) })
+    .getByRole("table", { name: texts[locale].title });
+
+/** The dashboard card shows these rows and this raised amount. */
+export async function expectCard(page: Page, locale: Locale, id: string, rows: string[][], raised: number) {
+  const body = table(page, locale, id).locator("tbody tr");
+  const cells = await body.evaluateAll((trs) => trs.map((tr) => [...tr.children].map((td) => td.textContent)));
+  expect(cells).toEqual(rows.length ? rows : [[texts[locale].none]]);
+  await expect(table(page, locale, id).locator("tfoot tr")).toHaveText(texts[locale].raised + formatMoney(raised, locale));
+}
+
+/** No horizontal scroll at the width, then the screenshot. */
+export async function shot(page: Page, name: string, locale: Locale, width: number) {
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  await proof(page, locale === "en" ? name : `${name}-ms`, [width]);
+}
