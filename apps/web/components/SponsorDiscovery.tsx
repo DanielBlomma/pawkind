@@ -3,21 +3,31 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import type { Cause } from "../lib/campaigns";
-import { sponsorOpportunities } from "../lib/sponsorship";
+import type { PublicView } from "../lib/publicCampaign";
+import { idsInList, openCampaigns } from "../lib/sponsorOpportunities";
 import { useHydrated } from "../lib/useHydrated";
 import { SimulationNotice } from "./SimulationNotice";
-import { SponsorAmountField } from "./SponsorAmountField";
 import { SponsorCauseFilter } from "./SponsorCauseFilter";
-import { SponsorChoiceList } from "./SponsorChoiceList";
-import { useSponsorChoice } from "./useSponsorChoice";
+import { SponsorChoiceForm } from "./SponsorChoiceForm";
+import { useCampaignList } from "./useCampaignList";
 
-/** The discovery page. The controls wait for the scripts, else the hydration or a native submit loses the choice. */
-export function SponsorDiscovery({ initialIds = [], initialAmount = "" }: { initialIds?: string[]; initialAmount?: string }) {
+interface Props {
+  initial: PublicView[] | null;
+  initialIds?: string[];
+  initialAmount?: string;
+}
+
+/**
+ * The discovery page. The controls wait for the scripts, else the hydration or a native submit loses the choice.
+ * When the API does not answer, the page shows the status and Try again of Discover.
+ */
+export function SponsorDiscovery({ initial, initialIds = [], initialAmount = "" }: Props) {
   const t = useTranslations();
   const disabled = !useHydrated();
   const [cause, setCause] = useState<Cause | "">("");
-  const choice = useSponsorChoice(initialIds, initialAmount);
-  const shown = sponsorOpportunities.filter(({ campaign }) => cause === "" || campaign.cause === cause);
+  const { list, retry } = useCampaignList(initial);
+  const open = list && openCampaigns(list);
+  const shown = (open ?? []).filter(({ campaign }) => cause === "" || campaign.cause === cause);
 
   return (
     <>
@@ -27,20 +37,15 @@ export function SponsorDiscovery({ initialIds = [], initialAmount = "" }: { init
       <SponsorCauseFilter cause={cause} onChange={setCause} disabled={disabled} />
       <p>{t("Sponsors.rule")}</p>
       <p role="status" className="browse-count">
-        {t("Browse.results", { count: shown.length })}
+        {open ? t("Browse.results", { count: shown.length }) : t("Browse.loadError")}
       </p>
-      <form onSubmit={choice.onSubmit} noValidate>
-        <SponsorChoiceList shown={shown} selected={choice.selected} error={choice.chooseError} onToggle={choice.toggle} disabled={disabled} />
-        <SponsorAmountField
-          value={choice.amountText}
-          error={choice.amountError}
-          onChange={choice.changeAmount}
-          disabled={disabled}
-        />
-        <Button type="submit" disabled={disabled}>
-          {t("Donate.continue")}
+      {open ? (
+        <SponsorChoiceForm shown={shown} initialIds={idsInList(initialIds, open)} initialAmount={initialAmount} disabled={disabled} />
+      ) : (
+        <Button variant="secondary" onClick={retry}>
+          {t("Browse.tryAgain")}
         </Button>
-      </form>
+      )}
     </>
   );
 }

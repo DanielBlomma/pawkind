@@ -93,24 +93,6 @@
     "sterilisation": "Sterilisation",
     "rescue": "Rescue"
   },
-  "Demo": {
-    "title": "Help an animal in a few steps",
-    "intro": "Choose an amount, check it and confirm. You can change the language and the theme at the top of the page.",
-    "noticeTitle": "Demo page",
-    "noticeText": "This page uses demo data. All payments are simulated. No real money moves.",
-    "demoLabel": "Demo",
-    "storyTitle": "Milo needs vaccines",
-    "storyText": "Milo is a young cat at a shelter in Kuala Lumpur. The shelter needs money for his vaccines.",
-    "target": "Target: {amount}",
-    "raised": "Raised: {amount}",
-    "amountLegend": "Choose an amount",
-    "messageLabel": "Message to the shelter (optional)",
-    "messageHint": "This demo does not send the message.",
-    "anonymousLabel": "Do not show my name",
-    "submit": "Donate {amount} (simulated)",
-    "resultTitle": "Simulated donation",
-    "resultText": "You chose {amount} for Milo. This is a simulation. No money moved."
-  },
   "Campaign": {
     "demoLabel": "Demo",
     "imageAlt": "{species, select, cat {A demo drawing of a cat, not a photo of {animal}} dog {A demo drawing of a dog, not a photo of {animal}} rabbit {A demo drawing of a rabbit, not a photo of {animal}} other {A demo drawing, not a photo of {animal}}}",
@@ -161,6 +143,8 @@
     "confirm": "Confirm simulated donation",
     "confirming": "Confirming…",
     "confirmError": "We could not confirm the donation, because this browser does not let the demo keep the receipt. Try again.",
+    "apiRejected": "We could not record this donation. No money moved. Go back to the amount and try again.",
+    "apiUnavailable": "We cannot reach the demo server now. No money moved. Try again, or go back to the amount.",
     "receiptPageTitle": "Simulated receipt",
     "receiptTitle": "Thank you for your donation",
     "receiptIntro": "This is your simulated receipt. No real money moved, and this is not a tax receipt.",

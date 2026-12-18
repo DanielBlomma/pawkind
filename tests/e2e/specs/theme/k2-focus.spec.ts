@@ -2,13 +2,14 @@ import { expect } from "@playwright/test";
 
 import { contrastRatio } from "../../../../packages/design-system/src/index";
 import { test } from "../consoleErrors";
+import { openDonateForm } from "./donateForm";
 import { focusOf } from "./focus";
 import { showSpecimens } from "./specimens";
 import { hex, selectTheme, themeNames } from "./themeSteps";
 
 for (const theme of themeNames) {
   test(`K2: in theme ${theme}, each control that the keyboard reaches has a focus outline with 3:1 or more`, async ({ page }) => {
-    await page.goto("/en");
+    await openDonateForm(page);
     await selectTheme(page, theme);
     await showSpecimens(page);
     await page.locator("body").click({ position: { x: 1, y: 1 } });

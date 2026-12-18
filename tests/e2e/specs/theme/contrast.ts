@@ -12,8 +12,8 @@ const listedKinds = { text: ["text"], "large-text": ["text", "large-text"], ui: 
 export async function expectListedContrast(page: Page, theme: ThemeName) {
   await selectTheme(page, theme);
   await showSpecimens(page);
-  const form = page.locator("main form");
-  if (await form.count()) await form.getByRole("button").last().click(); // The success status after a submit.
+  const buttons = page.locator("main form").getByRole("button");
+  if (await buttons.count()) await buttons.last().click(); // The status after a submit.
 
   const problems: string[] = [];
   for (const pair of await renderedPairs(page)) {

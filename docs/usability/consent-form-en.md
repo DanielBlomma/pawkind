@@ -1,0 +1,75 @@
+# Consent form: usability test of the PawKind prototype
+
+The facilitator gives this form to the test person before the session, on
+paper or on the screen. The form is also available in
+[Bahasa Melayu](consent-form-ms.md). The two forms have the same consent items
+and the same data table.
+
+- **Source:** [docs/task-scripts.md](../task-scripts.md), section 4 (consent
+  and data plan).
+- **Status:** a proposal. The open items of
+  [Daniel must confirm](../task-scripts.md#daniel-must-confirm) (the storage
+  service, the dates and the legal review) apply to this form. Daniel fills in
+  the contact details before use.
+
+---
+
+## Information for the test person
+
+1. **The purpose.** We test a prototype of a fundraising app for animal
+   shelters. The test examines the app, not you.
+2. **No real money.** All payments in the app are simulated. No real money
+   moves. Never enter real card data.
+3. **Voluntary.** You decide if you take part. You can stop at any time,
+   without a reason. After the session, you can ask Daniel to delete your data.
+4. **Your data.** The table below tells which data we keep, where, who can see
+   it and for how long.
+5. **Contact.** For questions and for a deletion request, contact Daniel:
+   ______________________ (Daniel fills in the contact details).
+
+## Consent
+
+Give a separate answer for each item. You must answer "Yes" to the first two
+items to take part. The other items are your choice. A "No" does not change
+the session.
+
+| Item | Necessary | Yes | No |
+|---|---|---|---|
+| I am 18 years or older. | Yes | ☐ | ☐ |
+| I take part in the test session. | Yes | ☐ | ☐ |
+| The team records the screen during the session. | No | ☐ | ☐ |
+| The team records my voice during the session. | No | ☐ | ☐ |
+| The team can use my words as an anonymous quote in the findings. | No | ☐ | ☐ |
+
+We record only "18 years or older: yes", not your age. We do not record your
+face on video.
+
+| | |
+|---|---|
+| Name | |
+| Date | |
+| Signature | |
+| Code (Daniel fills it in) | P__ |
+
+## The data, the storage location and the retention time
+
+| Data | Why | Storage location | Who can access | Retention time |
+|---|---|---|---|---|
+| Name and contact details | To arrange the session and to answer a deletion request | Daniel's private research folder: an encrypted storage, never the repo, the demo app or a Kaggle notebook | Daniel | Deleted on 31 May 2027 |
+| Signed consent form | Proof of the consent | Daniel's private research folder | Daniel | Deleted on 31 May 2027 |
+| The key from the name to the code (P1 to P8) | To delete the data of one person on request | Daniel's private research folder | Daniel | Deleted on 31 May 2027 |
+| Screen and voice recordings (only with consent) | To examine a barrier again | Daniel's private research folder. A remote session records locally, not in the cloud of the video call service. | Daniel | Deleted 30 days after the session |
+| Session notes with the code (P1 to P8), not the name | To find and rank the barriers | Daniel's private research folder | Daniel, and the team for the analysis | Deleted on 31 May 2027 |
+| The setup: device, browser, assistive technology, settings and language | To repeat a barrier | In the session notes | Daniel, and the team for the analysis | Deleted with the session notes |
+| Data typed into the prototype | Necessary for the tasks | The browser on the test device, in the keys of the rows below. The prototype does not write it to the demo database. | The test person, on the test device | Deleted when the facilitator resets the demo data after each session |
+| Browser preferences of the prototype: theme, larger text, simplified view and reduced motion | The prototype applies the choices of the test person | The localStorage of the browser on the test device, keys `pawkind-theme`, `pawkind-text-size`, `pawkind-view` and `pawkind-motion`. The prototype does not send them to a server. | The test person, on the test device | The facilitator removes them at the end of the session, if the test person agrees. Else they stay until the test person removes them or clears the browser data. |
+| The language of the prototype (`en` or `ms`) | The prototype shows the language that the test person selected | The URL (`/en` or `/ms`) and the `NEXT_LOCALE` session cookie of the browser on the test device. The browser sends both to the prototype server with each request. | The test person on the test device, and the prototype server when it gets a request | The prototype server does not store the language. The browser removes the cookie when it closes. |
+| The animals that the test person follows in the prototype: only the animal ids, for example `milo` | The receipt shows if the test person follows the animal, also after a reload | The localStorage of the browser on the test device, key `pawkind-follows`. The prototype does not send it to a server. | The test person, on the test device | The facilitator removes it at the end of the session, if the test person agrees. Else it stays until the test person removes it or clears the browser data. |
+| Simulated sponsorships: the reference, the amount, the selected campaigns with the part of each, and the date | The prototype shows the confirmation and the sponsor dashboard, also after a reload | The sessionStorage of the browser tab on the test device, key `pawkind-sponsorships`. The confirmation URL and the review URL send the reference, the campaigns and the amount to the prototype server. No company name, no contact details and no card data. | The test person, on the test device, and the prototype server when it gets a request | The prototype server does not store them. The browser removes them when the tab closes. |
+| Simulated donation receipts: the receipt reference, the campaign, the amount and the date | The prototype shows the receipt, also after a reload | The sessionStorage of the browser tab on the test device, key `pawkind-receipts`. The receipt URL sends the reference to the prototype server. No name, no contact details and no card data. | The test person, on the test device, and the prototype server when it gets a request | The prototype server does not store them. The browser removes them when the tab closes. |
+| New campaigns of the demo shelter: the animal name, type, age, care need, funding target, the name of the evidence file, a small copy of the photo, the approved text and the status | The shelter dashboard and the draft editor show the new campaign, also after a reload | The sessionStorage of the browser tab on the test device, key `pawkind-new-campaigns`. Only the name of the evidence file is kept. The prototype does not send them to a server. | The test person, on the test device | The prototype server does not store them. The browser removes them when the tab closes. |
+| Campaign updates of the demo shelter: the campaign, the text, a small copy of the optional photo and the date | The campaign page shows the published update, also after a reload | The sessionStorage of the browser tab on the test device, key `pawkind-campaign-updates`. The prototype does not send them to a server. | The test person, on the test device | The prototype server does not store them. The browser removes them when the tab closes. |
+| Anonymous findings: barriers, completion rates, sample size, quotes with consent | To correct the design and to report the result | `docs/` in the public repo | Everybody | Kept |
+
+**Data that we never collect:** age, disability, health, nationality or ethnic
+origin, real card or bank data, and photos of the test person.

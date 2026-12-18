@@ -27,4 +27,12 @@ def test_the_donation_table_keeps_only_the_amount_and_its_links(engine: Engine) 
     columns = {column["name"] for column in inspect(engine).get_columns("donation_simulations")}
 
     # No card data, no donor name, e-mail or phone, and no free-text message.
-    assert columns == {"id", "shelter_id", "campaign_id", "amount", "is_demo", "created_at"}
+    assert columns == {
+        "id",
+        "shelter_id",
+        "campaign_id",
+        "amount",
+        "is_demo",
+        "created_at",
+        "idempotency_key",
+    }

@@ -2,12 +2,12 @@ import { Checkbox } from "@pawkind/design-system";
 import { useLocale, useTranslations } from "next-intl";
 
 import type { Locale } from "../i18n/routing";
-import type { CampaignView } from "../lib/campaigns";
 import { formatMoney } from "../lib/money";
+import type { PublicView } from "../lib/publicCampaign";
 import { CampaignProgress } from "./CampaignProgress";
 
 interface Props {
-  view: CampaignView;
+  view: PublicView;
   checked: boolean;
   onToggle: (id: string, checked: boolean) => void;
   disabled: boolean;

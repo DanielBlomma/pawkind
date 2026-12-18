@@ -1,6 +1,9 @@
 import { setRequestLocale } from "next-intl/server";
 
 import { SponsorDiscoveryPage } from "../../../components/SponsorDiscoveryPage";
+import type { Locale } from "../../../i18n/routing";
+import { fetchCampaigns } from "../../../lib/campaignApi";
+import { noFilters } from "../../../lib/campaigns";
 import { pageMetadata } from "../../../lib/pageTitle";
 
 interface Props {
@@ -14,5 +17,5 @@ export function generateMetadata({ params }: Props) {
 export default async function SponsorsPage({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
-  return <SponsorDiscoveryPage />;
+  return <SponsorDiscoveryPage initial={await fetchCampaigns(noFilters, locale as Locale)} />;
 }

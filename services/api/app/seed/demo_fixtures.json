@@ -117,7 +117,20 @@
         "ms": "Milo ialah seekor kucing muda. Seorang sukarelawan menemuinya bersendirian dekat sebuah pasar di Kuala Lumpur. Dia mesra dan makan dengan baik."
       },
       "target": 500,
-      "raised": 120,
+      "donations": [
+        {
+          "date": "2026-12-12",
+          "amount": 50
+        },
+        {
+          "date": "2026-12-08",
+          "amount": 20
+        },
+        {
+          "date": "2026-12-06",
+          "amount": 50
+        }
+      ],
       "updates": [
         {
           "date": "2026-12-12",
@@ -158,7 +171,28 @@
         "ms": "Bella ialah seekor anjing dewasa. Sebuah kereta melanggarnya dekat jalan di Selangor. Dia berjalan dengan tiga kaki dan perlu dibedah."
       },
       "target": 3000,
-      "raised": 1850,
+      "donations": [
+        {
+          "date": "2026-12-14",
+          "amount": 500
+        },
+        {
+          "date": "2026-12-11",
+          "amount": 250
+        },
+        {
+          "date": "2026-12-09",
+          "amount": 600
+        },
+        {
+          "date": "2026-12-05",
+          "amount": 300
+        },
+        {
+          "date": "2026-12-03",
+          "amount": 200
+        }
+      ],
       "updates": [
         {
           "date": "2026-12-10",
@@ -199,7 +233,20 @@
         "ms": "Coco ialah seekor arnab. Pemilik lamanya tidak dapat menjaganya. Dia memerlukan rumput kering dan sayur segar setiap hari."
       },
       "target": 400,
-      "raised": 400,
+      "donations": [
+        {
+          "date": "2026-12-07",
+          "amount": 150
+        },
+        {
+          "date": "2026-12-04",
+          "amount": 100
+        },
+        {
+          "date": "2026-12-01",
+          "amount": 150
+        }
+      ],
       "updates": [
         {
           "date": "2026-12-08",
@@ -233,7 +280,16 @@
         "ms": "Lucky ialah seekor anjing muda. Pasukan pusat perlindungan menemuinya di tepi jalan di Johor."
       },
       "target": 1200,
-      "raised": 300,
+      "donations": [
+        {
+          "date": "2026-12-13",
+          "amount": 100
+        },
+        {
+          "date": "2026-12-12",
+          "amount": 200
+        }
+      ],
       "updates": [
         {
           "date": "2026-12-11",
@@ -267,7 +323,16 @@
         "ms": "Oyen ialah seekor kucing oren. Dia tinggal di pusat perlindungan dan sedia untuk dimandulkan."
       },
       "target": 250,
-      "raised": 75,
+      "donations": [
+        {
+          "date": "2026-12-10",
+          "amount": 25
+        },
+        {
+          "date": "2026-12-09",
+          "amount": 50
+        }
+      ],
       "updates": [
         {
           "date": "2026-12-09",
@@ -301,7 +366,7 @@
         "ms": "Putih ialah seekor arnab putih. Dia datang ke pusat perlindungan bersama dua ekor arnab lain."
       },
       "target": 600,
-      "raised": 0,
+      "donations": [],
       "updates": []
     },
     {
@@ -327,7 +392,24 @@
         "ms": "Rimau ialah seekor kucing berbelang. Dia mempunyai jangkitan pada mata kirinya."
       },
       "target": 1500,
-      "raised": 990,
+      "donations": [
+        {
+          "date": "2026-12-14",
+          "amount": 300
+        },
+        {
+          "date": "2026-12-12",
+          "amount": 190
+        },
+        {
+          "date": "2026-12-09",
+          "amount": 400
+        },
+        {
+          "date": "2026-12-07",
+          "amount": 100
+        }
+      ],
       "updates": [
         {
           "date": "2026-12-13",
@@ -368,7 +450,20 @@
         "ms": "Max ialah seekor anjing dewasa yang tenang. Selepas dimandulkan, dia boleh pergi ke rumah baharu."
       },
       "target": 300,
-      "raised": 210,
+      "donations": [
+        {
+          "date": "2026-12-11",
+          "amount": 100
+        },
+        {
+          "date": "2026-12-09",
+          "amount": 60
+        },
+        {
+          "date": "2026-12-08",
+          "amount": 50
+        }
+      ],
       "updates": [
         {
           "date": "2026-12-07",

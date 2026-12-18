@@ -7,3 +7,7 @@ Project documentation.
 | [competition.md](competition.md) | The official Kaggle competition facts, rules and data restrictions |
 | [personas.md](personas.md) | The four personas, their P0 journeys and the P1 items that wait |
 | [task-scripts.md](task-scripts.md) | The usability task scripts, the accessibility scenarios and the consent and data plan |
+| [usability/moderator-guide.md](usability/moderator-guide.md) | The moderator guide: how to run a session, the task scripts, the accessibility scenarios and the reset of the demo data |
+| [usability/consent-form-en.md](usability/consent-form-en.md) | The consent form for the test persons, in English |
+| [usability/consent-form-ms.md](usability/consent-form-ms.md) | The consent form for the test persons, in Bahasa Melayu (Daniel reviews it before use) |
+| [usability/results-template.md](usability/results-template.md) | The results template: sample size, task completion, barriers and their severity |

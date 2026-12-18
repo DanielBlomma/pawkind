@@ -3,12 +3,13 @@ import { expect } from "@playwright/test";
 import { test } from "../consoleErrors";
 import { boundaryAndMark } from "./boundaryAndMark";
 import { controlPixels } from "./controlPixels";
+import { openDonateForm } from "./donateForm";
 import { showSpecimens } from "./specimens";
 import { selectTheme, themeNames } from "./themeSteps";
 
 for (const theme of themeNames) {
   test(`K2: in theme ${theme}, each native checkbox and radio, also a disabled one, has a boundary and a checked mark with 3:1 or more`, async ({ page }) => {
-    await page.goto("/en");
+    await openDonateForm(page);
     await selectTheme(page, theme);
     await showSpecimens(page);
     const controls = page.locator("main input[type=checkbox], main input[type=radio]");

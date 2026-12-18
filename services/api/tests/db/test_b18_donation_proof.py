@@ -34,5 +34,6 @@ def test_the_donation_table_has_only_ids_the_amount_the_demo_flag_and_the_time(
         "amount": "numeric",
         "is_demo": "boolean",
         "created_at": "timestamp with time zone",
+        "idempotency_key": "uuid",
     }
     assert not TEXT_TYPES & set(columns.values())
