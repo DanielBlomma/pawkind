@@ -18,7 +18,7 @@ for (const { locale, width } of cases) {
   test(`B-52 down /${locale} ${width}: the dashboard shows the error and no amount`, async ({ page }) => {
     const t = texts[locale];
     await page.setViewportSize({ width, height: 900 });
-    await page.goto(`/${locale}/shelters`);
+    await page.goto(`/${locale}/shelters/demo`);
     const main = page.getByRole("main");
     await expect(main.getByRole("status")).toHaveText(t.error);
     await expect(main.getByRole("table")).toHaveCount(0);

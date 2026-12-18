@@ -10,7 +10,7 @@ for (const locale of locales) {
     const done = noConsoleErrors(page);
     const t = texts[locale].NewCampaign;
     const main = page.getByRole("main");
-    await page.goto(`/${locale}/shelters`);
+    await page.goto(`/${locale}/shelters/demo`);
     await tabTo(page, main.getByRole("link", { name: t.title }));
     await page.keyboard.press("Enter");
     await choose(page, main.getByLabel(t.photoLabel), await photo(page));

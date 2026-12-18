@@ -15,7 +15,7 @@ for (const locale of locales) {
       const t = texts[locale];
       const text = `No photo (${locale})`;
       await saveSettings(page, mode.storage);
-      await page.goto(`/${locale}/shelters`);
+      await page.goto(`/${locale}/shelters/demo`);
       const cards = published.map((c) => card(page, c.name[locale]).getByRole("link", { name: t.Shelter.writeUpdate }));
       await axeEachTheme(page, [...cards, main(page).getByRole("table").first()]);
       await page.goto(`/${locale}${milo.update}`);

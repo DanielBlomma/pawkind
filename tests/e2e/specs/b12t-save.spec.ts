@@ -21,7 +21,7 @@ for (const locale of locales) {
         await save.focus();
         await Promise.all([page.keyboard.press("Enter"), page.keyboard.press("Enter")]);
       }
-      await expect(page).toHaveURL(`/${locale}/shelters`);
+      await expect(page).toHaveURL(`/${locale}/shelters/demo`);
       await expect(main.locator("li").first()).toContainText("Luna");
       await expect(main.locator("li")).toHaveCount(demo.length + 1);
       expect(await page.evaluate(stored)).toBe(1);

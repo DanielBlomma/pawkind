@@ -9,12 +9,12 @@ for (const locale of locales) {
     const t = texts[locale].Update;
     const field = main(page).getByLabel(t.textLabel);
     const preview = main(page).getByRole("button", { name: t.preview });
-    await page.goto(`/${locale}/shelters`);
+    await page.goto(`/${locale}/shelters/demo`);
     await card(page, milo.name[locale]).getByRole("link", { name: texts[locale].Shelter.writeUpdate }).click();
     await field.fill("Exit by Back");
     await preview.click();
     await page.goBack();
-    await expect(page).toHaveURL(`/${locale}/shelters`);
+    await expect(page).toHaveURL(`/${locale}/shelters/demo`);
     await toPreview(page, locale, "Exit by reload");
     await page.reload();
     await expect(field).toHaveValue("");
@@ -22,7 +22,7 @@ for (const locale of locales) {
     await preview.click();
     await main(page).getByRole("button", { name: t.change }).click();
     await main(page).getByRole("link", { name: t.cancel }).click();
-    await expect(page).toHaveURL(`/${locale}/shelters`);
+    await expect(page).toHaveURL(`/${locale}/shelters/demo`);
     await toPreview(page, locale, "Exit by visit");
     await page.goto(`/${locale}/campaigns/${milo.id}`);
     await expect(page.locator("main .campaign-updates > li").first()).toBeVisible();

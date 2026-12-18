@@ -173,9 +173,9 @@ verification.
 
 **Start state**
 
-- The prototype is open on the home page. The test person is not logged in. The
-  prototype has no login: "For shelters" opens the dashboard of the demo
-  shelter Paws Haven KL (memory #2302).
+- The prototype is open on the home page. The test person is not logged in and
+  does not need an account: "For shelters", then "Try the demo shelter", opens
+  the dashboard of the demo shelter Paws Haven KL (memory #2302, #2595).
 - The facilitator gives the test person the demo photo file, the demo evidence
   file and the two [fact cards](#fact-cards-for-ts-2). The files are on the
   test device. The test person does not use their own photos or real personal
@@ -192,7 +192,8 @@ verification.
 
 **Expected steps (observer only)**
 
-1. Open "For shelters" and start a new campaign [screen 5].
+1. Open "For shelters", then "Try the demo shelter", and start a new campaign
+   [screen 5].
 2. Step 1 of 3: add the demo photo [screen 5].
 3. Step 2 of 3: enter the facts from card 1, the funding target and the
    evidence file [screen 5].

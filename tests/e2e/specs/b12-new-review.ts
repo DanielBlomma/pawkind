@@ -19,7 +19,7 @@ export async function reviewAndSave({ main, heading, t, step }: NewCampaign) {
 /** The dashboard shows the new campaign first, with its photo and the status Draft. */
 export async function draftOnDashboard({ page, locale, main, text, t }: NewCampaign) {
   const name = fill(t.campaignName, { animal: "Bobby" });
-  await expect(page).toHaveURL(`/${locale}/shelters`);
+  await expect(page).toHaveURL(`/${locale}/shelters/demo`);
   const cards = main.locator("li");
   await expect(cards).toHaveCount(dashboardCampaigns.length + 1);
   const card = cards.first();
@@ -31,7 +31,7 @@ export async function draftOnDashboard({ page, locale, main, text, t }: NewCampa
   await page.reload();
   await expect(cards.first().getByRole("heading", { level: 3 })).toHaveText(name);
   const newTab = await page.context().newPage();
-  await newTab.goto(`/${locale}/shelters`);
+  await newTab.goto(`/${locale}/shelters/demo`);
   await expect(newTab.getByRole("main").locator("li")).toHaveCount(dashboardCampaigns.length);
   await expect(newTab.getByText(name)).toHaveCount(0);
 }

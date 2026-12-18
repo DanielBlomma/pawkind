@@ -23,7 +23,7 @@ export async function openDraft(page: Page, locale: Loc, facts: Facts = luna) {
   await main.getByLabel(t.evidenceLabel).setInputFiles(pdf);
   await main.getByRole("button", { name: t.continue }).click();
   await main.getByRole("button", { name: t.save }).click();
-  await expect(page).toHaveURL(`/${locale}/shelters`);
+  await expect(page).toHaveURL(`/${locale}/shelters/demo`);
   await main.getByRole("link", { name: texts[locale].DraftEditor.editLink }).click();
   await expect(main.getByRole("heading", { level: 1 })).toHaveText(texts[locale].DraftEditor.editTitle);
 }

@@ -64,6 +64,23 @@ PATCH, DELETE) to the demo shelter needs the login of a member of the demo shelt
 - The passwords are argon2id hashes. No password and no session token is in the logs or in an
   API answer. On `/auth`, a 422 answer does not show the input.
 
+## Web app
+
+The browser never calls the API. The server of the web app (`apps/web`) calls the API with
+`API_URL`:
+
+- `/{locale}/shelters/login` posts the email and the password to `POST /auth/login` in a server
+  action. The web app keeps the same cookie `pawkind_session` on its own origin, HttpOnly, Secure,
+  SameSite=Lax. It sends the cookie to the API on each request for a member.
+- `/{locale}/shelters`: with the session of a member, the dashboard of the own shelter. Without
+  login, the links "Log in" and "Try the demo shelter". The moderator has no shelter dashboard.
+- `/{locale}/shelters/demo`: the demo shelter dashboard, without login.
+- The flows of a dashboard (new campaign, draft editor, update) of a member have
+  `?dashboard=own` in the URL, and go back to that dashboard. Without it, they are demo flows.
+  The new campaigns stay in the browser tab, with one sessionStorage key for each dashboard:
+  `pawkind-new-campaigns` for the demo, `pawkind-new-campaigns-{shelter_id}` for a member.
+- "Log out" posts to `POST /auth/logout` and removes the cookie.
+
 ## Make an account
 
 Only a person with access to the database makes an account. Sign-up comes later (B-62).

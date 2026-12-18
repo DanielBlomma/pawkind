@@ -34,5 +34,5 @@ export async function saveDraft(page: Page, locale: Loc) {
   const t = texts[locale].NewCampaign;
   await page.getByRole("button", { name: t.continue }).click();
   await page.getByRole("button", { name: t.save }).click();
-  await expect(page).toHaveURL(`/${locale}/shelters`);
+  await expect(page).toHaveURL(`/${locale}/shelters/demo`);
 }

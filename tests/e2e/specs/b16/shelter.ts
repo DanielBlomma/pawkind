@@ -18,7 +18,7 @@ export async function shelter(page: Page, use: Input) {
   await use.press(main.getByRole("button", { name: "Preview" }));
   await lunaPreview(page);
   await use.press(main.getByRole("button", { name: "Approve and publish" }));
-  await expect(page).toHaveURL("/en/shelters");
+  await expect(page).toHaveURL("/en/shelters/demo");
   await expect(card(page, title)).toContainText("Status: Published");
   await use.press(card(page, title).getByRole("link", { name: "View preview" }));
   await lunaPreview(page);

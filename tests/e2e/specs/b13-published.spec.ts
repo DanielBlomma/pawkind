@@ -9,7 +9,7 @@ for (const locale of locales) {
     const t = texts[locale].DraftEditor;
     const checkConsole = noConsoleErrors(page);
     await saveNewCampaigns(page);
-    await page.goto(`/${locale}/shelters`);
+    await page.goto(`/${locale}/shelters/demo`);
     const main = page.getByRole("main");
     const card = main.getByRole("listitem").filter({ hasText: lunaParts.title });
     await card.getByRole("link", { name: t.previewLink }).click();

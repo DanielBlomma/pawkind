@@ -20,7 +20,7 @@ for (const { locale, width } of cases) {
       await expect(page.getByRole("main").locator(".campaign-progress-text")).toHaveText(
         progressText(locale, raised, targets[id]),
       );
-      await page.goto(`/${locale}/shelters`);
+      await page.goto(`/${locale}/shelters/demo`);
       await expectCard(page, locale, id, rows.map((row) => demoRow(locale, row)), raised);
     }
     await shot(page, "k2-seed", locale, width);

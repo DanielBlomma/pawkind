@@ -28,7 +28,7 @@ for (const locale of locales) {
     await main.getByRole("button", { name: t.preview }).click();
     await expect(article).toContainText(`${e.need} 2`);
     await main.getByRole("button", { name: t.approve }).click();
-    await expect(page).toHaveURL(/shelters$/);
+    await expect(page).toHaveURL(/shelters\/demo$/);
     const card = main.getByRole("listitem").filter({ hasText: e.title });
     await card.getByRole("link", { name: t.previewLink }).click();
     await expect(article.getByRole("heading", { level: 2 })).toHaveText(e.title);
