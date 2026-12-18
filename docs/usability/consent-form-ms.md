@@ -1,0 +1,77 @@
+# Borang persetujuan: ujian kebolehgunaan prototaip PawKind
+
+> **Note for Daniel – review before use.** The team wrote this Malay form as a
+> draft translation of the [English form](consent-form-en.md). Daniel must
+> review it before he uses it with real persons (memory #2447). If possible, a
+> native speaker of Bahasa Melayu checks it too. The two forms have the same
+> consent items and the same data table. The source is
+> [docs/task-scripts.md](../task-scripts.md), section 4. The open items of
+> [Daniel must confirm](../task-scripts.md#daniel-must-confirm) also apply.
+>
+> **Nota:** Borang ini ialah terjemahan draf. Daniel mesti menyemak borang ini
+> sebelum ia digunakan dengan peserta sebenar.
+
+---
+
+## Maklumat untuk peserta ujian
+
+1. **Tujuan.** Kami menguji prototaip aplikasi kutipan dana untuk pusat
+   perlindungan haiwan. Ujian ini menilai aplikasi, bukan anda.
+2. **Tiada wang sebenar.** Semua pembayaran dalam aplikasi ialah simulasi.
+   Tiada wang sebenar berpindah. Jangan sekali-kali masukkan maklumat kad
+   sebenar.
+3. **Sukarela.** Anda memilih sama ada untuk mengambil bahagian. Anda boleh
+   berhenti pada bila-bila masa tanpa memberi sebab. Selepas sesi, anda boleh
+   meminta Daniel memadamkan data anda.
+4. **Data anda.** Jadual di bawah menerangkan data yang kami simpan, lokasinya,
+   siapa yang boleh melihatnya dan berapa lama data itu disimpan.
+5. **Hubungi.** Untuk soalan dan permintaan pemadaman, hubungi Daniel:
+   ______________________ (Daniel mengisi butiran hubungan).
+
+## Persetujuan
+
+Berikan jawapan berasingan bagi setiap perkara. Anda mesti menjawab "Ya" bagi
+dua perkara pertama untuk mengambil bahagian. Perkara lain ialah pilihan anda.
+Jawapan "Tidak" tidak mengubah sesi.
+
+| Perkara | Wajib | Ya | Tidak |
+|---|---|---|---|
+| Saya berumur 18 tahun atau lebih. | Ya | ☐ | ☐ |
+| Saya mengambil bahagian dalam sesi ujian. | Ya | ☐ | ☐ |
+| Pasukan merakam skrin semasa sesi. | Tidak | ☐ | ☐ |
+| Pasukan merakam suara saya semasa sesi. | Tidak | ☐ | ☐ |
+| Pasukan boleh menggunakan kata-kata saya sebagai petikan tanpa nama dalam dapatan. | Tidak | ☐ | ☐ |
+
+Kami hanya merekodkan "18 tahun atau lebih: ya", bukan umur anda. Kami tidak
+merakam wajah anda dalam video.
+
+| | |
+|---|---|
+| Nama | |
+| Tarikh | |
+| Tandatangan | |
+| Kod (diisi oleh Daniel) | P__ |
+
+## Data, lokasi simpanan dan tempoh simpanan
+
+| Data | Sebab | Lokasi simpanan | Siapa boleh akses | Tempoh simpanan |
+|---|---|---|---|---|
+| Nama dan butiran hubungan | Untuk mengatur sesi dan menjawab permintaan pemadaman | Folder penyelidikan peribadi Daniel: storan yang disulitkan, tidak sekali-kali dalam repo, aplikasi demo atau buku nota Kaggle | Daniel | Dipadam pada 31 Mei 2027 |
+| Borang persetujuan yang ditandatangani | Bukti persetujuan | Folder penyelidikan peribadi Daniel | Daniel | Dipadam pada 31 Mei 2027 |
+| Kunci daripada nama kepada kod (P1 hingga P8) | Untuk memadamkan data seseorang atas permintaan | Folder penyelidikan peribadi Daniel | Daniel | Dipadam pada 31 Mei 2027 |
+| Rakaman skrin dan suara (hanya dengan persetujuan) | Untuk meneliti semula sesuatu halangan | Folder penyelidikan peribadi Daniel. Sesi jarak jauh dirakam secara setempat, bukan dalam awan perkhidmatan panggilan video. | Daniel | Dipadam 30 hari selepas sesi |
+| Nota sesi dengan kod (P1 hingga P8), bukan nama | Untuk mencari halangan dan menyusunnya mengikut keutamaan | Folder penyelidikan peribadi Daniel | Daniel, dan pasukan untuk analisis | Dipadam pada 31 Mei 2027 |
+| Persediaan: peranti, pelayar, teknologi bantuan, tetapan dan bahasa | Untuk mengulangi sesuatu halangan | Dalam nota sesi | Daniel, dan pasukan untuk analisis | Dipadam bersama nota sesi |
+| Data yang ditaip ke dalam prototaip | Perlu untuk tugasan | Pelayar pada peranti ujian, dalam kunci baris di bawah. Prototaip tidak menulisnya ke pangkalan data demo. | Peserta ujian, pada peranti ujian | Dipadam apabila fasilitator menetapkan semula data demo selepas setiap sesi |
+| Keutamaan pelayar prototaip: tema, teks lebih besar, paparan ringkas dan gerakan dikurangkan | Prototaip menggunakan pilihan peserta ujian | localStorage pelayar pada peranti ujian, kunci `pawkind-theme`, `pawkind-text-size`, `pawkind-view` dan `pawkind-motion`. Prototaip tidak menghantarnya ke pelayan. | Peserta ujian, pada peranti ujian | Fasilitator memadamkannya pada akhir sesi, jika peserta ujian bersetuju. Jika tidak, ia kekal sehingga peserta ujian memadamkannya atau mengosongkan data pelayar. |
+| Bahasa prototaip (`en` atau `ms`) | Prototaip memaparkan bahasa yang dipilih oleh peserta ujian | URL (`/en` atau `/ms`) dan kuki sesi `NEXT_LOCALE` pelayar pada peranti ujian. Pelayar menghantar kedua-duanya ke pelayan prototaip bersama setiap permintaan. | Peserta ujian pada peranti ujian, dan pelayan prototaip apabila ia menerima permintaan | Pelayan prototaip tidak menyimpan bahasa. Pelayar memadamkan kuki apabila pelayar ditutup. |
+| Haiwan yang diikuti oleh peserta ujian dalam prototaip: hanya id haiwan, contohnya `milo` | Resit menunjukkan sama ada peserta ujian mengikuti haiwan itu, juga selepas muat semula | localStorage pelayar pada peranti ujian, kunci `pawkind-follows`. Prototaip tidak menghantarnya ke pelayan. | Peserta ujian, pada peranti ujian | Fasilitator memadamkannya pada akhir sesi, jika peserta ujian bersetuju. Jika tidak, ia kekal sehingga peserta ujian memadamkannya atau mengosongkan data pelayar. |
+| Tajaan simulasi: rujukan, jumlah, kempen yang dipilih dengan bahagian setiap kempen, dan tarikh | Prototaip memaparkan pengesahan dan papan pemuka penaja, juga selepas muat semula | sessionStorage tab pelayar pada peranti ujian, kunci `pawkind-sponsorships`. URL pengesahan dan URL semakan menghantar rujukan, kempen dan jumlah ke pelayan prototaip. Tiada nama syarikat, tiada butiran hubungan dan tiada data kad. | Peserta ujian, pada peranti ujian, dan pelayan prototaip apabila ia menerima permintaan | Pelayan prototaip tidak menyimpannya. Pelayar memadamkannya apabila tab ditutup. |
+| Resit derma simulasi: rujukan resit, kempen, jumlah dan tarikh | Prototaip memaparkan resit, juga selepas muat semula | sessionStorage tab pelayar pada peranti ujian, kunci `pawkind-receipts`. URL resit menghantar rujukan ke pelayan prototaip. Tiada nama, tiada butiran hubungan dan tiada data kad. | Peserta ujian, pada peranti ujian, dan pelayan prototaip apabila ia menerima permintaan | Pelayan prototaip tidak menyimpannya. Pelayar memadamkannya apabila tab ditutup. |
+| Kempen baharu pusat perlindungan demo: nama haiwan, jenis, umur, keperluan rawatan, sasaran dana, nama fail bukti, salinan kecil foto, teks yang diluluskan dan status | Papan pemuka pusat perlindungan dan editor draf memaparkan kempen baharu, juga selepas muat semula | sessionStorage tab pelayar pada peranti ujian, kunci `pawkind-new-campaigns`. Hanya nama fail bukti disimpan. Prototaip tidak menghantarnya ke pelayan. | Peserta ujian, pada peranti ujian | Pelayan prototaip tidak menyimpannya. Pelayar memadamkannya apabila tab ditutup. |
+| Kemas kini kempen pusat perlindungan demo: kempen, teks, salinan kecil foto pilihan dan tarikh | Halaman kempen memaparkan kemas kini yang diterbitkan, juga selepas muat semula | sessionStorage tab pelayar pada peranti ujian, kunci `pawkind-campaign-updates`. Prototaip tidak menghantarnya ke pelayan. | Peserta ujian, pada peranti ujian | Pelayan prototaip tidak menyimpannya. Pelayar memadamkannya apabila tab ditutup. |
+| Dapatan tanpa nama: halangan, kadar penyiapan, saiz sampel, petikan dengan persetujuan | Untuk membetulkan reka bentuk dan melaporkan hasil | `docs/` dalam repo awam | Semua orang | Disimpan |
+
+**Data yang kami tidak pernah kumpul:** umur, kecacatan, kesihatan,
+kewarganegaraan atau asal usul etnik, data kad atau bank sebenar, dan foto
+peserta ujian.
