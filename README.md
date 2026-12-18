@@ -293,6 +293,16 @@ jobs:
 
 A job fails when a step fails, for example a lint error or a failing test.
 
+## Staging
+
+Staging URL: not deployed yet. Daniel makes the GCP project with the steps in
+[docs/deploy.md](docs/deploy.md). After the first deploy, the summary of the workflow run
+**Deploy staging** shows the URL, and Daniel puts it here.
+
+Each green CI run of a push to `main` deploys the web app and the API to Cloud Run
+(`.github/workflows/deploy.yml`). A smoke check then proves that `GET /health` of the API and
+the browse page work. Until the GCP repo variables exist, the deploy skips with a notice.
+
 ## Branch protection (Daniel sets this on GitHub)
 
 Go to **Settings → Branches** (or **Settings → Rules → Rulesets**) and add a rule for `main`:
