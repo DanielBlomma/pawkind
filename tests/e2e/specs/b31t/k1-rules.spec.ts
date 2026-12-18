@@ -15,6 +15,7 @@ const inputs: [string, string, number | null][] = [
   ["", "1000", 1000],
   ["medical", "", null],
   ["medical", "400", 400],
+  ["medical", "380", 380],
   ["food", "1,000", 1000],
   ["rescue", "50", null],
   ["sterilisation", "60000", null],
