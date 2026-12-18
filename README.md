@@ -105,6 +105,32 @@ The tables where each row belongs to one shelter are in `TENANT_SCOPED_TABLES`
 The database tests make a new database on the server of `DATABASE_URL` and delete it after the
 test. Without `DATABASE_URL`, `uv run pytest` skips them on your computer. In CI they never skip.
 
+## Start the API with the demo data
+
+1. Do steps 1 to 5 of "API database". The API reads the database from `DATABASE_URL`.
+2. In the same terminal (in `services/api`), start the API on http://localhost:8000:
+
+   ```sh
+   uv run uvicorn app.main:app --reload --port 8000
+   ```
+
+3. Get the published campaigns. The API never shows a draft campaign or a campaign in review.
+
+   ```sh
+   curl "http://localhost:8000/campaigns"
+   curl "http://localhost:8000/campaigns?q=vaksin&locale=ms&species=cat"
+   curl "http://localhost:8000/campaigns/milo-vaccines"
+   ```
+
+   The list accepts a search text `q`, the search language `locale` (`en` or `ms`) and the
+   filters `species`, `location` and `cause`. The search looks in the campaign name, the purpose,
+   the animal name and the shelter name, and ignores case and accents. An unknown campaign id, a
+   draft or a campaign in review gives the status 404.
+
+The OpenAPI schema is at http://localhost:8000/openapi.json, and the API documentation is at
+http://localhost:8000/docs. The contract tests in `services/api/tests/api` check the responses
+against this schema.
+
 ## Checks
 
 The CI runs the same commands on each pull request.

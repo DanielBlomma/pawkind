@@ -14,9 +14,11 @@ dependencies = [
 [dependency-groups]
 dev = [
     "httpx2>=2.18.1",
+    "jsonschema>=4.26.0",
     "mypy>=2.4",
     "pytest>=9.2",
     "ruff>=0.17",
+    "types-jsonschema>=4.26.0.20261006",
 ]
 
 [tool.uv]
