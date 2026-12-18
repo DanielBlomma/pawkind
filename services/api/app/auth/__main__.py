@@ -12,7 +12,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
 
 from app.auth.accounts import AccountError, make_account
-from app.auth.passwords import MINIMUM_LENGTH, normal_email
+from app.auth.passwords import MAXIMUM_LENGTH, MINIMUM_LENGTH, normal_email
 from app.db.settings import database_url
 
 
@@ -33,8 +33,8 @@ def arguments(argv: list[str] | None) -> argparse.Namespace:
 
 def read_password() -> str:
     password = getpass("Password: ")
-    if len(password) < MINIMUM_LENGTH:
-        sys.exit(f"The password must have {MINIMUM_LENGTH} characters or more.")
+    if not MINIMUM_LENGTH <= len(password) <= MAXIMUM_LENGTH:
+        sys.exit(f"The password must have {MINIMUM_LENGTH} to {MAXIMUM_LENGTH} characters.")
     if getpass("Type the password again: ") != password:
         sys.exit("The two passwords are not the same.")
     return password

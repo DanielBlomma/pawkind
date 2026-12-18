@@ -1,13 +1,18 @@
 """B-19: the command that makes an account reads the password without echo and never shows it."""
 
+import threading
 from collections.abc import Callable
 
 import pytest
+from fastapi.testclient import TestClient
 from sqlalchemy import URL, Engine, select
 from sqlalchemy.orm import Session
 
 from app.auth import __main__ as command
+from app.auth.accounts import AccountError, make_account
 from app.db.models import Member, Moderator
+from app.db.session import get_session
+from app.main import app
 from app.seed import seed
 
 PASSWORD = "correct horse battery staple"
@@ -56,7 +61,8 @@ def test_the_command_makes_a_member_and_the_moderator(run: Run, engine: Engine) 
 @pytest.mark.parametrize(
     ("argv", "typed", "error"),
     [
-        (MEMBER, ["short"], "The password must have 12 characters or more."),
+        (MEMBER, ["x" * 11], "The password must have 12 to 1024 characters."),
+        (MEMBER, ["x" * 1025], "The password must have 12 to 1024 characters."),
         (MEMBER, [PASSWORD, PASSWORD + "!"], "The two passwords are not the same."),
         (
             ["member", "--shelter", "no-such", "--email", "a@b.example"],
@@ -83,3 +89,44 @@ def test_an_email_has_one_account_only(run: Run) -> None:
     assert (
         run(again, PASSWORD, PASSWORD)[0] == "An account with the email staff@paws.example exists."
     )
+
+
+def test_the_longest_password_of_the_command_can_log_in(run: Run, engine: Engine) -> None:
+    longest = "x" * 1024
+    assert run(MEMBER, longest, longest)[0] == 0
+
+    client = TestClient(app, base_url="https://testserver")
+    app.dependency_overrides[get_session] = lambda: Session(engine)
+    try:
+        response = client.post(
+            "/auth/login", json={"email": "staff@paws.example", "password": longest}
+        )
+    finally:
+        app.dependency_overrides.clear()
+    assert response.status_code == 200
+
+
+def test_two_transactions_cannot_make_two_accounts_with_one_email(engine: Engine) -> None:
+    with Session(engine) as session, session.begin():
+        seed(session)
+    errors: list[Exception] = []
+
+    def second() -> None:
+        try:
+            with Session(engine) as other, other.begin():
+                make_account(other, "same@paws.example", PASSWORD, None)
+        except AccountError as error:
+            errors.append(error)
+
+    with Session(engine) as first, first.begin():
+        make_account(first, "same@paws.example", PASSWORD, "paws-haven-kl")
+        thread = threading.Thread(target=second)
+        thread.start()
+        thread.join(timeout=1)
+        assert thread.is_alive()  # The second transaction waits for the lock on the email.
+    thread.join(timeout=10)
+
+    assert [str(e) for e in errors] == ["An account with the email same@paws.example exists."]
+    with Session(engine) as session:
+        assert len(session.scalars(select(Member)).all()) == 1
+        assert session.scalars(select(Moderator)).all() == []

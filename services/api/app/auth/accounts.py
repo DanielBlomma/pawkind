@@ -1,6 +1,6 @@
 """Make the account of a shelter member or of the moderator."""
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.auth.passwords import hash_password
@@ -15,7 +15,10 @@ def make_account(session: Session, email: str, password: str, shelter_slug: str 
     """A member of the shelter with this slug, or the moderator when the slug is None.
 
     The email must be in lower case, and no member or moderator can have it.
+    Call it in a transaction: the lock on the email stays until the commit.
     """
+    # One email in two transactions at the same time: the second waits for the first to commit.
+    session.execute(select(func.pg_advisory_xact_lock(func.hashtextextended(email, 0))))
     taken = session.scalar(select(Member.id).where(Member.email == email)) or session.scalar(
         select(Moderator.id).where(Moderator.email == email)
     )

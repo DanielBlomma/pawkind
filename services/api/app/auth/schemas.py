@@ -4,6 +4,7 @@ from typing import Literal
 
 from pydantic import Field
 
+from app.auth.passwords import MAXIMUM_LENGTH
 from app.campaigns.schemas import Strict
 
 Role = Literal["shelter_member", "moderator"]
@@ -11,7 +12,7 @@ Role = Literal["shelter_member", "moderator"]
 
 class LoginIn(Strict):
     email: str = Field(max_length=320)
-    password: str = Field(max_length=1024)
+    password: str = Field(max_length=MAXIMUM_LENGTH)
 
 
 class Me(Strict):

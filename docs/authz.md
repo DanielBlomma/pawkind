@@ -77,5 +77,5 @@ uv run python -m app.auth moderator --email moderator@example.org
 ```
 
 The command asks for the password two times and does not show it (no echo). The password must
-have 12 characters or more. An email can have one account only, as a member or as the moderator.
+have 12 to 1,024 characters. An email can have one account only, as a member or as the moderator.
 The command writes only `The account EMAIL is ready.` and never the password.

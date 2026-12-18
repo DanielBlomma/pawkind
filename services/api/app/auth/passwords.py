@@ -7,6 +7,7 @@ from argon2.exceptions import VerificationError
 
 HASHER = PasswordHasher()
 MINIMUM_LENGTH = 12
+MAXIMUM_LENGTH = 1024  # The login refuses a longer password, so the command does too.
 
 
 def hash_password(password: str) -> str:
