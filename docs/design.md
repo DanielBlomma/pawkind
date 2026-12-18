@@ -32,24 +32,36 @@ Two other sites (Petfinder.my and Kitabisa) blocked the headless browser, so we 
 
 These principles apply to each direction below.
 
-## Proposed directions
+## Direction: waiting for the choice of Daniel
 
 Daniel picks one direction from screenshots of Discover and a campaign page at 390 CSS px. The team changes the
-tokens and the pages only after his choice. Each palette passes the contrast check of the design-system token test
-(52 text, UI, focus, error and disabled pairs). Each font is a self-hosted font with the SIL OFL licence and a system
-font as fallback. No page loads a font from an external server.
+default theme and the pages only after his choice. Until then, the 3 directions are candidate token sets in
+`packages/design-system/src/candidates/`. The app does not use them. The token test checks the contrast pairs of each
+candidate, the default theme and the high-contrast theme (52 text, UI, focus, error and disabled pairs). Each font is
+a self-hosted font with the SIL OFL licence and a system font as fallback. The team adds only the font of the chosen
+direction. No page loads a font from an external server.
 
 | | Warm Clay | Calm Garden | Sunny Shelter |
 | --- | --- | --- | --- |
 | Idea | Terracotta and cream | Sage green and sand | Deep teal with a marigold accent |
+| Why | The warmest look. Serif headings feel personal, like a letter from the shelter. | The calmest look. A very readable font helps each reader. | The friendliest look. It keeps the teal of the app now and adds a happy warm accent. |
 | Surface / card | `#FBF5EE` / `#FFFFFF` | `#F3F1E8` / `#FFFFFF` | `#FFF8EA` / `#FFFFFF` |
 | Text / muted text | `#2B211C` / `#5C4D44` | `#1E2A23` / `#4A574F` | `#1D2833` / `#4A5663` |
-| Action and link | `#A3402A` | `#2E6A4E` | `#0D5C6B` |
+| Action / link | `#A3402A` / `#9A3A25` | `#2E6A4E` / `#2E6A4E` | `#0D5C6B` / `#0D5C6B` |
 | Focus | `#1D5E78` | `#A8501C` | `#B3471B` |
 | Accent (decoration only) | none | none | `#F4B03E` |
 | Font | Lora for headings, system font for text | Atkinson Hyperlegible | Nunito |
-| Type scale (h1 / h2 / text) | 2 / 1.375 / 1 rem | 1.75 / 1.25 / 1 rem | 2.25 / 1.5 / 1 rem |
+| Type scale (h1 / h2 / text) | 2 / 1.5 / 1 rem | 1.75 / 1.25 / 1 rem | 2.25 / 1.5 / 1 rem |
 | Radius (card / control) | 1rem / 0.75rem | 1rem / pill | 1.25rem / 0.75rem |
-| Card style | White card, thin warm border, soft shadow | Flat white card, very light shadow, tinted header | White card with a marigold top band and a soft shadow |
+| Card style | White card, thin warm border, medium shadow | Flat white card, small shadow, tinted header | White card with a marigold top band and a medium shadow |
 
 The high-contrast theme stays a separate theme with black text and borders in each direction.
+
+## Scales
+
+The scales do not change with the colours, so each direction uses the same steps (`packages/design-system/src/scales.ts`).
+
+- Type: 0.875, 1, 1.25, 1.5, 1.75, 2 and 2.25 rem. Line height 1.5 for text and 1.2 for headings.
+- Space: 0.25, 0.5, 1, 1.5, 2 and 3 rem.
+- Radius: 0.75rem, 1rem, 1.25rem and pill.
+- Shadow: a small and a medium neutral shadow. The high-contrast theme uses borders, not shadows.
