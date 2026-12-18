@@ -25,7 +25,7 @@ export const sizes = {
   fontSize3xl: "2rem",
   fontSize4xl: "2.25rem",
   lineHeightBody: "1.5",
-  lineHeightHeading: "1.2",
+  lineHeightHeading: "1.25",
   // Softer corners and shadows. The shadows are neutral, so they suit each colour theme.
   radiusMedium: "0.75rem",
   radiusLarge: "1rem",

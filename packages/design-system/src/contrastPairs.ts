@@ -15,14 +15,12 @@ const pairs = (
     backgrounds.map((background) => ({ foreground, background, kind, state })),
   );
 
-/** Each foreground and background pair that the components use. The same list applies to each theme. */
+/** Each foreground and background pair that the components use. The list applies to each theme. */
 export const contrastPairs: ContrastPair[] = [
-  // Default state: text, links and control borders on the page, cards and fields.
-  ...pairs(["foreground", "foregroundMuted", "link"], [...pageSurfaces, ...statusSurfaces], "text", "default"),
-  // The accent: the chapter labels and the progress bar fill.
-  ...pairs(["accent"], pageSurfaces, "text", "default"),
+  // Default state: text, links, accents and control borders on pages, cards, fields.
+  ...pairs(["foreground", "foregroundMuted", "link", "accent"], [...pageSurfaces, ...statusSurfaces], "text", "default"),
   ...pairs(["onPrimaryAction"], ["primaryAction"], "text", "default"),
-  ...pairs(["primaryAction"], ["surfaceRaised"], "text", "default"), // secondary button
+  ...pairs(["primaryAction"], ["surfaceRaised"], "text", "default"), // secondary
   ...pairs(["border", "primaryAction"], pageSurfaces, "ui", "default"),
   // Status messages: the tone colour is the title text, the icon and the border.
   ...statusTones.flatMap((tone) =>

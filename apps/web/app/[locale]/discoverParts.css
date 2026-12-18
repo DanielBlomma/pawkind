@@ -104,17 +104,15 @@
   margin-block-start: 0;
 }
 
-/* The marigold sponsor card: dark text, a dark button and a dark focus outline on the marigold. */
+/* The marigold sponsor card: dark text, a near-black secondary button and a dark focus outline on the marigold. */
 .discover-card--sponsors {
   border-color: var(--pk-color-primary-action);
   background: var(--pk-color-primary-action);
   color: var(--pk-color-on-primary-action);
 }
 
-.discover-card-action {
+.discover-card--sponsors .pk-button {
   border-color: var(--pk-color-on-primary-action);
-  background: var(--pk-color-on-primary-action);
-  color: var(--pk-color-primary-action);
 }
 
 .discover-card--sponsors :focus-visible {

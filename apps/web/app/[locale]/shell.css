@@ -29,11 +29,26 @@
 }
 
 /* The header is a dark section (pk-dark): forest green with cream text and a marigold Donate button. */
+/* On a narrow screen the Donate button has its own row below the menu, so the visual order is the focus order. */
 .shell-header {
+  display: grid;
+  justify-items: start;
+  align-items: center;
+  gap: var(--pk-space-2) var(--pk-space-3);
   padding: var(--pk-space-3);
   background: var(--pk-color-surface);
   color: var(--pk-color-foreground);
-  border-block-end: 1px solid var(--pk-color-border);
+}
+
+.shell-bar {
+  grid-column: 1 / -1;
+  justify-self: stretch;
+}
+
+@media (min-width: 48rem) {
+  .shell-header {
+    grid-template-columns: 1fr auto;
+  }
 }
 
 .shell-bar {
@@ -73,11 +88,6 @@
 .shell-brand {
   font-size: 1.25rem;
   font-weight: 800;
-}
-
-.shell-row {
-  align-items: center;
-  margin-block-start: var(--pk-space-2);
 }
 
 .shell-donate {

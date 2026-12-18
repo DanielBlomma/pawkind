@@ -12,7 +12,7 @@ export function FeaturedCampaign({ view: { campaign, animal, shelter } }: { view
   const t = useTranslations();
   const locale = useLocale() as Locale;
   return (
-    <section className="pk-dark discover-section">
+    <section className="pk-dark discover-section discover-featured">
       <div className="discover-inner discover-split">
         <div>
           <p className="chapter-label">{t("Discover.featuredChapter", { shelter: shelter.name })}</p>

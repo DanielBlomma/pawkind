@@ -23,13 +23,11 @@ export function AppShell({ children }: { children: ReactNode }) {
           <LanguageNav />
           <ThemeSelect />
         </div>
-        <div className="shell-bar shell-row">
-          <MainNav />
-          {/* The Donate button opens the campaign list on Discover. */}
-          <Link href="/#campaigns" className="pk-button pk-button--primary shell-donate">
-            {t("Header.donate")}
-          </Link>
-        </div>
+        <MainNav />
+        {/* The Donate button opens the campaign list on Discover. */}
+        <Link href="/#campaigns" className="pk-button pk-button--primary shell-donate">
+          {t("Header.donate")}
+        </Link>
       </header>
       {/* tabIndex -1: the skip link moves the focus here, so the next Tab goes into the page content. */}
       <main id="main-content" tabIndex={-1} className="shell-main">

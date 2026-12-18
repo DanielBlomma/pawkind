@@ -35,7 +35,7 @@ export function HowItWorks() {
           <div className="discover-card discover-card--sponsors">
             <h3>{t("Nav.sponsors")}</h3>
             <p>{t("Discover.sponsorsText")}</p>
-            <Link href="/sponsors" className="pk-button discover-action discover-card-action">
+            <Link href="/sponsors" className="pk-button pk-button--secondary discover-action">
               {t("Discover.sponsorsLink")}
             </Link>
           </div>

@@ -28,8 +28,12 @@
   align-items: flex-start;
 }
 
+:root[data-view="simple"] .shell-header {
+  grid-template-columns: 1fr;
+}
+
 :root[data-view="simple"] .shell-nav {
-  align-self: stretch;
+  justify-self: stretch;
 }
 
 :root[data-view="simple"] .shell-nav .shell-list {
