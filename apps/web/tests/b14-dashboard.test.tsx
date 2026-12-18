@@ -9,8 +9,8 @@ import { messages, renderIn } from "./new-campaign/helpers";
 afterEach(cleanup);
 
 const rows = {
-  en: [["18 December 2026", "Simulated", "RM\u00a01,007.50"], ["12 December 2026", "Demo", "RM\u00a050"]],
-  ms: [["18 Disember 2026", "Simulasi", "RM\u00a01,007.50"], ["12 Disember 2026", "Demo", "RM\u00a050"]],
+  en: [["18 December 2026Simulated", "RM\u00a01,007.50"], ["12 December 2026Demo", "RM\u00a050"]],
+  ms: [["18 Disember 2026Simulasi", "RM\u00a01,007.50"], ["12 Disember 2026Demo", "RM\u00a050"]],
 };
 
 // B-52: a published card lists the donations of the API, newest first, each marked Demo or Simulated, and the raised
@@ -25,7 +25,7 @@ test.each(["en", "ms"] as const)("in %s, each published card lists the API donat
   expect(tables).toHaveLength(published.length);
   for (const [index, table] of tables.entries()) {
     expect(table.querySelector("caption")?.textContent).toBe(text.donationsTitle);
-    expect(cells(table.querySelectorAll("thead tr"))).toEqual([[text.donationDate, text.donationType, text.donationAmount]]);
+    expect(cells(table.querySelectorAll("thead tr"))).toEqual([[text.donationDate, text.donationAmount]]);
     const empty = index === 0;
     expect(cells(table.querySelectorAll("tbody tr"))).toEqual(empty ? [[text.noDonations]] : rows[locale]);
     expect(cells(table.querySelectorAll("tfoot tr"))).toEqual([[text.raised, formatMoney(empty ? 0 : 1057.5, locale)]]);

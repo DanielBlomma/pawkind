@@ -244,7 +244,6 @@
     "donationsTitle": "Donations",
     "donationDate": "Date",
     "donationAmount": "Amount",
-    "donationType": "Type",
     "raised": "Raised",
     "noDonations": "No donations yet.",
     "simulatedLabel": "Simulated",
