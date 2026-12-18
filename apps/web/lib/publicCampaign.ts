@@ -6,7 +6,7 @@ import type { Animal, Shelter } from "./demoTypes";
  * CampaignView also fits these types, so the components do not depend on the source of the data.
  */
 
-export type CardCampaign = Pick<Campaign, "id" | "name" | "purpose" | "cause" | "target" | "raised">;
+export type CardCampaign = Pick<Campaign, "id" | "name" | "purpose" | "cause" | "target" | "raised" | "verified">;
 export type DetailCampaign = CardCampaign & Pick<Campaign, "verification" | "story" | "updates">;
 export type PublicAnimal = Pick<Animal, "name" | "species" | "image">;
 

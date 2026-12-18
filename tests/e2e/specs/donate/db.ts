@@ -27,9 +27,10 @@ import os
 from sqlalchemy import create_engine, text
 with create_engine(os.environ["DATABASE_URL"]).begin() as c:
     c.execute(text("DELETE FROM donation_simulations WHERE idempotency_key IS NOT NULL"))
+    c.execute(text("DELETE FROM sponsor_preferences WHERE idempotency_key IS NOT NULL"))
 `;
 
-/** Deletes the donations of the e2e tests. They have an idempotency key; the seed donations have none. */
+/** Deletes the donations and sponsorships of the e2e tests. They have an idempotency key; the seed records have none. */
 export function deleteTestDonations() {
   python(reset);
 }

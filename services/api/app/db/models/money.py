@@ -30,3 +30,5 @@ class SponsorPreference(Record):
 
     amount: Mapped[Decimal] = mapped_column(Money)
     campaign_ids: Mapped[list[uuid.UUID]] = mapped_column(ARRAY(Uuid))
+    # The Idempotency-Key of the request: a uuid, so it cannot keep free text.
+    idempotency_key: Mapped[uuid.UUID | None] = mapped_column(unique=True)

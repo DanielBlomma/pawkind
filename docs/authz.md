@@ -23,6 +23,7 @@ The table calls them "No login".
 | `GET /campaigns` | Yes | Yes | Yes |
 | `GET /campaigns/{campaign_id}` | Yes | Yes | Yes |
 | `POST /donations` (simulated) | Yes | Yes | Yes |
+| `POST /sponsorships` (simulated) | Yes | Yes | Yes |
 | `POST /auth/login` | Yes | Yes | Yes |
 | `POST /auth/logout` | Yes (no effect) | Yes | Yes |
 | `GET /auth/me` | 401 | Yes: its own account | Yes: its own account |

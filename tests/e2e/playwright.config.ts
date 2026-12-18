@@ -6,6 +6,7 @@ const baseURL = `http://127.0.0.1:${port}`;
 const apiURL = `http://127.0.0.1:${port + 1}`;
 const use = { ...devices["Desktop Chrome"] };
 const donations = /specs\/(donate\/.*\.spec\.ts|b9\.spec\.ts)$/;
+const db = /(b20t|b31t)\/db\/.*\.spec\.ts$/;
 
 export default defineConfig({
   testDir: "./specs",
@@ -16,10 +17,10 @@ export default defineConfig({
   // In sequence, because a donation changes the raised amounts (README). To run one file, add --no-deps.
   projects: [
     { name: "reset-first", testMatch: /donate\/reset\.ts$/ },
-    { name: "chromium", use, testIgnore: [/b20t\/db\//, donations], dependencies: ["reset-first"] },
+    { name: "chromium", use, testIgnore: [db, donations], dependencies: ["reset-first"] },
     { name: "donations", use, testMatch: donations, workers: 1, dependencies: ["chromium"] },
     { name: "reset-last", testMatch: /donate\/reset\.ts$/, dependencies: ["donations"] },
-    { name: "db", use, testMatch: /b20t\/db\/.*\.spec\.ts$/, dependencies: ["reset-last"] },
+    { name: "db", use, testMatch: db, workers: 1, dependencies: ["reset-last"] },
   ],
   webServer: [
     {
