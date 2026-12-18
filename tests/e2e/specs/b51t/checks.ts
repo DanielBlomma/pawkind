@@ -1,6 +1,7 @@
 import { expect, type Page } from "@playwright/test";
 
 import { cutContent, textOutsideOfPage } from "./cut";
+import { cutFileFields } from "./fileField";
 import { imageFaults } from "./images";
 import { overlaps } from "./overlap";
 import { smallTargets } from "./targets";
@@ -13,6 +14,7 @@ export async function checkEachTheme(page: Page) {
     const where = `theme ${theme}`;
     expect.soft(await page.evaluate(cutContent), where).toEqual({ scroll: 0, cut: [] });
     expect.soft(await page.evaluate(textOutsideOfPage), where).toEqual([]);
+    expect.soft(await page.evaluate(cutFileFields), where).toEqual([]);
     expect.soft(await page.evaluate(overlaps), where).toEqual([]);
     expect.soft(await page.evaluate(imageFaults), where).toEqual([]);
     expect.soft(await page.evaluate(smallTargets), where).toEqual([]);
