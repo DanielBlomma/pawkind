@@ -16,7 +16,8 @@ export const table = (page: Page, locale: Locale, id: string) =>
 /** The dashboard card shows these rows and this raised amount. */
 export async function expectCard(page: Page, locale: Locale, id: string, rows: string[][], raised: number) {
   const body = table(page, locale, id).locator("tbody tr");
-  const cells = await body.evaluateAll((trs) => trs.map((tr) => [...tr.children].map((td) => td.textContent)));
+  const cells: string[][] = [];
+  for (const tr of await body.all()) cells.push(await tr.locator("td").allTextContents());
   expect(cells).toEqual(rows.length ? rows : [[texts[locale].none]]);
   await expect(table(page, locale, id).locator("tfoot tr")).toHaveText(texts[locale].raised + formatMoney(raised, locale));
 }
