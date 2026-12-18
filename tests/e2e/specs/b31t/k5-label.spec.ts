@@ -1,7 +1,7 @@
 import { expect } from "@playwright/test";
 
 import { proof } from "../b12t-proof";
-import { locales, texts, uuid } from "../b31/texts";
+import { locales, texts } from "../b31/texts";
 import { test } from "../consoleErrors";
 import { apiCampaigns, money } from "./data";
 
@@ -13,7 +13,7 @@ for (const locale of locales) {
     const milo = (await apiCampaigns(request)).find((c) => c.id === "milo-vaccines")!;
     await page.goto(`/${locale}/sponsors/review?campaigns=milo-vaccines,lucky-rescue&amount=500`);
     await page.getByRole("button", { name: t.confirm }).click();
-    await expect(page).toHaveURL(new RegExp(`/sponsors/confirmation\\?ref=${uuid}$`));
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(t.confirmationTitle);
     await page.getByRole("link", { name: t.openDashboard }).click();
 
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(t.dashboardTitle);
