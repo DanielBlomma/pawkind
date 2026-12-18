@@ -19,6 +19,8 @@ const pairs = (
 export const contrastPairs: ContrastPair[] = [
   // Default state: text, links and control borders on the page, cards and fields.
   ...pairs(["foreground", "foregroundMuted", "link"], [...pageSurfaces, ...statusSurfaces], "text", "default"),
+  // The accent: the chapter labels and the progress bar fill.
+  ...pairs(["accent"], pageSurfaces, "text", "default"),
   ...pairs(["onPrimaryAction"], ["primaryAction"], "text", "default"),
   ...pairs(["primaryAction"], ["surfaceRaised"], "text", "default"), // secondary button
   ...pairs(["border", "primaryAction"], pageSurfaces, "ui", "default"),

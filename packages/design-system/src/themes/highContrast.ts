@@ -9,6 +9,7 @@ export const highContrastTheme: Theme = {
   primaryAction: "#00332F",
   onPrimaryAction: "#FFFFFF",
   link: "#00332F",
+  accent: "#4D2E00",
   border: "#000000",
   focus: "#7A3300",
   danger: "#8B0000",

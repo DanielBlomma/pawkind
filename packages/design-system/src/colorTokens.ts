@@ -9,6 +9,7 @@ export type ColorToken =
   | "primaryAction"
   | "onPrimaryAction"
   | "link"
+  | "accent"
   | "border"
   | "focus"
   | "danger"

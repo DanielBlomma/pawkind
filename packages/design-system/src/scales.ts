@@ -1,6 +1,6 @@
-/** System fonts first, with fallbacks that cover Latin script for English and Bahasa Melayu. */
+/** Plus Jakarta Sans (SIL OFL, self-hosted by the app), then system fonts that cover English and Bahasa Melayu. */
 export const fontFamily =
-  'system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif';
+  '"Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif';
 
 /** Sizes that do not change with the theme. */
 export const sizes = {
