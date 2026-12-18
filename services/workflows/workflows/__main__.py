@@ -10,4 +10,6 @@ WORKFLOWS = {DEMO.kind: DEMO}
 
 if __name__ == "__main__":
     print("The worker runs. Push Ctrl+C to stop it.", flush=True)
-    Worker(create_engine(database_url()), WORKFLOWS).run_forever()
+    # hide_parameters: a database error must not write the job data (and its secrets) to the log.
+    engine = create_engine(database_url(), hide_parameters=True)
+    Worker(engine, WORKFLOWS).run_forever()
