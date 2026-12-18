@@ -1,0 +1,37 @@
+"""The request and the receipt of a simulated donation. They give the OpenAPI schema."""
+
+import uuid
+from datetime import datetime
+from decimal import Decimal
+from typing import Annotated, Literal
+
+from pydantic import Field
+
+from app.campaigns.schemas import Strict
+
+# The limits of one simulated donation in MYR (#2418). Keep them the same as amountLimits in
+# apps/web/lib/donation.ts. A test compares the two.
+AMOUNT_MIN = Decimal(5)
+AMOUNT_MAX = Decimal(10_000)
+
+Amount = Annotated[
+    Decimal, Field(ge=AMOUNT_MIN, le=AMOUNT_MAX, decimal_places=2, allow_inf_nan=False)
+]
+
+
+class DonationIn(Strict):
+    """A simulated donation to one published campaign. It has no card data and no donor details."""
+
+    campaign_id: str = Field(max_length=100)  # The slug of the campaign.
+    amount: Amount  # MYR
+
+
+class Receipt(Strict):
+    """The receipt of a simulated donation. A replay of the request gives the same receipt."""
+
+    reference: uuid.UUID
+    campaign_id: str
+    amount: float  # MYR
+    created_at: datetime
+    # Always true: no money moves (#2107).
+    simulated: Literal[True]

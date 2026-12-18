@@ -93,9 +93,9 @@ Alembic migrations are in `services/api/migrations`.
    uv run alembic upgrade head
    ```
 
-5. Load the demo fixtures (the same demo shelters, animals, campaigns and progress updates as the
-   web prototype). Each record has `is_demo` set. You can run the command again: it adds no
-   duplicate records.
+5. Load the demo fixtures (the same demo shelters, animals, campaigns, progress updates and demo
+   donations as the web prototype). Each record has `is_demo` set. You can run the command
+   again: it adds no duplicate records.
 
    ```sh
    uv run python -m app.seed
@@ -132,6 +132,20 @@ test. Without `DATABASE_URL`, `uv run pytest` skips them on your computer. In CI
    filters `species`, `location` and `cause`. The search looks in the campaign name, the purpose,
    the animal name and the shelter name, and ignores case and accents. An unknown campaign id, a
    draft or a campaign in review gives the status 404.
+
+4. Record a simulated donation. No money moves, and the request has no card data and no donor
+   details. Send a new uuid in `Idempotency-Key` for each donation:
+
+   ```sh
+   curl -X POST "http://localhost:8000/donations" \
+     -H "Content-Type: application/json" -H "Idempotency-Key: $(uuidgen)" \
+     -d '{"campaign_id": "milo-vaccines", "amount": 25}'
+   ```
+
+   The answer is a receipt with `"simulated": true`. The same key again adds no record and gives
+   the same receipt. The same key with another campaign or amount gives 409. An amount below
+   RM 5 or above RM 10,000 gives 422. The raised amount of a campaign is the sum of its donation
+   records: the seed demo donations and the recorded simulated donations.
 
 The OpenAPI schema is at http://localhost:8000/openapi.json, and the API documentation is at
 http://localhost:8000/docs. The contract tests in `services/api/tests/api` check the responses
