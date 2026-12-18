@@ -8,6 +8,8 @@ export function overlaps() {
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   for (let node = walker.nextNode(); node; node = walker.nextNode()) {
     if (!node.textContent?.trim() || node.parentElement?.closest("select, script, style, noscript")) continue;
+    // A visually hidden text (a box of 1 px, for a screen reader) is not on the screen.
+    if ((node.parentElement?.getBoundingClientRect().width ?? 0) <= 1) continue;
     const range = document.createRange();
     range.selectNodeContents(node);
     for (const rect of range.getClientRects()) parts.push({ node, rect, name: `"${node.textContent.trim().slice(0, 40)}"` });
