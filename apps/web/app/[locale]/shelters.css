@@ -195,3 +195,10 @@
 .shelter-account p {
   overflow-wrap: anywhere;
 }
+
+/* Sign up and Log in on "For shelters": side by side when they fit, else one below the other. */
+.shelter-start-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pk-space-3);
+}
