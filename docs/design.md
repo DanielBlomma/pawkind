@@ -26,7 +26,6 @@ Two other sites (Petfinder.my and Kitabisa) blocked the headless browser, so we 
 2. **One warm colour, one calm colour.** A warm neutral background and one deep colour for actions and links. An accent
    colour is only decoration and never carries information.
 3. **Soft, not loud.** Round corners, soft shadows and much space. No function needs animation, hover or drag.
-
 4. **Readable for all.** Normal text has 4.5:1 or more, and large text and UI parts have 3:1 or more, in each theme.
    Status never shows by colour alone. Primary targets are 44×44 CSS px or more from 320 CSS px.
 5. **Few choices.** The new look adds no new choices, fields or steps. Simple and easy stays the main principle.
