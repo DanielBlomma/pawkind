@@ -7,6 +7,7 @@ import { FileField } from "../newCampaign/FileField";
 import type { Errors } from "../newCampaign/types";
 import type { PhotoState } from "../newCampaign/usePhoto";
 import { UpdateTextField } from "./UpdateTextField";
+import { useDashboard } from "../DashboardContext";
 
 interface Props {
   text: string;
@@ -44,7 +45,7 @@ export function WriteStep({ text, setText, photo, errors, onPreview }: Props) {
         <Button type="submit" disabled={disabled || photo.reading}>
           {t("preview")}
         </Button>
-        <Link href="/shelters" className="pk-button pk-button--secondary">
+        <Link href={useDashboard().href} className="pk-button pk-button--secondary">
           {t("cancel")}
         </Link>
       </div>

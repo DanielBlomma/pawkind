@@ -22,7 +22,7 @@ for (const locale of locales) {
   });
 
   test(`${locale}: only a published card has Write update`, async ({ page }) => {
-    await page.goto(`/${locale}/shelters`);
+    await page.goto(`/${locale}/shelters/demo`);
     const write = texts[locale].Shelter.writeUpdate;
     await expect(page.getByRole("main").getByRole("link", { name: write })).toHaveCount(published.length);
     for (const campaign of dashboardCampaigns) {

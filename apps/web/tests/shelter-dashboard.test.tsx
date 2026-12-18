@@ -1,6 +1,8 @@
 import { cleanup, screen, within } from "@testing-library/react";
 import { afterEach, expect, test } from "vitest";
 
+import { dashboardDonations } from "./shelter-donations/data";
+import { demo } from "./shelter-donations/demo";
 import { ShelterDashboard } from "../components/ShelterDashboard";
 import { dashboardCampaigns } from "../lib/shelterDashboard";
 import { messages, renderIn } from "./new-campaign/helpers";
@@ -8,7 +10,7 @@ import { messages, renderIn } from "./new-campaign/helpers";
 afterEach(cleanup);
 
 test.each(["en", "ms"] as const)("in %s, the dashboard shows the demo shelter and each campaign with photo, name and status text", (locale) => {
-  renderIn(locale, <ShelterDashboard />);
+  renderIn(locale, <ShelterDashboard {...demo} donations={dashboardDonations} />);
   const text = messages[locale].Shelter;
   expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(text.title);
   expect(screen.getByText(text.noLogin)).toBeDefined();
@@ -21,9 +23,9 @@ test.each(["en", "ms"] as const)("in %s, the dashboard shows the demo shelter an
     expect(card.getByRole("heading", { level: 3 }).textContent).toBe(campaign.name[locale]);
     expect(card.getByText(text.status[campaign.status])).toBeDefined();
     expect(card.getByText(text.statusHint[campaign.status])).toBeDefined();
-    expect(card.getByText("Demo")).toBeDefined();
+    expect(cards[index].querySelector("p.demo-label")?.textContent).toBe("Demo");
     expect(cards[index].querySelector("img")?.getAttribute("src")).toBe(campaign.animal.image);
-    // The name link of the card. A published card also has "Write update" (B-14).
+    // A published card also has "Write update" (B-14).
     const link = card.queryByRole("link", { name: campaign.name[locale] });
     if (campaign.status === "published") {
       expect(link?.getAttribute("href")).toBe(`/${locale}/campaigns/${campaign.id}`);

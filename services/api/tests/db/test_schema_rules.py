@@ -2,7 +2,14 @@ from sqlalchemy import Engine, inspect
 
 from app.db.tenancy import TENANT_SCOPED_TABLES
 
-NOT_TENANT_SCOPED = {"shelters", "sponsor_preferences", "alembic_version"}
+# moderators and login_sessions (B-19) have no shelter_id: the moderator has no shelter.
+NOT_TENANT_SCOPED = {
+    "shelters",
+    "sponsor_preferences",
+    "alembic_version",
+    "moderators",
+    "login_sessions",
+}
 
 
 def test_each_table_is_tenant_scoped_or_a_known_exception(engine: Engine) -> None:

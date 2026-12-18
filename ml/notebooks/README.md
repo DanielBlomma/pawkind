@@ -12,6 +12,9 @@ the photo properties, possible proxy bias and duplicate photos. It records the d
 the license and the dependency versions, and ends with a summary for the model choice. The
 helpers are in `exploration.py` and `kaggle_data.py`, with tests in `ml/tests/`.
 
+The results of the two notebooks on the real data are in
+[`results-real-data.md`](results-real-data.md).
+
 `02-baselines.ipynb` splits the data into training, validation and held-out test sets with a
 fixed seed. All near-duplicate photos of a group go to one set, and a check stops the run when a
 group is in two sets. It gives the RMSE and the MAE of a mean-score baseline and a
@@ -29,9 +32,12 @@ Competition Rules" (`docs/competition.md`, section 9):
 - Do not show the photos in the public demo, and do not publish trained model weights,
   until Daniel confirms that it is allowed.
 
-The notebook downloads only `train.csv` and the train photos (about 1 GB) to `ml/data/`.
-`.gitignore` keeps `ml/data/`, the executed notebooks in `ml/notebooks/output/` and Kaggle
-token files out of git. A file that is already in `ml/data/` is not downloaded again.
+Kaggle allows only about 200 requests in a short time, so the notebook downloads the full
+archive of the competition (about 3.1 GB) in one request. It keeps only `train.csv` and the
+train photos (about 1 GB) in `ml/data/`, and then deletes the archive. Thus the first run needs
+about 4.2 GB of free disk space for a short time. `.gitignore` keeps `ml/data/`, the executed
+notebooks in `ml/notebooks/output/` and Kaggle token files out of git. When `train.csv` and all
+the photos are already in `ml/data/`, the notebook downloads nothing.
 
 ## Before the first run
 
@@ -66,3 +72,5 @@ When the notebook stops with a `KaggleDataError`, the message tells you what to 
 - `Kaggle did not accept the token`: the token is wrong or expired. Create a new token.
 - `Kaggle refused the download (HTTP 403)`: accept the competition rules (step 2) with the
   account of the token.
+- `Kaggle refused the download (HTTP 429)`: Kaggle got too many requests. Wait 10 minutes and
+  run the notebook again.

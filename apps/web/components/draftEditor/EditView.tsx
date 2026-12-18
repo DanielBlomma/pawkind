@@ -9,6 +9,7 @@ import type { NewCampaign } from "../../lib/newCampaignStore";
 import type { Errors } from "../newCampaign/types";
 import { DraftField } from "./DraftField";
 import { PhotoTips } from "./PhotoTips";
+import { useDashboard } from "../DashboardContext";
 
 interface Props {
   campaign: NewCampaign;
@@ -46,7 +47,7 @@ export function EditView({ campaign, draft, parts, setParts, errors, onPreview }
       <PhotoTips campaign={campaign} />
       <div className="new-campaign-actions">
         <Button type="submit">{t("preview")}</Button>
-        <Link href="/shelters" className="pk-button pk-button--secondary">
+        <Link href={useDashboard().href} className="pk-button pk-button--secondary">
           {t("backToDashboard")}
         </Link>
       </div>

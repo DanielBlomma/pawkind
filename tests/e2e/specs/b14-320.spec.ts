@@ -9,7 +9,7 @@ for (const locale of locales) {
     test(`${locale}: at 320 CSS px each donation table fits in its card (${mode.name})`, async ({ page }) => {
       await saveSettings(page, mode.storage);
       await page.setViewportSize({ width: 320, height: 640 });
-      await page.goto(`/${locale}/shelters`);
+      await page.goto(`/${locale}/shelters/demo`);
       await expect(page.getByRole("table").first()).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
       for (const campaign of published) {

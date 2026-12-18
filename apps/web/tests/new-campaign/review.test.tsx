@@ -25,7 +25,7 @@ test.each(["en", "ms"] as const)("in %s, step 3 shows the photo and all facts, a
   const values = Array.from(document.querySelectorAll("dd"), (dd) => dd.textContent);
   expect(values).toEqual(["Bobby", t.species.dog, t.notProvided, "Surgery on a broken leg", formatMoney(1500, locale), "estimate.pdf"]);
   fireEvent.click(button(t.save));
-  expect(mocks.push).toHaveBeenCalledWith(`/${locale}/shelters`);
+  expect(mocks.push).toHaveBeenCalledWith(`/${locale}/shelters/demo`);
   const stored = parseNewCampaigns(sessionStorage.getItem(newCampaignsKey));
   expect(stored).toHaveLength(1);
   expect(stored[0]).toMatchObject({ animalName: "Bobby", species: "dog", age: "", target: 1500, evidenceName: "estimate.pdf" });

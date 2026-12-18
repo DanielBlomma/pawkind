@@ -32,7 +32,9 @@ export interface Campaign {
   donations: readonly DemoDonation[];
   /** The raised amount in MYR: always the sum of the donations. campaigns.ts calculates it; no fixture keeps it. */
   raised: number;
+  /** The need has a verification source. campaigns.ts calculates it, as the API does. */
+  verified: boolean;
 }
 
-/** A campaign as a fixture file gives it: without the raised amount, because the donations give it. */
-export type CampaignFixture = Omit<Campaign, "raised">;
+/** A campaign as a fixture file gives it: without the raised amount and the verified flag, because other data give them. */
+export type CampaignFixture = Omit<Campaign, "raised" | "verified">;

@@ -11,7 +11,7 @@ for (const locale of locales) {
     test(`${locale}: at 320 CSS px the dashboard has no horizontal scroll, all cards show and links are 44×44 or more (${mode.name})`, async ({ page }) => {
       await saveSettings(page, mode.storage);
       await page.setViewportSize({ width: 320, height: 640 });
-      await page.goto(`/${locale}/shelters`);
+      await page.goto(`/${locale}/shelters/demo`);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
 

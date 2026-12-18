@@ -30,5 +30,6 @@ export function useCampaignSearch(initial: PublicView[] | null) {
     );
   }
 
-  return { locale, filters, results, search };
+  const filtered = filters.query.trim() !== "" || filters.species !== "" || filters.location !== "" || filters.cause !== "";
+  return { locale, filters, filtered, results, search };
 }

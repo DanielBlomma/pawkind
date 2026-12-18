@@ -2,10 +2,12 @@ import { useRef, useState } from "react";
 
 import { useRouter } from "../../i18n/navigation";
 import { saveNewCampaign, type NewCampaign } from "../../lib/newCampaignStore";
+import { useDashboard } from "../DashboardContext";
 
 /** Saves the Draft and opens the dashboard. One Save makes one Draft, also after a double click. */
 export function useSaveDraft() {
   const router = useRouter();
+  const dashboard = useDashboard();
   // A ref, because two fast clicks come before React renders again. It stays set until the dashboard opens.
   const saving = useRef(false);
   const [savingNow, setSavingNow] = useState(false);
@@ -16,7 +18,7 @@ export function useSaveDraft() {
     saving.current = true;
     setSavingNow(true);
     try {
-      saveNewCampaign(draft);
+      saveNewCampaign(draft, dashboard.draftsKey);
     } catch {
       // The Draft is not kept, so the shelter can try Save again.
       saving.current = false;
@@ -24,7 +26,7 @@ export function useSaveDraft() {
       setFailed(true);
       return;
     }
-    router.push("/shelters");
+    router.push(dashboard.href);
   }
 
   return { save, savingNow, failed };

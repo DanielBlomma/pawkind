@@ -19,7 +19,7 @@ for (const locale of locales) {
     await expect(cards.first().locator("img")).toHaveJSProperty("complete", true);
     const tab = await page.context().newPage();
     const tabDone = noConsoleErrors(tab);
-    await tab.goto(`/${locale}/shelters`);
+    await tab.goto(`/${locale}/shelters/demo`);
     await expect(tab.getByRole("main").locator("li")).toHaveCount(demo.length);
     await expect(tab.getByText(draft)).toHaveCount(0);
     done();

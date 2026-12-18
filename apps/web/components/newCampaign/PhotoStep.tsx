@@ -7,6 +7,7 @@ import { Link } from "../../i18n/navigation";
 import { FileField } from "./FileField";
 import type { StepProps } from "./types";
 import type { PhotoState } from "./usePhoto";
+import { useDashboard } from "../DashboardContext";
 
 /** Step 1: the own photo of the shelter, with a native file input and a preview. */
 export function PhotoStep({ photo, errors, showErrors, goTo }: StepProps & { photo: PhotoState }) {
@@ -37,7 +38,7 @@ export function PhotoStep({ photo, errors, showErrors, goTo }: StepProps & { pho
         <Button type="submit" disabled={photo.reading}>
           {t("continue")}
         </Button>
-        <Link href="/shelters" className="pk-button pk-button--secondary">
+        <Link href={useDashboard().href} className="pk-button pk-button--secondary">
           {t("cancel")}
         </Link>
       </div>

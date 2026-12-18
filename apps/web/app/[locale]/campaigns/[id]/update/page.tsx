@@ -2,19 +2,15 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { UpdateForm } from "../../../../../components/campaignUpdate/UpdateForm";
+import { DashboardProvider } from "../../../../../components/DashboardContext";
 import { redirect } from "../../../../../i18n/navigation";
 import type { Locale } from "../../../../../i18n/routing";
-import { dashboardCampaigns } from "../../../../../lib/shelterDashboard";
+import { dashboardOf, type SearchParams } from "../../../../../lib/dashboardOf";
+import { shelterCampaigns } from "../../../../../lib/shelterDashboard";
 
 interface Props {
   params: Promise<{ locale: string; id: string }>;
-}
-
-/** The published campaigns of the demo shelter. Only they get updates (#2330). */
-const updatable = dashboardCampaigns.filter((campaign) => campaign.status === "published");
-
-export function generateStaticParams() {
-  return updatable.map((campaign) => ({ id: campaign.id }));
+  searchParams: SearchParams;
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -25,12 +21,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 /**
  * "Write update" on the shelter dashboard opens this page (screen 7). The proxy sends an unknown campaign to the 404 page.
- * A campaign of another shelter goes back to the dashboard, because the demo shelter updates only its own campaigns.
+ * Only the published campaigns of the shelter of the dashboard get updates (#2330); another campaign goes back to it.
  */
-export default async function Update({ params }: Props) {
+export default async function Update({ params, searchParams }: Props) {
   const { locale, id } = await params;
   setRequestLocale(locale);
-  const campaign = updatable.find((item) => item.id === id);
-  if (!campaign) return redirect({ href: "/shelters", locale });
-  return <UpdateForm campaignId={campaign.id} campaignName={campaign.name[locale as Locale]} />;
+  const dashboard = await dashboardOf(searchParams);
+  if (!dashboard) return redirect({ href: "/shelters", locale });
+  const campaign = shelterCampaigns(dashboard.shelterId).find((item) => item.id === id && item.status === "published");
+  if (!campaign) return redirect({ href: dashboard.href, locale });
+  return (
+    <DashboardProvider value={dashboard}>
+      <UpdateForm campaignId={campaign.id} campaignName={campaign.name[locale as Locale]} />
+    </DashboardProvider>
+  );
 }

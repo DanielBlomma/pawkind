@@ -12,7 +12,7 @@ async function check(page: Page, locale: Loc, width: number) {
   const t = texts[locale];
   const button = (name: string) => main(page).getByRole("button", { name });
   await page.setViewportSize({ width, height: 800 });
-  await page.goto(`/${locale}/shelters`);
+  await page.goto(`/${locale}/shelters/demo`);
   await expectTargets(published.map((c) => card(page, c.name[locale]).getByRole("link", { name: t.Shelter.writeUpdate })));
   await page.goto(`/${locale}${milo.update}`);
   await expectTargets([button(t.Update.preview), main(page).getByRole("link", { name: t.Update.cancel })]);

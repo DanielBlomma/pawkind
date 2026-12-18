@@ -40,7 +40,7 @@ export function SponsorDiscovery({ initial, initialIds = [], initialAmount = "" 
         {open ? t("Browse.results", { count: shown.length }) : t("Browse.loadError")}
       </p>
       {open ? (
-        <SponsorChoiceForm shown={shown} initialIds={idsInList(initialIds, open)} initialAmount={initialAmount} disabled={disabled} />
+        <SponsorChoiceForm shown={shown} cause={cause} initialIds={idsInList(initialIds, open)} initialAmount={initialAmount} disabled={disabled} />
       ) : (
         <Button variant="secondary" onClick={retry}>
           {t("Browse.tryAgain")}

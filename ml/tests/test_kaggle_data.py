@@ -1,4 +1,5 @@
 import traceback
+import zipfile
 from pathlib import Path
 
 import pytest
@@ -11,26 +12,39 @@ TOKEN = "KGAT_" + "secret" * 60  # Long, like the token that made the SDK raise 
 IDS = ["a1", "b2"]
 
 
+ARCHIVE = {
+    f"{FOLDER}/train.csv": "Id,Pawpularity\na1,10\nb2,20\n",
+    f"{FOLDER}/train/a1.jpg": "jpg a1",
+    f"{FOLDER}/train/b2.jpg": "jpg b2",
+    f"{FOLDER}/test.csv": "Id\nc3\n",
+    f"{FOLDER}/test/c3.jpg": "jpg c3",
+    "petfinder-adoption-prediction/train_images/d4.jpg": "jpg d4",
+    f"{FOLDER}/train/../../evil.jpg": "evil",
+}
+
+
 class FakeApi:
-    """Writes each requested file in the place where the kaggle package writes it."""
+    """Writes the competition archive in the place where the kaggle package writes it."""
 
     def __init__(self, error: BaseException | None = None) -> None:
         self.error = error
-        self.names: list[str] = []
+        self.calls = 0
 
-    def competition_download_file(self, competition, name, path, **kwargs):
+    def competition_download_files(self, competition, path, **kwargs):
         assert competition == "petfinder-ai-fur-good"
+        self.calls += 1
         if self.error:
             raise self.error
-        self.names.append(name)
-        target = Path(path) / name
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text("Id,Pawpularity\na1,10\nb2,20\n" if name.endswith(".csv") else "jpg")
+        Path(path).mkdir(parents=True, exist_ok=True)
+        with zipfile.ZipFile(Path(path) / f"{competition}.zip", "w") as archive:
+            for name, text in ARCHIVE.items():
+                archive.writestr(name, text)
 
 
-def write_files(data_dir: Path, names: list[str]) -> None:
+def write_files(data_dir: Path, names: list[str], text: str = "on disk") -> None:
     for name in names:
-        FakeApi().competition_download_file("petfinder-ai-fur-good", name, data_dir)
+        (data_dir / name).parent.mkdir(parents=True, exist_ok=True)
+        (data_dir / name).write_text(ARCHIVE[name] if name.endswith(".csv") else text)
 
 
 @pytest.fixture
@@ -46,13 +60,13 @@ def error_text(info: pytest.ExceptionInfo) -> str:
     return "".join(traceback.format_exception(info.value))
 
 
-def test_downloads_train_csv_and_each_photo(tmp_path, api):
+def test_extracts_only_train_csv_and_the_train_photos(tmp_path, api):
     folder = ensure_data(tmp_path)
 
-    assert api.names[0] == f"{FOLDER}/train.csv"
-    assert sorted(api.names[1:]) == [f"{FOLDER}/train/a1.jpg", f"{FOLDER}/train/b2.jpg"]
-    assert sorted(p.name for p in (folder / "train").iterdir()) == ["a1.jpg", "b2.jpg"]
-    assert not any((tmp_path / ".partial").rglob("*.*"))
+    assert api.calls == 1
+    files = sorted(str(p.relative_to(tmp_path)) for p in tmp_path.rglob("*") if p.is_file())
+    assert files == [f"{FOLDER}/train.csv", f"{FOLDER}/train/a1.jpg", f"{FOLDER}/train/b2.jpg"]
+    assert (folder / "train/b2.jpg").read_text() == "jpg b2"
 
 
 def test_data_on_disk_needs_no_token_and_no_download(tmp_path, monkeypatch):
@@ -63,12 +77,13 @@ def test_data_on_disk_needs_no_token_and_no_download(tmp_path, monkeypatch):
     assert ensure_data(tmp_path) == tmp_path / FOLDER
 
 
-def test_downloads_only_the_missing_files(tmp_path, api):
+def test_a_file_on_the_disk_is_not_changed(tmp_path, api):
     write_files(tmp_path, [f"{FOLDER}/train.csv", f"{FOLDER}/train/a1.jpg"])
 
-    ensure_data(tmp_path)
+    folder = ensure_data(tmp_path)
 
-    assert api.names == [f"{FOLDER}/train/b2.jpg"]
+    assert (folder / "train/a1.jpg").read_text() == "on disk"
+    assert (folder / "train/b2.jpg").read_text() == "jpg b2"
 
 
 def test_missing_token_names_the_variable(tmp_path, monkeypatch):

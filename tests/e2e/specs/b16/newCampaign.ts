@@ -8,6 +8,7 @@ export async function newCampaign(page: Page, use: Input) {
   const main = page.getByRole("main");
   await page.goto("/en");
   await use.press(page.getByRole("navigation").getByRole("link", { name: "For shelters" }));
+  await use.press(main.getByRole("link", { name: "Try the demo shelter" }));
   await expect(main.getByText("You do not need to log in.")).toBeVisible();
   await use.press(main.getByRole("link", { name: "New campaign" }));
   await use.file(main.getByLabel("Photo of the animal"), await photo(page));
@@ -20,5 +21,5 @@ export async function newCampaign(page: Page, use: Input) {
   await use.file(main.getByLabel("Evidence of the need"), pdf);
   await use.press(main.getByRole("button", { name: "Continue" }));
   await use.press(main.getByRole("button", { name: "Save as draft" }));
-  await expect(page).toHaveURL("/en/shelters");
+  await expect(page).toHaveURL("/en/shelters/demo");
 }

@@ -9,7 +9,7 @@ rescuers, donors and company sponsors. PawKind is a working name. All payments a
 | ------------------------ | ----------------------------------------------------------- |
 | `apps/web`               | Web app: Next.js (App Router), TypeScript, ESLint, Vitest   |
 | `services/api`           | API: FastAPI on Python 3.12, uv, ruff, mypy, pytest         |
-| `services/workflows`     | Background jobs (later task)                                |
+| `services/workflows`     | Job queue and workflow runner on PostgreSQL (no Redis)      |
 | `packages/design-system` | Shared design system (later task)                           |
 | `ml/notebooks`           | ML notebooks: Python 3.12, uv, Jupyter, ruff, pytest        |
 | `ml/models`              | ML model artifacts (later task)                             |
@@ -101,6 +101,14 @@ Alembic migrations are in `services/api/migrations`.
    uv run python -m app.seed
    ```
 
+6. To reset the demo data, delete the simulated donations and sponsorships that the prototype
+   added (`is_demo` false). The command keeps the demo fixtures. The facilitator of a usability
+   session runs it after each session (`docs/usability/moderator-guide.md`, section 5):
+
+   ```sh
+   uv run python -m app.seed.reset
+   ```
+
 To remove all tables, roll back the schema with `uv run alembic downgrade base`. To add a
 migration after a change to the models, run `uv run alembic revision --autogenerate -m "..."` and
 read the new file before you commit it.
@@ -147,6 +155,29 @@ test. Without `DATABASE_URL`, `uv run pytest` skips them on your computer. In CI
    RM 5 or above RM 10,000 gives 422. The raised amount of a campaign is the sum of its donation
    records: the seed demo donations and the recorded simulated donations.
 
+5. Record a simulated sponsorship: one amount that splits in equal parts over the campaigns.
+   No money moves, and the request has no company name and no card data:
+
+   ```sh
+   curl -X POST "http://localhost:8000/sponsorships" \
+     -H "Content-Type: application/json" -H "Idempotency-Key: $(uuidgen)" \
+     -d '{"campaign_ids": ["milo-vaccines", "bella-leg-surgery"], "amount": 500}'
+   ```
+
+   The answer has `"simulated": true`. The same key again adds no record. The same key with
+   other campaigns or another amount gives 409. An amount below RM 100 or above RM 50,000 gives
+   422, and an unknown campaign gives 404. A sponsorship does not change the raised amounts.
+
+6. Make a login account for a shelter member or the moderator. The command asks for the
+   password and does not show it:
+
+   ```sh
+   uv run python -m app.auth member --shelter paws-haven-kl --email staff@example.org
+   ```
+
+   The roles, the endpoints that each role can use and the login are in
+   [docs/authz.md](docs/authz.md).
+
 The OpenAPI schema is at http://localhost:8000/openapi.json, and the API documentation is at
 http://localhost:8000/docs. The contract tests in `services/api/tests/api` check the responses
 against this schema.
@@ -181,6 +212,15 @@ uv run mypy
 uv run pytest
 ```
 
+Workflows (from `services/workflows`). See `services/workflows/README.md`:
+
+```sh
+uv run ruff check
+uv run ruff format --check
+uv run mypy
+uv run pytest
+```
+
 ML code (from `ml`). To run the notebook, see `ml/notebooks/README.md`:
 
 ```sh
@@ -202,7 +242,8 @@ pnpm e2e
 A simulated donation adds to the raised amount in the API database. Thus the Playwright projects
 run in this sequence:
 
-1. `reset-first` deletes the donations of earlier e2e runs. The seed donations stay.
+1. `reset-first` deletes the donations and sponsorships of earlier e2e runs with the reset command
+   (`app.seed.reset`). The seed donations stay.
 2. `chromium` runs the specs that do not make a donation. They read the seed amounts.
 3. `donations` runs the specs that make a donation (`specs/donate/` and `specs/b9.spec.ts`), one
    at a time. Put each new spec that pushes Confirm on the review page in `specs/donate/`.
@@ -214,11 +255,13 @@ A project runs all the projects before it. To run only one file, add `--no-deps`
 
 ## Continuous integration
 
-`.github/workflows/ci.yml` runs on each pull request and on each push to `main`. It has four
+`.github/workflows/ci.yml` runs on each pull request and on each push to `main`. It has five
 jobs:
 
 - `web`: lint, type check, unit tests and build of `apps/web`.
 - `api`: lint, format check, type check, unit tests and database tests of `services/api`, with
+  a PostgreSQL 16 service.
+- `workflows`: lint, format check, type check and database tests of `services/workflows`, with
   a PostgreSQL 16 service.
 - `ml`: lint, format check and unit tests of `ml`. The CI does not download the Kaggle data.
 - `e2e`: Playwright and axe-core tests of `tests/e2e` in Chromium, against the API with the
@@ -233,7 +276,7 @@ Go to **Settings → Branches** (or **Settings → Rules → Rulesets**) and add
 1. Require a pull request before merging.
 2. Require 1 approval.
 3. Dismiss stale pull request approvals when new commits are pushed.
-4. Require status checks to pass before merging. Select the checks `web`, `api`, `ml` and `e2e`.
+4. Require status checks to pass before merging. Select the checks `web`, `api`, `workflows`, `ml` and `e2e`.
    GitHub shows the checks after the CI has run one time.
 5. Require branches to be up to date before merging.
 6. Require conversation resolution before merging.

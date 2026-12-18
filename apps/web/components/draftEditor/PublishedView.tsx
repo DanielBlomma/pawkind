@@ -5,6 +5,7 @@ import { Link } from "../../i18n/navigation";
 import type { DraftParts } from "../../lib/draftParts";
 import type { NewCampaign } from "../../lib/newCampaignStore";
 import { CampaignPreview } from "./CampaignPreview";
+import { useDashboard } from "../DashboardContext";
 
 /** A published new campaign: a preview only, because donors do not see it in Discover (#2366). */
 export function PublishedView({ campaign, parts }: { campaign: NewCampaign; parts: DraftParts }) {
@@ -17,7 +18,7 @@ export function PublishedView({ campaign, parts }: { campaign: NewCampaign; part
       </StatusMessage>
       <CampaignPreview campaign={campaign} parts={parts} />
       <p>
-        <Link href="/shelters" className="pk-link draft-link">
+        <Link href={useDashboard().href} className="pk-link draft-link">
           {t("backToDashboard")}
         </Link>
       </p>
