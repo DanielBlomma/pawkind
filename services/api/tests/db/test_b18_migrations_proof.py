@@ -3,7 +3,7 @@
 from alembic import command
 from sqlalchemy import URL, create_engine, text
 
-from tests.db.conftest import alembic_config
+from tests.conftest import alembic_config
 from tests.db.test_seed import run_seed_command
 
 # Each relation (table, index, sequence, view) and each type of the app in schema public.

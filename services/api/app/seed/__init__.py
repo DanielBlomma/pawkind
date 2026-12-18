@@ -7,7 +7,7 @@ merge, so a second run updates the same rows and adds no duplicates.
 import json
 import uuid
 from collections.abc import Iterator
-from datetime import date
+from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 from pathlib import Path
 from typing import Any
@@ -19,6 +19,9 @@ from app.db.models import Animal, Campaign, MediaAsset, ProgressUpdate, Shelter
 
 FIXTURES = Path(__file__).with_name("demo_fixtures.json")
 NAMESPACE = uuid.UUID("6f1c2b0e-3d4a-4b6e-9a51-2f0d7c8e9b13")
+# The public list orders the campaigns by created_at. The seed gives each demo campaign a fixed
+# time one second after the time of the campaign before it, so the list keeps the fixture sequence.
+CAMPAIGNS_CREATED_AT = datetime(2026, 12, 1, tzinfo=UTC)
 
 
 def demo_id(kind: str, key: str) -> uuid.UUID:
@@ -55,7 +58,7 @@ def _animal_records(item: dict[str, Any]) -> Iterator[Record]:
     )
 
 
-def _campaign_records(item: dict[str, Any]) -> Iterator[Record]:
+def _campaign_records(item: dict[str, Any], index: int) -> Iterator[Record]:
     shelter_id = demo_id("shelter", item["shelter"])
     campaign_id = demo_id("campaign", item["slug"])
     yield Campaign(
@@ -71,6 +74,7 @@ def _campaign_records(item: dict[str, Any]) -> Iterator[Record]:
         story=item.get("story"),
         target_amount=_money(item.get("target")),
         raised_amount=_money(item.get("raised", 0)),
+        created_at=CAMPAIGNS_CREATED_AT + timedelta(seconds=index),
         is_demo=True,
     )
     for update in item.get("updates", []):
@@ -96,8 +100,8 @@ def demo_records(fixtures: dict[str, Any]) -> Iterator[Record]:
         )
     for animal in fixtures["animals"]:
         yield from _animal_records(animal)
-    for campaign in fixtures["campaigns"]:
-        yield from _campaign_records(campaign)
+    for index, campaign in enumerate(fixtures["campaigns"]):
+        yield from _campaign_records(campaign, index)
 
 
 def seed(session: Session) -> None:

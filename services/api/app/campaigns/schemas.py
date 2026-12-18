@@ -1,0 +1,67 @@
+"""The response models of the public campaign endpoints. They give the OpenAPI schema."""
+
+from datetime import date
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict
+
+# The same values as apps/web/lib/demoTypes.ts.
+Locale = Literal["en", "ms"]
+Species = Literal["cat", "dog", "rabbit"]
+Location = Literal["kuala-lumpur", "selangor", "penang", "johor"]
+Cause = Literal["medical", "food", "sterilisation", "rescue"]
+
+
+class Strict(BaseModel):
+    # additionalProperties is false in the schema, so the contract tests find each extra field.
+    model_config = ConfigDict(extra="forbid")
+
+
+class LocalText(Strict):
+    """A text in each demo language."""
+
+    en: str
+    ms: str
+
+
+class ShelterOut(Strict):
+    id: str  # The slug of the shelter.
+    name: str
+    location: Location
+
+
+class AnimalOut(Strict):
+    id: str
+    name: str
+    species: Species
+    image: str  # A mock drawing, not a photo of the animal.
+
+
+class CampaignCard(Strict):
+    """A published campaign with the data of a browse card."""
+
+    id: str  # The slug of the campaign. The web URLs use it.
+    name: LocalText
+    purpose: LocalText
+    cause: Cause
+    target: float  # MYR
+    raised: float  # MYR
+    animal: AnimalOut
+    shelter: ShelterOut
+
+
+class UpdateOut(Strict):
+    date: date
+    text: LocalText
+
+
+class CampaignDetail(CampaignCard):
+    """A published campaign with its story, verification source and progress updates."""
+
+    verification: LocalText
+    story: LocalText
+    updates: list[UpdateOut]  # Newest first.
+
+
+class ErrorOut(Strict):
+    detail: str
