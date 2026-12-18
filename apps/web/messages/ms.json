@@ -72,7 +72,9 @@
     "clear": "Kosongkan carian dan penapis",
     "demoLabel": "Demo",
     "animalAt": "{animal} di {shelter}, {location}",
-    "facts": "{cause} · {species}"
+    "facts": "{cause} · {species}",
+    "loadError": "Maaf, kami tidak dapat menunjukkan kempen sekarang.",
+    "tryAgain": "Cuba lagi"
   },
   "Species": {
     "cat": "Kucing",
@@ -126,7 +128,10 @@
     "notFoundTitle": "Kempen tidak ditemui",
     "notFoundText": "Kami tidak dapat mencari kempen ini. Semak alamat web, atau cari kempen di halaman Teroka.",
     "notFoundLink": "Cari kempen untuk dibantu",
-    "updatePhotoAlt": "Foto daripada pusat perlindungan"
+    "updatePhotoAlt": "Foto daripada pusat perlindungan",
+    "loadErrorTitle": "Maaf, kami tidak dapat menunjukkan kempen ini sekarang",
+    "loadErrorText": "Cuba lagi dalam beberapa minit.",
+    "tryAgain": "Cuba lagi"
   },
   "Donate": {
     "title": "Derma kepada {animal}",

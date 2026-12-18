@@ -1,121 +1,51 @@
 "use client";
 
-import { Button, Select, TextField } from "@pawkind/design-system";
-import { useLocale, useTranslations } from "next-intl";
-import Image from "next/image";
-import { useRef, useState } from "react";
+import { Button } from "@pawkind/design-system";
+import { useTranslations } from "next-intl";
+import { useRef } from "react";
 
-import { Link } from "../i18n/navigation";
-import type { Locale } from "../i18n/routing";
-import {
-  campaignViews,
-  causeValues,
-  filterCampaigns,
-  locationValues,
-  noFilters,
-  speciesValues,
-  type CampaignFilters,
-  type CampaignView,
-} from "../lib/campaigns";
-import { CampaignProgress } from "./CampaignProgress";
+import { noFilters } from "../lib/campaigns";
+import type { PublicView } from "../lib/publicCampaign";
+import { BrowseCard } from "./BrowseCard";
+import { BrowseFilters } from "./BrowseFilters";
+import { useCampaignSearch } from "./useCampaignSearch";
 
-/** Screen 1: browse, search and filter the demo campaigns. The list updates on each change. */
-export function BrowsePage() {
-  const t = useTranslations();
-  const locale = useLocale() as Locale;
-  const [filters, setFilters] = useState<CampaignFilters>(noFilters);
+/** Screen 1: browse, search and filter the published campaigns of the API. */
+export function BrowsePage({ initial }: { initial: PublicView[] | null }) {
+  const t = useTranslations("Browse");
+  const { locale, filters, results, search } = useCampaignSearch(initial);
   const searchRef = useRef<HTMLInputElement>(null);
-  const results = filterCampaigns(campaignViews, filters, locale);
   const filtered = filters.query.trim() !== "" || filters.species !== "" || filters.location !== "" || filters.cause !== "";
 
-  const change = (name: keyof CampaignFilters) => (event: { target: { value: string } }) =>
-    setFilters((current) => ({ ...current, [name]: event.target.value }));
-
   function clear() {
-    setFilters(noFilters);
+    search(noFilters);
     // The button goes away, so the focus goes to the search field.
     searchRef.current?.focus();
   }
 
   return (
     <>
-      <h1>{t("Browse.title")}</h1>
-      <p>{t("Browse.intro")}</p>
-      <form role="search" className="browse-filters" onSubmit={(event) => event.preventDefault()}>
-        <TextField
-          ref={searchRef}
-          type="search"
-          label={t("Browse.searchLabel")}
-          hint={t("Browse.searchHint")}
-          value={filters.query}
-          onChange={change("query")}
-        />
-        <Select label={t("Browse.speciesLabel")} value={filters.species} onChange={change("species")}>
-          <option value="">{t("Browse.allSpecies")}</option>
-          {speciesValues.map((value) => (
-            <option key={value} value={value}>
-              {t(`Species.${value}`)}
-            </option>
-          ))}
-        </Select>
-        <Select label={t("Browse.locationLabel")} value={filters.location} onChange={change("location")}>
-          <option value="">{t("Browse.allLocations")}</option>
-          {locationValues.map((value) => (
-            <option key={value} value={value}>
-              {t(`Locations.${value}`)}
-            </option>
-          ))}
-        </Select>
-        <Select label={t("Browse.causeLabel")} value={filters.cause} onChange={change("cause")}>
-          <option value="">{t("Browse.allCauses")}</option>
-          {causeValues.map((value) => (
-            <option key={value} value={value}>
-              {t(`Causes.${value}`)}
-            </option>
-          ))}
-        </Select>
-      </form>
-      {/* The live region is always on the page and has only the count, so a screen reader reads each new count. */}
+      <h1>{t("title")}</h1>
+      <p>{t("intro")}</p>
+      <BrowseFilters filters={filters} searchRef={searchRef} onChange={(name, value) => search({ ...filters, [name]: value })} />
+      {/* The live region is always on the page with the count or the error, so a screen reader reads each change. */}
       <p role="status" className="browse-count">
-        {t("Browse.results", { count: results.length })}
+        {results ? t("results", { count: results.length }) : t("loadError")}
       </p>
-      {results.length === 0 && <p>{t("Browse.noResults")}</p>}
+      {results === null && (
+        <Button variant="secondary" onClick={() => search(filters)}>
+          {t("tryAgain")}
+        </Button>
+      )}
+      {results?.length === 0 && <p>{t("noResults")}</p>}
       {filtered && (
         <Button variant="secondary" onClick={clear}>
-          {t("Browse.clear")}
+          {t("clear")}
         </Button>
       )}
       <ul className="browse-list">
-        {results.map((view) => (
-          <CampaignCard key={view.campaign.id} view={view} locale={locale} />
-        ))}
+        {results?.map((view) => <BrowseCard key={view.campaign.id} view={view} locale={locale} />)}
       </ul>
     </>
-  );
-}
-
-function CampaignCard({ view: { campaign, animal, shelter }, locale }: { view: CampaignView; locale: Locale }) {
-  const t = useTranslations();
-  return (
-    <li className="pk-card browse-card">
-      {/* A mock drawing of the species. It gives no information that the text does not give, so it is decorative. */}
-      <Image className="browse-image" src={animal.image} alt="" width={160} height={90} unoptimized />
-      <h2 className="browse-name">
-        <Link href={`/campaigns/${campaign.id}`} className="pk-link browse-link">
-          {campaign.name[locale]}
-        </Link>
-      </h2>
-      <p className="demo-label">{t("Browse.demoLabel")}</p>
-      <p>
-        {t("Browse.animalAt", {
-          animal: animal.name,
-          shelter: shelter.name,
-          location: t(`Locations.${shelter.location}`),
-        })}
-      </p>
-      <p>{t("Browse.facts", { cause: t(`Causes.${campaign.cause}`), species: t(`Species.${animal.species}`) })}</p>
-      <p>{campaign.purpose[locale]}</p>
-      <CampaignProgress campaign={campaign} />
-    </li>
   );
 }

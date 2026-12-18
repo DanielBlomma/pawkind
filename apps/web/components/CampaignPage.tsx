@@ -1,13 +1,13 @@
 import { useLocale, useTranslations } from "next-intl";
 
 import type { Locale } from "../i18n/routing";
-import type { CampaignView } from "../lib/campaigns";
+import type { DetailView } from "../lib/publicCampaign";
 import { formatMoney } from "../lib/money";
 import { CampaignHero } from "./CampaignHero";
 import { CampaignUpdates } from "./CampaignUpdates";
 
 /** Screen 2: one campaign with its purpose, money, verification source, story, shelter and updates. */
-export function CampaignPage({ view }: { view: CampaignView }) {
+export function CampaignPage({ view }: { view: DetailView }) {
   const { campaign, animal, shelter } = view;
   const t = useTranslations();
   const locale = useLocale() as Locale;

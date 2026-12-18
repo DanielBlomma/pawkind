@@ -72,7 +72,9 @@
     "clear": "Clear search and filters",
     "demoLabel": "Demo",
     "animalAt": "{animal} at {shelter}, {location}",
-    "facts": "{cause} · {species}"
+    "facts": "{cause} · {species}",
+    "loadError": "Sorry, we cannot show the campaigns now.",
+    "tryAgain": "Try again"
   },
   "Species": {
     "cat": "Cat",
@@ -126,7 +128,10 @@
     "notFoundTitle": "Campaign not found",
     "notFoundText": "We cannot find this campaign. Check the web address, or find a campaign on the Discover page.",
     "notFoundLink": "Find a campaign to support",
-    "updatePhotoAlt": "Photo from the shelter"
+    "updatePhotoAlt": "Photo from the shelter",
+    "loadErrorTitle": "Sorry, we cannot show this campaign now",
+    "loadErrorText": "Try again in a few minutes.",
+    "tryAgain": "Try again"
   },
   "Donate": {
     "title": "Donate to {animal}",
