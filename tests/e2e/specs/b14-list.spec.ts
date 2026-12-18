@@ -6,10 +6,11 @@ import { card, expectDonations, locales, messages, published, sum } from "./b14"
 for (const locale of locales) {
   const text = messages[locale].Shelter;
 
-  test(`${locale}: each published campaign shows its demo donations and the raised amount as text, with no control`, async ({ page }) => {
+  test(`${locale}: each published campaign shows the seed donations of the API and the raised amount as text, with no control`, async ({ page }) => {
     await page.goto(`/${locale}/shelters`);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(text.title);
-    expect(text.donationsTitle).toMatch(/demo/i);
+    // B-52: the title does not say that all donations are demo donations.
+    expect(text.donationsTitle).not.toMatch(/demo/i);
     await expectDonations(page, locale);
     // The old raised amounts stay: Milo RM 120, Putih RM 0 (no donations) and Max RM 210.
     expect([sum("milo-vaccines"), sum("putih-food"), sum("max-sterilisation")]).toEqual([120, 0, 210]);
