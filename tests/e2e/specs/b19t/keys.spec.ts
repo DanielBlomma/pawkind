@@ -9,9 +9,9 @@ import { checkPage, paste, picture, widths } from "./steps";
 
 test.use({ permissions: ["clipboard-read", "clipboard-write"] });
 
-/** B-19 K4: keyboard and paste only, en and ms, each theme, 1280 and 390 CSS px. */
+/** B-19 K4: keyboard and paste only, en and ms, each theme, 1280 and 390 px. */
 for (const width of widths) for (const mode of settingModes) for (const locale of locales) {
-  test(`${locale}, ${mode.name}, ${width}: empty, wrong, unknown, then a login`, async ({ page }) => {
+  test(`${locale}, ${mode.name}, ${width}: empty, wrong, unknown, then login`, async ({ page }) => {
     const t = texts[locale];
     const { email, password } = makeMember("johor-furry-friends");
     const enter = () => page.keyboard.press("Enter");
