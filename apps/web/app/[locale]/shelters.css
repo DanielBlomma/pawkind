@@ -182,6 +182,11 @@
   width: 100%;
 }
 
+/* The same space below the error as between the fields. */
+.login-form .pk-status {
+  margin-block-end: var(--pk-space-3);
+}
+
 /* "You are logged in as …" and Log out on the dashboard of a member. */
 .shelter-account {
   margin-block-end: var(--pk-space-3);
