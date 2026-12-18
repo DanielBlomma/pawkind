@@ -32,7 +32,7 @@ def test_a_job_that_fails_one_time_succeeds_on_the_second_try(
 
     job = row(engine, job_id)
     assert (job.state, job.attempts, job.node) == ("succeeded", 2, None)
-    assert job.data == {"fail_attempts": 1, "prepared": True, "done": True}
+    assert job.data == {"fail_attempts": 1, "prepared": True, "words": 0, "done": True}
     assert job.finished_at is not None
 
 

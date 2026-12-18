@@ -10,6 +10,7 @@ from sqlalchemy import Engine, Row, select
 from workflows.demo import DEMO
 from workflows.model import Data, Job, Node, Workflow
 from workflows.queue import RUNS
+from workflows.tools import Toolbox
 from workflows.worker import Worker
 
 FAST_DEMO = replace(DEMO, retry_delay=timedelta(0))
@@ -41,11 +42,11 @@ class Crash(BaseException):
 def spy(calls: list[str], node: Node, crashes: int = 0) -> Node:
     """The same node, but it records each call, and the first calls stop the worker."""
 
-    def step(job: Job) -> Data:
+    def step(job: Job, tools: Toolbox) -> Data:
         calls.append(node.name)
         if calls.count(node.name) <= crashes:
             raise Crash
-        return node.step(job)
+        return node.step(job, tools)
 
     return replace(node, step=step)
 

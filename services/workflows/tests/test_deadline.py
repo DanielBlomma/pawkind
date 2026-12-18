@@ -10,6 +10,7 @@ from sqlalchemy import Engine
 from tests.jobs import FAST_DEMO, row, run_all, spied, worker
 from workflows.model import Data, Job, Node
 from workflows.queue import enqueue
+from workflows.tools import Toolbox
 
 
 def test_a_job_after_its_deadline_runs_no_node(engine: Engine, shelter: uuid.UUID) -> None:
@@ -25,9 +26,9 @@ def test_a_job_after_its_deadline_runs_no_node(engine: Engine, shelter: uuid.UUI
 
 
 def slow(node: Node) -> Node:
-    def step(job: Job) -> Data:
+    def step(job: Job, tools: Toolbox) -> Data:
         time.sleep(1.1)
-        return node.step(job)
+        return node.step(job, tools)
 
     return replace(node, step=step)
 

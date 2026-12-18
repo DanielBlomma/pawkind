@@ -11,6 +11,7 @@ from tests.jobs import Crash, row, run_all, spied, worker
 from workflows.queue import enqueue
 
 LEASE = timedelta(seconds=0.5)
+PREPARED = {"prepared": True, "words": 0}
 
 
 def test_a_new_worker_continues_at_the_node_where_the_old_worker_stopped(
@@ -23,7 +24,7 @@ def test_a_new_worker_continues_at_the_node_where_the_old_worker_stopped(
     with pytest.raises(Crash):
         worker(engine, workflow, LEASE).run_once()
     stopped = row(engine, job_id)
-    assert (stopped.state, stopped.node, stopped.data) == ("running", "work", {"prepared": True})
+    assert (stopped.state, stopped.node, stopped.data) == ("running", "work", PREPARED)
 
     new_worker = worker(engine, workflow, LEASE)
     assert not new_worker.run_once()  # The lease of the old worker is still valid.
@@ -32,7 +33,7 @@ def test_a_new_worker_continues_at_the_node_where_the_old_worker_stopped(
 
     job = row(engine, job_id)
     assert (job.state, job.attempts) == ("succeeded", 2)
-    assert job.data == {"prepared": True, "done": True}
+    assert job.data == {**PREPARED, "done": True}
     assert calls == ["prepare", "work", "work"]  # "prepare" did not run again.
 
 

@@ -1,8 +1,10 @@
 """The SQL of the worker. Each change of a running job is guarded by its ownership token."""
 
 from datetime import timedelta
+from typing import Any
 
-from sqlalchemy import ColumnElement, Connection, case, func, literal, or_, update
+from sqlalchemy import ColumnElement, Connection, case, func, literal, or_, type_coerce, update
+from sqlalchemy.dialects.postgresql import JSONB
 
 from workflows.model import Job
 from workflows.queue import RUNS
@@ -19,7 +21,14 @@ def owned(job: Job) -> ColumnElement[bool]:
     )
 
 
-def checkpoint(connection: Connection, job: Job, node: str | None, lease: timedelta) -> bool:
+def add(entry: dict[str, Any]) -> ColumnElement[Any]:
+    """The history with one more entry at the end."""
+    return RUNS.c.history.op("||")(type_coerce([entry], JSONB))
+
+
+def checkpoint(
+    connection: Connection, job: Job, node: str | None, lease: timedelta, entry: dict[str, Any]
+) -> bool:
     """Keep the data and the next node in one statement. True when the job continues here.
 
     After the deadline the job ends as timed_out. After the last node it ends as succeeded.
@@ -30,6 +39,7 @@ def checkpoint(connection: Connection, job: Job, node: str | None, lease: timede
     values = {
         "node": node,
         "data": job.data,
+        "history": add(entry),
         "state": case((late, "timed_out"), else_="running" if node is not None else "succeeded"),
         "error": case((late, "deadline"), else_=None),
         "finished_at": case((ended, func.now()), else_=None),
@@ -39,16 +49,19 @@ def checkpoint(connection: Connection, job: Job, node: str | None, lease: timede
     return bool(connection.scalar(query) == "running")
 
 
-def fail(connection: Connection, job: Job, error: str, delay: timedelta) -> None:
+def fail(
+    connection: Connection, job: Job, entry: dict[str, Any], delay: timedelta, stop: bool
+) -> None:
     """Try again after the delay. Stop with timed_out after the deadline, or with failed
-    after the last try."""
+    after the last try or when stop is True."""
     late = RUNS.c.deadline_at <= func.now()
-    last = RUNS.c.attempts >= RUNS.c.max_attempts
+    last = (RUNS.c.attempts >= RUNS.c.max_attempts) | literal(stop)
     values = {
         "state": case((late, "timed_out"), (last, "failed"), else_="queued"),
         "finished_at": case((late | last, func.now()), else_=None),
         "run_after": func.now() + delay,
         "locked_until": None,
-        "error": case((late, "deadline"), else_=error),
+        "error": case((late, "deadline"), else_=entry["error"]),
+        "history": add(entry),
     }
     connection.execute(update(RUNS).where(owned(job)).values(values))

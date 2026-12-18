@@ -11,6 +11,8 @@ from workflows import claim, store
 from workflows.model import Job
 from workflows.queue import enqueue
 
+MINUTE = timedelta(minutes=1)
+
 
 def take(engine: Engine, lease: timedelta) -> Job:
     with engine.begin() as connection:
@@ -29,11 +31,12 @@ def test_an_old_worker_cannot_replace_the_checkpoint_of_the_new_worker(
     time.sleep(0.6)
     new_job = take(engine, timedelta(minutes=1))
     with engine.begin() as connection:
-        assert store.checkpoint(connection, new_job, "finish", timedelta(minutes=1))
+        assert store.checkpoint(connection, new_job, "finish", MINUTE, {"by": "new"})
 
     with engine.begin() as connection:
-        assert not store.checkpoint(connection, old_job, None, timedelta(minutes=1))
-        store.fail(connection, old_job, "old", timedelta(0))
+        assert not store.checkpoint(connection, old_job, None, MINUTE, {"by": "old"})
+        store.fail(connection, old_job, {"error": "old"}, timedelta(0), True)
 
     job = row(engine, job_id)
     assert (job.state, job.attempts, job.node, job.error) == ("running", 2, "finish", None)
+    assert job.history == [{"by": "new"}]
