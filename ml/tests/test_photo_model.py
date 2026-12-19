@@ -14,6 +14,7 @@ from photo_model import (
     MODEL_VERSION,
     PRETRAINED,
     bootstrap_scores,
+    embed,
     extremes,
     photo_model,
     pick_alpha,
@@ -190,3 +191,30 @@ def test_pixels_resizes_the_shortest_edge_to_256_as_transformers_does(tmp_path, 
         patch.setattr(Image.Image, "resize", spy)
         pixels(path)
     assert seen == [resized]
+
+
+def test_the_model_file_agrees_with_the_model_on_the_embeddings_of_embed(tmp_path, monkeypatch):
+    """ONNX Runtime gives float32. In float32 the model and the file differ by about 3e-5."""
+    import onnxruntime
+
+    tokens = np.random.default_rng(5).normal(0, 0.05, (40, 257, 384)).astype(np.float32)
+
+    class Session:
+        def __init__(self, *args, **kwargs):
+            self.done = 0
+
+        def run(self, names, feed):
+            count = len(feed["pixel_values"])
+            self.done += count
+            return [tokens[self.done - count : self.done]]
+
+    monkeypatch.setattr(onnxruntime, "InferenceSession", Session)
+    for i in range(40):
+        Image.new("RGB", (300, 260), (i, 2 * i, 3 * i)).save(tmp_path / f"{i}.png")
+    x = embed([tmp_path / f"{i}.png" for i in range(40)], tmp_path / "model.onnx", batch=16)
+    assert x.dtype == np.float64 and x.shape == (40, 384)
+    assert x == pytest.approx(tokens[:, 0].astype(np.float64))
+    y = x @ np.random.default_rng(6).normal(size=384) * 300 + 40
+    model = photo_model(0.1).fit(x, y)
+    path = save_model(model, tmp_path)
+    assert abs(predict_from_file(path, x) - model.predict(x)).max() < 1e-6

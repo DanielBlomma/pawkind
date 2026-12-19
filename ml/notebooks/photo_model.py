@@ -72,7 +72,7 @@ def pixels(path: Path) -> np.ndarray:
 
 
 def embed(paths: Sequence[Path], model_path: Path, batch: int = 32) -> np.ndarray:
-    """Return the CLS embedding (384 values) of each photo, in the order of paths."""
+    """Return the CLS embedding (384 float64 values) of each photo, in the order of paths."""
     import onnxruntime as ort
 
     ort.set_default_logger_severity(3)
@@ -81,7 +81,7 @@ def embed(paths: Sequence[Path], model_path: Path, batch: int = 32) -> np.ndarra
     for start in range(0, len(paths), batch):
         x = np.stack([pixels(path) for path in paths[start : start + batch]])
         rows.append(session.run(None, {"pixel_values": x})[0][:, 0])
-    return np.concatenate(rows)
+    return np.concatenate(rows).astype(np.float64)  # scikit-learn and the file agree in float64.
 
 
 def photo_model(alpha: float) -> Pipeline:
