@@ -19,3 +19,9 @@ export async function storePrivate(request: APIRequestContext, member: object, m
 
 /** The types of the history of storePrivate, oldest first. The edit of the story is not an approval. */
 export const storedTypes = ["ai_draft", "revision_approval", "moderator_decision"];
+
+/** The answers of the API for the member (shelter path) and for the moderator (moderation path). */
+export const bothAnswers = async (request: APIRequestContext, slug: string, member: object, moderator: object) => [
+  await call(request, `${own(slug)}/provenance`, member),
+  await call(request, `${moderation(slug)}/provenance`, moderator),
+];

@@ -5,27 +5,28 @@ import { locales, logIn } from "../../b19/login";
 import { provenancePath } from "../../b32/provenance";
 import { logInModerator } from "../../b26/moderator";
 import { test } from "../../consoleErrors";
-import { call, cookieOf, moderation, newDraft, own } from "../api";
+import { cookieOf, newDraft } from "../api";
 import { noneIn, onlyFixedFields, pageHasNone, privateData } from "../private";
 import { drop } from "../records";
-import { storePrivate, storedTypes } from "../setup";
+import { bothAnswers, storePrivate, storedTypes } from "../setup";
 import { shoot } from "../shot";
+import { watchedPage } from "../watched";
 
-// B-32 criterion 4: the page and the API show no secret and no private free text.
+// B-32 criterion 4: no secret and no private free text.
 for (const locale of locales) {
-  test(`${locale}: no secret and no private text in the history`, async ({ page, browser, request }) => {
+  test(`${locale}: no secret and no private text`, async ({ page, browser, request }) => {
     const d = privateData();
     const account = makeMember("selangor-stray-care");
     await logIn(page, account, locale);
     const member = await cookieOf(page);
     const slug = await newDraft(request, member, d.care, d.file);
-    const moderator = await browser.newPage();
+    const { page: moderator, noErrors } = await watchedPage(browser);
     try {
       const staff = await logInModerator(moderator, locale);
       const mod = await cookieOf(moderator);
       await storePrivate(request, member, mod, slug, d);
       const hidden = [...Object.values(d), account.email, staff.email];
-      const answers = [await call(request, `${own(slug)}/provenance`, member), await call(request, `${moderation(slug)}/provenance`, mod)];
+      const answers = await bothAnswers(request, slug, member, mod);
       for (const answer of answers) {
         expect(answer.status).toBe(200);
         expect(answer.json.map((e: { type: string }) => e.type)).toEqual(storedTypes);
@@ -37,6 +38,7 @@ for (const locale of locales) {
         await pageHasNone(viewer, [...hidden, ...ids]);
       }
       await shoot(page, `k4-${locale}`);
+      noErrors();
     } finally {
       drop(slug);
     }

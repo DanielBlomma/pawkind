@@ -9,8 +9,9 @@ import { campaign, donorSees } from "../../b32/donor";
 import { test } from "../../consoleErrors";
 import { updatesWith } from "../records";
 import { shoot } from "../shot";
+import { watchedPage } from "../watched";
 
-// B-32 criterion 1: a preview is not public. After "Approve and publish", each donor sees the update.
+// B-32 criterion 1: a preview is not public. After the approval, each donor sees it.
 for (const locale of locales) {
   test(`${locale}: the donor sees an update only after the approval`, async ({ page, browser }) => {
     const t = texts[locale].Update;
@@ -28,12 +29,12 @@ for (const locale of locales) {
       await expect(page).toHaveURL(`/${locale}/campaigns/${campaign}#updates`);
       expect(updatesWith(text)).toBe(1);
       for (const other of locales) expect((await donorSees(browser, other))[0]).toBe(text);
-      const donor = await browser.newPage();
+      const { page: donor, noErrors } = await watchedPage(browser);
       await donor.goto(`/${locale}/campaigns/${campaign}#updates`);
       const first = donor.locator(".campaign-updates .campaign-update-text").first();
       await expect(first).toHaveText(text);
-      await shoot(donor, locale === "en" ? "k1" : "k1-ms");
-      await donor.close();
+      await shoot(donor, `k1-${locale}`);
+      noErrors();
     } finally {
       deleteUpdates(text);
     }
