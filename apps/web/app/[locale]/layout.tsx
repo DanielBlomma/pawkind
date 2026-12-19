@@ -7,6 +7,7 @@ import "./donate.css";
 import "./sponsors.css";
 import "./settings.css";
 import "./shelters.css";
+import "./moderation.css";
 
 import { themeCss } from "@pawkind/design-system";
 import type { Metadata } from "next";

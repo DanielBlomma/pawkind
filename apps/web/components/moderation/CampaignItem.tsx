@@ -1,0 +1,33 @@
+import { useLocale, useTranslations } from "next-intl";
+
+import type { Locale } from "../../i18n/routing";
+import { localText, type QueueCampaign } from "../../lib/moderation";
+import { CampaignFacts } from "./CampaignFacts";
+import type { Done } from "./DecisionResult";
+import { DecisionForm } from "./DecisionForm";
+import { EvidenceList } from "./EvidenceList";
+import { HistoryLink } from "./HistoryLink";
+import { Reports } from "./Reports";
+
+type Props = { campaign: QueueCampaign; reported: boolean; onDone: (done: Done) => void };
+
+/** A campaign in review or a reported campaign: its type, its facts and evidence, the reports, and the decision. */
+export function CampaignItem({ campaign, reported, onDone }: Props) {
+  const t = useTranslations("Moderation");
+  const locale = useLocale() as Locale;
+  const name = localText(campaign.name, locale) || campaign.id;
+  return (
+    <li className="pk-card moderation-item">
+      <h3>{name}</h3>
+      <p className="moderation-type">{t(reported ? "type.reported" : "type.campaign")}</p>
+      {reported && <Reports reports={campaign.reports} />}
+      <h4>{t("evidenceTitle")}</h4>
+      <CampaignFacts campaign={campaign} />
+      <EvidenceList evidence={campaign.evidence} />
+      <HistoryLink kind="campaign" id={campaign.id} name={name} />
+      <HistoryLink kind="shelter" id={campaign.shelter.id} name={campaign.shelter.name} text="shelterHistoryLink" />
+      {reported && <p>{t("reportedHint")}</p>}
+      <DecisionForm kind="campaign" id={campaign.id} name={name} onDone={onDone} />
+    </li>
+  );
+}

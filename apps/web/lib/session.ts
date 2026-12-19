@@ -13,6 +13,8 @@ export interface Account {
   shelter_name: string | null;
   /** A new shelter waits for review and cannot publish (B-62). The moderator approves or rejects it (B-26). */
   shelter_status: "waiting_for_review" | "approved" | "rejected" | null;
+  /** The reason of the rejection of a rejected shelter (B-26), else null. */
+  shelter_reason: string | null;
 }
 
 /** The Cookie header that gives the API the session of this request, or no header without a session. */

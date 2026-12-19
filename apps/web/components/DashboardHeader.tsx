@@ -2,15 +2,16 @@ import { useTranslations } from "next-intl";
 
 import type { Location } from "../lib/campaigns";
 import { LogOut } from "./login/LogOut";
-import { WaitingForReview } from "./login/WaitingForReview";
+import { ReviewStatus, type Review } from "./login/ReviewStatus";
 
 /** A shelter of the demo data has a location. A shelter of a sign-up has only its name (B-62). */
 export type DashboardShelter = { name: string; location?: Location };
 
-type Props = { shelter: DashboardShelter; email?: string; canPublish: boolean };
+/** review is only for the own shelter of a member. The demo shelter has no review status. */
+type Props = { shelter: DashboardShelter; email?: string; review?: Review };
 
-/** The heading of the dashboard: the shelter, the login or the demo note, and the review status of a new shelter. */
-export function DashboardHeader({ shelter, email, canPublish }: Props) {
+/** The heading of the dashboard: the shelter, the login or the demo note, and the review status of the own shelter. */
+export function DashboardHeader({ shelter, email, review }: Props) {
   const t = useTranslations();
   const { name, location } = shelter;
   return (
@@ -21,7 +22,7 @@ export function DashboardHeader({ shelter, email, canPublish }: Props) {
         {!email && <span className="demo-label">{t("Shelter.demoLabel")}</span>}
       </p>
       {email ? <LogOut email={email} /> : <p>{t("Shelter.noLogin")}</p>}
-      {!canPublish && <WaitingForReview />}
+      {review && <ReviewStatus review={review} />}
     </>
   );
 }
