@@ -32,6 +32,7 @@ test("a sent report shows the confirmation in place of the form", async () => {
   await send();
   expect(reportCampaign).toHaveBeenCalledWith("milo-vaccines", "wrong_facts", "The age is wrong.");
   expect(status()).toBe(t.done);
+  expect(document.activeElement?.textContent).toBe(t.done);
   expect(screen.queryByRole("button", { name: t.send })).toBeNull();
 });
 
