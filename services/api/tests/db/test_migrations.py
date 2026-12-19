@@ -23,6 +23,7 @@ P0_TABLES = {
     "audit_events",
 }
 LOGIN_TABLES = {"moderators", "login_sessions"}  # B-19
+REVIEW_TABLES = {"decision_reasons", "campaign_reports"}  # B-26
 
 
 def table_names(url: URL) -> set[str]:
@@ -38,17 +39,17 @@ def test_upgrade_downgrade_and_upgrade_again_on_an_empty_database(empty_db: URL)
     assert table_names(empty_db) == set()
 
     command.upgrade(config, "head")
-    assert table_names(empty_db) == P0_TABLES | LOGIN_TABLES | {"alembic_version"}
+    assert table_names(empty_db) == P0_TABLES | LOGIN_TABLES | REVIEW_TABLES | {"alembic_version"}
 
     command.downgrade(config, "base")
     assert table_names(empty_db) == {"alembic_version"}
 
     command.upgrade(config, "head")
-    assert table_names(empty_db) == P0_TABLES | LOGIN_TABLES | {"alembic_version"}
+    assert table_names(empty_db) == P0_TABLES | LOGIN_TABLES | REVIEW_TABLES | {"alembic_version"}
 
 
 def test_the_models_and_the_migrations_agree(engine: Engine) -> None:
-    assert set(Base.metadata.tables) == P0_TABLES | LOGIN_TABLES
+    assert set(Base.metadata.tables) == P0_TABLES | LOGIN_TABLES | REVIEW_TABLES
     with engine.connect() as connection:
         context = MigrationContext.configure(connection)
         assert compare_metadata(context, Base.metadata) == []

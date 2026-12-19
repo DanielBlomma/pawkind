@@ -489,10 +489,24 @@
       "shelter": "paws-haven-kl",
       "animal": "gebu",
       "status": "in_review",
+      "cause": "medical",
       "name": {
         "en": "Dental care for Gebu",
         "ms": "Rawatan gigi untuk Gebu"
-      }
+      },
+      "purpose": {
+        "en": "Pays for a dental check and the treatment of the long front teeth of Gebu.",
+        "ms": "Membayar pemeriksaan gigi dan rawatan gigi hadapan Gebu yang terlalu panjang."
+      },
+      "verification": {
+        "en": "A written cost estimate from the shelter's vet clinic (demo)",
+        "ms": "Anggaran kos bertulis daripada klinik veterinar pusat perlindungan (demo)"
+      },
+      "story": {
+        "en": "Gebu is an adult rabbit. His front teeth grow too long, so he cannot eat hay well.",
+        "ms": "Gebu ialah seekor arnab dewasa. Gigi hadapannya tumbuh terlalu panjang, jadi dia tidak dapat makan rumput kering dengan baik."
+      },
+      "target": 600
     }
   ]
 }

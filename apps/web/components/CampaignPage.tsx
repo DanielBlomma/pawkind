@@ -5,8 +5,9 @@ import type { DetailView } from "../lib/publicCampaign";
 import { formatMoney } from "../lib/money";
 import { CampaignHero } from "./CampaignHero";
 import { CampaignUpdates } from "./CampaignUpdates";
+import { ReportCampaign } from "./report/ReportCampaign";
 
-/** Screen 2: one campaign with its purpose, money, verification source, story, shelter and updates. */
+/** Screen 2: one campaign with its purpose, money, verification source, story, shelter, updates and Report. */
 export function CampaignPage({ view }: { view: DetailView }) {
   const { campaign, animal, shelter } = view;
   const t = useTranslations();
@@ -42,6 +43,8 @@ export function CampaignPage({ view }: { view: DetailView }) {
         campaignId={campaign.id}
         fixture={campaign.updates.map((update) => ({ key: update.date, date: update.date, text: update.text[locale] }))}
       />
+
+      <ReportCampaign campaignId={campaign.id} />
     </>
   );
 }

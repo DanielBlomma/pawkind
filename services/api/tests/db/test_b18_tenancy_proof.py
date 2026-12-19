@@ -19,6 +19,7 @@ TENANT_TABLES = {
     "model_results",
     "workflow_runs",
     "audit_events",
+    "campaign_reports",  # B-26
 }
 REQUIRED = text(
     "SELECT column_name, data_type FROM information_schema.columns WHERE table_name = :table"

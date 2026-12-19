@@ -1,6 +1,6 @@
 import { expect, type Page } from "@playwright/test";
 
-import { themes, type ThemeName } from "../../../../packages/design-system/src/index";
+import { darkSectionTheme, themes, type Theme, type ThemeName } from "../../../../packages/design-system/src/index";
 
 export const themeNames = Object.keys(themes) as ThemeName[];
 export const widths = [1280, 390];
@@ -15,9 +15,12 @@ export function hex(colour: string) {
     .join("")}`.toUpperCase();
 }
 
-/** The tokens of the theme that have this colour. */
-export const tokensOf = (theme: ThemeName, colour: string) =>
-  Object.entries(themes[theme])
+/** The colour sets of a theme. In the default theme, a dark section (pk-dark) uses the dark section colours (B-51). */
+export const palettes = (theme: ThemeName): Theme[] => (theme === "default" ? [themes.default, darkSectionTheme] : [themes[theme]]);
+
+/** The tokens of the colour set that have this colour. */
+export const tokensOf = (palette: Theme, colour: string) =>
+  Object.entries(palette)
     .filter(([, value]) => value.toUpperCase() === colour)
     .map(([token]) => token);
 

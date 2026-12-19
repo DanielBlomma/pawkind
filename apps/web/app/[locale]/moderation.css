@@ -1,0 +1,73 @@
+/* The review queue and the audit history of the moderator (B-26). One column, mobile first. */
+.moderation-list,
+.moderation-history,
+.moderation-reports {
+  margin: 0 0 var(--pk-space-4);
+  padding: 0;
+  list-style: none;
+}
+
+.moderation-item,
+.moderation-history > li {
+  margin-block-end: var(--pk-space-3);
+}
+
+.moderation-history > li {
+  padding-block-end: var(--pk-space-2);
+  border-block-end: var(--pk-border-width) solid var(--pk-color-border);
+}
+
+/* The type is a word in a bordered label, so it never shows by colour alone. */
+.moderation-type {
+  display: inline-block;
+  padding: 0 var(--pk-space-2);
+  border: var(--pk-border-width) solid var(--pk-color-foreground);
+  border-radius: var(--pk-radius);
+  font-weight: 700;
+}
+
+.moderation-facts,
+.moderation-history dl {
+  margin: 0 0 var(--pk-space-2);
+}
+
+.moderation-facts dt,
+.moderation-history dt,
+.moderation-report-reason {
+  font-weight: 700;
+}
+
+.moderation-facts dd,
+.moderation-history dd {
+  margin: 0 0 var(--pk-space-1);
+}
+
+.moderation-reports p {
+  margin: 0;
+}
+
+.moderation-reports li {
+  margin-block-end: var(--pk-space-2);
+}
+
+/* Text of a shelter or a user: line breaks stay, and a long word breaks, so nothing goes out of the card. */
+.moderation-text,
+.moderation-target {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.moderation-decision {
+  margin-block-start: var(--pk-space-3);
+}
+
+.moderation-reason {
+  display: block;
+  width: 100%;
+  max-width: 40rem;
+  resize: vertical;
+}
+
+.moderation-result:not(:empty) {
+  margin-block-end: var(--pk-space-4);
+}

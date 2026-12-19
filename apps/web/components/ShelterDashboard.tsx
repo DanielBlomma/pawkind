@@ -1,7 +1,7 @@
 import { useTranslations } from "next-intl";
 
 import { Link } from "../i18n/navigation";
-import type { Dashboard } from "../lib/dashboardScope";
+import type { Dashboard, Review } from "../lib/dashboardScope";
 import type { DashboardDonations } from "../lib/shelterApi";
 import { shelterCampaigns } from "../lib/shelterDashboard";
 import { DashboardCard } from "./DashboardCard";
@@ -10,14 +10,23 @@ import { DashboardHeader, type DashboardShelter } from "./DashboardHeader";
 import { DonationsError } from "./DonationsError";
 import { NewCampaignCards } from "./NewCampaignCards";
 
-type Props = { dashboard: Dashboard; shelter: DashboardShelter; donations: DashboardDonations | null; email?: string };
+type Props = {
+  dashboard: Dashboard;
+  shelter: DashboardShelter;
+  donations: DashboardDonations | null;
+  email?: string;
+  review?: Review;
+};
 
-/** Screen 5: the dashboard of the demo, or of the shelter of the member (email). donations is null without the API. */
-export function ShelterDashboard({ dashboard, shelter, donations, email }: Props) {
+/**
+ * Screen 5: the dashboard of the demo, or of the shelter of the member (email) with its review status. donations is null
+ * without the API.
+ */
+export function ShelterDashboard({ dashboard, shelter, donations, email, review }: Props) {
   const t = useTranslations();
   return (
     <DashboardProvider value={dashboard}>
-      <DashboardHeader shelter={shelter} email={email} canPublish={dashboard.canPublish} />
+      <DashboardHeader shelter={shelter} email={email} review={review} />
       <p>
         <Link href={`/shelters/new${dashboard.query}`} className="pk-button pk-button--primary">
           {t("NewCampaign.title")}

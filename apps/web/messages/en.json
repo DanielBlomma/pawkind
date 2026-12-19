@@ -9,7 +9,8 @@
     "themeDefault": "Standard",
     "themeHighContrast": "High contrast",
     "mainNav": "Main",
-    "skipLink": "Skip to main content"
+    "skipLink": "Skip to main content",
+    "donate": "Donate"
   },
   "Nav": {
     "discover": "Discover",
@@ -23,7 +24,9 @@
     "ms": "Bahasa Melayu"
   },
   "Footer": {
-    "text": "PawKind is a demo. All payments are simulated. No real money moves."
+    "text": "PawKind is a demo. All payments are simulated. No real money moves.",
+    "copyright": "© 2026 PawKind · AI for animal welfare",
+    "nav": "Footer"
   },
   "Placeholder": {
     "text": "This page is not ready yet. It comes in a later version of the demo."
@@ -57,7 +60,7 @@
     "note": "At first, PawKind uses the contrast and motion settings of your device. Your browser keeps your choices on this device only. PawKind does not send them anywhere."
   },
   "Browse": {
-    "title": "Find an animal to help",
+    "title": "Every animal deserves a happy ending.",
     "intro": "Each campaign pays for one need of one animal. Search or filter the list, then open a campaign.",
     "searchLabel": "Search campaigns",
     "searchHint": "Animal name, shelter or need",
@@ -74,7 +77,9 @@
     "animalAt": "{animal} at {shelter}, {location}",
     "facts": "{cause} · {species}",
     "loadError": "Sorry, we cannot show the campaigns now.",
-    "tryAgain": "Try again"
+    "tryAgain": "Try again",
+    "listTitle": "Find an animal to help",
+    "chapter": "Chapter 03 – Discover"
   },
   "Species": {
     "cat": "Cat",
@@ -263,9 +268,13 @@
     "writeUpdate": "Write update",
     "loggedInAs": "You are logged in as {email}.",
     "logOut": "Log out",
-    "noDashboard": "This account has no shelter dashboard.",
     "waiting": "Status: Waiting for review",
-    "waitingText": "You cannot publish a campaign yet. The PawKind team checks each new shelter first. You can prepare a campaign now and publish it after the review."
+    "waitingText": "You cannot publish a campaign yet. The PawKind team checks each new shelter first. You can prepare a campaign now and publish it after the review.",
+    "approved": "Status: Approved",
+    "approvedText": "The PawKind team approved your shelter. You can publish campaigns.",
+    "rejected": "Status: Rejected",
+    "rejectedText": "The PawKind team rejected your shelter. You cannot publish campaigns.",
+    "rejectedReason": "Reason: {reason}"
   },
   "NewCampaign": {
     "title": "New campaign",
@@ -364,6 +373,7 @@
     "previewTitle": "Preview of the campaign",
     "previewIntro": "This is how the campaign page shows your text. Check it. Then approve and publish it.",
     "previewIntroWaiting": "This is how the campaign page will show your text. You can publish it when your shelter is approved.",
+    "previewIntroOnly": "This is how the campaign page will show your text.",
     "approve": "Approve and publish",
     "backToEdit": "Back to edit",
     "publishError": "We could not publish the campaign, because this browser does not let the demo keep it. Try again.",
@@ -390,6 +400,40 @@
     "publish": "Approve and publish",
     "change": "Change the update",
     "publishError": "We could not publish the update, because this browser does not let the demo keep it. Try again."
+  },
+  "Discover": {
+    "heroText": "Pick one animal, give what you can, and follow its story to the day it goes home.",
+    "heroLink": "Read Milo's story",
+    "heroPhotoAlt": "Demo photo: a puppy and a kitten look at each other.",
+    "demoLabel": "Demo",
+    "countsLabel": "PawKind now",
+    "openCampaigns": "{count, plural, one {# open campaign} other {# open campaigns}}",
+    "shelters": "{count, plural, one {# shelter} other {# shelters}}",
+    "storyChapter": "Chapter 01 – Now showing",
+    "storyTitle": "One need. One animal. One story you can follow.",
+    "storyText": "Shelters post real updates as the money is used – from the first vet check to the day they go home.",
+    "storyQuote": "The moment someone says yes, the story changes.",
+    "storyPhotoAlt": "Demo photo: a small kitten in a person's hand.",
+    "timecode": "00:01:24:07",
+    "featuredChapter": "Chapter 02 – {shelter}",
+    "featuredPhotoAlt": "Demo photo of a kitten at a market. It is not a photo of {animal}.",
+    "featuredSmallPhotoAlt": "Demo photo of a kitten with a flower. It is not a photo of {animal}.",
+    "latestUpdate": "Latest update · {date}",
+    "verifiedBy": "Need verified by: {source}",
+    "howChapter": "Chapter 04 – How it works",
+    "howTitle": "Three scenes from need to happy ending.",
+    "step1Title": "A shelter shows a need",
+    "step1Text": "The shelter tells what one animal needs and what it costs.",
+    "step2Title": "You give what you can",
+    "step2Text": "Pick an amount. Every gift moves the bar.",
+    "step3Title": "Follow the story",
+    "step3Text": "The shelter posts updates as the money is used.",
+    "sheltersText": "PawKind helps you write clear campaigns in English and Malay.",
+    "sheltersLink": "Start a campaign",
+    "sponsorsText": "Support many animals with one amount.",
+    "sponsorsLink": "Become a sponsor",
+    "closingTitle": "Be part of the <accent>happy ending.</accent>",
+    "closingLink": "Find an animal to help"
   },
   "Login": {
     "title": "Log in",
@@ -426,5 +470,109 @@
     "logIn": "Log in",
     "demoText": "No account? Try the dashboard of a demo shelter. You do not need to log in.",
     "tryDemo": "Try the demo shelter"
+  },
+  "Moderation": {
+    "title": "Review queue",
+    "intro": "Approve or reject each new shelter and each campaign. A rejection needs a reason. Nothing is rejected without your decision.",
+    "loginNeeded": "Only the PawKind moderator can open the review queue. Log in with the moderator account.",
+    "logIn": "Log in",
+    "notModerator": "Only the PawKind moderator can open the review queue. Your account is a shelter account.",
+    "loadError": "Sorry, we cannot show the review queue now.",
+    "empty": "The review queue is empty. No shelter or campaign waits for a decision.",
+    "sheltersTitle": "New shelters",
+    "campaignsTitle": "Campaigns in review",
+    "reportedTitle": "Reported campaigns",
+    "type": {
+      "shelter": "Type: New shelter",
+      "campaign": "Type: Campaign in review",
+      "reported": "Type: Reported campaign"
+    },
+    "evidenceTitle": "Evidence",
+    "email": "Email",
+    "signedUp": "Signed up",
+    "noEmail": "No email",
+    "shelter": "Shelter",
+    "animal": "Animal",
+    "cause": "Type of help",
+    "target": "Funding target",
+    "purpose": "Care purpose",
+    "verification": "Source of verification",
+    "story": "Story",
+    "missing": "Not given",
+    "evidenceFile": "{type}, added {date}: {uri}",
+    "noEvidence": "No evidence file in the records.",
+    "reportsTitle": "Reports ({count})",
+    "reportLine": "{reason}, {date}",
+    "noNote": "No note.",
+    "reasons": {
+      "duplicate": "Duplicate campaign",
+      "photo_not_own": "The photo is not the shelter's own photo",
+      "wrong_facts": "Wrong facts",
+      "other": "Other"
+    },
+    "decisionTitle": "Decision about {name}",
+    "reportedHint": "Approve keeps the campaign public and closes the reports. Reject removes the campaign from the public pages.",
+    "approve": "Approve",
+    "reject": "Reject",
+    "reasonLabel": "Reason for a rejection",
+    "reasonHint": "Required for Reject. Maximum 500 characters.",
+    "reasonEmpty": "Write a reason before you reject.",
+    "errors": {
+      "invalid": "The reason is not valid. Write 1 to 500 characters.",
+      "notInQueue": "This item is not in the review queue now. Load the page again.",
+      "incomplete": "The campaign is not complete, so you cannot approve it. You can reject it with a reason.",
+      "notFound": "We cannot find this item. Load the page again.",
+      "denied": "Your login has ended. Log in again as the moderator.",
+      "unavailable": "We cannot reach the server now. Try again later."
+    },
+    "done": {
+      "shelter": {
+        "approve": "You approved the shelter {name}.",
+        "reject": "You rejected the shelter {name}."
+      },
+      "campaign": {
+        "approve": "You approved the campaign {name}.",
+        "reject": "You rejected the campaign {name}."
+      }
+    },
+    "historyLink": "Audit history of {name}",
+    "shelterHistoryLink": "Audit history of the shelter {name}",
+    "historyTitle": "Audit history",
+    "historyOf": {
+      "shelter": "Shelter: {id}",
+      "campaign": "Campaign: {id}"
+    },
+    "historyIntro": "Each decision about this record, newest first.",
+    "historyEmpty": "No decisions yet.",
+    "historyNotFound": "We cannot find this shelter or campaign.",
+    "historyError": "Sorry, we cannot show the audit history now.",
+    "date": "Date",
+    "moderator": "Moderator",
+    "action": "Action",
+    "reason": "Reason",
+    "noReason": "No reason",
+    "unknownModerator": "Unknown",
+    "actions": {
+      "shelter": {
+        "approve": "Approved the shelter",
+        "reject": "Rejected the shelter"
+      },
+      "campaign": {
+        "approve": "Approved the campaign",
+        "reject": "Rejected the campaign"
+      }
+    },
+    "backToQueue": "Back to the review queue"
+  },
+  "Report": {
+    "open": "Report this campaign",
+    "intro": "Tell a moderator about a problem with this campaign, for example a duplicate campaign or a photo that is not the shelter's own photo. You do not need an account.",
+    "reasonLegend": "Reason",
+    "noteLabel": "Note (optional)",
+    "noteHint": "Maximum 500 characters. Do not write your name or contact details.",
+    "send": "Send report",
+    "reasonMissing": "Select a reason.",
+    "done": "Thank you. A moderator will review your report. The campaign does not change until then.",
+    "failed": "We could not send the report. Reload the page and try again."
   }
 }

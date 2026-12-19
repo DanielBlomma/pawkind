@@ -14,7 +14,7 @@ from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
 from app.auth.schemas import Me
-from app.db.models import LoginSession, Member, Moderator, Shelter
+from app.db.models import AuditEvent, DecisionReason, LoginSession, Member, Moderator, Shelter
 
 COOKIE = "pawkind_session"
 LIFETIME = timedelta(hours=12)
@@ -30,13 +30,27 @@ class Account:
     moderator_id: uuid.UUID | None = None
 
 
-def member_me(member: Member, shelter: Shelter) -> Me:
+def rejection_reason(session: Session, shelter: Shelter) -> str | None:
+    """The reason of the newest rejection of a rejected shelter (B-26), else None."""
+    if shelter.review_status != "rejected":
+        return None
+    return session.scalar(
+        select(DecisionReason.reason)
+        .join(AuditEvent, DecisionReason.audit_event_id == AuditEvent.id)
+        .where(AuditEvent.action == "shelter.reject", AuditEvent.target_id == shelter.id)
+        .order_by(AuditEvent.created_at.desc(), AuditEvent.id.desc())
+        .limit(1)
+    )
+
+
+def member_me(session: Session, member: Member, shelter: Shelter) -> Me:
     return Me(
         email=member.email,
         role="shelter_member",
         shelter_id=shelter.slug,
         shelter_name=shelter.name,
         shelter_status=shelter.review_status,  # type: ignore[arg-type]
+        shelter_reason=rejection_reason(session, shelter),
     )
 
 
@@ -47,6 +61,7 @@ def moderator_me(moderator: Moderator) -> Me:
         shelter_id=None,
         shelter_name=None,
         shelter_status=None,
+        shelter_reason=None,
     )
 
 
@@ -66,7 +81,8 @@ def find_account(session: Session, email: str) -> Account | None:
     ).first()
     if found is not None:
         member = found.Member
-        return Account(member_me(member, found.Shelter), member.password_hash, member_id=member.id)
+        me = member_me(session, member, found.Shelter)
+        return Account(me, member.password_hash, member_id=member.id)
     moderator = session.scalar(select(Moderator).where(Moderator.email == email))
     if moderator is None:
         return None
@@ -101,7 +117,7 @@ def me_of(session: Session, token: str) -> Me | None:
     if found.moderator_id is not None:
         return moderator_me(session.get_one(Moderator, found.moderator_id))
     member = session.get_one(Member, found.member_id)
-    return member_me(member, session.get_one(Shelter, member.shelter_id))
+    return member_me(session, member, session.get_one(Shelter, member.shelter_id))
 
 
 def set_cookie(response: Response, token: str) -> None:

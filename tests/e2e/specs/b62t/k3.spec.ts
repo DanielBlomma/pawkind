@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { review } from "./review";
+import { approve, review } from "./review";
 import { call, signUp } from "./api";
 
 const waiting = [403, JSON.stringify({ detail: "Waiting for review" })];
@@ -13,7 +13,7 @@ test("a new shelter cannot publish; after the documented approve command it can"
   expect(await publish()).toEqual(waiting);
   expect(review("waiting")).toContain(`${shelter.id}  `);
 
-  expect(review("approve", "--shelter", shelter.id)).toBe(`The shelter ${shelter.id} is approved.\n`);
+  expect(approve(shelter.id)).toBe(`The shelter ${shelter.id} is approved.\n`);
   expect(await publish()).toEqual([204, null]);
   const [, me] = await call(request, "GET", "/auth/me", shelter.headers);
   expect(JSON.parse(String(me)).shelter_status).toBe("approved");

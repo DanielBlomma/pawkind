@@ -1,0 +1,32 @@
+import { useLocale, useTranslations } from "next-intl";
+
+import type { Locale } from "../../i18n/routing";
+import { localText, type QueueCampaign } from "../../lib/moderation";
+import { formatMoney } from "../../lib/money";
+
+/** The facts that the shelter gave for the campaign. A missing fact shows "Not given". */
+export function CampaignFacts({ campaign }: { campaign: QueueCampaign }) {
+  const t = useTranslations();
+  const locale = useLocale() as Locale;
+  const { animal, cause, target } = campaign;
+  const species = t.has(`Species.${animal.species}`) ? t(`Species.${animal.species}`) : animal.species;
+  const facts: [string, string][] = [
+    ["shelter", campaign.shelter.name],
+    ["animal", t("Shelter.animal", { animal: animal.name, species })],
+    ["cause", cause ? (t.has(`Causes.${cause}`) ? t(`Causes.${cause}`) : cause) : ""],
+    ["target", target === null ? "" : formatMoney(target, locale)],
+    ["purpose", localText(campaign.purpose, locale)],
+    ["verification", localText(campaign.verification, locale)],
+    ["story", localText(campaign.story, locale)],
+  ];
+  return (
+    <dl className="moderation-facts">
+      {facts.map(([key, value]) => (
+        <div key={key}>
+          <dt>{t(`Moderation.${key}`)}</dt>
+          <dd className="moderation-text">{value || t("Moderation.missing")}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}

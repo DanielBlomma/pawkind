@@ -9,6 +9,8 @@ from app.auth.routes import router as auth_router
 from app.auth.signup import router as signup_router
 from app.campaigns.routes import router as campaigns_router
 from app.donations.routes import router as donations_router
+from app.moderation.reports import router as reports_router
+from app.moderation.routes import router as moderation_router
 from app.shelters.routes import router as shelters_router
 from app.sponsorships.routes import router as sponsorships_router
 
@@ -17,6 +19,8 @@ app.include_router(auth_router)
 app.include_router(signup_router)
 app.include_router(campaigns_router)
 app.include_router(donations_router)
+app.include_router(moderation_router)
+app.include_router(reports_router)
 app.include_router(shelters_router)
 app.include_router(sponsorships_router)
 

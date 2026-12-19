@@ -3,10 +3,13 @@ import "./shell.css";
 import "./browse.css";
 import "./campaign.css";
 import "./demo.css";
+import "./discover.css";
+import "./discoverParts.css";
 import "./donate.css";
 import "./sponsors.css";
 import "./settings.css";
 import "./shelters.css";
+import "./moderation.css";
 
 import { themeCss } from "@pawkind/design-system";
 import type { Metadata } from "next";

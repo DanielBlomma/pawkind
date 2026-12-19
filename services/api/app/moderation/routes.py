@@ -1,0 +1,108 @@
+"""The endpoints of the moderator (B-26). Each one uses ModeratorOnly. See docs/authz.md."""
+
+from collections.abc import Callable
+from typing import Annotated, Any
+
+from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy.orm import Session
+
+from app.campaigns.schemas import ErrorOut
+from app.db.models import Campaign, Shelter
+from app.db.session import get_session
+from app.moderation import decisions, queries
+from app.moderation.schemas import HistoryEntry, Queue, RejectIn
+from app.moderation.scope import ModeratorOnly
+
+router = APIRouter(prefix="/moderation", tags=["moderation"])
+SessionDep = Annotated[Session, Depends(get_session)]
+ACCESS: dict[int | str, dict[str, Any]] = {
+    401: {"model": ErrorOut, "description": "Login required."},
+    403: {"model": ErrorOut, "description": "Only the moderator."},
+}
+DECISION = {
+    **ACCESS,
+    404: {"model": ErrorOut, "description": "No such shelter or campaign."},
+    409: {"model": ErrorOut, "description": "Not in the queue, or not complete."},
+}
+
+
+def _decide(session: Session, decide: Callable[[], None]) -> None:
+    """Run the decision and commit it. Each error changes nothing."""
+    try:
+        decide()
+    except LookupError:
+        raise HTTPException(status_code=404, detail="Not found") from None
+    except decisions.NotInQueue:
+        raise HTTPException(status_code=409, detail="Not in the review queue") from None
+    except decisions.Incomplete:
+        raise HTTPException(status_code=409, detail="The campaign is not complete") from None
+    session.commit()
+
+
+@router.get("/queue", responses=ACCESS)
+def queue(moderator: ModeratorOnly, session: SessionDep) -> Queue:
+    """The new shelters, the campaigns in review and the reported campaigns, oldest first."""
+    return Queue.model_validate(
+        {
+            "shelters": queries.waiting_shelters(session),
+            "campaigns": queries.campaigns(session, queries.IN_REVIEW),
+            "reported": queries.campaigns(session, queries.REPORTED),
+        }
+    )
+
+
+@router.post("/shelters/{shelter_slug}/approve", status_code=204, responses=DECISION)
+def approve_shelter(shelter_slug: str, moderator: ModeratorOnly, session: SessionDep) -> None:
+    """Approve a shelter that waits for review. Then its members can publish."""
+    _decide(session, lambda: decisions.decide_shelter(session, moderator, shelter_slug, "approve"))
+
+
+@router.post("/shelters/{shelter_slug}/reject", status_code=204, responses=DECISION)
+def reject_shelter(
+    shelter_slug: str, body: RejectIn, moderator: ModeratorOnly, session: SessionDep
+) -> None:
+    """Reject a shelter that waits for review, with a reason. It cannot publish."""
+    reject = decisions.decide_shelter
+    _decide(session, lambda: reject(session, moderator, shelter_slug, "reject", body.reason))
+
+
+@router.post("/campaigns/{campaign_id}/approve", status_code=204, responses=DECISION)
+def approve_campaign(campaign_id: str, moderator: ModeratorOnly, session: SessionDep) -> None:
+    """Publish a campaign in review, or keep a reported campaign published and close its reports."""
+    _decide(session, lambda: decisions.decide_campaign(session, moderator, campaign_id, "approve"))
+
+
+@router.post("/campaigns/{campaign_id}/reject", status_code=204, responses=DECISION)
+def reject_campaign(
+    campaign_id: str, body: RejectIn, moderator: ModeratorOnly, session: SessionDep
+) -> None:
+    """Reject a campaign in review or a reported campaign, with a reason. It is not public."""
+    reject = decisions.decide_campaign
+    _decide(session, lambda: reject(session, moderator, campaign_id, "reject", body.reason))
+
+
+def _history(
+    session: Session, model: type[Shelter] | type[Campaign], slug: str
+) -> list[HistoryEntry]:
+    try:
+        target = queries.target_id(session, model, slug)
+    except LookupError:
+        raise HTTPException(status_code=404, detail="Not found") from None
+    kind = "shelter" if model is Shelter else "campaign"
+    return [HistoryEntry.model_validate(e) for e in queries.history(session, kind, target)]
+
+
+@router.get("/shelters/{shelter_slug}/history", responses={**ACCESS, 404: DECISION[404]})
+def shelter_history(
+    shelter_slug: str, moderator: ModeratorOnly, session: SessionDep
+) -> list[HistoryEntry]:
+    """The decisions about one shelter, oldest first."""
+    return _history(session, Shelter, shelter_slug)
+
+
+@router.get("/campaigns/{campaign_id}/history", responses={**ACCESS, 404: DECISION[404]})
+def campaign_history(
+    campaign_id: str, moderator: ModeratorOnly, session: SessionDep
+) -> list[HistoryEntry]:
+    """The decisions about one campaign, oldest first."""
+    return _history(session, Campaign, campaign_id)
