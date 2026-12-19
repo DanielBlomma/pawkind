@@ -18,9 +18,9 @@ function saveTwo() {
 }
 
 test.each([
-  { locale: "en" as const, m: en.Sponsors, rows: ["Vaccines for Milo", "Paws Haven KL", "RM 283.34", "RM 120 raised of RM 500 (24%)"] },
-  { locale: "ms" as const, m: ms.Sponsors, rows: ["Vaksin untuk Milo", "Paws Haven KL", "RM 283.34", "RM 120 terkumpul daripada RM 500 (24%)"] },
-])("the dashboard in $locale shows only the amount and the public progress, with the labels", ({ locale, m, rows }) => {
+  { locale: "en" as const, m: en.Sponsors, demo: en.Browse.demoLabel, rows: ["Vaccines for Milo", "Paws Haven KL", "RM 283.34", "RM 120 raised of RM 500 (24%)"] },
+  { locale: "ms" as const, m: ms.Sponsors, demo: ms.Browse.demoLabel, rows: ["Vaksin untuk Milo", "Paws Haven KL", "RM 283.34", "RM 120 terkumpul daripada RM 500 (24%)"] },
+])("the dashboard in $locale shows only the amount and the public progress, with the labels", ({ locale, m, demo, rows }) => {
   saveTwo();
   renderIn(locale, <SponsorDashboardPage initial={campaignViews} />);
   expect(screen.getAllByRole("heading", { level: 1 }).map(text)).toEqual([m.dashboardTitle]);
@@ -30,7 +30,6 @@ test.each([
   expect(document.getElementById("sponsor-illustrative")?.textContent).toBe(m.illustrativeLabel);
   const items = within(list).getAllByRole("listitem");
   expect(items).toHaveLength(3);
-  // No impact claim: only the name, the shelter, the amount and the public progress of the list.
   const [name, shelter, part, progress] = rows;
-  expect(text(items[0])).toBe(`${name}${shelter}${m.yourPart}${part}${m.campaignProgress}${progress}`);
+  expect(text(items[0])).toBe(`${name}${demo}${shelter}${m.yourPart}${part}${m.campaignProgress}${progress}`);
 });
