@@ -46,6 +46,11 @@ The table calls them "No login".
 | The same, the demo shelter `paws-haven-kl` | Yes (read only) | Yes (read only) | Yes (read only) |
 | `POST /shelters/{shelter_id}/campaigns`, `POST /shelters/{shelter_id}/campaigns/{campaign_id}/revisions`, `POST /shelters/{shelter_id}/campaigns/{campaign_id}/publish`, `POST /shelters/{shelter_id}/campaigns/{campaign_id}/updates`, shelter A | 401 | Yes, when shelter A is approved | 403 |
 | The same, another shelter B or the demo shelter | 401 | 403 | 403 |
+| `GET /shelters/{shelter_id}/campaigns/{campaign_id}/draft` (the state of the AI draft), shelter A | 401 | Yes | 403 |
+| The same, another shelter B | 401 | 403 | 403 |
+| The same, the demo shelter `paws-haven-kl` | Yes (read only) | Yes (read only) | Yes (read only) |
+| `POST /shelters/{shelter_id}/campaigns/{campaign_id}/draft` (start the AI draft), shelter A | 401 | Yes, when shelter A is approved | 403 |
+| The same, another shelter B or the demo shelter | 401 | 403 | 403 |
 | `POST /campaigns/{campaign_id}/reports` | Yes | Yes | Yes |
 | `GET /moderation/queue` | 401 | 403 | Yes |
 | `POST /moderation/shelters/{shelter_slug}/approve` | 401 | 403 | Yes |
@@ -196,6 +201,19 @@ API (#2715). The demo shelter without login keeps its campaigns in the browser t
 - Each change adds one `AuditEvent`: the member (`actor_member_id`), the time (`created_at`), the
   action (`campaign.create`, `campaign.edit` or `campaign.publish`) and the revision
   (`target_type` `campaign_revision`, `target_id` the id of the revision).
+
+## The AI draft of a campaign (B-28)
+
+- `POST /shelters/{shelter_id}/campaigns/{campaign_id}/draft` (no body) starts the draft workflow
+  of `services/workflows` once for a draft campaign. The job gets only the locale and the facts
+  of the newest revision. A second call gives the same job. A campaign that is not a draft gives
+  409. The same access as a change above.
+- `GET /shelters/{shelter_id}/campaigns/{campaign_id}/draft` gives `{"state", "parts"}`. The state
+  is `in_progress` (the job did not end and its deadline did not pass), `ai_ready` (`parts` is
+  the AI draft) or `template` (the model failed, was not available, or the job did not end
+  before its deadline). Without a started draft the answer is 404 `No draft`.
+- The workflow saves no revision and cannot publish. The editor shows the AI draft, and the
+  member approves it with the preview and "Approve and publish", as each other text.
 
 ## Progress updates (B-32)
 

@@ -5,6 +5,8 @@ from dataclasses import dataclass, field
 from types import MappingProxyType
 from typing import Any
 
+from workflows.drafts.tool import draft_model
+
 # A tool gets JSON arguments and gives JSON. It reads its keys from the environment.
 Tool = Callable[[dict[str, Any]], dict[str, Any]]
 
@@ -19,7 +21,7 @@ def word_count(args: dict[str, Any]) -> dict[str, Any]:
 
 
 # All the tools of the worker. A workflow can call only the names on its allowlist.
-TOOLS: Mapping[str, Tool] = MappingProxyType({"word_count": word_count})
+TOOLS: Mapping[str, Tool] = MappingProxyType({"word_count": word_count, "draft_model": draft_model})
 
 
 @dataclass

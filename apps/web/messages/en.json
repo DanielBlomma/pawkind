@@ -382,6 +382,24 @@
     "previewLink": "View preview",
     "backToDashboard": "Back to the dashboard"
   },
+  "AiDraft": {
+    "waiting": {
+      "title": "We are making an AI draft",
+      "text": "Please wait. Then you can check and edit the text."
+    },
+    "ai": {
+      "title": "AI draft",
+      "text": "The AI chose the words around your facts. The text has only the facts that you entered. Check it and change it."
+    },
+    "template": {
+      "title": "Template draft",
+      "text": "We made this text from a fixed template and your facts. Check it and change it."
+    },
+    "error": {
+      "title": "We cannot get the AI draft now",
+      "text": "PawKind does not answer. You see the template draft, with the facts that you entered. You can edit it now."
+    }
+  },
   "Update": {
     "title": "Write an update",
     "previewTitle": "Preview of the update",

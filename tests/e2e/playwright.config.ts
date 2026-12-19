@@ -1,5 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
+import { worker } from "./worker";
+
 // The app runs on E2E_PORT_BASE, else on 11000, and the API on the next port. The API needs DATABASE_URL (README).
 const port = Number(process.env.E2E_PORT_BASE ?? 11000);
 const baseURL = `http://127.0.0.1:${port}`;
@@ -30,6 +32,7 @@ export default defineConfig({
       reuseExistingServer: !process.env.CI,
       timeout: 120_000,
     },
+    worker,
     {
       // A production build, so the result is the same as for a user (no development overlay).
       command: `pnpm --filter @pawkind/web build && pnpm --filter @pawkind/web start --hostname 127.0.0.1 --port ${port}`,
