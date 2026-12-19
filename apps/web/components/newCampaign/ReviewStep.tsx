@@ -19,7 +19,7 @@ export function ReviewStep({ photo, facts, goTo }: { photo: Photo; facts: FactsI
 
   function onSave(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (draft && facts.evidence) save(draft, facts.evidence.type);
+    if (draft) save(draft);
   }
 
   return (

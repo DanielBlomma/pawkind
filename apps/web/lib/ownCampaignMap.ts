@@ -12,9 +12,9 @@ export function editorCampaign({ id, facts }: OwnCampaign): EditorCampaign {
   return { id, animalName: animal_name, species, age, careNeed: care_need, target, evidenceName: evidence.name };
 }
 
-/** The facts of step 3 for the API. */
-export function ownFacts(draft: Omit<NewCampaign, "id">, evidenceType: string): OwnFacts {
+/** The facts of step 3 for the API. Without the evidence type, the API refuses them. */
+export function ownFacts(draft: Omit<NewCampaign, "id">): OwnFacts {
   const { animalName, species, age, careNeed, target, evidenceName } = draft;
-  const evidence = { name: evidenceName, type: evidenceType };
+  const evidence = { name: evidenceName, type: draft.evidenceType ?? "" };
   return { animal_name: animalName, species, age, care_need: careNeed, target, evidence };
 }

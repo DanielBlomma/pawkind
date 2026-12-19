@@ -16,11 +16,11 @@ export function useSaveDraft() {
   const [savingNow, setSavingNow] = useState(false);
   const [failed, setFailed] = useState<SaveError | null>(null);
 
-  async function save(draft: Draft, evidenceType: string) {
+  async function save(draft: Draft) {
     if (saving.current) return;
     saving.current = true;
     setSavingNow(true);
-    const result = dashboard.api ? await saveInApi(draft, evidenceType, dashboard, locale) : keepInTab(draft, dashboard);
+    const result = dashboard.api ? await saveInApi(draft, dashboard, locale) : keepInTab(draft, dashboard);
     if ("href" in result) return router.push(result.href);
     saving.current = false;
     setSavingNow(false);

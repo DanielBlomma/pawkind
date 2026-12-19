@@ -13,6 +13,7 @@ export function draftOf(photo: string, facts: FactsInput): Omit<NewCampaign, "id
     careNeed: facts.careNeed.trim(),
     target: target.amount,
     evidenceName: facts.evidence.name,
+    evidenceType: facts.evidence.type,
     photo,
   };
 }

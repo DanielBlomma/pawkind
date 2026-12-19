@@ -16,12 +16,11 @@ function dashboard(own: (typeof bobbyDraft)[] | null) {
   renderIn("en", <ShelterDashboard {...props} email="a@example.org" own={own} />);
 }
 
-test("the dashboard lists the API campaigns with the status in words, not the tab drafts", () => {
+test("the dashboard lists the API campaigns with the status in words, then the tab drafts", () => {
   saveNewCampaign(bobby, approved.draftsKey);
   dashboard([{ ...revised(2, "A new leg for Bobby"), id: "bobby-2", status: "in_review" }, bobbyDraft]);
   const cards = screen.getAllByRole("listitem");
-  const titles = cards.map((card) => card.querySelector("h3")?.textContent);
-  expect(titles).toEqual(["A new leg for Bobby", bobbyDraft.revision.parts.title]);
+  expect(cards.map((card) => card.querySelector("h3")?.textContent)).toEqual(["A new leg for Bobby", bobbyDraft.revision.parts.title, "Campaign for Bobby"]);
   expect(cards[0].textContent).toContain(t.Shelter.status.inReview);
   expect(cards[0].querySelector("a")?.textContent).toBe(t.DraftEditor.previewLink);
   expect(cards[1].textContent).toContain(t.Shelter.status.draft);

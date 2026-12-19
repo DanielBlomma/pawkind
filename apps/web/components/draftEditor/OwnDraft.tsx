@@ -7,7 +7,7 @@ import { editorCampaign } from "../../lib/ownCampaignMap";
 import { useDashboard } from "../DashboardContext";
 import { DonationsError } from "../DonationsError";
 import { DraftEditor } from "./DraftEditor";
-import { DraftNotFound } from "./DraftNotFound";
+import { DraftEditorPage } from "./DraftEditorPage";
 import { PublishedView } from "./PublishedView";
 
 /**
@@ -17,7 +17,8 @@ import { PublishedView } from "./PublishedView";
 export function OwnDraft({ id, found }: { id: string; found: OwnCampaign | "not-found" | null }) {
   const t = useTranslations("DraftEditor");
   const { query } = useDashboard();
-  if (found === "not-found") return <DraftNotFound own />;
+  // A draft of the time when the shelter waited for review is in the tab, until the first save moves it to the API.
+  if (found === "not-found") return <DraftEditorPage id={id} />;
   if (!found) {
     return (
       <>
