@@ -2,7 +2,7 @@ import type { Locale } from "../i18n/routing";
 
 /** The types of the demo fixture data: the filter values, the shelters and the animals. */
 
-export const speciesValues = ["cat", "dog", "rabbit"] as const;
+export const speciesValues = ["cat", "dog"] as const;
 export const locationValues = ["kuala-lumpur", "selangor", "penang", "johor"] as const;
 export const causeValues = ["medical", "food", "sterilisation", "rescue"] as const;
 

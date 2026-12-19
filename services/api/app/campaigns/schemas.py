@@ -7,7 +7,7 @@ from pydantic import BaseModel, ConfigDict
 
 # The same values as apps/web/lib/demoTypes.ts.
 Locale = Literal["en", "ms"]
-Species = Literal["cat", "dog", "rabbit"]
+Species = Literal["cat", "dog"]
 Location = Literal["kuala-lumpur", "selangor", "penang", "johor"]
 Cause = Literal["medical", "food", "sterilisation", "rescue"]
 

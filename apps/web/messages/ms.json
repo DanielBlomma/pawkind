@@ -77,8 +77,7 @@
   },
   "Species": {
     "cat": "Kucing",
-    "dog": "Anjing",
-    "rabbit": "Arnab"
+    "dog": "Anjing"
   },
   "Locations": {
     "kuala-lumpur": "Kuala Lumpur",
@@ -94,7 +93,7 @@
   },
   "Campaign": {
     "demoLabel": "Demo",
-    "imageAlt": "{species, select, cat {Lukisan demo seekor kucing, bukan foto {animal}} dog {Lukisan demo seekor anjing, bukan foto {animal}} rabbit {Lukisan demo seekor arnab, bukan foto {animal}} other {Lukisan demo, bukan foto {animal}}}",
+    "imageAlt": "{species, select, cat {Lukisan demo seekor kucing, bukan foto {animal}} dog {Lukisan demo seekor anjing, bukan foto {animal}} other {Lukisan demo, bukan foto {animal}}}",
     "progress": "{raised} terkumpul daripada {target} ({percent})",
     "donate": "Derma kepada {animal}",
     "purposeTitle": "Untuk apa wang ini digunakan",
