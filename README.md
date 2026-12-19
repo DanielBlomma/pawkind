@@ -234,18 +234,19 @@ in this sequence:
 
 1. The global setup deletes the donations and sponsorships of earlier e2e runs with the reset
    command (`app.seed.reset`). The seed donations stay.
-2. `chromium` runs the specs that do not make a donation. They read the seed amounts.
-3. `donations` runs the specs that add or delete donations (`specs/donate/`, `specs/b9.spec.ts` and
-   `specs/b52t/k2-seed.spec.ts`), one at a time. Put each new spec that pushes Confirm on the review
-   page, or that deletes donations, in this project.
-4. `db` runs the specs that change the demo data (`specs/b20t/db/`, `specs/b31t/db/` and
-   `specs/b61t/db/`). Each spec resets the data before it starts.
-5. The global teardown deletes the donations of the e2e run again.
+2. `chromium` runs the specs that do not change the demo data. They read the seed amounts.
+3. `donations` runs the specs that add, delete or change the demo data, one test at a time: the
+   specs that make a donation (`specs/donate/` and `specs/b9.spec.ts`), `specs/b52t/k2-seed.spec.ts`,
+   and the specs in `specs/b20t/db/`, `specs/b31t/db/` and `specs/b61t/db/`. Put each new spec that
+   pushes Confirm on the review page in `specs/donate/`. Add each other new spec that changes the
+   demo data to this project in `playwright.config.ts`. Each spec in a `db/` folder resets the demo
+   data before it starts.
+4. The global teardown deletes the donations of the e2e run again.
 
-A project runs all the projects before it. To run only one file, add `--no-deps`, for example
+`donations` runs after `chromium`. To run only one file, add `--no-deps`, for example
 `pnpm --filter @pawkind/e2e exec playwright test --no-deps specs/donate/journey`. With `--no-deps`,
-the projects run at the same time, but the reset of steps 1 and 5 still runs only before and after
-all tests.
+the two projects can run at the same time. The `donations` project still runs one test at a time,
+and the global setup and teardown still run only before and after all tests.
 
 ## Continuous integration
 
