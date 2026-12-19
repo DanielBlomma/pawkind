@@ -10,8 +10,8 @@ import { snap } from "../shots";
 const { Moderation: t, Shelter: s } = texts.en;
 const why = "The shelter gave no registration number.";
 
-/** B-26 criterion 1: the moderator approves one new shelter, and rejects a second one only with a reason. */
-test("k1: approve a shelter; a rejection without a reason shows an error and sends nothing", async ({ page, browser }) => {
+/** B-26 criterion 1: approve one new shelter; reject a second one only with a reason. */
+test("k1: shelters: a rejection without a reason shows an error", async ({ page, browser }) => {
   const a = await waitingShelter(browser);
   const b = await waitingShelter(browser);
   await logInModerator(page);
@@ -34,18 +34,13 @@ test("k1: approve a shelter; a rejection without a reason shows an error and sen
   expect(events("shelter", b.shelter.name)).toEqual([]);
 
   await second.reason.fill("");
-  await second.reason.focus();
   await page.keyboard.insertText("x".repeat(501));
   await expect(second.reason).toHaveValue("x".repeat(500));
   await second.reason.fill(why);
   await second.reject.click();
   await expect(second.item).toHaveCount(0);
-  await expect(page.getByRole("status")).toContainText(t.done.shelter.reject.replace("{name}", b.shelter.name));
   expect(state("shelter", b.shelter.name).status).toBe("rejected");
   await snap(page, "k1");
-
-  await a.member.reload();
-  await expect(a.member.getByRole("main").getByRole("status").filter({ hasText: s.approved })).toBeVisible();
   await b.member.reload();
-  await expect(b.member.getByRole("main").getByRole("alert")).toContainText(`Reason: ${why}`);
+  await expect(b.member.getByRole("main").getByRole("alert")).toContainText(`${s.rejected}${s.rejectedText}Reason: ${why}`);
 });

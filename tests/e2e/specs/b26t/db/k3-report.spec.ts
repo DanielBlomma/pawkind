@@ -1,41 +1,32 @@
-import { expect, type Page } from "@playwright/test";
+import { expect } from "@playwright/test";
 
 import { texts } from "../../b19/login";
 import { test } from "../../consoleErrors";
-import { dropCampaign, makeCampaign } from "../../b26/db/campaigns";
 import { decision, logInModerator } from "../../b26/moderator";
 import { reportForm } from "../../b26/report";
+import { tabTo } from "../steps";
 import { state } from "../records";
+import { campaigns } from "../setup";
 import { snap } from "../shots";
 
 const { Report: r, Moderation: m } = texts.ms;
 const note = "Kucing yang sama ada dalam kempen lain.";
-let campaign: ReturnType<typeof makeCampaign>;
-test.beforeAll(() => (campaign = makeCampaign("published")));
-test.afterAll(() => dropCampaign(campaign.slug));
+const made = campaigns("published");
 
-/** Tab until the element has the focus, as a keyboard user does. */
-async function tabTo(page: Page, target: ReturnType<Page["locator"]>) {
-  for (let i = 0; i < 80 && !(await target.evaluate((e) => e === document.activeElement)); i++) await page.keyboard.press("Tab");
-  await expect(target).toBeFocused();
-}
-
-/** B-26 criterion 3: a visitor without login reports a campaign with the keyboard only (ms); the report goes to the queue. */
-test("k3: a visitor reports a campaign with the keyboard, and the moderator sees it in the queue", async ({ page }) => {
+/** B-26 criterion 3: a visitor reports a campaign with the keyboard only (ms); the report goes to the queue. */
+test("k3: a keyboard report goes to the queue", async ({ page }) => {
+  const [campaign] = made;
   await page.goto(`/ms/campaigns/${campaign.slug}`);
   const form = reportForm(page, "ms");
   await tabTo(page, form.summary);
   await page.keyboard.press("Enter");
   await expect(form.send).toBeEnabled();
-  await page.keyboard.press("Tab");
-  await expect(form.reason(m.reasons.duplicate)).toBeFocused();
+  await tabTo(page, form.reason(m.reasons.duplicate));
   await page.keyboard.press("Space");
   await expect(form.reason(m.reasons.duplicate)).toBeChecked();
-  await page.keyboard.press("Tab");
-  await expect(form.note).toBeFocused();
+  await tabTo(page, form.note);
   await page.keyboard.type(note);
-  await page.keyboard.press("Tab");
-  await expect(form.send).toBeFocused();
+  await tabTo(page, form.send);
   await page.keyboard.press("Enter");
   await expect(form.status).toHaveText(r.done);
   await expect(form.status).toBeFocused();

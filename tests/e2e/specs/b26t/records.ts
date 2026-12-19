@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 
-import type { APIRequestContext } from "@playwright/test";
+import { request } from "@playwright/test";
 
 import type { Account } from "../b19/accounts";
 import { api } from "../b26/db/campaigns";
@@ -8,7 +8,6 @@ import { api } from "../b26/db/campaigns";
 const apiDir = new URL("../../../../services/api", import.meta.url).pathname;
 const script = new URL("./records.py", import.meta.url).pathname;
 type Kind = "shelter" | "campaign";
-
 function run(command: string, input: object) {
   const env = { ...process.env, PYTHONPATH: apiDir };
   const options = { cwd: apiDir, env, input: JSON.stringify(input), encoding: "utf8" } as const;
@@ -31,13 +30,15 @@ type State = { id: string; status: string; reports: number; open: number };
 /** The status, the id (slug) and the report counts of a shelter (by name) or a campaign (by slug). */
 export const state = (kind: Kind, name: string): State => run("state", { kind, name });
 
-/** A trigger that makes the INSERT of an AuditEvent (shelter, campaign) or of a report fail: the API gives 500. */
+/** A trigger: the INSERT of an AuditEvent (shelter, campaign) or of a report fails, so the API gives 500. */
 export const fault = (what: Kind | "report", name: string, on: boolean) => run("fault", { what, name, on });
 
-/** The session cookie header of a login with the API. */
-export async function sessionOf(request: APIRequestContext, account: Account) {
-  const answer = await request.post(`${api}/auth/login`, { data: account });
+/** The session cookie of an API login, from a request context of its own (no shared jar). */
+export async function sessionOf(account: Account) {
+  const own = await request.newContext();
+  const answer = await own.post(`${api}/auth/login`, { data: account });
   const token = /pawkind_session=([^;]+)/.exec(answer.headers()["set-cookie"] ?? "")?.[1];
+  await own.dispose();
   if (!token) throw new Error(`No session: ${answer.status()}`);
   return { Cookie: `pawkind_session=${token}` };
 }

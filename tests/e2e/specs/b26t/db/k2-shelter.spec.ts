@@ -2,10 +2,11 @@ import { expect } from "@playwright/test";
 
 import { texts } from "../../b19/login";
 import { test } from "../../consoleErrors";
-import { decision, historyLines, logInModerator } from "../../b26/moderator";
+import { decision, logInModerator } from "../../b26/moderator";
 import { waitingShelter } from "../../b26/shelter";
 import { events, state } from "../records";
 import { snap } from "../shots";
+import { historyOf } from "../steps";
 
 const t = texts.en.Moderation;
 const why = "The email does not belong to a shelter.";
@@ -26,9 +27,7 @@ test("k2: each shelter decision makes one AuditEvent with the moderator and the 
   expect(events("shelter", a)).toEqual([{ ...one, action: "shelter.approve", reason: null }]);
   expect(events("shelter", b)).toEqual([{ ...one, action: "shelter.reject", reason: why }]);
   for (const [name, action, reason] of [[a, "approve", t.noReason], [b, "reject", why]]) {
-    await page.goto(`/en/moderation/shelters/${state("shelter", name).id}`);
-    const lines = (await historyLines(page)).map((dd) => dd.slice(1));
-    expect(lines).toEqual([[email, t.actions.shelter[action as "approve"], reason]]);
+    expect(await historyOf(page, "shelter", state("shelter", name).id)).toEqual([[email, t.actions.shelter[action as "approve"], reason]]);
   }
   await snap(page, "k2-shelter");
 });
