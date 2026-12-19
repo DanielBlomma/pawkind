@@ -13,6 +13,6 @@
     "test": "pnpm -r test",
     "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm build && cd services/api && uv run ruff check && uv run ruff format --check && uv run mypy && uv run pytest && cd ../workflows && uv run ruff check && uv run ruff format --check && uv run mypy && uv run pytest && cd ../../ml && uv run ruff check && uv run ruff format --check && uv run pytest",
     "e2e": "pnpm --filter @pawkind/e2e e2e",
-    "demo:reset": "cd services/api && uv run --env-file ../../.env python -m app.seed.reset"
+    "demo:reset": "set -a && . ./.env && set +a && cd services/api && uv run python -m app.seed.reset"
   }
 }
