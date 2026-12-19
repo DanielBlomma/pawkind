@@ -3,7 +3,7 @@ import { expect, type Page } from "@playwright/test";
 import { pdf, photo, stepText, texts, type Loc } from "./b12t";
 
 /** The facts of step 2. An empty age is not typed. */
-export type Facts = { name: string; species: "cat" | "dog" | "other"; age: string; care: string; target: string };
+export type Facts = { name: string; species: "cat" | "dog"; age: string; care: string; target: string };
 export const luna: Facts = { name: "Luna", species: "cat", age: "3 years", care: "Eye surgery", target: "1,500" };
 export const parts = ["title", "story", "need"] as const;
 

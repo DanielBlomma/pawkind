@@ -18,6 +18,7 @@ const bad = [
   { ...bobbyDraft, status: "gone" },
   { ...bobbyDraft, locale: "sv" },
   { ...bobbyDraft, facts: { ...facts, species: "bird" } },
+  { ...bobbyDraft, facts: { ...facts, species: "rabbit" } },
   { ...bobbyDraft, facts: { ...facts, evidence: null } },
   { ...bobbyDraft, revision: { ...revision, number: "2" } },
   { ...bobbyDraft, revision: { ...revision, parts: { title: "T", story: "S" } } },
@@ -25,6 +26,8 @@ const bad = [
 
 test("only a complete campaign of the API passes the check", () => {
   expect(isOwnCampaign(bobbyDraft)).toBe(true);
+  // A campaign from before B-77 can keep the species "other" (#2742).
+  expect(isOwnCampaign({ ...bobbyDraft, facts: { ...facts, species: "other" } })).toBe(true);
   for (const value of [null, "x", ...bad]) expect(isOwnCampaign(value)).toBe(false);
 });
 

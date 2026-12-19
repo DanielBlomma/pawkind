@@ -17,12 +17,12 @@ from app.db.session import get_session
 from app.shelter_campaigns import queries
 from app.shelter_campaigns.schemas import (
     EditIn,
-    Facts,
     NewCampaignIn,
     Parts,
     PublishIn,
     RevisionOut,
     ShelterCampaign,
+    StoredFacts,
 )
 
 router = APIRouter(prefix="/shelters/{shelter_id}/campaigns", tags=["shelter campaigns"])
@@ -63,7 +63,7 @@ def out(campaign: Campaign, revision: CampaignRevision) -> ShelterCampaign:
         status=campaign.status,  # type: ignore[arg-type]
         created_at=campaign.created_at,
         locale=content["locale"],
-        facts=Facts.model_validate(content["facts"]),
+        facts=StoredFacts.model_validate(content["facts"]),
         revision=RevisionOut(
             number=revision.number,
             parts=Parts.model_validate(content["parts"]),

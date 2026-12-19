@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 
 from app.auth.accounts import new_slug
 from app.db.models import Animal, AuditEvent, Campaign, CampaignRevision, Member, Shelter
-from app.shelter_campaigns.schemas import Facts, NewCampaignIn, Parts
+from app.shelter_campaigns.schemas import NewCampaignIn, Parts, StoredFacts
 from app.shelter_campaigns.template import make_draft
 
 
@@ -108,7 +108,7 @@ def create(session: Session, member: Member, body: NewCampaignIn) -> Campaign:
     return campaign
 
 
-def content(locale: str, facts: Facts, parts: Parts) -> dict[str, Any]:
+def content(locale: str, facts: StoredFacts, parts: Parts) -> dict[str, Any]:
     """The JSON of a revision: the locale, the source facts and the text."""
     return {
         "locale": locale,

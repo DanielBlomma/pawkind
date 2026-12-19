@@ -11,7 +11,7 @@ from datetime import timedelta
 from typing import Any
 
 from app.shelter_campaigns import draft_contract as contract
-from app.shelter_campaigns.schemas import Facts
+from app.shelter_campaigns.schemas import StoredFacts
 
 from workflows.drafts import prompt
 from workflows.drafts.templates import STANDARD, render
@@ -30,7 +30,7 @@ def outcome(reply: dict[str, Any]) -> tuple[str, str | None]:
 
 def draft(job: Job, tools: Toolbox) -> Data:
     locale = job.data["locale"]
-    facts = Facts.model_validate(job.data["facts"])
+    facts = StoredFacts.model_validate(job.data["facts"])
     reply = tools.call("draft_model", asdict(prompt.request(locale, facts)))
     template, fallback = outcome(reply)
     record = {

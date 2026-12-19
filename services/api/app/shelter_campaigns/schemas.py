@@ -25,7 +25,10 @@ NoNul = AfterValidator(_no_nul)
 
 
 # The same rules as apps/web/lib/newCampaign.ts. The facts are untrusted text (#2135).
-NewSpecies = Literal["cat", "dog", "other"]
+# PawKind is for dogs and cats only (#2742). Old records can keep "other", which was a choice
+# before B-77, so the stored facts accept it and a new input does not.
+NewSpecies = Literal["cat", "dog"]
+StoredSpecies = Literal["cat", "dog", "other"]
 EVIDENCE_TYPE = r"^(image/[A-Za-z0-9.+-]+|application/pdf)$"
 TARGET_MIN = Decimal(50)
 TARGET_MAX = Decimal(50_000)
@@ -40,11 +43,11 @@ class EvidenceIn(Strict):
     type: str = Field(pattern=EVIDENCE_TYPE, max_length=100)
 
 
-class Facts(Strict):
-    """The source facts of step 2 of a new campaign. The age is optional."""
+class StoredFacts(Strict):
+    """The source facts of step 2 of a campaign, as a revision keeps them. The age is optional."""
 
     animal_name: Annotated[str, _text(1, 100), NoNul]
-    species: NewSpecies
+    species: StoredSpecies
     age: Annotated[str, _text(0, 50), NoNul] = ""
     care_need: Annotated[str, _text(1, 300), NoNul]
     # In MYR. A number in JSON, as the other endpoints give an amount.
@@ -52,6 +55,12 @@ class Facts(Strict):
         ge=TARGET_MIN, le=TARGET_MAX, decimal_places=2
     )
     evidence: EvidenceIn
+
+
+class Facts(StoredFacts):
+    """The facts of a new campaign: the same rules, but only a cat or a dog."""
+
+    species: NewSpecies
 
 
 class Parts(Strict):
@@ -93,5 +102,5 @@ class ShelterCampaign(Strict):
     status: Literal["draft", "in_review", "published", "rejected"]
     created_at: datetime
     locale: Locale
-    facts: Facts
+    facts: StoredFacts
     revision: RevisionOut  # The newest revision.

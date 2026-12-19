@@ -10,7 +10,7 @@ export const controls = (page: Page) =>
 
 export function expected(locale: Loc) {
   const n = texts[locale].NewCampaign;
-  const facts = [n.animalNameLabel, ...Object.values(n.species), n.ageLabel, n.careNeedLabel, n.targetLabel, n.evidenceLabel];
+  const facts = [n.animalNameLabel, n.species.cat, n.species.dog, n.ageLabel, n.careNeedLabel, n.targetLabel, n.evidenceLabel];
   const u = texts[locale].Update;
   return { dashboard: [], step1: [n.photoLabel], step2: facts.sort(), step3: [], write: [u.textLabel, u.photoLabel].sort(), preview: [] };
 }

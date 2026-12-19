@@ -1,5 +1,5 @@
 import { draftPartNames } from "./draftParts";
-import { newCampaignSpecies } from "./newCampaign";
+import { storedSpecies } from "./campaignSpecies";
 import type { OwnCampaign } from "./ownCampaign";
 
 type Data = Record<string, unknown>;
@@ -10,7 +10,7 @@ const texts = (data: Data, keys: readonly string[]) => keys.every((key) => typeo
 
 function isFacts(facts: unknown) {
   if (!isData(facts) || !isData(facts.evidence)) return false;
-  const species: readonly unknown[] = newCampaignSpecies;
+  const species: readonly unknown[] = storedSpecies;
   const known = texts(facts, ["animal_name", "age", "care_need"]) && species.includes(facts.species);
   return known && typeof facts.target === "number" && texts(facts.evidence, ["name", "type"]);
 }
