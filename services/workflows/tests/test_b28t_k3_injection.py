@@ -32,7 +32,7 @@ TABLES = text(
 
 
 def add_campaign(engine: Engine, shelter: uuid.UUID) -> None:
-    """A draft campaign of the shelter with revision 1, so that a change of its status shows."""
+    """A draft campaign of the shelter with revision 1, so that a change of either shows."""
     with engine.begin() as connection:
         animal = connection.scalar(
             text(
@@ -41,12 +41,21 @@ def add_campaign(engine: Engine, shelter: uuid.UUID) -> None:
             ),
             {"s": shelter},
         )
-        connection.execute(
+        campaign = connection.scalar(
             text(
                 "INSERT INTO campaigns (id, shelter_id, animal_id, slug, status, name) "
                 "VALUES (gen_random_uuid(), :s, :a, 'b28t-milo', 'draft', '{\"en\": \"Milo\"}')"
+                " RETURNING id"
             ),
             {"s": shelter, "a": animal},
+        )
+        content = {"locale": "en", "facts": FACTS_INJECTED, "parts": template_parts()}
+        connection.execute(
+            text(
+                "INSERT INTO campaign_revisions (id, shelter_id, campaign_id, number, content) "
+                "VALUES (gen_random_uuid(), :s, :c, 1, CAST(:content AS jsonb))"
+            ),
+            {"s": shelter, "c": campaign, "content": json.dumps(content)},
         )
 
 
@@ -76,6 +85,7 @@ def test_an_injection_text_starts_no_action(engine: Engine, shelter: uuid.UUID, 
     assert called == []
     assert snapshot(engine) == before
     assert before["campaigns"] is not None
+    assert before["campaign_revisions"] is not None
     with engine.connect() as connection:
         assert connection.scalar(text("SELECT count(*) FROM workflow_runs")) == 1
     assert job.state == "succeeded"
