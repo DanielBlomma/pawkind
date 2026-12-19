@@ -173,3 +173,20 @@ def test_pixels_gives_a_normalized_224_by_224_rgb_array(tmp_path):
     assert x[:, 0, 0] == pytest.approx(
         (1 - np.array([0.485, 0.456, 0.406])) / [0.229, 0.224, 0.225]
     )
+
+
+@pytest.mark.parametrize(("size", "resized"), [((350, 201), (445, 256)), ((201, 350), (256, 445))])
+def test_pixels_resizes_the_shortest_edge_to_256_as_transformers_does(tmp_path, size, resized):
+    path = tmp_path / "photo.png"
+    Image.new("RGB", size).save(path)
+    seen = []
+    original = Image.Image.resize
+
+    def spy(image, new_size, *args, **kwargs):
+        seen.append(tuple(new_size))
+        return original(image, new_size, *args, **kwargs)
+
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(Image.Image, "resize", spy)
+        pixels(path)
+    assert seen == [resized]

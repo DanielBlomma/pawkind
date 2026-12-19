@@ -61,8 +61,9 @@ def pixels(path: Path) -> np.ndarray:
     """RGB, shortest edge 256 (bicubic), center crop 224, scale to 0..1, ImageNet mean and std."""
     with Image.open(path) as image:
         image = image.convert("RGB")
-    scale = RESIZE / min(image.size)
-    size = [max(RESIZE, round(side * scale)) for side in image.size]
+    width, height = image.size
+    long = int(RESIZE * max(width, height) / min(width, height))  # int, as transformers does.
+    size = (RESIZE, long) if width <= height else (long, RESIZE)
     image = image.resize(size, Image.Resampling.BICUBIC)
     left, top = (image.width - CROP) // 2, (image.height - CROP) // 2
     image = image.crop((left, top, left + CROP, top + CROP))
