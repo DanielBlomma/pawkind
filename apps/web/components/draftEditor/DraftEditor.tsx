@@ -7,24 +7,23 @@ import type { EditorCampaign } from "../../lib/ownCampaignMap";
 import { useHydrated } from "../../lib/useHydrated";
 import { useDashboard } from "../DashboardContext";
 import { ErrorSummary } from "../newCampaign/ErrorSummary";
+import { DraftSourceLabel } from "./DraftSourceLabel";
 import { EditView } from "./EditView";
 import { OwnErrorMessage } from "./OwnErrorMessage";
 import { PreviewView } from "./PreviewView";
+import { useAiDraft } from "./useAiDraft";
 import { useDraftEditor } from "./useDraftEditor";
 import { useOwnSync } from "./useOwnSync";
 
 type Props = { campaign: EditorCampaign; own?: OwnCampaign };
 
-/**
- * The draft editor and its preview. A draft of the tab keeps the edited text as state until Approve and publish. For an
- * approved own shelter (api), Preview saves the text in the API, and the publish sends that revision (B-22).
- */
+/** The editor and its preview. Controls wait for the hydration (#2413). own: an API campaign (B-22). */
 export function DraftEditor({ campaign, own }: Props) {
   const t = useTranslations("DraftEditor");
   const { heading, summary, preview, show, onPreview, ...edit } = useDraftEditor(campaign, own?.revision.parts);
   const sync = useOwnSync(own, edit.setParts, campaign);
+  const source = useAiDraft(own, edit.setParts);
   const { api } = useDashboard();
-  // The server renders a draft of the API, so its controls wait for the hydration (#2413).
   const hydrated = useHydrated();
   function back() {
     sync.clear();
@@ -37,6 +36,7 @@ export function DraftEditor({ campaign, own }: Props) {
         {preview ? t("previewTitle") : t("editTitle")}
       </h1>
       {sync.error && <OwnErrorMessage error={sync.error} />}
+      {!preview && <DraftSourceLabel source={source} />}
       {preview ? (
         <PreviewView campaign={campaign} parts={edit.parts} onBack={back} own={api ? sync : undefined} />
       ) : (
@@ -44,7 +44,7 @@ export function DraftEditor({ campaign, own }: Props) {
           campaign={campaign}
           {...edit}
           onPreview={() => onPreview(api ? sync.save : undefined)}
-          disabled={!hydrated || sync.busy}
+          disabled={!hydrated || sync.busy || source === "waiting"}
         />
       )}
     </div>

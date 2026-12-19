@@ -6,7 +6,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import Engine, func, select, update
 from sqlalchemy.orm import Session
 
-from app.db.models import AuditEvent, Campaign, CampaignRevision, Shelter
+from app.db.models import AuditEvent, Campaign, CampaignRevision, Shelter, WorkflowRun
 from tests.api.login import client_of
 
 SHELTER = "selangor-stray-care"  # An approved seed shelter.
@@ -46,11 +46,11 @@ def publish(client: TestClient, campaign: str, revision: int, shelter: str = SHE
 
 
 def counts(engine: Engine) -> tuple[int | None, ...]:
-    """The number of campaigns, revisions and audit events, to prove that nothing changed."""
+    """The number of campaigns, revisions, audit events and jobs, to prove that nothing changed."""
     with Session(engine) as session:
         return tuple(
             session.scalar(select(func.count()).select_from(model))
-            for model in (Campaign, CampaignRevision, AuditEvent)
+            for model in (Campaign, CampaignRevision, AuditEvent, WorkflowRun)
         )
 
 
