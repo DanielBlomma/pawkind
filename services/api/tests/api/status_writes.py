@@ -5,7 +5,8 @@ A write is:
   annotated target),
 - a status keyword argument,
 - a "status" or x.status key in each dict (a dict can go to a call later, also as **fields),
-- a ("status", value) pair in a literal list or tuple argument of dict() or update(),
+- a ("status", value) or ["status", value] pair in a literal list, tuple or set argument
+  of dict() or update(),
 - each setattr call (also builtins.setattr and x.__setattr__).
 Each write gives the source text of the written value, once for each status target.
 """
@@ -38,10 +39,10 @@ def _dict_writes(node: ast.AST) -> list[str]:
 
 
 def _pair_writes(node: ast.expr) -> list[str]:
-    """The ("status", value) pairs in a literal list, tuple or set of 2-tuples."""
+    """The ("status", value) pairs in a literal list, tuple or set of 2-item tuples or lists."""
     if not isinstance(node, (ast.List, ast.Tuple, ast.Set)):
         return []
-    pairs = [e.elts for e in node.elts if isinstance(e, ast.Tuple) and len(e.elts) == 2]
+    pairs = [e.elts for e in node.elts if isinstance(e, (ast.Tuple, ast.List)) and len(e.elts) == 2]
     return [ast.unparse(value) for key, value in pairs if _is_status_key(key)]
 
 

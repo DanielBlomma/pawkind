@@ -22,6 +22,8 @@ from tests.api.status_writes import status_writes
         'fields = dict([("status", "rejected")])\ncampaign = Campaign(**fields)',
         'fields = {}\nfields.update([("status", "rejected")])\ncampaign = Campaign(**fields)',
         'fields.update((("slug", "x"), (Campaign.status, "rejected")))',
+        'fields = dict([["status", "rejected"]])\ncampaign = Campaign(**fields)',
+        'fields.update([["status", "rejected"]])',
         'setattr(\n    campaign,\n    "status",\n    "rejected",\n)',
         'campaign.status: str = "rejected"',
         'campaign.status, = ("rejected",)',
