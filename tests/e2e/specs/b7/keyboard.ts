@@ -1,7 +1,7 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 
 import { tabTo } from "../donate/journey/steps";
-import { expectList, search, select } from "./steps";
+import { chip, expectList } from "./steps";
 
 /** The focused element has a visible outline. */
 export async function expectVisibleFocus(locator: Locator) {
@@ -14,32 +14,25 @@ export async function expectVisibleFocus(locator: Locator) {
   expect(outline.width).toBeGreaterThanOrEqual(2);
 }
 
-/** K5 in ms: the search field and the three selects with the keyboard only, until no campaign agrees. */
+/** K5 in ms: the chips with the keyboard only. Tab goes from chip to chip; Enter and Space push a chip. */
 export async function filterWithTheKeyboard(page: Page) {
-  // The skip link, then Tab through the Discover chapters (B-51) to the search field.
+  await expect(chip(page, "ms", "")).toBeEnabled();
+  // The skip link, then Tab through the Discover chapters (B-51) to the chip "All".
   await page.keyboard.press("Tab");
   await page.keyboard.press("Enter");
-  await tabTo(page, search(page, "ms"));
-  await expectVisibleFocus(search(page, "ms"));
-  await page.keyboard.type("pemandulan");
+  await tabTo(page, chip(page, "ms", ""));
+  await expectVisibleFocus(chip(page, "ms", ""));
+
+  await page.keyboard.press("Tab");
+  await expectVisibleFocus(chip(page, "ms", "medical"));
+  await page.keyboard.press("Enter");
+  await expectList(page, "ms", ["milo-vaccines", "bella-leg-surgery", "rimau-eye-treatment"]);
+  await expect(chip(page, "ms", "medical")).toHaveAttribute("aria-pressed", "true");
+
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Tab");
+  await expectVisibleFocus(chip(page, "ms", "sterilisation"));
+  await page.keyboard.press("Space");
   await expectList(page, "ms", ["oyen-sterilisation", "max-sterilisation"]);
-
-  await page.keyboard.press("Tab");
-  await expectVisibleFocus(select(page, "ms", "speciesLabel"));
-  await page.keyboard.press("ArrowDown");
-  await page.keyboard.press("ArrowDown");
-  await expect(select(page, "ms", "speciesLabel")).toHaveValue("dog");
-  await expectList(page, "ms", ["max-sterilisation"]);
-
-  await page.keyboard.press("Tab");
-  await expectVisibleFocus(select(page, "ms", "locationLabel"));
-  await page.keyboard.press("ArrowDown");
-  await expect(select(page, "ms", "locationLabel")).toHaveValue("kuala-lumpur");
-  await expectList(page, "ms", ["max-sterilisation"]);
-
-  await page.keyboard.press("Tab");
-  await expectVisibleFocus(select(page, "ms", "causeLabel"));
-  await page.keyboard.press("ArrowDown");
-  await expect(select(page, "ms", "causeLabel")).toHaveValue("medical");
-  await expectList(page, "ms", []);
+  await expect(chip(page, "ms", "medical")).toHaveAttribute("aria-pressed", "false");
 }

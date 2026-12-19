@@ -2,34 +2,40 @@ import { expect } from "@playwright/test";
 
 import { test } from "../consoleErrors";
 import { proof } from "../proofSteps";
-import { eachFilterChangesTheList, searchChangesTheList } from "./k2Steps";
-import { expectList, search, select, status, widths } from "./steps";
+import { allIds, chip, expectList, status, widths } from "./steps";
 
-// K2: the search and each filter change the list, and the live region gives the count.
+// K2 (B-59): each type-of-help chip changes the list, and the live region gives the count. "All" is the reset.
+const byCause = [
+  ["medical", ["milo-vaccines", "bella-leg-surgery", "rimau-eye-treatment"], "3 campaigns found"],
+  ["food", ["coco-food", "putih-food"], "2 campaigns found"],
+  ["sterilisation", ["oyen-sterilisation", "max-sterilisation"], "2 campaigns found"],
+  ["rescue", ["lucky-rescue"], "1 campaign found"],
+] as const;
+
 for (const width of widths) {
-  test(`K2 at ${width} CSS px the search and each filter change the list and the announced count`, async ({ page }) => {
+  test(`K2 at ${width} CSS px each chip changes the list and the announced count`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/en");
     const live = status(page);
     await expect(live).toHaveCount(1);
     await expect(live).toHaveText("8 campaigns found");
-    // The live region is on the page before the change and stays the same element, so a screen reader reads each new count.
+    await expect(chip(page, "en", "")).toHaveAttribute("aria-pressed", "true");
+    // The live region stays the same element, so a screen reader reads each new count.
     const region = await live.elementHandle();
     const regionText = () => region!.evaluate((element) => (element.isConnected ? element.textContent : "removed"));
 
-    await searchChangesTheList(page, regionText);
-    await eachFilterChangesTheList(page, regionText);
+    for (const [cause, ids, count] of byCause) {
+      await chip(page, "en", cause).click();
+      await expectList(page, "en", [...ids]);
+      expect(await regionText()).toBe(count);
+      await expect(chip(page, "en", cause)).toHaveAttribute("aria-pressed", "true");
+      await expect(chip(page, "en", cause)).toContainText("✓");
+      await expect(chip(page, "en", "")).toHaveAttribute("aria-pressed", "false");
+    }
+    await proof(page, `k2-${width}`, chip(page, "en", "rescue"));
 
-    // Two filters together.
-    await select(page, "en", "speciesLabel").selectOption("cat");
-    await select(page, "en", "locationLabel").selectOption("penang");
-    await expectList(page, "en", ["rimau-eye-treatment"]);
-    await proof(page, `k2-${width}`, search(page, "en"));
-
-    // The search and a filter together.
-    await select(page, "en", "locationLabel").selectOption("");
-    await search(page, "en").fill("vaccines");
-    await expectList(page, "en", ["milo-vaccines"]);
-    expect(await regionText()).toBe("1 campaign found");
+    await chip(page, "en", "").click();
+    await expectList(page, "en", allIds);
+    expect(await regionText()).toBe("8 campaigns found");
   });
 }

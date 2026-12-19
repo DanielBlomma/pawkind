@@ -1,8 +1,8 @@
 /** The texts of the donor in each language, as literal strings, so a run on old code fails on the page. */
 export const texts = {
   en: {
-    search: "Search campaigns",
-    one: "1 campaign found",
+    medical: "Medical care",
+    three: "3 campaigns found",
     milo: "Vaccines for Milo",
     donate: "Donate to Milo",
     other: "Another amount",
@@ -20,8 +20,8 @@ export const texts = {
     unavailable: "We cannot reach the demo server now. No money moved. Try again, or go back to the amount.",
   },
   ms: {
-    search: "Cari kempen",
-    one: "1 kempen dijumpai",
+    medical: "Rawatan perubatan",
+    three: "3 kempen dijumpai",
     milo: "Vaksin untuk Milo",
     donate: "Derma kepada Milo",
     other: "Jumlah lain",

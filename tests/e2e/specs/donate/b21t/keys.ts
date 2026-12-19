@@ -13,13 +13,13 @@ export async function enter(page: Page, name: string, role: "link" | "button" = 
   await page.keyboard.press("Enter");
 }
 
-/** From Discover, with only the keyboard: search Milo and open it. Gives the raised amount. */
+/** Discover, keys only: the chip Medical care, then Milo. Gives the raised amount. */
 export async function openMilo(page: Page, locale: Locale) {
   const t = texts[locale];
   await page.goto(`/${locale}`);
-  await tabTo(page, page.getByRole("searchbox", { name: t.search }));
-  await page.keyboard.type("Milo");
-  await expect(page.getByRole("status").filter({ hasText: t.one })).toBeVisible();
+  await expect(page.getByRole("button", { name: t.medical })).toBeEnabled();
+  await enter(page, t.medical, "button");
+  await expect(page.getByRole("status").filter({ hasText: t.three })).toBeVisible();
   await enter(page, t.milo);
   await expect(page).toHaveURL(`/${locale}/campaigns/milo-vaccines`);
   return raisedOnPage(page);

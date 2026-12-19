@@ -9,26 +9,21 @@ test("the API seed has the Draft and the In review campaign of the dashboard, an
   expect(unpublishedSeedIds()).toEqual(hiddenCampaigns.map((campaign) => campaign.id));
 });
 
-const none = { en: "No campaigns found", ms: "Tiada kempen dijumpai" };
-
 for (const locale of locales) {
-  test(`/${locale} and its search do not show the Draft and In review campaigns`, async ({ page }) => {
+  test(`/${locale} and each type-of-help chip do not show the Draft and In review campaigns`, async ({ page }) => {
     await page.goto(`/${locale}`);
     const status = page.locator(".browse-count");
+    const list = page.locator(".browse-list");
     await expect(status).toHaveText(/^[1-9]\d* /);
-    await expect(page.locator(".browse-list > li")).not.toHaveCount(0);
-    const allText = await status.textContent();
-    for (const campaign of hiddenCampaigns) await expect(page.getByText(campaign.name[locale])).toHaveCount(0);
-
-    const search = page.getByRole("searchbox");
-    for (const campaign of hiddenCampaigns) {
-      for (const term of [campaign.animal.name, campaign.name[locale]]) {
-        await search.fill(term);
-        await expect(status).toHaveText(none[locale]);
-        await expect(page.locator(".browse-list > li")).toHaveCount(0);
-        // Back to the full list, so the next search must change the count again.
-        await search.fill("");
-        await expect(status).toHaveText(allText ?? "");
+    await expect(list.locator("> li")).not.toHaveCount(0);
+    const chips = page.locator(".browse-chips button");
+    await expect(chips).toHaveCount(5);
+    for (let i = 0; i < 5; i++) {
+      await chips.nth(i).click();
+      await expect(chips.nth(i)).toHaveAttribute("aria-pressed", "true");
+      for (const campaign of hiddenCampaigns) {
+        await expect(list).not.toContainText(campaign.animal.name);
+        await expect(list).not.toContainText(campaign.name[locale]);
       }
     }
   });

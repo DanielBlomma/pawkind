@@ -4,17 +4,19 @@ import { test } from "../consoleErrors";
 import { tabTo } from "../donate/journey/steps";
 
 const texts = {
-  en: { donate: "Donate", closing: "Find an animal to help", search: "Search campaigns" },
-  ms: { donate: "Derma", closing: "Cari haiwan untuk dibantu", search: "Cari kempen" },
+  en: { donate: "Donate", closing: "Find an animal to help", all: "All" },
+  ms: { donate: "Derma", closing: "Cari haiwan untuk dibantu", all: "Semua" },
 } as const;
 
-/** After Enter on the link, the next Tab goes to the first control of the campaign list (the search field). */
+/** After Enter on the link, the next Tab goes to the first control of the campaign list (the chip All). */
 async function enterGoesToTheList(page: Page, locale: keyof typeof texts, link: string) {
   await tabTo(page, page.getByRole("link", { name: link, exact: true }));
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(`/${locale}#campaigns`);
+  const all = page.getByRole("button", { name: texts[locale].all, exact: true });
+  await expect(all).toBeEnabled();
   await page.keyboard.press("Tab");
-  await expect(page.getByRole("searchbox", { name: texts[locale].search })).toBeFocused();
+  await expect(all).toBeFocused();
 }
 
 for (const locale of ["en", "ms"] as const) {

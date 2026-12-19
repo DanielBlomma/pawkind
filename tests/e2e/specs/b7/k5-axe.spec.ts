@@ -1,15 +1,15 @@
 import { expect, type Page } from "@playwright/test";
 
 import { optionValues, seriousAxeTargets } from "../axeSteps";
-import { type Locale, messages } from "../campaignText";
+import type { Locale } from "../campaignText";
 import { test } from "../consoleErrors";
 import { saveSettings, settingModes } from "../pages";
-import { countText, locales, search, select, status } from "./steps";
+import { chip, countText, locales, status } from "./steps";
 
 // K5: axe-core in each state of the list.
 const states: { name: string; act: (page: Page, locale: Locale) => Promise<unknown> }[] = [
-  { name: "filtered", act: (page, locale) => select(page, locale, "speciesLabel").selectOption("cat") },
-  { name: "no result", act: (page, locale) => search(page, locale).fill("zebra") },
+  { name: "all", act: async () => {} },
+  { name: "filtered", act: (page, locale) => chip(page, locale, "medical").click() },
 ];
 
 for (const mode of settingModes) {
@@ -19,8 +19,8 @@ for (const mode of settingModes) {
         await saveSettings(page, mode.storage);
         await page.goto(`/${locale}`);
         await state.act(page, locale);
-        if (state.name === "no result") await expect(page.getByRole("button", { name: messages(locale).Browse.clear })).toBeVisible();
-        else await expect(status(page)).toHaveText(countText(locale, 3));
+        await expect(status(page)).toHaveText(countText(locale, state.name === "all" ? 8 : 3));
+        await expect(chip(page, locale, "")).toBeEnabled();
         const themes = page.getByRole("banner").getByRole("combobox");
         const values = await optionValues(themes);
         expect(values.length).toBeGreaterThan(1);
