@@ -17,7 +17,9 @@ export function UpdateItem({ update }: { update: Omit<ShownUpdate, "key"> }) {
       <time dateTime={update.date} className="campaign-update-date">
         {formatDate(update.date, locale)}
       </time>
-      <p className="campaign-update-text">{update.text}</p>
+      <p className="campaign-update-text" lang={update.lang}>
+        {update.text}
+      </p>
       {update.photo ? (
         <Image className="campaign-update-photo" src={update.photo} alt={t("updatePhotoAlt")} width={640} height={480} unoptimized />
       ) : null}

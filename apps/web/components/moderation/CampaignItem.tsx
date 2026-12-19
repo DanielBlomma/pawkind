@@ -7,6 +7,7 @@ import type { Done } from "./DecisionResult";
 import { DecisionForm } from "./DecisionForm";
 import { EvidenceList } from "./EvidenceList";
 import { HistoryLink } from "./HistoryLink";
+import { ProvenanceLink } from "../provenance/ProvenanceLink";
 import { Reports } from "./Reports";
 
 type Props = { campaign: QueueCampaign; reported: boolean; onDone: (done: Done) => void };
@@ -25,6 +26,7 @@ export function CampaignItem({ campaign, reported, onDone }: Props) {
       <CampaignFacts campaign={campaign} />
       <EvidenceList evidence={campaign.evidence} />
       <HistoryLink kind="campaign" id={campaign.id} name={name} />
+      <ProvenanceLink id={campaign.id} name={name} />
       <HistoryLink kind="shelter" id={campaign.shelter.id} name={campaign.shelter.name} text="shelterHistoryLink" />
       {reported && <p>{t("reportedHint")}</p>}
       <DecisionForm kind="campaign" id={campaign.id} name={name} onDone={onDone} />

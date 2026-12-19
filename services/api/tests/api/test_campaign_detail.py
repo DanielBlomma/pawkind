@@ -17,7 +17,8 @@ def test_the_detail_gives_the_story_verification_updates_and_amounts(
     assert detail["purpose"] == fixture["purpose"]
     assert detail["verification"] == fixture["verification"]
     # The updates are newest first, as in the fixture.
-    assert detail["updates"] == fixture["updates"]
+    # A seed update has a text in each language, so it has no single language (B-32).
+    assert detail["updates"] == [{**u, "locale": None} for u in fixture["updates"]]
     assert [u["date"] for u in detail["updates"]] == ["2026-12-12", "2026-12-05"]
     assert (detail["target"], detail["raised"]) == (500, 120)
     assert detail["animal"]["name"] == "Milo"

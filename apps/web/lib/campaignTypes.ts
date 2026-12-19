@@ -1,8 +1,11 @@
+import type { Locale } from "../i18n/routing";
 import type { Cause, LocalText } from "./demoTypes";
 
 export interface CampaignUpdate {
   date: string;
   text: LocalText;
+  /** The language of the shelter when it wrote the update in one language only (B-32), else null or absent. */
+  locale?: Locale | null;
 }
 
 /** One recorded demo donation (decision #2330). The date is YYYY-MM-DD and the amount is in MYR. */

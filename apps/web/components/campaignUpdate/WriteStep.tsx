@@ -22,6 +22,8 @@ export function WriteStep({ text, setText, photo, errors, onPreview }: Props) {
   const t = useTranslations("Update");
   // Closed until the scripts load, because a native submit of the form loses the text (as in the sponsor forms).
   const disabled = !useHydrated();
+  // The API keeps no photo yet (B-32), so an approved own shelter gets no photo field.
+  const { href, api } = useDashboard();
   return (
     <form
       onSubmit={(event) => {
@@ -31,21 +33,23 @@ export function WriteStep({ text, setText, photo, errors, onPreview }: Props) {
       noValidate
     >
       <UpdateTextField value={text} onChange={setText} error={errors.text} disabled={disabled} />
-      <FileField
-        id="photo"
-        accept="image/*"
-        label={t("photoLabel")}
-        hint={t("photoHint")}
-        error={errors.photo}
-        selected={photo.photo?.file.name}
-        onFile={photo.select}
-        disabled={disabled}
-      />
+      {api ? null : (
+        <FileField
+          id="photo"
+          accept="image/*"
+          label={t("photoLabel")}
+          hint={t("photoHint")}
+          error={errors.photo}
+          selected={photo.photo?.file.name}
+          onFile={photo.select}
+          disabled={disabled}
+        />
+      )}
       <div className="new-campaign-actions">
         <Button type="submit" disabled={disabled || photo.reading}>
           {t("preview")}
         </Button>
-        <Link href={useDashboard().href} className="pk-button pk-button--secondary">
+        <Link href={href} className="pk-button pk-button--secondary">
           {t("cancel")}
         </Link>
       </div>
