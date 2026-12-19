@@ -1,4 +1,4 @@
-"""The public repository must contain no Pawpularity data and no Kaggle token file."""
+"""The public repository must contain no Pawpularity data, no model file and no Kaggle token."""
 
 import json
 import subprocess
@@ -28,6 +28,7 @@ def test_git_tracks_no_data_and_no_token_files():
         for path in files
         if path.name in DATA_NAMES | TOKEN_NAMES
         or path.parts[:2] == ("ml", "data")
+        or path.name.endswith(".weights.json")
         or (path.parts[0] == "ml" and path.suffix.lower() in PHOTO_SUFFIXES)
     ]
     assert forbidden == []

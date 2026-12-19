@@ -1,0 +1,56 @@
+{
+  "version": "1.0.0",
+  "file": "photo-ridge-1.0.0.weights.json",
+  "sha256": "ef4a394710635955f13cb8604083ef7af82b8daeaeca3790071645bb4df698ab",
+  "pretrained": {
+    "name": "facebook/dinov2-small",
+    "license": "Apache-2.0",
+    "license_source": "https://huggingface.co/facebook/dinov2-small",
+    "onnx_repo": "onnx-community/dinov2-small",
+    "onnx_file": "onnx/model.onnx",
+    "revision": "8b1f705a3a7f6f062f6bdd21986c1583d3ef105d",
+    "sha256": "f22797eabf810a75e41de68d378541ebea372122b25c4ce3ef25ff618250c20a"
+  },
+  "seed": 2024,
+  "test_metrics": {
+    "mean score": {
+      "n": 1486,
+      "rmse": 21.059,
+      "rmse_low": 20.082,
+      "rmse_high": 21.976,
+      "mae": 15.653,
+      "mae_low": 14.955,
+      "mae_high": 16.322
+    },
+    "metadata only (ridge)": {
+      "n": 1486,
+      "rmse": 21.062,
+      "rmse_low": 20.074,
+      "rmse_high": 21.971,
+      "mae": 15.633,
+      "mae_low": 14.929,
+      "mae_high": 16.304
+    },
+    "photo model (DINOv2 + ridge)": {
+      "n": 1486,
+      "rmse": 17.873,
+      "rmse_low": 16.973,
+      "rmse_high": 18.707,
+      "mae": 13.006,
+      "mae_low": 12.405,
+      "mae_high": 13.606
+    }
+  },
+  "alpha": 1000.0,
+  "sizes": {
+    "train": 6939,
+    "validation": 1487,
+    "test": 1486
+  },
+  "verdict": {
+    "better": true,
+    "best_baseline": "mean score",
+    "intervals_overlap": false,
+    "text": "The photo model is better than the best baseline: test RMSE 17.873 against 21.059 of the best baseline (mean score). The 95 % intervals of the two RMSE values do not overlap."
+  }
+}
