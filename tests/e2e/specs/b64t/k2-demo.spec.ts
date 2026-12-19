@@ -5,7 +5,7 @@ import { locales, texts } from "../b19/login";
 import { picture, widths } from "../b19t/steps";
 import { axeInEachTheme } from "../b62/axe";
 import { newShelter, signUpWith } from "../b62/signup";
-import { review, waitingIdOf } from "../b62t/review";
+import { approve, waitingIdOf } from "../b62t/review";
 import { draftPreview, openPreview } from "./flow";
 import { expectIntro } from "./intro";
 
@@ -30,7 +30,7 @@ for (const locale of locales) {
     await expect(page).toHaveURL(`/${locale}/shelters`);
     await draftPreview(page, locale);
     await expectIntro(page, locale, true);
-    review("approve", "--shelter", waitingIdOf(shelter.email));
+    approve(waitingIdOf(shelter.email));
     await page.reload();
     await openPreview(page, locale);
     await expectIntro(page, locale, false);
