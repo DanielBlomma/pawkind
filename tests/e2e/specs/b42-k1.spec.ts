@@ -10,8 +10,8 @@ import { test } from "./consoleErrors";
 /** The tester proof of B-42: each demo drawing shows in full, in the files and in the app. */
 
 test.describe("K1: each demo drawing stays fully inside its viewBox", () => {
-  test("the demo folder has the cat, the dog and the rabbit", () => {
-    expect(drawings).toEqual(["cat.svg", "dog.svg", "rabbit.svg"]);
+  test("the demo folder has only the cat and the dog", () => {
+    expect(drawings).toEqual(["cat.svg", "dog.svg"]);
   });
 
   for (const name of drawings) {

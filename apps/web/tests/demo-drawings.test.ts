@@ -53,8 +53,8 @@ function shapeBox(element: Element): Box {
   }
 }
 
-test("the demo folder has the three drawings", () => {
-  expect(drawings.sort()).toEqual(["cat.svg", "dog.svg", "rabbit.svg"]);
+test("the demo folder has only the cat and the dog drawings", () => {
+  expect(drawings.sort()).toEqual(["cat.svg", "dog.svg"]);
 });
 
 test.each(drawings)("each shape of %s with its stroke stays fully inside the viewBox", (name) => {

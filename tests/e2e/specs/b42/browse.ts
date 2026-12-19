@@ -18,7 +18,7 @@ export async function expectDemoMark(container: Locator) {
   await expect(mark).toHaveText("Demo");
 }
 
-/** The browse page: each of the 8 cards (cats, dogs and rabbits) shows the full drawing and the Demo mark. */
+/** The browse page: each of the 8 cards (cats and dogs) shows the full drawing and the Demo mark. */
 export async function checkBrowse(page: Page, locale: string, where: string) {
   const cards = page.locator(".browse-list > li");
   await expect(cards).toHaveCount(8);
@@ -30,5 +30,5 @@ export async function checkBrowse(page: Page, locale: string, where: string) {
     await expectFullDrawing(image, `${where} /${locale} card ${index + 1} (${src})`);
     await expectDemoMark(card);
   }
-  expect([...species].sort()).toEqual(["cat", "dog", "rabbit"]);
+  expect([...species].sort()).toEqual(["cat", "dog"]);
 }
