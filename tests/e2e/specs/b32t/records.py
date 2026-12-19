@@ -24,8 +24,8 @@ def run(sql: str) -> None:
 
 
 def plant() -> None:
-    draft = "jsonb_build_object('model', :model, 'prompt', :private, 'api_key', :secret)"
-    extra = f"jsonb_build_object('api_key', :secret, 'prompt', :private, 'draft', {draft})"
+    draft = "jsonb_build_object('model', CAST(:model AS text), 'prompt', CAST(:private AS text), 'api_key', CAST(:secret AS text))"
+    extra = f"jsonb_build_object('api_key', CAST(:secret AS text), 'prompt', CAST(:private AS text), 'draft', {draft})"
     run(f"UPDATE workflow_runs SET data = data || {extra}, error = :secret WHERE {JOB}")
     report = "INSERT INTO campaign_reports (id, is_demo, created_at, shelter_id, campaign_id, reason, note)"
     values = "SELECT gen_random_uuid(), false, now(), shelter_id, id, 'other', :private FROM campaigns"
@@ -33,7 +33,7 @@ def plant() -> None:
 
 
 def model() -> None:
-    draft = "jsonb_build_object('model', :model, 'source', 'model')"
+    draft = "jsonb_build_object('model', CAST(:model AS text), 'source', 'model')"
     run(f"UPDATE workflow_runs SET state = 'succeeded', data = data || jsonb_build_object('draft', {draft}) WHERE {JOB}")
 
 
