@@ -10,7 +10,7 @@ export function HistoryLink({ kind, id, name, text = "historyLink" }: Props) {
   const t = useTranslations("Moderation");
   return (
     <p>
-      <Link href={`/moderation/${kind}s/${encodeURIComponent(id)}`} className="draft-link">
+      <Link href={`/moderation/${kind}s/${encodeURIComponent(id)}`} className="pk-link draft-link">
         {t(text, { name })}
       </Link>
     </p>

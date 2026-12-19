@@ -34,7 +34,7 @@ export async function HistoryPage({ kind, id }: { kind: Kind; id: string }) {
       {history === "not-found" && <p>{t("historyNotFound")}</p>}
       {Array.isArray(history) && <HistoryList entries={history} />}
       <p>
-        <Link href="/moderation" className="draft-link">
+        <Link href="/moderation" className="pk-link draft-link">
           {t("backToQueue")}
         </Link>
       </p>

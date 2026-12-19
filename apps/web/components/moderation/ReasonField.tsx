@@ -12,7 +12,7 @@ export function ReasonField({ ref, emptyCount, disabled }: Props) {
   const t = useTranslations("Moderation");
   const id = useId();
   return (
-    <>
+    <div className="pk-field">
       <label className="pk-label" htmlFor={id}>
         {t("reasonLabel")}
       </label>
@@ -34,6 +34,6 @@ export function ReasonField({ ref, emptyCount, disabled }: Props) {
         aria-invalid={emptyCount > 0 ? true : undefined}
         aria-describedby={emptyCount ? `${id}-hint ${id}-error` : `${id}-hint`}
       />
-    </>
+    </div>
   );
 }
