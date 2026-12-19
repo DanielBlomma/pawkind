@@ -608,7 +608,7 @@
     "logIn": "Log in",
     "loadError": "Sorry, we cannot show the history now.",
     "what": {
-      "ai_draft": "The AI wrote a draft of the campaign text",
+      "ai_draft": "AI draft of the campaign text",
       "revision_approval": "The shelter approved the campaign text",
       "update_approval": "The shelter approved a progress update",
       "moderator_decision": "The moderator decided about the campaign"

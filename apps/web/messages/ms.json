@@ -608,7 +608,7 @@
     "logIn": "Log masuk",
     "loadError": "Maaf, kami tidak dapat menunjukkan sejarah sekarang.",
     "what": {
-      "ai_draft": "AI menulis draf teks kempen",
+      "ai_draft": "Draf AI teks kempen",
       "revision_approval": "Pusat perlindungan meluluskan teks kempen",
       "update_approval": "Pusat perlindungan meluluskan berita kemajuan",
       "moderator_decision": "Moderator membuat keputusan tentang kempen"
