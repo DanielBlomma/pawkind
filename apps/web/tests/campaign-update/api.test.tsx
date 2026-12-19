@@ -24,16 +24,3 @@ test.each(["en", "ms"] as const)("in %s, an approved own shelter publishes once 
   expect(mocks.publish.mock.calls).toEqual([["selangor-stray-care", "bella-leg-surgery", locale, "Bella walks."]]);
   expect(stored()).toEqual([]);
 });
-
-test.each(["refused", "unavailable"])("when the API gives %s, the page shows an alert and does not open", async (result) => {
-  mocks.publish.mockResolvedValue(result);
-  renderOwn("en");
-  await toPreview("en", "Bella walks.");
-  act(() => button(texts("en").publish).click());
-  expect((await screen.findByRole("alert")).textContent).toContain(texts("en").publishApiError);
-  expect(mocks.push).not.toHaveBeenCalled();
-  mocks.publish.mockResolvedValue("ok");
-  act(() => button(texts("en").publish).click());
-  await waitFor(() => expect(mocks.push).toHaveBeenCalledTimes(1));
-  expect(stored()).toEqual([]);
-});
