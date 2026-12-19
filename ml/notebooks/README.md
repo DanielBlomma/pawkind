@@ -6,6 +6,7 @@ Notebooks for the photo coaching model.
 | ---------------------- | -------------------------------------------------- |
 | `01-exploration.ipynb` | Downloads, loads and explores the Pawpularity data |
 | `02-baselines.ipynb`   | Group split and the two baselines (RMSE and MAE)   |
+| `03-model.ipynb`       | Photo model against the baselines, with a verdict  |
 
 `01-exploration.ipynb` shows the score distribution, the missing values, the 12 photo flags,
 the photo properties, possible proxy bias and duplicate photos. It records the data source,
@@ -20,6 +21,17 @@ fixed seed. All near-duplicate photos of a group go to one set, and a check stop
 group is in two sets. It gives the RMSE and the MAE of a mean-score baseline and a
 metadata-only baseline, with the sample sizes. It writes `ml/data/split.csv` (`Id`, `group_id`,
 `split`) for the later photo model. The split and the metrics are in `baselines.py`.
+
+`03-model.ipynb` makes the same split as notebook 02 (seed 2024). It makes frozen embeddings
+with the pretrained DINOv2 small model (`facebook/dinov2-small`, Apache-2.0, ONNX export at a
+pinned revision and SHA-256) and fits a ridge regression on them. The validation set selects the
+ridge alpha. The notebook gives the test RMSE and MAE of the photo model and of the two
+baselines, each with a bootstrap 95 % interval, the photos with the largest and the smallest
+errors, the errors for each of the 12 metadata flags and a verdict. The photo model is better
+only when its test RMSE is lower than the test RMSE of the best baseline. The notebook writes
+the model file `ml/models/photo-ridge-<version>.weights.json` (not in git) and
+`ml/models/manifest.json` (in git). The helpers are in `photo_model.py`. The first run downloads
+the ONNX file (about 89 MB) to `ml/data/pretrained/`.
 
 ## The data and its rules
 
@@ -57,7 +69,8 @@ Run this command from the repository root. It runs the notebook from start to en
 uv run --locked --project ml jupyter nbconvert --to notebook --execute ml/notebooks/01-exploration.ipynb --output-dir ml/notebooks/output
 ```
 
-For the baselines, use the same command with `02-baselines.ipynb`.
+For the baselines and the photo model, use the same command with `02-baselines.ipynb` and
+`03-model.ipynb`.
 
 The executed notebook with its output is `ml/notebooks/output/01-exploration.ipynb`.
 The committed notebook has no output, because the output can show rows of the data.
