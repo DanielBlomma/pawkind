@@ -395,17 +395,17 @@ data in the database does not change.
 After each session, do this step on the computer of the prototype server:
 
 1. Delete the records of the session. In the root folder of the repository,
-   run these commands:
+   run this command:
 
    ```sh
-   set -a; . ./.env; set +a
-   cd services/api
-   uv run python -m app.seed.reset
+   pnpm demo:reset
    ```
 
-   The command deletes all simulated donations and simulated sponsorships of
-   the prototype. It keeps the fixed demo data, also the demo donations. It
-   prints the number of deleted records. You do not restart the prototype.
+   The command loads the settings in `.env`. It deletes all simulated
+   donations and simulated sponsorships of the prototype. It keeps the fixed
+   demo data, also the demo donations. The raised amount of each campaign is
+   then the same as before the first session. The command prints the number of
+   deleted records. You do not restart the prototype.
 
 Then do these steps on the test device:
 

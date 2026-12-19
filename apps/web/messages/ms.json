@@ -382,6 +382,24 @@
     "previewLink": "Lihat pratonton",
     "backToDashboard": "Kembali ke papan pemuka"
   },
+  "AiDraft": {
+    "waiting": {
+      "title": "Kami sedang membuat draf AI",
+      "text": "Sila tunggu. Kemudian anda boleh menyemak dan menyunting teks."
+    },
+    "ai": {
+      "title": "Draf AI",
+      "text": "AI memilih perkataan di sekitar fakta anda. Teks ini hanya ada fakta yang anda masukkan. Semak dan ubah teks ini."
+    },
+    "template": {
+      "title": "Draf templat",
+      "text": "Kami membuat teks ini daripada templat tetap dan fakta anda. Semak dan ubah teks ini."
+    },
+    "error": {
+      "title": "Kami tidak dapat mendapatkan draf AI sekarang",
+      "text": "PawKind tidak menjawab. Anda melihat draf templat, dengan fakta yang anda masukkan. Anda boleh menyuntingnya sekarang."
+    }
+  },
   "Update": {
     "title": "Tulis berita terkini",
     "previewTitle": "Pratonton berita",
