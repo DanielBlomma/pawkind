@@ -51,6 +51,8 @@ The table calls them "No login".
 | The same, the demo shelter `paws-haven-kl` | Yes (read only) | Yes (read only) | Yes (read only) |
 | `POST /shelters/{shelter_id}/campaigns/{campaign_id}/draft` (start the AI draft), shelter A | 401 | Yes, when shelter A is approved | 403 |
 | The same, another shelter B or the demo shelter | 401 | 403 | 403 |
+| `GET /shelters/{shelter_id}/campaigns/{campaign_id}/provenance`, shelter A | 401 | Yes | 403 |
+| The same, another shelter B or the demo shelter | 401 | 403 | 403 |
 | `POST /campaigns/{campaign_id}/reports` | Yes | Yes | Yes |
 | `GET /moderation/queue` | 401 | 403 | Yes |
 | `POST /moderation/shelters/{shelter_slug}/approve` | 401 | 403 | Yes |
@@ -59,6 +61,7 @@ The table calls them "No login".
 | `POST /moderation/campaigns/{campaign_id}/approve` | 401 | 403 | Yes |
 | `POST /moderation/campaigns/{campaign_id}/reject` | 401 | 403 | Yes |
 | `GET /moderation/campaigns/{campaign_id}/history` | 401 | 403 | Yes |
+| `GET /moderation/campaigns/{campaign_id}/provenance` | 401 | 403 | Yes |
 
 - 401 `Login required`: the request has no valid session cookie.
 - 403 `No access to this shelter`: the login is not of that shelter. An unknown shelter gives
@@ -231,6 +234,24 @@ API (#2715). The demo shelter without login keeps its campaigns in the browser t
 - `GET /campaigns/{campaign_id}` shows the updates of a published campaign, newest first. The
   text of an update is in the language that the shelter used, also on the page of the other
   language.
+
+## Provenance of a campaign (B-32)
+
+- `GET /shelters/{shelter_id}/campaigns/{campaign_id}/provenance` gives the provenance of a
+  campaign of the own shelter. Only a logged-in member of the shelter gets it: without login the
+  answer is 401, also for the demo shelter, and another member or the moderator gets 403. A
+  campaign of another shelter gives 404.
+- `GET /moderation/campaigns/{campaign_id}/provenance` gives the same answer to the moderator
+  (ModeratorOnly), for each campaign. An unknown campaign gives 404.
+- The answer is a list, oldest first. Each entry has only `type`, `status`, `model_version`,
+  `at` and `approved_by` (`{"role": "member" | "moderator", "id"}`, never the email):
+  - `ai_draft`: a run of the AI draft workflow (B-28). The status is the state of the job, and
+    `model_version` is the model of the draft (null when no model was called).
+  - `revision_approval`: a member approved a revision with "Approve and publish".
+  - `update_approval`: a member approved a progress update.
+  - `moderator_decision`: the moderator approved (`approved`) or rejected (`rejected`) it.
+- The answer never has the data, the prompt, the history or the error of a job, the text or the
+  facts of a revision or an update, the reason of a decision, an email, a password or a token.
 
 ## Web app
 
