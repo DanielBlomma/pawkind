@@ -19,8 +19,12 @@ from tests.api.moderation import report, state
 from tests.api.signup import new_shelter
 
 APP = Path(__file__).resolve().parents[2] / "app"
-# An attribute write (x.status = ...), a keyword argument (status=...), or an UPDATE.
-WRITES = re.compile(r"\.status\s*=[^=]|^\s*status=|values\(.*\bstatus\b|update\(\s*Campaign")
+# An attribute write (x.status = ...), a keyword argument (status=... at the start of a
+# line, or after "(" or ","), or an UPDATE.
+WRITES = re.compile(
+    r"\.status\s*=[^=]|^\s*status=|[,(]\s*status\s*=(?!=)"
+    r"|values\(.*\bstatus\b|update\(\s*Campaign"
+)
 ALLOWED = {
     # The moderator decision.
     ("moderation/decisions.py", 'campaign.status = "rejected"'),
