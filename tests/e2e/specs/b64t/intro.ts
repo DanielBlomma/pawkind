@@ -17,6 +17,7 @@ export async function expectIntro(page: Page, locale: Loc, waiting: boolean) {
   const intro = main.locator(".draft-editor > p").first();
   const status = main.getByRole("status").filter({ hasText: t.Shelter.waiting });
   const approve = main.getByRole("button", { name: t.DraftEditor.approve });
+  await expect(intro).toBeVisible();
   await expect(intro).toHaveText(waiting ? t.DraftEditor.previewIntroWaiting : oldIntro[locale]);
   if (waiting) {
     await expect(intro).not.toHaveText(publishWords[locale]);
