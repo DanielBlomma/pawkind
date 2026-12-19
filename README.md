@@ -274,8 +274,9 @@ uv run pytest
 
 End-to-end and accessibility tests (from the repository root). The first command installs
 Chromium one time. The tests build the web app and start it on port `E2E_PORT_BASE`, else 11000.
-They also start the API on the next port, after they upgrade the database and load the demo data.
-Thus PostgreSQL must run, and `DATABASE_URL` must be in the environment (see "API database"):
+They also start the API on the next port, after they upgrade the database and load the demo data,
+and the worker of `services/workflows` without a model key (each AI campaign draft is then the
+template draft, and no test calls the paid model). Thus PostgreSQL must run, and `DATABASE_URL` must be in the environment (see "API database"):
 
 ```sh
 pnpm --filter @pawkind/e2e exec playwright install chromium
@@ -313,7 +314,7 @@ jobs:
   a PostgreSQL 16 service.
 - `ml`: lint, format check and unit tests of `ml`. The CI does not download the Kaggle data.
 - `e2e`: Playwright and axe-core tests of `tests/e2e` in Chromium, against the API with the
-  demo data and a PostgreSQL 16 service.
+  demo data, the worker and a PostgreSQL 16 service.
 
 A job fails when a step fails, for example a lint error or a failing test.
 
