@@ -3,19 +3,19 @@
 A write is:
 - an assignment to an attribute named status (also in a tuple, list or annotated target),
 - a status keyword argument, or a "status" or x.status key in a dict argument (also **{...}),
-- each setattr call.
-Each write gives the source text of the written value.
+- each setattr call (also builtins.setattr).
+Each write gives the source text of the written value, once for each status target.
 """
 
 import ast
 
 
-def _is_status_target(target: ast.expr) -> bool:
+def _status_targets(target: ast.expr) -> int:
     if isinstance(target, (ast.Tuple, ast.List)):
-        return any(_is_status_target(item) for item in target.elts)
+        return sum(_status_targets(item) for item in target.elts)
     if isinstance(target, ast.Starred):
-        return _is_status_target(target.value)
-    return isinstance(target, ast.Attribute) and target.attr == "status"
+        return _status_targets(target.value)
+    return int(isinstance(target, ast.Attribute) and target.attr == "status")
 
 
 def _is_status_key(key: ast.expr | None) -> bool:
@@ -33,7 +33,8 @@ def _dict_writes(node: ast.expr) -> list[str]:
 
 
 def _call_writes(call: ast.Call) -> list[str]:
-    if isinstance(call.func, ast.Name) and call.func.id == "setattr":
+    name = call.func.id if isinstance(call.func, ast.Name) else getattr(call.func, "attr", "")
+    if name == "setattr":
         return [ast.unparse(call)]
     found = [ast.unparse(k.value) for k in call.keywords if k.arg == "status"]
     for argument in [*call.args, *(k.value for k in call.keywords if k.arg is None)]:
@@ -48,9 +49,9 @@ def _assign_writes(node: ast.AST) -> list[str]:
         targets = [node.target]
     else:
         return []
-    if node.value is None or not any(_is_status_target(t) for t in targets):
+    if node.value is None:
         return []
-    return [ast.unparse(node.value)]
+    return [ast.unparse(node.value)] * sum(_status_targets(t) for t in targets)
 
 
 def status_writes(source: str) -> list[str]:

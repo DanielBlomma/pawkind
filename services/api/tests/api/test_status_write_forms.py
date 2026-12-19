@@ -17,6 +17,7 @@ from tests.api.status_writes import status_writes
         'campaign = Campaign(slug="x", status="rejected")',
         'campaign = Campaign(status = "rejected")',
         'setattr(campaign, "status", "rejected")',
+        'builtins.setattr(campaign, "status", "rejected")',
         'setattr(\n    campaign,\n    "status",\n    "rejected",\n)',
         'campaign.status: str = "rejected"',
         'campaign.status, = ("rejected",)',
@@ -35,3 +36,8 @@ def test_the_detector_sees_a_status_write(source: str) -> None:
 )
 def test_the_detector_ignores_a_status_read(source: str) -> None:
     assert status_writes(source) == []
+
+
+def test_the_detector_counts_each_status_target() -> None:
+    source = 'campaign.status = other.status = "rejected"\nfirst.status, second.status = x'
+    assert status_writes(source) == ["'rejected'", "'rejected'", "x", "x"]
