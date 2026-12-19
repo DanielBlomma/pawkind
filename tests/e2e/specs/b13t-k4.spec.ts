@@ -27,9 +27,8 @@ for (const locale of locales) {
     const b = texts[locale].Browse;
     await page.goto(`/${locale}`);
     await expect(main.locator("h1")).toHaveText(b.title);
+    await expect(main.locator(".browse-list > li")).toHaveCount(8);
     await expect(main).not.toContainText("Zuzu");
-    await main.getByLabel(b.searchLabel).fill("Zuzu");
-    await expect(main).toContainText(b.noResults);
     done();
   });
 }

@@ -12,9 +12,12 @@ export const nameOf = (id: string, locale: Locale) => campaignViews.find((view) 
 
 export const cards = (page: Page) => page.locator(".browse-list > li");
 export const status = (page: Page) => page.getByRole("status").filter({ hasText: /campaigns? found|kempen dijumpai/ });
-export const search = (page: Page, locale: Locale) => page.getByRole("searchbox", { name: messages(locale).Browse.searchLabel });
-export const select = (page: Page, locale: Locale, label: "speciesLabel" | "locationLabel" | "causeLabel") =>
-  page.getByRole("combobox", { name: messages(locale).Browse[label], exact: true });
+/** A type-of-help chip of Discover; the empty cause is the chip "All". */
+export function chip(page: Page, locale: Locale, cause: string) {
+  const text = messages(locale);
+  const name = cause ? text.Causes[cause] : text.Browse.allChip;
+  return page.getByRole("group", { name: text.Browse.causeLabel }).getByRole("button", { name, exact: true });
+}
 
 export function countText(locale: Locale, count: number) {
   if (locale === "en") return count === 0 ? "No campaigns found" : count === 1 ? "1 campaign found" : `${count} campaigns found`;

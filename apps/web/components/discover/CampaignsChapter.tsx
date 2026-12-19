@@ -3,7 +3,7 @@ import { useTranslations } from "next-intl";
 import type { PublicView } from "../../lib/publicCampaign";
 import { BrowsePage } from "../BrowsePage";
 
-/** Chapter 03 of Discover, on cream: the search, the filters and the campaign list. The header Donate links here. */
+/** Chapter 03 of Discover, on cream: the type-of-help chips and the campaign list. The header Donate links here. */
 export function CampaignsChapter({ list }: { list: PublicView[] | null }) {
   const t = useTranslations("Browse");
   return (

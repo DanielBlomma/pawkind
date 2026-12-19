@@ -1,14 +1,18 @@
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
+
+import { test } from "../consoleErrors";
 
 test.describe("at 320 CSS px", () => {
   test.use({ viewport: { width: 320, height: 640 } });
 
-  test("each control of the browse list is 44x44 CSS px or more", async ({ page }) => {
+  test("each control of the browse list, also each chip, is 44x44 CSS px or more", async ({ page }) => {
     await page.goto("/ms");
-    await page.getByRole("searchbox", { name: "Cari kempen" }).fill("a");
-    const controls = page.locator(".browse-filters input, .browse-filters select, main button, .browse-list a");
-    const count = await controls.count();
-    expect(count).toBeGreaterThan(5);
+    const chips = page.getByRole("group", { name: "Jenis bantuan" }).getByRole("button");
+    await expect(chips).toHaveCount(5);
+    await chips.nth(4).click();
+    await expect(chips.nth(4)).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator(".browse-list > li")).toHaveCount(1);
+    const controls = page.locator(".browse-chips button, main button, .browse-list a");
     for (const control of await controls.all()) {
       const box = await control.boundingBox();
       const name = await control.evaluate((element) => element.outerHTML.slice(0, 80));
