@@ -55,7 +55,10 @@ def cleaned(file: BinaryIO) -> tuple[bytes, str, str]:
     """The photo encoded again with only its pixels: (bytes, content type, extension)."""
     image = opened(read_limited(file))
     form = image.format or ""
-    upright = ImageOps.exif_transpose(image)
+    try:
+        upright = ImageOps.exif_transpose(image)
+    except (OSError, ValueError, SyntaxError):  # Broken EXIF metadata.
+        raise HTTPException(status_code=422, detail=NOT_AN_IMAGE) from None
     alpha = form != "JPEG" and (upright.has_transparency_data or "A" in upright.mode)
     pixels = upright.convert("RGBA" if alpha else "RGB")
     bare = Image.frombytes(pixels.mode, pixels.size, pixels.tobytes())

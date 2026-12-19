@@ -38,6 +38,15 @@ def image_bytes(form: str, size: tuple[int, int] = (32, 24), mode: str = "RGB") 
     return out.getvalue()
 
 
+def broken_exif_png() -> bytes:
+    """A PNG with EXIF text that is not hexadecimal: Pillow cannot read its EXIF."""
+    out = io.BytesIO()
+    text = PngInfo()
+    text.add_text("Raw profile type exif", "\nexif\n      4\nnot hexadecimal\n")
+    Image.new("RGB", (4, 4), "orange").save(out, format="PNG", pnginfo=text)
+    return out.getvalue()
+
+
 def chunk(kind: bytes, data: bytes) -> bytes:
     body = kind + data
     return struct.pack(">I", len(data)) + body + struct.pack(">I", zlib.crc32(body))

@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 
 from app.db.models import MediaAsset
 from app.photos.clean import MAX_PHOTO_BYTES
-from tests.api.photos import image_bytes, png_header, upload
+from tests.api.photos import broken_exif_png, image_bytes, png_header, upload
 from tests.api.shelter_campaigns import member
 
 TOO_LARGE = (413, {"detail": "File too large: the maximum is 5 MB"})
@@ -20,6 +20,7 @@ WRONG_TYPE = (415, {"detail": "Wrong file type: use JPEG, PNG or WebP"})
 BAD_FILES = {
     "text with a jpg name": (b"This is not a photo.", NOT_AN_IMAGE),
     "a cut JPEG": (image_bytes("JPEG")[:200], NOT_AN_IMAGE),
+    "a PNG with broken EXIF": (broken_exif_png(), NOT_AN_IMAGE),
     "a JPEG start only": (b"\xff\xd8\xff\xe0" + b"\x00" * 64, NOT_AN_IMAGE),
     "a GIF": (image_bytes("GIF", mode="P"), WRONG_TYPE),
     "a BMP": (image_bytes("BMP"), WRONG_TYPE),
