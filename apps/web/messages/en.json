@@ -597,5 +597,42 @@
     "stale": "A newer version of this campaign exists. The preview now shows the newest version. Check it, then approve and publish it.",
     "loadError": "Sorry, we cannot show the campaign now.",
     "notFoundText": "Your shelter has no campaign with this address."
+  },
+  "Provenance": {
+    "title": "AI and approval history",
+    "link": "AI and approval history",
+    "moderationLink": "AI and approval history of {name}",
+    "intro": "Each AI result and each approval of this campaign, oldest first.",
+    "empty": "No AI result and no approval yet. They will show here, oldest first.",
+    "noAccess": "You cannot see this history. Only the members of the shelter of the campaign and the PawKind moderator can see it.",
+    "logIn": "Log in",
+    "loadError": "Sorry, we cannot show the history now.",
+    "what": {
+      "ai_draft": "The AI wrote a draft of the campaign text",
+      "revision_approval": "The shelter approved the campaign text",
+      "update_approval": "The shelter approved a progress update",
+      "moderator_decision": "The moderator decided about the campaign"
+    },
+    "when": "When",
+    "at": "{date}, {time} (Malaysia time)",
+    "status": "Status",
+    "statuses": {
+      "queued": "Waiting",
+      "running": "Running",
+      "succeeded": "Done",
+      "failed": "Failed",
+      "timed_out": "Stopped: it took too long",
+      "approved": "Approved",
+      "rejected": "Rejected"
+    },
+    "model": "AI model",
+    "noModel": "No model recorded",
+    "by": "By",
+    "roles": {
+      "member": "A member of the shelter",
+      "moderator": "The PawKind moderator"
+    },
+    "backToDashboard": "Back to your dashboard",
+    "backToQueue": "Back to the review queue"
   }
 }

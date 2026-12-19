@@ -3,6 +3,7 @@ import { useTranslations } from "next-intl";
 import { Link } from "../i18n/navigation";
 import type { OwnCampaign } from "../lib/ownCampaign";
 import { ownStatusKey } from "../lib/ownCampaignMap";
+import { ProvenanceLink } from "./provenance/ProvenanceLink";
 
 /**
  * One campaign of an approved own shelter in the API (B-22), with the title of its newest revision and its status in
@@ -27,6 +28,7 @@ export function OwnCampaignCard({ campaign }: { campaign: OwnCampaign }) {
           {t(status === "draft" ? "DraftEditor.editLink" : "DraftEditor.previewLink")}
         </Link>
       </p>
+      <ProvenanceLink id={id} heading={headingId} />
     </li>
   );
 }

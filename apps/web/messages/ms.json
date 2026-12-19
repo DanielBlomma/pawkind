@@ -597,5 +597,42 @@
     "stale": "Versi kempen ini yang lebih baharu wujud. Pratonton kini menunjukkan versi terbaharu. Semaknya, kemudian luluskan dan terbitkannya.",
     "loadError": "Maaf, kami tidak dapat menunjukkan kempen ini sekarang.",
     "notFoundText": "Pusat perlindungan anda tiada kempen dengan alamat ini."
+  },
+  "Provenance": {
+    "title": "Sejarah AI dan kelulusan",
+    "link": "Sejarah AI dan kelulusan",
+    "moderationLink": "Sejarah AI dan kelulusan {name}",
+    "intro": "Setiap hasil AI dan setiap kelulusan kempen ini, yang paling lama dahulu.",
+    "empty": "Belum ada hasil AI dan belum ada kelulusan. Ia akan ditunjukkan di sini, yang paling lama dahulu.",
+    "noAccess": "Anda tidak boleh melihat sejarah ini. Hanya ahli pusat perlindungan kempen ini dan moderator PawKind boleh melihatnya.",
+    "logIn": "Log masuk",
+    "loadError": "Maaf, kami tidak dapat menunjukkan sejarah sekarang.",
+    "what": {
+      "ai_draft": "AI menulis draf teks kempen",
+      "revision_approval": "Pusat perlindungan meluluskan teks kempen",
+      "update_approval": "Pusat perlindungan meluluskan berita kemajuan",
+      "moderator_decision": "Moderator membuat keputusan tentang kempen"
+    },
+    "when": "Bila",
+    "at": "{date}, {time} (waktu Malaysia)",
+    "status": "Status",
+    "statuses": {
+      "queued": "Menunggu",
+      "running": "Sedang berjalan",
+      "succeeded": "Selesai",
+      "failed": "Gagal",
+      "timed_out": "Dihentikan: terlalu lama",
+      "approved": "Diluluskan",
+      "rejected": "Ditolak"
+    },
+    "model": "Model AI",
+    "noModel": "Tiada model direkodkan",
+    "by": "Oleh",
+    "roles": {
+      "member": "Seorang ahli pusat perlindungan",
+      "moderator": "Moderator PawKind"
+    },
+    "backToDashboard": "Kembali ke papan pemuka anda",
+    "backToQueue": "Kembali ke barisan semakan"
   }
 }

@@ -3,10 +3,12 @@ import { useTranslations } from "next-intl";
 import { Link } from "../i18n/navigation";
 import type { ShelterDonations } from "../lib/shelterApi";
 import { Donations } from "./Donations";
+import { ProvenanceLink } from "./provenance/ProvenanceLink";
 
 /**
  * The parts of a published campaign card: the donations of the API and "Write update". A Draft has neither. With no
- * data (the API does not answer), the card has no donations; the dashboard shows the error.
+ * data (the API does not answer), the card has no donations; the dashboard shows the error. Only the own dashboard links to
+ * the AI and approval history (B-32): the demo has no login, so the history page gives it no access.
  */
 export function PublishedCardParts({ id, donations, query }: { id: string; donations?: ShelterDonations; query: string }) {
   const t = useTranslations("Shelter");
@@ -17,6 +19,7 @@ export function PublishedCardParts({ id, donations, query }: { id: string; donat
       <Link href={`/campaigns/${id}/update${query}`} className="pk-button pk-button--secondary" aria-describedby={`card-${id}`}>
         {t("writeUpdate")}
       </Link>
+      {query === "?dashboard=own" && <ProvenanceLink id={id} heading={`card-${id}`} />}
     </>
   );
 }

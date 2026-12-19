@@ -14,3 +14,8 @@ export function formatDate(date: string, locale: Locale): string {
 export function malaysiaDate(moment: Date): string {
   return new Date(moment.getTime() + 8 * 3_600_000).toISOString().slice(0, 10);
 }
+
+/** The clock time (HH:MM, 24 hours) of a moment in Malaysia, which is always UTC+8 (B-32). */
+export function malaysiaTime(moment: Date): string {
+  return new Date(moment.getTime() + 8 * 3_600_000).toISOString().slice(11, 16);
+}
