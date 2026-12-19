@@ -24,6 +24,7 @@ from photo_notebook_data import (
     ridge_fit,
     subgroups,
 )
+from PIL import Image
 from test_baselines_notebook import numpy_predictions
 
 from photo_model import predict_from_file
@@ -74,6 +75,14 @@ def scores(y, p):
     return np.sqrt(np.mean((p - y) ** 2)), np.mean(np.abs(p - y))
 
 
+def interval(y, p):
+    """My percentile bootstrap: 2000 samples of the rows, seed 2024, 2.5 % and 97.5 %."""
+    error = p - y
+    rows = np.random.default_rng(2024).integers(0, len(error), (2000, len(error)))
+    rmse, mae = np.sqrt((error[rows] ** 2).mean(1)), np.abs(error[rows]).mean(1)
+    return [*np.percentile(rmse, [2.5, 97.5]), *np.percentile(mae, [2.5, 97.5])]
+
+
 @pytest.mark.parametrize("name", ["better", "not"])
 def test_k1_rmse_and_mae_of_3_models_on_the_test_rows_of_notebook_02(runs, name):
     run = runs[name]
@@ -88,8 +97,9 @@ def test_k1_rmse_and_mae_of_3_models_on_the_test_rows_of_notebook_02(runs, name)
     for model, p in predictions(run).items():
         row = table.loc[model]
         assert [row.rmse, row.mae] == pytest.approx(scores(y[test], p[test]), abs=0.0015)
-        for metric in ("rmse", "mae"):
-            assert row[f"{metric}_low"] < row[metric] < row[f"{metric}_high"], (model, metric)
+        limits = [row.rmse_low, row.rmse_high, row.mae_low, row.mae_high]
+        assert limits == pytest.approx(interval(y[test], p[test]), abs=0.0015), model
+        assert row.rmse_low < row.rmse < row.rmse_high and row.mae_low < row.mae < row.mae_high
 
 
 def test_k1_alpha_comes_from_validation_and_the_model_from_train_only(runs):
@@ -134,6 +144,18 @@ def test_k2_representative_errors_are_shown(runs, name):
     assert f"mean {error.mean():.2f}, median {np.median(error):.2f}" in text
     counts = re.findall(r"^\((\d+), (\d+)\]\s+(\d+)", text, re.MULTILINE)
     assert len(counts) == 5 and sum(int(c[2]) for c in counts) == test.sum()
+    order = np.argsort(np.abs(error))
+    expected = [*order[::-1][:6], *order[:6]]
+    figure = np.load(run["repo"] / "ml/data/figure.npz")
+    assert figure["labels"][0] == "Largest errors" and figure["labels"][6] == "Smallest errors"
+    ids, y = run["train"].index[test], run["train"]["Pawpularity"][test]
+    predicted = predictions(run)[PHOTO][test]
+    folder = run["repo"] / "ml/data/petfinder-pawpularity-score/train"
+    for k, i in enumerate(expected):
+        assert figure["titles"][k] == f"true {y.iloc[i]}, predicted {predicted[i]:.0f}", k
+        with Image.open(folder / f"{ids[i]}.jpg") as photo:
+            pixels = np.asarray(photo.convert("RGB").resize((160, 160)))
+        assert np.array_equal(figure["images"][k], pixels), k
 
 
 @pytest.mark.parametrize("name", ["better", "not"])

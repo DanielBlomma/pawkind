@@ -26,6 +26,26 @@ _file = Path.cwd().parent / "data" / "embeddings.csv"
 _x = pd.read_csv(_file, index_col="Id")
 photo_model.ensure_pretrained = lambda folder: _file
 photo_model.embed = lambda paths, model_path: _x.loc[[Path(p).stem for p in paths]].to_numpy(float)
+
+import matplotlib.pyplot as plt
+import numpy as np
+_show = plt.show
+
+
+def _capture(*args, **kwargs):
+    # Save the titles, the row labels and the pixels of the 12 photos of the errors figure.
+    axes = plt.gcf().axes
+    if len(axes) == 12:
+        np.savez(
+            _file.parent / "figure.npz",
+            titles=[a.get_title() for a in axes],
+            labels=[a.get_ylabel() for a in axes],
+            images=np.stack([np.asarray(a.images[0].get_array()) for a in axes]),
+        )
+    return _show(*args, **kwargs)
+
+
+plt.show = _capture
 """
 
 
