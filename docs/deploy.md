@@ -19,7 +19,7 @@ What the setup makes, all in `asia-southeast1` (Singapore):
 | Budget alarm                       | 30 USD/month, e-mail at 50 %, 90 % and 100 % | free                   |
 
 No step writes a secret to the screen, to a file or to the repo. GitHub gets no key file: it
-logs in with Workload Identity Federation, and only from `main` of `Danielblomma/pawkind`.
+logs in with Workload Identity Federation, and only from the deploy workflow on `main` of `DanielBlomma/pawkind`.
 
 ## Before you start
 
@@ -36,7 +36,8 @@ Select a project id that nobody uses yet (6–30 characters: lowercase letters, 
 export PROJECT_ID=pawkind-staging-XXXX        # your new project id
 export BILLING_ACCOUNT=XXXXXX-XXXXXX-XXXXXX   # from gcloud billing accounts list
 export REGION=asia-southeast1
-export REPO=Danielblomma/pawkind
+export REPO=$(gh repo view DanielBlomma/pawkind --json nameWithOwner --jq .nameWithOwner)
+export BUDGET=30USD                           # use the billing account currency
 ```
 
 ## 2. Make the project and turn on the APIs
@@ -44,7 +45,7 @@ export REPO=Danielblomma/pawkind
 ```sh
 gcloud projects create "$PROJECT_ID" --name="PawKind staging"
 gcloud billing projects link "$PROJECT_ID" --billing-account="$BILLING_ACCOUNT"
-gcloud config set project "$PROJECT_ID"
+export CLOUDSDK_CORE_PROJECT="$PROJECT_ID"
 gcloud services enable run.googleapis.com sqladmin.googleapis.com artifactregistry.googleapis.com \
   secretmanager.googleapis.com iam.googleapis.com iamcredentials.googleapis.com sts.googleapis.com \
   storage.googleapis.com billingbudgets.googleapis.com cloudresourcemanager.googleapis.com
@@ -53,9 +54,13 @@ export PROJECT_NUMBER=$(gcloud projects describe "$PROJECT_ID" --format='value(p
 
 ## 3. Budget alarm
 
+Check the currency with `gcloud billing accounts describe "$BILLING_ACCOUNT" --format='value(currencyCode)'`.
+For a Swedish account, set the monthly amount in kronor, for example `export BUDGET=316SEK`.
+If a newly created project denies access, check your project role and allow a few minutes for it to take effect.
+
 ```sh
 gcloud billing budgets create --billing-account="$BILLING_ACCOUNT" \
-  --display-name="PawKind staging" --budget-amount=30USD \
+  --display-name="PawKind staging" --budget-amount="$BUDGET" \
   --filter-projects="projects/$PROJECT_ID" \
   --threshold-rule=percent=0.5 --threshold-rule=percent=0.9 --threshold-rule=percent=1.0
 ```
@@ -116,7 +121,8 @@ gcloud iam service-accounts add-iam-policy-binding "$RUN_SA" \
 
 ## 7. Workload Identity Federation for GitHub
 
-Only workflow runs of `main` in the repo `Danielblomma/pawkind` can use the deploy account.
+Only `.github/workflows/deploy.yml` on `main` in `DanielBlomma/pawkind` can use the deploy account.
+The repository name must match GitHub's capitalization in both the condition and the IAM binding.
 
 ```sh
 gcloud iam workload-identity-pools create github --location=global --display-name="GitHub"
@@ -124,7 +130,7 @@ gcloud iam workload-identity-pools providers create-oidc github --location=globa
   --workload-identity-pool=github --display-name="GitHub Actions" \
   --issuer-uri="https://token.actions.githubusercontent.com" \
   --attribute-mapping="google.subject=assertion.sub,attribute.repository=assertion.repository,attribute.ref=assertion.ref" \
-  --attribute-condition="assertion.repository == '$REPO' && assertion.ref == 'refs/heads/main'"
+  --attribute-condition="assertion.repository == '$REPO' && assertion.ref == 'refs/heads/main' && assertion.workflow_ref == '$REPO/.github/workflows/deploy.yml@refs/heads/main'"
 gcloud iam service-accounts add-iam-policy-binding "$DEPLOY_SA" --role=roles/iam.workloadIdentityUser \
   --member="principalSet://iam.googleapis.com/projects/$PROJECT_NUMBER/locations/global/workloadIdentityPools/github/attribute.repository/$REPO"
 ```
