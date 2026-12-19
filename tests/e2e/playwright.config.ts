@@ -5,9 +5,8 @@ const port = Number(process.env.E2E_PORT_BASE ?? 11000);
 const baseURL = `http://127.0.0.1:${port}`;
 const apiURL = `http://127.0.0.1:${port + 1}`;
 const use = { ...devices["Desktop Chrome"] };
-// The specs that add or delete donations.
-const donations = /specs\/(donate\/.*\.spec\.ts|b9\.spec\.ts|b52t\/k2-seed\.spec\.ts)$/;
-const db = /(b20t|b31t|b61t)\/db\/.*\.spec\.ts$/;
+// The specs that add, delete or change the demo data. One at a time, also with --no-deps (README).
+const donations = /specs\/(donate\/.*\.spec\.ts|b9\.spec\.ts|b52t\/k2-seed\.spec\.ts|(b20t|b31t|b61t)\/db\/.*\.spec\.ts)$/;
 
 export default defineConfig({
   testDir: "./specs",
@@ -19,9 +18,8 @@ export default defineConfig({
   globalSetup: "./specs/donate/reset.ts",
   globalTeardown: "./specs/donate/reset.ts",
   projects: [
-    { name: "chromium", use, testIgnore: [db, donations] },
+    { name: "chromium", use, testIgnore: donations },
     { name: "donations", use, testMatch: donations, workers: 1, dependencies: ["chromium"] },
-    { name: "db", use, testMatch: db, workers: 1, dependencies: ["donations"] },
   ],
   webServer: [
     {

@@ -9,7 +9,7 @@ import { ruleText } from "../expected";
 import { cards, choose } from "../page";
 import { sql } from "./sql";
 
-// B-31 K1: a need that is not verified. Project "db" runs one file at a time; the seed sets the data back.
+// B-31 K1: a need that is not verified. Project "donations" runs one test at a time; the seed sets the data back.
 test.describe.configure({ mode: "serial" });
 test.beforeEach(seedAgain);
 test.afterAll(seedAgain);

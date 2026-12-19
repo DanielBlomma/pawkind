@@ -19,7 +19,7 @@ export function changeMiloInDatabase(en: string, ms: string) {
 }
 
 /** Deletes the donations of the tests (also the one above), then the seed sets each demo row back to the fixture
- * values. The db specs run after the donation specs. */
+ * values. */
 export function seedAgain() {
   run(["python", "-m", "app.seed.reset"]);
   run(["python", "-m", "app.seed"]);
