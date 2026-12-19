@@ -1,0 +1,9 @@
+# Only the app, the migrations and the files that they need go into the image. No .env, no tests.
+*
+!app
+!migrations
+!alembic.ini
+!pyproject.toml
+!uv.lock
+!migrate-and-seed.sh
+**/__pycache__

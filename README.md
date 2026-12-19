@@ -182,6 +182,49 @@ The OpenAPI schema is at http://localhost:8000/openapi.json, and the API documen
 http://localhost:8000/docs. The contract tests in `services/api/tests/api` check the responses
 against this schema.
 
+## Container images
+
+The web app and the API each have a production image for Cloud Run. The images contain no
+secret, no `.env` file and no Kaggle data: `.dockerignore` and `services/api/.dockerignore` let
+in only the files that the app needs. Each image reads its settings from environment variables
+at run time:
+
+| Image         | Dockerfile                  | Build context  | Variables                                 |
+| ------------- | --------------------------- | -------------- | ----------------------------------------- |
+| `pawkind-web` | `apps/web/Dockerfile`       | repo root      | `API_URL`, `PORT` (default 8080)          |
+| `pawkind-api` | `services/api/Dockerfile`   | `services/api` | `DATABASE_URL`, `PORT` (default 8080)     |
+
+Build the two images from the repo root:
+
+```sh
+docker build -f apps/web/Dockerfile -t pawkind-web .
+docker build -t pawkind-api services/api
+```
+
+The API image has the command `./migrate-and-seed.sh`. It brings the database of `DATABASE_URL`
+to the newest schema and loads the demo fixtures. A second run adds no duplicates. Run it after
+each deploy, before the new API gets requests.
+
+Run the two images locally against the PostgreSQL of `docker-compose.yml`. The services `api`
+and `web` start only with the profile `images`. They use the `POSTGRES_*` values of `.env`.
+
+1. Build the images, then migrate the database and load the demo fixtures:
+
+   ```sh
+   docker compose --profile images build
+   docker compose --profile images run --rm api ./migrate-and-seed.sh
+   ```
+
+2. Start PostgreSQL, the API and the web app:
+
+   ```sh
+   docker compose --profile images up -d
+   ```
+
+3. Check the API with `curl http://localhost:8000/health`, and open the browse page at
+   http://localhost:3000/en. To use other ports, set `API_IMAGE_PORT` and `WEB_IMAGE_PORT`.
+4. Stop the containers with `docker compose --profile images down`.
+
 ## Checks
 
 The CI runs the same commands on each pull request.
@@ -273,6 +316,16 @@ jobs:
   demo data and a PostgreSQL 16 service.
 
 A job fails when a step fails, for example a lint error or a failing test.
+
+## Staging
+
+Staging URL: not deployed yet. Daniel makes the GCP project with the steps in
+[docs/deploy.md](docs/deploy.md). After the first deploy, the summary of the workflow run
+**Deploy staging** shows the URL, and Daniel puts it here.
+
+Each green CI run of a push to `main` deploys the web app and the API to Cloud Run
+(`.github/workflows/deploy.yml`). A smoke check then proves that `GET /health` of the API and
+the browse page work. Until the GCP repo variables exist, the deploy skips with a notice.
 
 ## Branch protection (Daniel sets this on GitHub)
 

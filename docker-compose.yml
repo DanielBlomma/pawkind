@@ -16,5 +16,37 @@ services:
       timeout: 5s
       retries: 10
 
+  # The production images (README, "Container images"). They start only with --profile images.
+  api:
+    profiles: [images]
+    build: services/api
+    image: pawkind-api
+    # psycopg takes the connection from the PG* variables, so a password with @ or : needs no URL encoding.
+    environment:
+      DATABASE_URL: postgresql+psycopg://
+      PGHOST: postgres
+      PGPORT: "5432"
+      PGUSER: ${POSTGRES_USER}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: ${POSTGRES_DB}
+    ports:
+      - "127.0.0.1:${API_IMAGE_PORT:-8000}:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  web:
+    profiles: [images]
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    image: pawkind-web
+    environment:
+      API_URL: http://api:8080
+    ports:
+      - "127.0.0.1:${WEB_IMAGE_PORT:-3000}:8080"
+    depends_on:
+      - api
+
 volumes:
   postgres-data:

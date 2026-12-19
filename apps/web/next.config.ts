@@ -1,3 +1,5 @@
+import path from "node:path";
+
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 
@@ -7,6 +9,10 @@ import { campaignNotFoundHeader } from "./lib/not-found";
 // Do not let "next dev" or "next build" write an AGENTS.md file into the app folder.
 const nextConfig: NextConfig = {
   agentRules: false,
+  // A self-contained server (.next/standalone) for the container image (apps/web/Dockerfile).
+  // The root is the repo, because the app uses the workspace package @pawkind/design-system.
+  output: "standalone",
+  outputFileTracingRoot: path.join(import.meta.dirname, "../.."),
   experimental: { agentUpgrade: false },
   // The design system is TypeScript source without a build step.
   transpilePackages: ["@pawkind/design-system"],
