@@ -1,17 +1,22 @@
 import { newCampaignsKey } from "./newCampaignStore";
+import type { Account } from "./session";
 import { demoShelterId } from "./shelterDashboard";
 
 /**
  * The dashboard where a shelter flow started: the demo dashboard, or the dashboard of the logged-in member. The flow
  * goes back to href, its links keep query, and its new campaigns use draftsKey, so two shelters never share a draft.
- * canPublish is false while the shelter waits for review (B-62).
+ * canPublish is true only for an approved shelter (B-62). review is the review status of the own shelter, and null for
+ * the demo (B-26).
  */
+export type Review = Pick<Account, "shelter_status" | "shelter_reason">;
+
 export interface Dashboard {
   href: "/shelters" | "/shelters/demo";
   query: "" | "?dashboard=own";
   shelterId: string;
   draftsKey: string;
   canPublish: boolean;
+  review: Review | null;
 }
 
 export const demoDashboard: Dashboard = {
@@ -20,9 +25,11 @@ export const demoDashboard: Dashboard = {
   shelterId: demoShelterId,
   draftsKey: newCampaignsKey,
   canPublish: true,
+  review: null,
 };
 
-export function ownDashboard(shelterId: string, canPublish: boolean): Dashboard {
+export function ownDashboard(shelterId: string, review: Review): Dashboard {
   const draftsKey = `${newCampaignsKey}-${shelterId}`;
-  return { href: "/shelters", query: "?dashboard=own", shelterId, draftsKey, canPublish };
+  const canPublish = review.shelter_status === "approved";
+  return { href: "/shelters", query: "?dashboard=own", shelterId, draftsKey, canPublish, review };
 }
