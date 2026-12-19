@@ -26,11 +26,11 @@ test.each([
   expect(screen.queryByRole("button", { name: messages.Browse.tryAgain })).toBeNull();
 });
 
-test("a failed search keeps the search text and shows the error", async () => {
+test("a failed chip push keeps the chip selected and shows the error", async () => {
   searchMock.mockResolvedValueOnce(null);
   renderIn("en", <BrowsePage initial={campaignViews} />);
-  fireEvent.change(screen.getByRole("searchbox", { name: "Search campaigns" }), { target: { value: "milo" } });
+  fireEvent.click(screen.getByRole("button", { name: "Medical care" }));
   await waitFor(() => expect(screen.getByRole("status").textContent).toBe(en.Browse.loadError));
   expect(screen.queryAllByRole("listitem")).toHaveLength(0);
-  expect((screen.getByRole("searchbox") as HTMLInputElement).value).toBe("milo");
+  expect(screen.getByRole("button", { name: /Medical care/, pressed: true })).toBeDefined();
 });

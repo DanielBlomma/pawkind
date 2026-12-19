@@ -1,23 +1,11 @@
 /* Layout of the browse list on the Discover page. Colours come from the design system tokens. Mobile first. */
-.browse-filters {
-  display: grid;
-  gap: 0 var(--pk-space-3);
-}
 
-/* Two columns when there is space. At 320 CSS px and with larger text, the fields stay in one column. */
-@media (min-width: 36rem) {
-  .browse-filters {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .browse-filters > :first-child {
-    grid-column: 1 / -1;
-  }
-}
-
-/* The simplified view keeps one column at each width (memory #2182). */
-:root[data-view="simple"] .browse-filters {
-  grid-template-columns: 1fr;
+/* The type-of-help chips: pills in a row that wraps, as in Daniel's sketch of Chapter 03. */
+.browse-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pk-space-2);
+  margin-block: var(--pk-space-4);
 }
 
 .browse-count {
