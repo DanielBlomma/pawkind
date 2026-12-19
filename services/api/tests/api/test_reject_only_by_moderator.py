@@ -20,10 +20,10 @@ from tests.api.signup import new_shelter
 
 APP = Path(__file__).resolve().parents[2] / "app"
 # An attribute write (x.status = ...), a keyword argument (status=... at the start of a
-# line, or after "(" or ","), or an UPDATE.
+# line, or after "(" or ","), an UPDATE, or a setattr call.
 WRITES = re.compile(
     r"\.status\s*=[^=]|^\s*status\s*=(?!=)|[,(]\s*status\s*=(?!=)"
-    r"|values\(.*\bstatus\b|update\(\s*Campaign"
+    r"|values\(.*\bstatus\b|update\(\s*Campaign|\bsetattr\s*\("
 )
 ALLOWED = {
     # The moderator decision.
