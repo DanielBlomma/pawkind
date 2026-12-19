@@ -28,7 +28,7 @@ def test_an_approved_update_is_public_with_its_audit_event(
     assert response.json() == {"date": today, "locale": "en", "text": TEXT}
     # The page of each language shows the text as the shelter wrote it, newest first.
     assert public_updates(client, CAMPAIGN) == [
-        {"date": today, "text": {"en": TEXT, "ms": TEXT}},
+        {"date": today, "text": {"en": TEXT, "ms": TEXT}, "locale": "en"},
         *before,
     ]
     with Session(engine) as session:
@@ -68,17 +68,17 @@ def test_the_text_has_1_to_1000_characters(
     assert post_update(member(client, engine), SHELTER, CAMPAIGN, text=text).status_code == status
 
 
-def test_a_malay_update_shows_on_both_pages(client: TestClient, engine: Engine) -> None:
+def test_a_malay_update_shows_on_both_pages_with_its_language(
+    client: TestClient, engine: Engine
+) -> None:
+    writer = member(client, engine)
     assert (
-        post_update(
-            member(client, engine), SHELTER, CAMPAIGN, locale="ms", text="Bella sihat."
-        ).status_code
-        == 201
+        post_update(writer, SHELTER, CAMPAIGN, locale="ms", text="Bella sihat.").status_code == 201
     )
-    assert public_updates(client, CAMPAIGN)[0]["text"] == {
-        "en": "Bella sihat.",
-        "ms": "Bella sihat.",
-    }
+    first, *seed = public_updates(client, CAMPAIGN)
+    assert (first["text"], first["locale"]) == ({"en": "Bella sihat.", "ms": "Bella sihat."}, "ms")
+    # A seed update has a text in each language, so it has no single language.
+    assert seed and {update["locale"] for update in seed} == {None}
 
 
 def test_only_a_published_campaign_gets_updates(client: TestClient, engine: Engine) -> None:

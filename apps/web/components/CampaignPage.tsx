@@ -3,6 +3,7 @@ import { useLocale, useTranslations } from "next-intl";
 import type { Locale } from "../i18n/routing";
 import type { DetailView } from "../lib/publicCampaign";
 import { formatMoney } from "../lib/money";
+import { shownUpdates } from "../lib/updateList";
 import { CampaignHero } from "./CampaignHero";
 import { CampaignUpdates } from "./CampaignUpdates";
 import { ReportCampaign } from "./report/ReportCampaign";
@@ -41,7 +42,7 @@ export function CampaignPage({ view }: { view: DetailView }) {
 
       <CampaignUpdates
         campaignId={campaign.id}
-        fixture={campaign.updates.map((update, index) => ({ key: `${index}`, date: update.date, text: update.text[locale] }))}
+        fixture={shownUpdates(campaign.updates, locale)}
       />
 
       <ReportCampaign campaignId={campaign.id} />

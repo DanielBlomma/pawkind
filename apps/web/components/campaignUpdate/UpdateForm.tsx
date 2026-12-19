@@ -4,14 +4,14 @@ import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { flushSync } from "react-dom";
 
-import { localDate } from "../../lib/receipts";
 import { ErrorSummary } from "../newCampaign/ErrorSummary";
 import type { Errors } from "../newCampaign/types";
 import { usePhoto } from "../newCampaign/usePhoto";
 import { PreviewStep } from "./PreviewStep";
+import { usePublishDate } from "./usePublishDate";
 import { WriteStep } from "./WriteStep";
 
-/** Screen 7: write the update, preview it, then approve and publish it. Back keeps the text and the photo. */
+/** Screen 7: write the update, preview it, then approve and publish it. Back keeps the text and photo. */
 export function UpdateForm({ campaignId, campaignName }: { campaignId: string; campaignName: string }) {
   const t = useTranslations("Update");
   const heading = useRef<HTMLHeadingElement>(null);
@@ -20,6 +20,7 @@ export function UpdateForm({ campaignId, campaignName }: { campaignId: string; c
   const [text, setText] = useState("");
   const [errors, setErrors] = useState<Errors>({});
   const photo = usePhoto(setErrors);
+  const date = usePublishDate();
 
   /** Shows the step and moves the focus to its heading. */
   function goTo(next: boolean) {
@@ -37,7 +38,7 @@ export function UpdateForm({ campaignId, campaignName }: { campaignId: string; c
     summary.current?.focus();
   }
 
-  const update = { campaignId, date: localDate(new Date()), text: text.trim(), photo: photo.photo?.url };
+  const update = { campaignId, date, text: text.trim(), photo: photo.photo?.url };
   return (
     <div className="new-campaign">
       <ErrorSummary ref={summary} errors={errors} />

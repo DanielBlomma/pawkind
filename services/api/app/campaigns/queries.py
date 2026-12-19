@@ -73,6 +73,11 @@ def both(text: dict[str, str]) -> dict[str, str]:
     return {"en": text.get("en") or text.get("ms", ""), "ms": text.get("ms") or text.get("en", "")}
 
 
+def source(text: dict[str, str]) -> str | None:
+    """The language of an update that a shelter wrote in one language, else None."""
+    return next(iter(text)) if len(text) == 1 else None
+
+
 def card_fields(row: CardRow) -> dict[str, Any]:
     """The fields of a browse card, in the shape of CampaignCard."""
     campaign, animal, shelter, image = row
@@ -98,7 +103,8 @@ def detail_fields(session: Session, row: CardRow) -> dict[str, Any]:
     """The fields of a campaign page, in the shape of CampaignDetail."""
     campaign = row[0]
     updates = [
-        {"date": u.published_on, "text": both(u.text)} for u in updates_of(session, campaign)
+        {"date": u.published_on, "text": both(u.text), "locale": source(u.text)}
+        for u in updates_of(session, campaign)
     ]
     return {
         **card_fields(row),

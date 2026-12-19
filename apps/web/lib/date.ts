@@ -9,3 +9,8 @@ export function formatDate(date: string, locale: Locale): string {
     new Date(`${date}T00:00:00Z`),
   );
 }
+
+/** The date (YYYY-MM-DD) of a moment in Malaysia, which is always UTC+8. The API keeps this date for an update (B-32). */
+export function malaysiaDate(moment: Date): string {
+  return new Date(moment.getTime() + 8 * 3_600_000).toISOString().slice(0, 10);
+}
