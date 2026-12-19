@@ -522,5 +522,19 @@
       }
     },
     "backToQueue": "Back to the review queue"
+  },
+  "Report": {
+    "open": "Report this campaign",
+    "intro": "Tell a moderator about a problem with this campaign, for example a duplicate campaign or a photo that is not the shelter's own photo. You do not need an account.",
+    "reasonLegend": "Reason",
+    "noteLabel": "Note (optional)",
+    "noteHint": "Maximum 500 characters. Do not write your name or contact details.",
+    "send": "Send report",
+    "reasonMissing": "Select a reason.",
+    "done": "Thank you. A moderator will review your report. The campaign does not change until then.",
+    "errors": {
+      "notFound": "We could not send the report, because this campaign is not open for reports now.",
+      "unavailable": "We could not send the report now. Try again later."
+    }
   }
 }

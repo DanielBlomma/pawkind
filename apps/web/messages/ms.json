@@ -522,5 +522,19 @@
       }
     },
     "backToQueue": "Kembali ke barisan semakan"
+  },
+  "Report": {
+    "open": "Laporkan kempen ini",
+    "intro": "Beritahu moderator tentang masalah kempen ini, contohnya kempen berganda atau foto yang bukan foto pusat perlindungan sendiri. Anda tidak perlu akaun.",
+    "reasonLegend": "Sebab",
+    "noteLabel": "Nota (pilihan)",
+    "noteHint": "Maksimum 500 aksara. Jangan tulis nama atau butiran hubungan anda.",
+    "send": "Hantar laporan",
+    "reasonMissing": "Pilih satu sebab.",
+    "done": "Terima kasih. Moderator akan menyemak laporan anda. Kempen tidak berubah sehingga itu.",
+    "errors": {
+      "notFound": "Kami tidak dapat menghantar laporan kerana kempen ini tidak terbuka untuk laporan sekarang.",
+      "unavailable": "Kami tidak dapat menghantar laporan sekarang. Cuba lagi nanti."
+    }
   }
 }
