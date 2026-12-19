@@ -36,6 +36,8 @@ access_token
 access_token.txt
 ml/data/
 ml/notebooks/output/
+# The trained photo model file (weights trained on the competition data). The manifest is in git.
+ml/models/*.weights.json
 
 # Orkestern factory files
 .orkestern/

@@ -9,6 +9,7 @@ dependencies = [
     "matplotlib>=3.11",
     "nbconvert>=7",
     "numpy>=2.5",
+    "onnxruntime>=1.32",
     "pandas>=3",
     "pillow>=13",
     "scikit-learn>=1.8",
@@ -34,7 +35,7 @@ extend-include = ["*.ipynb"]
 select = ["E", "F", "W", "I", "B", "UP"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["baselines", "exploration", "kaggle_data"]
+known-first-party = ["baselines", "exploration", "kaggle_data", "photo_model"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
