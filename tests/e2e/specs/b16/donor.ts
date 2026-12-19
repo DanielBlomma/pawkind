@@ -4,13 +4,14 @@ import { receiptRef } from "../donate/steps";
 import type { Input } from "./input";
 import { row } from "./row";
 
-/** TS-1: from the home page, find a cat with a medical need, give RM 20 and get a simulated receipt. */
+/** TS-1: from the home page, find an animal with a medical need, give RM 20 and get a simulated receipt. */
 export async function donor(page: Page, use: Input) {
   const main = page.getByRole("main");
   await page.goto("/en");
-  await use.choose(main.getByRole("combobox", { name: "Animal", exact: true }), "Cat");
-  await use.choose(main.getByRole("combobox", { name: "Type of help" }), "Medical care");
-  await expect(main.getByRole("status").filter({ hasText: /found/ })).toHaveText("2 campaigns found");
+  const chip = main.getByRole("button", { name: "Medical care" });
+  await expect(chip).toBeEnabled(); // Disabled until hydration (#2413).
+  await use.press(chip);
+  await expect(main.getByRole("status").filter({ hasText: /found/ })).toHaveText("3 campaigns found");
   await use.press(main.getByRole("link", { name: "Eye treatment for Rimau" }));
   await expect(page).toHaveURL("/en/campaigns/rimau-eye-treatment");
   await expect(main).toContainText("Who verified the need");

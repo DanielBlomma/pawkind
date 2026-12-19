@@ -19,21 +19,19 @@ export async function raisedOnPage(page: Page) {
   return Number(text.replace(/[^\d.]/g, ""));
 }
 
-/** On Discover, the donor finds Milo with the search and the animal filter, with only the keyboard. */
+/** On Discover, the donor finds Milo with the chip "Medical care", with only the keyboard. */
 export async function findMilo(page: Page) {
   const count = page.getByRole("status").filter({ hasText: /campaigns? found/ });
   await expect(count).toHaveText("8 campaigns found");
-  await tabTo(page, page.getByRole("searchbox", { name: "Search campaigns" }));
-  await page.keyboard.type("paws haven");
+  const chip = page.getByRole("button", { name: "Medical care", exact: true });
+  await expect(chip).toBeEnabled();
+  await tabTo(page, chip);
+  await page.keyboard.press("Enter");
+  await expect(chip).toHaveAttribute("aria-pressed", "true");
   await expect(count).toHaveText("3 campaigns found");
-  const animal = page.getByRole("combobox", { name: "Animal", exact: true });
-  await tabTo(page, animal);
-  await page.keyboard.type("Cat");
-  await expect(animal).toHaveValue("cat");
-  await expect(count).toHaveText("1 campaign found");
-  const card = page.locator(".browse-list > li");
+  await expect(page.locator(".browse-list > li")).toHaveCount(3);
+  const card = page.locator(".browse-list > li").filter({ hasText: "Vaccines for Milo" });
   await expect(card).toHaveCount(1);
-  await expect(card).toContainText("Vaccines for Milo");
   await expect(card).toContainText("Demo");
   return card;
 }

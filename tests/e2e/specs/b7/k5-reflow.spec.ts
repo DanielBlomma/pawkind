@@ -3,7 +3,7 @@ import { expect, type Page } from "@playwright/test";
 import { test } from "../consoleErrors";
 import { saveSettings, settingModes } from "../pages";
 import { proof } from "../proofSteps";
-import { expectList, locales, search, select } from "./steps";
+import { chip, expectList, locales } from "./steps";
 
 /** The width of the horizontal scroll, and each element outside the page. */
 async function overflow(page: Page) {
@@ -25,13 +25,10 @@ for (const mode of settingModes) {
       await saveSettings(page, mode.storage);
       await page.goto(`/${locale}`);
       expect(await overflow(page)).toEqual({ scroll: 0, outside: [] });
-      await select(page, locale, "causeLabel").selectOption("sterilisation");
+      await chip(page, locale, "sterilisation").click();
       await expectList(page, locale, ["oyen-sterilisation", "max-sterilisation"]);
       expect(await overflow(page)).toEqual({ scroll: 0, outside: [] });
-      await search(page, locale).fill("zebra");
-      await expectList(page, locale, []);
-      expect(await overflow(page)).toEqual({ scroll: 0, outside: [] });
-      if (locale === "en" && mode.name === "standard") await proof(page, "k5-320", search(page, locale));
+      if (locale === "en" && mode.name === "standard") await proof(page, "k5-320", chip(page, locale, "sterilisation"));
     });
   }
 }

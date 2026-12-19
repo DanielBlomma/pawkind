@@ -1,6 +1,7 @@
 import { expect } from "@playwright/test";
 
 import { proof } from "../../b12t-proof";
+import { chip } from "../../b7/steps";
 import { test } from "../../consoleErrors";
 import { changeMiloInDatabase, seedAgain } from "../db";
 
@@ -19,9 +20,10 @@ for (const locale of ["en", "ms"] as const) {
     await expect(first.getByRole("heading", { level: 2 })).toHaveText(names[locale]);
     await expect(first).toContainText("RM 345");
 
-    // "cafe" and "kafe" without the accent find the new name.
-    await page.getByRole("searchbox").fill(locale === "en" ? "CAFE" : "kafe");
-    await expect(page.locator(".browse-list .browse-link")).toHaveText([names[locale]]);
+    // The chip asks the API again, and the answer has the new name.
+    await chip(page, locale, "medical").click();
+    await expect(page.locator(".browse-list .browse-link").first()).toHaveText(names[locale]);
+    await expect(page.locator(".browse-list > li")).toHaveCount(3);
     await proof(page, `k2-db-${locale}`);
 
     await page.goto(`/${locale}/campaigns/milo-vaccines`);
