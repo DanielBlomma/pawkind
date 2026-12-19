@@ -10,7 +10,7 @@ test.beforeAll(() => (campaign = makeCampaign("published")));
 test.afterAll(() => dropCampaign(campaign.slug));
 test.use({ document404: true });
 
-/** B-26: a rejected campaign does not show in Discover, on its campaign page or on the sponsor pages (project "db"). */
+/** B-26: a rejected campaign does not show in Discover, on its campaign page or on the sponsor pages (project "donations"). */
 test("a rejected campaign leaves all public pages", async ({ page, request }) => {
   await page.goto("/en");
   await storeSponsorship(page, campaign.slug);

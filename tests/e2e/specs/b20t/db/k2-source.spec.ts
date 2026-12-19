@@ -4,10 +4,11 @@ import { proof } from "../../b12t-proof";
 import { test } from "../../consoleErrors";
 import { changeMiloInDatabase, seedAgain } from "../db";
 
-// K2: the pages read the database of the API, not the fixture. Project "db" runs this file alone, after the others.
+// K2: the pages read the database of the API, not the fixture. Project "donations" runs one test at a time.
 const names = { en: "Vaccines for Milo at the Café", ms: "Vaksin untuk Milo di Kafé" };
 
 test.describe.configure({ mode: "serial" });
+test.beforeAll(seedAgain);
 test.afterAll(seedAgain);
 
 for (const locale of ["en", "ms"] as const) {

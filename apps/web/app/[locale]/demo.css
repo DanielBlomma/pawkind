@@ -4,6 +4,11 @@
   margin: 0;
   padding: 0 var(--pk-space-2);
   border: var(--pk-border-width) solid var(--pk-color-foreground);
-  border-radius: var(--pk-radius);
-  font-weight: 700;
+  border-radius: var(--pk-radius-pill);
+  background: var(--pk-color-surface-raised);
+  color: var(--pk-color-foreground);
+  font-size: var(--pk-font-size-small);
+  /* A rem line height keeps the box a whole number of pixels, so the content below does not move by part of a pixel. */
+  line-height: 1.5rem;
+  font-weight: 800;
 }

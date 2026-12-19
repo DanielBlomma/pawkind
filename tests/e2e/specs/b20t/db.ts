@@ -13,20 +13,14 @@ with create_engine(os.environ["DATABASE_URL"]).begin() as c:
               {"n": json.dumps({"en": sys.argv[1], "ms": sys.argv[2]})})
     c.execute(text("INSERT INTO donation_simulations (id, shelter_id, campaign_id, amount) SELECT '${donation}', shelter_id, id, 225 FROM campaigns WHERE slug = 'milo-vaccines' ON CONFLICT (id) DO NOTHING"))
 `;
-const removeDonation = `
-import os
-from sqlalchemy import create_engine, text
-with create_engine(os.environ["DATABASE_URL"]).begin() as c:
-    c.execute(text("DELETE FROM donation_simulations WHERE id = '${donation}'"))
-`;
-
 /** Changes the seeded name (en and ms) and the raised amount of milo-vaccines in the database of the API. */
 export function changeMiloInDatabase(en: string, ms: string) {
   run(["python", "-c", changeMilo, en, ms]);
 }
 
-/** Removes the test donation. Then the seed sets each demo row back to the fixture values. */
+/** Deletes the donations of the tests (also the one above), then the seed sets each demo row back to the fixture
+ * values. */
 export function seedAgain() {
-  run(["python", "-c", removeDonation]);
+  run(["python", "-m", "app.seed.reset"]);
   run(["python", "-m", "app.seed"]);
 }

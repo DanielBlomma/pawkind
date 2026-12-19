@@ -21,8 +21,11 @@ for (const locale of locales) {
       const card = page.locator(".browse-list > li").filter({ hasText: c.name[locale] });
       await expect(card.locator(".campaign-progress-text")).toHaveText(progressText(locale, c.raised, c.target));
     }
-    // The only amounts on the page are the raised amount and the target of each card.
-    expect((await main.innerText()).match(/RM\s*\d/g)).toHaveLength(2 * list.length);
+    // Chapter 02 (B-51) shows the API amounts of Milo.
+    const milo = list.find((c) => c.id === "milo-vaccines")!;
+    await expect(main.locator(".discover-featured .campaign-progress-text")).toHaveText(progressText(locale, milo.raised, milo.target));
+    // The only amounts on the page are the raised amount and the target of each card and of Chapter 02.
+    expect((await main.innerText()).match(/RM\s*\d/g)).toHaveLength(2 * list.length + 2);
     await expect(main).not.toContainText(t.oldRaised);
     await proof(page, locale === "en" ? "k2" : "k2-ms");
   });

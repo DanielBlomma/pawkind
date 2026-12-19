@@ -1,0 +1,113 @@
+/*
+ * Discover (#2551): full-width sections that alternate dark forest (pk-dark) and light cream. Colours come from the
+ * design system tokens. Mobile first from 320 CSS px. The headings use rem steps, not vw, so text zoom still works.
+ */
+.shell-main:has(> .discover) {
+  max-width: none;
+  padding: 0;
+}
+
+.discover-section {
+  padding: var(--pk-space-6) var(--pk-space-3);
+  background: var(--pk-color-surface);
+  color: var(--pk-color-foreground);
+}
+
+.discover-inner {
+  max-width: 72rem;
+  margin-inline: auto;
+}
+
+.discover-split {
+  display: grid;
+  gap: var(--pk-space-4);
+  align-items: center;
+}
+
+.discover-headline {
+  margin-block: 0 var(--pk-space-3);
+  font-size: var(--pk-font-size-3xl);
+}
+
+.discover-title {
+  margin-block: 0 var(--pk-space-3);
+  font-size: var(--pk-font-size-2xl);
+}
+
+.discover-lead {
+  color: var(--pk-color-foreground-muted);
+  font-size: var(--pk-font-size-large);
+}
+
+/* The small marigold label above a heading, as in a film: "Chapter 01 – Now showing". */
+.chapter-label {
+  margin-block: 0 var(--pk-space-2);
+  color: var(--pk-color-accent);
+  font-size: var(--pk-font-size-small);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.discover-accent {
+  color: var(--pk-color-accent);
+}
+
+.discover-action {
+  margin-block-start: var(--pk-space-2);
+  text-decoration: none;
+}
+
+/* The photo and its Demo label below it, so no label covers the photo. */
+.discover-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--pk-radius-xl);
+}
+
+.discover-photo-label {
+  margin-block-start: var(--pk-space-2);
+}
+
+.discover-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pk-space-2) var(--pk-space-5);
+  margin-block: var(--pk-space-5) 0;
+  padding: var(--pk-space-3) 0 0;
+  border-block-start: 1px solid var(--pk-color-border);
+  list-style: none;
+  font-size: var(--pk-font-size-large);
+  font-weight: 800;
+}
+
+@media (min-width: 30rem) {
+  .discover-headline {
+    font-size: var(--pk-font-size-4xl);
+  }
+}
+
+@media (min-width: 48rem) {
+  .discover-section {
+    padding-inline: var(--pk-space-5);
+  }
+
+  .discover-split {
+    grid-template-columns: 1fr 1fr;
+    gap: var(--pk-space-5);
+  }
+
+  .discover-headline {
+    font-size: 3.5rem;
+  }
+
+  .discover-title {
+    font-size: 2.5rem;
+  }
+}
+
+/* The simplified view keeps one column at each width (memory #2182). */
+:root[data-view="simple"] .discover-split {
+  grid-template-columns: 1fr;
+}

@@ -15,5 +15,5 @@ export function look(page: Page) {
   });
 }
 
-export const standardLook = { background: "rgb(251, 248, 243)", fontSize: "16px", menu: "row", motion: null };
+export const standardLook = { background: "rgb(247, 241, 227)", fontSize: "16px", menu: "row", motion: null };
 export const allOnLook = { background: "rgb(255, 255, 255)", fontSize: "20px", menu: "column", motion: "reduce" };
