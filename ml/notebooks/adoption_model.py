@@ -14,7 +14,7 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import Ridge
 from sklearn.preprocessing import StandardScaler
 
-from adoption_predict import TOKEN, features
+from adoption_predict import TOKEN, features, predict_score
 from baselines import SEED
 from photo_model import embed, predict_from_file, sha256_of
 
@@ -59,9 +59,6 @@ def fit_model(rows: pd.DataFrame, y: pd.Series, alpha: float, dense: list[str]):
 
     ridge = Ridge(alpha=alpha).fit(matrix(rows), y)
 
-    def score(new_rows) -> np.ndarray:
-        return ridge.predict(matrix(new_rows))
-
     words = len(vectorizer.vocabulary_)
     weights = {
         "version": MODEL_VERSION,
@@ -75,9 +72,17 @@ def fit_model(rows: pd.DataFrame, y: pd.Series, alpha: float, dense: list[str]):
         "scale": scaler.scale_.tolist(),
         "dense_coef": ridge.coef_[words:].tolist(),
         "intercept": float(ridge.intercept_),
-        "cuts": cut_points(score(rows), y),
         "high_wait_class": HIGH_WAIT_CLASS,
     }
+    columns = ["species", "age", "story", "photos"]
+    if "photo_score" in dense:
+        columns.append("photo_score")
+
+    def score(new_rows) -> np.ndarray:
+        animals = new_rows[columns].itertuples(index=False)
+        return np.array([predict_score(weights, *animal) for animal in animals])
+
+    weights["cuts"] = cut_points(score(rows), y)
     return weights, score
 
 
