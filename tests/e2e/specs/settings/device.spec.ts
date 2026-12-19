@@ -16,6 +16,6 @@ test.describe("a device that asks for more contrast and reduced motion", () => {
     await page.getByRole("checkbox", { name: "High contrast" }).uncheck();
     await page.reload();
     await expect(page.getByRole("checkbox", { name: "High contrast" })).not.toBeChecked();
-    expect(await look(page)).toMatchObject({ background: "rgb(251, 248, 243)", motion: "reduce" });
+    expect(await look(page)).toMatchObject({ background: "rgb(247, 241, 227)", motion: "reduce" });
   });
 });

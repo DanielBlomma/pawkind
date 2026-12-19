@@ -12,7 +12,7 @@ let campaign: ReturnType<typeof makeCampaign>;
 test.beforeAll(() => (campaign = makeCampaign("published")));
 test.afterAll(() => dropCampaign(campaign.slug));
 
-/** B-26 criterion 3: a user without login reports a campaign, and the report goes to the review queue (project "db"). */
+/** B-26 criterion 3: a user without login reports a campaign, and the report goes to the review queue (project "donations"). */
 test("a user reports a campaign; the page and the status do not change", async ({ page, request }) => {
   await page.goto(`/en/campaigns/${campaign.slug}`);
   const before = await page.getByRole("main").innerText();

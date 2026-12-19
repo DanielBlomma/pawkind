@@ -16,12 +16,12 @@ export const widths = [
   { width: 390, height: 844 },
 ];
 
-export const standardLook = { background: "rgb(251, 248, 243)", fontSize: "16px", menu: "row", motion: null };
+export const standardLook = { background: "rgb(247, 241, 227)", fontSize: "16px", menu: "row", motion: null };
 export const allOnLook = { background: "rgb(255, 255, 255)", fontSize: "20px", menu: "column", motion: "reduce" };
 
 export const shellOrder = {
-  en: ["Skip to main content", "PawKind", "English", "Bahasa Melayu", "Theme", "Discover", "For shelters", "For sponsors", "Settings", "Help"],
-  ms: ["Langkau ke kandungan utama", "PawKind", "English", "Bahasa Melayu", "Tema", "Teroka", "Untuk pusat perlindungan", "Untuk penaja", "Tetapan", "Bantuan"],
+  en: ["Skip to main content", "PawKind", "English", "Bahasa Melayu", "Theme", "Discover", "For shelters", "For sponsors", "Settings", "Help", "Donate"],
+  ms: ["Langkau ke kandungan utama", "PawKind", "English", "Bahasa Melayu", "Tema", "Teroka", "Untuk pusat perlindungan", "Untuk penaja", "Tetapan", "Bantuan", "Derma"],
 };
 
 export const wcagTags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];

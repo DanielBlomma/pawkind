@@ -11,7 +11,7 @@ import { BrowseCard } from "./BrowseCard";
 import { BrowseFilters } from "./BrowseFilters";
 import { useCampaignSearch } from "./useCampaignSearch";
 
-/** Screen 1: browse, search and filter the published campaigns of the API. */
+/** The search, the filters and the list of the published campaigns of the API (Chapter 03 of Discover). */
 export function BrowsePage({ initial }: { initial: PublicView[] | null }) {
   const t = useTranslations("Browse");
   const { locale, filters, filtered, results, search } = useCampaignSearch(initial);
@@ -26,8 +26,6 @@ export function BrowsePage({ initial }: { initial: PublicView[] | null }) {
 
   return (
     <>
-      <h1>{t("title")}</h1>
-      <p>{t("intro")}</p>
       <BrowseFilters filters={filters} searchRef={searchRef} onChange={(name, value) => search({ ...filters, [name]: value })} />
       {/* The live region is always on the page with the count or the error, so a screen reader reads each change. */}
       <p role="status" className="browse-count">

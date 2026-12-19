@@ -173,6 +173,11 @@
   text-align: start;
 }
 
+/* No inline padding, so the native button and "No file chosen" fit at 320 CSS px with Larger text. */
+.new-campaign-file {
+  padding-inline: 0;
+}
+
 /* The login form: one column with a readable width (B-19). */
 .login-form {
   max-width: 30rem;

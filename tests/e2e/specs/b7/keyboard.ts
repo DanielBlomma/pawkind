@@ -1,5 +1,6 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 
+import { tabTo } from "../donate/journey/steps";
 import { expectList, search, select } from "./steps";
 
 /** The focused element has a visible outline. */
@@ -15,10 +16,10 @@ export async function expectVisibleFocus(locator: Locator) {
 
 /** K5 in ms: the search field and the three selects with the keyboard only, until no campaign agrees. */
 export async function filterWithTheKeyboard(page: Page) {
-  // The skip link, then the search field is the first control of the main content.
+  // The skip link, then Tab through the Discover chapters (B-51) to the search field.
   await page.keyboard.press("Tab");
   await page.keyboard.press("Enter");
-  await page.keyboard.press("Tab");
+  await tabTo(page, search(page, "ms"));
   await expectVisibleFocus(search(page, "ms"));
   await page.keyboard.type("pemandulan");
   await expectList(page, "ms", ["oyen-sterilisation", "max-sterilisation"]);

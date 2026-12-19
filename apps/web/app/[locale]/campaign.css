@@ -5,16 +5,18 @@
 
 /* The bar repeats the progress text. The border shows the full target, the fill shows the raised amount. */
 .campaign-bar {
-  height: 0.75rem;
+  height: 0.875rem;
   border: 1px solid var(--pk-color-border);
-  border-radius: var(--pk-radius);
+  border-radius: var(--pk-radius-pill);
   background: var(--pk-color-surface-raised);
   overflow: hidden;
 }
 
+/* The marigold fill of the mock: the accent token, which has 4.5:1 or more on each surface. */
 .campaign-bar-fill {
   height: 100%;
-  background: var(--pk-color-primary-action);
+  border-radius: var(--pk-radius-pill);
+  background: var(--pk-color-accent);
 }
 
 .campaign-image {

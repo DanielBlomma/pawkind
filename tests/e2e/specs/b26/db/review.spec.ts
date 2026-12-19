@@ -10,7 +10,7 @@ let campaign: ReturnType<typeof makeCampaign>;
 test.beforeAll(() => (campaign = makeCampaign("in_review")));
 test.afterAll(() => dropCampaign(campaign.slug));
 
-/** B-26 criteria 1 and 2: the moderator sees the evidence of a campaign in review and approves it (project "db"). */
+/** B-26 criteria 1 and 2: the moderator sees the evidence of a campaign in review and approves it (project "donations"). */
 test("the moderator approves a campaign in review after the evidence", async ({ page }) => {
   const moderator = await logInModerator(page);
   const { item, approve } = decision(page, campaign.name);

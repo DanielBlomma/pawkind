@@ -31,7 +31,7 @@ export default async function SheltersPage({ params }: Props) {
   if (!id) return redirect({ href: "/moderation", locale });
   const shelter = shelters.find((item) => item.id === id) ?? { name: account.shelter_name ?? id };
   const donations = await fetchDashboardDonations(id, await sessionHeaders());
-  const dashboard = ownDashboard(id, account.shelter_status === "approved");
+  const dashboard = ownDashboard(id, account);
   const props = { dashboard, shelter, donations, email: account.email, review: account };
   return <ShelterDashboard {...props} />;
 }

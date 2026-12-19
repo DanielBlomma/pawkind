@@ -11,7 +11,7 @@ let campaign: ReturnType<typeof makeCampaign>;
 test.beforeAll(() => (campaign = makeCampaign("published")));
 test.afterAll(() => dropCampaign(campaign.slug));
 
-/** B-26: approve keeps a reported campaign, reject removes it, and the history is newest first (project "db"). */
+/** B-26: approve keeps a reported campaign, reject removes it, and the history is newest first (project "donations"). */
 test("the moderator keeps, then removes a reported campaign", async ({ page, request }) => {
   const report = () => reportCampaign(request, campaign.slug, { reason: "duplicate" });
   expect(await report()).toBe(204);

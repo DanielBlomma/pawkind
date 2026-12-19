@@ -15,7 +15,10 @@ function focused() {
     return 0.2126 * r + 0.7152 * g + 0.0722 * b;
   };
   const a = luminance(style.outlineColor);
-  const b = luminance(getComputedStyle(document.body).backgroundColor);
+  // The outline sits on the first background behind the control, for example the dark header (B-51).
+  let behind = element.parentElement;
+  while (behind && getComputedStyle(behind).backgroundColor === "rgba(0, 0, 0, 0)") behind = behind.parentElement;
+  const b = luminance(getComputedStyle(behind ?? document.body).backgroundColor);
   return {
     name: (label ?? element).textContent?.trim() ?? "",
     outline: style.outlineStyle !== "none" && parseFloat(style.outlineWidth) >= 2,

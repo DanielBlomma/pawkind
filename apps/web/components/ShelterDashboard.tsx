@@ -1,14 +1,13 @@
 import { useTranslations } from "next-intl";
 
 import { Link } from "../i18n/navigation";
-import type { Dashboard } from "../lib/dashboardScope";
+import type { Dashboard, Review } from "../lib/dashboardScope";
 import type { DashboardDonations } from "../lib/shelterApi";
 import { shelterCampaigns } from "../lib/shelterDashboard";
 import { DashboardCard } from "./DashboardCard";
 import { DashboardProvider } from "./DashboardContext";
 import { DashboardHeader, type DashboardShelter } from "./DashboardHeader";
 import { DonationsError } from "./DonationsError";
-import type { Review } from "./login/ReviewStatus";
 import { NewCampaignCards } from "./NewCampaignCards";
 
 type Props = {

@@ -11,7 +11,7 @@ let campaign: ReturnType<typeof makeCampaign>;
 test.beforeAll(() => (campaign = makeCampaign("published")));
 test.afterAll(() => dropCampaign(campaign.slug));
 
-/** B-26: a reported campaign shows each report reason and note, and the note only as plain text (#2135, project "db"). */
+/** B-26: a reported campaign shows each report reason and note, and the note only as plain text (#2135, project "donations"). */
 test("the queue shows the reason and the note of a report as plain text", async ({ page, request }) => {
   expect(await reportCampaign(request, campaign.slug, { reason: "photo_not_own", note })).toBe(204);
   await logInModerator(page);

@@ -9,7 +9,8 @@
     "themeDefault": "Standard",
     "themeHighContrast": "High contrast",
     "mainNav": "Main",
-    "skipLink": "Skip to main content"
+    "skipLink": "Skip to main content",
+    "donate": "Donate"
   },
   "Nav": {
     "discover": "Discover",
@@ -23,7 +24,9 @@
     "ms": "Bahasa Melayu"
   },
   "Footer": {
-    "text": "PawKind is a demo. All payments are simulated. No real money moves."
+    "text": "PawKind is a demo. All payments are simulated. No real money moves.",
+    "copyright": "© 2026 PawKind · AI for animal welfare",
+    "nav": "Footer"
   },
   "Placeholder": {
     "text": "This page is not ready yet. It comes in a later version of the demo."
@@ -57,7 +60,7 @@
     "note": "At first, PawKind uses the contrast and motion settings of your device. Your browser keeps your choices on this device only. PawKind does not send them anywhere."
   },
   "Browse": {
-    "title": "Find an animal to help",
+    "title": "Every animal deserves a happy ending.",
     "intro": "Each campaign pays for one need of one animal. Search or filter the list, then open a campaign.",
     "searchLabel": "Search campaigns",
     "searchHint": "Animal name, shelter or need",
@@ -74,7 +77,9 @@
     "animalAt": "{animal} at {shelter}, {location}",
     "facts": "{cause} · {species}",
     "loadError": "Sorry, we cannot show the campaigns now.",
-    "tryAgain": "Try again"
+    "tryAgain": "Try again",
+    "listTitle": "Find an animal to help",
+    "chapter": "Chapter 03 – Discover"
   },
   "Species": {
     "cat": "Cat",
@@ -393,6 +398,40 @@
     "publish": "Approve and publish",
     "change": "Change the update",
     "publishError": "We could not publish the update, because this browser does not let the demo keep it. Try again."
+  },
+  "Discover": {
+    "heroText": "Pick one animal, give what you can, and follow its story to the day it goes home.",
+    "heroLink": "Read Milo's story",
+    "heroPhotoAlt": "Demo photo: a puppy and a kitten look at each other.",
+    "demoLabel": "Demo",
+    "countsLabel": "PawKind now",
+    "openCampaigns": "{count, plural, one {# open campaign} other {# open campaigns}}",
+    "shelters": "{count, plural, one {# shelter} other {# shelters}}",
+    "storyChapter": "Chapter 01 – Now showing",
+    "storyTitle": "One need. One animal. One story you can follow.",
+    "storyText": "Shelters post real updates as the money is used – from the first vet check to the day they go home.",
+    "storyQuote": "The moment someone says yes, the story changes.",
+    "storyPhotoAlt": "Demo photo: a small kitten in a person's hand.",
+    "timecode": "00:01:24:07",
+    "featuredChapter": "Chapter 02 – {shelter}",
+    "featuredPhotoAlt": "Demo photo of a kitten at a market. It is not a photo of {animal}.",
+    "featuredSmallPhotoAlt": "Demo photo of a kitten with a flower. It is not a photo of {animal}.",
+    "latestUpdate": "Latest update · {date}",
+    "verifiedBy": "Need verified by: {source}",
+    "howChapter": "Chapter 04 – How it works",
+    "howTitle": "Three scenes from need to happy ending.",
+    "step1Title": "A shelter shows a need",
+    "step1Text": "The shelter tells what one animal needs and what it costs.",
+    "step2Title": "You give what you can",
+    "step2Text": "Pick an amount. Every gift moves the bar.",
+    "step3Title": "Follow the story",
+    "step3Text": "The shelter posts updates as the money is used.",
+    "sheltersText": "PawKind helps you write clear campaigns in English and Malay.",
+    "sheltersLink": "Start a campaign",
+    "sponsorsText": "Support many animals with one amount.",
+    "sponsorsLink": "Become a sponsor",
+    "closingTitle": "Be part of the <accent>happy ending.</accent>",
+    "closingLink": "Find an animal to help"
   },
   "Login": {
     "title": "Log in",

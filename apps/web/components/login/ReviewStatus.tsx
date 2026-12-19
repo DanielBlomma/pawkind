@@ -1,10 +1,8 @@
 import { StatusMessage } from "@pawkind/design-system";
 import { useTranslations } from "next-intl";
 
-import type { Account } from "../../lib/session";
+import type { Review } from "../../lib/dashboardScope";
 import { WaitingForReview } from "./WaitingForReview";
-
-export type Review = Pick<Account, "shelter_status" | "shelter_reason">;
 
 /** The review status of the own shelter in words (B-26): waiting, approved, or rejected with the reason. */
 export function ReviewStatus({ review }: { review: Review }) {

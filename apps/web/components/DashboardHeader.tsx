@@ -2,7 +2,8 @@ import { useTranslations } from "next-intl";
 
 import type { Location } from "../lib/campaigns";
 import { LogOut } from "./login/LogOut";
-import { ReviewStatus, type Review } from "./login/ReviewStatus";
+import type { Review } from "../lib/dashboardScope";
+import { ReviewStatus } from "./login/ReviewStatus";
 
 /** A shelter of the demo data has a location. A shelter of a sign-up has only its name (B-62). */
 export type DashboardShelter = { name: string; location?: Location };
