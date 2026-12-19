@@ -1,11 +1,11 @@
 import { useTranslations } from "next-intl";
 import Image from "next/image";
 
-import type { NewCampaign } from "../../lib/newCampaignStore";
+import type { EditorCampaign } from "../../lib/ownCampaignMap";
 import { photoTips } from "../../lib/photoTips";
 
 /** Photo advice: fixed coaching tips with the label Suggestion. No score, and it never blocks Publish (#2131). */
-export function PhotoTips({ campaign }: { campaign: NewCampaign }) {
+export function PhotoTips({ campaign }: { campaign: EditorCampaign }) {
   const t = useTranslations("DraftEditor");
   const alt = useTranslations("NewCampaign")("photoAlt", { animal: campaign.animalName });
   return (
@@ -13,7 +13,9 @@ export function PhotoTips({ campaign }: { campaign: NewCampaign }) {
       <h2 id="draft-tips-title">
         {t("tipsTitle")} <span className="demo-label">{t("suggestion")}</span>
       </h2>
-      <Image className="new-campaign-photo" src={campaign.photo} alt={alt} width={640} height={480} unoptimized />
+      {campaign.photo && (
+        <Image className="new-campaign-photo" src={campaign.photo} alt={alt} width={640} height={480} unoptimized />
+      )}
       <p>{t("tipsIntro")}</p>
       <ul>
         {photoTips.map((tip) => (

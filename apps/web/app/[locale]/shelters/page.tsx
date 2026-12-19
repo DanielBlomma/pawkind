@@ -5,6 +5,7 @@ import { ShelterDashboard } from "../../../components/ShelterDashboard";
 import { redirect } from "../../../i18n/navigation";
 import { shelters } from "../../../lib/campaigns";
 import { ownDashboard } from "../../../lib/dashboardScope";
+import { fetchOwnCampaigns } from "../../../lib/ownCampaignApi";
 import { pageMetadata } from "../../../lib/pageTitle";
 import { currentAccount, sessionHeaders } from "../../../lib/session";
 import { fetchDashboardDonations } from "../../../lib/shelterApi";
@@ -32,6 +33,7 @@ export default async function SheltersPage({ params }: Props) {
   const shelter = shelters.find((item) => item.id === id) ?? { name: account.shelter_name ?? id };
   const donations = await fetchDashboardDonations(id, await sessionHeaders());
   const dashboard = ownDashboard(id, account);
-  const props = { dashboard, shelter, donations, email: account.email, review: account };
+  const own = dashboard.api ? await fetchOwnCampaigns(id) : undefined;
+  const props = { dashboard, shelter, donations, email: account.email, review: account, own };
   return <ShelterDashboard {...props} />;
 }

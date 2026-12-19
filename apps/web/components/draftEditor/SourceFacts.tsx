@@ -3,10 +3,10 @@ import { useLocale, useTranslations } from "next-intl";
 import type { Locale } from "../../i18n/routing";
 import type { DraftFact } from "../../lib/campaignDraft";
 import { formatMoney } from "../../lib/money";
-import type { NewCampaign } from "../../lib/newCampaignStore";
+import type { EditorCampaign } from "../../lib/ownCampaignMap";
 
 /** The facts of the shelter that a part of the draft comes from, with the labels of step 2. */
-export function SourceFacts({ id, facts, campaign }: { id: string; facts: DraftFact[]; campaign: NewCampaign }) {
+export function SourceFacts({ id, facts, campaign }: { id: string; facts: DraftFact[]; campaign: EditorCampaign }) {
   const t = useTranslations("NewCampaign");
   const title = useTranslations("DraftEditor")("sourcesTitle");
   const locale = useLocale() as Locale;

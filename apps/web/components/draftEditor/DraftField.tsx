@@ -3,7 +3,7 @@ import { useTranslations } from "next-intl";
 
 import type { DraftFact } from "../../lib/campaignDraft";
 import { draftTextMax, type DraftPartName } from "../../lib/draftParts";
-import type { NewCampaign } from "../../lib/newCampaignStore";
+import type { EditorCampaign } from "../../lib/ownCampaignMap";
 import { SourceFacts } from "./SourceFacts";
 
 interface Props {
@@ -12,11 +12,12 @@ interface Props {
   onChange: (value: string) => void;
   error?: string;
   sources: DraftFact[];
-  campaign: NewCampaign;
+  campaign: EditorCampaign;
+  disabled?: boolean;
 }
 
 /** One part of the draft in a native textarea, with its source facts next to it. The id matches the error summary. */
-export function DraftField({ name, value, onChange, error, sources, campaign }: Props) {
+export function DraftField({ name, value, onChange, error, sources, campaign, disabled }: Props) {
   const t = useTranslations("DraftEditor");
   const id = `nc-${name}`;
   const described = [`${id}-sources`, `${id}-hint`, error ? `${id}-error` : ""].filter(Boolean).join(" ");
@@ -39,6 +40,7 @@ export function DraftField({ name, value, onChange, error, sources, campaign }: 
           onChange={(event) => onChange(event.target.value)}
           aria-invalid={error ? true : undefined}
           aria-describedby={described}
+          disabled={disabled}
         />
       </div>
       <SourceFacts id={`${id}-sources`} facts={sources} campaign={campaign} />
