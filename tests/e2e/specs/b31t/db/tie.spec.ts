@@ -8,7 +8,7 @@ import { cards, choose } from "../page";
 import { sql } from "./sql";
 
 // B-31 K3: two campaigns with the same rules and the same remaining need (RM 90) rank by the campaign id, also when
-// the API gives them in the other sequence. Project "db" runs one file at a time; the seed sets the data back.
+// the API gives them in the other sequence. Project "donations" runs one test at a time; the seed sets the data back.
 test.describe.configure({ mode: "serial" });
 test.beforeEach(seedAgain);
 test.afterAll(seedAgain);
