@@ -1,0 +1,37 @@
+import { vi } from "vitest";
+
+vi.mock("next/navigation", async (original) => ({ ...(await original<object>()), useRouter: () => ({ push: vi.fn() }) }));
+
+import { cleanup, fireEvent, screen } from "@testing-library/react";
+import { afterEach, beforeEach, expect, test } from "vitest";
+
+import { DashboardProvider } from "../../components/DashboardContext";
+import { DraftEditorPage } from "../../components/draftEditor/DraftEditorPage";
+import { demoDashboard, ownDashboard, type Dashboard } from "../../lib/dashboardScope";
+import { saveNewCampaign } from "../../lib/newCampaignStore";
+import { messages, renderIn } from "../new-campaign/helpers";
+import { bobby } from "./helpers";
+
+beforeEach(() => sessionStorage.clear());
+afterEach(cleanup);
+
+const cases: [string, Dashboard, "previewIntro" | "previewIntroWaiting"][] = [
+  ["a waiting shelter", ownDashboard("happy-tails-3f9a1c", false), "previewIntroWaiting"],
+  ["an approved shelter", ownDashboard("happy-tails-3f9a1c", true), "previewIntro"],
+  ["the demo shelter", demoDashboard, "previewIntro"],
+];
+
+// B-64: the campaign preview intro agrees with what the shelter can do (#2653).
+for (const locale of ["en", "ms"] as const) {
+  for (const [who, dashboard, key] of cases) {
+    test(`${locale}: the preview intro of ${who}`, () => {
+      const t = messages[locale].DraftEditor;
+      const saved = saveNewCampaign(bobby, dashboard.draftsKey);
+      renderIn(locale, <DashboardProvider value={dashboard}><DraftEditorPage id={saved.id} /></DashboardProvider>);
+      fireEvent.click(screen.getByRole("button", { name: t.preview }));
+      const other = key === "previewIntro" ? "previewIntroWaiting" : "previewIntro";
+      expect(screen.getByText(t[key])).toBeTruthy();
+      expect(screen.queryByText(t[other])).toBeNull();
+    });
+  }
+}

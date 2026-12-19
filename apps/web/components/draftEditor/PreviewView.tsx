@@ -16,7 +16,8 @@ interface Props {
 
 /**
  * The preview, then one button "Approve and publish" (#2366). The push on it is the approval of the shelter. A shelter
- * that waits for review sees why it cannot publish yet, in place of the button (B-62).
+ * that waits for review sees why it cannot publish yet, in place of the button (B-62), and an intro without "publish it"
+ * (B-64).
  */
 export function PreviewView({ campaign, parts, onBack }: Props) {
   const t = useTranslations("DraftEditor");
@@ -24,7 +25,7 @@ export function PreviewView({ campaign, parts, onBack }: Props) {
   const { canPublish } = useDashboard();
   return (
     <>
-      <p>{t("previewIntro")}</p>
+      <p>{t(canPublish ? "previewIntro" : "previewIntroWaiting")}</p>
       <p className="demo-label">{t("preview")}</p>
       <CampaignPreview campaign={campaign} parts={trimParts(parts)} />
       {failed ? <StatusMessage tone="danger" title={t("publishError")} className="donate-error" /> : null}
