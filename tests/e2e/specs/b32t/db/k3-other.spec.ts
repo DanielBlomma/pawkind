@@ -26,6 +26,8 @@ for (const locale of locales) {
         expect((await call(request, `${own(campaign, "paws-haven-kl")}/provenance`, paws)).status).toBe(404);
         expect((await call(request, `${moderation(campaign)}/provenance`, paws)).status).toBe(403);
       }
+      // The demo shelter is open for GET in other endpoints, but not for the history of a member of another shelter.
+      expect((await call(request, `${own("milo-vaccines", "paws-haven-kl")}/provenance`, selangor)).status).toBe(403);
     } finally {
       drop(slug);
     }
