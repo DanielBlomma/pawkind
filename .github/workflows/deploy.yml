@@ -112,7 +112,8 @@ jobs:
         run: >-
           gcloud run deploy pawkind-api --region "$REGION" --image "$API_IMAGE"
           --service-account "$RUN_ACCOUNT" --allow-unauthenticated --min-instances 0 --max-instances 2
-          --set-cloudsql-instances "$SQL_CONNECTION" --set-env-vars "$DB_ENV"
+          --set-cloudsql-instances "$SQL_CONNECTION"
+          --set-env-vars "$DB_ENV,MEDIA_STORAGE=gcs,MEDIA_BUCKET=$PROJECT_ID-media"
           --set-secrets "PGPASSWORD=${DB_SM_REF}"
       - if: steps.newest.outputs.deploy == 'true'
         name: Deploy the web app

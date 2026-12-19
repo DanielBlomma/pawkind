@@ -46,6 +46,10 @@ The table calls them "No login".
 | The same, the demo shelter `paws-haven-kl` | Yes (read only) | Yes (read only) | Yes (read only) |
 | `POST /shelters/{shelter_id}/campaigns`, `POST /shelters/{shelter_id}/campaigns/{campaign_id}/revisions`, `POST /shelters/{shelter_id}/campaigns/{campaign_id}/publish`, shelter A | 401 | Yes, when shelter A is approved | 403 |
 | The same, another shelter B or the demo shelter | 401 | 403 | 403 |
+| `GET /shelters/{shelter_id}/campaigns/{campaign_id}/photos`, `GET /shelters/{shelter_id}/campaigns/{campaign_id}/photos/{photo_id}`, shelter A | 401 | Yes, in each status | 403 |
+| `POST /shelters/{shelter_id}/campaigns/{campaign_id}/photos`, `DELETE /shelters/{shelter_id}/campaigns/{campaign_id}/photos/{photo_id}`, shelter A | 401 | Yes, when shelter A is approved | 403 |
+| The photo endpoints above, another shelter B or the demo shelter | 401 | 403 | 403 |
+| `GET /campaigns/{campaign_id}/photos/{photo_id}` | Yes, only a published campaign (else 404) | Yes, the same | Yes, the same |
 | `POST /campaigns/{campaign_id}/reports` | Yes | Yes | Yes |
 | `GET /moderation/queue` | 401 | 403 | Yes |
 | `POST /moderation/shelters/{shelter_slug}/approve` | 401 | 403 | Yes |
@@ -195,6 +199,33 @@ API (#2715). The demo shelter without login keeps its campaigns in the browser t
 - Each change adds one `AuditEvent`: the member (`actor_member_id`), the time (`created_at`), the
   action (`campaign.create`, `campaign.edit` or `campaign.publish`) and the revision
   (`target_type` `campaign_revision`, `target_id` the id of the revision).
+
+## Campaign photos (B-23)
+
+The photos of a campaign are files in the storage of the API. The database keeps one
+`media_assets` row for each photo: the shelter, the campaign, the storage key and the type.
+
+- `POST /shelters/{shelter_id}/campaigns/{campaign_id}/photos` with a multipart field `file`
+  uploads one photo. Only a member of an approved shelter uploads (else 403, as for the
+  campaigns). The API reads the content of the file, not the name or the Content-Type. It
+  accepts JPEG, PNG and WebP up to 5 MB (`MAX_PHOTO_BYTES` in `app/photos/clean.py`) and
+  40 million pixels. The errors are 413 `File too large: the maximum is 5 MB`, 413
+  `Image too large: the maximum is 40 million pixels`, 415 `Wrong file type: use JPEG, PNG or
+  WebP` and 422 `Not a valid image`. The answer is 201 with `id` and `content_type`.
+- Pillow decodes the photo and encodes only its pixels again, in the same type. The stored file
+  has no EXIF, GPS, ICC, XMP or text metadata. The storage key is
+  `shelters/{shelter uuid}/campaigns/{campaign uuid}/{photo id}.{jpg|png|webp}`.
+- `GET .../photos` lists the photos (`id`, `content_type`), oldest first. `GET .../photos/{photo_id}`
+  gives the file, in each status of the campaign, for the preview. `DELETE .../photos/{photo_id}`
+  deletes the row and then the file (204). These routes need the login of a member of the
+  shelter, also for the demo shelter. A campaign of another shelter gives 404.
+- `GET /campaigns/{campaign_id}/photos/{photo_id}` gives the file to everyone, only when the
+  campaign is published. A draft, a campaign in review, a rejected campaign or an unknown photo
+  gives 404 `Photo not found`, so that nobody learns that the file exists.
+- The setting `MEDIA_STORAGE` selects the storage: `local` (the default) keeps the files in the
+  folder `MEDIA_DIR` (default `services/api/media`, which git ignores). `gcs` keeps them in the
+  Google Cloud Storage bucket `MEDIA_BUCKET`. The deploy workflow uses `gcs` with the bucket
+  `PROJECT_ID-media` of docs/deploy.md. The API never makes a bucket.
 
 ## Web app
 
