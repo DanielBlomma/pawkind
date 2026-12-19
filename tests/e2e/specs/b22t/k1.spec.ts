@@ -8,36 +8,36 @@ import { editorId, newTitle, previewStory } from "./editor";
 import { loggedInMember, makeCampaign } from "./flow";
 import { pictures } from "./picture";
 
-/** B-22 criteria 1 and 2: make, edit twice, approve and publish, with an audit event for each. */
+/** B-22 criteria 1 and 2: make, edit twice and publish, with an audit event each. */
 for (const locale of locales) {
   test(`${locale}: make, edit, publish; In review after a reload`, async ({ page }) => {
     const t = texts[locale];
     const main = page.getByRole("main");
     const { email } = await loggedInMember(page, locale);
-    let start = Date.now();
+    let at = Date.now();
     await makeCampaign(page, locale);
     const id = await editorId(page, locale);
     const events: [string, number][] = [["campaign.create", 1]];
-    expectEvents(id, events, email, start);
+    expectEvents(id, events, email, at);
 
     const story = `Kiki ${locale} `.padEnd(1000, "x");
-    start = Date.now();
+    at = Date.now();
     await previewStory(page, story, locale);
     await expect(main.getByRole("article")).toContainText(story);
-    expectEvents(id, events.concat([["campaign.edit", 2]]), email, start);
+    expectEvents(id, events.concat([["campaign.edit", 2]]), email, at);
 
     const title = `Help Kiki walk (${locale})`;
-    start = Date.now();
+    at = Date.now();
     await newTitle(page, title, locale);
     await expect(previewTitle(page)).toHaveText(title);
     events.push(["campaign.edit", 2], ["campaign.edit", 3]);
-    expectEvents(id, events, email, start);
+    expectEvents(id, events, email, at);
 
-    start = Date.now();
+    at = Date.now();
     await main.getByRole("button", { name: t.DraftEditor.approve }).click();
     await expect(page).toHaveURL(`/${locale}/shelters`);
     await expect(cardOf(page, title)).toContainText(t.Shelter.status.inReview);
-    expectEvents(id, events.concat([["campaign.publish", 3]]), email, start);
+    expectEvents(id, events.concat([["campaign.publish", 3]]), email, at);
     expectNewest(id, "in_review", story);
 
     await page.reload();
