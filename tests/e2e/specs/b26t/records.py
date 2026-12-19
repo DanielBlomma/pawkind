@@ -54,7 +54,7 @@ def fault() -> None:
     kind, table, column = FAULT[data["what"]]
     with engine.begin() as connection:
         target = one(connection, kind, data["name"])
-        name = f"e2e_fault_{target.id.hex}"
+        name = f"e2e_fault_{data['what']}_{target.id.hex}"
         connection.execute(text(f"DROP TRIGGER IF EXISTS {name} ON {table}"))
         connection.execute(text(f"DROP FUNCTION IF EXISTS {name}()"))
         if data["on"]:

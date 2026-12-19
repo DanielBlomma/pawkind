@@ -7,7 +7,8 @@ export type Campaign = ReturnType<typeof makeCampaign>;
 /** Test campaigns for one spec file: made before its tests. After them: no fault trigger and no records. */
 export function campaigns(...statuses: ("in_review" | "published")[]) {
   const made: Campaign[] = [];
-  test.beforeAll(() => void made.push(...statuses.map((status) => makeCampaign(status))));
+  // fullyParallel: each test of the file can get its own beforeAll and afterAll.
+  test.beforeAll(() => void made.splice(0, made.length, ...statuses.map((status) => makeCampaign(status))));
   test.afterAll(() =>
     made.forEach(({ slug }) => {
       fault("campaign", slug, false);
