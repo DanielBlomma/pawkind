@@ -5,11 +5,11 @@ import { expect } from "@playwright/test";
 import { makeMember } from "../../b19/accounts";
 import { locales, logIn, texts } from "../../b19/login";
 import { deleteUpdates } from "../../b32/db";
-import { campaign, donorSees } from "../../b32/donor";
+import { campaign } from "../../b32/donor";
 import { test } from "../../consoleErrors";
 import { updatesWith } from "../records";
 import { shoot } from "../shot";
-import { watchedPage } from "../watched";
+import { donorSees, watchedPage } from "../watched";
 
 // B-32 criterion 1: a preview is not public. After the approval, each donor sees it.
 for (const locale of locales) {

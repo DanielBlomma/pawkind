@@ -1,13 +1,13 @@
 import { expect, request as fresh } from "@playwright/test";
 
 import { locales, texts } from "../../b19/login";
-import { memberSees } from "../../b32/provenance";
 import { member } from "../../b62t/api";
 import { test } from "../../consoleErrors";
 import { call, draftDone, moderation, newDraft, own } from "../api";
 import { logInLink, noHistoryLink, sameNoAccess } from "../noAccess";
 import { drop } from "../records";
 import { shoot } from "../shot";
+import { memberSees } from "../watched";
 
 // B-32 criterion 3: a donor without login sees no history and no link to it, for a draft and a published campaign.
 for (const locale of locales) {

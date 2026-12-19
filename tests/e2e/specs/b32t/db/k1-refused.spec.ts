@@ -3,11 +3,11 @@ import { randomUUID } from "node:crypto";
 import { expect, request as fresh } from "@playwright/test";
 
 import { locales } from "../../b19/login";
-import { donorSees } from "../../b32/donor";
 import { member } from "../../b62t/api";
 import { test } from "../../consoleErrors";
 import { call, newDraft, own } from "../api";
 import { drop, updatesWith } from "../records";
+import { donorSees } from "../watched";
 
 // B-32 criterion 1: the API keeps no update without the approval of a member, so no donor sees it.
 for (const locale of locales) {

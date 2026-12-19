@@ -32,7 +32,7 @@ for (const locale of locales) {
         expect(answer.json.map((e: { type: string }) => e.type)).toEqual(storedTypes);
         noneIn(answer.body, hidden);
       }
-      const ids = onlyFixedFields(answers[0].json);
+      const ids = answers.flatMap((answer) => onlyFixedFields(answer.json));
       for (const viewer of [page, moderator]) {
         await viewer.goto(provenancePath(locale, slug));
         await pageHasNone(viewer, [...hidden, ...ids]);
