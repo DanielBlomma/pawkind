@@ -1,0 +1,103 @@
+"""The bodies of the moderator endpoints and of the report endpoint. They give the OpenAPI schema.
+
+The text fields of the queue are dicts, not LocalText: a campaign in review can be incomplete.
+"""
+
+from datetime import datetime
+from typing import Annotated, Literal
+
+from pydantic import StringConstraints, field_validator
+
+from app.campaigns.schemas import Strict
+
+ReportReason = Literal["duplicate", "photo_not_own", "wrong_facts", "other"]
+Text500 = Annotated[str, StringConstraints(strip_whitespace=True, max_length=500)]
+
+
+def no_nul(value: str | None) -> str | None:
+    # PostgreSQL text cannot have a NUL character.
+    if value is not None and "\x00" in value:
+        raise ValueError("NUL is not allowed")
+    return value
+
+
+class RejectIn(Strict):
+    """A rejection needs a reason: 1 to 500 characters after the spaces at the ends go away."""
+
+    reason: Annotated[Text500, StringConstraints(min_length=1)]
+
+    _no_nul = field_validator("reason")(no_nul)
+
+
+class ReportIn(Strict):
+    """A report of a user: one reason of a fixed list and an optional note (#2215)."""
+
+    reason: ReportReason
+    note: Text500 | None = None
+
+    _no_nul = field_validator("note")(no_nul)
+
+
+class ReportOut(Strict):
+    reason: ReportReason
+    note: str | None  # Untrusted text of a user (#2135). Show it as plain text only.
+    created_at: datetime
+
+
+class EvidenceOut(Strict):
+    uri: str
+    content_type: str
+    created_at: datetime
+
+
+class QueueShelter(Strict):
+    """A new shelter that waits for review, with the data of its sign-up."""
+
+    id: str  # The slug of the shelter.
+    name: str
+    email: str | None  # The first member of the shelter.
+    signed_up_at: datetime
+
+
+class ShelterRef(Strict):
+    id: str
+    name: str
+
+
+class AnimalRef(Strict):
+    name: str
+    species: str
+
+
+class QueueCampaign(Strict):
+    """A campaign in review, or a published campaign with open reports, and its evidence."""
+
+    id: str  # The slug of the campaign.
+    status: str
+    name: dict[str, str]
+    shelter: ShelterRef
+    animal: AnimalRef
+    cause: str | None
+    target: float | None  # MYR
+    purpose: dict[str, str] | None  # The care purpose.
+    verification: dict[str, str] | None
+    story: dict[str, str] | None
+    evidence: list[EvidenceOut]
+    reports: list[ReportOut]  # The open reports, oldest first.
+
+
+class Queue(Strict):
+    """The review queue. Each list is oldest first."""
+
+    shelters: list[QueueShelter]
+    campaigns: list[QueueCampaign]  # In review.
+    reported: list[QueueCampaign]  # Published, with open reports.
+
+
+class HistoryEntry(Strict):
+    """One decision of the audit history: who, which action, when, and the reason of a rejection."""
+
+    action: str  # shelter.approve, shelter.reject, campaign.approve or campaign.reject
+    moderator: str | None  # The email of the moderator.
+    created_at: datetime
+    reason: str | None

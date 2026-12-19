@@ -3,7 +3,7 @@
 uv run python -m app.auth member --shelter SHELTER_ID --email EMAIL
 uv run python -m app.auth moderator --email EMAIL
 uv run python -m app.auth waiting
-uv run python -m app.auth approve --shelter SHELTER_ID
+uv run python -m app.auth approve --shelter SHELTER_ID --moderator EMAIL
 """
 
 import argparse
@@ -34,6 +34,7 @@ def arguments(argv: list[str] | None) -> argparse.Namespace:
     kinds.add_parser("waiting", help="the shelters that wait for review")
     approve = kinds.add_parser("approve", help="approve a shelter, so that it can publish")
     approve.add_argument("--shelter", required=True, help="the id (slug) of the shelter")
+    approve.add_argument("--moderator", required=True, help="the email of the moderator account")
     return parser.parse_args(argv)
 
 
@@ -61,7 +62,7 @@ def waiting(args: argparse.Namespace, session: Session) -> str:
 
 
 def approve(args: argparse.Namespace, session: Session) -> str:
-    review.approve(session, args.shelter)
+    review.approve(session, args.shelter, args.moderator)
     return f"The shelter {args.shelter} is approved."
 
 

@@ -1,5 +1,7 @@
 import { execFileSync } from "node:child_process";
 
+import { makeMember } from "../b19/accounts";
+
 const api = new URL("../../../../services/api", import.meta.url).pathname;
 
 /** The review command of docs/authz.md: "uv run python -m app.auth ARGS" in services/api. */
@@ -17,4 +19,9 @@ export function waitingIdOf(email: string) {
   const [row] = waitingRows(email);
   if (!row) throw new Error(`No shelter of ${email} waits for review`);
   return row.split("  ")[0];
+}
+
+/** The documented approve command, by a new moderator account (B-26). */
+export function approve(shelterId: string) {
+  return review("approve", "--shelter", shelterId, "--moderator", makeMember(null).email);
 }

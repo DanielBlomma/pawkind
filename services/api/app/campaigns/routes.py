@@ -44,17 +44,10 @@ def list_campaigns(
 
 @router.get("/{campaign_id}", responses={404: {"model": ErrorOut}})
 def get_campaign(campaign_id: str, session: SessionDep) -> CampaignDetail:
-    """One published campaign. An unknown id, a draft or a campaign in review gives 404."""
+    """One published campaign. An unknown id, a draft, a campaign in review or a rejected campaign
+    gives 404.
+    """
     row = queries.published_card(session, campaign_id)
     if row is None:
         raise HTTPException(status_code=404, detail="Campaign not found")
-    campaign = row[0]
-    updates = [{"date": u.published_on, "text": u.text} for u in queries.updates(session, campaign)]
-    return CampaignDetail.model_validate(
-        {
-            **queries.card_fields(row),
-            "verification": campaign.verification,
-            "story": campaign.story,
-            "updates": updates,
-        }
-    )
+    return CampaignDetail.model_validate(queries.detail_fields(session, row))

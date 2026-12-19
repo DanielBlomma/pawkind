@@ -268,9 +268,13 @@
     "writeUpdate": "Tulis berita",
     "loggedInAs": "Anda log masuk sebagai {email}.",
     "logOut": "Log keluar",
-    "noDashboard": "Akaun ini tiada papan pemuka pusat perlindungan.",
     "waiting": "Status: Menunggu semakan",
-    "waitingText": "Anda belum boleh menerbitkan kempen. Pasukan PawKind menyemak setiap pusat perlindungan baharu dahulu. Anda boleh menyediakan kempen sekarang dan menerbitkannya selepas semakan."
+    "waitingText": "Anda belum boleh menerbitkan kempen. Pasukan PawKind menyemak setiap pusat perlindungan baharu dahulu. Anda boleh menyediakan kempen sekarang dan menerbitkannya selepas semakan.",
+    "approved": "Status: Diluluskan",
+    "approvedText": "Pasukan PawKind telah meluluskan pusat perlindungan anda. Anda boleh menerbitkan kempen.",
+    "rejected": "Status: Ditolak",
+    "rejectedText": "Pasukan PawKind telah menolak pusat perlindungan anda. Anda tidak boleh menerbitkan kempen.",
+    "rejectedReason": "Sebab: {reason}"
   },
   "NewCampaign": {
     "title": "Kempen baharu",
@@ -464,5 +468,109 @@
     "logIn": "Log masuk",
     "demoText": "Tiada akaun? Cuba papan pemuka pusat perlindungan demo. Anda tidak perlu log masuk.",
     "tryDemo": "Cuba pusat perlindungan demo"
+  },
+  "Moderation": {
+    "title": "Barisan semakan",
+    "intro": "Luluskan atau tolak setiap pusat perlindungan baharu dan setiap kempen. Penolakan perlu ada sebab. Tiada apa-apa ditolak tanpa keputusan anda.",
+    "loginNeeded": "Hanya moderator PawKind boleh membuka barisan semakan. Log masuk dengan akaun moderator.",
+    "logIn": "Log masuk",
+    "notModerator": "Hanya moderator PawKind boleh membuka barisan semakan. Akaun anda ialah akaun pusat perlindungan.",
+    "loadError": "Maaf, kami tidak dapat menunjukkan barisan semakan sekarang.",
+    "empty": "Barisan semakan kosong. Tiada pusat perlindungan atau kempen yang menunggu keputusan.",
+    "sheltersTitle": "Pusat perlindungan baharu",
+    "campaignsTitle": "Kempen dalam semakan",
+    "reportedTitle": "Kempen yang dilaporkan",
+    "type": {
+      "shelter": "Jenis: Pusat perlindungan baharu",
+      "campaign": "Jenis: Kempen dalam semakan",
+      "reported": "Jenis: Kempen yang dilaporkan"
+    },
+    "evidenceTitle": "Bukti",
+    "email": "E-mel",
+    "signedUp": "Mendaftar",
+    "noEmail": "Tiada e-mel",
+    "shelter": "Pusat perlindungan",
+    "animal": "Haiwan",
+    "cause": "Jenis bantuan",
+    "target": "Sasaran dana",
+    "purpose": "Tujuan penjagaan",
+    "verification": "Sumber pengesahan",
+    "story": "Kisah",
+    "missing": "Tidak diberi",
+    "evidenceFile": "{type}, ditambah {date}: {uri}",
+    "noEvidence": "Tiada fail bukti dalam rekod.",
+    "reportsTitle": "Laporan ({count})",
+    "reportLine": "{reason}, {date}",
+    "noNote": "Tiada nota.",
+    "reasons": {
+      "duplicate": "Kempen berganda",
+      "photo_not_own": "Foto bukan foto pusat perlindungan sendiri",
+      "wrong_facts": "Fakta salah",
+      "other": "Lain-lain"
+    },
+    "decisionTitle": "Keputusan tentang {name}",
+    "reportedHint": "Lulus mengekalkan kempen untuk umum dan menutup laporan. Tolak membuang kempen daripada halaman umum.",
+    "approve": "Lulus",
+    "reject": "Tolak",
+    "reasonLabel": "Sebab penolakan",
+    "reasonHint": "Wajib untuk Tolak. Maksimum 500 aksara.",
+    "reasonEmpty": "Tulis sebab sebelum anda menolak.",
+    "errors": {
+      "invalid": "Sebab itu tidak sah. Tulis 1 hingga 500 aksara.",
+      "notInQueue": "Item ini tiada dalam barisan semakan sekarang. Muatkan halaman semula.",
+      "incomplete": "Kempen ini tidak lengkap, jadi anda tidak boleh meluluskannya. Anda boleh menolaknya dengan sebab.",
+      "notFound": "Kami tidak dapat mencari item ini. Muatkan halaman semula.",
+      "denied": "Log masuk anda telah tamat. Log masuk semula sebagai moderator.",
+      "unavailable": "Kami tidak dapat menghubungi pelayan sekarang. Cuba lagi kemudian."
+    },
+    "done": {
+      "shelter": {
+        "approve": "Anda telah meluluskan pusat perlindungan {name}.",
+        "reject": "Anda telah menolak pusat perlindungan {name}."
+      },
+      "campaign": {
+        "approve": "Anda telah meluluskan kempen {name}.",
+        "reject": "Anda telah menolak kempen {name}."
+      }
+    },
+    "historyLink": "Sejarah audit {name}",
+    "shelterHistoryLink": "Sejarah audit pusat perlindungan {name}",
+    "historyTitle": "Sejarah audit",
+    "historyOf": {
+      "shelter": "Pusat perlindungan: {id}",
+      "campaign": "Kempen: {id}"
+    },
+    "historyIntro": "Setiap keputusan tentang rekod ini, yang terbaharu dahulu.",
+    "historyEmpty": "Belum ada keputusan.",
+    "historyNotFound": "Kami tidak dapat mencari pusat perlindungan atau kempen ini.",
+    "historyError": "Maaf, kami tidak dapat menunjukkan sejarah audit sekarang.",
+    "date": "Tarikh",
+    "moderator": "Moderator",
+    "action": "Tindakan",
+    "reason": "Sebab",
+    "noReason": "Tiada sebab",
+    "unknownModerator": "Tidak diketahui",
+    "actions": {
+      "shelter": {
+        "approve": "Meluluskan pusat perlindungan",
+        "reject": "Menolak pusat perlindungan"
+      },
+      "campaign": {
+        "approve": "Meluluskan kempen",
+        "reject": "Menolak kempen"
+      }
+    },
+    "backToQueue": "Kembali ke barisan semakan"
+  },
+  "Report": {
+    "open": "Laporkan kempen ini",
+    "intro": "Beritahu moderator tentang masalah kempen ini, contohnya kempen berganda atau foto yang bukan foto pusat perlindungan sendiri. Anda tidak perlu akaun.",
+    "reasonLegend": "Sebab",
+    "noteLabel": "Nota (pilihan)",
+    "noteHint": "Maksimum 500 aksara. Jangan tulis nama atau butiran hubungan anda.",
+    "send": "Hantar laporan",
+    "reasonMissing": "Pilih satu sebab.",
+    "done": "Terima kasih. Moderator akan menyemak laporan anda. Kempen tidak berubah sehingga itu.",
+    "failed": "Kami tidak dapat menghantar laporan. Muat semula halaman dan cuba lagi."
   }
 }

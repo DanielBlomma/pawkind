@@ -6,7 +6,7 @@ const baseURL = `http://127.0.0.1:${port}`;
 const apiURL = `http://127.0.0.1:${port + 1}`;
 const use = { ...devices["Desktop Chrome"] };
 // The specs that add, delete or change the demo data. One at a time, also with --no-deps (README).
-const donations = /specs\/(donate\/.*\.spec\.ts|b9\.spec\.ts|b52t\/k2-seed\.spec\.ts|(b20t|b31t|b61t)\/db\/.*\.spec\.ts)$/;
+const donations = /specs\/(donate\/.*\.spec\.ts|b9\.spec\.ts|b52t\/k2-seed\.spec\.ts|(b20t|b26|b31t|b61t)\/db\/.*\.spec\.ts)$/;
 
 export default defineConfig({
   testDir: "./specs",

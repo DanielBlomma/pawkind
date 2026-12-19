@@ -103,3 +103,28 @@
   height: auto;
   margin-block-start: var(--pk-space-2);
 }
+
+/*
+ * B-26: the Report action is small and calm, at the end of the page and far from Donate: a link-coloured text with a
+ * line above, not a button. The summary is a target of 44 CSS px height or more.
+ */
+.campaign-report {
+  margin-block-start: var(--pk-space-4);
+  padding-block-start: var(--pk-space-2);
+  border-block-start: var(--pk-border-width) solid var(--pk-color-border);
+}
+
+.campaign-report > summary {
+  width: fit-content;
+  min-height: var(--pk-min-target);
+  padding-block: var(--pk-space-2);
+  color: var(--pk-color-link);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+  cursor: pointer;
+}
+
+.campaign-report-done {
+  margin-block: 0;
+  font-weight: 700;
+}

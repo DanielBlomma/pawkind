@@ -1,0 +1,123 @@
+"""The database queries of the review queue and of the audit history (B-26)."""
+
+import uuid
+from typing import Any
+
+from sqlalchemy import ColumnElement, exists, select
+from sqlalchemy.orm import Session
+
+from app.db.models import (
+    Animal,
+    AuditEvent,
+    Campaign,
+    CampaignReport,
+    DecisionReason,
+    Evidence,
+    Member,
+    Moderator,
+    Shelter,
+)
+
+OPEN = CampaignReport.closed_at.is_(None)
+
+
+def waiting_shelters(session: Session) -> list[dict[str, Any]]:
+    """The shelters that wait for review, oldest first, with the email of the first member."""
+    email = (
+        select(Member.email)
+        .where(Member.shelter_id == Shelter.id)
+        .order_by(Member.created_at, Member.email)
+        .limit(1)
+        .scalar_subquery()
+    )
+    query = (
+        select(Shelter, email)
+        .where(Shelter.review_status == "waiting_for_review")
+        .order_by(Shelter.created_at, Shelter.slug)
+    )
+    return [
+        {"id": s.slug, "name": s.name, "email": mail, "signed_up_at": s.created_at}
+        for s, mail in session.execute(query)
+    ]
+
+
+def _evidence(session: Session, campaign: Campaign) -> list[dict[str, Any]]:
+    query = (
+        select(Evidence)
+        .where(Evidence.campaign_id == campaign.id)
+        .order_by(Evidence.created_at, Evidence.id)
+    )
+    rows = session.scalars(query)
+    return [
+        {"uri": e.uri, "content_type": e.content_type, "created_at": e.created_at} for e in rows
+    ]
+
+
+def _reports(session: Session, campaign: Campaign) -> list[dict[str, Any]]:
+    query = (
+        select(CampaignReport)
+        .where(CampaignReport.campaign_id == campaign.id, OPEN)
+        .order_by(CampaignReport.created_at, CampaignReport.id)
+    )
+    rows = session.scalars(query)
+    return [{"reason": r.reason, "note": r.note, "created_at": r.created_at} for r in rows]
+
+
+def _campaign_item(
+    session: Session, campaign: Campaign, animal: Animal, shelter: Shelter
+) -> dict[str, Any]:
+    return {
+        "id": campaign.slug,
+        "status": campaign.status,
+        "name": campaign.name,
+        "shelter": {"id": shelter.slug, "name": shelter.name},
+        "animal": {"name": animal.name, "species": animal.species},
+        "cause": campaign.cause,
+        "target": campaign.target_amount,
+        "purpose": campaign.purpose,
+        "verification": campaign.verification,
+        "story": campaign.story,
+        "evidence": _evidence(session, campaign),
+        "reports": _reports(session, campaign),
+    }
+
+
+def campaigns(session: Session, where: ColumnElement[bool]) -> list[dict[str, Any]]:
+    """The campaigns of the condition, oldest first, with the evidence and the open reports."""
+    query = (
+        select(Campaign, Animal, Shelter)
+        .join(Animal, Campaign.animal_id == Animal.id)
+        .join(Shelter, Campaign.shelter_id == Shelter.id)
+        .where(where)
+        .order_by(Campaign.created_at, Campaign.id)
+    )
+    return [_campaign_item(session, *row) for row in session.execute(query)]
+
+
+IN_REVIEW = Campaign.status == "in_review"
+REPORTED = (Campaign.status == "published") & exists().where(
+    CampaignReport.campaign_id == Campaign.id, OPEN
+)
+
+
+def target_id(session: Session, model: type[Shelter] | type[Campaign], slug: str) -> uuid.UUID:
+    """The id of the shelter or campaign of the slug. LookupError when it is unknown."""
+    found = None if "\x00" in slug else session.scalar(select(model.id).where(model.slug == slug))
+    if found is None:
+        raise LookupError(slug)
+    return found
+
+
+def history(session: Session, kind: str, target: uuid.UUID) -> list[dict[str, Any]]:
+    """The audit events of one shelter or campaign, oldest first, with the reason of a decision."""
+    query = (
+        select(AuditEvent, Moderator.email, DecisionReason.reason)
+        .outerjoin(Moderator, AuditEvent.actor_moderator_id == Moderator.id)
+        .outerjoin(DecisionReason, DecisionReason.audit_event_id == AuditEvent.id)
+        .where(AuditEvent.target_type == kind, AuditEvent.target_id == target)
+        .order_by(AuditEvent.created_at, AuditEvent.id)
+    )
+    return [
+        {"action": e.action, "moderator": mail, "created_at": e.created_at, "reason": reason}
+        for e, mail, reason in session.execute(query)
+    ]

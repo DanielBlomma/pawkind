@@ -4,14 +4,17 @@ from app.db.models.animal import Animal, MediaAsset, ModelResult
 from app.db.models.campaign import Campaign, CampaignRevision, Evidence, ProgressUpdate
 from app.db.models.login import LoginSession, Moderator
 from app.db.models.money import DonationSimulation, SponsorPreference
-from app.db.models.operations import AuditEvent, WorkflowRun
+from app.db.models.operations import AuditEvent, DecisionReason, WorkflowRun
+from app.db.models.report import CampaignReport
 from app.db.models.shelter import Member, Shelter
 
 __all__ = [
     "Animal",
     "AuditEvent",
     "Campaign",
+    "CampaignReport",
     "CampaignRevision",
+    "DecisionReason",
     "DonationSimulation",
     "Evidence",
     "MediaAsset",

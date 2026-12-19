@@ -17,8 +17,8 @@ with Session(create_engine(os.environ["DATABASE_URL"], hide_parameters=True)) as
 
 export type Account = { email: string; password: string };
 
-/** A new shelter member in the database of the API, with a random email and a random password. */
-export function makeMember(shelter: string): Account {
+/** A new shelter member (the moderator for null) in the database of the API, with a random email and password. */
+export function makeMember(shelter: string | null): Account {
   const account = { email: `e2e-${randomUUID()}@example.org`, password: randomBytes(18).toString("base64url") };
   const input = JSON.stringify({ ...account, shelter });
   execFileSync("uv", ["run", "python", "-c", make], { cwd: api, input, stdio: ["pipe", "pipe", "pipe"] });

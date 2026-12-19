@@ -6,7 +6,7 @@ from sqlalchemy import DateTime, ForeignKey, Integer, String, UniqueConstraint, 
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.db.base import TenantRecord
+from app.db.base import Record, TenantRecord
 
 
 class WorkflowRun(TenantRecord):
@@ -33,11 +33,21 @@ class WorkflowRun(TenantRecord):
 
 
 class AuditEvent(TenantRecord):
-    """Who did which action on which record. It has no free text."""
+    """Who did which action on which record. It has no free text: see DecisionReason."""
 
     __tablename__ = "audit_events"
 
     actor_member_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("members.id"))
+    actor_moderator_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("moderators.id"))
     action: Mapped[str] = mapped_column(String(100))
     target_type: Mapped[str] = mapped_column(String(100))
     target_id: Mapped[uuid.UUID | None]
+
+
+class DecisionReason(Record):
+    """The reason that the moderator wrote for a decision (B-26), kept with its AuditEvent."""
+
+    __tablename__ = "decision_reasons"
+
+    audit_event_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("audit_events.id"), unique=True)
+    reason: Mapped[str] = mapped_column(String(500))
