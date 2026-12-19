@@ -102,11 +102,14 @@ Alembic migrations are in `services/api/migrations`.
    ```
 
 6. To reset the demo data, delete the simulated donations and sponsorships that the prototype
-   added (`is_demo` false). The command keeps the demo fixtures. The facilitator of a usability
-   session runs it after each session (`docs/usability/moderator-guide.md`, section 5):
+   added (`is_demo` false). The command keeps the demo fixtures, also the demo donations. The
+   facilitator of a usability session runs it after each session
+   (`docs/usability/moderator-guide.md`, section 5). Run it in the root folder of the
+   repository. It loads `.env` and runs `uv run python -m app.seed.reset` in
+   `services/api`:
 
    ```sh
-   uv run python -m app.seed.reset
+   pnpm demo:reset
    ```
 
 To remove all tables, roll back the schema with `uv run alembic downgrade base`. To add a
