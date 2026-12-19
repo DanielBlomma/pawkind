@@ -14,8 +14,8 @@ export async function loggedInMember(page: Page, locale: Loc = "en") {
 
 export const facts = { name: "Kiki", age: "2 years", care: "Leg operation", target: "1,200" };
 
-/** From the own dashboard: New campaign, the 3 steps with these facts, check (on step 3), then Save as draft. */
-export async function makeCampaign(page: Page, locale: Loc = "en", typed = facts, check = async () => {}) {
+/** From the own dashboard: New campaign, the photo, Continue, and these facts in step 2. */
+export async function typeFacts(page: Page, locale: Loc, typed: typeof facts) {
   const t = texts[locale].NewCampaign;
   const main = page.getByRole("main");
   await main.getByRole("link", { name: t.title }).click();
@@ -28,6 +28,13 @@ export async function makeCampaign(page: Page, locale: Loc = "en", typed = facts
   await main.getByLabel(t.careNeedLabel).fill(typed.care);
   await main.getByLabel(t.targetLabel).fill(typed.target);
   await main.getByLabel(t.evidenceLabel).setInputFiles(pdf);
+}
+
+/** The 3 steps with these facts, check (on step 3), then Save as draft. */
+export async function makeCampaign(page: Page, locale: Loc = "en", typed = facts, check = async () => {}) {
+  const t = texts[locale].NewCampaign;
+  const main = page.getByRole("main");
+  await typeFacts(page, locale, typed);
   await main.getByRole("button", { name: t.continue }).click();
   await check();
   await main.getByRole("button", { name: t.save }).click();
