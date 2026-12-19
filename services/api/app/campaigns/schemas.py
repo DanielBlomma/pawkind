@@ -54,6 +54,8 @@ class CampaignCard(Strict):
 class UpdateOut(Strict):
     date: date
     text: LocalText
+    # The language of the shelter (B-32), or null for an update with a text in each language.
+    locale: Locale | None
 
 
 class CampaignDetail(CampaignCard):

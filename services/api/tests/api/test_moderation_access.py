@@ -21,7 +21,7 @@ MODERATOR_ONLY = (403, {"detail": "Moderator only"})
 
 
 def test_each_moderator_route_uses_moderator_only() -> None:
-    assert len(ROUTES) == 7
+    assert len(ROUTES) == 8
     for _, path, dependant in moderator_routes(app):
         assert dependant is not None and uses_moderator_only(dependant), path
 

@@ -22,6 +22,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 /**
  * "Write update" on the shelter dashboard opens this page (screen 7). The proxy sends an unknown campaign to the 404 page.
  * Only the published campaigns of the shelter of the dashboard get updates (#2330); another campaign goes back to it.
+ * An own shelter keeps updates only in the API, so only an approved own shelter (api) writes one (B-32).
  */
 export default async function Update({ params, searchParams }: Props) {
   const { locale, id } = await params;
@@ -29,7 +30,7 @@ export default async function Update({ params, searchParams }: Props) {
   const dashboard = await dashboardOf(searchParams);
   if (!dashboard) return redirect({ href: "/shelters", locale });
   const campaign = shelterCampaigns(dashboard.shelterId).find((item) => item.id === id && item.status === "published");
-  if (!campaign) return redirect({ href: dashboard.href, locale });
+  if (!campaign || (dashboard.query && !dashboard.api)) return redirect({ href: dashboard.href, locale });
   return (
     <DashboardProvider value={dashboard}>
       <UpdateForm campaignId={campaign.id} campaignName={campaign.name[locale as Locale]} />

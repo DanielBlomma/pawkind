@@ -16,12 +16,12 @@ export function guideStep() {
 
 /**
  * Runs the step with bash, exactly as the guide writes it, in a folder like the repo root: a .env with
- * DATABASE_URL and the services folder. DATABASE_URL comes only from the .env.
+ * DATABASE_URL, the package.json and the services folder. DATABASE_URL comes only from the .env.
  */
 export function runStep() {
   const dir = mkdtempSync(path.join(tmpdir(), "b61t-"));
   writeFileSync(path.join(dir, ".env"), `DATABASE_URL=${process.env.DATABASE_URL}\n`);
-  symlinkSync(path.join(root, "services"), path.join(dir, "services"));
+  for (const name of ["package.json", "services"]) symlinkSync(path.join(root, name), path.join(dir, name));
   const env = { ...process.env, DATABASE_URL: "" };
   return execFileSync("bash", ["-e", "-c", guideStep()], { cwd: dir, env, stdio: "pipe" }).toString();
 }

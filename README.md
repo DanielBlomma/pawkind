@@ -102,11 +102,14 @@ Alembic migrations are in `services/api/migrations`.
    ```
 
 6. To reset the demo data, delete the simulated donations and sponsorships that the prototype
-   added (`is_demo` false). The command keeps the demo fixtures. The facilitator of a usability
-   session runs it after each session (`docs/usability/moderator-guide.md`, section 5):
+   added (`is_demo` false). The command keeps the demo fixtures, also the demo donations. The
+   facilitator of a usability session runs it after each session
+   (`docs/usability/moderator-guide.md`, section 5). Run it in the root folder of the
+   repository. It loads `.env` and runs `uv run python -m app.seed.reset` in
+   `services/api`:
 
    ```sh
-   uv run python -m app.seed.reset
+   pnpm demo:reset
    ```
 
 To remove all tables, roll back the schema with `uv run alembic downgrade base`. To add a
@@ -274,8 +277,9 @@ uv run pytest
 
 End-to-end and accessibility tests (from the repository root). The first command installs
 Chromium one time. The tests build the web app and start it on port `E2E_PORT_BASE`, else 11000.
-They also start the API on the next port, after they upgrade the database and load the demo data.
-Thus PostgreSQL must run, and `DATABASE_URL` must be in the environment (see "API database"):
+They also start the API on the next port, after they upgrade the database and load the demo data,
+and the worker of `services/workflows` without a model key (each AI campaign draft is then the
+template draft, and no test calls the paid model). Thus PostgreSQL must run, and `DATABASE_URL` must be in the environment (see "API database"):
 
 ```sh
 pnpm --filter @pawkind/e2e exec playwright install chromium
@@ -290,7 +294,7 @@ in this sequence:
 2. `chromium` runs the specs that do not change the demo data. They read the seed amounts.
 3. `donations` runs the specs that add, delete or change the demo data, one test at a time: the
    specs that make a donation (`specs/donate/` and `specs/b9.spec.ts`), `specs/b52t/k2-seed.spec.ts`,
-   and the specs in `specs/b20t/db/`, `specs/b31t/db/` and `specs/b61t/db/`. Put each new spec that
+   and the specs in `specs/b20t/db/`, `specs/b31t/db/`, `specs/b32/db/` and `specs/b61t/db/`. Put each new spec that
    pushes Confirm on the review page in `specs/donate/`. Add each other new spec that changes the
    demo data to this project in `playwright.config.ts`. Each spec in a `db/` folder resets the demo
    data before it starts.
@@ -313,7 +317,7 @@ jobs:
   a PostgreSQL 16 service.
 - `ml`: lint, format check and unit tests of `ml`. The CI does not download the Kaggle data.
 - `e2e`: Playwright and axe-core tests of `tests/e2e` in Chromium, against the API with the
-  demo data and a PostgreSQL 16 service.
+  demo data, the worker and a PostgreSQL 16 service.
 
 A job fails when a step fails, for example a lint error or a failing test.
 

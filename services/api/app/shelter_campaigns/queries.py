@@ -1,15 +1,25 @@
 """The database work of the campaign endpoints of a shelter (B-22). Each query is scoped by the
-shelter. Each change adds one CampaignRevision or changes the status, and one AuditEvent.
+shelter. Each change adds one CampaignRevision, changes the status or adds one approved
+ProgressUpdate (B-32), and adds one AuditEvent.
 """
 
+from datetime import datetime, timedelta, timezone
 from typing import Any
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.auth.accounts import new_slug
-from app.db.models import Animal, AuditEvent, Campaign, CampaignRevision, Member, Shelter
-from app.shelter_campaigns.schemas import Facts, NewCampaignIn, Parts
+from app.db.models import (
+    Animal,
+    AuditEvent,
+    Campaign,
+    CampaignRevision,
+    Member,
+    ProgressUpdate,
+    Shelter,
+)
+from app.shelter_campaigns.schemas import Facts, NewCampaignIn, Parts, UpdateIn
 from app.shelter_campaigns.template import make_draft
 
 
@@ -133,3 +143,31 @@ def listed(session: Session, shelter_slug: str) -> list[tuple[Campaign, Campaign
         .order_by(Campaign.created_at.desc(), Campaign.id.desc())
     )
     return [(campaign, revision) for campaign, revision in session.execute(query)]
+
+
+# Malaysia has no summer time, so the date of a publication is the date in UTC+8.
+MALAYSIA = timezone(timedelta(hours=8))
+
+
+def add_update(
+    session: Session, member: Member, campaign: Campaign, body: UpdateIn
+) -> ProgressUpdate:
+    """The approved update and its audit event: who approved it (the member) and when."""
+    update = ProgressUpdate(
+        shelter_id=campaign.shelter_id,
+        campaign_id=campaign.id,
+        published_on=datetime.now(MALAYSIA).date(),
+        text={body.locale: body.text},
+    )
+    session.add(update)
+    session.flush()
+    session.add(
+        AuditEvent(
+            shelter_id=member.shelter_id,
+            actor_member_id=member.id,
+            action="update.approve",
+            target_type="progress_update",
+            target_id=update.id,
+        )
+    )
+    return update

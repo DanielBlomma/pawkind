@@ -13,7 +13,7 @@ import { NoAccess } from "./NoAccess";
 export async function HistoryPage({ kind, id }: { kind: Kind; id: string }) {
   const account = await sessionAccount();
   const t = await getTranslations("Moderation");
-  const error = <LoadError text="historyError" href={`/moderation/${kind}s/${encodeURIComponent(id)}`} />;
+  const error = <LoadError text="Moderation.historyError" href={`/moderation/${kind}s/${encodeURIComponent(id)}`} />;
   // Without an answer of the API, the page cannot know the role: an error state, not the login.
   if (account === "unavailable") {
     return (
