@@ -23,6 +23,8 @@ from tests.api.status_writes import status_writes
         'campaign.status, = ("rejected",)',
         'return_value = Campaign(**{"status": "rejected"})',
         'fields = {"status": "rejected"}\ncampaign = Campaign(**fields)',
+        'fields = {}\nfields["status"] = "rejected"\ncampaign = Campaign(**fields)',
+        'fields[Campaign.status] = "rejected"',
         'session.query(Campaign).filter(Campaign.id == cid).update({"status": "rejected"})',
         'session.query(Campaign).update({Campaign.status: "rejected"})',
     ],
@@ -33,7 +35,12 @@ def test_the_detector_sees_a_status_write(source: str) -> None:
 
 @pytest.mark.parametrize(
     "source",
-    ['if campaign.status == "rejected":\n    pass', "status: str", "status = review(shelter)"],
+    [
+        'if campaign.status == "rejected":\n    pass',
+        "status: str",
+        "status = review(shelter)",
+        'value = fields["status"]',
+    ],
 )
 def test_the_detector_ignores_a_status_read(source: str) -> None:
     assert status_writes(source) == []

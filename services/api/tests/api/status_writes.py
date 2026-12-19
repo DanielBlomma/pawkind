@@ -1,7 +1,8 @@
 """Find each campaign status write in Python source with the ast module (B-26, B-80).
 
 A write is:
-- an assignment to an attribute named status (also in a tuple, list or annotated target),
+- an assignment to an attribute named status or to a "status" key (also in a tuple, list or
+  annotated target),
 - a status keyword argument,
 - a "status" or x.status key in each dict (a dict can go to a call later, also as **fields),
 - each setattr call (also builtins.setattr).
@@ -16,6 +17,8 @@ def _status_targets(target: ast.expr) -> int:
         return sum(_status_targets(item) for item in target.elts)
     if isinstance(target, ast.Starred):
         return _status_targets(target.value)
+    if isinstance(target, ast.Subscript):
+        return int(_is_status_key(target.slice))
     return int(isinstance(target, ast.Attribute) and target.attr == "status")
 
 
