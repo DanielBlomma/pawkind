@@ -18,23 +18,24 @@ CAMPAIGN = "(SELECT id FROM campaigns WHERE slug = :slug)"
 JOB = f"idempotency_key = 'campaign_draft:' || {CAMPAIGN}"
 
 
-def run(sql: str) -> None:
+def run(sql: str) -> int:
     with engine.begin() as connection:
-        connection.execute(text(sql), data)
+        return connection.execute(text(sql), data).rowcount
 
 
 def plant() -> None:
     draft = "jsonb_build_object('model', CAST(:model AS text), 'prompt', CAST(:private AS text), 'api_key', CAST(:secret AS text))"
     extra = f"jsonb_build_object('api_key', CAST(:secret AS text), 'prompt', CAST(:private AS text), 'draft', {draft})"
-    run(f"UPDATE workflow_runs SET data = data || {extra}, error = :secret WHERE {JOB}")
+    assert run(f"UPDATE workflow_runs SET data = data || {extra}, error = :secret WHERE {JOB}") == 1
     report = "INSERT INTO campaign_reports (id, is_demo, created_at, shelter_id, campaign_id, reason, note)"
     values = "SELECT gen_random_uuid(), false, now(), shelter_id, id, 'other', :private FROM campaigns"
-    run(f"{report} {values} WHERE slug = :slug")
+    assert run(f"{report} {values} WHERE slug = :slug") == 1
 
 
 def model() -> None:
     draft = "jsonb_build_object('model', CAST(:model AS text), 'source', 'model')"
-    run(f"UPDATE workflow_runs SET state = 'succeeded', data = data || jsonb_build_object('draft', {draft}) WHERE {JOB}")
+    sql = f"UPDATE workflow_runs SET state = 'succeeded', data = data || jsonb_build_object('draft', {draft})"
+    assert run(f"{sql} WHERE {JOB}") == 1
 
 
 def updates() -> None:
