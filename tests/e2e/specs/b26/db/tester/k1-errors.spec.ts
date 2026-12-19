@@ -1,12 +1,12 @@
 import { expect } from "@playwright/test";
 
-import { texts } from "../../b19/login";
-import { test } from "../../consoleErrors";
-import { api } from "../../b26/db/campaigns";
-import { decision, logInModerator } from "../../b26/moderator";
-import { events, fault, sessionOf, state } from "../records";
-import { campaigns } from "../setup";
-import { snap } from "../shots";
+import { texts } from "../../../b19/login";
+import { test } from "../../../consoleErrors";
+import { api } from "../campaigns";
+import { decision, logInModerator } from "../../moderator";
+import { events, fault, sessionOf, state } from "./records";
+import { campaigns } from "./setup";
+import { snap } from "./shots";
 
 const t = texts.en.Moderation;
 const made = campaigns("in_review");

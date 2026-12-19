@@ -1,5 +1,5 @@
-import { dropCampaign, makeCampaign } from "../b26/db/campaigns";
-import { test } from "../consoleErrors";
+import { dropCampaign, makeCampaign } from "../campaigns";
+import { test } from "../../../consoleErrors";
 import { fault } from "./records";
 
 export type Campaign = ReturnType<typeof makeCampaign>;

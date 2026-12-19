@@ -1,10 +1,10 @@
 import { expect, type Page } from "@playwright/test";
 
-import { makeMember } from "../../b19/accounts";
-import { logIn, texts } from "../../b19/login";
-import { test } from "../../consoleErrors";
-import { dropCampaign, makeCampaign } from "../../b26/db/campaigns";
-import { snap } from "../shots";
+import { makeMember } from "../../../b19/accounts";
+import { logIn, texts } from "../../../b19/login";
+import { test } from "../../../consoleErrors";
+import { dropCampaign, makeCampaign } from "../campaigns";
+import { snap } from "./shots";
 
 const t = texts.en.Moderation;
 let campaign: ReturnType<typeof makeCampaign>;

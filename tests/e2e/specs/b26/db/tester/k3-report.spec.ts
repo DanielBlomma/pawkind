@@ -1,13 +1,13 @@
 import { expect } from "@playwright/test";
 
-import { texts } from "../../b19/login";
-import { test } from "../../consoleErrors";
-import { decision, logInModerator } from "../../b26/moderator";
-import { reportForm } from "../../b26/report";
-import { tabTo } from "../steps";
-import { state } from "../records";
-import { campaigns } from "../setup";
-import { snap } from "../shots";
+import { texts } from "../../../b19/login";
+import { test } from "../../../consoleErrors";
+import { decision, logInModerator } from "../../moderator";
+import { reportForm } from "../../report";
+import { tabTo } from "./steps";
+import { state } from "./records";
+import { campaigns } from "./setup";
+import { snap } from "./shots";
 
 const { Report: r, Moderation: m } = texts.ms;
 const note = "Kucing yang sama ada dalam kempen lain.";

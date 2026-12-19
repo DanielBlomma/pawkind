@@ -2,10 +2,10 @@ import { execFileSync } from "node:child_process";
 
 import { request } from "@playwright/test";
 
-import type { Account } from "../b19/accounts";
-import { api } from "../b26/db/campaigns";
+import type { Account } from "../../../b19/accounts";
+import { api } from "../campaigns";
 
-const apiDir = new URL("../../../../services/api", import.meta.url).pathname;
+const apiDir = new URL("../../../../../../services/api", import.meta.url).pathname;
 const script = new URL("./records.py", import.meta.url).pathname;
 type Kind = "shelter" | "campaign";
 function run(command: string, input: object) {
@@ -33,7 +33,7 @@ export const state = (kind: Kind, name: string): State => run("state", { kind, n
 /** A trigger: the INSERT of an AuditEvent (shelter, campaign) or of a report fails, so the API gives 500. */
 export const fault = (what: Kind | "report", name: string, on: boolean) => run("fault", { what, name, on });
 
-/** The session cookie of an API login, from a request context of its own (no shared jar). */
+/** The session cookie of an API login, from a request context of its own. */
 export async function sessionOf(account: Account) {
   const own = await request.newContext();
   const answer = await own.post(`${api}/auth/login`, { data: account });

@@ -1,13 +1,13 @@
 import { expect } from "@playwright/test";
 
-import { texts } from "../../b19/login";
-import { test } from "../../consoleErrors";
-import { reportCampaign } from "../../b26/db/campaigns";
-import { decision, logInModerator } from "../../b26/moderator";
-import { events } from "../records";
-import { campaigns } from "../setup";
-import { snap } from "../shots";
-import { historyOf } from "../steps";
+import { texts } from "../../../b19/login";
+import { test } from "../../../consoleErrors";
+import { reportCampaign } from "../campaigns";
+import { decision, logInModerator } from "../../moderator";
+import { events } from "./records";
+import { campaigns } from "./setup";
+import { snap } from "./shots";
+import { historyOf } from "./steps";
 
 const t = texts.en.Moderation;
 const { approve: ok, reject: no } = t.actions.campaign;

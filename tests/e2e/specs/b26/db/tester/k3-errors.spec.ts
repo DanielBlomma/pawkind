@@ -1,13 +1,13 @@
 import { expect } from "@playwright/test";
 
-import { makeMember } from "../../b19/accounts";
-import { texts } from "../../b19/login";
-import { test } from "../../consoleErrors";
-import { api, reportCampaign } from "../../b26/db/campaigns";
-import { openReport } from "../../b26/report";
-import { fault, sessionOf, state } from "../records";
-import { campaigns } from "../setup";
-import { snap } from "../shots";
+import { makeMember } from "../../../b19/accounts";
+import { texts } from "../../../b19/login";
+import { test } from "../../../consoleErrors";
+import { api, reportCampaign } from "../campaigns";
+import { openReport } from "../../report";
+import { fault, sessionOf, state } from "./records";
+import { campaigns } from "./setup";
+import { snap } from "./shots";
 
 const { Report: r, Moderation: m } = texts.en;
 const made = campaigns("published");

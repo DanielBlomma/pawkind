@@ -1,12 +1,12 @@
 import { expect } from "@playwright/test";
 
-import { texts } from "../../b19/login";
-import { test } from "../../consoleErrors";
-import { decision, logInModerator } from "../../b26/moderator";
-import { waitingShelter } from "../../b26/shelter";
-import { events, state } from "../records";
-import { snap } from "../shots";
-import { historyOf } from "../steps";
+import { texts } from "../../../b19/login";
+import { test } from "../../../consoleErrors";
+import { decision, logInModerator } from "../../moderator";
+import { waitingShelter } from "../../shelter";
+import { events, state } from "./records";
+import { snap } from "./shots";
+import { historyOf } from "./steps";
 
 const t = texts.en.Moderation;
 const why = "The email does not belong to a shelter.";

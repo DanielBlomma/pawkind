@@ -2,15 +2,15 @@ import { execFileSync } from "node:child_process";
 
 import { expect } from "@playwright/test";
 
-import { texts } from "../../b19/login";
-import { test } from "../../consoleErrors";
-import { api } from "../../b26/db/campaigns";
-import { logInModerator } from "../../b26/moderator";
-import { sessionOf } from "../records";
-import { snap } from "../shots";
+import { texts } from "../../../b19/login";
+import { test } from "../../../consoleErrors";
+import { api } from "../campaigns";
+import { logInModerator } from "../../moderator";
+import { sessionOf } from "./records";
+import { snap } from "./shots";
 
 type Item = { id: string };
-const apiDir = new URL("../../../../../services/api", import.meta.url).pathname;
+const apiDir = new URL("../../../../../../services/api", import.meta.url).pathname;
 // The seed puts the seed campaign in review back (a moderator decision changed it).
 test.afterAll(() => execFileSync("uv", ["run", "python", "-m", "app.seed"], { cwd: apiDir, stdio: "pipe" }));
 

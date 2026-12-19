@@ -1,11 +1,11 @@
 import { expect, request as requests } from "@playwright/test";
 
-import { makeMember } from "../../b19/accounts";
-import { test } from "../../consoleErrors";
-import { api } from "../../b26/db/campaigns";
-import { signUp } from "../../b62t/api";
-import { events, sessionOf, state } from "../records";
-import { campaigns } from "../setup";
+import { makeMember } from "../../../b19/accounts";
+import { test } from "../../../consoleErrors";
+import { api } from "../campaigns";
+import { signUp } from "../../../b62t/api";
+import { events, sessionOf, state } from "./records";
+import { campaigns } from "./setup";
 
 const made = campaigns("in_review");
 

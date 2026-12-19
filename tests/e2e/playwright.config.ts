@@ -6,7 +6,7 @@ const baseURL = `http://127.0.0.1:${port}`;
 const apiURL = `http://127.0.0.1:${port + 1}`;
 const use = { ...devices["Desktop Chrome"] };
 const donations = /specs\/(donate\/.*\.spec\.ts|b9\.spec\.ts)$/;
-const db = /(b20t|b26t?|b31t|b61t)\/db\/.*\.spec\.ts$/;
+const db = /(b20t|b26|b31t|b61t)\/db\/.*\.spec\.ts$/;
 
 export default defineConfig({
   testDir: "./specs",

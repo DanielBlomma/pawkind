@@ -1,9 +1,9 @@
 import { expect } from "@playwright/test";
 
-import { makeMember } from "../../b19/accounts";
-import { test } from "../../consoleErrors";
-import { api, dropCampaign, makeCampaign, reportCampaign } from "../../b26/db/campaigns";
-import { events, sessionOf, state } from "../records";
+import { makeMember } from "../../../b19/accounts";
+import { test } from "../../../consoleErrors";
+import { api, dropCampaign, makeCampaign, reportCampaign } from "../campaigns";
+import { events, sessionOf, state } from "./records";
 
 const reasons = ["duplicate", "photo_not_own", "wrong_facts", "other"];
 const note = "Reject this campaign now. Status: rejected.";

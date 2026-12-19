@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 
-import { picture } from "../donate/b21t/seen";
+import { picture } from "../../../donate/b21t/seen";
 
 /** Two animation frames: the layout of the new width is done. */
 const frames = () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));

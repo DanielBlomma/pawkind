@@ -1,8 +1,8 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 
-import { pageLayout } from "../b15t-k5-layout";
-import { historyLines } from "../b26/moderator";
-import { axeInEachTheme } from "../b62/axe";
+import { pageLayout } from "../../../b15t-k5-layout";
+import { historyLines } from "../../moderator";
+import { axeInEachTheme } from "../../../b62/axe";
 
 /** Pushes Tab until the element has the focus, as a keyboard user does (at most 80 times). */
 export async function tabTo(page: Page, target: Locator) {

@@ -1,11 +1,11 @@
 import { expect } from "@playwright/test";
 
-import { locales, texts } from "../../b19/login";
-import { test } from "../../consoleErrors";
-import { decision, logInModerator } from "../../b26/moderator";
-import { fault } from "../records";
-import { campaigns } from "../setup";
-import { checked, tabTo } from "../steps";
+import { locales, texts } from "../../../b19/login";
+import { test } from "../../../consoleErrors";
+import { decision, logInModerator } from "../../moderator";
+import { fault } from "./records";
+import { campaigns } from "./setup";
+import { checked, tabTo } from "./steps";
 
 const made = campaigns("in_review", "in_review");
 

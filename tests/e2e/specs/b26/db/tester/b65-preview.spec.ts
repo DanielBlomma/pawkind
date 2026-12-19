@@ -1,13 +1,13 @@
 import { expect } from "@playwright/test";
 
-import { makeMember } from "../../b19/accounts";
-import { saveLunaFrom } from "../../b19/drafts";
-import { texts } from "../../b19/login";
-import { test } from "../../consoleErrors";
-import { api } from "../../b26/db/campaigns";
-import { waitingShelter } from "../../b26/shelter";
-import { sessionOf, state } from "../records";
-import { snap } from "../shots";
+import { makeMember } from "../../../b19/accounts";
+import { saveLunaFrom } from "../../../b19/drafts";
+import { texts } from "../../../b19/login";
+import { test } from "../../../consoleErrors";
+import { api } from "../campaigns";
+import { waitingShelter } from "../../shelter";
+import { sessionOf, state } from "./records";
+import { snap } from "./shots";
 
 const why = "The registration number is not valid.";
 

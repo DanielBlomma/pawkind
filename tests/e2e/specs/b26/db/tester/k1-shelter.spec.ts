@@ -1,11 +1,11 @@
 import { expect } from "@playwright/test";
 
-import { texts } from "../../b19/login";
-import { test } from "../../consoleErrors";
-import { decision, logInModerator } from "../../b26/moderator";
-import { waitingShelter } from "../../b26/shelter";
-import { events, state } from "../records";
-import { snap } from "../shots";
+import { texts } from "../../../b19/login";
+import { test } from "../../../consoleErrors";
+import { decision, logInModerator } from "../../moderator";
+import { waitingShelter } from "../../shelter";
+import { events, state } from "./records";
+import { snap } from "./shots";
 
 const { Moderation: t, Shelter: s } = texts.en;
 const why = "The shelter gave no registration number.";
