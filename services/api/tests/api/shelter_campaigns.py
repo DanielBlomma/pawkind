@@ -1,0 +1,64 @@
+"""Helpers of the tests of the campaign endpoints of a shelter (B-22)."""
+
+from typing import Any
+
+from fastapi.testclient import TestClient
+from sqlalchemy import Engine, func, select, update
+from sqlalchemy.orm import Session
+
+from app.db.models import AuditEvent, Campaign, CampaignRevision, Shelter
+from tests.api.login import client_of
+
+SHELTER = "selangor-stray-care"  # An approved seed shelter.
+FACTS: dict[str, Any] = {
+    "animal_name": "Milo",
+    "species": "cat",
+    "age": "2 years",
+    "care_need": "an eye operation",
+    "target": 1200,
+    "evidence": {"name": "vet-estimate.pdf", "type": "application/pdf"},
+}
+PARTS = {"title": "Help Milo see", "story": "Milo is a calm cat.", "need": "RM 1,200 for the eye."}
+
+
+def member(client: TestClient, engine: Engine, shelter: str = SHELTER) -> TestClient:
+    return client_of(client, engine, shelter)
+
+
+def create(client: TestClient, shelter: str = SHELTER, **facts: Any) -> Any:
+    response = client.post(
+        f"/shelters/{shelter}/campaigns", json={"locale": "en", "facts": {**FACTS, **facts}}
+    )
+    assert response.status_code == 201, response.text
+    return response.json()
+
+
+def path(campaign: str, shelter: str = SHELTER, end: str = "") -> str:
+    return f"/shelters/{shelter}/campaigns/{campaign}{end}"
+
+
+def edit(client: TestClient, campaign: str, shelter: str = SHELTER) -> Any:
+    return client.post(path(campaign, shelter, "/revisions"), json={"parts": PARTS})
+
+
+def publish(client: TestClient, campaign: str, revision: int, shelter: str = SHELTER) -> Any:
+    return client.post(path(campaign, shelter, "/publish"), json={"revision": revision})
+
+
+def counts(engine: Engine) -> tuple[int | None, ...]:
+    """The number of campaigns, revisions and audit events, to prove that nothing changed."""
+    with Session(engine) as session:
+        return tuple(
+            session.scalar(select(func.count()).select_from(model))
+            for model in (Campaign, CampaignRevision, AuditEvent)
+        )
+
+
+def status_of(engine: Engine, campaign: str) -> str | None:
+    with Session(engine) as session:
+        return session.scalar(select(Campaign.status).where(Campaign.slug == campaign))
+
+
+def set_review_status(engine: Engine, shelter: str, status: str) -> None:
+    with Session(engine) as session, session.begin():
+        session.execute(update(Shelter).where(Shelter.slug == shelter).values(review_status=status))

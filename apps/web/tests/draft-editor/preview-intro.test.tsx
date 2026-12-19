@@ -19,12 +19,11 @@ const keys = ["previewIntro", "previewIntroWaiting", "previewIntroOnly"] as cons
 const own = (shelter_status: Review["shelter_status"]) => ownDashboard("h", { shelter_status, shelter_reason: null });
 const cases: [string, Dashboard, (typeof keys)[number]][] = [
   ["a waiting shelter", own("waiting_for_review"), "previewIntroWaiting"],
-  ["an approved shelter", own("approved"), "previewIntro"],
   ["a rejected shelter", own("rejected"), "previewIntroOnly"],
   ["the demo shelter", demoDashboard, "previewIntro"],
 ];
 
-// B-64: the campaign preview intro agrees with what the shelter can do (#2653, #2662).
+// B-64: the campaign preview intro agrees with what the shelter can do (#2653, #2662). Approved: own-campaign/intro.
 for (const locale of ["en", "ms"] as const) {
   for (const [who, dashboard, key] of cases) {
     test(`${locale}: the preview intro of ${who}`, () => {

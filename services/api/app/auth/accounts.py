@@ -44,10 +44,12 @@ def make_account(session: Session, email: str, password: str, shelter_slug: str 
     )
 
 
-def new_slug(name: str) -> str:
-    """The id of a new shelter: the name in ASCII with a random end, at most 100 characters."""
+def new_slug(name: str, fallback: str = "shelter") -> str:
+    """The id of a new shelter or campaign: the name in ASCII with a random end, at most 100
+    characters. A name with no ASCII letter or digit gives the fallback with a random end.
+    """
     ascii_name = unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode().lower()
-    prefix = re.sub(r"[^a-z0-9]+", "-", ascii_name)[:93].strip("-") or "shelter"
+    prefix = re.sub(r"[^a-z0-9]+", "-", ascii_name)[:93].strip("-") or fallback
     return f"{prefix}-{secrets.token_hex(3)}"
 
 

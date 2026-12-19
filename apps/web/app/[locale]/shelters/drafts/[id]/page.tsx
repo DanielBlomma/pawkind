@@ -3,8 +3,10 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { DashboardProvider } from "../../../../../components/DashboardContext";
 import { DraftEditorPage } from "../../../../../components/draftEditor/DraftEditorPage";
+import { OwnDraft } from "../../../../../components/draftEditor/OwnDraft";
 import { redirect } from "../../../../../i18n/navigation";
 import { dashboardOf, type SearchParams } from "../../../../../lib/dashboardOf";
+import { fetchOwnCampaign } from "../../../../../lib/ownCampaignApi";
 
 interface Props {
   params: Promise<{ locale: string; id: string }>;
@@ -17,7 +19,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: `${t("DraftEditor.editTitle")} – ${t("Metadata.title")}` };
 }
 
-/** Screen 6: the draft editor of a new campaign, its preview and Approve and publish (B-13). */
+/**
+ * Screen 6: the draft editor of a new campaign, its preview and Approve and publish (B-13). An approved own shelter
+ * edits its campaign of the API (B-22); the demo and a shelter that is not approved use the browser tab.
+ */
 export default async function DraftEditorRoute({ params, searchParams }: Props) {
   const { locale, id } = await params;
   setRequestLocale(locale);
@@ -25,7 +30,11 @@ export default async function DraftEditorRoute({ params, searchParams }: Props) 
   if (!dashboard) return redirect({ href: "/shelters", locale });
   return (
     <DashboardProvider value={dashboard}>
-      <DraftEditorPage id={id} />
+      {dashboard.api ? (
+        <OwnDraft id={id} found={await fetchOwnCampaign(dashboard.shelterId, id)} />
+      ) : (
+        <DraftEditorPage id={id} />
+      )}
     </DashboardProvider>
   );
 }

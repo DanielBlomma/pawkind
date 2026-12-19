@@ -1,0 +1,146 @@
+"""The campaign endpoints of a shelter (B-22). See docs/authz.md.
+
+Each route uses ShelterScope: only a member of the shelter reads or changes its campaigns, and
+everyone can read the demo shelter. Only a member of an approved shelter makes, edits or publishes
+a campaign (#2715). Each change is one transaction with its AuditEvent.
+"""
+
+from typing import Annotated, Any
+
+from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy.orm import Session
+
+from app.auth.scope import CurrentMe, ShelterScope
+from app.campaigns.schemas import ErrorOut
+from app.db.models import Campaign, CampaignRevision, Member
+from app.db.session import get_session
+from app.shelter_campaigns import queries
+from app.shelter_campaigns.schemas import (
+    EditIn,
+    Facts,
+    NewCampaignIn,
+    Parts,
+    PublishIn,
+    RevisionOut,
+    ShelterCampaign,
+)
+
+router = APIRouter(prefix="/shelters/{shelter_id}/campaigns", tags=["shelter campaigns"])
+SessionDep = Annotated[Session, Depends(get_session)]
+NOT_FOUND = "Campaign not found"
+Responses = dict[int | str, dict[str, Any]]
+READ: Responses = {
+    401: {"model": ErrorOut, "description": "Login required (not for the demo shelter)."},
+    403: {"model": ErrorOut, "description": "The login is not of this shelter."},
+}
+WRITE: Responses = {
+    401: {"model": ErrorOut, "description": "Login required."},
+    403: {"model": ErrorOut, "description": "Not of this shelter, or the shelter is not approved."},
+    404: {"model": ErrorOut, "description": "The shelter has no such campaign."},
+    409: {"model": ErrorOut, "description": "Not a draft, or not the newest revision."},
+}
+
+
+def writer(session: SessionDep, shelter: ShelterScope, me: CurrentMe) -> Member:
+    """The member of the request, only when the moderator approved its shelter."""
+    if me is None:  # The scope gives no write access without login.
+        raise HTTPException(status_code=401, detail="Login required")
+    member, found = queries.member_of(session, shelter, me.email)
+    if found.review_status == "rejected":
+        raise HTTPException(status_code=403, detail="Shelter rejected")
+    if found.review_status != "approved":
+        raise HTTPException(status_code=403, detail="Waiting for review")
+    return member
+
+
+Writer = Annotated[Member, Depends(writer)]
+
+
+def out(campaign: Campaign, revision: CampaignRevision) -> ShelterCampaign:
+    content = revision.content
+    return ShelterCampaign(
+        id=campaign.slug,
+        status=campaign.status,  # type: ignore[arg-type]
+        created_at=campaign.created_at,
+        locale=content["locale"],
+        facts=Facts.model_validate(content["facts"]),
+        revision=RevisionOut(
+            number=revision.number,
+            parts=Parts.model_validate(content["parts"]),
+            created_at=revision.created_at,
+        ),
+    )
+
+
+def found(session: Session, shelter: str, campaign_id: str, lock: bool = False) -> Campaign:
+    campaign = queries.owned(session, shelter, campaign_id, lock)
+    if campaign is None:
+        raise HTTPException(status_code=404, detail=NOT_FOUND)
+    return campaign
+
+
+def answer(session: Session, campaign: Campaign) -> ShelterCampaign:
+    revision = queries.newest(session, campaign)
+    if revision is None:  # A seed campaign has no revision: it is not a campaign of the editor.
+        raise HTTPException(status_code=404, detail=NOT_FOUND)
+    return out(campaign, revision)
+
+
+@router.get("", responses=READ)
+def list_campaigns(shelter: ShelterScope, session: SessionDep) -> list[ShelterCampaign]:
+    """The campaigns that the shelter made in the editor, newest first, with the newest revision."""
+    return [out(*row) for row in queries.listed(session, shelter)]
+
+
+@router.get("/{campaign_id}", responses={**READ, 404: WRITE[404]})
+def get_campaign(shelter: ShelterScope, campaign_id: str, session: SessionDep) -> ShelterCampaign:
+    """One campaign of the shelter with its newest revision."""
+    return answer(session, found(session, shelter, campaign_id))
+
+
+@router.post("", status_code=201, responses=WRITE)
+def create_campaign(
+    shelter: ShelterScope, member: Writer, body: NewCampaignIn, session: SessionDep
+) -> ShelterCampaign:
+    """A new draft from the source facts. Revision 1 is the template of the prototype (#2132).
+    Edited parts (a draft of the tab of the waiting time) become revision 2 in the same transaction.
+    """
+    campaign = queries.create(session, member, body)
+    result = answer(session, campaign)
+    session.commit()
+    return result
+
+
+@router.post("/{campaign_id}/revisions", status_code=201, responses=WRITE)
+def edit_campaign(
+    shelter: ShelterScope, member: Writer, campaign_id: str, body: EditIn, session: SessionDep
+) -> ShelterCampaign:
+    """Save an edit of a draft as a new revision. Only a draft can be edited."""
+    campaign = found(session, shelter, campaign_id, lock=True)
+    last = queries.newest(session, campaign)
+    if last is None or campaign.status != "draft":
+        raise HTTPException(status_code=409, detail="Only a draft can be edited")
+    content = {**last.content, "parts": body.parts.model_dump(mode="json")}
+    queries.add_revision(session, member, campaign, content, "campaign.edit")
+    result = answer(session, campaign)
+    session.commit()
+    return result
+
+
+@router.post("/{campaign_id}/publish", responses=WRITE)
+def publish_campaign(
+    shelter: ShelterScope, member: Writer, campaign_id: str, body: PublishIn, session: SessionDep
+) -> ShelterCampaign:
+    """Approve and publish the newest revision: the campaign goes to the review of the moderator."""
+    campaign = found(session, shelter, campaign_id, lock=True)
+    last = queries.newest(session, campaign)
+    if last is None or campaign.status != "draft":
+        raise HTTPException(status_code=409, detail="Only a draft can be published")
+    if body.revision != last.number:
+        raise HTTPException(status_code=409, detail="Not the newest revision")
+    campaign.status = "in_review"
+    queries.audit(session, member, "campaign.publish", last)
+    session.flush()
+    result = out(campaign, last)
+    session.commit()
+    return result

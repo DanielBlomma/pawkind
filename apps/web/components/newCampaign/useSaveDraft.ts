@@ -1,32 +1,30 @@
+import { useLocale } from "next-intl";
 import { useRef, useState } from "react";
 
 import { useRouter } from "../../i18n/navigation";
-import { saveNewCampaign, type NewCampaign } from "../../lib/newCampaignStore";
+import type { Locale } from "../../i18n/routing";
 import { useDashboard } from "../DashboardContext";
+import { keepInTab, saveInApi, type Draft, type SaveError } from "./saveDraftTo";
 
-/** Saves the Draft and opens the dashboard. One Save makes one Draft, also after a double click. */
+/** Saves the Draft. One Save makes one Draft, also after a double click. On an error, the form keeps its data. */
 export function useSaveDraft() {
   const router = useRouter();
+  const locale = useLocale() as Locale;
   const dashboard = useDashboard();
-  // A ref, because two fast clicks come before React renders again. It stays set until the dashboard opens.
+  // A ref, because two fast clicks come before React renders again. It stays set until the next page opens.
   const saving = useRef(false);
   const [savingNow, setSavingNow] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState<SaveError | null>(null);
 
-  function save(draft: Omit<NewCampaign, "id">) {
+  async function save(draft: Draft) {
     if (saving.current) return;
     saving.current = true;
     setSavingNow(true);
-    try {
-      saveNewCampaign(draft, dashboard.draftsKey);
-    } catch {
-      // The Draft is not kept, so the shelter can try Save again.
-      saving.current = false;
-      setSavingNow(false);
-      setFailed(true);
-      return;
-    }
-    router.push(dashboard.href);
+    const result = dashboard.api ? await saveInApi(draft, dashboard, locale) : keepInTab(draft, dashboard);
+    if ("href" in result) return router.push(result.href);
+    saving.current = false;
+    setSavingNow(false);
+    setFailed(result.error);
   }
 
   return { save, savingNow, failed };

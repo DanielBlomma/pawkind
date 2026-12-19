@@ -244,12 +244,14 @@
     "status": {
       "draft": "Status: Draft",
       "inReview": "Status: In review",
-      "published": "Status: Published"
+      "published": "Status: Published",
+      "rejected": "Status: Rejected"
     },
     "statusHint": {
       "draft": "Only your shelter can see it.",
       "inReview": "The PawKind team checks it before donors can see it.",
-      "published": "Donors can see it and give."
+      "published": "Donors can see it and give.",
+      "rejected": "The PawKind team did not accept it. Donors cannot see it."
     },
     "donationsTitle": "Donations",
     "donationDate": "Date",
@@ -268,7 +270,8 @@
     "approvedText": "The PawKind team approved your shelter. You can publish campaigns.",
     "rejected": "Status: Rejected",
     "rejectedText": "The PawKind team rejected your shelter. You cannot publish campaigns.",
-    "rejectedReason": "Reason: {reason}"
+    "rejectedReason": "Reason: {reason}",
+    "campaignsError": "Sorry, we cannot show your campaigns now."
   },
   "NewCampaign": {
     "title": "New campaign",
@@ -568,5 +571,12 @@
     "reasonMissing": "Select a reason.",
     "done": "Thank you. A moderator will review your report. The campaign does not change until then.",
     "failed": "We could not send the report. Reload the page and try again."
+  },
+  "OwnCampaign": {
+    "unavailable": "PawKind does not answer now, so we could not save your change. Your text is still here. Try again.",
+    "refused": "PawKind did not accept the change. Go back to the dashboard and open the campaign again.",
+    "stale": "A newer version of this campaign exists. The preview now shows the newest version. Check it, then approve and publish it.",
+    "loadError": "Sorry, we cannot show the campaign now.",
+    "notFoundText": "Your shelter has no campaign with this address."
   }
 }

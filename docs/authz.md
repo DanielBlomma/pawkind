@@ -41,6 +41,11 @@ The table calls them "No login".
 | The same, the demo shelter `paws-haven-kl` | Yes (read only) | Yes (read only) | Yes (read only) |
 | `POST /shelters/{shelter_id}/publish`, shelter A | 401 | Yes, when shelter A is approved | 403 |
 | The same, another shelter B or the demo shelter | 401 | 403 | 403 |
+| `GET /shelters/{shelter_id}/campaigns`, `GET /shelters/{shelter_id}/campaigns/{campaign_id}`, shelter A | 401 | Yes | 403 |
+| The same, another shelter B | 401 | 403 | 403 |
+| The same, the demo shelter `paws-haven-kl` | Yes (read only) | Yes (read only) | Yes (read only) |
+| `POST /shelters/{shelter_id}/campaigns`, `POST /shelters/{shelter_id}/campaigns/{campaign_id}/revisions`, `POST /shelters/{shelter_id}/campaigns/{campaign_id}/publish`, shelter A | 401 | Yes, when shelter A is approved | 403 |
+| The same, another shelter B or the demo shelter | 401 | 403 | 403 |
 | `POST /campaigns/{campaign_id}/reports` | Yes | Yes | Yes |
 | `GET /moderation/queue` | 401 | 403 | Yes |
 | `POST /moderation/shelters/{shelter_slug}/approve` | 401 | 403 | Yes |
@@ -59,6 +64,8 @@ The table calls them "No login".
   to each shelter member, also of a shelter that waits for review.
 - 404 `Campaign not found`: the shelter has no such campaign. A campaign of another shelter in
   the path of shelter A also gives this 404.
+- 409 `Only a draft can be edited`, `Only a draft can be published` and
+  `Not the newest revision`: see "Campaigns of a shelter (B-22)".
 
 ## Shelter scope
 
@@ -157,6 +164,37 @@ No email is sent: the factory has no mail service.
   with a maximum of 500 characters. Only a published campaign can get a report (else 404). The
   answer is 204. A report only adds a record for the queue: it never changes the campaign, and
   its text never starts or authorizes an action (#2135).
+
+## Campaigns of a shelter (B-22)
+
+A member of an approved shelter makes, edits and publishes the campaigns of its shelter in the
+API (#2715). The demo shelter without login keeps its campaigns in the browser tab (#2682).
+
+- `POST /shelters/{shelter_id}/campaigns` with `{"locale": "en" | "ms", "facts": {...}}` makes a
+  draft. The facts are the facts of step 2 of a new campaign: `animal_name` (1 to 100
+  characters), `species` (`cat`, `dog` or `other`), `age` (optional, 0 to 50), `care_need` (1 to
+  300), `target` (RM 50 to RM 50,000) and `evidence` (`{"name", "type"}`, an image or a PDF). The
+  API keeps only the name and the type of the evidence file. Revision 1 is the text of the
+  template of the prototype (`app/shelter_campaigns/template.py`). It has only the facts (#2132),
+  and the text of a fact never becomes a part of the template (#2135). The answer is 201. An
+  optional `"parts"` (as for the revisions below) is the text that the member edited in the
+  browser tab while the shelter waited for review. When it is not the template text, it becomes
+  revision 2 (`campaign.edit`) in the same transaction.
+- `POST /shelters/{shelter_id}/campaigns/{campaign_id}/revisions` with
+  `{"parts": {"title", "story", "need"}}` saves an edit as a new revision. Each part has 1 to
+  1,000 characters without the spaces at the ends (#2366). Only a draft can be edited, else 409.
+- `POST /shelters/{shelter_id}/campaigns/{campaign_id}/publish` with `{"revision": N}` is "Approve
+  and publish". N must be the newest revision, else 409 `Not the newest revision`. Without N the
+  answer is 422. Then the status is `in_review`, and the moderator decides (B-26).
+- `GET /shelters/{shelter_id}/campaigns` gives the campaigns of the editor, newest first, and
+  `GET /shelters/{shelter_id}/campaigns/{campaign_id}` gives one. Each item has `id`, `status`,
+  `created_at`, `locale`, `facts` and the newest `revision` (`number`, `parts`, `created_at`).
+  A seed campaign has no revision, so it is not in the list, and its read gives 404.
+- A shelter that waits for review gets 403 `Waiting for review` for each change, and a rejected
+  shelter gets 403 `Shelter rejected`. A refused request changes nothing.
+- Each change adds one `AuditEvent`: the member (`actor_member_id`), the time (`created_at`), the
+  action (`campaign.create`, `campaign.edit` or `campaign.publish`) and the revision
+  (`target_type` `campaign_revision`, `target_id` the id of the revision).
 
 ## Web app
 

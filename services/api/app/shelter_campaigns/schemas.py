@@ -1,0 +1,97 @@
+"""The bodies of the campaign endpoints of a shelter (B-22). They give the OpenAPI schema."""
+
+from datetime import datetime
+from decimal import Decimal
+from typing import Annotated, Literal
+
+from pydantic import AfterValidator, Field, PlainSerializer, StringConstraints
+
+from app.campaigns.schemas import Locale, Strict
+
+
+def _no_nul(value: str) -> str:
+    # PostgreSQL text cannot have a NUL character.
+    if "\x00" in value:
+        raise ValueError("NUL is not allowed")
+    return value
+
+
+def _text(min_length: int, max_length: int) -> StringConstraints:
+    """A text without the spaces at the ends, with the length after the strip."""
+    return StringConstraints(strip_whitespace=True, min_length=min_length, max_length=max_length)
+
+
+NoNul = AfterValidator(_no_nul)
+
+
+# The same rules as apps/web/lib/newCampaign.ts. The facts are untrusted text (#2135).
+NewSpecies = Literal["cat", "dog", "other"]
+EVIDENCE_TYPE = r"^(image/[A-Za-z0-9.+-]+|application/pdf)$"
+TARGET_MIN = Decimal(50)
+TARGET_MAX = Decimal(50_000)
+# Decision #2366: 1,000 characters for the story. The editor has the same maximum for each part.
+PART_MAX = 1000
+
+
+class EvidenceIn(Strict):
+    """Only the file name and the type. The API keeps no file before B-23."""
+
+    name: Annotated[str, _text(1, 255), NoNul]
+    type: str = Field(pattern=EVIDENCE_TYPE, max_length=100)
+
+
+class Facts(Strict):
+    """The source facts of step 2 of a new campaign. The age is optional."""
+
+    animal_name: Annotated[str, _text(1, 100), NoNul]
+    species: NewSpecies
+    age: Annotated[str, _text(0, 50), NoNul] = ""
+    care_need: Annotated[str, _text(1, 300), NoNul]
+    # In MYR. A number in JSON, as the other endpoints give an amount.
+    target: Annotated[Decimal, PlainSerializer(float, return_type=float)] = Field(
+        ge=TARGET_MIN, le=TARGET_MAX, decimal_places=2
+    )
+    evidence: EvidenceIn
+
+
+class Parts(Strict):
+    """The text of a draft, in the sequence of the editor."""
+
+    title: Annotated[str, _text(1, PART_MAX), NoNul]
+    story: Annotated[str, _text(1, PART_MAX), NoNul]
+    need: Annotated[str, _text(1, PART_MAX), NoNul]
+
+
+class NewCampaignIn(Strict):
+    """parts: the text that the member edited in the tab while the shelter waited for review. It
+    becomes revision 2 in the same transaction (B-22, the move of a draft after the approval).
+    """
+
+    locale: Locale
+    facts: Facts
+    parts: Parts | None = None
+
+
+class EditIn(Strict):
+    parts: Parts
+
+
+class PublishIn(Strict):
+    """The number of the revision that the member approved in the preview."""
+
+    revision: int = Field(ge=1)
+
+
+class RevisionOut(Strict):
+    number: int
+    parts: Parts
+    created_at: datetime
+
+
+class ShelterCampaign(Strict):
+    id: str  # The slug of the campaign.
+    status: Literal["draft", "in_review", "published", "rejected"]
+    created_at: datetime
+    locale: Locale
+    facts: Facts
+    revision: RevisionOut  # The newest revision.

@@ -244,12 +244,14 @@
     "status": {
       "draft": "Status: Draf",
       "inReview": "Status: Dalam semakan",
-      "published": "Status: Diterbitkan"
+      "published": "Status: Diterbitkan",
+      "rejected": "Status: Ditolak"
     },
     "statusHint": {
       "draft": "Hanya pusat perlindungan anda boleh melihatnya.",
       "inReview": "Pasukan PawKind menyemaknya sebelum penderma boleh melihatnya.",
-      "published": "Penderma boleh melihatnya dan menderma."
+      "published": "Penderma boleh melihatnya dan menderma.",
+      "rejected": "Pasukan PawKind tidak menerimanya. Penderma tidak dapat melihatnya."
     },
     "donationsTitle": "Derma",
     "donationDate": "Tarikh",
@@ -268,7 +270,8 @@
     "approvedText": "Pasukan PawKind telah meluluskan pusat perlindungan anda. Anda boleh menerbitkan kempen.",
     "rejected": "Status: Ditolak",
     "rejectedText": "Pasukan PawKind telah menolak pusat perlindungan anda. Anda tidak boleh menerbitkan kempen.",
-    "rejectedReason": "Sebab: {reason}"
+    "rejectedReason": "Sebab: {reason}",
+    "campaignsError": "Maaf, kami tidak dapat menunjukkan kempen anda sekarang."
   },
   "NewCampaign": {
     "title": "Kempen baharu",
@@ -568,5 +571,12 @@
     "reasonMissing": "Pilih satu sebab.",
     "done": "Terima kasih. Moderator akan menyemak laporan anda. Kempen tidak berubah sehingga itu.",
     "failed": "Kami tidak dapat menghantar laporan. Muat semula halaman dan cuba lagi."
+  },
+  "OwnCampaign": {
+    "unavailable": "PawKind tidak menjawab sekarang, jadi kami tidak dapat menyimpan perubahan anda. Teks anda masih di sini. Cuba lagi.",
+    "refused": "PawKind tidak menerima perubahan ini. Kembali ke papan pemuka dan buka kempen itu semula.",
+    "stale": "Versi kempen ini yang lebih baharu wujud. Pratonton kini menunjukkan versi terbaharu. Semaknya, kemudian luluskan dan terbitkannya.",
+    "loadError": "Maaf, kami tidak dapat menunjukkan kempen ini sekarang.",
+    "notFoundText": "Pusat perlindungan anda tiada kempen dengan alamat ini."
   }
 }

@@ -2,21 +2,24 @@ import { useTranslations } from "next-intl";
 import Image from "next/image";
 
 import type { DraftParts } from "../../lib/draftParts";
-import type { NewCampaign } from "../../lib/newCampaignStore";
+import type { EditorCampaign } from "../../lib/ownCampaignMap";
 
-/** The campaign as the campaign page shows it: the photo, the title, the story and the need. The text is never HTML. */
-export function CampaignPreview({ campaign, parts }: { campaign: NewCampaign; parts: DraftParts }) {
+/** The campaign as the campaign page shows it: the photo (when the campaign has one), the title, the story and the need. The text is never HTML. */
+export function CampaignPreview({ campaign, parts }: { campaign: EditorCampaign; parts: DraftParts }) {
   const t = useTranslations("NewCampaign");
   return (
     <article className="pk-card draft-preview">
-      <Image
-        className="new-campaign-photo"
-        src={campaign.photo}
-        alt={t("photoAlt", { animal: campaign.animalName })}
-        width={640}
-        height={480}
-        unoptimized
-      />
+      {/* A campaign of the API has no photo before B-23 (#2715). */}
+      {campaign.photo && (
+        <Image
+          className="new-campaign-photo"
+          src={campaign.photo}
+          alt={t("photoAlt", { animal: campaign.animalName })}
+          width={640}
+          height={480}
+          unoptimized
+        />
+      )}
       <h2>{parts.title}</h2>
       <p className="draft-preview-text">{parts.story}</p>
       <p className="draft-preview-text">{parts.need}</p>
