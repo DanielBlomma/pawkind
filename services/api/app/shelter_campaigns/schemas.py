@@ -54,17 +54,22 @@ class Facts(Strict):
     evidence: EvidenceIn
 
 
-class NewCampaignIn(Strict):
-    locale: Locale
-    facts: Facts
-
-
 class Parts(Strict):
     """The text of a draft, in the sequence of the editor."""
 
     title: Annotated[str, _text(1, PART_MAX), NoNul]
     story: Annotated[str, _text(1, PART_MAX), NoNul]
     need: Annotated[str, _text(1, PART_MAX), NoNul]
+
+
+class NewCampaignIn(Strict):
+    """parts: the text that the member edited in the tab while the shelter waited for review. It
+    becomes revision 2 in the same transaction (B-22, the move of a draft after the approval).
+    """
+
+    locale: Locale
+    facts: Facts
+    parts: Parts | None = None
 
 
 class EditIn(Strict):

@@ -17,6 +17,7 @@ const parts = bobbyDraft.revision.parts;
 test.each([
   [answer(500, { detail: "x" }), "unavailable"],
   [answer(201, { detail: "no campaign" }), "unavailable"],
+  [answer(201, { ...bobbyDraft, facts: undefined }), "unavailable"],
   [answer(403, { detail: "Shelter rejected" }), "refused"],
   [answer(404, { detail: "Campaign not found" }), "refused"],
   [answer(409, { detail: "Only a draft can be edited" }), "refused"],

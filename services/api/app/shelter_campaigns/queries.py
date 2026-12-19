@@ -83,7 +83,9 @@ def add_revision(
 
 
 def create(session: Session, member: Member, body: NewCampaignIn) -> Campaign:
-    """A new draft from the facts, with revision 1 from the template of the prototype."""
+    """A new draft from the facts, with revision 1 from the template of the prototype. Edited
+    parts that are not the template become revision 2, with its own audit event.
+    """
     facts = body.facts
     animal = Animal(shelter_id=member.shelter_id, name=facts.animal_name, species=facts.species)
     session.add(animal)
@@ -100,6 +102,9 @@ def create(session: Session, member: Member, body: NewCampaignIn) -> Campaign:
     session.flush()
     parts = make_draft(body.locale, facts)
     add_revision(session, member, campaign, content(body.locale, facts, parts), "campaign.create")
+    if body.parts is not None and body.parts != parts:
+        edited = content(body.locale, facts, body.parts)
+        add_revision(session, member, campaign, edited, "campaign.edit")
     return campaign
 
 

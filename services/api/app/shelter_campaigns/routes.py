@@ -102,7 +102,9 @@ def get_campaign(shelter: ShelterScope, campaign_id: str, session: SessionDep) -
 def create_campaign(
     shelter: ShelterScope, member: Writer, body: NewCampaignIn, session: SessionDep
 ) -> ShelterCampaign:
-    """A new draft from the source facts. Revision 1 is the template of the prototype (#2132)."""
+    """A new draft from the source facts. Revision 1 is the template of the prototype (#2132).
+    Edited parts (a draft of the tab of the waiting time) become revision 2 in the same transaction.
+    """
     campaign = queries.create(session, member, body)
     result = answer(session, campaign)
     session.commit()

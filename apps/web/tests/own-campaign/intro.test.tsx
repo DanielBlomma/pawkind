@@ -1,8 +1,8 @@
 import { vi } from "vitest";
 
-const mocks = vi.hoisted(() => ({ create: vi.fn(), save: vi.fn() }));
+const mocks = vi.hoisted(() => ({ create: vi.fn() }));
 vi.mock("next/navigation", async (original) => ({ ...(await original<object>()), useRouter: () => ({ push: vi.fn() }) }));
-vi.mock("../../lib/ownCampaignActions", () => ({ createOwnCampaign: mocks.create, saveOwnRevision: mocks.save }));
+vi.mock("../../lib/ownCampaignActions", () => ({ createOwnCampaign: mocks.create }));
 
 import { cleanup, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test } from "vitest";
@@ -20,7 +20,6 @@ for (const locale of ["en", "ms"] as const) {
   test(`${locale}: the preview intro of an approved shelter`, async () => {
     const t = messages[locale].DraftEditor;
     mocks.create.mockResolvedValue({ campaign: bobbyDraft });
-    mocks.save.mockResolvedValue({ campaign: bobbyDraft });
     const saved = saveNewCampaign(bobby, approved.draftsKey);
     renderOwn(<DraftEditorPage id={saved.id} />, locale);
     click(t.preview);

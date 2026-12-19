@@ -6,9 +6,9 @@ import { ownPath, type OwnFacts, type OwnResult } from "./ownCampaign";
 import { fetchOwnCampaign } from "./ownCampaignApi";
 import { ownPost } from "./ownPost";
 
-/** A new draft from the source facts (B-22). */
-export async function createOwnCampaign(shelterId: string, locale: Locale, facts: OwnFacts) {
-  return ownPost(ownPath(shelterId), { locale, facts });
+/** A new draft from the source facts (B-22). parts: the edited text of a draft of the tab, as revision 2. */
+export async function createOwnCampaign(shelterId: string, locale: Locale, facts: OwnFacts, parts?: DraftParts) {
+  return ownPost(ownPath(shelterId), { locale, facts, parts });
 }
 
 /** Each edit of a draft is a new revision. */

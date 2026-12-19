@@ -176,7 +176,10 @@ API (#2715). The demo shelter without login keeps its campaigns in the browser t
   300), `target` (RM 50 to RM 50,000) and `evidence` (`{"name", "type"}`, an image or a PDF). The
   API keeps only the name and the type of the evidence file. Revision 1 is the text of the
   template of the prototype (`app/shelter_campaigns/template.py`). It has only the facts (#2132),
-  and the text of a fact never becomes a part of the template (#2135). The answer is 201.
+  and the text of a fact never becomes a part of the template (#2135). The answer is 201. An
+  optional `"parts"` (as for the revisions below) is the text that the member edited in the
+  browser tab while the shelter waited for review. When it is not the template text, it becomes
+  revision 2 (`campaign.edit`) in the same transaction.
 - `POST /shelters/{shelter_id}/campaigns/{campaign_id}/revisions` with
   `{"parts": {"title", "story", "need"}}` saves an edit as a new revision. Each part has 1 to
   1,000 characters without the spaces at the ends (#2366). Only a draft can be edited, else 409.
