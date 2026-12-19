@@ -41,7 +41,7 @@ export function CampaignPage({ view }: { view: DetailView }) {
 
       <CampaignUpdates
         campaignId={campaign.id}
-        fixture={campaign.updates.map((update) => ({ key: update.date, date: update.date, text: update.text[locale] }))}
+        fixture={campaign.updates.map((update, index) => ({ key: `${index}`, date: update.date, text: update.text[locale] }))}
       />
 
       <ReportCampaign campaignId={campaign.id} />

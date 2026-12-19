@@ -396,7 +396,8 @@
     "previewIntro": "Donors will see the update like this on the campaign page. Nobody sees it before you approve and publish it.",
     "publish": "Approve and publish",
     "change": "Change the update",
-    "publishError": "We could not publish the update, because this browser does not let the demo keep it. Try again."
+    "publishError": "We could not publish the update, because this browser does not let the demo keep it. Try again.",
+    "publishApiError": "We could not publish the update, so nobody sees it. Try again later."
   },
   "Discover": {
     "heroText": "Pick one animal, give what you can, and follow its story to the day it goes home.",

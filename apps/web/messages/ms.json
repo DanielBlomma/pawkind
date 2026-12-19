@@ -396,7 +396,8 @@
     "previewIntro": "Penderma akan melihat berita ini seperti ini di halaman kempen. Tiada sesiapa melihatnya sebelum anda meluluskan dan menerbitkannya.",
     "publish": "Luluskan dan terbitkan",
     "change": "Ubah berita",
-    "publishError": "Kami tidak dapat menerbitkan berita, kerana pelayar ini tidak membenarkan demo menyimpannya. Cuba lagi."
+    "publishError": "Kami tidak dapat menerbitkan berita, kerana pelayar ini tidak membenarkan demo menyimpannya. Cuba lagi.",
+    "publishApiError": "Kami tidak dapat menerbitkan berita ini, jadi tiada sesiapa melihatnya. Cuba lagi nanti."
   },
   "Discover": {
     "heroText": "Pilih seekor haiwan, beri apa yang anda mampu, dan ikuti kisahnya hingga hari ia pulang ke rumah.",
