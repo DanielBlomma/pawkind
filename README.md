@@ -13,7 +13,7 @@ rescuers, donors and company sponsors. PawKind is a working name. All payments a
 | `packages/design-system` | Shared design system (later task)                           |
 | `ml/notebooks`           | ML notebooks: Python 3.12, uv, Jupyter, ruff, pytest        |
 | `ml/models`              | ML model artifacts (later task)                             |
-| `infra`                  | Deployment configuration (later task)                       |
+| `infra`                  | Staging smoke check and deployment notes                    |
 | `tests/e2e`              | End-to-end and accessibility tests: Playwright and axe-core |
 | `docs`                   | Documentation                                               |
 
@@ -319,13 +319,14 @@ A job fails when a step fails, for example a lint error or a failing test.
 
 ## Staging
 
-Staging URL: not deployed yet. Daniel makes the GCP project with the steps in
-[docs/deploy.md](docs/deploy.md). After the first deploy, the summary of the workflow run
-**Deploy staging** shows the URL, and Daniel puts it here.
+- [PawKind in English](https://pawkind-web-k3plsgdxoq-as.a.run.app/en)
+- [PawKind in Malay](https://pawkind-web-k3plsgdxoq-as.a.run.app/ms)
+- [API health check](https://pawkind-api-k3plsgdxoq-as.a.run.app/health)
 
 Each green CI run of a push to `main` deploys the web app and the API to Cloud Run
 (`.github/workflows/deploy.yml`). A smoke check then proves that `GET /health` of the API and
-the browse page work. Until the GCP repo variables exist, the deploy skips with a notice.
+the browse page work. See [the deployment guide](docs/deploy.md) for the Google Cloud
+setup, GitHub variables and instructions for stopping staging.
 
 ## Branch protection (Daniel sets this on GitHub)
 
