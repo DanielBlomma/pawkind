@@ -1,14 +1,14 @@
-"""The real model client: the Chat Completions API of OpenAI, with the standard library only.
+"""The real model client: the Chat Completions API of OpenAI, with aiohttp.
 
 The key comes from OPENAI_API_KEY. It never goes into an error, a log or the data of a job.
 """
 
-import json
+import asyncio
 import os
-import urllib.error
-import urllib.request
 from dataclasses import dataclass, field
 from typing import Any
+
+import aiohttp
 
 from workflows.drafts.model import ModelError, ModelReply, ModelRequest
 
@@ -40,26 +40,30 @@ def reply(payload: Any) -> ModelReply:
     return ModelReply(text if isinstance(text, str) else "", tokens)
 
 
+async def post(url: str, key: str, payload: dict[str, Any], timeout: float) -> Any:
+    """The JSON of the reply. The timeout is for the full request, also for a slow body."""
+    headers = {"Authorization": f"Bearer {key}"}
+    async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=timeout)) as session:
+        async with session.post(url, json=payload, headers=headers) as response:
+            if response.status != 200:
+                raise ModelError("failed")
+            return await response.json(content_type=None)
+
+
 @dataclass(frozen=True)
 class OpenAIModel:
     name: str
     key: str = field(repr=False)
 
     def complete(self, request: ModelRequest) -> ModelReply:
-        headers = {"Authorization": f"Bearer {self.key}", "Content-Type": "application/json"}
-        data = json.dumps(body(self.name, request)).encode()
-        http = urllib.request.Request(URL, data=data, headers=headers, method="POST")
+        payload = body(self.name, request)
         try:
-            with urllib.request.urlopen(http, timeout=request.timeout) as response:
-                payload = json.load(response)
+            data = asyncio.run(post(URL, self.key, payload, request.timeout))
         except TimeoutError:
             raise ModelError("timeout") from None
-        except urllib.error.URLError as error:
-            code = "timeout" if isinstance(error.reason, TimeoutError) else "failed"
-            raise ModelError(code) from None
-        except (OSError, ValueError):
+        except (aiohttp.ClientError, ValueError):
             raise ModelError("failed") from None
-        return reply(payload)
+        return reply(data)
 
 
 def from_env() -> OpenAIModel | None:

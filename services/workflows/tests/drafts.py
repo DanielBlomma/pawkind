@@ -53,9 +53,10 @@ def run_draft(
     tools: dict[str, Tool],
     facts: dict[str, Any] = FACTS,
     locale: str = "en",
+    lease: timedelta = timedelta(minutes=1),
 ) -> Row[Any]:
     job_id = enqueue(engine, FAST_DRAFT, shelter, "draft-1", {"locale": locale, "facts": facts})
-    assert run_all(worker(engine, FAST_DRAFT, tools=tools)) == 1
+    assert run_all(worker(engine, FAST_DRAFT, lease, tools)) == 1
     return row(engine, job_id)
 
 

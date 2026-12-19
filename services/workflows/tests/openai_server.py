@@ -16,6 +16,8 @@ class Answer:
     status: int = 200
     body: bytes = b"{}"
     delay: float = 0.0
+    # The time between two bytes of the body: each wait is short, but the full body is slow.
+    drip: float = 0.0
     seen: list[dict[str, Any]] = field(default_factory=list)
 
 
@@ -27,8 +29,15 @@ def handler(answer: Answer) -> type[BaseHTTPRequestHandler]:
             answer.seen.append({"auth": self.headers["Authorization"], "body": body})
             time.sleep(answer.delay)
             self.send_response(answer.status)
+            self.send_header("Content-Length", str(len(answer.body)))
             self.end_headers()
-            self.wfile.write(answer.body)
+            try:
+                for index in range(len(answer.body)):
+                    self.wfile.write(answer.body[index : index + 1])
+                    self.wfile.flush()
+                    time.sleep(answer.drip)
+            except OSError:
+                pass  # The client closed the connection after its timeout.
 
         def log_message(self, *args: Any) -> None:
             pass

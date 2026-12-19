@@ -93,7 +93,8 @@ is `data["draft"]`.
   `OPENAI_API_KEY`).
 - `drafts/model.py` is the model interface. `drafts/openai.py` is the real client. It reads the
   key from `OPENAI_API_KEY` at each call, and `DRAFT_MODEL` selects the model (default
-  `gpt-5.4-mini`). The cost limit of one request is `MAX_OUTPUT_TOKENS` and `TIMEOUT_SECONDS`.
+  `gpt-5.4-mini`). The cost limit of one request is `MAX_OUTPUT_TOKENS` and `TIMEOUT_SECONDS` (for the full
+  request, also a slow body).
 - `drafts/prompt.py` has the prompt and `PROMPT_VERSION`. Change the version with each change of
   the prompt, of the schema or of the templates.
 - The only tool on the allowlist is `draft_model`. The facts go to the model only as JSON data,
