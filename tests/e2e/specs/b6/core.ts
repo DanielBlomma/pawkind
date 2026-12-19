@@ -9,7 +9,7 @@ export async function useTheme(page: Page) {
   await theme.selectOption("high-contrast");
   expect((await look(page)).background).toBe("rgb(255, 255, 255)");
   await theme.selectOption("default");
-  expect((await look(page)).background).toBe("rgb(251, 248, 243)");
+  expect((await look(page)).background).toBe("rgb(247, 241, 227)");
 }
 
 /** The language switch in the simplified view. */

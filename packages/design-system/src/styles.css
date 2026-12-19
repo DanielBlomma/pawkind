@@ -15,7 +15,24 @@ body {
   color: var(--pk-color-foreground);
   font-family: var(--pk-font-family);
   font-size: 1rem;
-  line-height: 1.5;
+  line-height: var(--pk-line-height-body);
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 800;
+  line-height: var(--pk-line-height-heading);
+  letter-spacing: -0.01em;
+}
+
+/* When the focus scrolls the page, a control keeps some space to the edge of the window, with its outline. */
+a,
+button,
+input,
+select,
+textarea {
+  scroll-margin-block: var(--pk-space-5);
 }
 
 /* Focus: an outline with an offset, so it sits on the surface around the control. */
@@ -53,9 +70,9 @@ body {
   gap: var(--pk-space-2);
   min-width: var(--pk-min-target);
   min-height: var(--pk-min-target);
-  padding: var(--pk-space-2) var(--pk-space-3);
+  padding: var(--pk-space-2) var(--pk-space-4);
   border: var(--pk-border-width) solid var(--pk-color-primary-action);
-  border-radius: var(--pk-radius);
+  border-radius: var(--pk-radius-pill);
   font: inherit;
   font-weight: 700;
   text-align: center;
@@ -111,7 +128,7 @@ body {
   min-height: var(--pk-min-target);
   padding: var(--pk-space-2);
   border: var(--pk-border-width) solid var(--pk-color-border);
-  border-radius: var(--pk-radius);
+  border-radius: var(--pk-radius-medium);
   background: var(--pk-color-surface-raised);
   color: var(--pk-color-foreground);
   font: inherit;
@@ -233,7 +250,7 @@ body {
   padding: var(--pk-space-3);
   border: var(--pk-border-width) solid;
   border-inline-start-width: 0.5rem;
-  border-radius: var(--pk-radius);
+  border-radius: var(--pk-radius-large);
   color: var(--pk-color-foreground);
 }
 
@@ -292,9 +309,15 @@ body {
 .pk-card {
   padding: var(--pk-space-3);
   border: 1px solid var(--pk-color-border);
-  border-radius: var(--pk-radius);
+  border-radius: var(--pk-radius-xl);
   background: var(--pk-color-surface-raised);
   color: var(--pk-color-foreground);
+  box-shadow: var(--pk-shadow-medium);
+}
+
+/* The high-contrast theme uses the border only, no shadow. */
+[data-theme="high-contrast"] .pk-card {
+  box-shadow: none;
 }
 
 @media (min-width: 40rem) {

@@ -17,6 +17,7 @@ test("a keyboard user reaches the shell and each setting in order, with a visibl
     "For sponsors",
     "Settings",
     "Help",
+    "Donate",
     ...labels,
   ];
   const reached = [];

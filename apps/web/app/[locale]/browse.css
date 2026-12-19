@@ -32,6 +32,17 @@
   list-style: none;
 }
 
+/* More than one card in a row when there is space. The simplified view keeps one column. */
+@media (min-width: 48rem) {
+  .browse-list {
+    grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  }
+}
+
+:root[data-view="simple"] .browse-list {
+  grid-template-columns: 1fr;
+}
+
 .browse-card > * {
   margin-block: 0 var(--pk-space-2);
 }
