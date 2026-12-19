@@ -22,7 +22,7 @@ APP = Path(__file__).resolve().parents[2] / "app"
 # An attribute write (x.status = ...), a keyword argument (status=... at the start of a
 # line, or after "(" or ","), or an UPDATE.
 WRITES = re.compile(
-    r"\.status\s*=[^=]|^\s*status=|[,(]\s*status\s*=(?!=)"
+    r"\.status\s*=[^=]|^\s*status\s*=(?!=)|[,(]\s*status\s*=(?!=)"
     r"|values\(.*\bstatus\b|update\(\s*Campaign"
 )
 ALLOWED = {
@@ -37,6 +37,8 @@ ALLOWED = {
     ("shelter_campaigns/routes.py", 'campaign.status = "in_review"'),
     # B-22: the response model reads the status; it does not write it.
     ("shelter_campaigns/routes.py", "status=campaign.status,  # type: ignore[arg-type]"),
+    # A local read of the shelter review status; it does not write a campaign status.
+    ("shelters/routes.py", "status = queries.review_status(session, shelter)"),
 }
 
 
@@ -50,6 +52,11 @@ def test_only_the_moderator_decision_writes_a_campaign_status() -> None:
     assert found == ALLOWED
     rejected = {file for file, line in found if "rejected" in line}
     assert rejected == {"moderation/decisions.py"}
+
+
+def test_the_guard_sees_a_multiline_status_argument() -> None:
+    # Campaign(\n    status = "rejected",\n): the argument is on a line of its own.
+    assert WRITES.search('    status = "rejected",')
 
 
 def test_the_seed_has_no_rejected_campaign() -> None:
