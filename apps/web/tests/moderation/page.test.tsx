@@ -1,23 +1,20 @@
 import { cleanup, screen } from "@testing-library/react";
-import { createTranslator } from "next-intl";
 import type { ReactElement } from "react";
 import { afterEach, expect, test, vi } from "vitest";
 
-import en from "../../messages/en.json";
 import { renderIn } from "../helpers/renderIn";
 import { t } from "./helpers";
 import { emptyQueue } from "./queue";
 
-const getTranslations = async (namespace?: "Moderation") => createTranslator({ locale: "en", messages: en, namespace });
-vi.mock("next-intl/server", () => ({ setRequestLocale: vi.fn(), getTranslations }));
-const mocks = vi.hoisted(() => ({ currentAccount: vi.fn(), fetchQueue: vi.fn() }));
-vi.mock("../../lib/session", () => ({ currentAccount: mocks.currentAccount }));
+vi.mock("next-intl/server", async () => (await import("./serverIntl")).serverIntl);
+const mocks = vi.hoisted(() => ({ sessionAccount: vi.fn(), fetchQueue: vi.fn() }));
+vi.mock("../../lib/session", () => ({ sessionAccount: mocks.sessionAccount }));
 vi.mock("../../lib/moderationApi", () => ({ fetchQueue: mocks.fetchQueue }));
 afterEach(cleanup);
 
 const { default: Page } = await import("../../app/[locale]/moderation/page");
 async function open(account: object | null, queue?: object | null) {
-  mocks.currentAccount.mockResolvedValue(account);
+  mocks.sessionAccount.mockResolvedValue(account);
   mocks.fetchQueue.mockReset().mockResolvedValue(queue);
   renderIn("en", (await Page({ params: Promise.resolve({ locale: "en" }) })) as ReactElement);
 }

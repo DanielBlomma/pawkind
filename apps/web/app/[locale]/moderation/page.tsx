@@ -6,7 +6,7 @@ import { LoadError } from "../../../components/moderation/LoadError";
 import { NoAccess } from "../../../components/moderation/NoAccess";
 import { ReviewQueue } from "../../../components/moderation/ReviewQueue";
 import { fetchQueue } from "../../../lib/moderationApi";
-import { currentAccount } from "../../../lib/session";
+import { sessionAccount } from "../../../lib/session";
 
 interface Props {
   params: Promise<{ locale: string }>;
@@ -25,16 +25,26 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function ModerationPage({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const account = await currentAccount();
+  const account = await sessionAccount();
+  const t = await getTranslations("Moderation");
+  const error = <LoadError text="loadError" href="/moderation" />;
+  // Without an answer of the API, the page cannot know the role: an error state, not the login.
+  if (account === "unavailable") {
+    return (
+      <>
+        <h1>{t("title")}</h1>
+        {error}
+      </>
+    );
+  }
   if (account?.role !== "moderator") return <NoAccess email={account?.email} />;
   const queue = await fetchQueue();
-  const t = await getTranslations("Moderation");
   return (
     <>
       <h1>{t("title")}</h1>
       <LogOut email={account.email} />
       <p>{t("intro")}</p>
-      {queue ? <ReviewQueue initial={queue} /> : <LoadError text="loadError" href="/moderation" />}
+      {queue ? <ReviewQueue initial={queue} /> : error}
     </>
   );
 }
