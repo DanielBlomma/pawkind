@@ -2,7 +2,8 @@
 
 A write is:
 - an assignment to an attribute named status (also in a tuple, list or annotated target),
-- a status keyword argument, or a "status" or x.status key in a dict argument (also **{...}),
+- a status keyword argument,
+- a "status" or x.status key in each dict (a dict can go to a call later, also as **fields),
 - each setattr call (also builtins.setattr).
 Each write gives the source text of the written value, once for each status target.
 """
@@ -24,7 +25,7 @@ def _is_status_key(key: ast.expr | None) -> bool:
     return isinstance(key, ast.Attribute) and key.attr == "status"
 
 
-def _dict_writes(node: ast.expr) -> list[str]:
+def _dict_writes(node: ast.AST) -> list[str]:
     if not isinstance(node, ast.Dict):
         return []
     return [
@@ -36,10 +37,7 @@ def _call_writes(call: ast.Call) -> list[str]:
     name = call.func.id if isinstance(call.func, ast.Name) else getattr(call.func, "attr", "")
     if name == "setattr":
         return [ast.unparse(call)]
-    found = [ast.unparse(k.value) for k in call.keywords if k.arg == "status"]
-    for argument in [*call.args, *(k.value for k in call.keywords if k.arg is None)]:
-        found += _dict_writes(argument)
-    return found
+    return [ast.unparse(k.value) for k in call.keywords if k.arg == "status"]
 
 
 def _assign_writes(node: ast.AST) -> list[str]:
@@ -60,4 +58,5 @@ def status_writes(source: str) -> list[str]:
         found += _assign_writes(node)
         if isinstance(node, ast.Call):
             found += _call_writes(node)
+        found += _dict_writes(node)
     return found

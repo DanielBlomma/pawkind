@@ -34,6 +34,11 @@ ALLOWED = sorted(
         ("shelter_campaigns/routes.py", "'in_review'"),
         # B-22: the response model reads the status; it does not write it.
         ("shelter_campaigns/routes.py", "campaign.status"),
+        # Answer data that reads a status; it does not write a campaign status.
+        ("main.py", "'ok'"),  # The health answer {"status": "ok"}.
+        ("moderation/queries.py", "campaign.status"),  # The moderation queue.
+        ("provenance/queries.py", "job.state"),  # B-32: the AI draft job state.
+        ("provenance/queries.py", "APPROVALS[e.action][1]"),  # B-32: the approval.
     ]
 )
 

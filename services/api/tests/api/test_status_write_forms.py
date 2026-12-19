@@ -22,6 +22,7 @@ from tests.api.status_writes import status_writes
         'campaign.status: str = "rejected"',
         'campaign.status, = ("rejected",)',
         'return_value = Campaign(**{"status": "rejected"})',
+        'fields = {"status": "rejected"}\ncampaign = Campaign(**fields)',
         'session.query(Campaign).filter(Campaign.id == cid).update({"status": "rejected"})',
         'session.query(Campaign).update({Campaign.status: "rejected"})',
     ],
@@ -41,3 +42,7 @@ def test_the_detector_ignores_a_status_read(source: str) -> None:
 def test_the_detector_counts_each_status_target() -> None:
     source = 'campaign.status = other.status = "rejected"\nfirst.status, second.status = x'
     assert status_writes(source) == ["'rejected'", "'rejected'", "x", "x"]
+
+
+def test_the_detector_counts_a_dict_argument_once() -> None:
+    assert status_writes('Campaign(**{"status": "rejected"})') == ["'rejected'"]
