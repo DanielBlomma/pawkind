@@ -27,8 +27,13 @@ export async function eachState(page: Page, locale: Loc, check: (state: string) 
   await check("campaign");
 }
 
-/** The boxes of the text field, the file input, the buttons and the action links of main. */
+/**
+ * The boxes of the text field, the file input, the buttons and the action links of main. A control in a closed details
+ * element (the Report action of the campaign page, B-26) is not rendered, so it has no box to measure.
+ */
 export function controlBoxes(page: Page) {
   const controls = page.locator("main textarea, main input, main button, main .new-campaign-actions a");
-  return controls.evaluateAll((items) => items.map((item) => item.getBoundingClientRect().toJSON() as DOMRect));
+  return controls.evaluateAll((items) =>
+    items.filter((item) => item.checkVisibility()).map((item) => item.getBoundingClientRect().toJSON() as DOMRect),
+  );
 }
