@@ -12,13 +12,13 @@ import { pick, reasons, send, status, t, write } from "./helpers";
 
 afterEach(cleanup);
 
-function open(answer: string) {
+function open(answer: boolean) {
   reportCampaign.mockReset().mockResolvedValue(answer);
   renderIn("en", <ReportCampaign campaignId="milo-vaccines" />);
 }
 
 test("no reason gives an alert and sends nothing", async () => {
-  open("ok");
+  open(true);
   await send();
   expect(screen.getByRole("alert").textContent).toBe(t.reasonMissing);
   expect(reportCampaign).not.toHaveBeenCalled();
@@ -26,7 +26,7 @@ test("no reason gives an alert and sends nothing", async () => {
 });
 
 test("a sent report shows the confirmation in place of the form", async () => {
-  open("ok");
+  open(true);
   pick("wrong_facts");
   write("The age is wrong.");
   await send();
@@ -35,11 +35,11 @@ test("a sent report shows the confirmation in place of the form", async () => {
   expect(screen.queryByRole("button", { name: t.send })).toBeNull();
 });
 
-test.each(["notFound", "unavailable"] as const)("the result %s shows its error and no confirmation", async (error) => {
-  open(error);
+test("a report that the API does not accept shows the error and no confirmation", async () => {
+  open(false);
   pick("other");
   await send();
-  expect(screen.getByRole("alert").textContent).toContain(t.errors[error]);
+  expect(screen.getByRole("alert").textContent).toContain(t.failed);
   expect(status()).toBe("");
   expect(screen.getByRole("radio", { name: reasons.other })).toHaveProperty("checked", true);
 });

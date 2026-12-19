@@ -15,7 +15,7 @@ const report = <ReportCampaign campaignId="milo-vaccines" />;
 const closed = [false, false, false, false, false, false];
 
 test("the controls wait for the request, and a second send makes no second request", async () => {
-  let answer: (result: string) => void = () => {};
+  let answer: (sent: boolean) => void = () => {};
   reportCampaign.mockReset().mockReturnValue(new Promise((resolve) => (answer = resolve)));
   renderIn("en", report);
   pick("duplicate");
@@ -23,17 +23,17 @@ test("the controls wait for the request, and a second send makes no second reque
   expect(controls()).toEqual(closed.map(() => true));
   fireEvent.submit(document.querySelector("form")!);
   expect(reportCampaign).toHaveBeenCalledTimes(1);
-  await act(async () => answer("unavailable"));
+  await act(async () => answer(false));
   expect(controls()).toEqual(closed);
 });
 
-test("a failed call of the action is unavailable, keeps the values and shows no confirmation", async () => {
+test("a failed call of the action shows the error, keeps the values and shows no confirmation", async () => {
   reportCampaign.mockReset().mockRejectedValue(new TypeError("Failed to fetch"));
   renderIn("en", report);
   pick("duplicate");
   write("Same as Bella.");
   await send();
-  expect(screen.getByRole("alert").textContent).toContain(t.errors.unavailable);
+  expect(screen.getByRole("alert").textContent).toContain(t.failed);
   expect(status()).toBe("");
   expect(note()).toHaveProperty("value", "Same as Bella.");
   expect(controls()).toEqual(closed);

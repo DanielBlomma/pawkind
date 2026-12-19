@@ -532,9 +532,6 @@
     "send": "Send report",
     "reasonMissing": "Select a reason.",
     "done": "Thank you. A moderator will review your report. The campaign does not change until then.",
-    "errors": {
-      "notFound": "We could not send the report, because this campaign is not open for reports now.",
-      "unavailable": "We could not send the report now. Try again later."
-    }
+    "failed": "We could not send the report. Reload the page and try again."
   }
 }

@@ -532,9 +532,6 @@
     "send": "Hantar laporan",
     "reasonMissing": "Pilih satu sebab.",
     "done": "Terima kasih. Moderator akan menyemak laporan anda. Kempen tidak berubah sehingga itu.",
-    "errors": {
-      "notFound": "Kami tidak dapat menghantar laporan kerana kempen ini tidak terbuka untuk laporan sekarang.",
-      "unavailable": "Kami tidak dapat menghantar laporan sekarang. Cuba lagi nanti."
-    }
+    "failed": "Kami tidak dapat menghantar laporan. Muat semula halaman dan cuba lagi."
   }
 }
