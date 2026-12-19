@@ -1,0 +1,28 @@
+import { expect, type Page } from "@playwright/test";
+
+import { photo } from "../b12t";
+import { fillFacts } from "../b12t-flow";
+import { texts, type Loc } from "../b19/login";
+
+/** From the dashboard on the screen: New campaign, the 3 steps, Save as draft, Edit draft, then Preview. */
+export async function draftPreview(page: Page, locale: Loc) {
+  const t = texts[locale];
+  const main = page.getByRole("main");
+  await main.getByRole("link", { name: t.NewCampaign.title }).click();
+  await main.getByLabel(t.NewCampaign.photoLabel).setInputFiles(await photo(page));
+  await expect(main.getByRole("img", { name: t.NewCampaign.photoPreview })).toBeVisible();
+  await main.getByRole("button", { name: t.NewCampaign.continue }).click();
+  await fillFacts(page, locale);
+  await main.getByRole("button", { name: t.NewCampaign.continue }).click();
+  await main.getByRole("button", { name: t.NewCampaign.save }).click();
+  await main.getByRole("link", { name: t.DraftEditor.editLink }).first().click();
+  await openPreview(page, locale);
+}
+
+/** Pushes Preview in the draft editor. */
+export async function openPreview(page: Page, locale: Loc) {
+  const t = texts[locale].DraftEditor;
+  const main = page.getByRole("main");
+  await main.getByRole("button", { name: t.preview }).click();
+  await expect(main.getByRole("heading", { level: 1 })).toHaveText(t.previewTitle);
+}
