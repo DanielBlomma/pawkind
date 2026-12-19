@@ -1,0 +1,37 @@
+"""B-80: the status write detector sees each common form of a campaign status write."""
+
+import pytest
+
+from tests.api.status_writes import status_writes
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        'campaign.status = "rejected"',
+        'Campaign(\n    slug="x",\n    status = "rejected",\n)',
+        'session.execute(update(Campaign).values(status="rejected"))',
+        'session.execute(update(Campaign).values({Campaign.status: "rejected"}))',
+        'session.execute(update(Campaign).values({"status": "rejected"}))',
+        'def f():\n    return Campaign(status="rejected")',
+        'campaign = Campaign(slug="x", status="rejected")',
+        'campaign = Campaign(status = "rejected")',
+        'setattr(campaign, "status", "rejected")',
+        'setattr(\n    campaign,\n    "status",\n    "rejected",\n)',
+        'campaign.status: str = "rejected"',
+        'campaign.status, = ("rejected",)',
+        'return_value = Campaign(**{"status": "rejected"})',
+        'session.query(Campaign).filter(Campaign.id == cid).update({"status": "rejected"})',
+        'session.query(Campaign).update({Campaign.status: "rejected"})',
+    ],
+)
+def test_the_detector_sees_a_status_write(source: str) -> None:
+    assert any("rejected" in value for value in status_writes(source))
+
+
+@pytest.mark.parametrize(
+    "source",
+    ['if campaign.status == "rejected":\n    pass', "status: str", "status = review(shelter)"],
+)
+def test_the_detector_ignores_a_status_read(source: str) -> None:
+    assert status_writes(source) == []

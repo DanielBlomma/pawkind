@@ -6,7 +6,6 @@
 3. Each endpoint without the moderator leaves each campaign status as it is.
 """
 
-import re
 import uuid
 from pathlib import Path
 
@@ -17,46 +16,37 @@ from app.seed import load_fixtures
 from tests.api.login import client_of
 from tests.api.moderation import report, state
 from tests.api.signup import new_shelter
+from tests.api.status_writes import status_writes
 
 APP = Path(__file__).resolve().parents[2] / "app"
-# An attribute write (x.status = ...), a keyword argument (status=... at the start of a
-# line, or after "(" or ","), an UPDATE, or a setattr call.
-WRITES = re.compile(
-    r"\.status\s*=[^=]|^\s*status\s*=(?!=)|[,(]\s*status\s*=(?!=)"
-    r"|values\(.*\bstatus\b|update\(\s*Campaign|\bsetattr\s*\("
+# (file, written value) for each campaign status write in the app. A list, not a set:
+# a second write of the same value in the same file also makes the test fail.
+ALLOWED = sorted(
+    [
+        # The moderator decision.
+        ("moderation/decisions.py", "'rejected'"),
+        ("moderation/decisions.py", "'published'"),
+        # Campaign(status=item["status"]): the seed, see the test below.
+        ("seed/__init__.py", "item['status']"),
+        # B-22: a new shelter campaign is a draft.
+        ("shelter_campaigns/queries.py", "'draft'"),
+        # B-22: the shelter sends the draft to the moderator review.
+        ("shelter_campaigns/routes.py", "'in_review'"),
+        # B-22: the response model reads the status; it does not write it.
+        ("shelter_campaigns/routes.py", "campaign.status"),
+    ]
 )
-ALLOWED = {
-    # The moderator decision.
-    ("moderation/decisions.py", 'campaign.status = "rejected"'),
-    ("moderation/decisions.py", 'campaign.status = "published"'),
-    # Campaign(status=item["status"]): the seed, see the test below.
-    ("seed/__init__.py", 'status=item["status"],'),
-    # B-22: a new shelter campaign is a draft.
-    ("shelter_campaigns/queries.py", 'status="draft",'),
-    # B-22: the shelter sends the draft to the moderator review.
-    ("shelter_campaigns/routes.py", 'campaign.status = "in_review"'),
-    # B-22: the response model reads the status; it does not write it.
-    ("shelter_campaigns/routes.py", "status=campaign.status,  # type: ignore[arg-type]"),
-    # A local read of the shelter review status; it does not write a campaign status.
-    ("shelters/routes.py", "status = queries.review_status(session, shelter)"),
-}
 
 
 def test_only_the_moderator_decision_writes_a_campaign_status() -> None:
-    found = {
-        (str(path.relative_to(APP)), line.strip())
+    found = sorted(
+        (str(path.relative_to(APP)), value)
         for path in APP.rglob("*.py")
-        for line in path.read_text().splitlines()
-        if WRITES.search(line)
-    }
+        for value in status_writes(path.read_text())
+    )
     assert found == ALLOWED
-    rejected = {file for file, line in found if "rejected" in line}
+    rejected = {file for file, value in found if "rejected" in value}
     assert rejected == {"moderation/decisions.py"}
-
-
-def test_the_guard_sees_a_multiline_status_argument() -> None:
-    # Campaign(\n    status = "rejected",\n): the argument is on a line of its own.
-    assert WRITES.search('    status = "rejected",')
 
 
 def test_the_seed_has_no_rejected_campaign() -> None:
