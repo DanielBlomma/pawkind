@@ -30,4 +30,6 @@ def test_a_camera_jpeg_with_mpf_is_accepted_without_metadata(
     data = path.read_bytes()
     image = Image.open(path)
     assert (image.format, image.size, dict(image.getexif())) == ("JPEG", (24, 32), {})
+    red, green, blue = image.convert("RGB").getpixel((12, 16))  # type: ignore[misc]
+    assert red > 200 and green > 100 and blue < 50  # The orange first picture, not the blue one.
     assert b"MPF" not in data and b"Exif" not in data and path.suffix == ".jpg"

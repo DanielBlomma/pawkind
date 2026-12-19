@@ -1,14 +1,17 @@
 """B-23 checks of the tester: an SVG, an empty file, and a path in the file name."""
 
 import io
+import uuid
 from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
 from PIL import Image
-from sqlalchemy import Engine
+from sqlalchemy import Engine, select
+from sqlalchemy.orm import Session
 
-from tests.api.photos import upload
+from app.db.models import Campaign, MediaAsset
+from tests.api.photos import CAMPAIGN, upload
 from tests.api.shelter_campaigns import member
 from tests.api.test_photo_errors import rows
 
@@ -34,13 +37,12 @@ def test_a_path_in_the_name_does_not_choose_the_key(
 ) -> None:
     jpeg = io.BytesIO()
     Image.new("RGB", (8, 8), "orange").save(jpeg, format="JPEG")
-    got = upload(
-        member(client, engine), jpeg.getvalue(), name="../../../x.jpg", content_type="text/plain"
-    )
-    assert got.status_code == 201, got.text
-    [path] = stored(media)
-    assert path.relative_to(media).parts[::2] == (
-        "shelters",
-        "campaigns",
-        f"{got.json()['id']}.jpg",
-    )
+    staff = member(client, engine)
+    got = upload(staff, jpeg.getvalue(), name="../../../x.jpg", content_type="text/plain")
+    assert (got.status_code, got.json().get("content_type")) == (201, "image/jpeg"), got.text
+    with Session(engine) as session:
+        campaign = session.scalars(select(Campaign).where(Campaign.slug == CAMPAIGN)).one()
+        photo = session.get_one(MediaAsset, uuid.UUID(got.json()["id"]))
+    key = f"shelters/{campaign.shelter_id}/campaigns/{campaign.id}/{photo.id}.jpg"
+    assert (photo.uri, photo.content_type) == (key, "image/jpeg")
+    assert stored(media) == [media / key]
