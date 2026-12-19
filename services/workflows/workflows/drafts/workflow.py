@@ -10,6 +10,7 @@ from dataclasses import asdict
 from datetime import timedelta
 from typing import Any
 
+from app.shelter_campaigns import draft_contract as contract
 from app.shelter_campaigns.schemas import Facts
 
 from workflows.drafts import prompt
@@ -44,11 +45,12 @@ def draft(job: Job, tools: Toolbox) -> Data:
     return {**job.data, "draft": record}
 
 
+# The API adds the job (app/shelter_campaigns/drafts.py), so both use one contract.
 DRAFT = Workflow(
-    kind="campaign_draft",
-    nodes=(Node("draft", draft, None),),
-    max_attempts=3,
-    deadline=timedelta(minutes=5),
+    kind=contract.KIND,
+    nodes=(Node(contract.NODE, draft, None),),
+    max_attempts=contract.MAX_ATTEMPTS,
+    deadline=contract.DEADLINE,
     retry_delay=timedelta(seconds=5),
     tools=frozenset({"draft_model"}),
 )

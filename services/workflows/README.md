@@ -99,6 +99,9 @@ is `data["draft"]`.
   the prompt, of the schema or of the templates.
 - The only tool on the allowlist is `draft_model`. The facts go to the model only as JSON data,
   and the evidence file name does not go. No text in the facts can start a tool or an action.
+- The API starts the job (`POST /shelters/{shelter_id}/campaigns/{campaign_id}/draft`, see
+  docs/authz.md) and reads its state. The kind, the node, the tries and the deadline (30 seconds)
+  are in `services/api/app/shelter_campaigns/draft_contract.py`, the one source for both.
 - `data["draft"]` has `parts` (title, story, need), `template`, `source` (`model` or
   `template`), `fallback` (null or the code), `prompt_version`, `model` (null when no model was
   called) and `tokens`.

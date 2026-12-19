@@ -88,6 +88,23 @@ def new_campaign_check(client: TestClient, engine: Engine) -> None:
     assert counts(engine) == before
 
 
+def draft_read_check(client: TestClient, engine: Engine) -> None:
+    """A member reads only the AI draft state of its own campaigns (B-28)."""
+    members, campaigns = world(client, engine)
+    for shelter, campaign in campaigns.items():
+        assert members[shelter].post(path(campaign, shelter, "/draft")).status_code == 200
+    for member_of, member in members.items():
+        for shelter in SHELTERS:
+            for owner, campaign in campaigns.items():
+                response = member.get(path(campaign, shelter, "/draft"))
+                if shelter not in (member_of, DEMO_SHELTER):
+                    assert answer(response) == NO_ACCESS
+                elif owner != shelter:
+                    assert answer(response) == NOT_FOUND
+                else:
+                    assert response.json()["state"] == "in_progress"
+
+
 CAMPAIGN_CHECKS = {
     "GET /shelters/{shelter_id}/campaigns": read_check,
     "GET /shelters/{shelter_id}/campaigns/{campaign_id}": read_check,
@@ -97,5 +114,9 @@ CAMPAIGN_CHECKS = {
     ),
     "POST /shelters/{shelter_id}/campaigns/{campaign_id}/publish": write_check(
         lambda m, s, c: m.post(path(c, s, "/publish"), json={"revision": 1}), 200
+    ),
+    "GET /shelters/{shelter_id}/campaigns/{campaign_id}/draft": draft_read_check,
+    "POST /shelters/{shelter_id}/campaigns/{campaign_id}/draft": write_check(
+        lambda m, s, c: m.post(path(c, s, "/draft")), 200
     ),
 }
