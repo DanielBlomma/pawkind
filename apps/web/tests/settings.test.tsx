@@ -3,7 +3,6 @@ import { NextIntlClientProvider } from "next-intl";
 import { afterEach, expect, test, vi } from "vitest";
 
 import { SettingsPage } from "../components/SettingsPage";
-import { ThemeSelect } from "../components/ThemeSelect";
 import { settingNames, settings, settingsScript, type SettingName } from "../lib/settings";
 import en from "../messages/en.json";
 import ms from "../messages/ms.json";
@@ -34,7 +33,6 @@ function attributes() {
 function renderPage(locale: "en" | "ms" = "en") {
   return render(
     <NextIntlClientProvider locale={locale} messages={locale === "en" ? en : ms}>
-      <ThemeSelect />
       <SettingsPage />
     </NextIntlClientProvider>,
   );
