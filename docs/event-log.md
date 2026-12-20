@@ -3,6 +3,7 @@
 The API keeps an anonymous event log for each browser tab. The bot model of notebook 05
 (`ml/notebooks/05-bots.ipynb`) computes the features of a session from these events. The
 model only flags a session for the moderator. It never blocks, deletes or changes a donation.
+The moderator sees the flagged sessions in `GET /moderation/queue` (`docs/authz.md`).
 
 ## What is an event
 
@@ -26,7 +27,7 @@ The table `visit_events` keeps these fields and no other data.
 | `campaign` | The id (slug) of the campaign, for example `milo-vaccines` | The feature `campaign_count`. |
 | `amount` | The amount of a donation in RM. Empty for a click or a share. | The feature `repeated_amount_share`. |
 | `ua_class` | The class of the user agent: `browser`, `automation` (for example a headless browser or a script) or `unknown` (empty). The API never keeps the full user agent. | The features `ua_automation` and `ua_unknown`. |
-| `ip_hash` | The HMAC-SHA256 of the IP address with a salt. The API never keeps the clear IP address. Empty when the API has no salt. | The moderator can see that two sessions come from the same address, with no address. |
+| `ip_hash` | The HMAC-SHA256 of the IP address with a salt. The API never keeps the clear IP address. Empty when the API has no salt. | A person with access to the database can see that two sessions come from the same address, with no address. The API gives it to nobody, also not in the queue of the moderator. |
 | `is_demo` | `true` only for seed data. Its default is `false`, so a real event is `false`. Each table of the API has this column. | All tables of the API keep the same flag for the demo fixtures. The seed adds no visit events. |
 | `created_at` | The time of the event | The features `events_per_minute`, `median_gap_seconds` and `gap_cv`, and the retention. |
 
