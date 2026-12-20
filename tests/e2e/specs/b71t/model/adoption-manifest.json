@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "file": "adoption-test.weights.json",
+  "file": "adoption-test.json",
   "sha256": "6a003b7c95a6f2a3d0a95747d1b5d6a8fd56960d6dbf60d0ecddb93eed4ffe5c",
   "note": "B-71 e2e test model, not trained on data: each dog of the neutral age is a high wait, each cat is not."
 }
