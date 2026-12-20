@@ -106,4 +106,4 @@ def score(model: Model, features: dict[str, float]) -> float:
 
 def flag(model: Model, features: dict[str, float]) -> bool:
     """True when the moderator must look at the session. It never blocks anything."""
-    return score(model, features) >= model["threshold"]
+    return score(model, features) >= float(model["threshold"])
