@@ -100,26 +100,27 @@
 }
 
 .story-scene-text {
-  color: var(--story-text);
+  color: var(--pk-color-story-text);
   font-size: 0.875rem;
   line-height: 1.5;
 }
 
+/* The 1px line of the current scene is decoration in the default theme, as the footer line (#2963). */
 .story-scenes .story-scene--now {
-  padding: 0.875rem 1.125rem 1rem;
-  border: 1px solid var(--story-now-border);
+  padding: calc(0.875rem + 1px) calc(1.125rem + 1px) calc(1rem + 1px);
   border-radius: 0.625rem;
-  background: var(--story-now-bg);
+  box-shadow: inset 0 0 0 1px var(--pk-color-scene-border);
+  background: var(--pk-color-scene-surface);
 }
 
 .story-scene--now .story-scene-text,
 .story-scene--next .story-scene-title {
-  color: var(--story-light);
+  color: var(--pk-color-light);
 }
 
 .story-scene--next .story-scene-meta,
 .story-scene--next .story-scene-text {
-  color: var(--story-dim);
+  color: var(--pk-color-dim);
 }
 
 @media (min-width: 48rem) {
@@ -145,17 +146,17 @@
   }
 }
 
-/* The high-contrast theme: black text on white, the photo fades to white, and the scene borders are black. */
+/* The high-contrast theme: black text on white, a white veil on the photo at each width, and black borders. */
 [data-theme="high-contrast"] .discover-story {
-  --story-bg: var(--pk-color-surface);
   --story-shade: 255, 255, 255;
-  --story-text: var(--pk-color-foreground);
-  --story-light: var(--pk-color-foreground);
-  --story-dim: var(--pk-color-foreground-muted);
-  --story-top: var(--pk-color-foreground);
-  --story-ok: var(--pk-color-success);
-  --story-now-bg: var(--pk-color-surface);
-  --story-now-border: var(--pk-color-border);
+  --story-veil: 0.7;
   --story-track: var(--pk-color-border);
   --story-ring: var(--pk-color-border);
+}
+
+/* In the high-contrast theme the line of the current scene is a real black border. */
+[data-theme="high-contrast"] .story-scenes .story-scene--now {
+  padding: 0.875rem 1.125rem 1rem;
+  border: 1px solid var(--pk-color-scene-border);
+  box-shadow: none;
 }

@@ -2,6 +2,7 @@
 export * from "./colorTokens";
 export * from "./contrastKinds";
 export * from "./contrastPairs";
+export * from "./discoverPairs";
 export * from "./scales";
 export * from "./themeCss";
 export * from "./themes";

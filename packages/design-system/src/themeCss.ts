@@ -1,5 +1,6 @@
 import { darkSectionTheme } from "./themes/darkSection";
 import { defaultTheme } from "./themes/default";
+import { discoverColors, discoverHighContrast } from "./themes/discover";
 import { highContrastTheme } from "./themes/highContrast";
 import { fontDisplay, fontFamily, fontMono, sizes } from "./scales";
 
@@ -13,11 +14,12 @@ const declarations = (values: Record<string, string>, name: (token: string) => s
 
 /**
  * The CSS custom properties for each theme. The default theme is on :root. A dark section (class pk-dark) gets the
- * dark section colours, but in the high-contrast theme it keeps the high-contrast colours.
+ * dark section colours (with the extra Discover colours), but in the high-contrast theme it keeps the high-contrast
+ * colours.
  */
 export function themeCss(): string {
   const root = `:root{${declarations(defaultTheme, cssName)}${declarations(sizes, sizeName)}--pk-font-family:${fontFamily};--pk-font-display:${fontDisplay};--pk-font-mono:${fontMono};}`;
-  const dark = `.pk-dark{${declarations(darkSectionTheme, cssName)}}`;
-  const highContrast = declarations(highContrastTheme, cssName);
+  const dark = `.pk-dark{${declarations({ ...darkSectionTheme, ...discoverColors }, cssName)}}`;
+  const highContrast = declarations({ ...highContrastTheme, ...discoverHighContrast }, cssName);
   return `${root}${dark}[data-theme="high-contrast"]{${highContrast}}[data-theme="high-contrast"] .pk-dark{${highContrast}}`;
 }

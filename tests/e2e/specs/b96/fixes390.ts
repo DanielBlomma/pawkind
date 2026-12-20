@@ -1,14 +1,14 @@
 import type { Page } from "@playwright/test";
 
-const photo = "#story > div > div:nth-child(2) > div:first-child";
-const veil = (shade: string) => `{ content: ""; position: absolute; inset: 0; background: rgba(${shade}, 0.7); }`;
+import { heroVeil, storyVeil } from "./veil";
 
+const photo = "#story > div > div:nth-child(2) > div:first-child";
 /** The #2808 corrections of the artifact at 390 CSS px (orchestrator, plan-b96 T1). Each rule has its reason. */
 const css = `
 /* #2808 4.5:1 contrast: the hero text is on the photo, so a 70 % veil darkens it. */
-section:first-of-type > div[aria-hidden] > div::after ${veil("7, 23, 15")}
+section:first-of-type > div[aria-hidden] > div { ${heroVeil} }
 /* #2808 4.5:1 contrast: the same veil on the Chapter 01 photo. */
-${photo} > div:nth-child(2)::after ${veil("0, 0, 0")}
+${photo} > div:nth-child(2) { ${storyVeil} }
 /* #2808 no overlap: the panel texts are in the flow, so the photo box grows. */
 ${photo} {
   display: flex; flex-direction: column; justify-content: space-between; gap: 16px; padding: 24px 28px 26px;

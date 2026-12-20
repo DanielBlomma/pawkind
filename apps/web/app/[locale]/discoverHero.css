@@ -13,9 +13,6 @@
   /* Below 80rem the text is on the photo, so a veil darkens the whole photo for 4.5:1 text contrast (#2808). */
   --hero-veil: 0.7;
   --hero-shade: 7, 23, 15;
-  --hero-lead: #c9d6ce;
-  --hero-outline: #5a6359; /* The opaque colour that cream at 35 % shows on #07170F (#2808). */
-  --hero-live: #e35d3b;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -76,13 +73,13 @@
   margin: 0;
   background: var(--pk-color-surface-raised);
   padding: 0.1875rem 0.5rem;
-  border: 1px solid #7b7872;
+  border: 1px solid var(--pk-color-tag-border);
   border-radius: 0.25rem;
   font-family: var(--pk-font-mono);
   font-size: 0.75rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: #e3e8e4;
+  color: var(--pk-color-top);
 }
 
 .hero-demo {
@@ -120,6 +117,8 @@
   font-weight: 700;
   line-height: 0.98;
   letter-spacing: -0.035em;
+  /* A long Malay word with Larger text at 320 px breaks, and is not cut. */
+  overflow-wrap: anywhere;
 }
 
 .hero-accent {
@@ -129,7 +128,7 @@
 .hero-lead {
   max-width: 32.5rem;
   margin: 1.75rem 0 0;
-  color: var(--hero-lead);
+  color: var(--pk-color-lead);
   font-size: 1.1875rem;
   line-height: 1.6;
 }
@@ -163,7 +162,7 @@
   align-items: center;
   gap: 0.625rem;
   padding: 1rem 1.625rem;
-  border: 1px solid var(--hero-outline);
+  border: 1px solid var(--pk-color-outline); /* 3:1 on the hero, not the 35 % cream of the artifact (#2808). */
   color: var(--pk-color-foreground);
   font-weight: 500;
 }
@@ -197,19 +196,24 @@
 }
 
 .live-dot {
-  color: var(--hero-live, #e35d3b);
+  color: var(--pk-color-live);
   animation: pk-blink 1.6s ease infinite;
 }
 
+/* The zoom of the artifact (scale 1.12) as a view box of the photo, so the box stays in the page while it zooms. */
 @keyframes pk-zoom {
   from {
-    transform: scale(1.12);
+    object-view-box: inset(5.357%);
+  }
+
+  to {
+    object-view-box: inset(0);
   }
 }
 
+/* The rise of the artifact with no fade: the text always has its full contrast (#2808). */
 @keyframes pk-rise {
   from {
-    opacity: 0;
     transform: translateY(1.75rem);
   }
 }
@@ -220,18 +224,14 @@
   }
 }
 
-/* The high-contrast theme: black text on white, the photo fades to white, and each border is black. */
+/* The high-contrast theme: black text on white, the photo has a white veil at each width, and each border is black. */
 [data-theme="high-contrast"] .discover-hero {
   --hero-shade: 255, 255, 255;
-  --hero-lead: var(--pk-color-foreground);
-  --hero-outline: var(--pk-color-border);
-  --hero-live: var(--pk-color-danger);
+  --hero-veil: 0.7;
 }
 
 [data-theme="high-contrast"] .demo-tag {
-  border-color: var(--pk-color-border);
   background: var(--pk-color-surface);
-  color: var(--pk-color-foreground);
 }
 
 [data-theme="high-contrast"] .hero-bar {
