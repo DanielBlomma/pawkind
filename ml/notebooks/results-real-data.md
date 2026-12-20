@@ -1,4 +1,4 @@
-# Results on the real Pawpularity data
+# Results on the real competition data
 
 Date of the run: 2026-12-18. Both notebooks ran with the README command, in a new Docker
 container (Python 3.12.12, the locked dependencies of `ml/uv.lock`) on a new clone of the
@@ -99,3 +99,60 @@ numbers. For example, `Action` = 1 has only 12 test photos, and there the photo 
 The model file `photo-ridge-1.0.0.weights.json` has the SHA-256
 `ef4a394710635955f13cb8604083ef7af82b8daeaeca3790071645bb4df698ab`. It is not in git.
 `ml/models/manifest.json` records the version, the hash, the pretrained model and the metrics.
+
+## Notebook 04 (adoption-wait model)
+
+Date of the run: 2026-12-20, at commit 41a0bb3, in a Docker container with Python 3.12.16 and the
+locked dependencies. Notebook 04 ran with the README command and ended with exit 0. The data is
+`train/train.csv` of the folder `petfinder-adoption-prediction`: 14993 animals from 5595 rescuers.
+The split is by `RescuerID` with the seed 2024, and the group check passed: each rescuer is in one
+set only.
+
+| Set        | Animals | Rescuers |
+| ---------- | ------: | -------: |
+| train      |   10502 |     3998 |
+| validation |    2243 |      872 |
+| test       |    2248 |      725 |
+
+The model uses only the species, the age in months, the story text, the number of photos and the
+photo score of B-29. The photo score makes the model better on validation (QWK 0.2975 with it
+against 0.2139 without it), so the model uses it. The photo scores of the 14652 first photos took
+1467 s on 4 CPU cores. The validation set selected alpha 30.
+
+Held-out test set (n = 2248), with bootstrap 95 % intervals (2000 samples of whole rescuers,
+seed 2024):
+
+| Model                  |   QWK | QWK 95 % interval | Accuracy | Accuracy 95 % interval |
+| ---------------------- | ----: | ----------------- | -------: | ---------------------- |
+| most frequent class    | 0.000 | 0.000 – 0.000     |    0.284 | 0.186 – 0.395          |
+| species and age rule   | 0.171 | 0.099 – 0.234     |    0.354 | 0.322 – 0.396          |
+| adoption model (ridge) | 0.375 | 0.296 – 0.453     |    0.358 | 0.318 – 0.411          |
+
+Verdict of the notebook: the model is better than the best baseline (the species and age rule).
+Its test QWK is 0.375 against 0.171, and the 95 % intervals of the two QWK values do not overlap.
+The accuracy is almost the same (0.358 against 0.354). Thus the model puts the animals in a
+better order of wait, but it does not find the exact class more often.
+
+Errors on the test set (accuracy and mean absolute error in classes):
+
+| Group        | Value        |    n | Model accuracy | Model MAE | Rule accuracy | Rule MAE |
+| ------------ | ------------ | ---: | -------------: | --------: | ------------: | -------: |
+| species      | cat          |  854 |          0.348 |     0.950 |         0.348 |    1.090 |
+| species      | dog          | 1394 |          0.364 |     0.954 |         0.357 |    1.006 |
+| age group    | 0-3 months   | 1259 |          0.312 |     0.974 |         0.313 |    0.904 |
+| age group    | 4-12 months  |  647 |          0.400 |     0.935 |         0.385 |    1.244 |
+| age group    | 1-3 years    |  231 |          0.472 |     0.887 |         0.506 |    1.043 |
+| age group    | over 3 years |  111 |          0.387 |     0.946 |         0.315 |    1.351 |
+
+Limits: for the youngest animals (0-3 months), the model has a larger MAE than the rule. The
+group "over 3 years" has only 111 test animals, so its numbers are uncertain.
+
+A high predicted wait is the predicted class 4 (no adoption after 100 days). On the test set, the
+model gives it to 32.9 % of the animals; 46.8 % of these are truly class 4 (precision), and it
+finds 54.1 % of the true class 4 animals (recall). PawKind uses it only for the label "Needs
+extra help", never to hide or move down a campaign.
+
+The model file `adoption-ridge-1.0.0.weights.json` has the SHA-256
+`12b9611fc0fb3ec7271a63a86fb573739a74c93e331abe0cac387fb1348fc3e9`. It is not in git.
+`ml/models/adoption-manifest.json` records the version, the hash, the features, the high-wait
+class and the test metrics.
