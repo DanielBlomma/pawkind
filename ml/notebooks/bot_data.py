@@ -8,8 +8,9 @@ No real visitor and no real traffic is in the log. Each session type in TYPES gi
   base * exp(gap[2] * z), with z from a normal distribution. A small gap[2] gives a
   regular rhythm. A large gap[2] gives the irregular rhythm of a human.
 - kinds: the probability of a click, a share and a donation for each event.
-- switch: the probability that the next event is on a new campaign. Humans go more to
-  the popular campaigns. Bots select each campaign with the same probability.
+- switch: the probability that the generator selects a campaign from the full list for the
+  next event. The selected campaign can equal the previous campaign. Humans go more to the
+  popular campaigns. Bots select each campaign with the same probability.
 - amounts: "human" draws each donation from the usual amounts. "fixed" draws one small
   amount for the session and uses it for each donation.
 - agents: the user agent strings of the type.
