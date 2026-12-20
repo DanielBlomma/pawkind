@@ -316,8 +316,6 @@ jobs:
 - `workflows`: lint, format check, type check and database tests of `services/workflows`, with
   a PostgreSQL 16 service.
 - `ml`: lint, format check and unit tests of `ml`. The CI does not download the Kaggle data.
-- `e2e`: Playwright and axe-core tests of `tests/e2e` in Chromium, against the API with the
-  demo data, the worker and a PostgreSQL 16 service.
 
 A job fails when a step fails, for example a lint error or a failing test.
 
@@ -339,7 +337,7 @@ Go to **Settings → Branches** (or **Settings → Rules → Rulesets**) and add
 1. Require a pull request before merging.
 2. Require 1 approval.
 3. Dismiss stale pull request approvals when new commits are pushed.
-4. Require status checks to pass before merging. Select the checks `web`, `api`, `workflows`, `ml` and `e2e`.
+4. Require status checks to pass before merging. Select the checks `web`, `api`, `workflows` and `ml`.
    GitHub shows the checks after the CI has run one time.
 5. Require branches to be up to date before merging.
 6. Require conversation resolution before merging.
