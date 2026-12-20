@@ -76,10 +76,14 @@ def gap_features(times: Sequence[float]) -> dict[str, float]:
 
 def session_features(events: Sequence[Event], user_agent: str | None) -> dict[str, float]:
     """The values of FEATURES for one session with one or more events."""
+    return class_features(events, ua_class(user_agent))
+
+
+def class_features(events: Sequence[Event], kind: str) -> dict[str, float]:
+    """session_features with the user agent class. The API keeps only the class (B-72)."""
     times = sorted(float(e["time"]) for e in events)
     amounts = [e["amount"] for e in events if e["kind"] == "donation"]
     repeated = (len(amounts) - len(set(amounts))) / len(amounts) if amounts else 0.0
-    kind = ua_class(user_agent)
     return gap_features(times) | {
         "repeated_amount_share": repeated,
         "campaign_count": float(len({e["campaign"] for e in events})),
