@@ -49,7 +49,7 @@ export default async function LocaleLayout({ children, params }: Props) {
   setRequestLocale(locale);
 
   return (
-    // The settings script sets data attributes before React loads, so React must not warn about them.
+    // The settings script sets data attributes before React loads.
     <html lang={locale} suppressHydrationWarning>
       <head>
         <style>{themeCss()}</style>
