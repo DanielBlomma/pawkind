@@ -82,6 +82,7 @@ class QueueCampaign(Strict):
     purpose: dict[str, str] | None  # The care purpose.
     verification: dict[str, str] | None
     story: dict[str, str] | None
+    needs_extra_help: bool  # The adoption-wait model predicts a high wait (B-71).
     evidence: list[EvidenceOut]
     reports: list[ReportOut]  # The open reports, oldest first.
 
