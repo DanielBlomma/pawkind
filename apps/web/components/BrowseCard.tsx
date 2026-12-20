@@ -14,7 +14,12 @@ export function BrowseCard({ view: { campaign, animal, shelter }, locale }: { vi
       {/* A mock drawing of the species. It gives no information that the text does not give, so it is decorative. */}
       <Image className="browse-image" src={animal.image} alt="" width={160} height={90} unoptimized />
       <h2 className="browse-name">
-        <Link href={`/campaigns/${campaign.id}`} className="pk-link browse-link">
+        <Link
+          href={`/campaigns/${campaign.id}`}
+          className="pk-link browse-link"
+          data-visit="click"
+          data-campaign={campaign.id}
+        >
           {campaign.name[locale]}
         </Link>
       </h2>

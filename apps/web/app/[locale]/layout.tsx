@@ -19,6 +19,7 @@ import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { AppShell } from "../../components/AppShell";
+import { VisitEvents } from "../../components/VisitEvents";
 import { routing } from "../../i18n/routing";
 import { settingsScript } from "../../lib/settings";
 
@@ -54,6 +55,7 @@ export default async function LocaleLayout({ children, params }: Props) {
       <body>
         <NextIntlClientProvider>
           <AppShell>{children}</AppShell>
+          <VisitEvents />
         </NextIntlClientProvider>
       </body>
     </html>

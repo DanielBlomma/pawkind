@@ -28,7 +28,12 @@ export function CampaignHero({ view: { campaign, animal, shelter } }: { view: De
       <div className="campaign-progress">
         <CampaignProgress campaign={campaign} />
       </div>
-      <Link href={`/campaigns/${campaign.id}/donate`} className="pk-button pk-button--primary campaign-donate">
+      <Link
+        href={`/campaigns/${campaign.id}/donate`}
+        className="pk-button pk-button--primary campaign-donate"
+        data-visit="click"
+        data-campaign={campaign.id}
+      >
         {t("Campaign.donate", { animal: animal.name })}
       </Link>
     </>

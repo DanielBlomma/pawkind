@@ -1,0 +1,26 @@
+import { forwardVisit } from "../../../lib/visitHeaders";
+
+const kinds = ["click", "share"];
+
+/**
+ * One anonymous visit event of the browser (components/VisitEvents.tsx) to POST /events of the API. The answer is
+ * always 204, so an event never gives the visitor an error or a wait.
+ */
+export async function POST(request: Request) {
+  try {
+    const { kind, campaignId, session } = await request.json();
+    const visit = forwardVisit(session, request.headers);
+    if (visit["X-Visit-Session"] && kinds.includes(kind) && typeof campaignId === "string") {
+      await fetch(`${process.env.API_URL}/events`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...visit },
+        body: JSON.stringify({ kind, campaign_id: campaignId }),
+        cache: "no-store",
+        signal: AbortSignal.timeout(5000),
+      });
+    }
+  } catch {
+    // The event is lost. Nothing waits for it.
+  }
+  return new Response(null, { status: 204 });
+}

@@ -14,7 +14,7 @@ export function ShareLinks({ text, url }: { text: string; url: string }) {
       {links.map(([name, href]) => (
         // noreferrer: the receipt URL has the receipt reference, so the social network must not get it.
         <li key={href}>
-          <a href={href} rel="noreferrer" className="pk-link campaign-text-link">
+          <a href={href} rel="noreferrer" className="pk-link campaign-text-link" data-visit="share">
             {name}
           </a>
         </li>
