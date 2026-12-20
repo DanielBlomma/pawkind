@@ -1,4 +1,4 @@
-"""B-77 T2 (tester): the API accepts only the species cat and dog (#2742), also in the edge cases."""
+"""B-77 T2 (tester): the API accepts only the species cat and dog (#2742), also in edge cases."""
 
 from typing import Any
 
@@ -10,7 +10,8 @@ from sqlalchemy.orm import Session
 from app.db.models import Animal
 from tests.api.shelter_campaigns import FACTS, SHELTER, counts, create, member
 
-WRONG: list[Any] = ["rabbit", "Rabbit", "RABBIT", "arnab", "", " ", "other", "hamster", "Cat", "dog "]
+WRONG: list[Any] = ["rabbit", "Rabbit", "RABBIT", "arnab", "", " ", "other", "hamster", "Cat"]
+WRONG += ["dog "]
 
 
 @pytest.mark.parametrize("species", WRONG)
