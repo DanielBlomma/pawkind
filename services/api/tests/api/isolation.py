@@ -16,6 +16,8 @@ from starlette.routing import Mount
 from app.auth.scope import DEMO_SHELTER, shelter_scope
 from tests.api.isolation_campaigns import CAMPAIGN_CHECKS
 from tests.api.isolation_photos import PHOTO_CHECKS
+from tests.api.isolation_provenance import provenance_check
+from tests.api.isolation_updates import updates_check
 from tests.api.login import client_of
 from tests.api.signup import new_shelter
 from tests.api.test_shelter_donations_tenant import OWNER, SHELTERS
@@ -86,4 +88,6 @@ ISOLATION_CHECKS: dict[str, Check] = {
     "POST /shelters/{shelter_id}/publish": publish_check,
     **CAMPAIGN_CHECKS,
     **PHOTO_CHECKS,
+    "POST /shelters/{shelter_id}/campaigns/{campaign_id}/updates": updates_check,
+    "GET /shelters/{shelter_id}/campaigns/{campaign_id}/provenance": provenance_check,
 }

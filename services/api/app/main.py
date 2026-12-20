@@ -12,6 +12,8 @@ from app.donations.routes import router as donations_router
 from app.moderation.reports import router as reports_router
 from app.moderation.routes import router as moderation_router
 from app.photos.routes import router as photos_router
+from app.provenance.routes import router as provenance_router
+from app.shelter_campaigns.drafts import router as shelter_drafts_router
 from app.shelter_campaigns.routes import router as shelter_campaigns_router
 from app.shelters.routes import router as shelters_router
 from app.sponsorships.routes import router as sponsorships_router
@@ -22,9 +24,11 @@ app.include_router(signup_router)
 app.include_router(campaigns_router)
 app.include_router(donations_router)
 app.include_router(moderation_router)
+app.include_router(provenance_router)
 app.include_router(reports_router)
 app.include_router(shelters_router)
 app.include_router(shelter_campaigns_router)
+app.include_router(shelter_drafts_router)
 app.include_router(photos_router)
 app.include_router(sponsorships_router)
 

@@ -43,7 +43,7 @@ def test_the_queue_has_the_new_shelters_and_the_campaigns_in_review(
         600,
     )
     assert campaign["shelter"] == {"id": "paws-haven-kl", "name": "Paws Haven KL"}
-    assert campaign["animal"] == {"name": "Gebu", "species": "rabbit"}
+    assert campaign["animal"] == {"name": "Gebu", "species": "dog"}
     assert set(campaign["purpose"]) == {"en", "ms"}
     assert [(e["uri"], e["content_type"]) for e in campaign["evidence"]] == [
         (uri, "application/pdf")

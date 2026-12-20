@@ -7,7 +7,7 @@ from pydantic import BaseModel, ConfigDict
 
 # The same values as apps/web/lib/demoTypes.ts.
 Locale = Literal["en", "ms"]
-Species = Literal["cat", "dog", "rabbit"]
+Species = Literal["cat", "dog"]
 Location = Literal["kuala-lumpur", "selangor", "penang", "johor"]
 Cause = Literal["medical", "food", "sterilisation", "rescue"]
 
@@ -47,6 +47,8 @@ class CampaignCard(Strict):
     target: float  # MYR
     raised: float  # MYR
     verified: bool  # The need has a verification source.
+    # The adoption-wait model predicts a high wait (B-71). Only a label: it never hides or moves.
+    needs_extra_help: bool
     animal: AnimalOut
     shelter: ShelterOut
 
@@ -54,6 +56,8 @@ class CampaignCard(Strict):
 class UpdateOut(Strict):
     date: date
     text: LocalText
+    # The language of the shelter (B-32), or null for an update with a text in each language.
+    locale: Locale | None
 
 
 class CampaignDetail(CampaignCard):

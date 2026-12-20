@@ -17,12 +17,14 @@ from app.db.session import get_session
 from app.shelter_campaigns import queries
 from app.shelter_campaigns.schemas import (
     EditIn,
-    Facts,
     NewCampaignIn,
     Parts,
     PublishIn,
     RevisionOut,
     ShelterCampaign,
+    ShelterUpdate,
+    StoredFacts,
+    UpdateIn,
 )
 
 router = APIRouter(prefix="/shelters/{shelter_id}/campaigns", tags=["shelter campaigns"])
@@ -38,6 +40,11 @@ WRITE: Responses = {
     403: {"model": ErrorOut, "description": "Not of this shelter, or the shelter is not approved."},
     404: {"model": ErrorOut, "description": "The shelter has no such campaign."},
     409: {"model": ErrorOut, "description": "Not a draft, or not the newest revision."},
+}
+UPDATE: Responses = {
+    **WRITE,
+    409: {"model": ErrorOut, "description": "The campaign is not published."},
+    422: {"description": "No approval (approved is not true), or the text is not valid."},
 }
 
 
@@ -63,7 +70,7 @@ def out(campaign: Campaign, revision: CampaignRevision) -> ShelterCampaign:
         status=campaign.status,  # type: ignore[arg-type]
         created_at=campaign.created_at,
         locale=content["locale"],
-        facts=Facts.model_validate(content["facts"]),
+        facts=StoredFacts.model_validate(content["facts"]),
         revision=RevisionOut(
             number=revision.number,
             parts=Parts.model_validate(content["parts"]),
@@ -142,5 +149,21 @@ def publish_campaign(
     queries.audit(session, member, "campaign.publish", last)
     session.flush()
     result = out(campaign, last)
+    session.commit()
+    return result
+
+
+@router.post("/{campaign_id}/updates", status_code=201, responses=UPDATE)
+def add_update(
+    shelter: ShelterScope, member: Writer, campaign_id: str, body: UpdateIn, session: SessionDep
+) -> ShelterUpdate:
+    """Keep a progress update that the member approved after the preview (B-32, #2330). Only a
+    published campaign gets updates. The public campaign page (GET /campaigns/{id}) shows it.
+    """
+    campaign = found(session, shelter, campaign_id, lock=True)
+    if campaign.status != "published":
+        raise HTTPException(status_code=409, detail="Only a published campaign gets updates")
+    update = queries.add_update(session, member, campaign, body)
+    result = ShelterUpdate(date=update.published_on, locale=body.locale, text=body.text)
     session.commit()
     return result

@@ -1,15 +1,26 @@
 """The database work of the campaign endpoints of a shelter (B-22). Each query is scoped by the
-shelter. Each change adds one CampaignRevision or changes the status, and one AuditEvent.
+shelter. Each change adds one CampaignRevision, changes the status or adds one approved
+ProgressUpdate (B-32), and adds one AuditEvent.
 """
 
+from datetime import datetime, timedelta, timezone
 from typing import Any
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.auth.accounts import new_slug
-from app.db.models import Animal, AuditEvent, Campaign, CampaignRevision, Member, Shelter
-from app.shelter_campaigns.schemas import Facts, NewCampaignIn, Parts
+from app.db.models import (
+    Animal,
+    AuditEvent,
+    Campaign,
+    CampaignRevision,
+    Evidence,
+    Member,
+    ProgressUpdate,
+    Shelter,
+)
+from app.shelter_campaigns.schemas import NewCampaignIn, Parts, StoredFacts, UpdateIn
 from app.shelter_campaigns.template import make_draft
 
 
@@ -83,8 +94,8 @@ def add_revision(
 
 
 def create(session: Session, member: Member, body: NewCampaignIn) -> Campaign:
-    """A new draft from the facts, with revision 1 from the template of the prototype. Edited
-    parts that are not the template become revision 2, with its own audit event.
+    """A new draft from the facts and its evidence row, with revision 1 from the template of the
+    prototype. Edited parts that are not the template become revision 2, with its own audit event.
     """
     facts = body.facts
     animal = Animal(shelter_id=member.shelter_id, name=facts.animal_name, species=facts.species)
@@ -100,6 +111,16 @@ def create(session: Session, member: Member, body: NewCampaignIn) -> Campaign:
     )
     session.add(campaign)
     session.flush()
+    # Only the name and the type (#2715). Facts never change after create, so this one row is the
+    # evidence of each revision in the review queue (B-83).
+    session.add(
+        Evidence(
+            shelter_id=member.shelter_id,
+            campaign_id=campaign.id,
+            uri=facts.evidence.name,
+            content_type=facts.evidence.type,
+        )
+    )
     parts = make_draft(body.locale, facts)
     add_revision(session, member, campaign, content(body.locale, facts, parts), "campaign.create")
     if body.parts is not None and body.parts != parts:
@@ -108,7 +129,7 @@ def create(session: Session, member: Member, body: NewCampaignIn) -> Campaign:
     return campaign
 
 
-def content(locale: str, facts: Facts, parts: Parts) -> dict[str, Any]:
+def content(locale: str, facts: StoredFacts, parts: Parts) -> dict[str, Any]:
     """The JSON of a revision: the locale, the source facts and the text."""
     return {
         "locale": locale,
@@ -133,3 +154,31 @@ def listed(session: Session, shelter_slug: str) -> list[tuple[Campaign, Campaign
         .order_by(Campaign.created_at.desc(), Campaign.id.desc())
     )
     return [(campaign, revision) for campaign, revision in session.execute(query)]
+
+
+# Malaysia has no summer time, so the date of a publication is the date in UTC+8.
+MALAYSIA = timezone(timedelta(hours=8))
+
+
+def add_update(
+    session: Session, member: Member, campaign: Campaign, body: UpdateIn
+) -> ProgressUpdate:
+    """The approved update and its audit event: who approved it (the member) and when."""
+    update = ProgressUpdate(
+        shelter_id=campaign.shelter_id,
+        campaign_id=campaign.id,
+        published_on=datetime.now(MALAYSIA).date(),
+        text={body.locale: body.text},
+    )
+    session.add(update)
+    session.flush()
+    session.add(
+        AuditEvent(
+            shelter_id=member.shelter_id,
+            actor_member_id=member.id,
+            action="update.approve",
+            target_type="progress_update",
+            target_id=update.id,
+        )
+    )
+    return update

@@ -21,19 +21,27 @@ def run_reset_command(url: URL) -> str:
     return done.stdout.decode()
 
 
+def add_donation(session: Session, slug: str, amount: int) -> None:
+    """A donation as the prototype records it (is_demo false)."""
+    campaign = session.get_one(Campaign, demo_id("campaign", slug))
+    session.add(
+        DonationSimulation(
+            shelter_id=campaign.shelter_id,
+            campaign_id=campaign.id,
+            amount=Decimal(amount),
+            idempotency_key=uuid.uuid4(),
+        )
+    )
+
+
 def add_session_records(engine: Engine) -> None:
-    """Records as the prototype adds them (is_demo false), and one demo sponsorship."""
+    """Records as the prototype adds them (is_demo false) on two campaigns of two shelters,
+    and one demo sponsorship."""
     milo = demo_id("campaign", "milo-vaccines")
     with Session(engine) as session, session.begin():
-        shelter_id = session.get_one(Campaign, milo).shelter_id
-        session.add(
-            DonationSimulation(
-                shelter_id=shelter_id,
-                campaign_id=milo,
-                amount=Decimal(25),
-                idempotency_key=uuid.uuid4(),
-            )
-        )
+        add_donation(session, "milo-vaccines", 25)
+        add_donation(session, "bella-leg-surgery", 40)
+        add_donation(session, "bella-leg-surgery", 10)
         session.add(
             SponsorPreference(
                 amount=Decimal(500), campaign_ids=[milo], idempotency_key=uuid.uuid4()
@@ -48,24 +56,35 @@ def counts(engine: Engine) -> dict[str, int]:
         return {t.name: session.scalar(select(func.count()).select_from(t)) or 0 for t in tables}
 
 
-def raised(engine: Engine) -> Decimal:
+def raised(engine: Engine) -> dict[str, Decimal]:
+    """The raised amount of each campaign, by slug."""
     with Session(engine) as session:
-        return session.get_one(Campaign, demo_id("campaign", "milo-vaccines")).raised_amount
+        return {c.slug: c.raised_amount for c in session.scalars(select(Campaign))}
+
+
+def demo_donations(engine: Engine) -> list[tuple[uuid.UUID, Decimal]]:
+    with Session(engine) as session:
+        query = select(DonationSimulation).where(DonationSimulation.is_demo)
+        return sorted((d.id, d.amount) for d in session.scalars(query))
 
 
 def test_the_reset_deletes_only_the_records_of_the_prototype(
     migrated_db: URL, engine: Engine
 ) -> None:
     run_seed_command(migrated_db)
+    seed_raised = raised(engine)
+    seed_donations = demo_donations(engine)
     add_session_records(engine)
     before = counts(engine)
-    assert raised(engine) == Decimal("145.00")
+    session_raised = raised(engine)
+    assert session_raised["milo-vaccines"] == seed_raised["milo-vaccines"] + 25
+    assert session_raised["bella-leg-surgery"] == seed_raised["bella-leg-surgery"] + 50
 
     output = run_reset_command(migrated_db)
 
-    assert output == "Deleted 1 simulated donations and 1 simulated sponsorships.\n"
+    assert output == "Deleted 3 simulated donations and 1 simulated sponsorships.\n"
     after = counts(engine)
-    assert after["donation_simulations"] == before["donation_simulations"] - 1
+    assert after["donation_simulations"] == before["donation_simulations"] - 3
     assert after["sponsor_preferences"] == before["sponsor_preferences"] - 1 == 1
     other = {name for name in before if name not in ("donation_simulations", "sponsor_preferences")}
     assert {name: after[name] for name in other} == {name: before[name] for name in other}
@@ -73,4 +92,6 @@ def test_the_reset_deletes_only_the_records_of_the_prototype(
         for model in (DonationSimulation, SponsorPreference):
             not_demo = select(func.count()).select_from(model).where(~model.is_demo)
             assert session.scalar(not_demo) == 0
-    assert raised(engine) == Decimal("120.00")
+    assert raised(engine) == seed_raised
+    assert seed_raised["milo-vaccines"] == Decimal("120.00")
+    assert demo_donations(engine) == seed_donations != []

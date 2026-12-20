@@ -1,4 +1,4 @@
-"""B-25 criterion 1: the steps of the deploy job in .github/workflows/deploy.yml, with mock gh, gcloud and docker.
+"""B-25 criterion 1 and B-81 criteria 1 and 3: the steps of the deploy job in .github/workflows/deploy.yml, with mock gh, gcloud and docker.
 
 The test runs each "run" step as GitHub does (bash -e, GITHUB_ENV, GITHUB_OUTPUT) and stops at the first failed
 step. The mocks write each command to a log. The smoke check is the real infra/smoke-check.sh against the running
@@ -35,7 +35,10 @@ EXPR = {
     "vars.GCP_PROJECT_ID": "proj-x",
     "github.event.workflow_run.head_sha": SHA,
     "github.token": "dummy",
+    "vars.GEMINI_SECRET_EXISTS": "",
 }
+DB_SECRET = "PGPASSWORD=pawkind-db-password:latest"
+KEY_SECRET = "GEMINI_API_KEY=gemini-api-key:latest"
 
 
 def expand(value):
@@ -53,8 +56,9 @@ def read_pairs(path):
     return dict(line.split("=", 1) for line in lines if "=" in line)
 
 
-def run_job(tmp, main_sha=SHA, gh_fail="", migrate_exit="0", web=WEB):
+def run_job(tmp, main_sha=SHA, gh_fail="", migrate_exit="0", web=WEB, gemini=""):
     """Runs the deploy job. Gives (success, the logged commands, the step summary)."""
+    EXPR["vars.GEMINI_SECRET_EXISTS"] = gemini
     tmp = Path(tmp)
     mock = tmp / "bin"
     mock.mkdir(exist_ok=True)
@@ -64,12 +68,14 @@ def run_job(tmp, main_sha=SHA, gh_fail="", migrate_exit="0", web=WEB):
     files = {k: tmp / k for k in ("GITHUB_ENV", "GITHUB_OUTPUT", "GITHUB_STEP_SUMMARY", "calls")}
     for path in files.values():
         path.write_text("")
-    env = {**os.environ, "PATH": f"{mock}:{os.environ['PATH']}", "CALLS": str(files["calls"])}
+    # B-81: no secret of the host goes into the mock deploy: only PATH and HOME of the host, and test values.
+    host = {k: os.environ[k] for k in ("PATH", "HOME") if k in os.environ}
+    env = {**host, "PATH": f"{mock}:{os.environ['PATH']}", "CALLS": str(files["calls"])}
     env |= {k: str(v) for k, v in files.items() if k.startswith("GITHUB")}
     env |= {"GITHUB_REPOSITORY": "Danielblomma/pawkind", "MAIN_SHA": main_sha, "GH_FAIL": gh_fail}
     env |= {"MIGRATE_EXIT": migrate_exit, "MOCK_API": API, "MOCK_WEB": web}
     env |= {k: expand(v) for k, v in {**flow["env"], **job["env"]}.items()}
-    outputs, ok = {}, True
+    outputs, ok, printed = {}, True, []
     for step in job["steps"]:
         gate = step.get("if")
         if gate not in (None, GATE):
@@ -84,11 +90,13 @@ def run_job(tmp, main_sha=SHA, gh_fail="", migrate_exit="0", web=WEB):
         step_env = {**env, **read_pairs(files["GITHUB_ENV"])}
         step_env |= {k: expand(v) for k, v in step.get("env", {}).items()}
         result = subprocess.run(["bash", "--noprofile", "--norc", "-eo", "pipefail", "-c", step["run"]], env=step_env, capture_output=True, text=True)
+        printed.append(f"## {step.get('name', '')}\n{result.stdout}\n## stderr\n{result.stderr}")
         outputs[step.get("id", "")] = read_pairs(files["GITHUB_OUTPUT"])
         if result.returncode != 0:
             ok = False
             break
-    return ok, files["calls"].read_text().splitlines(), files["GITHUB_STEP_SUMMARY"].read_text()
+    calls = files["calls"].read_text().splitlines()
+    return ok, calls, files["GITHUB_STEP_SUMMARY"].read_text(), "\n".join(printed)
 
 
 def index(calls, start):
@@ -96,13 +104,27 @@ def index(calls, start):
     return found[0] if len(found) == 1 else -1
 
 
-def check_full(calls, summary):
+def flags(call):
+    """The value of each --set-* flag of a gcloud command."""
+    return dict(re.findall(r"(--set-[a-z-]+) (\S+)", call))
+
+
+def same_database(migrate, api):
+    """B-81: the API service (and its worker) uses the Cloud SQL instance, the settings and the password of the
+    migrate job. The values must be equal, not only a part of the value."""
+    m, a = flags(migrate), flags(api)
+    same = all(k in m and m[k] == a.get(k) for k in ("--set-cloudsql-instances", "--set-env-vars"))
+    password = [s for s in m.get("--set-secrets", "").split(",") if s.startswith("PGPASSWORD=")]
+    return same and password == [DB_SECRET] and DB_SECRET in a.get("--set-secrets", "").split(",")
+
+
+def check_full(calls, summary, secrets=DB_SECRET):
     reg = "asia-southeast1-docker.pkg.dev/proj-x/pawkind"
     web_img, api_img = f"{reg}/web:{SHA}", f"{reg}/api:{SHA}"
     order = [
         f"uses actions/checkout@v7 {SHA}",
         f"docker build -f apps/web/Dockerfile -t {web_img} .",
-        f"docker build -t {api_img} services/api",
+        f"docker build --build-context workflows=services/workflows -t {api_img} services/api",
         f"docker push {web_img}",
         f"docker push {api_img}",
         f"gcloud run jobs deploy pawkind-migrate --region asia-southeast1 --image {api_img}",
@@ -116,6 +138,15 @@ def check_full(calls, summary):
     migrate = calls[places[5]] if places[5] >= 0 else ""
     if "--execute-now --wait" not in migrate or "/app/migrate-and-seed.sh" not in migrate:
         problems.append("the migrate job does not run and wait")
+    api = calls[places[6]] if places[6] >= 0 else ""
+    if not api.endswith(f"--set-secrets {secrets}"):
+        problems.append(f"the API does not get exactly the secrets {secrets}")
+    if "--min-instances 0 --max-instances 1 " not in api:
+        problems.append("the API (and its worker) is not min 0 and max 1 instance")
+    if "cpu-throttling" in api:
+        problems.append("the API deploy changes the CPU throttling (the local proof of criterion 2 has no throttling)")
+    if not same_database(migrate, api):
+        problems.append("the API and the worker do not use the database of the migrate job")
     if f"API_URL={API}" not in (calls[places[7]] if places[7] >= 0 else ""):
         problems.append("the web app does not get API_URL of the API")
     if f"Staging: {WEB} (API: {API}), commit {SHA}" not in summary:
@@ -125,7 +156,11 @@ def check_full(calls, summary):
 
 def case(name, want_ok, check, **kwargs):
     with tempfile.TemporaryDirectory() as tmp:
-        ok, calls, summary = run_job(tmp, **kwargs)
+        ok, calls, summary, printed = run_job(tmp, **kwargs)
+    if os.environ.get("CALLS_DIR"):  # B-81: keep the mock deploy commands and the step output, for k4-secrets.sh.
+        base = Path(os.environ["CALLS_DIR"], re.sub(r"\W+", "-", name)[:60])
+        base.with_suffix(".log").write_text("\n".join(calls) + "\n")
+        base.with_suffix(".out.log").write_text(printed + "\n")
     problems = [] if ok == want_ok else [f"job success {ok}, expected {want_ok}"]
     problems += check(calls, summary)
     print(f"{'FAIL' if problems else 'ok  '} {name}" + "".join(f"\n     {p}" for p in problems))
@@ -149,6 +184,9 @@ results = [
     on == {"workflow_run": {"workflows": ["CI"], "types": ["completed"]}}
     and yaml.safe_load(Path(".github/workflows/ci.yml").read_text())["name"] == "CI",
     case("newest commit: build, push, migrate, deploy API, deploy web, smoke check", True, check_full),
+    case("GEMINI_SECRET_EXISTS=true: the API and the worker get GEMINI_API_KEY from Secret Manager", True,
+         lambda c, s: check_full(c, s, f"{DB_SECRET},{KEY_SECRET}"), gemini="true"),
+    case("GEMINI_SECRET_EXISTS=yes (not true): no model key, the deploy does not fail", True, check_full, gemini="yes"),
     case("old commit (main is newer): no build and no deploy", True, no_cloud, main_sha="2" * 40),
     case("gh cannot read main: the job fails with no deploy", False, no_cloud, gh_fail="1"),
     case("migration fails: the job fails, no service deploy", False, no_service_deploy, migrate_exit="1"),

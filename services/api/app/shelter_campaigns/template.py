@@ -9,7 +9,7 @@ import re
 from decimal import Decimal
 
 from app.campaigns.schemas import Locale
-from app.shelter_campaigns.schemas import Facts, Parts
+from app.shelter_campaigns.schemas import Parts, StoredFacts
 
 TEMPLATES: dict[Locale, dict[str, str]] = {
     "en": {
@@ -42,9 +42,12 @@ def _fill(template: str, values: dict[str, str]) -> str:
     return FIELD.sub(lambda match: values[match.group(1)], template)
 
 
-def make_draft(locale: Locale, facts: Facts) -> Parts:
-    """The title, the story and the need. The age is in the story only when the shelter gave it."""
-    texts = TEMPLATES[locale]
+def make_draft(locale: Locale, facts: StoredFacts, texts: dict[str, str] | None = None) -> Parts:
+    """The title, the story and the need. The age is in the story only when the shelter gave it.
+
+    texts: another template with the same fields (the AI draft workflow of B-28 selects one).
+    """
+    texts = texts or TEMPLATES[locale]
     values = {
         "animal_name": facts.animal_name,
         "species": SPECIES[locale][facts.species],

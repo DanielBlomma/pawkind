@@ -27,7 +27,7 @@ export default async function ModerationPage({ params }: Props) {
   setRequestLocale(locale);
   const account = await sessionAccount();
   const t = await getTranslations("Moderation");
-  const error = <LoadError text="loadError" href="/moderation" />;
+  const error = <LoadError text="Moderation.loadError" href="/moderation" />;
   // Without an answer of the API, the page cannot know the role: an error state, not the login.
   if (account === "unavailable") {
     return (

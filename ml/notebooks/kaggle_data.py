@@ -1,4 +1,4 @@
-"""Download the Pawpularity data from the Fur Good competition on Kaggle.
+"""Download the Pawpularity and the adoption data from the Fur Good competition on Kaggle.
 
 The data is subject to the competition rules: non-commercial use for the
 competition only, and never commit it to the repository (docs/competition.md,
@@ -10,6 +10,7 @@ import contextlib
 import io
 import os
 import zipfile
+from collections.abc import Callable
 from pathlib import Path, PurePosixPath
 from typing import Any
 
@@ -23,6 +24,10 @@ RULES_URL = f"https://www.kaggle.com/competitions/{COMPETITION}/rules"
 # Kaggle allows only about 200 requests in a short time, so the notebook downloads the
 # full archive of the competition in one request and keeps only the files that it needs.
 PHOTOS = PurePosixPath(FOLDER, "train")
+# The adoption data of notebook 04: train.csv and the first photo of each animal.
+ADOPTION = "petfinder-adoption-prediction"
+ADOPTION_CSV = f"{ADOPTION}/train/train.csv"
+ADOPTION_PHOTOS = PurePosixPath(ADOPTION, "train_images")
 
 
 class KaggleDataError(RuntimeError):
@@ -40,7 +45,22 @@ def ensure_data(data_dir: Path) -> Path:
     if not _complete(folder):
         print("Downloading the competition archive from Kaggle (about 3.1 GB).")
         archive = _download_archive(data_dir / ".partial")
-        _extract(archive, data_dir)
+        _extract(archive, data_dir, _pawpularity_file)
+        archive.unlink()
+    return folder
+
+
+def ensure_adoption_data(data_dir: Path) -> Path:
+    """Download the adoption files that are not on the disk, and return their folder.
+
+    Notebook 04 needs train/train.csv and the first photo ({PetID}-1.jpg) of each
+    animal with a photo. It gets them from the same archive as ensure_data.
+    """
+    folder = data_dir / ADOPTION
+    if not _adoption_complete(folder):
+        print("Downloading the competition archive from Kaggle (about 3.1 GB).")
+        archive = _download_archive(data_dir / ".partial")
+        _extract(archive, data_dir, _adoption_file)
         archive.unlink()
     return folder
 
@@ -54,19 +74,38 @@ def _complete(folder: Path) -> bool:
     return all((folder / f"train/{i}.jpg").is_file() for i in ids)
 
 
-def _extract(archive: Path, data_dir: Path) -> None:
-    """Extract train.csv and the train photos that are not on the disk.
+def _adoption_complete(folder: Path) -> bool:
+    """True when train.csv and the first photo of each animal with a photo are on the disk."""
+    train_csv = folder / "train/train.csv"
+    if not train_csv.is_file():
+        return False
+    pets = pd.read_csv(train_csv, usecols=["PetID", "PhotoAmt"])
+    ids = pets.loc[pets["PhotoAmt"] > 0, "PetID"]
+    return all((folder / f"train_images/{i}-1.jpg").is_file() for i in ids)
+
+
+def _pawpularity_file(name: str) -> bool:
+    path = PurePosixPath(name)
+    photo = path.parent == PHOTOS and path.suffix == ".jpg"
+    return photo or name == f"{FOLDER}/train.csv"
+
+
+def _adoption_file(name: str) -> bool:
+    path = PurePosixPath(name)
+    photo = path.parent == ADOPTION_PHOTOS and path.name.endswith("-1.jpg")
+    return photo or name == ADOPTION_CSV
+
+
+def _extract(archive: Path, data_dir: Path, wanted: Callable[[str], bool]) -> None:
+    """Extract the wanted files that are not on the disk.
 
     Each file goes to .partial first and then moves to its place, so a stopped
     run never leaves a file that looks complete.
     """
     with zipfile.ZipFile(archive) as content:
         for name in content.namelist():
-            path = PurePosixPath(name)
-            photo = path.parent == PHOTOS and path.suffix == ".jpg"
-            wanted = photo or name == f"{FOLDER}/train.csv"
             target = data_dir / name
-            if wanted and not target.is_file():
+            if wanted(name) and not target.is_file():
                 target.parent.mkdir(parents=True, exist_ok=True)
                 os.replace(content.extract(name, archive.parent), target)
 

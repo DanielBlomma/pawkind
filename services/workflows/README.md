@@ -76,6 +76,36 @@ Text in uploaded content is untrusted. Only the code of the workflow sets the al
 the code of a node selects the name of a tool. Never take the name of a tool or the allowlist
 from the data of a job.
 
+## The campaign draft workflow (B-28)
+
+`workflows/drafts/` has the workflow `campaign_draft`. Its input is `{"locale": "en" or "ms",
+"facts": {...}}`: the approved facts of the shelter (the `Facts` of `services/api`). Its output
+is `data["draft"]`.
+
+- The model never writes text. It selects one id of the fixed templates in
+  `drafts/templates.py`. Code fills the template with the facts. Thus the draft has only the
+  facts of the shelter (#2132), and each fact stays as the shelter wrote it.
+- `drafts/validate.py` accepts only `{"template": <a known id>}`. Each other reply, for example
+  a text with an invented fact or an extra field, gives the template draft (`rejected`).
+- The template draft is `standard`, the template of the prototype (`make_draft` in
+  `services/api/app/shelter_campaigns/template.py`). It also applies when the model fails
+  (`failed`), times out (`timeout`) or is not available (`unavailable`, for example without
+  `OPENAI_API_KEY`).
+- `drafts/model.py` is the model interface. `drafts/openai.py` is the real client. It reads the
+  key from `OPENAI_API_KEY` at each call, and `DRAFT_MODEL` selects the model (default
+  `gpt-5.4-mini`). The cost limit of one request is `MAX_OUTPUT_TOKENS` and `TIMEOUT_SECONDS` (for the full
+  request, also a slow body).
+- `drafts/prompt.py` has the prompt and `PROMPT_VERSION`. Change the version with each change of
+  the prompt, of the schema or of the templates.
+- The only tool on the allowlist is `draft_model`. The facts go to the model only as JSON data,
+  and the evidence file name does not go. No text in the facts can start a tool or an action.
+- The API starts the job (`POST /shelters/{shelter_id}/campaigns/{campaign_id}/draft`, see
+  docs/authz.md) and reads its state. The kind, the node, the tries and the deadline (30 seconds)
+  are in `services/api/app/shelter_campaigns/draft_contract.py`, the one source for both.
+- `data["draft"]` has `parts` (title, story, need), `template`, `source` (`model` or
+  `template`), `fallback` (null or the code), `prompt_version`, `model` (null when no model was
+  called) and `tokens`.
+
 ## Run the worker
 
 PostgreSQL must run, and `DATABASE_URL` must be in the environment, with the newest schema (see

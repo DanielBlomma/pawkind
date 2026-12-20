@@ -44,7 +44,14 @@ The table calls them "No login".
 | `GET /shelters/{shelter_id}/campaigns`, `GET /shelters/{shelter_id}/campaigns/{campaign_id}`, shelter A | 401 | Yes | 403 |
 | The same, another shelter B | 401 | 403 | 403 |
 | The same, the demo shelter `paws-haven-kl` | Yes (read only) | Yes (read only) | Yes (read only) |
-| `POST /shelters/{shelter_id}/campaigns`, `POST /shelters/{shelter_id}/campaigns/{campaign_id}/revisions`, `POST /shelters/{shelter_id}/campaigns/{campaign_id}/publish`, shelter A | 401 | Yes, when shelter A is approved | 403 |
+| `POST /shelters/{shelter_id}/campaigns`, `POST /shelters/{shelter_id}/campaigns/{campaign_id}/revisions`, `POST /shelters/{shelter_id}/campaigns/{campaign_id}/publish`, `POST /shelters/{shelter_id}/campaigns/{campaign_id}/updates`, shelter A | 401 | Yes, when shelter A is approved | 403 |
+| The same, another shelter B or the demo shelter | 401 | 403 | 403 |
+| `GET /shelters/{shelter_id}/campaigns/{campaign_id}/draft` (the state of the AI draft), shelter A | 401 | Yes | 403 |
+| The same, another shelter B | 401 | 403 | 403 |
+| The same, the demo shelter `paws-haven-kl` | Yes (read only) | Yes (read only) | Yes (read only) |
+| `POST /shelters/{shelter_id}/campaigns/{campaign_id}/draft` (start the AI draft), shelter A | 401 | Yes, when shelter A is approved | 403 |
+| The same, another shelter B or the demo shelter | 401 | 403 | 403 |
+| `GET /shelters/{shelter_id}/campaigns/{campaign_id}/provenance`, shelter A | 401 | Yes | 403 |
 | The same, another shelter B or the demo shelter | 401 | 403 | 403 |
 | `GET /shelters/{shelter_id}/campaigns/{campaign_id}/photos`, `GET /shelters/{shelter_id}/campaigns/{campaign_id}/photos/{photo_id}`, shelter A | 401 | Yes, in each status | 403 |
 | `POST /shelters/{shelter_id}/campaigns/{campaign_id}/photos`, `DELETE /shelters/{shelter_id}/campaigns/{campaign_id}/photos/{photo_id}`, shelter A | 401 | Yes, when shelter A is approved | 403 |
@@ -58,6 +65,7 @@ The table calls them "No login".
 | `POST /moderation/campaigns/{campaign_id}/approve` | 401 | 403 | Yes |
 | `POST /moderation/campaigns/{campaign_id}/reject` | 401 | 403 | Yes |
 | `GET /moderation/campaigns/{campaign_id}/history` | 401 | 403 | Yes |
+| `GET /moderation/campaigns/{campaign_id}/provenance` | 401 | 403 | Yes |
 
 - 401 `Login required`: the request has no valid session cookie.
 - 403 `No access to this shelter`: the login is not of that shelter. An unknown shelter gives
@@ -69,7 +77,8 @@ The table calls them "No login".
 - 404 `Campaign not found`: the shelter has no such campaign. A campaign of another shelter in
   the path of shelter A also gives this 404.
 - 409 `Only a draft can be edited`, `Only a draft can be published` and
-  `Not the newest revision`: see "Campaigns of a shelter (B-22)".
+  `Not the newest revision`: see "Campaigns of a shelter (B-22)". 409
+  `Only a published campaign gets updates`: see "Progress updates (B-32)".
 
 ## Shelter scope
 
@@ -199,6 +208,54 @@ API (#2715). The demo shelter without login keeps its campaigns in the browser t
 - Each change adds one `AuditEvent`: the member (`actor_member_id`), the time (`created_at`), the
   action (`campaign.create`, `campaign.edit` or `campaign.publish`) and the revision
   (`target_type` `campaign_revision`, `target_id` the id of the revision).
+
+## The AI draft of a campaign (B-28)
+
+- `POST /shelters/{shelter_id}/campaigns/{campaign_id}/draft` (no body) starts the draft workflow
+  of `services/workflows` once for a draft campaign. The job gets only the locale and the facts
+  of the newest revision. A second call gives the same job. A campaign that is not a draft gives
+  409. The same access as a change above.
+- `GET /shelters/{shelter_id}/campaigns/{campaign_id}/draft` gives `{"state", "parts"}`. The state
+  is `in_progress` (the job did not end and its deadline did not pass), `ai_ready` (`parts` is
+  the AI draft) or `template` (the model failed, was not available, or the job did not end
+  before its deadline). Without a started draft the answer is 404 `No draft`.
+- The workflow saves no revision and cannot publish. The editor shows the AI draft, and the
+  member approves it with the preview and "Approve and publish", as each other text.
+
+## Progress updates (B-32)
+
+- `POST /shelters/{shelter_id}/campaigns/{campaign_id}/updates` with
+  `{"locale": "en" | "ms", "text": "...", "approved": true}` keeps a progress update. It is
+  "Approve and publish" after the preview (#2330). Without `"approved": true` the answer is 422
+  and the API keeps nothing, so an update without approval is never public. The text has 1 to
+  1,000 characters without the spaces at the ends (#2366). Only a member of an approved shelter
+  can add an update (403 as above), and only to a published campaign of its shelter (else 409
+  `Only a published campaign gets updates`, or 404 for a campaign of another shelter). The answer
+  is 201 with `date` (the date in Malaysia), `locale` and `text`.
+- The update and one `AuditEvent` are one transaction: the member (`actor_member_id`), the time
+  (`created_at`), the action `update.approve` and the update (`target_type` `progress_update`,
+  `target_id` the id of the update).
+- `GET /campaigns/{campaign_id}` shows the updates of a published campaign, newest first. The
+  text of an update is in the language that the shelter used, also on the page of the other
+  language.
+
+## Provenance of a campaign (B-32)
+
+- `GET /shelters/{shelter_id}/campaigns/{campaign_id}/provenance` gives the provenance of a
+  campaign of the own shelter. Only a logged-in member of the shelter gets it: without login the
+  answer is 401, also for the demo shelter, and another member or the moderator gets 403. A
+  campaign of another shelter gives 404.
+- `GET /moderation/campaigns/{campaign_id}/provenance` gives the same answer to the moderator
+  (ModeratorOnly), for each campaign. An unknown campaign gives 404.
+- The answer is a list, oldest first. Each entry has only `type`, `status`, `model_version`,
+  `at` and `approved_by` (`{"role": "member" | "moderator", "id"}`, never the email):
+  - `ai_draft`: a run of the AI draft workflow (B-28). The status is the state of the job, and
+    `model_version` is the model of the draft (null when no model was called).
+  - `revision_approval`: a member approved a revision with "Approve and publish".
+  - `update_approval`: a member approved a progress update.
+  - `moderator_decision`: the moderator approved (`approved`) or rejected (`rejected`) it.
+- The answer never has the data, the prompt, the history or the error of a job, the text or the
+  facts of a revision or an update, the reason of a decision, an email, a password or a token.
 
 ## Campaign photos (B-23)
 

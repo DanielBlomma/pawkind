@@ -71,3 +71,9 @@
 .moderation-result:not(:empty) {
   margin-block-end: var(--pk-space-4);
 }
+
+/* The AI and approval history of a campaign (B-32): what occurred, as the first line of each item. */
+.provenance-what {
+  margin: 0 0 var(--pk-space-1);
+  font-weight: 700;
+}

@@ -6,10 +6,18 @@ from fastapi.testclient import TestClient
 from sqlalchemy import Engine
 from sqlalchemy.orm import Session
 
+from app import adoption
 from app.db.session import get_session
 from app.main import app
 from app.photos.storage import LocalStorage, get_storage
 from app.seed import seed
+from app.shelter_campaigns import drafts
+
+
+@pytest.fixture(autouse=True)
+def no_draft_wait(monkeypatch: pytest.MonkeyPatch) -> None:
+    """No worker runs in the API tests, so a draft request does not wait (B-81)."""
+    monkeypatch.setattr(drafts, "WAIT_SECONDS", 0.0)
 
 
 @pytest.fixture
@@ -19,8 +27,12 @@ def media(tmp_path: Path) -> Path:
 
 
 @pytest.fixture
-def client(engine: Engine, media: Path) -> Iterator[TestClient]:
-    """A client of the API on a new database with the demo fixtures."""
+def client(engine: Engine, media: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[TestClient]:
+    """A client of the API on a new database with the demo fixtures.
+
+    It has no adoption-wait model, also when ml/models has the real one. A test can set one.
+    """
+    monkeypatch.setattr(adoption, "MODEL", None)
     with Session(engine) as session, session.begin():
         seed(session)
 

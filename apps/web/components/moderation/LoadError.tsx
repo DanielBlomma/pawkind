@@ -1,13 +1,15 @@
 import { useLocale, useTranslations } from "next-intl";
 
+type Text = "Moderation.loadError" | "Moderation.historyError" | "Provenance.loadError";
+
 /** The error state when the API does not answer: a status text and Try again, a full page load (like Discover). */
-export function LoadError({ text, href }: { text: "loadError" | "historyError"; href: string }) {
+export function LoadError({ text, href }: { text: Text; href: string }) {
   const t = useTranslations();
   const locale = useLocale();
   return (
     <>
       <p role="status" className="browse-count">
-        {t(`Moderation.${text}`)}
+        {t(text)}
       </p>
       <p>
         <a href={`/${locale}${href}`} className="pk-button pk-button--secondary">

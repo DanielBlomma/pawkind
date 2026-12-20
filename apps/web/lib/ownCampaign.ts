@@ -1,11 +1,11 @@
 import type { Locale } from "../i18n/routing";
 import type { DraftParts } from "./draftParts";
-import type { NewCampaignSpecies } from "./newCampaign";
+import type { StoredSpecies } from "./campaignSpecies";
 
 /** The source facts of a campaign in the API (services/api/app/shelter_campaigns/schemas.py). target is in MYR. */
 export interface OwnFacts {
   animal_name: string;
-  species: NewCampaignSpecies;
+  species: StoredSpecies;
   age: string;
   care_need: string;
   target: number;

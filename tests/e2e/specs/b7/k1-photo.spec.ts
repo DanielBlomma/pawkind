@@ -8,7 +8,7 @@ test("K1 the photo does not change the sequence of the campaigns", async ({ page
   const pageErrors: string[] = [];
   page.on("pageerror", (error) => pageErrors.push(error.message));
   // Other drawings for each species: the sequence stays the fixture sequence.
-  const swap: Record<string, string> = { cat: "dog", dog: "rabbit", rabbit: "cat" };
+  const swap: Record<string, string> = { cat: "dog", dog: "cat" };
   await page.route("**/demo/*.svg", async (route) => {
     const species = route.request().url().match(/demo\/(\w+)\.svg/)![1];
     const response = await route.fetch({ url: route.request().url().replace(`${species}.svg`, `${swap[species]}.svg`) });

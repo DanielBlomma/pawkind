@@ -20,7 +20,7 @@ export function PreviewStep({ update, onChange }: Props) {
       <ol className="campaign-updates update-preview">
         <UpdateItem update={update} />
       </ol>
-      {failed ? <StatusMessage tone="danger" title={t("publishError")} className="donate-error" /> : null}
+      {failed ? <StatusMessage tone="danger" title={t(failed)} className="donate-error" /> : null}
       <div className="new-campaign-actions">
         <Button onClick={() => publish(update)} disabled={publishingNow}>
           {t("publish")}

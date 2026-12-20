@@ -1,10 +1,10 @@
 """The bodies of the campaign endpoints of a shelter (B-22). They give the OpenAPI schema."""
 
-from datetime import datetime
+from datetime import date, datetime
 from decimal import Decimal
 from typing import Annotated, Literal
 
-from pydantic import AfterValidator, Field, PlainSerializer, StringConstraints
+from pydantic import AfterValidator, BeforeValidator, Field, PlainSerializer, StringConstraints
 
 from app.campaigns.schemas import Locale, Strict
 
@@ -24,8 +24,18 @@ def _text(min_length: int, max_length: int) -> StringConstraints:
 NoNul = AfterValidator(_no_nul)
 
 
+def _only_true(value: object) -> object:
+    # Literal[True] alone also takes 1 and 1.0, because 1 == True in Python.
+    if value is not True:
+        raise ValueError("The member must approve the update")
+    return value
+
+
 # The same rules as apps/web/lib/newCampaign.ts. The facts are untrusted text (#2135).
-NewSpecies = Literal["cat", "dog", "other"]
+# PawKind is for dogs and cats only (#2742). Old records can keep "other", which was a choice
+# before B-77, so the stored facts accept it and a new input does not.
+NewSpecies = Literal["cat", "dog"]
+StoredSpecies = Literal["cat", "dog", "other"]
 EVIDENCE_TYPE = r"^(image/[A-Za-z0-9.+-]+|application/pdf)$"
 TARGET_MIN = Decimal(50)
 TARGET_MAX = Decimal(50_000)
@@ -40,11 +50,11 @@ class EvidenceIn(Strict):
     type: str = Field(pattern=EVIDENCE_TYPE, max_length=100)
 
 
-class Facts(Strict):
-    """The source facts of step 2 of a new campaign. The age is optional."""
+class StoredFacts(Strict):
+    """The source facts of step 2 of a campaign, as a revision keeps them. The age is optional."""
 
     animal_name: Annotated[str, _text(1, 100), NoNul]
-    species: NewSpecies
+    species: StoredSpecies
     age: Annotated[str, _text(0, 50), NoNul] = ""
     care_need: Annotated[str, _text(1, 300), NoNul]
     # In MYR. A number in JSON, as the other endpoints give an amount.
@@ -52,6 +62,12 @@ class Facts(Strict):
         ge=TARGET_MIN, le=TARGET_MAX, decimal_places=2
     )
     evidence: EvidenceIn
+
+
+class Facts(StoredFacts):
+    """The facts of a new campaign: the same rules, but only a cat or a dog."""
+
+    species: NewSpecies
 
 
 class Parts(Strict):
@@ -93,5 +109,21 @@ class ShelterCampaign(Strict):
     status: Literal["draft", "in_review", "published", "rejected"]
     created_at: datetime
     locale: Locale
-    facts: Facts
+    facts: StoredFacts
     revision: RevisionOut  # The newest revision.
+
+
+class UpdateIn(Strict):
+    """A progress update that the member approved in the preview (B-32). Without approved=true the
+    API keeps nothing. The text is plain text as the shelter wrote it, in the language of the page.
+    """
+
+    locale: Locale
+    text: Annotated[str, _text(1, PART_MAX), NoNul]  # Decision #2366: 1,000 characters.
+    approved: Annotated[Literal[True], BeforeValidator(_only_true)]
+
+
+class ShelterUpdate(Strict):
+    date: date
+    locale: Locale
+    text: str
