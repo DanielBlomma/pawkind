@@ -1,6 +1,7 @@
 import { expect } from "@playwright/test";
 import { randomBytes } from "node:crypto";
 
+import { stored } from "../../b22t/db";
 import { queueItem } from "../../b26/moderator";
 import { test } from "../../consoleErrors";
 import { moderator, showsOnly } from "../queue";
@@ -16,7 +17,15 @@ test("the file content is in no request and in no table, only the name and type 
   const bodies: string[] = [];
   page.on("request", (request) => bodies.push(request.postDataBuffer()?.toString("latin1") ?? ""));
   const title = `Kiki content ${marker}`;
-  await sendToReview(page, "en", file, title);
+  // After each save: the revisions in the database so far, and no file content in any table.
+  const saved: [number, string | null][] = [];
+  const check = (id: string) => {
+    const { revisions, status } = stored(id);
+    saved.push([revisions.length, status]);
+    expect(tablesWith(content)).toEqual([]);
+  };
+  await sendToReview(page, "en", file, title, check);
+  expect(saved).toEqual([[1, "draft"], [2, "draft"], [3, "draft"], [3, "in_review"]]);
 
   const mod = await moderator(browser, "en");
   await showsOnly(queueItem(mod.page, title), "en", file);
