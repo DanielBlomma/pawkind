@@ -86,12 +86,26 @@ class QueueCampaign(Strict):
     reports: list[ReportOut]  # The open reports, oldest first.
 
 
+class FlaggedSession(Strict):
+    """A session that the bot model flags (B-72). Only for the moderator to look at: the flag
+    never blocks, deletes or changes a donation. No IP hash and no user agent class.
+    """
+
+    session: str  # The first 8 characters of the random session id.
+    first_at: datetime
+    last_at: datetime
+    events: int
+    score: float  # The bot probability of the model, 0 to 1.
+    reason: dict[str, str]  # Plain words in en and ms.
+
+
 class Queue(Strict):
     """The review queue. Each list is oldest first."""
 
     shelters: list[QueueShelter]
     campaigns: list[QueueCampaign]  # In review.
     reported: list[QueueCampaign]  # Published, with open reports.
+    flagged_sessions: list[FlaggedSession]  # Possible bot sessions (B-72).
 
 
 class HistoryEntry(Strict):

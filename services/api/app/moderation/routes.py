@@ -6,6 +6,7 @@ from typing import Annotated, Any
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
+from app.bot import sessions as bot_sessions
 from app.campaigns.schemas import ErrorOut
 from app.db.models import Campaign, Shelter
 from app.db.session import get_session
@@ -41,12 +42,14 @@ def _decide(session: Session, decide: Callable[[], None]) -> None:
 
 @router.get("/queue", responses=ACCESS)
 def queue(moderator: ModeratorOnly, session: SessionDep) -> Queue:
-    """The new shelters, the campaigns in review and the reported campaigns, oldest first."""
+    """The new shelters, the campaigns in review, the reported campaigns and the flagged
+    sessions, oldest first."""
     return Queue.model_validate(
         {
             "shelters": queries.waiting_shelters(session),
             "campaigns": queries.campaigns(session, queries.IN_REVIEW),
             "reported": queries.campaigns(session, queries.REPORTED),
+            "flagged_sessions": bot_sessions.flagged(session),
         }
     )
 
