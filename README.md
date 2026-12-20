@@ -307,7 +307,7 @@ and the global setup and teardown still run only before and after all tests.
 
 ## Continuous integration
 
-`.github/workflows/ci.yml` runs on each pull request and on each push to `main`. It has five
+`.github/workflows/ci.yml` runs on each pull request and on each push to `main`. It has six
 jobs:
 
 - `web`: lint, type check, unit tests and build of `apps/web`.
@@ -318,6 +318,9 @@ jobs:
 - `ml`: lint, format check and unit tests of `ml`. The CI does not download the Kaggle data.
 - `e2e`: Playwright and axe-core tests of `tests/e2e` in Chromium, against the API with the
   demo data, the worker and a PostgreSQL 16 service.
+- `model-file`: builds the two images and runs `tests/deploy/no-model-file.py`. It fails when a
+  private model file (a `.weights.json` name, or the SHA-256 of a manifest in `ml/models`) is in
+  the git history or in an image layer.
 
 A job fails when a step fails, for example a lint error or a failing test.
 
@@ -339,7 +342,7 @@ Go to **Settings → Branches** (or **Settings → Rules → Rulesets**) and add
 1. Require a pull request before merging.
 2. Require 1 approval.
 3. Dismiss stale pull request approvals when new commits are pushed.
-4. Require status checks to pass before merging. Select the checks `web`, `api`, `workflows`, `ml` and `e2e`.
+4. Require status checks to pass before merging. Select the checks `web`, `api`, `workflows`, `ml`, `e2e` and `model-file`.
    GitHub shows the checks after the CI has run one time.
 5. Require branches to be up to date before merging.
 6. Require conversation resolution before merging.
