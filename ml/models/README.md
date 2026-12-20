@@ -22,8 +22,14 @@ baseline.
 | `adoption-manifest.json`                | yes    | Version, SHA-256, features, high-wait class and metrics      |
 | `adoption-ridge-<version>.weights.json` | no     | The words, the scaler, the ridge and the cut points, as JSON |
 
-Notebook 04 writes both files, with the same rules as the photo model. The app reads the model
-file with `ml/notebooks/adoption_predict.py` (`load_model`), which refuses a file when its SHA-256
-is not the `sha256` of the manifest. A high predicted wait is the class in `high_wait`
-(4, no adoption after 100 days). PawKind uses it only for the label "Needs extra help". The model
-never hides a campaign and never moves a campaign down.
+Notebook 04 writes both files, with the same rules as the photo model. When the API starts, it
+reads both files from this folder (`services/api/app/adoption`). It uses the model only when the
+SHA-256 and the `version` of the file agree with the manifest. Else it logs one message and gives
+no campaign the label. PawKind has no age of an animal, thus the API uses the mean age of the
+model, and the story in English. The API has a copy of `ml/notebooks/adoption_predict.py`,
+because its image has no `ml` folder; an API test keeps the two files the same. The API image has
+no model file.
+
+A high predicted wait is the class in `high_wait` (4, no adoption after 100 days). PawKind uses it
+only for the label "Needs extra help". The model never hides a campaign and never moves a campaign
+down.
