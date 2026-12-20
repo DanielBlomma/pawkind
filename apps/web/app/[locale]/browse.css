@@ -60,6 +60,7 @@
 /* "Needs extra help" (B-71): a word in a border with the colour of the text, so it never shows by colour alone. */
 .extra-help-label {
   display: inline-block;
+  margin-inline-end: var(--pk-space-2);
   padding: 0 var(--pk-space-2);
   border: var(--pk-border-width) solid currentcolor;
   border-radius: var(--pk-radius);
