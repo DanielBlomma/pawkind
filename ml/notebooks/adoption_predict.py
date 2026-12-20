@@ -12,17 +12,21 @@ import math
 import re
 from collections import Counter
 from pathlib import Path
+from typing import Any
+
+Model = dict[str, Any]
 
 # The default token pattern of scikit-learn TfidfVectorizer, on lowercase text.
 TOKEN = re.compile(r"(?u)\b\w\w+\b")
 
 
-def load_model(path: Path, sha256: str) -> dict:
+def load_model(path: Path, sha256: str) -> Model:
     """Read the model file. Raise ValueError when its SHA-256 is not the manifest value."""
     data = Path(path).read_bytes()
     if hashlib.sha256(data).hexdigest() != sha256:
         raise ValueError("The SHA-256 of the adoption model file does not agree with the manifest")
-    return json.loads(data)
+    model: Model = json.loads(data)
+    return model
 
 
 def features(
@@ -37,7 +41,7 @@ def features(
     }
 
 
-def text_score(model: dict, story: str | None) -> float:
+def text_score(model: Model, story: str | None) -> float:
     """The part of the score from the story: sublinear TF-IDF, l2 norm, ridge coefficients."""
     counts = Counter(TOKEN.findall((story or "").lower()))
     terms = model["terms"]
@@ -47,7 +51,7 @@ def text_score(model: dict, story: str | None) -> float:
 
 
 def predict_score(
-    model: dict,
+    model: Model,
     species: str,
     age_months: float,
     story: str | None,
@@ -59,15 +63,32 @@ def predict_score(
     if values["photo_score"] is None:
         values["photo_score"] = model.get("photo_score_fill")
     columns = zip(model["dense"], model["mean"], model["scale"], model["dense_coef"], strict=True)
-    dense = sum((values[name] - mean) / scale * coef for name, mean, scale, coef in columns)
-    return model["intercept"] + dense + text_score(model, story)
+    dense: float = sum((values[name] - mean) / scale * coef for name, mean, scale, coef in columns)
+    score: float = model["intercept"] + dense + text_score(model, story)
+    return score
 
 
-def predict_class(model: dict, *args, **kwargs) -> int:
+def predict_class(
+    model: Model,
+    species: str,
+    age_months: float,
+    story: str | None,
+    photos: int,
+    photo_score: float | None = None,
+) -> int:
     """The AdoptionSpeed class (0 to 4): the number of cut points below the score."""
-    return bisect.bisect_left(model["cuts"], predict_score(model, *args, **kwargs))
+    score = predict_score(model, species, age_months, story, photos, photo_score)
+    return bisect.bisect_left(model["cuts"], score)
 
 
-def is_high_wait(model: dict, *args, **kwargs) -> bool:
+def is_high_wait(
+    model: Model,
+    species: str,
+    age_months: float,
+    story: str | None,
+    photos: int,
+    photo_score: float | None = None,
+) -> bool:
     """True when the predicted class is the high-wait class of the model file or higher."""
-    return predict_class(model, *args, **kwargs) >= model["high_wait_class"]
+    animal = (species, age_months, story, photos, photo_score)
+    return predict_class(model, *animal) >= int(model["high_wait_class"])
