@@ -4,12 +4,13 @@ import { test } from "../consoleErrors";
 import { proof } from "../proofSteps";
 import { allIds, chip, expectList, status, widths } from "./steps";
 
-// K2 (B-59): each type-of-help chip changes the list, and the live region gives the count. "All" is the reset.
+// K2 (B-59): each type-of-help chip changes the list, and the live region gives the count with the type of help
+// (B-96). "All" is the reset.
 const byCause = [
-  ["medical", ["milo-vaccines", "bella-leg-surgery", "rimau-eye-treatment"], "3 campaigns found"],
-  ["food", ["coco-food", "putih-food"], "2 campaigns found"],
-  ["sterilisation", ["oyen-sterilisation", "max-sterilisation"], "2 campaigns found"],
-  ["rescue", ["lucky-rescue"], "1 campaign found"],
+  ["medical", ["milo-vaccines", "bella-leg-surgery", "rimau-eye-treatment"], "3 campaigns found for Medical care"],
+  ["food", ["coco-food", "putih-food"], "2 campaigns found for Food and care"],
+  ["sterilisation", ["oyen-sterilisation", "max-sterilisation"], "2 campaigns found for Sterilisation"],
+  ["rescue", ["lucky-rescue"], "1 campaign found for Rescue"],
 ] as const;
 
 for (const width of widths) {

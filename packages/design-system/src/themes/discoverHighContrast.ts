@@ -20,4 +20,5 @@ export const discoverHighContrast: Record<DiscoverColor, string> = {
   sponsorText: "#000000",
   sponsorLabel: "#000000",
   sponsorMuted: "#1A1A1A",
+  cardPhoto: "#FFFFFF",
 };

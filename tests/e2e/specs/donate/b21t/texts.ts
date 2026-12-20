@@ -2,7 +2,7 @@
 export const texts = {
   en: {
     medical: "Medical care",
-    three: "3 campaigns found",
+    three: "3 campaigns found for Medical care",
     milo: "Vaccines for Milo",
     donate: "Donate to Milo",
     other: "Another amount",
@@ -21,7 +21,7 @@ export const texts = {
   },
   ms: {
     medical: "Rawatan perubatan",
-    three: "3 kempen dijumpai",
+    three: "3 kempen dijumpai untuk Rawatan perubatan",
     milo: "Vaksin untuk Milo",
     donate: "Derma kepada Milo",
     other: "Jumlah lain",

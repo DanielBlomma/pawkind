@@ -1,7 +1,7 @@
 /**
  * The extra colours of the dark parts of Discover in Daniel's artifact (docs/design/artifact, B-96), as hex
  * values. Each transparent colour of the artifact is the opaque colour that it shows (#2808). A dark section (pk-dark)
- * gets them in the default theme, and the high-contrast theme maps each one to a high-contrast value.
+ * and a cream section (pk-cream) get them in the default theme, and the high-contrast theme maps each one to a high-contrast value.
  */
 export const discoverColors = {
   lead: "#C9D6CE", // The hero lead text.
@@ -22,6 +22,7 @@ export const discoverColors = {
   sponsorText: "#10241B", // The title of the card for sponsors.
   sponsorLabel: "#4A3208", // The label of the card for sponsors.
   sponsorMuted: "#2E2208", // The text of the card for sponsors.
+  cardPhoto: "#DCE6DF", // The photo area of a campaign card, in the cream section.
 };
 
 export type DiscoverColor = keyof typeof discoverColors;

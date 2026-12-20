@@ -3,6 +3,7 @@ import { expect } from "@playwright/test";
 import { test } from "../consoleErrors";
 import { locales } from "../b44-tester/steps";
 import { hiddenCampaigns, unpublishedSeedIds } from "./hidden";
+import { seeAllCards } from "../seeAll";
 
 test("the API seed has the Draft and the In review campaign of the dashboard, and they are not published", () => {
   expect(hiddenCampaigns.map((campaign) => campaign.status)).toEqual(["draft", "inReview"]);
@@ -21,6 +22,9 @@ for (const locale of locales) {
     for (let i = 0; i < 5; i++) {
       await chips.nth(i).click();
       await expect(chips.nth(i)).toHaveAttribute("aria-pressed", "true");
+      await expect(status).toHaveText(/^[1-9]\d* /);
+      // Discover shows the first 4 cards; the check is on the full list (B-96).
+      await seeAllCards(page);
       for (const campaign of hiddenCampaigns) {
         await expect(list).not.toContainText(campaign.animal.name);
         await expect(list).not.toContainText(campaign.name[locale]);

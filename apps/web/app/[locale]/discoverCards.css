@@ -12,6 +12,11 @@
     rgba(16, 36, 27, 0.35) 0 18px 40px -24px;
 }
 
+/* The high-contrast theme has white cards on white, so a black border gives each card a visible edge. */
+[data-theme="high-contrast"] .discover-list .browse-card {
+  border: 1px solid var(--pk-color-border);
+}
+
 .discover-list .browse-card > * {
   margin: 0;
 }
@@ -24,7 +29,7 @@
   aspect-ratio: 4 / 3;
   padding: 0.75rem;
   border-radius: 1.25rem 1.25rem 0 0;
-  background: var(--pk-color-surface);
+  background: var(--pk-color-card-photo);
 }
 
 .card-labels {

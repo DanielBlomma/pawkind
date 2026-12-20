@@ -1,6 +1,7 @@
 import { expect, type Page } from "@playwright/test";
 
 import { test } from "../../consoleErrors";
+import { seeAllCards } from "../../seeAll";
 
 // B-25 K3: start the images on E2E_PORT_BASE (web) and +1 (API) first. Run with --no-deps.
 const text = {
@@ -15,6 +16,7 @@ for (const locale of ["en", "ms"] as const) {
       const t = text[locale];
       await page.setViewportSize({ width, height: 900 });
       await page.goto(`/${locale}`);
+      await seeAllCards(page);
       const cards = page.locator(".browse-card");
       await expect(cards.first()).toBeVisible();
       for (const card of await cards.all()) await expect(card.locator(".demo-label:visible")).toHaveText("Demo");

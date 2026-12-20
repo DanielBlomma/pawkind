@@ -11,7 +11,7 @@ export async function donor(page: Page, use: Input) {
   const chip = main.getByRole("button", { name: "Medical care" });
   await expect(chip).toBeEnabled(); // Disabled until hydration (#2413).
   await use.press(chip);
-  await expect(main.getByRole("status").filter({ hasText: /found/ })).toHaveText("3 campaigns found");
+  await expect(main.getByRole("status").filter({ hasText: /found/ })).toHaveText("3 campaigns found for Medical care");
   await use.press(main.getByRole("link", { name: "Eye treatment for Rimau" }));
   await expect(page).toHaveURL("/en/campaigns/rimau-eye-treatment");
   await expect(main).toContainText("Who verified the need");

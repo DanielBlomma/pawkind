@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 
+import { seeAllCards } from "./seeAll";
+
 // B-42: the image box shows the full demo drawing. The drawings have the viewBox 0 0 160 90.
 const drawingRatio = 160 / 90;
 const widths = [320, 390, 1280];
@@ -13,6 +15,7 @@ for (const width of widths) {
     test(`${view.path} shows each full demo drawing with a Demo label at ${width} CSS px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 800 });
       await page.goto(view.path);
+      await seeAllCards(page);
       const images = page.locator(view.image);
       await expect(images).toHaveCount(view.count);
 

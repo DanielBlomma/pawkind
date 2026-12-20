@@ -6,7 +6,7 @@ import { main, milo, texts, type Loc } from "./b14t";
 /** The amount in a money text such as "RM 1,050.50". */
 export const amountOf = (text: string) => Number(text.replace(/[^\d.]/g, ""));
 
-/** The raised amount of Milo as each page shows it: the dashboard Raised, the campaign page and the Discover card. */
+/** The raised amount of Milo as each page shows it: the dashboard Raised, the campaign page and the Discover card (.card-amount). */
 export async function raisedTexts(page: Page, locale: Loc) {
   await page.goto(`/${locale}/shelters/demo`);
   const dashboard = await card(page, milo.name[locale]).locator("tfoot td").innerText();
@@ -14,7 +14,7 @@ export async function raisedTexts(page: Page, locale: Loc) {
   const money = await main(page).locator(".campaign-money").innerText();
   const progress = await main(page).locator(".campaign-progress-text").innerText();
   await page.goto(`/${locale}`);
-  const discover = await main(page).locator("li").filter({ hasText: milo.name[locale] }).locator(".campaign-progress-text").innerText();
+  const discover = await main(page).locator("li").filter({ hasText: milo.name[locale] }).locator(".card-amount").innerText();
   return { dashboard, money, progress, discover };
 }
 

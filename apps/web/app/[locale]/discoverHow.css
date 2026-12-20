@@ -151,6 +151,11 @@
   color: var(--pk-color-sponsor-muted);
 }
 
+/* The marigold focus outline has no contrast on the marigold card, so the outline there is dark. */
+.join-card--sponsors :focus-visible {
+  outline-color: var(--pk-color-sponsor-text);
+}
+
 .join-card--sponsors .join-action {
   background: var(--pk-color-surface);
   color: var(--pk-color-foreground);
@@ -175,7 +180,8 @@
 
 .closing-title {
   margin: 0;
-  font-size: clamp(2.5rem, 6vw, 5.5rem);
+  /* Below 390 CSS px the 10.5vw limit keeps each word of the title on one line, also with larger text. */
+  font-size: clamp(min(2.5rem, 10.5vw), 6vw, 5.5rem);
   font-weight: 700;
   letter-spacing: -0.035em;
   line-height: 1;

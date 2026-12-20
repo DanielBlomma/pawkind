@@ -1,7 +1,8 @@
 import { expect } from "@playwright/test";
 
+import { cardAmountText } from "../../campaignText";
 import { test } from "../../consoleErrors";
-import { apiAmounts, donate7, expected } from "./steps";
+import { apiAmounts, donate7 } from "./steps";
 import { picture } from "./picture";
 import { locales, texts } from "./texts";
 
@@ -17,7 +18,7 @@ for (const locale of locales) {
 
     await page.goto(`/${locale}`);
     const card = main.locator(".browse-card").filter({ hasText: t.bella });
-    await expect(card.locator(".campaign-progress-text")).toHaveText(expected(locale, after).progress);
+    await expect(card.locator(".card-amount")).toHaveText(cardAmountText(locale, after.raised, after.target));
     await expect(main.getByRole("heading", { name: t.oldBox })).toHaveCount(0);
     await expect(main.getByRole("button", { name: t.oldButton })).toHaveCount(0);
     await expect(main).not.toContainText(t.oldRaised);

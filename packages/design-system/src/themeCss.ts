@@ -16,13 +16,13 @@ const declarations = (values: Record<string, string>, name: (token: string) => s
 
 /**
  * The CSS custom properties for each theme. The default theme is on :root. A dark section (class pk-dark) gets the
- * dark section colours (with the extra Discover colours), and a cream section (class pk-cream) the cream section
+ * dark section colours and a cream section (class pk-cream) the cream section colours, both with the extra Discover
  * colours, but in the high-contrast theme both keep the high-contrast colours.
  */
 export function themeCss(): string {
   const root = `:root{${declarations(defaultTheme, cssName)}${declarations(sizes, sizeName)}--pk-font-family:${fontFamily};--pk-font-display:${fontDisplay};--pk-font-mono:${fontMono};}`;
   const dark = `.pk-dark{${declarations({ ...darkSectionTheme, ...discoverColors }, cssName)}}`;
-  const cream = `.pk-cream{${declarations(creamSectionTheme, cssName)}}`;
+  const cream = `.pk-cream{${declarations({ ...creamSectionTheme, ...discoverColors }, cssName)}}`;
   const highContrast = declarations({ ...highContrastTheme, ...discoverHighContrast }, cssName);
   const sections = '[data-theme="high-contrast"] .pk-dark,[data-theme="high-contrast"] .pk-cream';
   return `${root}${dark}${cream}[data-theme="high-contrast"]{${highContrast}}${sections}{${highContrast}}`;

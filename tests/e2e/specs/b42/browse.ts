@@ -2,6 +2,7 @@ import path from "node:path";
 
 import { expect, type Locator, type Page } from "@playwright/test";
 
+import { seeAllCards } from "../seeAll";
 import { expectFullDrawing } from "./fullDrawing";
 
 /** The screenshots of the proof go to BEVIS_DIR, only when it is set. The picture is the viewport at the element. */
@@ -20,6 +21,7 @@ export async function expectDemoMark(container: Locator) {
 
 /** The browse page: each of the 8 cards (cats and dogs) shows the full drawing and the Demo mark. */
 export async function checkBrowse(page: Page, locale: string, where: string) {
+  await seeAllCards(page);
   const cards = page.locator(".browse-list > li");
   await expect(cards).toHaveCount(8);
   const species = new Set<string>();

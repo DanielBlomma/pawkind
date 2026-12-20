@@ -20,7 +20,7 @@ for (const mode of settingModes) {
         await saveSettings(page, mode.storage);
         await page.goto(`/${locale}`);
         await state.act(page, locale);
-        await expect(status(page)).toHaveText(countText(locale, state.name === "all" ? 8 : 3));
+        await expect(status(page)).toHaveText(state.name === "all" ? countText(locale, 8) : countText(locale, 3, "medical"));
         await expect(chip(page, locale, "")).toBeEnabled();
         for (const theme of themes) {
           await setTheme(page, theme);

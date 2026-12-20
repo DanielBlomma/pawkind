@@ -1,12 +1,15 @@
 import { expect, type Page } from "@playwright/test";
 
-/** The progress text of each campaign card on Discover, by card name. Pictures at 1280 and 390 when BEVIS_DIR is set. */
+import { seeAllCards } from "../../seeAll";
+
+/** The amount text (.card-amount) of each campaign card on Discover, by card name. Pictures at 1280 and 390 when BEVIS_DIR is set. */
 export async function raised(page: Page, name?: string) {
   await page.goto("/en");
+  await seeAllCards(page);
   const cards = page.locator("#campaigns .browse-card");
   await expect(cards).toHaveCount(8);
   const names = await cards.getByRole("heading").allInnerTexts();
-  const texts = await cards.locator(".campaign-progress-text").allInnerTexts();
+  const texts = await cards.locator(".card-amount").allInnerTexts();
   for (const width of process.env.BEVIS_DIR && name ? [1280, 390] : []) {
     await page.setViewportSize({ width, height: 900 });
     await page.locator("#campaigns").screenshot({ path: `${process.env.BEVIS_DIR}/${name}-${width}.png` });
