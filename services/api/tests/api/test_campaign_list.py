@@ -81,6 +81,7 @@ def test_a_card_has_the_data_of_the_browse_card(client: TestClient) -> None:
         "target": 500,
         "raised": 120,
         "verified": True,
+        "needs_extra_help": False,
         "animal": {
             "id": str(demo_id("animal", "milo")),
             "name": "Milo",

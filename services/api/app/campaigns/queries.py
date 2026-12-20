@@ -2,29 +2,35 @@
 
 from typing import Any
 
-from sqlalchemy import Row, Select, select
+from sqlalchemy import Row, ScalarSelect, Select, select
 from sqlalchemy.orm import Session
 
+from app.adoption import needs_extra_help
 from app.campaigns.schemas import Cause, Location, Species
 from app.db.models import Animal, Campaign, MediaAsset, ProgressUpdate, Shelter
 
 CardRow = Row[Campaign, Animal, Shelter, str]
 
 
-def cards() -> Select[Campaign, Animal, Shelter, str]:
-    """The campaigns of each status with the animal, the shelter and the first image of the animal.
-
-    The sequence is the creation sequence. It never uses a photo score (ModelResult).
-    """
-    image = (
+def first_image() -> ScalarSelect[str]:
+    """The uri of the first image of the Animal of the query."""
+    return (
         select(MediaAsset.uri)
         .where(MediaAsset.animal_id == Animal.id)
         .order_by(MediaAsset.created_at, MediaAsset.id)
         .limit(1)
         .scalar_subquery()
     )
+
+
+def cards() -> Select[Campaign, Animal, Shelter, str]:
+    """The campaigns of each status with the animal, the shelter and the first image of the animal.
+
+    The sequence is the creation sequence. It never uses a photo score (ModelResult) or the
+    adoption-wait model.
+    """
     return (
-        select(Campaign, Animal, Shelter, image)
+        select(Campaign, Animal, Shelter, first_image())
         .join(Animal, Campaign.animal_id == Animal.id)
         .join(Shelter, Campaign.shelter_id == Shelter.id)
         .order_by(Campaign.created_at, Campaign.id)
@@ -77,6 +83,7 @@ def card_fields(row: CardRow) -> dict[str, Any]:
         "target": campaign.target_amount,
         "raised": campaign.raised_amount,
         "verified": campaign.verification is not None,
+        "needs_extra_help": needs_extra_help(animal.species, campaign.story, image),
         "animal": {
             "id": str(animal.id),
             "name": animal.name,
