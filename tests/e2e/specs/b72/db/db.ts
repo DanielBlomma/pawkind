@@ -18,7 +18,8 @@ export function lockEvents(seconds: number) {
     c.execute(text("SELECT pg_sleep(:s)"), {"s": float(sys.argv[1])})`;
   const child = spawn("uv", ["run", "python", "-c", code, String(seconds)], { cwd: apiDir });
   const ended = new Promise((done) => child.once("exit", done));
-  return new Promise<Promise<unknown>>((done) => child.stdout.once("data", () => done(ended)));
+  // An object, because a promise that resolves with a promise waits for it.
+  return new Promise<{ ended: Promise<unknown> }>((done) => child.stdout.once("data", () => done({ ended })));
 }
 
 /** The rows of these donations (by receipt reference) as text, in the order of the references. */
