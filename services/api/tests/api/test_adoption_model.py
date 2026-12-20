@@ -56,6 +56,12 @@ def test_a_good_file_loads(tmp_path: Path, caplog: pytest.LogCaptureFixture) -> 
     assert caplog.records == []
 
 
+def test_the_e2e_test_model_loads() -> None:
+    """B-91: the synthetic model of the B-71 e2e tests loads through its manifest."""
+    manifest = API.parents[1] / "tests/e2e/specs/b71t/model" / adoption.MANIFEST
+    assert adoption.load(manifest) is not None
+
+
 def test_a_model_file_in_another_folder_loads(tmp_path: Path) -> None:
     """A deploy can supply the file at its own path, for example from Secret Manager."""
     path = write(tmp_path, TEST_MODEL)
