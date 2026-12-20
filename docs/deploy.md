@@ -9,7 +9,7 @@ What the setup makes, all in `asia-southeast1` (Singapore):
 
 | Resource                           | Name                                        | Approximate cost       |
 | ---------------------------------- | ------------------------------------------- | ---------------------- |
-| Cloud Run services                 | `pawkind-web`, `pawkind-api` (0–2 instances) | low, pay per request   |
+| Cloud Run services                 | `pawkind-web` (0–2), `pawkind-api` (0–1 instances) | low, pay per request |
 | Cloud Run job (migrate and seed)   | `pawkind-migrate`                           | low, seconds per run   |
 | Cloud SQL for PostgreSQL 16        | `pawkind-staging` (db-f1-micro, 10 GB)      | about 10–12 USD/month  |
 | Artifact Registry (Docker)         | `pawkind`                                   | about 0.10 USD/GB      |
@@ -208,9 +208,10 @@ at once. The worker never writes the key to a log, an error or the data of a job
 Cloud Run gets the database password (`PGPASSWORD`) and the model key (`OPENAI_API_KEY`) only
 from Secret Manager. The workflow never reads them.
 
-The API service has no extra paid CPU (request-based billing, 0–2 instances). Cloud Run then
+The API service has no extra paid CPU (request-based billing, 0–1 instance). Cloud Run then
 gives the container CPU only while it handles a request. Thus the draft requests of the editor
-wait (max 3 s) while the worker does the job, and a new draft shows in a few seconds.
+wait (max 3 s) while the worker does the job, and a new draft shows in a few seconds. The API has
+max 1 instance, so that the draft requests go to the instance of the worker that has the job.
 
 ## Stop staging
 

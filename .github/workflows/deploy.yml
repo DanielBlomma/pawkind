@@ -117,12 +117,13 @@ jobs:
           --set-cloudsql-instances "$SQL_CONNECTION" --set-env-vars "$DB_ENV"
           --set-secrets "PGPASSWORD=${DB_SM_REF}"
           --max-retries 0 --task-timeout 10m --execute-now --wait
-      # The API and the AI draft worker of services/workflows (start.sh), with the same database.
+      # The API and the AI draft worker of services/workflows (start.sh), with the same database. Max 1 instance: the
+      # worker has CPU only during a request of its own instance, so the draft requests must go to that instance.
       - if: steps.newest.outputs.deploy == 'true'
         name: Deploy the API and the worker
         run: >-
           gcloud run deploy pawkind-api --region "$REGION" --image "$API_IMAGE"
-          --service-account "$RUN_ACCOUNT" --allow-unauthenticated --min-instances 0 --max-instances 2
+          --service-account "$RUN_ACCOUNT" --allow-unauthenticated --min-instances 0 --max-instances 1
           --set-cloudsql-instances "$SQL_CONNECTION" --set-env-vars "$DB_ENV"
           --set-secrets "$API_SM_REFS"
       - if: steps.newest.outputs.deploy == 'true'

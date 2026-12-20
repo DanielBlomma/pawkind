@@ -129,6 +129,8 @@ def check_full(calls, summary, secrets=DB_SECRET):
     api = calls[places[6]] if places[6] >= 0 else ""
     if not api.endswith(f"--set-secrets {secrets}"):
         problems.append(f"the API does not get exactly the secrets {secrets}")
+    if "--min-instances 0 --max-instances 1 " not in api:
+        problems.append("the API (and its worker) is not min 0 and max 1 instance")
     if not same_database(migrate, api):
         problems.append("the API and the worker do not use the database of the migrate job")
     if f"API_URL={API}" not in (calls[places[7]] if places[7] >= 0 else ""):
