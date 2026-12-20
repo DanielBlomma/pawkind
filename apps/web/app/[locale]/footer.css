@@ -30,7 +30,8 @@
 .shell-footer-list {
   display: flex;
   flex-wrap: wrap;
-  gap: 1.25rem;
+  /* When the links wrap (320 CSS px with larger text), the 44 px targets of two rows must not touch. */
+  gap: max(1.25rem, calc(var(--pk-min-target) - 1lh + var(--pk-space-2))) 1.25rem;
   margin: 0;
   padding: 0;
   list-style: none;
