@@ -52,12 +52,33 @@ def test_the_api_copy_of_the_prediction_is_the_ml_file() -> None:
 def test_a_good_file_loads(tmp_path: Path, caplog: pytest.LogCaptureFixture) -> None:
     write(tmp_path, TEST_MODEL)
 
-    assert adoption.load(tmp_path) == TEST_MODEL
+    assert adoption.load(tmp_path / adoption.MANIFEST) == TEST_MODEL
     assert caplog.records == []
 
 
+def test_a_model_file_in_another_folder_loads(tmp_path: Path) -> None:
+    """A deploy can supply the file at its own path, for example from Secret Manager."""
+    path = write(tmp_path, TEST_MODEL)
+    secret = tmp_path / "secret" / "model.json"
+    secret.parent.mkdir()
+    path.rename(secret)
+
+    assert adoption.load(tmp_path / adoption.MANIFEST, secret) == TEST_MODEL
+
+
+def test_the_settings_give_the_paths(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("ADOPTION_MANIFEST_PATH", raising=False)
+    monkeypatch.delenv("ADOPTION_MODEL_PATH", raising=False)
+    ml_manifest = API.parents[1] / "ml" / "models" / adoption.MANIFEST
+    assert adoption.paths() == (ml_manifest, None)
+
+    monkeypatch.setenv("ADOPTION_MANIFEST_PATH", "/run/m.json")
+    monkeypatch.setenv("ADOPTION_MODEL_PATH", "/run/secret/model.json")
+    assert adoption.paths() == (Path("/run/m.json"), Path("/run/secret/model.json"))
+
+
 def no_model(folder: Path, caplog: pytest.LogCaptureFixture, words: str) -> None:
-    assert adoption.load(folder) is None
+    assert adoption.load(folder / adoption.MANIFEST) is None
     [record] = caplog.records
     assert record.levelname == "WARNING"
     assert "No adoption-wait model" in record.getMessage()

@@ -7,24 +7,37 @@ ml/notebooks/adoption_predict.py; a test keeps the two files the same.
 import json
 import logging
 import math
+import os
 from pathlib import Path
 from typing import Any
 
 from app.adoption.predict import Model, is_high_wait, load_model
 
 MANIFEST = "adoption-manifest.json"
-# The folder ml/models that notebook 04 writes. In the API image it is /ml/models, which does
-# not exist, thus the image has no model.
-MODEL_DIR = (Path(__file__).parent / "../../../../ml/models").resolve()
+# The manifest in ml/models, which notebook 04 writes. In the API image this path is
+# /ml/models/adoption-manifest.json, which does not exist, thus the image has no model.
+DEFAULT_MANIFEST = (Path(__file__).parent / "../../../../ml/models" / MANIFEST).resolve()
 
 log = logging.getLogger(__name__)
 
 
-def load(folder: Path) -> Model | None:
-    """The model of the manifest in folder, or None with one log message when it does not agree."""
+def paths() -> tuple[Path, Path | None]:
+    """The manifest and the model file from ADOPTION_MANIFEST_PATH and ADOPTION_MODEL_PATH.
+
+    Without ADOPTION_MANIFEST_PATH, the manifest of ml/models. Without ADOPTION_MODEL_PATH (None),
+    the file that the manifest names, in the folder of the manifest.
+    """
+    manifest = os.environ.get("ADOPTION_MANIFEST_PATH") or DEFAULT_MANIFEST
+    model = os.environ.get("ADOPTION_MODEL_PATH")
+    return Path(manifest), Path(model) if model else None
+
+
+def load(manifest_path: Path, model_path: Path | None = None) -> Model | None:
+    """The model of the manifest, or None with one log message when it does not agree."""
     try:
-        manifest = json.loads((folder / MANIFEST).read_text(encoding="utf-8"))
-        model = load_model(folder / manifest["file"], manifest["sha256"])
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        path = model_path or manifest_path.parent / manifest["file"]
+        model = load_model(path, manifest["sha256"])
         if model.get("version") != manifest["version"]:
             raise ValueError(
                 f"The version {model.get('version')!r} of the adoption model file does not agree "
@@ -36,7 +49,7 @@ def load(folder: Path) -> Model | None:
     return model
 
 
-MODEL = load(MODEL_DIR)
+MODEL = load(*paths())
 
 
 def neutral_age(model: Model) -> float:
