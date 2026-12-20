@@ -3,7 +3,6 @@ import { defineConfig, devices } from "@playwright/test";
 import { modelServers } from "./modelServers";
 import { worker } from "./worker";
 
-// The app runs on E2E_PORT_BASE, else on 11000, and the API on the next port. The API needs DATABASE_URL (README).
 const port = Number(process.env.E2E_PORT_BASE ?? 11000);
 const baseURL = `http://127.0.0.1:${port}`;
 const apiURL = `http://127.0.0.1:${port + 1}`;
@@ -17,6 +16,7 @@ export default defineConfig({
   forbidOnly: Boolean(process.env.CI),
   reporter: process.env.CI ? "github" : "list",
   use: { baseURL },
+  expect: { toHaveScreenshot: { pathTemplate: "{testDir}/../../../docs/design/artifact/{arg}{ext}" } },
   // A reset before and after all tests, also with --no-deps. The projects run in sequence (README).
   globalSetup: "./specs/donate/reset.ts",
   globalTeardown: "./specs/donate/reset.ts",
