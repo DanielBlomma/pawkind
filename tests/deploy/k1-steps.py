@@ -100,10 +100,18 @@ def index(calls, start):
     return found[0] if len(found) == 1 else -1
 
 
+def flags(call):
+    """The value of each --set-* flag of a gcloud command."""
+    return dict(re.findall(r"(--set-[a-z-]+) (\S+)", call))
+
+
 def same_database(migrate, api):
-    """B-81: the API service (and its worker) uses the Cloud SQL instance and the settings of the migrate job."""
-    found = [re.search(rf"{flag} \S+", migrate) for flag in ("--set-cloudsql-instances", "--set-env-vars")]
-    return all(match and match[0] in api for match in found)
+    """B-81: the API service (and its worker) uses the Cloud SQL instance, the settings and the password of the
+    migrate job. The values must be equal, not only a part of the value."""
+    m, a = flags(migrate), flags(api)
+    same = all(k in m and m[k] == a.get(k) for k in ("--set-cloudsql-instances", "--set-env-vars"))
+    password = [s for s in m.get("--set-secrets", "").split(",") if s.startswith("PGPASSWORD=")]
+    return same and password == [DB_SECRET] and DB_SECRET in a.get("--set-secrets", "").split(",")
 
 
 def check_full(calls, summary, secrets=DB_SECRET):
@@ -131,6 +139,8 @@ def check_full(calls, summary, secrets=DB_SECRET):
         problems.append(f"the API does not get exactly the secrets {secrets}")
     if "--min-instances 0 --max-instances 1 " not in api:
         problems.append("the API (and its worker) is not min 0 and max 1 instance")
+    if "cpu-throttling" in api:
+        problems.append("the API deploy changes the CPU throttling (the local proof of criterion 2 has no throttling)")
     if not same_database(migrate, api):
         problems.append("the API and the worker do not use the database of the migrate job")
     if f"API_URL={API}" not in (calls[places[7]] if places[7] >= 0 else ""):
@@ -143,6 +153,8 @@ def check_full(calls, summary, secrets=DB_SECRET):
 def case(name, want_ok, check, **kwargs):
     with tempfile.TemporaryDirectory() as tmp:
         ok, calls, summary = run_job(tmp, **kwargs)
+    if os.environ.get("CALLS_DIR"):  # B-81: keep the mock deploy commands, for the log scan of k4-secrets.sh.
+        Path(os.environ["CALLS_DIR"], re.sub(r"\W+", "-", name)[:60] + ".log").write_text("\n".join(calls) + "\n")
     problems = [] if ok == want_ok else [f"job success {ok}, expected {want_ok}"]
     problems += check(calls, summary)
     print(f"{'FAIL' if problems else 'ok  '} {name}" + "".join(f"\n     {p}" for p in problems))
