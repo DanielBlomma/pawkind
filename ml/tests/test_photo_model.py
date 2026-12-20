@@ -133,6 +133,7 @@ def test_the_saved_model_file_gives_the_same_predictions_and_the_same_bytes(tmp_
     model = photo_model(10.0).fit(x, y)
     path = save_model(model, tmp_path / "a")
     assert path.name == MODEL_FILE == f"photo-ridge-{MODEL_VERSION}.weights.json"
+    write_manifest(path.parent, path, results_table(y, {"p": model.predict(x)}), {})
     assert predict_from_file(path, x) == pytest.approx(model.predict(x), abs=1e-9)
     again = save_model(photo_model(10.0).fit(x, y), tmp_path / "b")
     assert sha256_of(path) == sha256_of(again)
@@ -217,4 +218,5 @@ def test_the_model_file_agrees_with_the_model_on_the_embeddings_of_embed(tmp_pat
     y = x @ np.random.default_rng(6).normal(size=384) * 300 + 40
     model = photo_model(0.1).fit(x, y)
     path = save_model(model, tmp_path)
+    write_manifest(tmp_path, path, results_table(y, {"p": model.predict(x)}), {})
     assert abs(predict_from_file(path, x) - model.predict(x)).max() < 1e-6
