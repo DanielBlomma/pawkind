@@ -3,9 +3,10 @@ import { expect, type Page } from "@playwright/test";
 import { type Locale, messages } from "../campaignText";
 import { test } from "../consoleErrors";
 import { saveSettings } from "../pages";
-import { labelText, locales, picture, widths } from "./model";
+import { labelText, locales, widths } from "./model";
+import { picture } from "./picture";
 
-// K5 (B-71): the help page explains the label "Needs extra help" in simple words, in en and ms.
+// K5 (B-71): the help page explains the label in simple words (en, ms).
 async function expectPart(page: Page, locale: Locale) {
   const help = messages(locale).Help;
   const title = page.getByRole("main").getByRole("heading", { level: 2, name: help.extraHelpTitle, exact: true });

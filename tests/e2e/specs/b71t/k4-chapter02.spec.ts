@@ -2,7 +2,8 @@ import { expect } from "@playwright/test";
 
 import { nameOf } from "../b7/steps";
 import { test } from "../consoleErrors";
-import { labelGroups, labelText, locales, modelApp, picture, widths } from "./model";
+import { labelGroups, labelText, locales, modelApp, widths } from "./model";
+import { picture } from "./picture";
 
 // K4 (B-71): Chapter 02 shows the labelled campaign with the smallest id, with the label. When no campaign has the
 // label (the app with no model), it shows the old featured campaign milo-vaccines with no label.

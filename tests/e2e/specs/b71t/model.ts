@@ -34,11 +34,6 @@ export async function labelGroups(locale: Locale) {
   return { labelled, other };
 }
 
-/** A picture of the viewport for the proof, only when BEVIS_DIR is set. */
-export async function picture(page: Page, name: string) {
-  if (process.env.BEVIS_DIR) await page.screenshot({ path: `${process.env.BEVIS_DIR}/${name}.png` });
-}
-
 /** The Discover card of a campaign id. */
 export const card = (page: Page, id: string) =>
   page.locator(".browse-list > li").filter({ has: page.locator(`h2 a[href$="/campaigns/${id}"]`) });

@@ -1,7 +1,8 @@
 import { expect } from "@playwright/test";
 
 import { test } from "../consoleErrors";
-import { labelGroups, labelText, locales, modelApp, picture, widths } from "./model";
+import { labelGroups, labelText, locales, modelApp, widths } from "./model";
+import { picture } from "./picture";
 
 // K4 (B-71): the campaign page of a campaign with a high predicted wait shows the label as text under the name.
 for (const locale of locales) {

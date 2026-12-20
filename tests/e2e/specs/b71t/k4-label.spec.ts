@@ -1,7 +1,8 @@
 import { expect } from "@playwright/test";
 
 import { test } from "../consoleErrors";
-import { card, labelGroups, labelText, locales, modelApp, picture, widths } from "./model";
+import { card, labelGroups, labelText, locales, modelApp, widths } from "./model";
+import { picture } from "./picture";
 
 // K4 (B-71): a campaign with a high predicted wait shows "Needs extra help" as text in en and ms. The other cards
 // have no label, and with no model no card has it.
