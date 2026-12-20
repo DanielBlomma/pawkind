@@ -24,6 +24,7 @@ The table calls them "No login".
 | `GET /campaigns/{campaign_id}` | Yes | Yes | Yes |
 | `POST /donations` (simulated) | Yes | Yes | Yes |
 | `POST /sponsorships` (simulated) | Yes | Yes | Yes |
+| `POST /events` (anonymous visit event, [event-log.md](event-log.md)) | Yes | Yes | Yes |
 | `GET /openapi.json` (API documentation) | Yes | Yes | Yes |
 | `HEAD /openapi.json` (API documentation) | Yes | Yes | Yes |
 | `GET /docs` (API documentation) | Yes | Yes | Yes |
