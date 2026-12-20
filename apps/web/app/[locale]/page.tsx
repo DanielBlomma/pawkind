@@ -9,14 +9,12 @@ import { StoryChapter } from "../../components/discover/StoryChapter";
 import type { Locale } from "../../i18n/routing";
 import { fetchCampaign, fetchCampaigns } from "../../lib/campaignApi";
 import { noFilters } from "../../lib/campaigns";
+import { featuredId } from "../../lib/featuredCampaign";
 import { pageMetadata } from "../../lib/pageTitle";
 
 interface Props {
   params: Promise<{ locale: string }>;
 }
-
-/** The campaign of Chapter 02. The hero links to its story. */
-const featuredId = "milo-vaccines";
 
 export function generateMetadata({ params }: Props) {
   return pageMetadata(params, "discover");
@@ -26,7 +24,8 @@ export function generateMetadata({ params }: Props) {
 export default async function LocalePage({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const [list, featured] = await Promise.all([fetchCampaigns(noFilters, locale as Locale), fetchCampaign(featuredId)]);
+  const list = await fetchCampaigns(noFilters, locale as Locale);
+  const featured = await fetchCampaign(featuredId(list));
   return (
     <div className="discover">
       <DiscoverHero list={list} />
