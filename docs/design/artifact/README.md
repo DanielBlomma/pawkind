@@ -17,8 +17,7 @@ CSS, and an automatic picture test compares the app with it.
 | `source/Main.dc.html` | The source file of the artifact, with its logic and the map section. Use it for the port. |
 | `images/` | The hero photo and the Chapter 01 photo. |
 | `fonts/` | `fonts.css` and the woff2 files, only the latin and latin-ext subsets. |
-| `discover-1280.png`, `discover-390.png` | The reference pictures: the full page at 1280 and 390 CSS px. |
-| `discover-top-1280.png`, `discover-top-390.png` | The reference pictures of B-96: the top of the page to the end of Chapter 01. |
+| `discover-1280.png`, `discover-390.png` | The reference pictures of B-96: the page below the header at 1280 and 390 CSS px. |
 
 The snapshot changes the artifact in these ways only:
 
@@ -52,33 +51,29 @@ does not change the photos and the bars. Thus the length of the API text does no
 The card frames, the grid and all other parts stay visible in the comparison. The port must show 4 cards in the
 grid, as the artifact does, else the page height is different.
 
-## The picture test
+## The picture test (B-96)
 
-`tests/e2e/specs/b92/artifact.spec.ts` opens `/en` at 1280 and 390 CSS px and compares the full page with the
-reference picture. It masks the fields above, uses `threshold: 0` (each colour change counts) and fails when more
-than 2 % of the pixels are different. A second test compares this snapshot with the same pictures, to prove the
-masks and the steps.
-
-Run it as the other e2e tests (`tests/e2e/README.md` and the root README):
-
-```sh
-cd tests/e2e
-pnpm exec playwright test specs/b92 --project=chromium --no-deps
-```
-
-## The picture test of the top part (B-96)
-
-`tests/e2e/specs/b96/top.spec.ts` compares the page from the top to the end of Chapter 01 (`#story`) with the
-`discover-top-*.png` pictures. It masks only `hero-campaigns`, `hero-shelters` and `featured-amount`, and it uses the
-same limits (threshold 0, at most 2 % different pixels). Both pages have reduced motion, because the snapshot shows
-the artifact with no animation.
+`tests/e2e/specs/b96/page.spec.ts` opens `/en` at 1280 and 390 CSS px and compares all of the page below the header
+with the reference picture. It masks the fields above, uses `threshold: 0` (each colour change counts) and fails when
+more than 2 % of the pixels are different. Both pages have reduced motion, because the snapshot shows the artifact
+with no animation. A second test compares this snapshot with the same pictures, to prove the masks and the steps.
+The header and the footer bar have their own test (`tests/e2e/specs/b92/shell.spec.ts`).
 
 At 1280 the reference is the pure artifact. At 390 the artifact breaks the accessibility rules of #2808 (the panel
 texts overlap, and the text on the photos has a contrast of 1.0 to 2.7). Thus at 390 the reference is the artifact
 with the corrections in `tests/e2e/specs/b96/fixes390.ts` (a decision of the orchestrator): a 70 % veil on the two
 photos, the panel texts in the flow, and one column of scenes. Each rule there gives its #2808 reason.
 
-Make these pictures again with `--grep "artifact copy top" --update-snapshots`.
+The app differs from the artifact on purpose in these places, which are inside the 2 %: the chip labels come from
+the message files (#2717), the selected chip has a check mark, How it works keeps the true step texts (#2827), and
+How it works is Chapter 03 until the map of B-75 comes (#2777).
+
+Run it as the other e2e tests (`tests/e2e/README.md` and the root README):
+
+```sh
+cd tests/e2e
+pnpm exec playwright test specs/b96/page.spec.ts --project=chromium --no-deps
+```
 
 ## Make the snapshot again
 
@@ -89,7 +84,7 @@ Make these pictures again with `--grep "artifact copy top" --update-snapshots`.
 4. Make the reference pictures again from the snapshot only:
 
    ```sh
-   pnpm exec playwright test specs/b92 --project=chromium --no-deps --grep "artifact copy" --update-snapshots
+   pnpm exec playwright test specs/b96/page.spec.ts --project=chromium --no-deps --grep "artifact copy" --update-snapshots
    ```
 
 5. Look at the pictures, and commit the folder.

@@ -16,7 +16,7 @@ const pairs = (foregrounds: Colour[], backgrounds: Colour[], kind: ContrastKind)
   foregrounds.flatMap((foreground) => backgrounds.map((background) => ({ foreground, background, kind })));
 
 /**
- * The colour pairs of the Discover hero and Chapter 01 (B-96) that the shared contrastPairs list does not have. Each
+ * The colour pairs of the dark parts of Discover (B-96) that the shared contrastPairs list does not have. Each
  * pair applies to a dark section in the default theme and to the high-contrast theme.
  */
 export const discoverPairs: DiscoverPair[] = [
@@ -28,4 +28,9 @@ export const discoverPairs: DiscoverPair[] = [
   ...pairs(["foreground", "storyText", "accent"], ["storySurface"], "text"),
   ...pairs(["ok"], ["storySurface"], "ui"),
   ...pairs(["foreground", "light", "accent"], ["sceneSurface"], "text"),
+  // How it works, the cards for shelters and for sponsors (on a dark button, the text is the page surface colour).
+  ...pairs(["storyText"], ["surface"], "text"),
+  ...pairs(["foreground", "accent", "lead"], ["shelterCard"], "text"),
+  ...pairs(["surface"], ["foreground"], "text"),
+  ...pairs(["sponsorText", "sponsorLabel", "sponsorMuted"], ["sponsorCard"], "text"),
 ];

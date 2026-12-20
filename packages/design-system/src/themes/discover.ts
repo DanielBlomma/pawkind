@@ -1,5 +1,5 @@
 /**
- * The extra colours of the Discover hero and Chapter 01 in Daniel's artifact (docs/design/artifact, B-96), as hex
+ * The extra colours of the dark parts of Discover in Daniel's artifact (docs/design/artifact, B-96), as hex
  * values. Each transparent colour of the artifact is the opaque colour that it shows (#2808). A dark section (pk-dark)
  * gets them in the default theme, and the high-contrast theme maps each one to a high-contrast value.
  */
@@ -16,22 +16,12 @@ export const discoverColors = {
   sceneBorder: "#664C1B", // The current scene: decoration in the default theme, not a CSS border.
   ok: "#7FD1A4", // The shield icon of the verified need.
   live: "#E35D3B", // The live dot (decoration).
+  howLine: "#1F2D24", // The lines between the steps of How it works (decoration).
+  shelterCard: "#103828", // The card for shelters.
+  sponsorCard: "#E3A93B", // The card for sponsors.
+  sponsorText: "#10241B", // The title of the card for sponsors.
+  sponsorLabel: "#4A3208", // The label of the card for sponsors.
+  sponsorMuted: "#2E2208", // The text of the card for sponsors.
 };
 
 export type DiscoverColor = keyof typeof discoverColors;
-
-/** The high-contrast value of each Discover colour: black text and borders on white. */
-export const discoverHighContrast: Record<DiscoverColor, string> = {
-  lead: "#000000",
-  outline: "#000000",
-  storySurface: "#FFFFFF",
-  storyText: "#000000",
-  light: "#000000",
-  top: "#000000",
-  tagBorder: "#000000",
-  dim: "#1A1A1A",
-  sceneSurface: "#FFFFFF",
-  sceneBorder: "#000000",
-  ok: "#0A3F1E",
-  live: "#8B0000",
-};

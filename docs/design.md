@@ -61,7 +61,10 @@ one marigold accent, a big bold sans headline and large animal photos. Each sect
 - The default theme has the light colours. An element with the class `pk-dark` (the header, the dark chapters, the
   closing part and the footer) gets the dark section colours through the same `--pk-color-*` properties. The token
   test checks the contrast pairs of both colour sets.
-- The high-contrast theme stays a separate light theme with black text and borders, also in the dark sections.
+- The campaign list of Discover has the class `pk-cream`: the cream, the white cards and the dark green text of the
+  artifact (B-96). The token test checks its contrast pairs too.
+- The high-contrast theme stays a separate light theme with black text and borders, also in the dark and cream
+  sections.
 - The dark section colours are the hex values of Daniel's artifact (`docs/design/artifact/`, B-92). Where the
   artifact shows black, the app is black (#2824).
 - Fonts (B-92, from the artifact): Inter for the text, Outfit for the headings and the brand, JetBrains Mono for small
@@ -72,8 +75,9 @@ one marigold accent, a big bold sans headline and large animal photos. Each sect
   link has a 44x44 CSS px target with the look of the artifact (#2808). The footer links to Help, Settings and the
   other language.
 - Discover (#2551, #2776): the hero with the counts of the API, Chapter 01 (Milo's demo story as a film panel with
-  four scenes and the API amount of Milo, #2777), the campaign list, how it works and the closing part. The hero and
-  Chapter 01 are a port of the artifact (B-96). The footer is on each page.
+  four scenes and the API amount of Milo, #2777), Chapter 02 (the type-of-help chips and the campaign cards: the
+  first 4 cards and a "See all N campaigns" button), Chapter 03 (how it works), the cards for shelters and sponsors,
+  and the closing part. All of it is a port of the artifact (B-96). The footer is on each page.
 
 ### Demo photos
 

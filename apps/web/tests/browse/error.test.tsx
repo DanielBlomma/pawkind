@@ -8,6 +8,7 @@ import ms from "../../messages/ms.json";
 import { renderIn } from "../helpers/renderIn";
 import { router } from "../helpers/router";
 import { searchMock } from "./searchMock";
+import { firstCards } from "./seeAll";
 
 vi.mock("../../lib/searchCampaigns", async () => ({ searchCampaigns: (await import("./searchMock")).searchMock }));
 afterEach(() => {
@@ -25,9 +26,8 @@ test.each([
   expect(screen.queryByText(Browse.noResults)).toBeNull();
 
   fireEvent.click(screen.getByRole("button", { name: Browse.tryAgain }));
-  await waitFor(() => expect(screen.getAllByRole("listitem")).toHaveLength(campaignViews.length));
+  await waitFor(() => expect(screen.getAllByRole("listitem")).toHaveLength(firstCards));
   expect(screen.queryByRole("button", { name: Browse.tryAgain })).toBeNull();
-  // The page reads the API again, so the hero and Chapter 01 leave it (B-96).
   expect(router.refresh).toHaveBeenCalledTimes(1);
 });
 

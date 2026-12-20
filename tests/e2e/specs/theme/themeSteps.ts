@@ -1,6 +1,7 @@
 import { expect, type Page } from "@playwright/test";
 
 import {
+  creamSectionTheme,
   darkSectionTheme,
   discoverColors,
   discoverHighContrast,
@@ -24,11 +25,12 @@ export function hex(colour: string) {
 
 /**
  * The colour sets of a theme. In the default theme, a dark section (pk-dark) uses the dark section colours (B-51) with
- * the extra Discover colours (B-96). The high-contrast theme has a high-contrast value for each Discover colour.
+ * the extra Discover colours (B-96), and a cream section (pk-cream) the cream colours (B-96). The high-contrast theme
+ * has a high-contrast value for each Discover colour.
  */
 export const palettes = (theme: ThemeName): Record<string, string>[] =>
   theme === "default"
-    ? [themes.default, { ...darkSectionTheme, ...discoverColors }]
+    ? [themes.default, { ...darkSectionTheme, ...discoverColors }, creamSectionTheme]
     : [{ ...themes[theme], ...discoverHighContrast }];
 
 /** The tokens of the colour set that have this colour. */

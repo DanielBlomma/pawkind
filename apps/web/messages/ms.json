@@ -68,7 +68,6 @@
   },
   "Browse": {
     "title": "Setiap haiwan ada kisah. <accent>Bantu tulis babak seterusnya.</accent>",
-    "intro": "Setiap kempen membayar satu keperluan untuk seekor haiwan. Pilih jenis bantuan, kemudian buka kempen.",
     "causeLabel": "Jenis bantuan",
     "allChip": "Semua",
     "allCauses": "Semua jenis bantuan",
@@ -76,11 +75,14 @@
     "noResults": "Tiada kempen dengan jenis bantuan ini sekarang. Pilih Semua untuk melihat semua kempen.",
     "demoLabel": "Demo",
     "animalAt": "{animal} di {shelter}, {location}",
-    "facts": "{cause} · {species}",
     "loadError": "Maaf, kami tidak dapat menunjukkan kempen sekarang.",
     "tryAgain": "Cuba lagi",
     "listTitle": "Cari haiwan untuk dibantu",
-    "chapter": "Bab 03 – Teroka"
+    "chapter": "Bab 02 — Teroka",
+    "resultsFor": "{count, plural, =0 {Tiada kempen dijumpai} other {# kempen dijumpai}} untuk {cause}",
+    "meta": "{cause} · {species} · {location}",
+    "amount": "<b>{raised}</b> daripada {target}",
+    "seeAll": "Lihat semua {count} kempen"
   },
   "Species": {
     "cat": "Kucing",
@@ -431,7 +433,7 @@
     "storyTitle": "Satu keperluan. Seekor haiwan. <br></br>Satu kisah yang anda boleh ikuti.",
     "storyText": "Setiap kempen berlaku babak demi babak. Pusat perlindungan menghantar setiap berita, dan pemberian anda menggerakkan kisah ke hadapan.",
     "storyPhotoAlt": "Foto demo: seekor anak kucing belang dan seekor anjing yang tersenyum, pipi ke pipi.",
-    "howChapter": "Bab 04 – Cara ia berfungsi",
+    "howChapter": "Bab 03 — Cara ia berfungsi",
     "howTitle": "Tiga babak dari keperluan hingga pengakhiran gembira.",
     "step1Title": "Pusat perlindungan menunjukkan keperluan",
     "step1Text": "Pusat perlindungan memberitahu keperluan seekor haiwan dan kosnya.",
@@ -439,9 +441,9 @@
     "step2Text": "Pilih jumlah. Setiap pemberian menggerakkan bar.",
     "step3Title": "Ikuti kisahnya",
     "step3Text": "Pusat perlindungan menghantar berita semasa wang digunakan.",
-    "sheltersText": "PawKind membantu anda menulis kempen yang jelas dalam bahasa Inggeris dan Bahasa Melayu.",
+    "sheltersText": "AI PawKind membantu anda menulis kempen yang jelas dalam bahasa Inggeris dan Bahasa Melayu, supaya anda boleh meluangkan masa bersama haiwan.",
     "sheltersLink": "Mulakan kempen",
-    "sponsorsText": "Sokong banyak haiwan dengan satu jumlah.",
+    "sponsorsText": "Syarikat dan yayasan boleh menaja banyak kempen sekali gus dan melihat hasilnya dalam satu papan pemuka.",
     "sponsorsLink": "Jadi penaja",
     "closingTitle": "Jadilah sebahagian daripada <accent>pengakhiran gembira.</accent>",
     "closingLink": "Cari haiwan untuk dibantu",
@@ -472,7 +474,11 @@
     "scene4Meta": "Bbk. 04 · Penamat",
     "scene4Title": "Vaksin kedua",
     "scene4Text": "Milo dilindungi sepenuhnya.",
-    "verified": "Keperluan disahkan oleh anggaran kos bertulis daripada klinik veterinar pusat perlindungan (demo)"
+    "verified": "Keperluan disahkan oleh anggaran kos bertulis daripada klinik veterinar pusat perlindungan (demo)",
+    "sheltersLabel": "Untuk pusat perlindungan",
+    "sheltersTitle": "Ceritakan kisah setiap haiwan dalam beberapa minit.",
+    "sponsorsLabel": "Untuk penaja",
+    "sponsorsTitle": "Biayai seluruh bab, bukan hanya babak."
   },
   "Login": {
     "title": "Log masuk",
