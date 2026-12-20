@@ -1,11 +1,11 @@
 """B-26 criterion 5: no code path rejects a campaign without a moderator decision.
 
-1. In the code of the API, only app/moderation/decisions.py writes a campaign status.
+1. In the code of the API, each campaign status write is in a fixed list, and only
+   app/moderation/decisions.py writes "rejected".
 2. The seed has no rejected campaign.
 3. Each endpoint without the moderator leaves each campaign status as it is.
 """
 
-import re
 import uuid
 from pathlib import Path
 
@@ -16,25 +16,42 @@ from app.seed import load_fixtures
 from tests.api.login import client_of
 from tests.api.moderation import report, state
 from tests.api.signup import new_shelter
+from tests.api.status_writes import status_writes
 
 APP = Path(__file__).resolve().parents[2] / "app"
-# An attribute write (x.status = ...), a keyword argument (status=...), or an UPDATE.
-WRITES = re.compile(r"\.status\s*=[^=]|^\s*status=|values\(.*\bstatus\b|update\(\s*Campaign")
-ALLOWED = {
-    "moderation/decisions.py",  # The moderator decision.
-    "seed/__init__.py",  # Campaign(status=item["status"]): the seed, see the test below.
-}
+# (file, written value) for each campaign status write in the app. A list, not a set:
+# a second write of the same value in the same file also makes the test fail.
+ALLOWED = sorted(
+    [
+        # The moderator decision.
+        ("moderation/decisions.py", "'rejected'"),
+        ("moderation/decisions.py", "'published'"),
+        # Campaign(status=item["status"]): the seed, see the test below.
+        ("seed/__init__.py", "item['status']"),
+        # B-22: a new shelter campaign is a draft.
+        ("shelter_campaigns/queries.py", "'draft'"),
+        # B-22: the shelter sends the draft to the moderator review.
+        ("shelter_campaigns/routes.py", "'in_review'"),
+        # B-22: the response model reads the status; it does not write it.
+        ("shelter_campaigns/routes.py", "campaign.status"),
+        # Answer data that reads a status; it does not write a campaign status.
+        ("main.py", "'ok'"),  # The health answer {"status": "ok"}.
+        ("moderation/queries.py", "campaign.status"),  # The moderation queue.
+        ("provenance/queries.py", "job.state"),  # B-32: the AI draft job state.
+        ("provenance/queries.py", "APPROVALS[e.action][1]"),  # B-32: the approval.
+    ]
+)
 
 
 def test_only_the_moderator_decision_writes_a_campaign_status() -> None:
-    found = {
-        str(path.relative_to(APP))
+    found = sorted(
+        (str(path.relative_to(APP)), value)
         for path in APP.rglob("*.py")
-        for line in path.read_text().splitlines()
-        if WRITES.search(line)
-    }
+        for value in status_writes(path.read_text())
+    )
     assert found == ALLOWED
-    assert "moderation/decisions.py" in found
+    rejected = {file for file, value in found if "rejected" in value}
+    assert rejected == {"moderation/decisions.py"}
 
 
 def test_the_seed_has_no_rejected_campaign() -> None:

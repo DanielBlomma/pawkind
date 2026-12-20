@@ -413,7 +413,8 @@
     "previewIntro": "Penderma akan melihat berita ini seperti ini di halaman kempen. Tiada sesiapa melihatnya sebelum anda meluluskan dan menerbitkannya.",
     "publish": "Luluskan dan terbitkan",
     "change": "Ubah berita",
-    "publishError": "Kami tidak dapat menerbitkan berita, kerana pelayar ini tidak membenarkan demo menyimpannya. Cuba lagi."
+    "publishError": "Kami tidak dapat menerbitkan berita, kerana pelayar ini tidak membenarkan demo menyimpannya. Cuba lagi.",
+    "publishApiError": "Kami tidak dapat menerbitkan berita ini, jadi tiada sesiapa melihatnya. Cuba lagi nanti."
   },
   "Discover": {
     "heroText": "Pilih seekor haiwan, beri apa yang anda mampu, dan ikuti kisahnya hingga hari ia pulang ke rumah.",
@@ -595,5 +596,42 @@
     "stale": "Versi kempen ini yang lebih baharu wujud. Pratonton kini menunjukkan versi terbaharu. Semaknya, kemudian luluskan dan terbitkannya.",
     "loadError": "Maaf, kami tidak dapat menunjukkan kempen ini sekarang.",
     "notFoundText": "Pusat perlindungan anda tiada kempen dengan alamat ini."
+  },
+  "Provenance": {
+    "title": "Sejarah AI dan kelulusan",
+    "link": "Sejarah AI dan kelulusan",
+    "moderationLink": "Sejarah AI dan kelulusan {name}",
+    "intro": "Setiap hasil AI dan setiap kelulusan kempen ini, yang paling lama dahulu.",
+    "empty": "Belum ada hasil AI dan belum ada kelulusan. Ia akan ditunjukkan di sini, yang paling lama dahulu.",
+    "noAccess": "Anda tidak boleh melihat sejarah ini. Hanya ahli pusat perlindungan kempen ini dan moderator PawKind boleh melihatnya.",
+    "logIn": "Log masuk",
+    "loadError": "Maaf, kami tidak dapat menunjukkan sejarah sekarang.",
+    "what": {
+      "ai_draft": "Draf AI teks kempen",
+      "revision_approval": "Pusat perlindungan meluluskan teks kempen",
+      "update_approval": "Pusat perlindungan meluluskan berita kemajuan",
+      "moderator_decision": "Moderator membuat keputusan tentang kempen"
+    },
+    "when": "Bila",
+    "at": "{date}, {time} (waktu Malaysia)",
+    "status": "Status",
+    "statuses": {
+      "queued": "Menunggu",
+      "running": "Sedang berjalan",
+      "succeeded": "Selesai",
+      "failed": "Gagal",
+      "timed_out": "Dihentikan: terlalu lama",
+      "approved": "Diluluskan",
+      "rejected": "Ditolak"
+    },
+    "model": "Model AI",
+    "noModel": "Tiada model direkodkan",
+    "by": "Oleh",
+    "roles": {
+      "member": "Seorang ahli pusat perlindungan",
+      "moderator": "Moderator PawKind"
+    },
+    "backToDashboard": "Kembali ke papan pemuka anda",
+    "backToQueue": "Kembali ke barisan semakan"
   }
 }

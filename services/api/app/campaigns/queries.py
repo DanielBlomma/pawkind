@@ -66,6 +66,18 @@ def updates_of(session: Session, campaign: Campaign) -> list[ProgressUpdate]:
     return list(session.scalars(query))
 
 
+def both(text: dict[str, str]) -> dict[str, str]:
+    """The text in en and ms. A shelter writes an update in one language (B-32), and the page
+    shows it as the shelter wrote it in the other language too.
+    """
+    return {"en": text.get("en") or text.get("ms", ""), "ms": text.get("ms") or text.get("en", "")}
+
+
+def source(text: dict[str, str]) -> str | None:
+    """The language of an update that a shelter wrote in one language, else None."""
+    return next(iter(text)) if len(text) == 1 else None
+
+
 def card_fields(row: CardRow) -> dict[str, Any]:
     """The fields of a browse card, in the shape of CampaignCard."""
     campaign, animal, shelter, image = row
@@ -90,7 +102,10 @@ def card_fields(row: CardRow) -> dict[str, Any]:
 def detail_fields(session: Session, row: CardRow) -> dict[str, Any]:
     """The fields of a campaign page, in the shape of CampaignDetail."""
     campaign = row[0]
-    updates = [{"date": u.published_on, "text": u.text} for u in updates_of(session, campaign)]
+    updates = [
+        {"date": u.published_on, "text": both(u.text), "locale": source(u.text)}
+        for u in updates_of(session, campaign)
+    ]
     return {
         **card_fields(row),
         "verification": campaign.verification,

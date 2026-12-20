@@ -1,10 +1,10 @@
 """The bodies of the campaign endpoints of a shelter (B-22). They give the OpenAPI schema."""
 
-from datetime import datetime
+from datetime import date, datetime
 from decimal import Decimal
 from typing import Annotated, Literal
 
-from pydantic import AfterValidator, Field, PlainSerializer, StringConstraints
+from pydantic import AfterValidator, BeforeValidator, Field, PlainSerializer, StringConstraints
 
 from app.campaigns.schemas import Locale, Strict
 
@@ -22,6 +22,13 @@ def _text(min_length: int, max_length: int) -> StringConstraints:
 
 
 NoNul = AfterValidator(_no_nul)
+
+
+def _only_true(value: object) -> object:
+    # Literal[True] alone also takes 1 and 1.0, because 1 == True in Python.
+    if value is not True:
+        raise ValueError("The member must approve the update")
+    return value
 
 
 # The same rules as apps/web/lib/newCampaign.ts. The facts are untrusted text (#2135).
@@ -104,3 +111,19 @@ class ShelterCampaign(Strict):
     locale: Locale
     facts: StoredFacts
     revision: RevisionOut  # The newest revision.
+
+
+class UpdateIn(Strict):
+    """A progress update that the member approved in the preview (B-32). Without approved=true the
+    API keeps nothing. The text is plain text as the shelter wrote it, in the language of the page.
+    """
+
+    locale: Locale
+    text: Annotated[str, _text(1, PART_MAX), NoNul]  # Decision #2366: 1,000 characters.
+    approved: Annotated[Literal[True], BeforeValidator(_only_true)]
+
+
+class ShelterUpdate(Strict):
+    date: date
+    locale: Locale
+    text: str
