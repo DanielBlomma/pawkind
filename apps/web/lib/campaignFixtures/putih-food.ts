@@ -15,8 +15,8 @@ export const putihFood: CampaignFixture = {
   target: 600,
   donations: [],
   story: {
-    en: "Putih is a white rabbit. She came to the shelter with two other rabbits.",
-    ms: "Putih ialah seekor arnab putih. Dia datang ke pusat perlindungan bersama dua ekor arnab lain.",
+    en: "Putih is a white mother cat. She came to the shelter with her two kittens.",
+    ms: "Putih ialah seekor ibu kucing putih. Dia datang ke pusat perlindungan bersama dua ekor anak kucingnya.",
   },
   updates: [],
 };

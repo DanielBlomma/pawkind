@@ -6,6 +6,8 @@ from typing import Any
 from sqlalchemy import ColumnElement, exists, select
 from sqlalchemy.orm import Session
 
+from app.adoption import needs_extra_help
+from app.campaigns.queries import first_image
 from app.db.models import (
     Animal,
     AuditEvent,
@@ -64,7 +66,7 @@ def _reports(session: Session, campaign: Campaign) -> list[dict[str, Any]]:
 
 
 def _campaign_item(
-    session: Session, campaign: Campaign, animal: Animal, shelter: Shelter
+    session: Session, campaign: Campaign, animal: Animal, shelter: Shelter, image: str | None
 ) -> dict[str, Any]:
     return {
         "id": campaign.slug,
@@ -77,6 +79,7 @@ def _campaign_item(
         "purpose": campaign.purpose,
         "verification": campaign.verification,
         "story": campaign.story,
+        "needs_extra_help": needs_extra_help(animal.species, campaign.story, image),
         "evidence": _evidence(session, campaign),
         "reports": _reports(session, campaign),
     }
@@ -85,7 +88,7 @@ def _campaign_item(
 def campaigns(session: Session, where: ColumnElement[bool]) -> list[dict[str, Any]]:
     """The campaigns of the condition, oldest first, with the evidence and the open reports."""
     query = (
-        select(Campaign, Animal, Shelter)
+        select(Campaign, Animal, Shelter, first_image())
         .join(Animal, Campaign.animal_id == Animal.id)
         .join(Shelter, Campaign.shelter_id == Shelter.id)
         .where(where)

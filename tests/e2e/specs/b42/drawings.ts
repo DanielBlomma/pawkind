@@ -19,7 +19,7 @@ export const modes = [
   { name: "large text", storage: { [settings.largeText.key]: settings.largeText.on } },
   settingModes[1],
 ] as const;
-export const campaigns = { cat: "milo-vaccines", dog: "bella-leg-surgery", rabbit: "coco-food" } as const;
+export const campaigns = { cat: "milo-vaccines", dog: "bella-leg-surgery" } as const;
 export const longTitle =
   "A very long demo campaign title for a shelter animal that needs food, medicine and a safe place to stay " +
   "Pneumonoultramicroscopicsilicovolcanoconiosis and much more care for many weeks after the surgery";

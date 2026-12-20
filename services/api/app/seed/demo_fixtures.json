@@ -40,8 +40,8 @@
       "key": "coco",
       "shelter": "island-animal-rescue",
       "name": "Coco",
-      "species": "rabbit",
-      "image": "/demo/rabbit.svg"
+      "species": "dog",
+      "image": "/demo/dog.svg"
     },
     {
       "key": "lucky",
@@ -61,8 +61,8 @@
       "key": "putih",
       "shelter": "paws-haven-kl",
       "name": "Putih",
-      "species": "rabbit",
-      "image": "/demo/rabbit.svg"
+      "species": "cat",
+      "image": "/demo/cat.svg"
     },
     {
       "key": "rimau",
@@ -89,8 +89,8 @@
       "key": "gebu",
       "shelter": "paws-haven-kl",
       "name": "Gebu",
-      "species": "rabbit",
-      "image": "/demo/rabbit.svg"
+      "species": "dog",
+      "image": "/demo/dog.svg"
     }
   ],
   "campaigns": [
@@ -221,16 +221,16 @@
         "ms": "Makanan segar untuk Coco"
       },
       "purpose": {
-        "en": "Pays for hay and fresh vegetables for Coco for three months.",
-        "ms": "Membayar rumput kering dan sayur segar untuk Coco selama tiga bulan."
+        "en": "Pays for gentle fresh food for Coco's sensitive stomach for three months.",
+        "ms": "Membayar makanan segar yang lembut untuk perut Coco yang sensitif selama tiga bulan."
       },
       "verification": {
         "en": "The shelter's feeding and care records (demo)",
         "ms": "Rekod pemakanan dan penjagaan pusat perlindungan (demo)"
       },
       "story": {
-        "en": "Coco is a rabbit. Her old owner could not keep her. She needs fresh hay and vegetables each day.",
-        "ms": "Coco ialah seekor arnab. Pemilik lamanya tidak dapat menjaganya. Dia memerlukan rumput kering dan sayur segar setiap hari."
+        "en": "Coco is an older dog. Her old owner could not keep her. Her stomach is sensitive, so she needs gentle fresh food each day.",
+        "ms": "Coco ialah seekor anjing tua. Pemilik lamanya tidak dapat menjaganya. Perutnya sensitif, jadi dia memerlukan makanan segar yang lembut setiap hari."
       },
       "target": 400,
       "donations": [
@@ -251,8 +251,8 @@
         {
           "date": "2026-12-08",
           "text": {
-            "en": "The target is complete. Thank you. The shelter bought the hay for three months.",
-            "ms": "Sasaran sudah dicapai. Terima kasih. Pusat perlindungan membeli rumput kering untuk tiga bulan."
+            "en": "The target is complete. Thank you. The shelter bought Coco's food for three months.",
+            "ms": "Sasaran sudah dicapai. Terima kasih. Pusat perlindungan membeli makanan Coco untuk tiga bulan."
           }
         }
       ]
@@ -362,8 +362,8 @@
         "ms": "Rekod pemakanan dan penjagaan pusat perlindungan (demo)"
       },
       "story": {
-        "en": "Putih is a white rabbit. She came to the shelter with two other rabbits.",
-        "ms": "Putih ialah seekor arnab putih. Dia datang ke pusat perlindungan bersama dua ekor arnab lain."
+        "en": "Putih is a white mother cat. She came to the shelter with her two kittens.",
+        "ms": "Putih ialah seekor ibu kucing putih. Dia datang ke pusat perlindungan bersama dua ekor anak kucingnya."
       },
       "target": 600,
       "donations": [],
@@ -495,16 +495,16 @@
         "ms": "Rawatan gigi untuk Gebu"
       },
       "purpose": {
-        "en": "Pays for a dental check and the treatment of the long front teeth of Gebu.",
-        "ms": "Membayar pemeriksaan gigi dan rawatan gigi hadapan Gebu yang terlalu panjang."
+        "en": "Pays for a dental check, a cleaning and the removal of the bad teeth of Gebu.",
+        "ms": "Membayar pemeriksaan gigi, pembersihan dan pencabutan gigi Gebu yang rosak."
       },
       "verification": {
         "en": "A written cost estimate from the shelter's vet clinic (demo)",
         "ms": "Anggaran kos bertulis daripada klinik veterinar pusat perlindungan (demo)"
       },
       "story": {
-        "en": "Gebu is an adult rabbit. His front teeth grow too long, so he cannot eat hay well.",
-        "ms": "Gebu ialah seekor arnab dewasa. Gigi hadapannya tumbuh terlalu panjang, jadi dia tidak dapat makan rumput kering dengan baik."
+        "en": "Gebu is an older small dog. Some of his teeth are bad and his gums hurt, so he cannot eat well.",
+        "ms": "Gebu ialah seekor anjing kecil yang sudah tua. Beberapa giginya rosak dan gusinya sakit, jadi dia tidak dapat makan dengan baik."
       },
       "target": 600
     }

@@ -80,7 +80,7 @@ def embed(paths: Sequence[Path], model_path: Path, batch: int = 32) -> np.ndarra
     rows = []
     for start in range(0, len(paths), batch):
         x = np.stack([pixels(path) for path in paths[start : start + batch]])
-        rows.append(session.run(None, {"pixel_values": x})[0][:, 0])
+        rows.append(session.run(None, {"pixel_values": x})[0][:, 0].copy())
     return np.concatenate(rows).astype(np.float64)  # scikit-learn and the file agree in float64.
 
 

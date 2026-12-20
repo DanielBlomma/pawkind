@@ -3,7 +3,7 @@
 import json
 
 from app.campaigns.schemas import Locale
-from app.shelter_campaigns.schemas import Facts
+from app.shelter_campaigns.schemas import StoredFacts
 
 from workflows.drafts.model import ModelRequest
 from workflows.drafts.templates import VARIANTS
@@ -26,7 +26,7 @@ SCHEMA = {
 }
 
 
-def request(locale: Locale, facts: Facts) -> ModelRequest:
+def request(locale: Locale, facts: StoredFacts) -> ModelRequest:
     """Only the facts for the text go to the model, as JSON. The evidence file does not go."""
     data = facts.model_dump(mode="json", include={"animal_name", "species", "age", "care_need"})
     data |= {"target": str(facts.target), "locale": locale}

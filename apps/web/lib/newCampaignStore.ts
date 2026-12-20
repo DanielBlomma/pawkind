@@ -1,11 +1,11 @@
 import type { DraftParts } from "./draftParts";
-import { newCampaignSpecies, type NewCampaignSpecies } from "./newCampaign";
+import { storedSpecies, type StoredSpecies } from "./campaignSpecies";
 
 /** A new campaign in the tab (#2302). target is in MYR. The photo is a small JPEG data URL. */
 export interface NewCampaign {
   id: string;
   animalName: string;
-  species: NewCampaignSpecies;
+  species: StoredSpecies;
   age: string;
   careNeed: string;
   target: number;
@@ -22,7 +22,7 @@ function isNewCampaign(value: unknown): value is NewCampaign {
   const item = value as NewCampaign | null;
   if (typeof item !== "object" || item === null) return false;
   const texts = typeof item.id === "string" && typeof item.animalName === "string" && typeof item.photo === "string";
-  return texts && newCampaignSpecies.includes(item.species) && item.photo.startsWith("data:image/");
+  return texts && storedSpecies.includes(item.species) && item.photo.startsWith("data:image/");
 }
 
 /** The stored campaigns, newest first. Bad text gives none. */

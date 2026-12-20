@@ -1,7 +1,7 @@
 import { FieldError, Radio } from "@pawkind/design-system";
 import { useTranslations } from "next-intl";
 
-import { newCampaignSpecies } from "../../lib/newCampaign";
+import { newCampaignSpecies } from "../../lib/campaignSpecies";
 import type { FactsProps } from "./types";
 
 /** The type of animal: native radios, with no default, because a default can make a false fact (#2132). */

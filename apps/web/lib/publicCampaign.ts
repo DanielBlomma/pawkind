@@ -6,7 +6,10 @@ import type { Animal, Shelter } from "./demoTypes";
  * CampaignView also fits these types, so the components do not depend on the source of the data.
  */
 
-export type CardCampaign = Pick<Campaign, "id" | "name" | "purpose" | "cause" | "target" | "raised" | "verified">;
+export type CardCampaign = Pick<Campaign, "id" | "name" | "purpose" | "cause" | "target" | "raised" | "verified"> & {
+  /** The adoption-wait model predicts a long wait (B-71). The API always gives it; the fixtures do not. */
+  needs_extra_help?: boolean;
+};
 export type DetailCampaign = CardCampaign & Pick<Campaign, "verification" | "story" | "updates">;
 export type PublicAnimal = Pick<Animal, "name" | "species" | "image">;
 

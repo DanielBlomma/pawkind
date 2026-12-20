@@ -15,11 +15,12 @@ from app.db.models import (
     AuditEvent,
     Campaign,
     CampaignRevision,
+    Evidence,
     Member,
     ProgressUpdate,
     Shelter,
 )
-from app.shelter_campaigns.schemas import Facts, NewCampaignIn, Parts, UpdateIn
+from app.shelter_campaigns.schemas import NewCampaignIn, Parts, StoredFacts, UpdateIn
 from app.shelter_campaigns.template import make_draft
 
 
@@ -93,8 +94,8 @@ def add_revision(
 
 
 def create(session: Session, member: Member, body: NewCampaignIn) -> Campaign:
-    """A new draft from the facts, with revision 1 from the template of the prototype. Edited
-    parts that are not the template become revision 2, with its own audit event.
+    """A new draft from the facts and its evidence row, with revision 1 from the template of the
+    prototype. Edited parts that are not the template become revision 2, with its own audit event.
     """
     facts = body.facts
     animal = Animal(shelter_id=member.shelter_id, name=facts.animal_name, species=facts.species)
@@ -110,6 +111,16 @@ def create(session: Session, member: Member, body: NewCampaignIn) -> Campaign:
     )
     session.add(campaign)
     session.flush()
+    # Only the name and the type (#2715). Facts never change after create, so this one row is the
+    # evidence of each revision in the review queue (B-83).
+    session.add(
+        Evidence(
+            shelter_id=member.shelter_id,
+            campaign_id=campaign.id,
+            uri=facts.evidence.name,
+            content_type=facts.evidence.type,
+        )
+    )
     parts = make_draft(body.locale, facts)
     add_revision(session, member, campaign, content(body.locale, facts, parts), "campaign.create")
     if body.parts is not None and body.parts != parts:
@@ -118,7 +129,7 @@ def create(session: Session, member: Member, body: NewCampaignIn) -> Campaign:
     return campaign
 
 
-def content(locale: str, facts: Facts, parts: Parts) -> dict[str, Any]:
+def content(locale: str, facts: StoredFacts, parts: Parts) -> dict[str, Any]:
     """The JSON of a revision: the locale, the source facts and the text."""
     return {
         "locale": locale,

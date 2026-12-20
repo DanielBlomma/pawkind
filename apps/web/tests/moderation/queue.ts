@@ -8,7 +8,7 @@ const gebu: QueueCampaign = {
   status: "in_review",
   name: text("Dental care for Gebu"),
   shelter: { id: "paws-haven-kl", name: "Paws Haven KL" },
-  animal: { name: "Gebu", species: "rabbit" },
+  animal: { name: "Gebu", species: "dog" },
   cause: "medical",
   target: 600,
   purpose: text("Pays for a dental check."),

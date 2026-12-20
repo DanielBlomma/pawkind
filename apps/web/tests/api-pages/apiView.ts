@@ -14,6 +14,6 @@ export const apiView: DetailView = {
     story: { en: "API story", ms: "Kisah API" },
     updates: [{ date: "2026-12-01", text: { en: "API update", ms: "Kemas kini API" } }],
   },
-  animal: { name: "Apiko", species: "rabbit", image: "/demo/rabbit.svg" },
+  animal: { name: "Apiko", species: "dog", image: "/demo/dog.svg" },
   shelter: { id: "api-shelter", name: "API Shelter", location: "penang" },
 };
