@@ -15,4 +15,4 @@ ENV PATH=/app/.venv/bin:$PATH
 RUN useradd --system --uid 10001 api
 USER api
 EXPOSE 8080
-CMD ["sh", "-c", "exec uvicorn app.main:app --host 0.0.0.0 --port \"$PORT\""]
+CMD ["sh", "-c", "exec uvicorn app.main:app --no-access-log --host 0.0.0.0 --port \"$PORT\""]
