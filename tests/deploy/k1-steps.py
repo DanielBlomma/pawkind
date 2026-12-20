@@ -37,7 +37,6 @@ EXPR = {
     "github.token": "dummy",
     "vars.GEMINI_SECRET_EXISTS": "",
 }
-SECRETS = ("GEMINI_API_KEY", "OPENAI_API_KEY", "KAGGLE_API_TOKEN", "GCP_UPLOAD_KEY")
 DB_SECRET = "PGPASSWORD=pawkind-db-password:latest"
 KEY_SECRET = "GEMINI_API_KEY=gemini-api-key:latest"
 
@@ -69,8 +68,8 @@ def run_job(tmp, main_sha=SHA, gh_fail="", migrate_exit="0", web=WEB, gemini="")
     files = {k: tmp / k for k in ("GITHUB_ENV", "GITHUB_OUTPUT", "GITHUB_STEP_SUMMARY", "calls")}
     for path in files.values():
         path.write_text("")
-    # B-81: no secret of the host goes into the mock deploy; only test values.
-    host = {k: v for k, v in os.environ.items() if k not in SECRETS}
+    # B-81: no secret of the host goes into the mock deploy: only PATH and HOME of the host, and test values.
+    host = {k: os.environ[k] for k in ("PATH", "HOME") if k in os.environ}
     env = {**host, "PATH": f"{mock}:{os.environ['PATH']}", "CALLS": str(files["calls"])}
     env |= {k: str(v) for k, v in files.items() if k.startswith("GITHUB")}
     env |= {"GITHUB_REPOSITORY": "Danielblomma/pawkind", "MAIN_SHA": main_sha, "GH_FAIL": gh_fail}
@@ -91,7 +90,7 @@ def run_job(tmp, main_sha=SHA, gh_fail="", migrate_exit="0", web=WEB, gemini="")
         step_env = {**env, **read_pairs(files["GITHUB_ENV"])}
         step_env |= {k: expand(v) for k, v in step.get("env", {}).items()}
         result = subprocess.run(["bash", "--noprofile", "--norc", "-eo", "pipefail", "-c", step["run"]], env=step_env, capture_output=True, text=True)
-        printed.append(f"## {step.get('name', '')}\n{result.stdout}{result.stderr}")
+        printed.append(f"## {step.get('name', '')}\n{result.stdout}\n## stderr\n{result.stderr}")
         outputs[step.get("id", "")] = read_pairs(files["GITHUB_OUTPUT"])
         if result.returncode != 0:
             ok = False
