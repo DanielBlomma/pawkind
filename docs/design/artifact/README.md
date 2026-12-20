@@ -44,9 +44,10 @@ The test covers these fields with a mask, because the API gives their contents. 
 | `card-bar` | The progress bar of each card. |
 | `see-all` | The link "See all 6 campaigns". |
 
-First, the test checks that the app has the same mask names in the same order. Then it copies the text of each
-reference field into the text nodes of the app field with the same position. It keeps the app elements and styles,
-and it does not change the photos and the bars. Thus the length of the API text does not change the page height.
+First, the test checks that the app has the same mask names in the same order, and the same number of texts in
+each field. A text is a group of adjacent text nodes under one parent, because React can split one value. Then it
+copies each reference text into the app text at the same position. It keeps the app elements and styles, and it
+does not change the photos and the bars. Thus the length of the API text does not change the page height.
 The card frames, the grid and all other parts stay visible in the comparison. The port must show 4 cards in the
 grid, as the artifact does, else the page height is different.
 
