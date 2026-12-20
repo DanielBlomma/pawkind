@@ -8,6 +8,7 @@ training data and one for a value below it.
 from app.bot.predict import Model
 
 TOP = 2
+UA = {"en": "a user agent signal", "ms": "isyarat ejen pengguna"}
 PHRASES = {
     "events_per_minute": (
         {"en": "many events per minute", "ms": "banyak peristiwa setiap minit"},
@@ -32,14 +33,9 @@ PHRASES = {
         {"en": "many campaigns", "ms": "banyak kempen"},
         {"en": "few campaigns", "ms": "sedikit kempen"},
     ),
-    "ua_automation": (
-        {"en": "the user agent of an automation tool", "ms": "ejen pengguna alat automasi"},
-        {"en": "a browser user agent", "ms": "ejen pengguna pelayar"},
-    ),
-    "ua_unknown": (
-        {"en": "an empty user agent", "ms": "ejen pengguna kosong"},
-        {"en": "a user agent that is not empty", "ms": "ejen pengguna yang tidak kosong"},
-    ),
+    # The queue never shows the user agent class, thus one neutral phrase for both features.
+    "ua_automation": (UA, UA),
+    "ua_unknown": (UA, UA),
 }
 START = {"en": "Flagged because of: ", "ms": "Ditanda kerana: "}
 

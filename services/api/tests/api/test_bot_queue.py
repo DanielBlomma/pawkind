@@ -33,9 +33,8 @@ def test_a_scripted_bot_session_is_flagged_with_a_reason_and_a_donor_is_not(
     assert item["events"] == 30
     assert 0.378 <= item["score"] <= 1
     assert item["reason"] == {
-        "en": "Flagged because of: the user agent of an automation tool; "
-        "a very regular rhythm (0).",
-        "ms": "Ditanda kerana: ejen pengguna alat automasi; rentak yang sangat teratur (0).",
+        "en": "Flagged because of: a user agent signal; a very regular rhythm (0).",
+        "ms": "Ditanda kerana: isyarat ejen pengguna; rentak yang sangat teratur (0).",
     }
 
 
@@ -54,7 +53,7 @@ def test_the_queue_has_no_ip_hash_and_no_user_agent_class(
     text = moderator_of(client, engine).get("/moderation/queue").text
 
     assert "a" * 64 not in text
-    assert "automation" not in text.replace("an automation tool", "")
+    assert "automation" not in text and "browser" not in text
     assert "ua_class" not in text and "ip_hash" not in text
 
 
