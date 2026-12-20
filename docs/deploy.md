@@ -173,7 +173,7 @@ The label "Needs extra help" needs the adoption model file. The file is trained 
 competition data, so it stays private (`docs/competition.md`, section 10). It is never in git,
 in an image or in a public bucket. The shared service account `pawkind-run` gets read access to
 the bucket, and only the API mounts it. You read the files one time with your own login, to
-check the upload (11d).
+check the upload (11e).
 Without this step, staging works as now and shows no label.
 
 Do the steps in this sequence. If you use a new terminal, set the variables of steps 1 and 6 again:
@@ -211,43 +211,20 @@ echo "$EXPECTED" | grep -Eq '^[0-9a-f]{64}$' && ACTUAL=$(shasum -a 256 "$MODEL_F
 
 ```sh
 gcloud storage buckets create "gs://$PROJECT_ID-models" --location="$REGION" \
-  --uniform-bucket-level-access --public-access-prevention
-gcloud storage buckets add-iam-policy-binding "gs://$PROJECT_ID-models" \
-  --member="serviceAccount:$RUN_SA" --role=roles/storage.objectViewer
+  --uniform-bucket-level-access --public-access-prevention \
+  && gcloud storage buckets add-iam-policy-binding "gs://$PROJECT_ID-models" \
+    --member="serviceAccount:$RUN_SA" --role=roles/storage.objectViewer \
+  && echo "11b OK" || echo "11b FAIL"
 ```
 
 `pawkind-run` is the account of the API, the web app and the job. Only the API uses the file.
+If 11b fails, do not upload a file. If the bucket exists from your earlier run, 11c checks it.
 
-### 11c. Upload the two files
-
-```sh
-gcloud storage cp "$MODEL_FILE" adoption-manifest.json "gs://$PROJECT_ID-models/adoption/"
-```
-
-You can also upload the two files in the Cloud Console: **Cloud Storage → Buckets →
-`PROJECT_ID-models`**, make the folder `adoption`, then **Upload files**. Then do 11d and 11e.
-
-### 11d. Check the two uploaded files
-
-`gcloud storage hash` gives no SHA-256, thus the commands read the two files back from the
-bucket. The manifest must be the same as your local manifest, and the model file must have the
-SHA-256 of the manifest.
-
-```sh
-CHECK=$(mktemp -d) && echo "$EXPECTED" | grep -Eq '^[0-9a-f]{64}$' \
-  && gcloud storage cp "gs://$PROJECT_ID-models/adoption/$MODEL_FILE" \
-    "gs://$PROJECT_ID-models/adoption/adoption-manifest.json" "$CHECK/" \
-  && cmp adoption-manifest.json "$CHECK/adoption-manifest.json" \
-  && ACTUAL=$(shasum -a 256 "$CHECK/$MODEL_FILE") && test "${ACTUAL%% *}" = "$EXPECTED" \
-  && echo "11d OK" || echo "11d FAIL: do not do 11f"
-[ -n "$CHECK" ] && rm -rf "$CHECK"
-```
-
-### 11e. Check that the bucket has no public access
+### 11c. Check that the bucket is private, before the upload
 
 The commands check that public access prevention is `enforced`, that uniform bucket-level
-access is on, that `pawkind-run` has `roles/storage.objectViewer` with no condition, that the policy has no
-`allUsers` or `allAuthenticatedUsers`, and that a request with no login gets 401 or 403.
+access is on, that `pawkind-run` has `roles/storage.objectViewer` with no condition, and that
+the policy has no `allUsers` or `allAuthenticatedUsers`.
 
 ```sh
 CHECK=$(mktemp -d) && gcloud storage buckets describe "gs://$PROJECT_ID-models" \
@@ -260,6 +237,33 @@ members = {m for x in b for m in x["members"]}
 reader = any(x["role"] == "roles/storage.objectViewer" and "condition" not in x
              and "serviceAccount:" + sys.argv[1] in x["members"] for x in b)
 sys.exit(0 if reader and not members & {"allUsers", "allAuthenticatedUsers"} else 1)' "$RUN_SA" "$CHECK/policy.json" \
+  && echo "11c OK" || echo "11c FAIL: do not upload"
+[ -n "$CHECK" ] && rm -rf "$CHECK"
+```
+
+### 11d. Upload the two files
+
+Do this step only when 11c gives "11c OK".
+
+```sh
+gcloud storage cp "$MODEL_FILE" adoption-manifest.json "gs://$PROJECT_ID-models/adoption/"
+```
+
+You can also upload the two files in the Cloud Console: **Cloud Storage → Buckets →
+`PROJECT_ID-models`**, make the folder `adoption`, then **Upload files**. Then do 11e.
+
+### 11e. Check the two uploaded files
+
+`gcloud storage hash` gives no SHA-256, thus the commands read the two files back from the
+bucket. The manifest must be the same as your local manifest, and the model file must have the
+SHA-256 of the manifest. A request with no login must get 401 or 403.
+
+```sh
+CHECK=$(mktemp -d) && echo "$EXPECTED" | grep -Eq '^[0-9a-f]{64}$' \
+  && gcloud storage cp "gs://$PROJECT_ID-models/adoption/$MODEL_FILE" \
+    "gs://$PROJECT_ID-models/adoption/adoption-manifest.json" "$CHECK/" \
+  && cmp adoption-manifest.json "$CHECK/adoption-manifest.json" \
+  && ACTUAL=$(shasum -a 256 "$CHECK/$MODEL_FILE") && test "${ACTUAL%% *}" = "$EXPECTED" \
   && CODE=$(curl -s -o /dev/null -w '%{http_code}' \
     "https://storage.googleapis.com/$PROJECT_ID-models/adoption/$MODEL_FILE") \
   && { [ "$CODE" = 401 ] || [ "$CODE" = 403 ]; } \
@@ -269,7 +273,7 @@ sys.exit(0 if reader and not members & {"allUsers", "allAuthenticatedUsers"} els
 
 ### 11f. Turn on the model for the deploy
 
-Set the variable only when 11d and 11e both give "OK":
+Set the variable only when 11c and 11e both give "OK":
 
 ```sh
 gh variable set ADOPTION_MODEL_EXISTS --repo "$REPO" --body true
