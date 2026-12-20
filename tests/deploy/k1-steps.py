@@ -1,4 +1,4 @@
-"""B-25 criterion 1: the steps of the deploy job in .github/workflows/deploy.yml, with mock gh, gcloud and docker.
+"""B-25 criterion 1 and B-81 criteria 1 and 3: the steps of the deploy job in .github/workflows/deploy.yml, with mock gh, gcloud and docker.
 
 The test runs each "run" step as GitHub does (bash -e, GITHUB_ENV, GITHUB_OUTPUT) and stops at the first failed
 step. The mocks write each command to a log. The smoke check is the real infra/smoke-check.sh against the running
@@ -35,7 +35,10 @@ EXPR = {
     "vars.GCP_PROJECT_ID": "proj-x",
     "github.event.workflow_run.head_sha": SHA,
     "github.token": "dummy",
+    "vars.GEMINI_SECRET_EXISTS": "",
 }
+DB_SECRET = "PGPASSWORD=pawkind-db-password:latest"
+KEY_SECRET = "GEMINI_API_KEY=gemini-api-key:latest"
 
 
 def expand(value):
@@ -53,8 +56,9 @@ def read_pairs(path):
     return dict(line.split("=", 1) for line in lines if "=" in line)
 
 
-def run_job(tmp, main_sha=SHA, gh_fail="", migrate_exit="0", web=WEB):
+def run_job(tmp, main_sha=SHA, gh_fail="", migrate_exit="0", web=WEB, gemini=""):
     """Runs the deploy job. Gives (success, the logged commands, the step summary)."""
+    EXPR["vars.GEMINI_SECRET_EXISTS"] = gemini
     tmp = Path(tmp)
     mock = tmp / "bin"
     mock.mkdir(exist_ok=True)
@@ -96,13 +100,19 @@ def index(calls, start):
     return found[0] if len(found) == 1 else -1
 
 
-def check_full(calls, summary):
+def same_database(migrate, api):
+    """B-81: the API service (and its worker) uses the Cloud SQL instance and the settings of the migrate job."""
+    found = [re.search(rf"{flag} \S+", migrate) for flag in ("--set-cloudsql-instances", "--set-env-vars")]
+    return all(match and match[0] in api for match in found)
+
+
+def check_full(calls, summary, secrets=DB_SECRET):
     reg = "asia-southeast1-docker.pkg.dev/proj-x/pawkind"
     web_img, api_img = f"{reg}/web:{SHA}", f"{reg}/api:{SHA}"
     order = [
         f"uses actions/checkout@v7 {SHA}",
         f"docker build -f apps/web/Dockerfile -t {web_img} .",
-        f"docker build -t {api_img} services/api",
+        f"docker build --build-context workflows=services/workflows -t {api_img} services/api",
         f"docker push {web_img}",
         f"docker push {api_img}",
         f"gcloud run jobs deploy pawkind-migrate --region asia-southeast1 --image {api_img}",
@@ -116,6 +126,13 @@ def check_full(calls, summary):
     migrate = calls[places[5]] if places[5] >= 0 else ""
     if "--execute-now --wait" not in migrate or "/app/migrate-and-seed.sh" not in migrate:
         problems.append("the migrate job does not run and wait")
+    api = calls[places[6]] if places[6] >= 0 else ""
+    if not api.endswith(f"--set-secrets {secrets}"):
+        problems.append(f"the API does not get exactly the secrets {secrets}")
+    if "--min-instances 0 --max-instances 1 " not in api:
+        problems.append("the API (and its worker) is not min 0 and max 1 instance")
+    if not same_database(migrate, api):
+        problems.append("the API and the worker do not use the database of the migrate job")
     if f"API_URL={API}" not in (calls[places[7]] if places[7] >= 0 else ""):
         problems.append("the web app does not get API_URL of the API")
     if f"Staging: {WEB} (API: {API}), commit {SHA}" not in summary:
@@ -149,6 +166,9 @@ results = [
     on == {"workflow_run": {"workflows": ["CI"], "types": ["completed"]}}
     and yaml.safe_load(Path(".github/workflows/ci.yml").read_text())["name"] == "CI",
     case("newest commit: build, push, migrate, deploy API, deploy web, smoke check", True, check_full),
+    case("GEMINI_SECRET_EXISTS=true: the API and the worker get GEMINI_API_KEY from Secret Manager", True,
+         lambda c, s: check_full(c, s, f"{DB_SECRET},{KEY_SECRET}"), gemini="true"),
+    case("GEMINI_SECRET_EXISTS=yes (not true): no model key, the deploy does not fail", True, check_full, gemini="yes"),
     case("old commit (main is newer): no build and no deploy", True, no_cloud, main_sha="2" * 40),
     case("gh cannot read main: the job fails with no deploy", False, no_cloud, gh_fail="1"),
     case("migration fails: the job fails, no service deploy", False, no_service_deploy, migrate_exit="1"),
