@@ -8,7 +8,6 @@ import { LiveDot } from "./icons";
 export function HeroBar({ list }: { list: PublicView[] | null }) {
   const t = useTranslations();
   const counts = list && discoverCounts(list);
-  const places = (list: string[]) => list.map((place) => t(`Locations.${place}`)).join(" · ");
   return (
     <div className="hero-bar">
       {counts && (
@@ -18,7 +17,9 @@ export function HeroBar({ list }: { list: PublicView[] | null }) {
             {"\u00a0 "}
             {t("Discover.live", { count: counts.open })}
           </p>
-          <p data-pk-mask="hero-shelters">{t("Discover.shelterPlaces", { count: counts.shelters, places: places(counts.places) })}</p>
+          <p data-pk-mask="hero-shelters">
+            {[t("Discover.shelters", { count: counts.shelters }), ...counts.places.map((place) => t(`Locations.${place}`))].join(" · ")}
+          </p>
         </>
       )}
       {/* The arrow is decoration, the same as a scroll bar. */}

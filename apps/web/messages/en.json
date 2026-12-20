@@ -449,7 +449,7 @@
     "heroFind": "Find an animal to help",
     "heroStory": "Watch Milo's story",
     "live": "Live · {count, plural, one {# open campaign} other {# open campaigns}}",
-    "shelterPlaces": "{count, plural, one {# shelter} other {# shelters}} · {places}",
+    "shelters": "{count, plural, one {# shelter} other {# shelters}}",
     "scroll": "Scroll ↓",
     "storyPlace": "Paws Haven KL · Kuala Lumpur",
     "featured": "Featured campaign",
