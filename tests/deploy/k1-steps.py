@@ -37,6 +37,7 @@ EXPR = {
     "github.token": "dummy",
     "vars.GEMINI_SECRET_EXISTS": "",
 }
+SECRETS = ("GEMINI_API_KEY", "OPENAI_API_KEY", "KAGGLE_API_TOKEN", "GCP_UPLOAD_KEY")
 DB_SECRET = "PGPASSWORD=pawkind-db-password:latest"
 KEY_SECRET = "GEMINI_API_KEY=gemini-api-key:latest"
 
@@ -68,12 +69,14 @@ def run_job(tmp, main_sha=SHA, gh_fail="", migrate_exit="0", web=WEB, gemini="")
     files = {k: tmp / k for k in ("GITHUB_ENV", "GITHUB_OUTPUT", "GITHUB_STEP_SUMMARY", "calls")}
     for path in files.values():
         path.write_text("")
-    env = {**os.environ, "PATH": f"{mock}:{os.environ['PATH']}", "CALLS": str(files["calls"])}
+    # B-81: no secret of the host goes into the mock deploy; only test values.
+    host = {k: v for k, v in os.environ.items() if k not in SECRETS}
+    env = {**host, "PATH": f"{mock}:{os.environ['PATH']}", "CALLS": str(files["calls"])}
     env |= {k: str(v) for k, v in files.items() if k.startswith("GITHUB")}
     env |= {"GITHUB_REPOSITORY": "Danielblomma/pawkind", "MAIN_SHA": main_sha, "GH_FAIL": gh_fail}
     env |= {"MIGRATE_EXIT": migrate_exit, "MOCK_API": API, "MOCK_WEB": web}
     env |= {k: expand(v) for k, v in {**flow["env"], **job["env"]}.items()}
-    outputs, ok = {}, True
+    outputs, ok, printed = {}, True, []
     for step in job["steps"]:
         gate = step.get("if")
         if gate not in (None, GATE):
@@ -88,11 +91,13 @@ def run_job(tmp, main_sha=SHA, gh_fail="", migrate_exit="0", web=WEB, gemini="")
         step_env = {**env, **read_pairs(files["GITHUB_ENV"])}
         step_env |= {k: expand(v) for k, v in step.get("env", {}).items()}
         result = subprocess.run(["bash", "--noprofile", "--norc", "-eo", "pipefail", "-c", step["run"]], env=step_env, capture_output=True, text=True)
+        printed.append(f"## {step.get('name', '')}\n{result.stdout}{result.stderr}")
         outputs[step.get("id", "")] = read_pairs(files["GITHUB_OUTPUT"])
         if result.returncode != 0:
             ok = False
             break
-    return ok, files["calls"].read_text().splitlines(), files["GITHUB_STEP_SUMMARY"].read_text()
+    calls = files["calls"].read_text().splitlines()
+    return ok, calls, files["GITHUB_STEP_SUMMARY"].read_text(), "\n".join(printed)
 
 
 def index(calls, start):
@@ -152,9 +157,11 @@ def check_full(calls, summary, secrets=DB_SECRET):
 
 def case(name, want_ok, check, **kwargs):
     with tempfile.TemporaryDirectory() as tmp:
-        ok, calls, summary = run_job(tmp, **kwargs)
-    if os.environ.get("CALLS_DIR"):  # B-81: keep the mock deploy commands, for the log scan of k4-secrets.sh.
-        Path(os.environ["CALLS_DIR"], re.sub(r"\W+", "-", name)[:60] + ".log").write_text("\n".join(calls) + "\n")
+        ok, calls, summary, printed = run_job(tmp, **kwargs)
+    if os.environ.get("CALLS_DIR"):  # B-81: keep the mock deploy commands and the step output, for k4-secrets.sh.
+        base = Path(os.environ["CALLS_DIR"], re.sub(r"\W+", "-", name)[:60])
+        base.with_suffix(".log").write_text("\n".join(calls) + "\n")
+        base.with_suffix(".out.log").write_text(printed + "\n")
     problems = [] if ok == want_ok else [f"job success {ok}, expected {want_ok}"]
     problems += check(calls, summary)
     print(f"{'FAIL' if problems else 'ok  '} {name}" + "".join(f"\n     {p}" for p in problems))
