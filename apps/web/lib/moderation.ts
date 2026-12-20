@@ -1,5 +1,6 @@
 import type { Locale } from "../i18n/routing";
 import { formatDate } from "./date";
+import type { FlaggedSession } from "./flagged";
 
 /** The review queue of GET /moderation/queue (B-26). Each list is oldest first. Times are ISO strings. */
 export type LocalText = Record<string, string> | null;
@@ -22,7 +23,12 @@ export type QueueCampaign = {
   evidence: Evidence[];
   reports: Report[];
 };
-export type Queue = { shelters: QueueShelter[]; campaigns: QueueCampaign[]; reported: QueueCampaign[] };
+export type Queue = {
+  shelters: QueueShelter[];
+  campaigns: QueueCampaign[];
+  reported: QueueCampaign[];
+  flagged_sessions: FlaggedSession[];
+};
 export type HistoryEntry = { action: string; moderator: string | null; created_at: string; reason: string | null };
 
 export type Kind = "shelter" | "campaign";
