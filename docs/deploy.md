@@ -171,7 +171,9 @@ in the section "Staging" of the README.
 
 The label "Needs extra help" needs the adoption model file. The file is trained on the
 competition data, so it stays private (`docs/competition.md`, section 10). It is never in git,
-in an image or in a public bucket. Only the service account `pawkind-run` can read it.
+in an image or in a public bucket. The shared service account `pawkind-run` gets read access to
+the bucket, and only the API mounts it. You read the files one time with your own login, to
+check the upload (11d).
 Without this step, staging works as now and shows no label.
 
 Do the steps in this sequence. If you use a new terminal, set the variables of steps 1 and 6 again:
@@ -224,29 +226,46 @@ gcloud storage cp "$MODEL_FILE" adoption-manifest.json "gs://$PROJECT_ID-models/
 You can also upload the two files in the Cloud Console: **Cloud Storage → Buckets →
 `PROJECT_ID-models`**, make the folder `adoption`, then **Upload files**. Then do 11d and 11e.
 
-### 11d. Check the SHA-256 of the uploaded file
+### 11d. Check the two uploaded files
 
-`gcloud storage hash` gives no SHA-256, thus the command reads the file back from the bucket.
+`gcloud storage hash` gives no SHA-256, thus the commands read the two files back from the
+bucket. The manifest must be the same as your local manifest, and the model file must have the
+SHA-256 of the manifest.
 
 ```sh
-ACTUAL=$(gcloud storage cat "gs://$PROJECT_ID-models/adoption/$MODEL_FILE" | shasum -a 256 | cut -d' ' -f1)
-test "$ACTUAL" = "$EXPECTED" && echo "SHA-256 OK" || echo "SHA-256 FAIL: do not do 11f"
+mkdir check && gcloud storage cp "gs://$PROJECT_ID-models/adoption/*" check/ \
+  && cmp adoption-manifest.json check/adoption-manifest.json \
+  && test "$(shasum -a 256 "check/$MODEL_FILE" | cut -d' ' -f1)" = "$EXPECTED" \
+  && echo "11d OK" || echo "11d FAIL: do not do 11f"
+rm -rf check
 ```
 
 ### 11e. Check that the bucket has no public access
 
+The commands check that public access prevention is `enforced`, that uniform bucket-level
+access is on, that `pawkind-run` has `roles/storage.objectViewer`, that the policy has no
+`allUsers` or `allAuthenticatedUsers`, and that a request with no login gets 401 or 403.
+
 ```sh
 gcloud storage buckets describe "gs://$PROJECT_ID-models" \
-  --format='value(public_access_prevention,uniform_bucket_level_access)'   # enforced  True
-gcloud storage buckets get-iam-policy "gs://$PROJECT_ID-models" --format=json \
-  | grep -E 'allUsers|allAuthenticatedUsers' && echo "FAIL: public member" || echo "no public member"
-curl -s -o /dev/null -w '%{http_code}\n' \
-  "https://storage.googleapis.com/$PROJECT_ID-models/adoption/$MODEL_FILE"   # 401 or 403, never 200
+  --format='value(public_access_prevention,uniform_bucket_level_access)' > settings.txt \
+  && gcloud storage buckets get-iam-policy "gs://$PROJECT_ID-models" --format=json > policy.json \
+  && grep -Eq '^enforced[[:space:]]+True$' settings.txt \
+  && python3 -c 'import json, sys
+b = json.load(open("policy.json")).get("bindings", [])
+members = {m for x in b for m in x["members"]}
+reader = any(x["role"] == "roles/storage.objectViewer" and "serviceAccount:" + sys.argv[1] in x["members"] for x in b)
+sys.exit(0 if reader and not members & {"allUsers", "allAuthenticatedUsers"} else 1)' "$RUN_SA" \
+  && CODE=$(curl -s -o /dev/null -w '%{http_code}' \
+    "https://storage.googleapis.com/$PROJECT_ID-models/adoption/$MODEL_FILE") \
+  && { [ "$CODE" = 401 ] || [ "$CODE" = 403 ]; } \
+  && echo "11e OK" || echo "11e FAIL: do not do 11f"
+rm -f settings.txt policy.json
 ```
 
 ### 11f. Turn on the model for the deploy
 
-Set the variable only when 11d and 11e pass:
+Set the variable only when 11d and 11e both give "OK":
 
 ```sh
 gh variable set ADOPTION_MODEL_EXISTS --repo "$REPO" --body true
