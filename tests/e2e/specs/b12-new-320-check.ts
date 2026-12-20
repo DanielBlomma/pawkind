@@ -22,7 +22,7 @@ export async function check320(page: Page, main: Locator) {
 /** The valid facts of step 2, with the highest target. */
 export async function fillFacts({ main, t }: NewCampaign) {
   await main.getByLabel(t.animalNameLabel).fill("Bobby");
-  await main.getByLabel(t.species.other).check();
+  await main.getByLabel(t.species.dog).check();
   await main.getByLabel(t.careNeedLabel).fill("Food and a warm bed for the cold season");
   await main.getByLabel(t.targetLabel).fill("50000");
   await main.getByLabel(t.evidenceLabel).setInputFiles(pdf);

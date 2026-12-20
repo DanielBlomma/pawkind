@@ -85,8 +85,8 @@ photo. No photo comes from the Kaggle data.
 ### Demo drawings
 
 The campaign cards, the campaign pages and the shelter dashboard show one local SVG drawing for each species
-(`apps/web/public/demo/dog.svg`, `cat.svg` and `rabbit.svg`). They are not photos of the animals, and no drawing
-comes from the Kaggle data.
+(`apps/web/public/demo/dog.svg` and `cat.svg`), because PawKind is for dogs and cats only (#2742). The drawings are
+not photos of the animals, and no drawing comes from the Kaggle data.
 
 - Each animal sits in front view and looks at the user, with a smile, pink cheeks, a cream chest and paws, and a
   forest collar with a marigold tag.

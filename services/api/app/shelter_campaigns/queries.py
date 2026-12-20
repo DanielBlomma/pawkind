@@ -19,7 +19,7 @@ from app.db.models import (
     ProgressUpdate,
     Shelter,
 )
-from app.shelter_campaigns.schemas import Facts, NewCampaignIn, Parts, UpdateIn
+from app.shelter_campaigns.schemas import NewCampaignIn, Parts, StoredFacts, UpdateIn
 from app.shelter_campaigns.template import make_draft
 
 
@@ -118,7 +118,7 @@ def create(session: Session, member: Member, body: NewCampaignIn) -> Campaign:
     return campaign
 
 
-def content(locale: str, facts: Facts, parts: Parts) -> dict[str, Any]:
+def content(locale: str, facts: StoredFacts, parts: Parts) -> dict[str, Any]:
     """The JSON of a revision: the locale, the source facts and the text."""
     return {
         "locale": locale,

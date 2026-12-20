@@ -5,7 +5,7 @@ Each template has only the fields of the facts, thus a draft can have no other f
 """
 
 from app.campaigns.schemas import Locale
-from app.shelter_campaigns.schemas import Facts, Parts
+from app.shelter_campaigns.schemas import Parts, StoredFacts
 from app.shelter_campaigns.template import TEMPLATES, make_draft
 
 STANDARD = "standard"
@@ -42,5 +42,5 @@ VARIANTS: dict[str, dict[Locale, dict[str, str]]] = {
 }
 
 
-def render(template: str, locale: Locale, facts: Facts) -> Parts:
+def render(template: str, locale: Locale, facts: StoredFacts) -> Parts:
     return make_draft(locale, facts, VARIANTS[template][locale])

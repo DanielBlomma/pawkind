@@ -14,13 +14,13 @@ const image = (species: Species) => `/demo/${species}.svg`;
 export const animals: Animal[] = [
   { id: "milo", name: "Milo", species: "cat", shelterId: "paws-haven-kl", image: image("cat") },
   { id: "bella", name: "Bella", species: "dog", shelterId: "selangor-stray-care", image: image("dog") },
-  { id: "coco", name: "Coco", species: "rabbit", shelterId: "island-animal-rescue", image: image("rabbit") },
+  { id: "coco", name: "Coco", species: "dog", shelterId: "island-animal-rescue", image: image("dog") },
   { id: "lucky", name: "Lucky", species: "dog", shelterId: "johor-furry-friends", image: image("dog") },
   { id: "oyen", name: "Oyen", species: "cat", shelterId: "selangor-stray-care", image: image("cat") },
-  { id: "putih", name: "Putih", species: "rabbit", shelterId: "paws-haven-kl", image: image("rabbit") },
+  { id: "putih", name: "Putih", species: "cat", shelterId: "paws-haven-kl", image: image("cat") },
   { id: "rimau", name: "Rimau", species: "cat", shelterId: "island-animal-rescue", image: image("cat") },
   { id: "max", name: "Max", species: "dog", shelterId: "paws-haven-kl", image: image("dog") },
   // Animals of campaigns that are not public yet. Only the shelter dashboard shows them.
   { id: "tompok", name: "Tompok", species: "cat", shelterId: "paws-haven-kl", image: image("cat") },
-  { id: "gebu", name: "Gebu", species: "rabbit", shelterId: "paws-haven-kl", image: image("rabbit") },
+  { id: "gebu", name: "Gebu", species: "dog", shelterId: "paws-haven-kl", image: image("dog") },
 ];
