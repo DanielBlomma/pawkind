@@ -203,7 +203,8 @@ Copy the model file from the factory server. The factory gives you `<factory-hos
 
 ```sh
 scp "<factory-host>:<path-on-factory>/$MODEL_FILE" .
-test "$(shasum -a 256 "$MODEL_FILE" | cut -d' ' -f1)" = "$EXPECTED" && echo "local SHA-256 OK"
+echo "$EXPECTED" | grep -Eq '^[0-9a-f]{64}$' && ACTUAL=$(shasum -a 256 "$MODEL_FILE") \
+  && test "${ACTUAL%% *}" = "$EXPECTED" && echo "local SHA-256 OK" || echo "local SHA-256 FAIL"
 ```
 
 ### 11b. Make the private bucket and give the read access
@@ -233,34 +234,37 @@ bucket. The manifest must be the same as your local manifest, and the model file
 SHA-256 of the manifest.
 
 ```sh
-mkdir check && gcloud storage cp "gs://$PROJECT_ID-models/adoption/*" check/ \
-  && cmp adoption-manifest.json check/adoption-manifest.json \
-  && test "$(shasum -a 256 "check/$MODEL_FILE" | cut -d' ' -f1)" = "$EXPECTED" \
+CHECK=$(mktemp -d) && echo "$EXPECTED" | grep -Eq '^[0-9a-f]{64}$' \
+  && gcloud storage cp "gs://$PROJECT_ID-models/adoption/$MODEL_FILE" \
+    "gs://$PROJECT_ID-models/adoption/adoption-manifest.json" "$CHECK/" \
+  && cmp adoption-manifest.json "$CHECK/adoption-manifest.json" \
+  && ACTUAL=$(shasum -a 256 "$CHECK/$MODEL_FILE") && test "${ACTUAL%% *}" = "$EXPECTED" \
   && echo "11d OK" || echo "11d FAIL: do not do 11f"
-rm -rf check
+[ -n "$CHECK" ] && rm -rf "$CHECK"
 ```
 
 ### 11e. Check that the bucket has no public access
 
 The commands check that public access prevention is `enforced`, that uniform bucket-level
-access is on, that `pawkind-run` has `roles/storage.objectViewer`, that the policy has no
+access is on, that `pawkind-run` has `roles/storage.objectViewer` with no condition, that the policy has no
 `allUsers` or `allAuthenticatedUsers`, and that a request with no login gets 401 or 403.
 
 ```sh
-gcloud storage buckets describe "gs://$PROJECT_ID-models" \
-  --format='value(public_access_prevention,uniform_bucket_level_access)' > settings.txt \
-  && gcloud storage buckets get-iam-policy "gs://$PROJECT_ID-models" --format=json > policy.json \
-  && grep -Eq '^enforced[[:space:]]+True$' settings.txt \
+CHECK=$(mktemp -d) && gcloud storage buckets describe "gs://$PROJECT_ID-models" \
+  --format='value(public_access_prevention,uniform_bucket_level_access)' > "$CHECK/settings.txt" \
+  && gcloud storage buckets get-iam-policy "gs://$PROJECT_ID-models" --format=json > "$CHECK/policy.json" \
+  && grep -Eq '^enforced[[:space:]]+True$' "$CHECK/settings.txt" \
   && python3 -c 'import json, sys
-b = json.load(open("policy.json")).get("bindings", [])
+b = json.load(open(sys.argv[2])).get("bindings", [])
 members = {m for x in b for m in x["members"]}
-reader = any(x["role"] == "roles/storage.objectViewer" and "serviceAccount:" + sys.argv[1] in x["members"] for x in b)
-sys.exit(0 if reader and not members & {"allUsers", "allAuthenticatedUsers"} else 1)' "$RUN_SA" \
+reader = any(x["role"] == "roles/storage.objectViewer" and "condition" not in x
+             and "serviceAccount:" + sys.argv[1] in x["members"] for x in b)
+sys.exit(0 if reader and not members & {"allUsers", "allAuthenticatedUsers"} else 1)' "$RUN_SA" "$CHECK/policy.json" \
   && CODE=$(curl -s -o /dev/null -w '%{http_code}' \
     "https://storage.googleapis.com/$PROJECT_ID-models/adoption/$MODEL_FILE") \
   && { [ "$CODE" = 401 ] || [ "$CODE" = 403 ]; } \
   && echo "11e OK" || echo "11e FAIL: do not do 11f"
-rm -f settings.txt policy.json
+[ -n "$CHECK" ] && rm -rf "$CHECK"
 ```
 
 ### 11f. Turn on the model for the deploy
