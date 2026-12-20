@@ -47,6 +47,8 @@ class CampaignCard(Strict):
     target: float  # MYR
     raised: float  # MYR
     verified: bool  # The need has a verification source.
+    # The adoption-wait model predicts a high wait (B-71). Only a label: it never hides or moves.
+    needs_extra_help: bool
     animal: AnimalOut
     shelter: ShelterOut
 

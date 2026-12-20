@@ -1,6 +1,7 @@
 # The production image of the API. Build it from services/api:
 #   docker build -t pawkind-api services/api
-# Run time settings: DATABASE_URL and PORT (Cloud Run gives it; default 8080).
+# Run time settings: DATABASE_URL and PORT (Cloud Run gives it; default 8080). Optional:
+# ADOPTION_MANIFEST_PATH and ADOPTION_MODEL_PATH (ml/models/README.md). The image has no model.
 # Migrations and demo fixtures: run ./migrate-and-seed.sh in the image (README, "Container images").
 
 FROM python:3.12-slim
