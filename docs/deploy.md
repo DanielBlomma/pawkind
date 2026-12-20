@@ -13,6 +13,7 @@ What the setup makes, all in `asia-southeast1` (Singapore):
 | Cloud SQL for PostgreSQL 16        | `pawkind-staging` (db-f1-micro, 10 GB)      | about 10–12 USD/month  |
 | Artifact Registry (Docker)         | `pawkind`                                   | about 0.10 USD/GB      |
 | Cloud Storage bucket               | `PROJECT_ID-media`                          | low                    |
+| Private Cloud Storage bucket (step 11, optional) | `PROJECT_ID-models`            | almost zero            |
 | Secret Manager secret              | `pawkind-db-password`                       | low                    |
 | Service accounts                   | `pawkind-deployer`, `pawkind-run`           | free                   |
 | Workload Identity Federation       | pool and provider `github`                  | free                   |
@@ -165,6 +166,100 @@ The next green CI run of a push to `main` deploys staging. To deploy now, open
 **Actions → CI**, open the newest run of `main` and select **Re-run all jobs**. When the
 deploy is done, the summary of the run **Deploy staging** shows the staging URL. Put that URL
 in the section "Staging" of the README.
+
+## 11. The adoption model (optional)
+
+The label "Needs extra help" needs the adoption model file. The file is trained on the
+competition data, so it stays private (`docs/competition.md`, section 10). It is never in git,
+in an image or in a public bucket. Only the service account `pawkind-run` can read it.
+Without this step, staging works as now and shows no label.
+
+Do the steps in this sequence. If you use a new terminal, set the variables of steps 1 and 6 again:
+
+```sh
+export PROJECT_ID=pawkind-staging-XXXX        # the project id of step 1
+export REGION=asia-southeast1
+export REPO=$(gh repo view DanielBlomma/pawkind --json nameWithOwner --jq .nameWithOwner)
+export RUN_SA=pawkind-run@$PROJECT_ID.iam.gserviceaccount.com
+export CLOUDSDK_CORE_PROJECT="$PROJECT_ID"
+```
+
+### 11a. Get the model file and the manifest
+
+Work in an empty folder on your computer. The manifest in the repo gives the file name and
+the SHA-256 of the model file.
+
+```sh
+curl -fsSL -o adoption-manifest.json \
+  "https://raw.githubusercontent.com/$REPO/main/ml/models/adoption-manifest.json"
+export MODEL_FILE=$(python3 -c 'import json; print(json.load(open("adoption-manifest.json"))["file"])')
+export EXPECTED=$(python3 -c 'import json; print(json.load(open("adoption-manifest.json"))["sha256"])')
+```
+
+Copy the model file from the factory server. The factory gives you `<factory-host>` and
+`<path-on-factory>`.
+
+```sh
+scp "<factory-host>:<path-on-factory>/$MODEL_FILE" .
+test "$(shasum -a 256 "$MODEL_FILE" | cut -d' ' -f1)" = "$EXPECTED" && echo "local SHA-256 OK"
+```
+
+### 11b. Make the private bucket and give the read access
+
+```sh
+gcloud storage buckets create "gs://$PROJECT_ID-models" --location="$REGION" \
+  --uniform-bucket-level-access --public-access-prevention
+gcloud storage buckets add-iam-policy-binding "gs://$PROJECT_ID-models" \
+  --member="serviceAccount:$RUN_SA" --role=roles/storage.objectViewer
+```
+
+`pawkind-run` is the account of the API, the web app and the job. Only the API uses the file.
+
+### 11c. Upload the two files
+
+```sh
+gcloud storage cp "$MODEL_FILE" adoption-manifest.json "gs://$PROJECT_ID-models/adoption/"
+```
+
+You can also upload the two files in the Cloud Console: **Cloud Storage → Buckets →
+`PROJECT_ID-models`**, make the folder `adoption`, then **Upload files**. Then do 11d and 11e.
+
+### 11d. Check the SHA-256 of the uploaded file
+
+`gcloud storage hash` gives no SHA-256, thus the command reads the file back from the bucket.
+
+```sh
+ACTUAL=$(gcloud storage cat "gs://$PROJECT_ID-models/adoption/$MODEL_FILE" | shasum -a 256 | cut -d' ' -f1)
+test "$ACTUAL" = "$EXPECTED" && echo "SHA-256 OK" || echo "SHA-256 FAIL: do not do 11f"
+```
+
+### 11e. Check that the bucket has no public access
+
+```sh
+gcloud storage buckets describe "gs://$PROJECT_ID-models" \
+  --format='value(public_access_prevention,uniform_bucket_level_access)'   # enforced  True
+gcloud storage buckets get-iam-policy "gs://$PROJECT_ID-models" --format=json \
+  | grep -E 'allUsers|allAuthenticatedUsers' && echo "FAIL: public member" || echo "no public member"
+curl -s -o /dev/null -w '%{http_code}\n' \
+  "https://storage.googleapis.com/$PROJECT_ID-models/adoption/$MODEL_FILE"   # 401 or 403, never 200
+```
+
+### 11f. Turn on the model for the deploy
+
+Set the variable only when 11d and 11e pass:
+
+```sh
+gh variable set ADOPTION_MODEL_EXISTS --repo "$REPO" --body true
+```
+
+The next deploy gives the API the two files. To turn the model off, delete the variable with
+`gh variable delete ADOPTION_MODEL_EXISTS --repo "$REPO"`.
+
+### 11g. Delete the local copy
+
+```sh
+rm -f "$MODEL_FILE" adoption-manifest.json
+```
 
 ## What each deploy does
 
