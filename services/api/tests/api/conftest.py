@@ -8,6 +8,13 @@ from sqlalchemy.orm import Session
 from app.db.session import get_session
 from app.main import app
 from app.seed import seed
+from app.shelter_campaigns import drafts
+
+
+@pytest.fixture(autouse=True)
+def no_draft_wait(monkeypatch: pytest.MonkeyPatch) -> None:
+    """No worker runs in the API tests, so a draft request does not wait (B-81)."""
+    monkeypatch.setattr(drafts, "WAIT_SECONDS", 0.0)
 
 
 @pytest.fixture

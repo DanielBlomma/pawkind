@@ -5,6 +5,7 @@ revision, never the body of the request. The workflow cannot save or publish tex
 shows the draft, and the shelter approves it with the preview and "Approve and publish".
 """
 
+import time
 from typing import Any, Literal
 
 from fastapi import APIRouter, HTTPException
@@ -22,6 +23,11 @@ from app.shelter_campaigns.schemas import Parts
 
 router = APIRouter(prefix="/shelters/{shelter_id}/campaigns", tags=["shelter campaigns"])
 NO_DRAFT = "No draft"
+# On Cloud Run the container has CPU only while it handles a request, and the worker runs in the
+# same container (B-81). Thus a draft request waits while the job is in progress, so that the
+# worker can do the job. The wait stays below the 5 s fetch timeout of the web.
+WAIT_SECONDS = 3.0
+STEP_SECONDS = 0.25
 
 
 class DraftOut(Strict):
@@ -56,6 +62,18 @@ def answer(session: Session, campaign: Campaign) -> DraftOut:
     return state_of(job, session.scalar(select(func.now())))
 
 
+def waited(session: Session, campaign: Campaign) -> DraftOut:
+    """The answer, after a wait of max WAIT_SECONDS while the job is in progress."""
+    end = time.monotonic() + WAIT_SECONDS
+    result = answer(session, campaign)
+    while result.state == "in_progress" and time.monotonic() < end:
+        time.sleep(STEP_SECONDS)
+        # A new transaction: the next read sees the commits of the worker and a new now().
+        session.commit()
+        result = answer(session, campaign)
+    return result
+
+
 @router.post("/{campaign_id}/draft", responses=WRITE)
 def start_draft(
     shelter: ShelterScope, member: Writer, campaign_id: str, session: SessionDep
@@ -77,12 +95,11 @@ def start_draft(
         deadline_at=func.now() + contract.DEADLINE,
     )
     session.execute(new.on_conflict_do_nothing(index_elements=["shelter_id", "idempotency_key"]))
-    result = answer(session, campaign)
     session.commit()
-    return result
+    return waited(session, campaign)
 
 
 @router.get("/{campaign_id}/draft", responses={**READ, 404: WRITE[404]})
 def get_draft(shelter: ShelterScope, campaign_id: str, session: SessionDep) -> DraftOut:
     """The state of the AI draft of a campaign of the shelter."""
-    return answer(session, found(session, shelter, campaign_id))
+    return waited(session, found(session, shelter, campaign_id))
