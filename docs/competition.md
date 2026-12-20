@@ -183,11 +183,12 @@ section B.4.a. The model file comes from the data and has a word list from the
 pet stories, so we keep it private, the same as the data (section B.4.b):
 
 1. The model file is never in git, in an image or in a public bucket.
-2. The model file is only in a private place in the Google Cloud project of
-   staging. Only the service account of the app can read it
-   (`docs/deploy.md`).
-3. The app shows only the label "Needs extra help" on the PawKind demo
-   campaigns. It never shows the data, the word list or the model file.
+2. The deployed copy of the model file stays private on staging. Daniel
+   approves the private place, the read access and the transfer of the file
+   before a deploy uses the file.
+3. The API can give the label "Needs extra help" to each published campaign
+   on staging. Discover uses the label to select its featured campaign. The
+   app never shows the data, the word list or the model file.
 4. The model is used only for the competition. No commercial use.
 
 ## 11. The plan compared with the official pages
