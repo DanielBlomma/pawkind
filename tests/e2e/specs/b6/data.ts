@@ -19,9 +19,10 @@ export const widths = [
 export const standardLook = { background: "rgb(247, 241, 227)", fontSize: "16px", menu: "row", motion: null };
 export const allOnLook = { background: "rgb(255, 255, 255)", fontSize: "20px", menu: "column", motion: "reduce" };
 
+/** The controls of the header, in the order of the Tab key. */
 export const shellOrder = {
-  en: ["Skip to main content", "PawKind", "English", "Bahasa Melayu", "Theme", "Discover", "For shelters", "For sponsors", "Settings", "Help", "Donate"],
-  ms: ["Langkau ke kandungan utama", "PawKind", "English", "Bahasa Melayu", "Tema", "Teroka", "Untuk pusat perlindungan", "Untuk penaja", "Tetapan", "Bantuan", "Derma"],
+  en: ["Skip to main content", "PawKind", "Discover", "For shelters", "For sponsors", "How it works", "EN English", "BM Bahasa Melayu", "Donate"],
+  ms: ["Langkau ke kandungan utama", "PawKind", "Teroka", "Untuk pusat perlindungan", "Untuk penaja", "Cara ia berfungsi", "EN English", "BM Bahasa Melayu", "Derma"],
 };
 
 export const wcagTags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];

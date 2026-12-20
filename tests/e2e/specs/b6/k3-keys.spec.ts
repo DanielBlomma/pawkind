@@ -2,7 +2,7 @@ import { expect } from "@playwright/test";
 
 import { allOn, allOnAttributes, widths } from "./data";
 import { test } from "./fixture";
-import { changeTheme, switchEachCheckbox } from "./keys";
+import { switchEachCheckbox } from "./keys";
 import { attributes } from "./page";
 
 for (const viewport of widths) {
@@ -24,14 +24,12 @@ for (const viewport of widths) {
         await switchEachCheckbox(page);
         expect(await attributes(page)).toEqual(on);
 
-        await changeTheme(page);
-
         // The skip link and a language link with Enter.
         await page.goto("/en/settings");
         await page.keyboard.press("Tab");
         await page.keyboard.press("Enter");
         await expect(page.getByRole("main")).toBeFocused();
-        await page.getByRole("link", { name: "Bahasa Melayu" }).focus();
+        await page.getByRole("banner").getByRole("link", { name: "Bahasa Melayu" }).focus();
         await page.keyboard.press("Enter");
         await expect(page).toHaveURL("/ms/settings");
         await page.keyboard.press("Tab");

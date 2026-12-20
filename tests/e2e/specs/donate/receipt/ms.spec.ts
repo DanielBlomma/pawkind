@@ -15,7 +15,7 @@ test("in ms, the receipt shows Simulasi as text, and a language change keeps the
   await expect(summary).toContainText(`Tarikh${await today(page, "ms")}`);
   await expect(summary).toContainText("KempenVaksin untuk Milo");
 
-  await page.getByRole("link", { name: "English" }).click();
+  await page.getByRole("banner").getByRole("link", { name: "English" }).click();
   await expect(page).toHaveURL(`/en/campaigns/milo-vaccines/donate/receipt?ref=${reference}`);
   await expect(summary).toContainText("PaymentSimulated");
   await expect(summary).toContainText(reference);

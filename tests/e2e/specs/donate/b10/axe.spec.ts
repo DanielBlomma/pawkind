@@ -4,6 +4,7 @@ import { expect, type Page } from "@playwright/test";
 import { test } from "../../consoleErrors";
 import { saveSettings, settingModes } from "../../pages";
 import { confirm20, text, type Locale } from "./helpers";
+import { setTheme, themes } from "../../themes";
 
 // axe: the receipt, the not-found receipt and the sponsor page.
 const targets = [
@@ -21,11 +22,8 @@ for (const mode of settingModes) {
         await target.open(page, locale);
         await expect(page.getByRole("heading", { level: 1 })).toHaveText(text[locale][target.h1]);
 
-        const select = page.getByRole("banner").getByRole("combobox");
-        const themes = await select.locator("option").evaluateAll((options) => options.map((option) => (option as HTMLOptionElement).value));
-        expect(themes.length).toBeGreaterThan(1);
         for (const theme of themes) {
-          await select.selectOption(theme);
+          await setTheme(page, theme);
           const results = await new AxeBuilder({ page }).withTags(tags).analyze();
           const issues = results.violations.filter((v) => v.impact === "critical" || v.impact === "serious");
           expect(issues.map((v) => v.id), `theme ${theme}`).toEqual([]);
