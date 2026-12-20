@@ -1,6 +1,7 @@
 import { test } from "@playwright/test";
 
-import { copyFields, maskedFields, matchesReference, openReference } from "./reference";
+import { copyFields, maskedFields } from "./fields";
+import { matchesReference, openReference } from "./reference";
 
 // B-92: Discover is a port of Daniel's artifact (#2944). The reference pictures are in docs/design/artifact.
 for (const width of [1280, 390]) {
