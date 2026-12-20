@@ -1,7 +1,8 @@
 # Deploy to staging (GCP)
 
 The workflow `.github/workflows/deploy.yml` deploys the web app and the API to Cloud Run after
-each green CI run of a push to `main`. Before that works, Daniel does the one-time setup below.
+each green CI run of a push to `main`. The API service also runs the AI draft worker of
+`services/workflows`. Before that works, Daniel does the one-time setup below.
 Until the three repo variables of step 9 exist, the workflow skips with a notice and does not fail.
 
 What the setup makes, all in `asia-southeast1` (Singapore):
@@ -13,7 +14,7 @@ What the setup makes, all in `asia-southeast1` (Singapore):
 | Cloud SQL for PostgreSQL 16        | `pawkind-staging` (db-f1-micro, 10 GB)      | about 10–12 USD/month  |
 | Artifact Registry (Docker)         | `pawkind`                                   | about 0.10 USD/GB      |
 | Cloud Storage bucket               | `PROJECT_ID-media`                          | low                    |
-| Secret Manager secret              | `pawkind-db-password`                       | low                    |
+| Secret Manager secrets             | `pawkind-db-password`, `openai-api-key` (step 11, optional) | low |
 | Service accounts                   | `pawkind-deployer`, `pawkind-run`           | free                   |
 | Workload Identity Federation       | pool and provider `github`                  | free                   |
 | Budget alarm                       | 30 USD/month, e-mail at 50 %, 90 % and 100 % | free                   |
@@ -158,6 +159,7 @@ gh variable set GCP_SERVICE_ACCOUNT --repo "$REPO" --body "$DEPLOY_SA"
 | `GCP_PROJECT_ID`                 | the project id of step 1                                                     |
 | `GCP_WORKLOAD_IDENTITY_PROVIDER` | `projects/PROJECT_NUMBER/locations/global/workloadIdentityPools/github/providers/github` |
 | `GCP_SERVICE_ACCOUNT`            | `pawkind-deployer@PROJECT_ID.iam.gserviceaccount.com`                        |
+| `OPENAI_SECRET_EXISTS`           | optional: `true` after step 11                                               |
 
 ## 10. The first deploy
 
@@ -166,16 +168,49 @@ The next green CI run of a push to `main` deploys staging. To deploy now, open
 deploy is done, the summary of the run **Deploy staging** shows the staging URL. Put that URL
 in the section "Staging" of the README.
 
+## 11. The model key of the AI draft (optional)
+
+The API service also runs the AI draft worker (B-81). Without a model key, the worker gives the
+template draft, and the deploy does not fail. To let the model select the draft, put the OpenAI
+key in Secret Manager. Set `PROJECT_ID` and `REPO` as in step 1 first.
+
+```sh
+export CLOUDSDK_CORE_PROJECT="$PROJECT_ID"
+export RUN_SA=pawkind-run@$PROJECT_ID.iam.gserviceaccount.com
+# Paste the key and push Enter. The terminal does not show it, and tr removes the white space.
+read -rs KEY && printf '%s' "$KEY" | tr -d '[:space:]' | gcloud secrets create openai-api-key --data-file=-; unset KEY
+# Only the identity of Cloud Run can read the key.
+gcloud secrets add-iam-policy-binding openai-api-key --member="serviceAccount:$RUN_SA" \
+  --role=roles/secretmanager.secretAccessor
+# This tells the deploy that the secret exists. The next deploy gives the key to the worker.
+gh variable set OPENAI_SECRET_EXISTS --repo "$REPO" --body true
+```
+
+The next green CI run of `main` deploys the key. To use a new key, add a version with
+`gcloud secrets versions add openai-api-key --data-file=-` (the same `read` line as above), and
+then deploy again. To stop the model, run `gh variable delete OPENAI_SECRET_EXISTS --repo "$REPO"`:
+the next deploy removes the key from the API service.
+
+When the model fails, for example with HTTP 429 (no credits), the worker gives the template draft
+at once. The worker never writes the key to a log, an error or the data of a job.
+
 ## What each deploy does
 
-1. Builds the two images of the tested commit and pushes them to Artifact Registry.
+1. Builds the two images of the tested commit and pushes them to Artifact Registry. The API image
+   also has the AI draft worker of `services/workflows` (`services/api/start.sh` starts both).
 2. Runs the job `pawkind-migrate` (`migrate-and-seed.sh`): the newest schema and the demo fixtures.
-3. Deploys `pawkind-api`, then `pawkind-web` with `API_URL` set to the API.
+3. Deploys `pawkind-api` (the API and the worker, with the same database), then `pawkind-web` with
+   `API_URL` set to the API. The worker gets `OPENAI_API_KEY` from the secret `openai-api-key` only
+   when the repo variable `OPENAI_SECRET_EXISTS` is `true` (step 11).
 4. Runs `infra/smoke-check.sh`: `GET /health` of the API, and the English browse page must show
    campaigns, the Demo label and the simulation notice. The workflow fails when the check fails.
 
-Cloud Run gets the database password only from Secret Manager (`PGPASSWORD`). The workflow
-never reads it.
+Cloud Run gets the database password (`PGPASSWORD`) and the model key (`OPENAI_API_KEY`) only
+from Secret Manager. The workflow never reads them.
+
+The API service has no extra paid CPU (request-based billing, 0–2 instances). Cloud Run then
+gives the container CPU only while it handles a request. Thus the draft requests of the editor
+wait (max 3 s) while the worker does the job, and a new draft shows in a few seconds.
 
 ## Stop staging
 

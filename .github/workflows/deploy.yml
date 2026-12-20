@@ -1,6 +1,6 @@
 name: Deploy staging
 
-# Deploys the web app and the API to Cloud Run after each green CI run of a push to main.
+# Deploys the web app and the API (with the AI draft worker) to Cloud Run after each green CI run of a push to main.
 # The one-time GCP setup and the repo variables are in docs/deploy.md.
 on:
   workflow_run:
@@ -78,6 +78,9 @@ jobs:
         uses: google-github-actions/setup-gcloud@v3
       - if: steps.newest.outputs.deploy == 'true'
         name: Set the names
+        env:
+          # "true" when Daniel made the secret openai-api-key (docs/deploy.md, B-81).
+          OPENAI_SECRET_EXISTS: ${{ vars.OPENAI_SECRET_EXISTS }}
         run: |
           registry="$REGION-docker.pkg.dev/$PROJECT_ID/pawkind"
           connection="$PROJECT_ID:$REGION:pawkind-staging"
@@ -90,13 +93,20 @@ jobs:
             echo "DB_ENV=DATABASE_URL=postgresql+psycopg://,PGHOST=/cloudsql/$connection,PGUSER=pawkind,PGDATABASE=pawkind"
             # The Secret Manager secret that Cloud Run gives to the app as PGPASSWORD.
             echo "DB_SM_REF=pawkind-db-password:latest"
+            # The API image also runs the AI draft worker (B-81). It gets the model key only when the secret
+            # exists; else the worker gives the template draft. --set-secrets replaces all, so this also removes it.
+            if [ "$OPENAI_SECRET_EXISTS" = true ]; then
+              echo "API_SM_REFS=PGPASSWORD=pawkind-db-password:latest,OPENAI_API_KEY=openai-api-key:latest"
+            else
+              echo "API_SM_REFS=PGPASSWORD=pawkind-db-password:latest"
+            fi
           } >> "$GITHUB_ENV"
       - if: steps.newest.outputs.deploy == 'true'
         name: Build and push the images
         run: |
           gcloud auth configure-docker "$REGION-docker.pkg.dev" --quiet
           docker build -f apps/web/Dockerfile -t "$WEB_IMAGE" .
-          docker build -t "$API_IMAGE" services/api
+          docker build --build-context workflows=services/workflows -t "$API_IMAGE" services/api
           docker push "$WEB_IMAGE"
           docker push "$API_IMAGE"
       - if: steps.newest.outputs.deploy == 'true'
@@ -107,13 +117,14 @@ jobs:
           --set-cloudsql-instances "$SQL_CONNECTION" --set-env-vars "$DB_ENV"
           --set-secrets "PGPASSWORD=${DB_SM_REF}"
           --max-retries 0 --task-timeout 10m --execute-now --wait
+      # The API and the AI draft worker of services/workflows (start.sh), with the same database.
       - if: steps.newest.outputs.deploy == 'true'
-        name: Deploy the API
+        name: Deploy the API and the worker
         run: >-
           gcloud run deploy pawkind-api --region "$REGION" --image "$API_IMAGE"
           --service-account "$RUN_ACCOUNT" --allow-unauthenticated --min-instances 0 --max-instances 2
           --set-cloudsql-instances "$SQL_CONNECTION" --set-env-vars "$DB_ENV"
-          --set-secrets "PGPASSWORD=${DB_SM_REF}"
+          --set-secrets "$API_SM_REFS"
       - if: steps.newest.outputs.deploy == 'true'
         name: Deploy the web app
         run: |

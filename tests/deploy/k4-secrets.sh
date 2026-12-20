@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# B-25 criterion 4: no secret in the git history, in the work tree (tracked files and untracked files that git does
+# B-25 criterion 4 and B-81 criterion 3: no secret in the git history, in the work tree (tracked files and untracked files that git does
 # not ignore), in the workflows, and in the given log files. Run from the repo root:
 #   bash tests/deploy/k4-secrets.sh [LOG_DIR]
 # It never prints a secret: gitleaks redacts, and the other checks print only counts and names.
@@ -52,6 +52,13 @@ done
 if grep -qE 'secrets\.|printenv|set -x|^\s*env\s*$' .github/workflows/*.yml; then
   fail "a workflow reads a secret or prints the environment"
 else echo "ok   workflows: no secrets.*, no printenv, no set -x"; fi
+
+# 6. B-81: the model key goes to Cloud Run only from the Secret Manager secret openai-api-key, never as a value.
+key_lines=$(grep -c 'OPENAI_API_KEY' .github/workflows/deploy.yml)
+from_secret=$(grep -c 'OPENAI_API_KEY=openai-api-key:latest' .github/workflows/deploy.yml)
+if [ "$key_lines" -ge 1 ] && [ "$key_lines" = "$from_secret" ]; then
+  echo "ok   deploy: OPENAI_API_KEY comes only from the secret openai-api-key"
+else fail "deploy: OPENAI_API_KEY is in $key_lines lines, $from_secret of them from the secret openai-api-key"; fi
 
 # 5. Optional: the log files of runs (for example of act or of the deploy steps).
 if [ -n "${1:-}" ]; then
