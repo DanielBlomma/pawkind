@@ -5,6 +5,7 @@ Each test makes a synthetic model file and manifest.json in a temporary folder.
 
 import hashlib
 import json
+import re
 
 import numpy as np
 import pytest
@@ -86,7 +87,8 @@ def test_a_manifest_with_no_field_gives_a_model_file_error(tmp_path, field):
     manifest.write_text(json.dumps(content))
     with pytest.raises(ModelFileError) as error:
         predict_from_file(path, x)
-    assert str(manifest) in str(error.value) and field in str(error.value)
+    assert str(manifest) in str(error.value)
+    assert re.search(rf"missing field \W?{field}\b", str(error.value))
 
 
 @pytest.mark.parametrize("text", ["", "{not json"])
@@ -96,4 +98,4 @@ def test_a_manifest_that_is_not_json_gives_a_model_file_error(tmp_path, text):
     manifest.write_text(text)
     with pytest.raises(ModelFileError) as error:
         predict_from_file(path, x)
-    assert str(manifest) in str(error.value) and "JSON" in str(error.value)
+    assert str(manifest) in str(error.value) and "invalid JSON" in str(error.value)

@@ -4,6 +4,7 @@ Each test makes a synthetic model file and manifest in a temporary folder.
 """
 
 import json
+import re
 
 import numpy as np
 import pytest
@@ -45,9 +46,9 @@ def test_k1_a_file_that_agrees_with_the_manifest_gives_the_predictions_of_the_mo
 def test_k2_a_missing_model_file_gives_an_error_that_names_the_file(tmp_path):
     _, x, path = checked_model(tmp_path)
     path.unlink()
-    with pytest.raises(ModelFileError, match=f"{MODEL_FILE} is missing"):
+    with pytest.raises(ModelFileError, match=re.escape(f"{MODEL_FILE} is missing")):
         load_model(path)
-    with pytest.raises(ModelFileError, match=f"{MODEL_FILE} is missing"):
+    with pytest.raises(ModelFileError, match=re.escape(f"{MODEL_FILE} is missing")):
         predict_from_file(path, x)
 
 

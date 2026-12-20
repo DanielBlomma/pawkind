@@ -228,7 +228,7 @@ def test_k4_the_manifest_and_the_output_record_the_version_and_the_hash(runs, na
 
 def test_k4_a_missing_model_file_gives_an_error_with_the_file_name(tmp_path):
     (tmp_path / "manifest.json").write_bytes((ROOT / "ml/models/manifest.json").read_bytes())
-    with pytest.raises(ModelFileError, match="photo-ridge-1.0.0.weights.json is missing"):
+    with pytest.raises(ModelFileError, match=re.escape("photo-ridge-1.0.0.weights.json is missing")):
         predict_from_file(tmp_path / "photo-ridge-1.0.0.weights.json", np.zeros((1, 8)))
 
 
