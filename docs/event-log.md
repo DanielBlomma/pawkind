@@ -27,6 +27,7 @@ The table `visit_events` keeps these fields and no other data.
 | `amount` | The amount of a donation in RM. Empty for a click or a share. | The feature `repeated_amount_share`. |
 | `ua_class` | The class of the user agent: `browser`, `automation` (for example a headless browser or a script) or `unknown` (empty). The API never keeps the full user agent. | The features `ua_automation` and `ua_unknown`. |
 | `ip_hash` | The HMAC-SHA256 of the IP address with a salt. The API never keeps the clear IP address. Empty when the API has no salt. | The moderator can see that two sessions come from the same address, with no address. |
+| `is_demo` | `true` only for seed data. Its default is `false`, so a real event is `false`. Each table of the API has this column. | All tables of the API keep the same flag for the demo fixtures. The seed adds no visit events. |
 | `created_at` | The time of the event | The features `events_per_minute`, `median_gap_seconds` and `gap_cv`, and the retention. |
 
 ## Retention: 30 days
