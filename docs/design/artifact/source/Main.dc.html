@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PawKind – home</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#07170F}
+a{color:#F5EFE3}a:hover{color:#E3A93B}
+@keyframes pkZoom{from{transform:scale(1.12)}}
+@keyframes pkRise{from{opacity:0;transform:translateY(28px)}}
+@keyframes pkBlink{50%{opacity:.25}}
+@keyframes pkPulse{0%{transform:scale(.5);opacity:.9}100%{transform:scale(1.6);opacity:0}}
+@media (prefers-reduced-motion: reduce){*{animation:none !important}}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #F5EFE3; background: #07170F; min-width: 0">
+
+<!-- HERO / letterbox -->
+<section style="position: relative; overflow: hidden; background: #07170F; min-height: 860px; display: flex; flex-direction: column">
+  <div style="position: absolute; top: 0; right: 0; bottom: 0; width: 62%; overflow: hidden" aria-hidden="true">
+    <img src="/_blob/ced16bbb4c3ee593b3cb0e0cda6aa43e" alt="" style="width: 100%; height: 100%; object-fit: cover; object-position: 30% 40%; transform: scale(1); animation: pkZoom 14s ease-out both; display: block">
+    <div style="position: absolute; inset: 0; background: linear-gradient(90deg, #07170F 0%, rgba(7,23,15,.85) 18%, rgba(7,23,15,0) 55%), linear-gradient(0deg, rgba(7,23,15,.9) 0%, rgba(7,23,15,0) 35%)"></div>
+  </div>
+
+  <header style="position: relative; z-index: 2; background: #000; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 14px clamp(20px, 4vw, 56px)">
+    <a href="#top" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: #F5EFE3">
+      <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="7" cy="11" rx="3" ry="4" fill="#E3A93B"></ellipse><ellipse cx="13" cy="6" rx="3" ry="4" fill="#E3A93B"></ellipse><ellipse cx="20" cy="6" rx="3" ry="4" fill="#E3A93B"></ellipse><ellipse cx="26" cy="11" rx="3" ry="4" fill="#E3A93B"></ellipse><path d="M16 29 C6 22 7 14 12 14 c2 0 3.2 1.2 4 2.6 C16.8 15.2 18 14 20 14 c5 0 6 8-4 15z" fill="#E3A93B"></path></svg>
+      <span style="font-family: Outfit, sans-serif; font-weight: 700; font-size: 22px; letter-spacing: -0.02em">PawKind</span>
+    </a>
+    <nav aria-label="Main" style="display: flex; flex-wrap: wrap; align-items: center; gap: 28px; font-size: 14px; font-weight: 500">
+      <a href="#discover" style="text-decoration: none">Discover</a>
+      <a href="#shelters" style="text-decoration: none">For shelters</a>
+      <a href="#shelters" style="text-decoration: none">For sponsors</a>
+      <a href="#how" style="text-decoration: none">How it works</a>
+      <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #9DB3A6"><b style="color: #F5EFE3">EN</b> / BM</span>
+      <a href="#discover" style="text-decoration: none; background: #E3A93B; color: #07170F; padding: 11px 20px; border-radius: 999px; font-weight: 600">Donate</a>
+    </nav>
+  </header>
+
+  <div style="position: relative; z-index: 2; flex: 1; display: flex; align-items: center; padding: 72px clamp(20px, 4vw, 56px) 96px">
+    <div style="max-width: 640px; animation: pkRise 1.2s .2s ease-out both">
+      <p style="margin: 0 0 22px; font-family: 'JetBrains Mono', monospace; font-size: 13px; letter-spacing: .18em; text-transform: uppercase; color: #E3A93B">AI for animal welfare · Malaysia</p>
+      <h1 style="margin: 0; font-family: Outfit, sans-serif; font-weight: 700; font-size: clamp(48px, 6.4vw, 92px); line-height: .98; letter-spacing: -0.035em">Every animal has a story. <span style="color: #E3A93B">Help write the next scene.</span></h1>
+      <p style="margin: 28px 0 0; font-size: 19px; line-height: 1.6; color: #C9D6CE; max-width: 520px">Each campaign pays for one verified need of one animal — a vaccine, a surgery, a safe ride to a shelter. You see exactly where every ringgit goes.</p>
+      <div style="display: flex; flex-wrap: wrap; gap: 14px; margin-top: 38px">
+        <a href="#discover" style="text-decoration: none; background: #E3A93B; color: #07170F; font-weight: 600; font-size: 16px; padding: 17px 28px; border-radius: 999px">Find an animal to help</a>
+        <a href="#story" style="text-decoration: none; display: flex; align-items: center; gap: 10px; border: 1px solid rgba(245,239,227,.35); color: #F5EFE3; font-weight: 500; font-size: 16px; padding: 16px 26px; border-radius: 999px"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.5v11l9-5.5z" fill="currentColor"></path></svg>Watch Milo's story</a>
+      </div>
+    </div>
+  </div>
+
+  <div style="position: relative; z-index: 2; background: #000; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding: 16px clamp(20px, 4vw, 56px); font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: #9DB3A6">
+    <span><span style="color: #E35D3B; animation: pkBlink 1.6s infinite">●</span>&nbsp; Live · 6 open campaigns</span>
+    <span>4 shelters · Kuala Lumpur · Selangor · Penang · Johor</span>
+    <span>Scroll ↓</span>
+  </div>
+</section>
+
+<!-- CHAPTER 01 — now showing: one frame + player -->
+<section id="story" style="background: #0B2A20; padding: 120px clamp(20px, 4vw, 56px) 140px">
+  <div style="max-width: 1280px; margin: 0 auto">
+    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 24px; margin-bottom: 40px">
+      <div>
+        <p style="margin: 0 0 14px; font-family: 'JetBrains Mono', monospace; font-size: 13px; letter-spacing: .18em; color: #E3A93B">CHAPTER 01 — NOW SHOWING</p>
+        <h2 style="margin: 0; font-family: Outfit, sans-serif; font-size: clamp(36px, 4.4vw, 64px); font-weight: 700; letter-spacing: -0.03em; line-height: 1.02; max-width: 760px">One need. One animal. <br>One story you can follow.</h2>
+      </div>
+      <p style="margin: 0; max-width: 380px; font-size: 17px; line-height: 1.6; color: #B8C9BF">Every campaign plays out scene by scene. The shelter posts each update, and your gift moves the story forward.</p>
+    </div>
+
+    <div style="border-radius: 12px; overflow: hidden; background: #000; box-shadow: 0 40px 120px -40px rgba(0,0,0,.8)">
+      <!-- the frame -->
+      <div style="position: relative; aspect-ratio: 2.39 / 1; overflow: hidden">
+        <img src="/_blob/72e5a8c8fa9b9373b5a4606322a03ce6" alt="A tabby kitten and a smiling dog, cheek to cheek" style="width: 100%; height: 100%; object-fit: cover; display: block">
+        <div style="position: absolute; inset: 0; background: linear-gradient(0deg, rgba(0,0,0,.85) 0%, rgba(0,0,0,0) 55%), linear-gradient(90deg, rgba(0,0,0,.55) 0%, rgba(0,0,0,0) 45%)"></div>
+        <div style="position: absolute; top: 24px; left: 28px; right: 28px; display: flex; justify-content: space-between; gap: 12px; font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: .14em; color: #E3E8E4">
+          <span><span style="color: #E35D3B; animation: pkBlink 1.6s infinite">●</span>&nbsp; PAWS HAVEN KL · KUALA LUMPUR</span>
+          <span style="border: 1px solid rgba(245,239,227,.5); border-radius: 4px; padding: 3px 8px">DEMO</span>
+        </div>
+        <div style="position: absolute; left: 28px; bottom: 26px; right: 28px">
+          <p style="margin: 0 0 8px; font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: .16em; color: #E3A93B">FEATURED CAMPAIGN</p>
+          <h3 style="margin: 0; font-family: Outfit, sans-serif; font-size: clamp(32px, 4.6vw, 68px); font-weight: 700; letter-spacing: -0.035em; line-height: 1">Vaccines for Milo</h3>
+          <p style="margin: 12px 0 0; max-width: 560px; font-size: 16px; line-height: 1.55; color: #DCE5DF">A volunteer found Milo alone near a market in Kuala Lumpur. Your gift pays for his first two vaccines and a health check.</p>
+        </div>
+      </div>
+
+      <!-- player controls -->
+      <div style="padding: 22px 28px 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px">
+        <div style="display: flex; align-items: center; gap: 16px">
+          <a href="#story" aria-label="Play Milo's story" style="width: 48px; height: 48px; border-radius: 50%; background: #E3A93B; color: #07170F; display: flex; align-items: center; justify-content: center; text-decoration: none"><svg width="16" height="16" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.5v11l9-5.5z" fill="currentColor"></path></svg></a>
+          <div>
+            <div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: .16em; color: #8FA79A">NOW PLAYING</div>
+            <div style="font-family: Outfit, sans-serif; font-size: 18px; font-weight: 600; margin-top: 2px">Milo's story · scene 2 of 4</div>
+          </div>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 20px">
+          <div style="text-align: right">
+            <div><b style="font-family: Outfit, sans-serif; font-size: 22px">RM 120</b> <span style="color: #9DB3A6; font-size: 14px">raised of RM 500</span></div>
+            <div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: .14em; color: #E3A93B; margin-top: 2px">24% FUNDED</div>
+          </div>
+          <a href="#discover" style="text-decoration: none; background: #E3A93B; color: #07170F; font-weight: 600; font-size: 15px; padding: 14px 24px; border-radius: 999px">Donate to Milo</a>
+        </div>
+      </div>
+
+      <!-- scrubber -->
+      <div style="position: relative; height: 44px; margin: 22px 28px 0" aria-hidden="true">
+        <div style="position: absolute; left: 0; right: 0; top: 20px; height: 4px; border-radius: 99px; background: rgba(245,239,227,.14)"></div>
+        <div style="position: absolute; left: 0; width: 37.5%; top: 20px; height: 4px; border-radius: 99px; background: #E3A93B"></div>
+        <div style="position: absolute; left: 12.5%; top: 16px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: #E3A93B"></div>
+        <div style="position: absolute; left: 62.5%; top: 16px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; border: 2px solid rgba(245,239,227,.4); background: #000; box-sizing: border-box"></div>
+        <div style="position: absolute; left: 87.5%; top: 16px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; border: 2px solid rgba(245,239,227,.4); background: #000; box-sizing: border-box"></div>
+        <div style="position: absolute; left: 37.5%; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: #E3A93B; box-shadow: 0 0 18px rgba(227,169,59,.9)"></div>
+        <div style="position: absolute; left: 37.5%; top: 12px; width: 20px; height: 20px; margin-left: -10px; border-radius: 50%; background: #E3A93B; box-shadow: 0 0 0 5px rgba(227,169,59,.25)"></div>
+      </div>
+
+      <!-- scenes -->
+      <ol style="list-style: none; margin: 0; padding: 14px 28px 30px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0">
+        <li style="padding: 0 18px 0 0">
+          <div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: .14em; color: #E3A93B">SC. 01 · 05 DEC</div>
+          <div style="font-family: Outfit, sans-serif; font-size: 18px; font-weight: 600; margin: 8px 0 6px">Arrived</div>
+          <div style="font-size: 14px; line-height: 1.5; color: #B8C9BF">Milo is in a quiet room at the shelter.</div>
+        </li>
+        <li style="padding: 14px 18px 16px; margin-top: -14px; border-radius: 10px; background: rgba(227,169,59,.1); border: 1px solid rgba(227,169,59,.45)">
+          <div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: .14em; color: #E3A93B">SC. 02 · 12 DEC · NOW</div>
+          <div style="font-family: Outfit, sans-serif; font-size: 18px; font-weight: 600; margin: 8px 0 6px">Health check done</div>
+          <div style="font-size: 14px; line-height: 1.5; color: #DCE5DF">The vet says Milo is ready for his first vaccine.</div>
+        </li>
+        <li style="padding: 0 18px">
+          <div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: .14em; color: #8FA79A">SC. 03 · UP NEXT</div>
+          <div style="font-family: Outfit, sans-serif; font-size: 18px; font-weight: 600; margin: 8px 0 6px; color: #DCE5DF">First vaccine</div>
+          <div style="font-size: 14px; line-height: 1.5; color: #8FA79A">Your gift moves the story here.</div>
+        </li>
+        <li style="padding: 0 0 0 18px">
+          <div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: .14em; color: #8FA79A">SC. 04 · FINALE</div>
+          <div style="font-family: Outfit, sans-serif; font-size: 18px; font-weight: 600; margin: 8px 0 6px; color: #DCE5DF">Second vaccine</div>
+          <div style="font-size: 14px; line-height: 1.5; color: #8FA79A">Milo is fully protected.</div>
+        </li>
+      </ol>
+    </div>
+
+    <div style="display: flex; align-items: center; gap: 10px; margin-top: 22px; font-size: 14px; color: #B8C9BF">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7FD1A4" stroke-width="2" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"></path><path d="M9 12l2 2 4-4"></path></svg>
+      Need verified by a written cost estimate from the shelter's vet clinic (demo)
+    </div>
+  </div>
+</section>
+
+<!-- DISCOVER (light) -->
+<section id="discover" style="background: #F5EFE3; color: #10241B; padding: 120px clamp(20px, 4vw, 56px)">
+  <div style="max-width: 1280px; margin: 0 auto">
+    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 24px">
+      <div>
+        <p style="margin: 0 0 14px; font-family: 'JetBrains Mono', monospace; font-size: 13px; letter-spacing: .18em; color: #8A5A12">CHAPTER 02 — DISCOVER</p>
+        <h2 style="margin: 0; font-family: Outfit, sans-serif; font-size: clamp(36px, 4.4vw, 64px); font-weight: 700; letter-spacing: -0.03em; line-height: 1.02">Find an animal to help</h2>
+      </div>
+      <div role="group" aria-label="Type of help" style="display: flex; flex-wrap: wrap; gap: 8px">
+        <sc-for list="{{filters}}" as="f" hint-placeholder-count="4">
+          <button type="button" onClick="{{f.pick}}" aria-pressed="{{f.on}}" style="{{f.style}}">{{f.label}}</button>
+        </sc-for>
+      </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 24px; margin-top: 48px">
+      <sc-if value="{{showMedical}}" hint-placeholder-val="{{ true }}">
+        <article style="background: #FFFFFF; border-radius: 20px; overflow: hidden; box-shadow: 0 1px 2px rgba(16,36,27,.06), 0 18px 40px -24px rgba(16,36,27,.35); display: flex; flex-direction: column">
+          <div data-picture-slot style="width: 100%; aspect-ratio: 4 / 3; background: #DCE6DF; color: #2F5244; display: flex; align-items: center; justify-content: center; font-size: 14px">Bella photo</div>
+          <div style="padding: 24px; display: flex; flex-direction: column; gap: 10px; flex: 1">
+            <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: .12em; color: #8A5A12">MEDICAL · DOG · SELANGOR</span>
+            <h3 style="margin: 0; font-family: Outfit, sans-serif; font-size: 24px; font-weight: 700">Leg surgery for Bella</h3>
+            <p style="margin: 0; font-size: 15px; line-height: 1.55; color: #43574D">Pays for surgery on Bella's broken back leg and four weeks of rest care.</p>
+            <div style="margin-top: auto; padding-top: 12px">
+              <div style="display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 8px"><span><b>RM 1,850</b> of RM 3,000</span><span style="color: #8A5A12; font-weight: 600">62%</span></div>
+              <div style="height: 6px; background: #ECE5D6; border-radius: 99px"><div style="width: 62%; height: 100%; background: #0B2A20; border-radius: 99px"></div></div>
+            </div>
+          </div>
+        </article>
+        <article style="background: #FFFFFF; border-radius: 20px; overflow: hidden; box-shadow: 0 1px 2px rgba(16,36,27,.06), 0 18px 40px -24px rgba(16,36,27,.35); display: flex; flex-direction: column">
+          <div data-picture-slot style="width: 100%; aspect-ratio: 4 / 3; background: #E9DFC9; color: #5C4A24; display: flex; align-items: center; justify-content: center; font-size: 14px">Rimau photo</div>
+          <div style="padding: 24px; display: flex; flex-direction: column; gap: 10px; flex: 1">
+            <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: .12em; color: #8A5A12">MEDICAL · CAT · PENANG</span>
+            <h3 style="margin: 0; font-family: Outfit, sans-serif; font-size: 24px; font-weight: 700">Eye treatment for Rimau</h3>
+            <p style="margin: 0; font-size: 15px; line-height: 1.55; color: #43574D">Pays for treatment of an infection in Rimau's left eye.</p>
+            <div style="margin-top: auto; padding-top: 12px">
+              <div style="display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 8px"><span><b>RM 990</b> of RM 1,500</span><span style="color: #8A5A12; font-weight: 600">66%</span></div>
+              <div style="height: 6px; background: #ECE5D6; border-radius: 99px"><div style="width: 66%; height: 100%; background: #0B2A20; border-radius: 99px"></div></div>
+            </div>
+          </div>
+        </article>
+      </sc-if>
+      <sc-if value="{{showRescue}}" hint-placeholder-val="{{ true }}">
+        <article style="background: #FFFFFF; border-radius: 20px; overflow: hidden; box-shadow: 0 1px 2px rgba(16,36,27,.06), 0 18px 40px -24px rgba(16,36,27,.35); display: flex; flex-direction: column">
+          <div data-picture-slot style="width: 100%; aspect-ratio: 4 / 3; background: #D6E2E4; color: #2C4A50; display: flex; align-items: center; justify-content: center; font-size: 14px">Lucky photo</div>
+          <div style="padding: 24px; display: flex; flex-direction: column; gap: 10px; flex: 1">
+            <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: .12em; color: #8A5A12">RESCUE · DOG · JOHOR</span>
+            <h3 style="margin: 0; font-family: Outfit, sans-serif; font-size: 24px; font-weight: 700">A safe ride for Lucky</h3>
+            <p style="margin: 0; font-size: 15px; line-height: 1.55; color: #43574D">Pays for Lucky's transport from the roadside and the first month in the shelter.</p>
+            <div style="margin-top: auto; padding-top: 12px">
+              <div style="display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 8px"><span><b>RM 300</b> of RM 1,200</span><span style="color: #8A5A12; font-weight: 600">25%</span></div>
+              <div style="height: 6px; background: #ECE5D6; border-radius: 99px"><div style="width: 25%; height: 100%; background: #0B2A20; border-radius: 99px"></div></div>
+            </div>
+          </div>
+        </article>
+      </sc-if>
+      <sc-if value="{{showSter}}" hint-placeholder-val="{{ true }}">
+        <article style="background: #FFFFFF; border-radius: 20px; overflow: hidden; box-shadow: 0 1px 2px rgba(16,36,27,.06), 0 18px 40px -24px rgba(16,36,27,.35); display: flex; flex-direction: column">
+          <div data-picture-slot style="width: 100%; aspect-ratio: 4 / 3; background: #E4DCCF; color: #54463A; display: flex; align-items: center; justify-content: center; font-size: 14px">Max photo</div>
+          <div style="padding: 24px; display: flex; flex-direction: column; gap: 10px; flex: 1">
+            <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: .12em; color: #8A5A12">STERILISATION · DOG · KUALA LUMPUR</span>
+            <h3 style="margin: 0; font-family: Outfit, sans-serif; font-size: 24px; font-weight: 700">Ready for adoption: Max</h3>
+            <p style="margin: 0; font-size: 15px; line-height: 1.55; color: #43574D">Pays for Max's sterilisation, so that he is ready for adoption.</p>
+            <div style="margin-top: auto; padding-top: 12px">
+              <div style="display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 8px"><span><b>RM 210</b> of RM 300</span><span style="color: #8A5A12; font-weight: 600">70%</span></div>
+              <div style="height: 6px; background: #ECE5D6; border-radius: 99px"><div style="width: 70%; height: 100%; background: #0B2A20; border-radius: 99px"></div></div>
+            </div>
+          </div>
+        </article>
+      </sc-if>
+      
+    </div>
+    <div style="display: flex; justify-content: center; margin-top: 48px">
+      <a href="#discover" style="text-decoration: none; color: #10241B; border: 1.5px solid #10241B; padding: 15px 28px; border-radius: 999px; font-weight: 600">See all 6 campaigns →</a>
+    </div>
+  </div>
+</section>
+
+<!-- MAP -->
+<section id="map" style="background: #07170F; padding: 130px clamp(20px, 4vw, 56px); border-bottom: 1px solid rgba(245,239,227,.08)">
+  <div style="max-width: 1280px; margin: 0 auto">
+    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 24px; margin-bottom: 56px">
+      <div>
+        <p style="margin: 0 0 14px; font-family: 'JetBrains Mono', monospace; font-size: 13px; letter-spacing: .18em; color: #E3A93B">CHAPTER 03 — ON LOCATION</p>
+        <h2 style="margin: 0; font-family: Outfit, sans-serif; font-size: clamp(36px, 4.4vw, 64px); font-weight: 700; letter-spacing: -0.03em; line-height: 1.02; max-width: 760px">Four shelters. <br>One peninsula.</h2>
+      </div>
+      <p style="margin: 0; max-width: 400px; font-size: 17px; line-height: 1.6; color: #B8C9BF">From Penang to Johor Bahru — pick a shelter on the map to see the animals waiting there.</p>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 48px; align-items: stretch">
+      <!-- map -->
+      <div style="flex: 1 1 480px; min-width: 0; max-width: 620px; background: #0A1F16; border: 1px solid rgba(245,239,227,.08); border-radius: 8px; padding: 24px; position: relative">
+        <div style="display: flex; justify-content: space-between; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: .14em; color: #7E978A; margin-bottom: 12px">
+          <span>PENINSULAR MALAYSIA</span><span>1°N — 7°N · 99°E — 105°E</span>
+        </div>
+        <div style="position: relative; width: 100%; aspect-ratio: 560 / 660">
+          <svg viewBox="0 0 560 660" style="position: absolute; inset: 0; width: 100%; height: 100%; display: block" role="img" aria-label="Map of Peninsular Malaysia with four PawKind shelters">
+            <g stroke="rgba(245,239,227,.05)" stroke-width="1">
+              <line x1="0" y1="110" x2="560" y2="110"></line><line x1="0" y1="220" x2="560" y2="220"></line><line x1="0" y1="330" x2="560" y2="330"></line><line x1="0" y1="440" x2="560" y2="440"></line><line x1="0" y1="550" x2="560" y2="550"></line>
+              <line x1="110" y1="0" x2="110" y2="660"></line><line x1="220" y1="0" x2="220" y2="660"></line><line x1="330" y1="0" x2="330" y2="660"></line><line x1="440" y1="0" x2="440" y2="660"></line>
+            </g>
+            <path d="M0.0 0.0 L58.3 22.0 L84.7 38.5 L115.5 49.5 L137.5 71.5 L159.5 104.5 L167.2 129.8 L192.5 121.0 L220.0 114.4 L247.5 93.5 L275.0 72.6 L302.5 0.0 Z" fill="#0E2A1F"></path>
+            <path d="M58.3 22.0 L84.7 38.5 L115.5 49.5 L137.5 71.5 L159.5 104.5 L167.2 129.8 L192.5 121.0 L220.0 114.4 L247.5 93.5 L275.0 72.6 L290.4 84.7 L330.0 115.5 L363.0 143.0 L389.4 172.7 L418.0 220.0 L423.5 269.5 L410.3 341.0 L423.5 407.0 L429.0 462.0 L466.4 491.7 L489.5 528.0 L506.0 555.5 L514.8 602.8 L478.5 607.2 L455.4 597.3 L429.0 619.3 L401.5 596.2 L366.3 555.5 L324.5 533.5 L291.5 518.1 L242.0 481.8 L209.0 451.0 L187.0 429.0 L170.5 390.5 L148.5 352.0 L137.5 324.5 L112.2 293.7 L101.2 253.0 L90.2 214.5 L82.5 187.0 L84.7 159.5 L80.3 121.0 L77.0 88.0 L57.2 55.0 Z" fill="#164A37" stroke="#3B7A5C" stroke-width="1.5" stroke-linejoin="round"></path>
+            <path d="M58.3 22.0 L84.7 38.5 L115.5 49.5 L137.5 71.5 L159.5 104.5 L167.2 129.8 L192.5 121.0 L220.0 114.4 L247.5 93.5 L275.0 72.6" fill="none" stroke="#7E978A" stroke-width="1" stroke-dasharray="4 5"></path>
+            <ellipse cx="72" cy="166" rx="7" ry="10" fill="#164A37" stroke="#3B7A5C" stroke-width="1.5"></ellipse>
+            <ellipse cx="474" cy="626" rx="14" ry="6" fill="#0E2A1F" stroke="#3B7A5C" stroke-width="1"></ellipse>
+            <g font-family="JetBrains Mono, monospace" font-size="11" letter-spacing="2" fill="#7E978A">
+              <text x="150" y="40">THAILAND</text>
+              <text x="440" y="650">SINGAPORE</text>
+              <text x="40" y="470" transform="rotate(-62 40 470)">STRAIT OF MALACCA</text>
+              <text x="450" y="300" transform="rotate(80 450 300)">SOUTH CHINA SEA</text>
+            </g>
+          </svg>
+          <sc-for list="{{shelters}}" as="s" hint-placeholder-count="4">
+            <button type="button" onClick="{{s.pick}}" aria-label="{{s.name}}, {{s.city}}" aria-pressed="{{s.pressed}}" style="{{s.pinStyle}}">
+              <span style="{{s.ringStyle}}" aria-hidden="true"></span>
+              <span style="{{s.dotStyle}}" aria-hidden="true"></span>
+              <span style="{{s.labelStyle}}">{{s.city}}</span>
+            </button>
+          </sc-for>
+        </div>
+      </div>
+
+      <!-- list + detail -->
+      <div style="flex: 1 1 400px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+        <sc-for list="{{shelters}}" as="s" hint-placeholder-count="4">
+          <button type="button" onClick="{{s.pick}}" aria-pressed="{{s.pressed}}" style="{{s.rowStyle}}">
+            <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #E3A93B; width: 28px">{{s.no}}</span>
+            <span style="flex: 1; min-width: 0; text-align: left">
+              <span style="display: block; font-family: Outfit, sans-serif; font-size: 20px; font-weight: 600; color: #F5EFE3">{{s.name}}</span>
+              <span style="display: block; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: .1em; color: #8FA79A; margin-top: 4px">{{s.city}} · {{s.coords}}</span>
+            </span>
+            <span style="font-size: 13px; color: #B8C9BF; white-space: nowrap">{{s.count}}</span>
+          </button>
+        </sc-for>
+
+        <div style="margin-top: 12px; background: #103828; border-radius: 16px; padding: 28px; flex: 1">
+          <p style="margin: 0 0 6px; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: .16em; color: #E3A93B">NOW SHOWING · {{selCity}}</p>
+          <h3 style="margin: 0 0 20px; font-family: Outfit, sans-serif; font-size: 28px; font-weight: 700; letter-spacing: -0.02em">{{selName}}</h3>
+          <div style="display: flex; flex-direction: column; gap: 18px">
+            <sc-for list="{{selCampaigns}}" as="c" hint-placeholder-count="2">
+              <div>
+                <div style="display: flex; justify-content: space-between; gap: 12px; font-size: 15px; margin-bottom: 8px">
+                  <span style="font-weight: 600; color: #F5EFE3">{{c.title}}</span>
+                  <span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #E3A93B; white-space: nowrap">{{c.pctLabel}}</span>
+                </div>
+                <div style="height: 5px; background: rgba(245,239,227,.12); border-radius: 99px; overflow: hidden"><div style="{{c.barStyle}}"></div></div>
+                <div style="margin-top: 6px; font-size: 13px; color: #9DB3A6">RM {{c.raised}} raised of RM {{c.target}}</div>
+              </div>
+            </sc-for>
+          </div>
+          <a href="Shelter.dc.html" style="display: inline-block; margin-top: 26px; text-decoration: none; color: #E3A93B; font-weight: 600; font-size: 15px">Visit the shelter page →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how" style="background: #07170F; padding: 130px clamp(20px, 4vw, 56px)">
+  <div style="max-width: 1280px; margin: 0 auto">
+    <p style="margin: 0 0 14px; font-family: 'JetBrains Mono', monospace; font-size: 13px; letter-spacing: .18em; color: #E3A93B">CHAPTER 04 — HOW IT WORKS</p>
+    <h2 style="margin: 0; font-family: Outfit, sans-serif; font-size: clamp(36px, 4.4vw, 64px); font-weight: 700; letter-spacing: -0.03em; line-height: 1.02; max-width: 820px">Three scenes from need to happy ending.</h2>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 2px; margin-top: 64px; background: rgba(245,239,227,.1); border-radius: 6px; overflow: hidden">
+      <div style="background: #07170F; padding: 40px 36px 48px">
+        <div style="font-family: Outfit, sans-serif; font-weight: 800; font-size: 96px; line-height: 1; color: transparent; -webkit-text-stroke: 1.5px #E3A93B">01</div>
+        <h3 style="margin: 28px 0 12px; font-family: Outfit, sans-serif; font-size: 26px; font-weight: 600">A shelter shows a need</h3>
+        <p style="margin: 0; font-size: 16px; line-height: 1.6; color: #B8C9BF">One animal, one cost, backed by a written estimate from a vet clinic.</p>
+      </div>
+      <div style="background: #07170F; padding: 40px 36px 48px">
+        <div style="font-family: Outfit, sans-serif; font-weight: 800; font-size: 96px; line-height: 1; color: transparent; -webkit-text-stroke: 1.5px #E3A93B">02</div>
+        <h3 style="margin: 28px 0 12px; font-family: Outfit, sans-serif; font-size: 26px; font-weight: 600">You give what you can</h3>
+        <p style="margin: 0; font-size: 16px; line-height: 1.6; color: #B8C9BF">Every gift moves the bar. When the target is met, the campaign closes.</p>
+      </div>
+      <div style="background: #07170F; padding: 40px 36px 48px">
+        <div style="font-family: Outfit, sans-serif; font-weight: 800; font-size: 96px; line-height: 1; color: transparent; -webkit-text-stroke: 1.5px #E3A93B">03</div>
+        <h3 style="margin: 28px 0 12px; font-family: Outfit, sans-serif; font-size: 26px; font-weight: 600">Follow the story</h3>
+        <p style="margin: 0; font-size: 16px; line-height: 1.6; color: #B8C9BF">The shelter posts updates — the vet visit, the recovery, the new home.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SHELTERS / SPONSORS -->
+<section id="shelters" style="background: #0B2A20; padding: 120px clamp(20px, 4vw, 56px)">
+  <div style="max-width: 1280px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 24px">
+    <div style="background: #103828; border-radius: 20px; padding: 48px; display: flex; flex-direction: column; gap: 18px">
+      <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: .16em; color: #E3A93B">FOR SHELTERS</span>
+      <h3 style="margin: 0; font-family: Outfit, sans-serif; font-size: 38px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.08">Tell each animal's story in minutes.</h3>
+      <p style="margin: 0; font-size: 16px; line-height: 1.6; color: #C9D6CE">PawKind's AI helps you write clear campaigns in English and Bahasa Melayu, so you can spend your time with the animals.</p>
+      <a href="#shelters" style="align-self: flex-start; margin-top: 10px; text-decoration: none; background: #F5EFE3; color: #07170F; font-weight: 600; padding: 15px 26px; border-radius: 999px">Start a campaign</a>
+    </div>
+    <div style="background: #E3A93B; color: #10241B; border-radius: 20px; padding: 48px; display: flex; flex-direction: column; gap: 18px">
+      <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: .16em; color: #4A3208">FOR SPONSORS</span>
+      <h3 style="margin: 0; font-family: Outfit, sans-serif; font-size: 38px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.08">Fund whole chapters, not just scenes.</h3>
+      <p style="margin: 0; font-size: 16px; line-height: 1.6; color: #2E2208">Companies and foundations can sponsor many campaigns at once and see the result in one dashboard.</p>
+      <a href="#shelters" style="align-self: flex-start; margin-top: 10px; text-decoration: none; background: #07170F; color: #F5EFE3; font-weight: 600; padding: 15px 26px; border-radius: 999px">Become a sponsor</a>
+    </div>
+  </div>
+</section>
+
+<!-- END CREDITS -->
+<footer style="background: #000; padding: 96px clamp(20px, 4vw, 56px) 48px; text-align: center">
+  <p style="margin: 0; font-family: Outfit, sans-serif; font-weight: 700; font-size: clamp(40px, 6vw, 88px); letter-spacing: -0.035em; line-height: 1">Be part of the <span style="color: #E3A93B">happy ending.</span></p>
+  <a href="#discover" style="display: inline-block; margin-top: 40px; text-decoration: none; background: #E3A93B; color: #07170F; font-weight: 600; font-size: 16px; padding: 17px 30px; border-radius: 999px">Find an animal to help</a>
+  <div style="margin-top: 96px; padding-top: 28px; border-top: 1px solid rgba(245,239,227,.12); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; font-size: 13px; color: #9DB3A6">
+    <span>© 2026 PawKind · AI for animal welfare</span>
+    <span>PawKind is a demo. All payments are simulated. No real money moves.</span>
+    <span style="display: flex; gap: 20px"><a href="#top" style="color: #9DB3A6">Help</a><a href="#top" style="color: #9DB3A6">Settings</a><a href="#top" style="color: #9DB3A6">Bahasa Melayu</a></span>
+  </div>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":6300}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const cur = (this.state && this.state.f) || 'all';
+    const defs = [['all','All animals'],['medical','Medical care'],['rescue','Rescue'],['ster','Sterilisation']];
+    const filters = defs.map(([id, label]) => {
+      const on = cur === id;
+      return {
+        label, on: on ? 'true' : 'false',
+        pick: () => this.setState({ f: id }),
+        style: 'font-family: Inter, sans-serif; font-size: 14px; font-weight: 500; padding: 11px 18px; min-height: 44px; border-radius: 999px; cursor: pointer; border: 1.5px solid #10241B; ' + (on ? 'background: #10241B; color: #F5EFE3' : 'background: transparent; color: #10241B')
+      };
+    });
+    const all = cur === 'all';
+    const sel = (this.state && this.state.s) || 'kl';
+    const camp = (title, raised, target) => {
+      const pct = Math.round(raised / target * 100);
+      return { title, raised: raised.toLocaleString('en'), target: target.toLocaleString('en'),
+        pctLabel: pct >= 100 ? 'Funded ✓' : pct + '%',
+        barStyle: 'height: 100%; border-radius: 99px; width: ' + Math.min(pct, 100) + '%; background: ' + (pct >= 100 ? '#7FD1A4' : '#E3A93B') };
+    };
+    const sdefs = [
+      { id: 'pen', no: '01', name: 'Island Animal Rescue', city: 'Penang', coords: '5.41°N 100.27°E', x: 13.2, y: 25.3, side: 'right',
+        c: [camp('Eye treatment for Rimau', 990, 1500)] },
+      { id: 'sel', no: '02', name: 'Selangor Stray Care', city: 'Selangor', coords: '3.45°N 101.35°E', x: 34.4, y: 57.5, side: 'left',
+        c: [camp('Leg surgery for Bella', 1850, 3000), camp('Sterilisation for Oyen', 75, 250)] },
+      { id: 'kl', no: '03', name: 'Paws Haven KL', city: 'Kuala Lumpur', coords: '3.14°N 101.69°E', x: 41.1, y: 62.7, side: 'right',
+        c: [camp('Vaccines for Milo', 120, 500), camp('Sterilisation for Max', 210, 300)] },
+      { id: 'jb', no: '04', name: 'Johor Furry Friends', city: 'Johor Bahru', coords: '1.49°N 103.74°E', x: 81.3, y: 90.2, side: 'left',
+        c: [camp('A safe place for Lucky', 300, 1200)] }
+    ];
+    const shelters = sdefs.map((s) => {
+      const on = s.id === sel;
+      return {
+        ...s, pressed: on ? 'true' : 'false', count: s.c.length + (s.c.length === 1 ? ' campaign' : ' campaigns'),
+        pick: () => this.setState({ s: s.id }),
+        pinStyle: 'position: absolute; left: ' + s.x + '%; top: ' + s.y + '%; width: 44px; height: 44px; margin: -22px 0 0 -22px; padding: 0; border: 0; background: transparent; cursor: pointer; z-index: ' + (on ? 3 : 2),
+        ringStyle: 'position: absolute; left: 50%; top: 50%; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; border: 1.5px solid #E3A93B; opacity: ' + (on ? '.9; animation: pkPulse 1.8s ease-out infinite' : '0'),
+        dotStyle: 'position: absolute; left: 50%; top: 50%; border-radius: 50%; background: #E3A93B; box-shadow: 0 0 0 4px rgba(227,169,59,.2), 0 0 24px rgba(227,169,59,.7); ' + (on ? 'width: 18px; height: 18px; margin: -9px 0 0 -9px' : 'width: 12px; height: 12px; margin: -6px 0 0 -6px'),
+        labelStyle: 'position: absolute; top: 50%; transform: translateY(-50%); ' + (s.side === 'right' ? 'left: 40px' : 'right: 40px') + '; white-space: nowrap; font-family: JetBrains Mono, monospace; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; padding: 5px 9px; border-radius: 4px; ' + (on ? 'background: #E3A93B; color: #07170F; font-weight: 600' : 'background: rgba(7,23,15,.8); color: #DCE5DF'),
+        rowStyle: 'display: flex; align-items: center; gap: 16px; width: 100%; min-height: 64px; padding: 16px 20px; border-radius: 12px; cursor: pointer; font-family: Inter, sans-serif; border: 1px solid ' + (on ? '#E3A93B' : 'rgba(245,239,227,.1)') + '; background: ' + (on ? 'rgba(227,169,59,.08)' : 'transparent')
+      };
+    });
+    const cur2 = sdefs.find((s) => s.id === sel);
+    return {
+      shelters, selName: cur2.name, selCity: cur2.city.toUpperCase(), selCampaigns: cur2.c,
+      filters,
+      showMedical: all || cur === 'medical',
+      showRescue: all || cur === 'rescue',
+      showSter: all || cur === 'ster'
+    };
+  }
+}
+</script>
+</body>
+</html>

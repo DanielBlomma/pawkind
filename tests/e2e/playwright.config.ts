@@ -1,14 +1,14 @@
 import { defineConfig, devices } from "@playwright/test";
 
+import { modelServers } from "./modelServers";
 import { worker } from "./worker";
 
-// The app runs on E2E_PORT_BASE, else on 11000, and the API on the next port. The API needs DATABASE_URL (README).
 const port = Number(process.env.E2E_PORT_BASE ?? 11000);
 const baseURL = `http://127.0.0.1:${port}`;
 const apiURL = `http://127.0.0.1:${port + 1}`;
 const use = { ...devices["Desktop Chrome"] };
 // The specs that add, delete or change the demo data. One at a time, also with --no-deps (README).
-const donations = /specs\/(donate\/.*\.spec\.ts|b9\.spec\.ts|b52t\/k2-seed\.spec\.ts|(b20t|b26|b31t|b32|b32t|b53t|b61t|b72)\/db\/.*\.spec\.ts)$/;
+const donations = /specs\/(donate\/.*\.spec\.ts|b9\/.*\.spec\.ts|b52t\/k2-seed\.spec\.ts|(b20t|b26|b31t|b32|b32t|b53t|b61t|b83t|b84t|b72)\/db\/.*\.spec\.ts)$/;
 
 export default defineConfig({
   testDir: "./specs",
@@ -16,6 +16,7 @@ export default defineConfig({
   forbidOnly: Boolean(process.env.CI),
   reporter: process.env.CI ? "github" : "list",
   use: { baseURL },
+  expect: { toHaveScreenshot: { pathTemplate: "{testDir}/../../../docs/design/artifact/{arg}{ext}" } },
   // A reset before and after all tests, also with --no-deps. The projects run in sequence (README).
   globalSetup: "./specs/donate/reset.ts",
   globalTeardown: "./specs/donate/reset.ts",
@@ -34,12 +35,13 @@ export default defineConfig({
     },
     worker,
     {
-      // A production build, so the result is the same as for a user (no development overlay).
+      // A production build, as a user gets it.
       command: `pnpm --filter @pawkind/web build && pnpm --filter @pawkind/web start --hostname 127.0.0.1 --port ${port}`,
       env: { API_URL: apiURL },
       url: `${baseURL}/en`,
       reuseExistingServer: !process.env.CI,
       timeout: 300_000,
     },
+    ...modelServers,
   ],
 });

@@ -18,14 +18,3 @@ export async function switchEachCheckbox(page: Page) {
     await expect(checkbox).toBeChecked({ checked: before });
   }
 }
-
-/** The theme select, with the keyboard. */
-export async function changeTheme(page: Page) {
-  // The theme select: the arrow keys change the theme.
-  const theme = page.getByRole("banner").getByRole("combobox", { name: "Theme" });
-  await theme.focus();
-  const first = await theme.inputValue();
-  await page.keyboard.press(first === "default" ? "ArrowDown" : "ArrowUp");
-  await expect(theme).not.toHaveValue(first);
-  await expect(page.getByRole("checkbox", { name: "High contrast" })).toBeChecked({ checked: first === "default" });
-}

@@ -19,7 +19,11 @@ services:
   # The production images (README, "Container images"). They start only with --profile images.
   api:
     profiles: [images]
-    build: services/api
+    # The image also runs the AI draft worker of services/workflows (B-81).
+    build:
+      context: services/api
+      additional_contexts:
+        workflows: services/workflows
     image: pawkind-api
     # psycopg takes the connection from the PG* variables, so a password with @ or : needs no URL encoding.
     environment:

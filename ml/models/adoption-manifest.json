@@ -1,0 +1,68 @@
+{
+  "version": "1.0.0",
+  "file": "adoption-ridge-1.0.0.weights.json",
+  "sha256": "12b9611fc0fb3ec7271a63a86fb573739a74c93e331abe0cac387fb1348fc3e9",
+  "seed": 2024,
+  "high_wait": {
+    "class": 4,
+    "meaning": "no adoption after 100 days"
+  },
+  "test_metrics": {
+    "most frequent class": {
+      "n": 2248,
+      "qwk": 0.0,
+      "qwk_low": 0.0,
+      "qwk_high": 0.0,
+      "accuracy": 0.284,
+      "accuracy_low": 0.186,
+      "accuracy_high": 0.395
+    },
+    "species and age rule": {
+      "n": 2248,
+      "qwk": 0.171,
+      "qwk_low": 0.099,
+      "qwk_high": 0.234,
+      "accuracy": 0.354,
+      "accuracy_low": 0.322,
+      "accuracy_high": 0.396
+    },
+    "adoption model (ridge)": {
+      "n": 2248,
+      "qwk": 0.375,
+      "qwk_low": 0.296,
+      "qwk_high": 0.453,
+      "accuracy": 0.358,
+      "accuracy_low": 0.318,
+      "accuracy_high": 0.411
+    }
+  },
+  "features": [
+    "species",
+    "age in months",
+    "story text",
+    "number of photos",
+    "photo score (B-29)"
+  ],
+  "photo_score_used": true,
+  "photo_score_validation_qwk": {
+    "without": 0.2139,
+    "with": 0.2975
+  },
+  "alpha": 30.0,
+  "sizes": {
+    "train": 10502,
+    "validation": 2243,
+    "test": 2248
+  },
+  "high_wait_test": {
+    "flagged_share": 0.329,
+    "precision": 0.468,
+    "recall": 0.541
+  },
+  "verdict": {
+    "better": true,
+    "best_baseline": "species and age rule",
+    "intervals_overlap": false,
+    "text": "The model is better than the best baseline: test QWK 0.375 against 0.171 of the best baseline (species and age rule), accuracy 0.358 against 0.354. The 95 % intervals of the two QWK values do not overlap."
+  }
+}

@@ -51,20 +51,26 @@ one marigold accent, a big bold sans headline and large animal photos. Each sect
 
 | Token | Light section (default theme) | Dark section (`pk-dark`) |
 | --- | --- | --- |
-| Surface / raised surface | `#F7F1E3` cream / `#FFFDF8` | `#173B2C` forest / `#0E1F17` near-black |
-| Text / muted text | `#16261E` / `#4A564F` | `#FFF4DE` cream / `#D9CFB8` |
-| Action (button) / text on it | `#1F4A36` forest / `#FFF8EA` | `#F2B33D` marigold / `#14261C` |
-| Link | `#1F4A36` | `#FFF4DE` |
-| Accent (chapter labels, progress bar) | `#8A4B00` dark amber | `#F2B33D` marigold |
-| Focus | `#A34A00` | `#F2B33D` |
+| Surface / raised surface | `#F7F1E3` cream / `#FFFDF8` | `#07170F` dark green / `#000000` black (header, footer) |
+| Text / muted text | `#16261E` / `#4A564F` | `#F5EFE3` cream / `#9DB3A6` |
+| Action (button) / text on it | `#1F4A36` forest / `#FFF8EA` | `#E3A93B` marigold / `#07170F` |
+| Link | `#1F4A36` | `#F5EFE3` |
+| Accent (chapter labels, progress bar) | `#8A4B00` dark amber | `#E3A93B` marigold |
+| Focus | `#A34A00` | `#E3A93B` |
 
 - The default theme has the light colours. An element with the class `pk-dark` (the header, the dark chapters, the
   closing part and the footer) gets the dark section colours through the same `--pk-color-*` properties. The token
   test checks the contrast pairs of both colour sets.
 - The high-contrast theme stays a separate light theme with black text and borders, also in the dark sections.
-- Font: [Plus Jakarta Sans](https://github.com/tokotype/PlusJakartaSans) (SIL Open Font License 1.1), made in
-  Jakarta. The app hosts a Latin subset as `apps/web/public/fonts/plus-jakarta-sans.woff2`, with the licence next to
-  it. The system font is the fallback.
+- The dark section colours are the hex values of Daniel's artifact (`docs/design/artifact/`, B-92). Where the
+  artifact shows black, the app is black (#2824).
+- Fonts (B-92, from the artifact): Inter for the text, Outfit for the headings and the brand, JetBrains Mono for small
+  labels (tokens `--pk-font-family`, `--pk-font-display`, `--pk-font-mono`). All are SIL Open Font License 1.1. The
+  app hosts the latin and latin-ext subsets in `apps/web/app/fonts/`, with the licences. The system font is the
+  fallback.
+- The header and the footer of each page are a port of the artifact header and the bottom row of its footer. Each
+  link has a 44x44 CSS px target with the look of the artifact (#2808). The footer links to Help, Settings and the
+  other language.
 - Discover (#2551): the hero with the counts of the API, Chapter 01 (the story), Chapter 02 (one featured campaign of
   the API), Chapter 03 (the campaign list with the search and the filters), Chapter 04 (how it works) and the closing
   part. The footer is on each page.

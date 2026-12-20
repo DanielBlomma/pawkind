@@ -26,7 +26,6 @@ test("each setting changes the page at once and stays after a reload and a langu
   await page.reload();
   expect(await look(page)).toEqual(allOnLook);
   for (const label of labels) await expect(page.getByRole("checkbox", { name: label })).toBeChecked();
-  await expect(page.getByRole("banner").getByRole("combobox", { name: "Theme" })).toHaveValue("high-contrast");
 
   await expectSettingsKept(page);
 

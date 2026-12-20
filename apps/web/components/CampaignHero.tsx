@@ -5,6 +5,7 @@ import { Link } from "../i18n/navigation";
 import type { Locale } from "../i18n/routing";
 import type { DetailView } from "../lib/publicCampaign";
 import { CampaignProgress } from "./CampaignProgress";
+import { ExtraHelpLabel } from "./ExtraHelpLabel";
 
 /** The top of the campaign page: the name, the image, the progress and the donate button. */
 export function CampaignHero({ view: { campaign, animal, shelter } }: { view: DetailView }) {
@@ -14,6 +15,7 @@ export function CampaignHero({ view: { campaign, animal, shelter } }: { view: De
   return (
     <>
       <h1>{campaign.name[locale]}</h1>
+      <ExtraHelpLabel show={campaign.needs_extra_help} />
       <p className="demo-label">{t("Campaign.demoLabel")}</p>
       <Image
         className="campaign-image"

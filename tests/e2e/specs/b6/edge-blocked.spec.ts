@@ -20,6 +20,5 @@ test.describe("K1 edge cases", () => {
     for (const label of labels.en) await expect(page.getByRole("checkbox", { name: label })).not.toBeChecked();
     for (const label of labels.en) await page.getByRole("checkbox", { name: label }).check();
     expect(await look(page)).toEqual(allOnLook);
-    await expect(page.getByRole("banner").getByRole("combobox", { name: "Theme" })).toHaveValue("high-contrast");
   });
 });

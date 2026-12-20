@@ -195,14 +195,17 @@ at run time:
 | Image         | Dockerfile                  | Build context  | Variables                                 |
 | ------------- | --------------------------- | -------------- | ----------------------------------------- |
 | `pawkind-web` | `apps/web/Dockerfile`       | repo root      | `API_URL`, `PORT` (default 8080)          |
-| `pawkind-api` | `services/api/Dockerfile`   | `services/api` | `DATABASE_URL`, `PORT` (default 8080)     |
+| `pawkind-api` | `services/api/Dockerfile`   | `services/api` | `DATABASE_URL`, `PORT` (default 8080), model key (optional, docs/deploy.md step 11) |
 
 Build the two images from the repo root:
 
 ```sh
 docker build -f apps/web/Dockerfile -t pawkind-web .
-docker build -t pawkind-api services/api
+docker build --build-context workflows=services/workflows -t pawkind-api services/api
 ```
+
+The API image also runs the AI draft worker of `services/workflows` (B-81), with the same
+database. `services/api/start.sh` starts the worker and the API.
 
 The API image has the command `./migrate-and-seed.sh`. It brings the database of `DATABASE_URL`
 to the newest schema and loads the demo fixtures. A second run adds no duplicates. Run it after
@@ -293,7 +296,7 @@ in this sequence:
    command (`app.seed.reset`). The seed donations stay.
 2. `chromium` runs the specs that do not change the demo data. They read the seed amounts.
 3. `donations` runs the specs that add, delete or change the demo data, one test at a time: the
-   specs that make a donation (`specs/donate/` and `specs/b9.spec.ts`), `specs/b52t/k2-seed.spec.ts`,
+   specs that make a donation (`specs/donate/` and `specs/b9/`), `specs/b52t/k2-seed.spec.ts`,
    and the specs in `specs/b20t/db/`, `specs/b31t/db/`, `specs/b32/db/` and `specs/b61t/db/`. Put each new spec that
    pushes Confirm on the review page in `specs/donate/`. Add each other new spec that changes the
    demo data to this project in `playwright.config.ts`. Each spec in a `db/` folder resets the demo

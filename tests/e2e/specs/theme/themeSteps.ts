@@ -1,6 +1,7 @@
 import { expect, type Page } from "@playwright/test";
 
 import { darkSectionTheme, themes, type Theme, type ThemeName } from "../../../../packages/design-system/src/index";
+import { setTheme } from "../themes";
 
 export const themeNames = Object.keys(themes) as ThemeName[];
 export const widths = [1280, 390];
@@ -24,9 +25,9 @@ export const tokensOf = (palette: Theme, colour: string) =>
     .filter(([, value]) => value.toUpperCase() === colour)
     .map(([token]) => token);
 
-/** Selects the theme with the theme select in the header, as a user does. */
+/** Sets the theme as the Theme select of the Settings page does. */
 export async function selectTheme(page: Page, theme: ThemeName) {
-  await page.getByRole("banner").getByRole("combobox").selectOption(theme);
+  await setTheme(page, theme);
   const html = page.locator("html");
   // The default theme is on :root, so the app can remove the attribute for it.
   await (theme === "default" ? expect(html).not.toHaveAttribute("data-theme", /./) : expect(html).toHaveAttribute("data-theme", theme));

@@ -1,3 +1,4 @@
+import errno
 import traceback
 import zipfile
 from pathlib import Path
@@ -94,7 +95,8 @@ def test_missing_token_names_the_variable(tmp_path, monkeypatch):
 
 
 @pytest.mark.parametrize(
-    "error", [SystemExit(1), NameError("exit"), OSError(36, "File name too long", TOKEN)]
+    "error",
+    [SystemExit(1), NameError("exit"), OSError(errno.ENAMETOOLONG, "File name too long", TOKEN)],
 )
 def test_rejected_token_gives_a_message_without_the_token(tmp_path, monkeypatch, error):
     def fail():
@@ -119,7 +121,7 @@ def test_refused_download_gives_the_status_and_the_rules(tmp_path, api):
 
 
 def test_other_download_error_gives_a_message_without_the_token(tmp_path, api):
-    api.error = OSError(36, "File name too long", TOKEN)
+    api.error = OSError(errno.ENAMETOOLONG, "File name too long", TOKEN)
 
     with pytest.raises(KaggleDataError, match=r"failed \(OSError\)") as info:
         ensure_data(tmp_path)

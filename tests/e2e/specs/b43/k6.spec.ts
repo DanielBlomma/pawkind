@@ -4,6 +4,7 @@ import { expect, type Page } from "@playwright/test";
 import { test } from "../consoleErrors";
 import { blockClipboard, openReceipt, shareBox, stubShare } from "./share";
 import { locales, text, type Locale } from "./texts";
+import { setTheme, themes } from "../themes";
 
 const wcagTags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
@@ -24,11 +25,8 @@ for (const state of states) {
       await state.setup(page);
       await openReceipt(page, locale);
       await state.act(page, locale);
-      const select = page.getByRole("banner").getByRole("combobox");
-      const themes = await select.locator("option").evaluateAll((options) => options.map((o) => (o as HTMLOptionElement).value));
-      expect(themes.length).toBeGreaterThan(1);
       for (const theme of themes) {
-        await select.selectOption(theme);
+        await setTheme(page, theme);
         const results = await new AxeBuilder({ page }).withTags(wcagTags).analyze();
         const issues = results.violations
           .filter((v) => v.impact === "critical" || v.impact === "serious")

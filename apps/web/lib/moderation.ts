@@ -1,5 +1,5 @@
 import type { Locale } from "../i18n/routing";
-import { formatDate } from "./date";
+import { formatDate, malaysiaDate } from "./date";
 import type { FlaggedSession } from "./flagged";
 
 /** The review queue of GET /moderation/queue (B-26). Each list is oldest first. Times are ISO strings. */
@@ -40,7 +40,7 @@ export function localText(text: LocalText, locale: Locale): string {
   return text[locale] ?? text.en ?? Object.values(text)[0] ?? "";
 }
 
-/** The day of an ISO time in UTC, formatted with formatDate (#2247). */
+/** The day of an ISO time in Malaysia (UTC+8), the same rule as the B-32 history, formatted with formatDate (#2247). */
 export function dayOf(time: string, locale: Locale): string {
-  return formatDate(new Date(time).toISOString().slice(0, 10), locale);
+  return formatDate(malaysiaDate(new Date(time)), locale);
 }

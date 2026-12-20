@@ -1,6 +1,11 @@
-/** Plus Jakarta Sans (SIL OFL, self-hosted by the app), then system fonts that cover English and Bahasa Melayu. */
+/**
+ * The fonts of Daniel's artifact (SIL OFL, self-hosted by the app): Inter for the text, Outfit for the headings and
+ * JetBrains Mono for small labels. The system fonts after them cover English and Bahasa Melayu.
+ */
 export const fontFamily =
-  '"Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif';
+  'Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif';
+export const fontDisplay = "Outfit, sans-serif";
+export const fontMono = '"JetBrains Mono", monospace';
 
 /** Sizes that do not change with the theme. */
 export const sizes = {

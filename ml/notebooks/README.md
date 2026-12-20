@@ -1,12 +1,14 @@
 # ML notebooks
 
-Notebooks for the photo coaching model (01 to 03) and the bot model (05).
+Notebooks for the photo coaching model (01 to 03), the adoption-wait model (04) and the bot
+model (05).
 
 | Notebook               | Content                                            |
 | ---------------------- | -------------------------------------------------- |
 | `01-exploration.ipynb` | Downloads, loads and explores the Pawpularity data |
 | `02-baselines.ipynb`   | Group split and the two baselines (RMSE and MAE)   |
 | `03-model.ipynb`       | Photo model against the baselines, with a verdict  |
+| `04-adoption.ipynb`    | Adoption-wait model against two baselines          |
 | `05-bots.ipynb`        | Bot model on a synthetic event log, against rules  |
 
 `01-exploration.ipynb` shows the score distribution, the missing values, the 12 photo flags,
@@ -14,7 +16,7 @@ the photo properties, possible proxy bias and duplicate photos. It records the d
 the license and the dependency versions, and ends with a summary for the model choice. The
 helpers are in `exploration.py` and `kaggle_data.py`, with tests in `ml/tests/`.
 
-The results of the two notebooks on the real data are in
+The results of the notebooks on the real data are in
 [`results-real-data.md`](results-real-data.md).
 
 `02-baselines.ipynb` splits the data into training, validation and held-out test sets with a
@@ -33,6 +35,23 @@ only when its test RMSE is lower than the test RMSE of the best baseline. The no
 the model file `ml/models/photo-ridge-<version>.weights.json` (not in git) and
 `ml/models/manifest.json` (in git). The helpers are in `photo_model.py`. The first run downloads
 the ONNX file (about 89 MB) to `ml/data/pretrained/`.
+
+`04-adoption.ipynb` trains the adoption-wait model on the PetFinder.my Adoption Prediction data
+(folder `petfinder-adoption-prediction` of the same competition archive). It uses only facts
+that PawKind has with no new form field: the species, the age, the story text and the number of
+photos. It adds the photo score of notebook 03 only when the score makes the model better on the
+validation set, so run notebook 03 first. All animals of one rescuer (`RescuerID`) go to one set,
+with the seed 2024. The model is a ridge regression on the TF-IDF of the story and the scaled
+numbers, with cut points that turn its score into an `AdoptionSpeed` class. The notebook gives the
+quadratic weighted kappa and the accuracy of the model and of two baselines (the most frequent
+class and a species and age rule) on the held-out test set, each with a bootstrap 95 % interval
+over whole rescuers. It shows the errors by species and by age group and a verdict. A high
+predicted wait is the class 4 (no adoption after 100 days). The notebook writes the model file
+`ml/models/adoption-ridge-<version>.weights.json` (not in git) and
+`ml/models/adoption-manifest.json` (in git). The helpers are in `adoption_model.py`. The
+prediction from the model file is in `adoption_predict.py`, with only the Python standard library,
+because the API uses it. The first run downloads the archive again when the adoption files are not
+in `ml/data/`, and the photo scores of about 14,600 photos take about 20 minutes.
 
 `05-bots.ipynb` makes a synthetic event log of human sessions and bot sessions (donations,
 clicks and shares) with a fixed seed (2024). It tells how the generator makes each session type.
@@ -85,8 +104,8 @@ Run this command from the repository root. It runs the notebook from start to en
 uv run --locked --project ml jupyter nbconvert --to notebook --execute ml/notebooks/01-exploration.ipynb --output-dir ml/notebooks/output
 ```
 
-For the baselines, the photo model and the bot model, use the same command with
-`02-baselines.ipynb`, `03-model.ipynb` and `05-bots.ipynb`.
+For the baselines, the photo model, the adoption-wait model and the bot model, use the same
+command with `02-baselines.ipynb`, `03-model.ipynb`, `04-adoption.ipynb` and `05-bots.ipynb`.
 
 The executed notebook with its output is `ml/notebooks/output/01-exploration.ipynb`.
 The committed notebook has no output, because the output can show rows of the data.

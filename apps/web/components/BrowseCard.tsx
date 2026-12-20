@@ -5,6 +5,7 @@ import { Link } from "../i18n/navigation";
 import type { Locale } from "../i18n/routing";
 import type { PublicView } from "../lib/publicCampaign";
 import { CampaignProgress } from "./CampaignProgress";
+import { ExtraHelpLabel } from "./ExtraHelpLabel";
 
 /** One campaign of the browse list. */
 export function BrowseCard({ view: { campaign, animal, shelter }, locale }: { view: PublicView; locale: Locale }) {
@@ -23,6 +24,7 @@ export function BrowseCard({ view: { campaign, animal, shelter }, locale }: { vi
           {campaign.name[locale]}
         </Link>
       </h2>
+      <ExtraHelpLabel show={campaign.needs_extra_help} />
       <p className="demo-label">{t("Browse.demoLabel")}</p>
       <p>
         {t("Browse.animalAt", {

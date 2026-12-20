@@ -5,6 +5,7 @@ import { prepare, prototypePages } from "../b16/prototypePages";
 import { test } from "../consoleErrors";
 import { focusOf } from "../theme/focus";
 import { hex } from "../theme/themeSteps";
+import { setTheme } from "../themes";
 
 /**
  * B-51 edge case of criteria 3 and 4: each control that the keyboard reaches on each page has a focus outline of
@@ -18,7 +19,7 @@ for (const theme of ["default", "high-contrast"]) {
       await prepare(page);
       await page.goto(`/en${path}`);
       await expect(page.locator("main h1")).toBeVisible();
-      await page.getByRole("banner").getByRole("combobox").selectOption(theme);
+      await setTheme(page, theme);
       await page.locator("body").click({ position: { x: 1, y: 1 } });
       const reached: string[] = [];
       let cycle = false;

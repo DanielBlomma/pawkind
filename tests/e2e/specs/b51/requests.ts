@@ -1,5 +1,7 @@
 import { expect, type Page } from "@playwright/test";
 
+import { setTheme, themes } from "../themes";
+
 /**
  * Watches the requests of the page. external gets each URL with another origin than the app.
  * data: and blob: URLs stay in the page, so they are not external.
@@ -32,15 +34,10 @@ export async function scrollThrough(page: Page, pending: Set<object>) {
   await expect.poll(() => pending.size).toBe(0);
 }
 
-/** Selects each theme of the theme select in the header, and scrolls through the page in each theme. */
+/** Sets each theme, as the Theme select of the Settings page does, and scrolls through the page in each theme. */
 export async function eachTheme(page: Page, pending: Set<object>) {
-  const select = page.getByRole("banner").getByRole("combobox");
-  const themes = await select.locator("option").evaluateAll((options) =>
-    options.map((option) => (option as HTMLOptionElement).value),
-  );
-  expect(themes.length).toBeGreaterThan(1);
   for (const theme of themes) {
-    await select.selectOption(theme);
+    await setTheme(page, theme);
     await scrollThrough(page, pending);
   }
 }
