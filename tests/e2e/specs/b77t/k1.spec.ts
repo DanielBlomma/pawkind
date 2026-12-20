@@ -5,7 +5,7 @@ import { test } from "../consoleErrors";
 import { expectNoRabbit } from "./rabbit";
 
 /** B-77 K1: no page of the demo shows a rabbit, in en and in ms. Coco is a dog and Putih is a cat. */
-const pages = ["", "/campaigns/coco-food", "/campaigns/putih-food", "/shelters/demo", "/sponsors", "/sponsors/dashboard", "/help"];
+const pages = ["", "/campaigns/coco-food", "/campaigns/putih-food", "/shelters", "/shelters/demo", "/sponsors", "/sponsors/dashboard", "/help"];
 
 for (const locale of ["en", "ms"]) {
   for (const path of pages) {
