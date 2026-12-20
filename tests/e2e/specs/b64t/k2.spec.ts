@@ -5,6 +5,7 @@ import { axeInEachTheme } from "../b62/axe";
 import { approvedShelter, saveInApi } from "../b22/steps";
 import { openPreview } from "./flow";
 import { expectIntro } from "./intro";
+import { setTheme, themes } from "../themes";
 
 /** B-64 K2: an approved shelter keeps the old preview intro (since B-22, its draft is in the API). */
 for (const width of widths) for (const locale of locales) {
@@ -16,7 +17,7 @@ for (const width of widths) for (const locale of locales) {
     await expectIntro(page, locale, false);
     await checkPage(page);
     await axeInEachTheme(page);
-    await page.getByRole("banner").getByRole("combobox").selectOption({ index: 0 });
+    await setTheme(page, themes[0]);
     await picture(page, locale === "en" ? `k2-${width}` : `k2-ms-${width}`);
   });
 }

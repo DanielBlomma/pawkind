@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 import { setSetting, settings } from "../lib/settings";
 import { useSetting } from "../lib/useSetting";
 
-/** The theme select of the header. It shows and changes the high contrast setting of the settings page. */
+/** The theme select of the settings page. It shows and changes the high contrast setting of the settings page. */
 export function ThemeSelect() {
   const t = useTranslations("Header");
   const highContrast = useSetting("contrast");

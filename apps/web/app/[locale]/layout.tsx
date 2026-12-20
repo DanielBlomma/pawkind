@@ -1,5 +1,8 @@
 import "@pawkind/design-system/styles.css";
+import "../fonts/fonts.css";
 import "./shell.css";
+import "./header.css";
+import "./footer.css";
 import "./browse.css";
 import "./campaign.css";
 import "./demo.css";

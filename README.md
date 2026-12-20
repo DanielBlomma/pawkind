@@ -296,7 +296,7 @@ in this sequence:
    command (`app.seed.reset`). The seed donations stay.
 2. `chromium` runs the specs that do not change the demo data. They read the seed amounts.
 3. `donations` runs the specs that add, delete or change the demo data, one test at a time: the
-   specs that make a donation (`specs/donate/` and `specs/b9.spec.ts`), `specs/b52t/k2-seed.spec.ts`,
+   specs that make a donation (`specs/donate/` and `specs/b9/`), `specs/b52t/k2-seed.spec.ts`,
    and the specs in `specs/b20t/db/`, `specs/b31t/db/`, `specs/b32/db/` and `specs/b61t/db/`. Put each new spec that
    pushes Confirm on the review page in `specs/donate/`. Add each other new spec that changes the
    demo data to this project in `playwright.config.ts`. Each spec in a `db/` folder resets the demo

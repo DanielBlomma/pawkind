@@ -2,9 +2,10 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect } from "@playwright/test";
 
 import { test } from "../consoleErrors";
-import { optionValues, seriousAxeIssues } from "../axeSteps";
+import { seriousAxeIssues } from "../axeSteps";
 import { expectCampaignNotFound } from "./expectCampaignNotFound";
 import { locales, routes } from "./steps";
+import { setTheme, themes } from "../themes";
 
 test.use({ document404: true });
 
@@ -14,11 +15,8 @@ for (const { name, suffix } of routes) {
     test(`${name} ${path} has no critical or serious axe issue in each theme`, async ({ page }) => {
       expect((await page.goto(path))?.status()).toBe(404);
       await expectCampaignNotFound(page, locale);
-      const select = page.getByRole("banner").getByRole("combobox");
-      const themes = await optionValues(select);
-      expect(themes.length).toBeGreaterThan(1);
       for (const theme of themes) {
-        await select.selectOption(theme);
+        await setTheme(page, theme);
         const lang = await new AxeBuilder({ page })
           .withRules(["html-has-lang", "html-lang-valid", "valid-lang"])
           .analyze();

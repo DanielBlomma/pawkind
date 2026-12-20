@@ -4,16 +4,14 @@ import { expect, test, type Page } from "@playwright/test";
 import { texts } from "./b12t";
 import { draftId, publishedId, saveNewCampaigns } from "./b13-seed";
 import { locales, saveSettings, settingModes } from "./pages";
+import { setTheme, themes } from "./themes";
 
 /** B-13 criterion 6: the editor, its preview and a published preview have no critical or serious axe issue. */
 const wcagTags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
 async function expectNoIssues(page: Page) {
-  const select = page.getByRole("banner").getByRole("combobox");
-  const themes = await select.locator("option").evaluateAll((options) => options.map((o) => (o as HTMLOptionElement).value));
-  expect(themes.length).toBeGreaterThan(1);
   for (const theme of themes) {
-    await select.selectOption(theme);
+    await setTheme(page, theme);
     const results = await new AxeBuilder({ page }).withTags(wcagTags).analyze();
     const issues = results.violations.filter((v) => v.impact === "critical" || v.impact === "serious").map((v) => v.id);
     expect(issues, `theme ${theme}`).toEqual([]);

@@ -16,12 +16,17 @@
     "discover": "Teroka",
     "shelters": "Untuk pusat perlindungan",
     "sponsors": "Untuk penaja",
+    "how": "Cara ia berfungsi",
     "settings": "Tetapan",
     "help": "Bantuan"
   },
   "Languages": {
     "en": "English",
     "ms": "Bahasa Melayu"
+  },
+  "LanguagesShort": {
+    "en": "EN",
+    "ms": "BM"
   },
   "Footer": {
     "text": "PawKind ialah demo. Semua bayaran ialah simulasi. Tiada wang sebenar dipindahkan.",

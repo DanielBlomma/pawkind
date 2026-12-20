@@ -16,12 +16,17 @@
     "discover": "Discover",
     "shelters": "For shelters",
     "sponsors": "For sponsors",
+    "how": "How it works",
     "settings": "Settings",
     "help": "Help"
   },
   "Languages": {
     "en": "English",
     "ms": "Bahasa Melayu"
+  },
+  "LanguagesShort": {
+    "en": "EN",
+    "ms": "BM"
   },
   "Footer": {
     "text": "PawKind is a demo. All payments are simulated. No real money moves.",

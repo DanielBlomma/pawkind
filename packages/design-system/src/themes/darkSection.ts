@@ -1,23 +1,24 @@
 import type { Theme } from "../colorTokens";
 
 /**
- * The dark forest sections of the mock (#2550): cream text and a marigold action. A section with the class pk-dark
- * gets these values (themeCss). surfaceRaised is the near-black green of the closing part and the footer.
+ * The dark sections of Daniel's artifact (docs/design/artifact, #2824): cream text and a marigold action on the
+ * dark green page or on black. A section with the class pk-dark gets these values (themeCss). surfaceRaised is the
+ * black of the header and the footer.
  */
 export const darkSectionTheme: Theme = {
-  surface: "#173B2C",
-  surfaceRaised: "#0E1F17",
-  foreground: "#FFF4DE",
-  foregroundMuted: "#D9CFB8",
-  primaryAction: "#F2B33D",
-  onPrimaryAction: "#14261C",
-  link: "#FFF4DE",
-  accent: "#F2B33D",
+  surface: "#07170F",
+  surfaceRaised: "#000000",
+  foreground: "#F5EFE3",
+  foregroundMuted: "#9DB3A6",
+  primaryAction: "#E3A93B",
+  onPrimaryAction: "#07170F",
+  link: "#F5EFE3",
+  accent: "#E3A93B",
   border: "#9AA89D",
-  focus: "#F2B33D",
+  focus: "#E3A93B",
   danger: "#FFB3A7",
   dangerSurface: "#3A1A14",
-  warning: "#F2B33D",
+  warning: "#E3A93B",
   warningSurface: "#33280F",
   success: "#A8E0B6",
   successSurface: "#12301F",

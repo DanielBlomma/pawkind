@@ -1,0 +1,49 @@
+/*
+ * The footer of each page, ported from the bottom row of the artifact footer (docs/design/artifact/discover.html).
+ * The closing part of the artifact is on Discover only, so the footer starts with its own space and the line.
+ */
+.shell-footer {
+  padding: 3rem clamp(1.25rem, 4vw, 3.5rem);
+  background: var(--pk-color-surface-raised);
+  color: var(--pk-color-foreground-muted);
+  text-align: center;
+  line-height: normal;
+  overflow-wrap: anywhere;
+}
+
+/* The line is decoration (cream at 12 % in the artifact), so it is a background, not a border with a contrast. */
+.shell-footer-bar {
+  --shell-line: color-mix(in srgb, var(--pk-color-foreground) 12%, transparent);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block-start: calc(1.75rem + 1px); /* The 1 px line of the artifact, then its space. */
+  background: linear-gradient(var(--shell-line), var(--shell-line)) top / 100% 1px no-repeat;
+  font-size: 0.8125rem;
+}
+
+.shell-footer-bar p {
+  margin: 0;
+}
+
+.shell-footer-list {
+  display: flex;
+  flex-wrap: wrap;
+  /* When the links wrap (320 CSS px with larger text), the 44 px targets of two rows must not touch. */
+  gap: max(1.25rem, calc(var(--pk-min-target) - 1lh + var(--pk-space-2))) 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.shell-footer .shell-link {
+  display: inline-flex;
+  align-items: center;
+  min-width: var(--pk-min-target);
+  min-height: var(--pk-min-target);
+  margin-block: calc(0.5lh - var(--pk-min-target) / 2);
+  /* The text starts where the artifact text starts; a short name gets the rest of the 44 px target after it. */
+  justify-content: flex-start;
+  color: var(--pk-color-foreground-muted);
+}

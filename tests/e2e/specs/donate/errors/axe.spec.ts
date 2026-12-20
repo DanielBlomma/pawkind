@@ -1,9 +1,10 @@
 import { expect } from "@playwright/test";
 
-import { optionValues, seriousAxeTargets } from "../../axeSteps";
+import { seriousAxeTargets } from "../../axeSteps";
 import { test } from "../../consoleErrors";
 import { saveSettings, settingModes } from "../../pages";
 import { openRejected } from "./rejected";
+import { setTheme, themes } from "../../themes";
 
 const confirm = { en: "Confirm simulated donation", ms: "Sahkan derma simulasi" };
 
@@ -13,11 +14,8 @@ for (const mode of settingModes) {
     test(`/${locale} the review page with the rejected error passes axe in each theme (${mode.name})`, async ({ page }) => {
       await saveSettings(page, mode.storage);
       await openRejected(page, locale, confirm[locale]);
-      const select = page.getByRole("banner").getByRole("combobox");
-      const themes = await optionValues(select);
-      expect(themes.length).toBeGreaterThan(1);
       for (const theme of themes) {
-        await select.selectOption(theme);
+        await setTheme(page, theme);
         expect(await seriousAxeTargets(page), `theme ${theme}`).toEqual([]);
       }
     });

@@ -8,7 +8,7 @@ const steps = ["step1", "step2", "step3"] as const;
 export function HowItWorks() {
   const t = useTranslations();
   return (
-    <section className="pk-dark discover-section">
+    <section id="how" className="pk-dark discover-section">
       <div className="discover-inner">
         <p className="chapter-label">{t("Discover.howChapter")}</p>
         <h2 className="discover-title">{t("Discover.howTitle")}</h2>
