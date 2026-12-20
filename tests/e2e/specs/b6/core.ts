@@ -2,13 +2,12 @@ import { expect, type Page } from "@playwright/test";
 
 import { attributes, look } from "./page";
 
-/** The theme select in the simplified view. */
+/** The high-contrast theme in the simplified view. */
 export async function useTheme(page: Page) {
-  // The theme select.
-  const theme = page.getByRole("banner").getByRole("combobox", { name: "Theme" });
-  await theme.selectOption("high-contrast");
+  const theme = page.getByRole("main").getByRole("checkbox", { name: "High contrast" });
+  await theme.check();
   expect((await look(page)).background).toBe("rgb(255, 255, 255)");
-  await theme.selectOption("default");
+  await theme.uncheck();
   expect((await look(page)).background).toBe("rgb(247, 241, 227)");
 }
 

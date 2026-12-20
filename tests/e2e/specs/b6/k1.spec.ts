@@ -25,7 +25,6 @@ for (const viewport of widths) {
       await page.reload();
       expect(await look(page)).toEqual(allOnLook);
       for (const label of labels.en) await expect(page.getByRole("checkbox", { name: label })).toBeChecked();
-      await expect(page.getByRole("banner").getByRole("combobox", { name: "Theme" })).toHaveValue("high-contrast");
       await shot(page, `k1-${viewport.width}`);
 
       // The settings stay on the other pages too.

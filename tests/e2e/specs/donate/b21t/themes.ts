@@ -1,15 +1,13 @@
 import { expect, type Page } from "@playwright/test";
 
-import { optionValues, seriousAxeTargets } from "../../axeSteps";
+import { seriousAxeTargets } from "../../axeSteps";
 import { expectSeen, expectTargets } from "./seen";
+import { setTheme, themes } from "../../themes";
 
 /** No critical or serious axe issue in each theme of the theme select. */
 export async function expectAxeInThemes(page: Page, state: string) {
-  const select = page.getByRole("banner").getByRole("combobox");
-  const themes = await optionValues(select);
-  expect(themes.length).toBeGreaterThan(1);
   for (const theme of themes) {
-    await select.selectOption(theme);
+    await setTheme(page, theme);
     expect(await seriousAxeTargets(page), `${state}, theme ${theme}`).toEqual([]);
   }
 }

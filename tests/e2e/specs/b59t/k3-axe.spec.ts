@@ -1,10 +1,11 @@
 import { expect, type Page } from "@playwright/test";
 
-import { optionValues, seriousAxeTargets } from "../axeSteps";
+import { seriousAxeTargets } from "../axeSteps";
 import { allIds, chip, expectList, locales } from "../b7/steps";
 import type { Locale } from "../campaignText";
 import { test } from "../consoleErrors";
 import { saveSettings, settingModes } from "../pages";
+import { setTheme, themes } from "../themes";
 
 // K3 (B-59): axe-core with the chips in en and ms, in each theme, with no setting and with all settings on.
 const states = [
@@ -25,11 +26,8 @@ for (const mode of settingModes) {
         await expect(chip(page, locale, "")).toBeEnabled();
         await state.act(page, locale);
         await expectList(page, locale, state.ids);
-        const themes = page.getByRole("banner").getByRole("combobox");
-        const values = await optionValues(themes);
-        expect(values.length).toBeGreaterThan(1);
-        for (const theme of values) {
-          await themes.selectOption(theme);
+        for (const theme of themes) {
+          await setTheme(page, theme);
           expect(await seriousAxeTargets(page), `theme ${theme}`).toEqual([]);
         }
       });

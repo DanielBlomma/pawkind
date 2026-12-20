@@ -2,6 +2,7 @@ import { test } from "../consoleErrors";
 import { proof } from "../proofSteps";
 import { expectReflow, viewports } from "./reflow";
 import { widths } from "./steps";
+import { setTheme } from "../themes";
 
 for (const viewport of viewports) {
   test.describe(viewport.name, () => {
@@ -19,7 +20,7 @@ for (const width of widths) {
   test(`K5 proof at ${width} CSS px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/ms/campaigns/putih-food");
-    await page.getByRole("banner").getByRole("combobox").selectOption("high-contrast");
+    await setTheme(page, "high-contrast");
     await expectReflow(page);
     await proof(page, `k5-${width}`, page.getByRole("heading", { level: 1 }));
   });
