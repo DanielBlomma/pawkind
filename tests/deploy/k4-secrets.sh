@@ -64,6 +64,10 @@ else fail "deploy: GEMINI_API_KEY in $key_lines lines ($from_secret from gemini-
 
 # 5. Optional: the log files of runs (for example of act or of the deploy steps).
 if [ -n "${1:-}" ]; then
+  # B-81: an empty folder or an empty log proves nothing.
+  full=$(find "$1" -type f -size +0 | wc -l); empty=$(find "$1" -type f -size 0 | wc -l)
+  if [ "$full" -ge 1 ] && [ "$empty" = 0 ]; then echo "ok   logs: $full files with content in $1"
+  else fail "logs: $full files with content and $empty empty files in $1"; fi
   if tar -C "$1" -cf - . | gitleaks_tar; then echo "ok   gitleaks: no secret in $1"
   else fail "gitleaks found a secret in $1"; fi
   for name in KAGGLE_API_TOKEN OPENAI_API_KEY GEMINI_API_KEY; do
