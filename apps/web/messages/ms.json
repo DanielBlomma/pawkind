@@ -43,7 +43,9 @@
     "settingsTitle": "Tetapan kebolehcapaian",
     "settingsText": "Buka Tetapan dalam menu. Anda boleh pilih kontras tinggi, teks lebih besar, paparan ringkas dan kurangkan gerakan. Pertukaran bahasa tidak mengubah tetapan ini.",
     "moneyTitle": "Bayaran ialah simulasi",
-    "moneyText": "PawKind ialah demo. Tiada wang sebenar dipindahkan. Jangan masukkan butiran kad sebenar."
+    "moneyText": "PawKind ialah demo. Tiada wang sebenar dipindahkan. Jangan masukkan butiran kad sebenar.",
+    "extraHelpTitle": "Label “Perlu bantuan tambahan”",
+    "extraHelpText": "Model komputer meramalkan kucing dan anjing yang mungkin menunggu lama untuk mendapat rumah. Kempen mereka mendapat label “Perlu bantuan tambahan”. Label ini hanya memberi haiwan ini lebih perhatian. Label ini tidak pernah menyembunyikan kempen atau menurunkannya dalam senarai. Model ini boleh tersilap."
   },
   "Settings": {
     "title": "Tetapan kebolehcapaian",
@@ -111,7 +113,8 @@
     "updatePhotoAlt": "Foto daripada pusat perlindungan",
     "loadErrorTitle": "Maaf, kami tidak dapat menunjukkan kempen ini sekarang",
     "loadErrorText": "Cuba lagi dalam beberapa minit.",
-    "tryAgain": "Cuba lagi"
+    "tryAgain": "Cuba lagi",
+    "needsExtraHelp": "Perlu bantuan tambahan"
   },
   "Donate": {
     "title": "Derma kepada {animal}",

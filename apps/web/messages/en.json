@@ -43,7 +43,9 @@
     "settingsTitle": "Accessibility settings",
     "settingsText": "Open Settings in the menu. You can choose high contrast, larger text, a simplified view and reduced motion. A change of the language does not change these settings.",
     "moneyTitle": "Payments are simulated",
-    "moneyText": "PawKind is a demo. No real money moves. Do not enter real card details."
+    "moneyText": "PawKind is a demo. No real money moves. Do not enter real card details.",
+    "extraHelpTitle": "The label “Needs extra help”",
+    "extraHelpText": "A computer model predicts which cats and dogs will probably wait a long time for a home. Their campaigns get the label “Needs extra help”. The label only gives these animals extra visibility. It never hides a campaign or moves it down the list. The model can be wrong."
   },
   "Settings": {
     "title": "Accessibility settings",
@@ -111,7 +113,8 @@
     "updatePhotoAlt": "Photo from the shelter",
     "loadErrorTitle": "Sorry, we cannot show this campaign now",
     "loadErrorText": "Try again in a few minutes.",
-    "tryAgain": "Try again"
+    "tryAgain": "Try again",
+    "needsExtraHelp": "Needs extra help"
   },
   "Donate": {
     "title": "Donate to {animal}",

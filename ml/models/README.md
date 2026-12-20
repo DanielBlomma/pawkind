@@ -1,6 +1,7 @@
 # ML models
 
-The photo coaching model of notebook 03 (`ml/notebooks/03-model.ipynb`).
+The photo coaching model of notebook 03 (`ml/notebooks/03-model.ipynb`) and the adoption-wait
+model of notebook 04 (`ml/notebooks/04-adoption.ipynb`).
 
 | File                                 | In git | Content                                                 |
 | ------------------------------------ | ------ | ------------------------------------------------------- |
@@ -18,3 +19,25 @@ Load the photo model only with `load_model` (or `predict_from_file`) of
 `ml/notebooks/photo_model.py`. It refuses the file with a `ModelFileError` when the file is
 missing, or when its name, SHA-256 or version does not agree with `manifest.json`. The error
 names the file and the expected and actual values. The caller then uses the fallback advice.
+
+## The adoption-wait model
+
+| File                                    | In git | Content                                                      |
+| --------------------------------------- | ------ | ------------------------------------------------------------ |
+| `adoption-manifest.json`                | yes    | Version, SHA-256, features, high-wait class and metrics      |
+| `adoption-ridge-<version>.weights.json` | no     | The words, the scaler, the ridge and the cut points, as JSON |
+
+Notebook 04 writes both files, with the same rules as the photo model. When the API starts, it
+reads both files from this folder (`services/api/app/adoption`). It uses the model only when the
+SHA-256 and the `version` of the file agree with the manifest. Else it logs one message and gives
+no campaign the label. PawKind has no age of an animal, thus the API uses the mean age of the
+model, and the story in English. The API has a copy of `ml/notebooks/adoption_predict.py`,
+because its image has no `ml` folder; an API test keeps the two files the same. The API image has
+no model file. A deploy can give the file at another path with the setting
+`ADOPTION_MODEL_PATH`, and the manifest with `ADOPTION_MANIFEST_PATH` (default: the manifest in
+this folder). Staging shows no "Needs extra help" label until Daniel decides where the model file
+can be. The model file is not in git or in the deployed app.
+
+A high predicted wait is the class in `high_wait` (4, no adoption after 100 days). PawKind uses it
+only for the label "Needs extra help". The model never hides a campaign and never moves a campaign
+down.

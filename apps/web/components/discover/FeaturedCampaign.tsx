@@ -4,6 +4,7 @@ import { Link } from "../../i18n/navigation";
 import type { Locale } from "../../i18n/routing";
 import type { DetailView } from "../../lib/publicCampaign";
 import { CampaignProgress } from "../CampaignProgress";
+import { ExtraHelpLabel } from "../ExtraHelpLabel";
 import { FeaturedPhotos } from "./FeaturedPhotos";
 import { Shield } from "./icons";
 
@@ -17,6 +18,7 @@ export function FeaturedCampaign({ view: { campaign, animal, shelter } }: { view
         <div>
           <p className="chapter-label">{t("Discover.featuredChapter", { shelter: shelter.name })}</p>
           <h2 className="discover-title">{campaign.name[locale]}</h2>
+          <ExtraHelpLabel show={campaign.needs_extra_help} />
           <p>{campaign.story[locale]}</p>
           <div className="discover-progress">
             <CampaignProgress campaign={campaign} />

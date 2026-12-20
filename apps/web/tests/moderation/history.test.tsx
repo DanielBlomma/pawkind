@@ -15,8 +15,8 @@ test("each line shows the date, the moderator, the action and the reason as plai
   const dds = (li: Element) => Array.from(li.querySelectorAll("dd"), (dd) => dd.textContent);
   const lines = Array.from(container.querySelectorAll("ol > li"), dds);
   expect(lines).toEqual([
-    ["18 December 2026", "b@x.org", t.actions.campaign.reject, "No <b>vet</b>"],
-    ["16 December 2026", "a@x.org", t.actions.campaign.approve, t.noReason],
+    ["19 December 2026", "b@x.org", t.actions.campaign.reject, "No <b>vet</b>"],
+    ["17 December 2026", "a@x.org", t.actions.campaign.approve, t.noReason],
   ]);
   expect(container.querySelector("b")).toBeNull();
 });

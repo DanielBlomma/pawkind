@@ -8,6 +8,8 @@ ROOT = Path(__file__).resolve().parents[2]
 DATA_NAMES = {"train.csv", "test.csv", "duplicate_groups.csv"}
 TOKEN_NAMES = {"kaggle.json", "access_token", "access_token.txt"}
 PHOTO_SUFFIXES = {".jpg", ".jpeg", ".png"}
+# Hand-written fake models for the e2e tests: not trained on any data, so allowed.
+E2E_FIXTURES = ("tests", "e2e")
 
 
 def test_the_committed_notebooks_have_no_outputs():
@@ -28,7 +30,7 @@ def test_git_tracks_no_data_and_no_token_files():
         for path in files
         if path.name in DATA_NAMES | TOKEN_NAMES
         or path.parts[:2] == ("ml", "data")
-        or path.name.endswith(".weights.json")
+        or (path.name.endswith(".weights.json") and path.parts[:2] != E2E_FIXTURES)
         or (path.parts[0] == "ml" and path.suffix.lower() in PHOTO_SUFFIXES)
     ]
     assert forbidden == []

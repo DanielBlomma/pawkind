@@ -6,4 +6,5 @@
 !pyproject.toml
 !uv.lock
 !migrate-and-seed.sh
+!start.sh
 **/__pycache__
