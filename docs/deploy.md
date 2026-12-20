@@ -15,11 +15,12 @@ What the setup makes, all in `asia-southeast1` (Singapore):
 | Cloud Storage bucket               | `PROJECT_ID-media`                          | low                    |
 | Private Cloud Storage bucket (step 11, optional) | `PROJECT_ID-models`            | almost zero            |
 | Secret Manager secret              | `pawkind-db-password`                       | low                    |
-| Service accounts                   | `pawkind-deployer`, `pawkind-run`           | free                   |
+| Service accounts                   | `pawkind-deployer`, `pawkind-run`, `pawkind-model-upload` (step 11) | free |
 | Workload Identity Federation       | pool and provider `github`                  | free                   |
 | Budget alarm                       | 30 USD/month, e-mail at 50 %, 90 % and 100 % | free                   |
 
-No step writes a secret to the screen, to a file or to the repo. GitHub gets no key file: it
+No step writes a secret to the screen or to the repo. Only step 11c writes a key to a
+temporary file, and deletes it. GitHub gets no key file: it
 logs in with Workload Identity Federation, and only from the deploy workflow on `main` of `DanielBlomma/pawkind`.
 
 ## Before you start
@@ -171,60 +172,48 @@ in the section "Staging" of the README.
 
 The label "Needs extra help" needs the adoption model file. The file is trained on the
 competition data, so it stays private (`docs/competition.md`, section 10). It is never in git,
-in an image or in a public bucket. The shared service account `pawkind-run` gets read access to
-the bucket, and only the API mounts it. You read the files one time with your own login, to
-check the upload (11e).
+in an image or in a public bucket. You make a private bucket and an upload account with a
+limited key. The factory uploads the file with the key and checks it. Each deploy then finds
+the file by itself and gives it to the API. No repo variable is necessary.
 Without this step, staging works as now and shows no label.
 
-Do the steps in this sequence. If you use a new terminal, set the variables of steps 1 and 6 again:
+Do the steps in this sequence. If you use a new terminal, set the variables again:
 
 ```sh
 export PROJECT_ID=pawkind-staging-XXXX        # the project id of step 1
 export REGION=asia-southeast1
-export REPO=$(gh repo view DanielBlomma/pawkind --json nameWithOwner --jq .nameWithOwner)
 export RUN_SA=pawkind-run@$PROJECT_ID.iam.gserviceaccount.com
+export DEPLOY_SA=pawkind-deployer@$PROJECT_ID.iam.gserviceaccount.com
+export UPLOAD_SA=pawkind-model-upload@$PROJECT_ID.iam.gserviceaccount.com
 export CLOUDSDK_CORE_PROJECT="$PROJECT_ID"
 ```
 
-### 11a. Get the model file and the manifest
+### 11a. Make the private bucket, the upload account and the access
 
-Work in an empty folder on your computer. The manifest in the repo gives the file name and
-the SHA-256 of the model file.
-
-```sh
-curl -fsSL -o adoption-manifest.json \
-  "https://raw.githubusercontent.com/$REPO/main/ml/models/adoption-manifest.json"
-export MODEL_FILE=$(python3 -c 'import json; print(json.load(open("adoption-manifest.json"))["file"])')
-export EXPECTED=$(python3 -c 'import json; print(json.load(open("adoption-manifest.json"))["sha256"])')
-```
-
-Copy the model file from the factory server. The factory gives you `<factory-host>` and
-`<path-on-factory>`.
-
-```sh
-scp "<factory-host>:<path-on-factory>/$MODEL_FILE" .
-echo "$EXPECTED" | grep -Eq '^[0-9a-f]{64}$' && ACTUAL=$(shasum -a 256 "$MODEL_FILE") \
-  && test "${ACTUAL%% *}" = "$EXPECTED" && echo "local SHA-256 OK" || echo "local SHA-256 FAIL"
-```
-
-### 11b. Make the private bucket and give the read access
+`pawkind-run` (the API) and `pawkind-deployer` (the deploy finds the file) can only read.
+`pawkind-model-upload` can write in this bucket only, and has no other access.
 
 ```sh
 gcloud storage buckets create "gs://$PROJECT_ID-models" --location="$REGION" \
   --uniform-bucket-level-access --public-access-prevention \
+  && gcloud iam service-accounts create pawkind-model-upload --display-name="PawKind model upload" \
   && gcloud storage buckets add-iam-policy-binding "gs://$PROJECT_ID-models" \
-    --member="serviceAccount:$RUN_SA" --role=roles/storage.objectViewer \
-  && echo "11b OK" || echo "11b FAIL"
+    --member="serviceAccount:$RUN_SA" --role=roles/storage.objectViewer > /dev/null \
+  && gcloud storage buckets add-iam-policy-binding "gs://$PROJECT_ID-models" \
+    --member="serviceAccount:$DEPLOY_SA" --role=roles/storage.objectViewer > /dev/null \
+  && gcloud storage buckets add-iam-policy-binding "gs://$PROJECT_ID-models" \
+    --member="serviceAccount:$UPLOAD_SA" --role=roles/storage.objectAdmin > /dev/null \
+  && echo "11a OK" || echo "11a FAIL"
 ```
 
-`pawkind-run` is the account of the API, the web app and the job. Only the API uses the file.
-If 11b fails, do not upload a file. If the bucket exists from your earlier run, 11c checks it.
+If an earlier run made the bucket or the account, the create command fails. Then run the
+remaining commands of 11a one at a time, and do 11b.
 
-### 11c. Check that the bucket is private, before the upload
+### 11b. Check that the bucket is private
 
 The commands check that public access prevention is `enforced`, that uniform bucket-level
-access is on, that `pawkind-run` has `roles/storage.objectViewer` with no condition, and that
-the policy has no `allUsers` or `allAuthenticatedUsers`.
+access is on, that the three accounts have their role with no condition, and that the policy
+has no `allUsers` or `allAuthenticatedUsers`.
 
 ```sh
 CHECK=$(mktemp -d) && gcloud storage buckets describe "gs://$PROJECT_ID-models" \
@@ -232,60 +221,53 @@ CHECK=$(mktemp -d) && gcloud storage buckets describe "gs://$PROJECT_ID-models" 
   && gcloud storage buckets get-iam-policy "gs://$PROJECT_ID-models" --format=json > "$CHECK/policy.json" \
   && grep -Eq '^enforced[[:space:]]+True$' "$CHECK/settings.txt" \
   && python3 -c 'import json, sys
-b = json.load(open(sys.argv[2])).get("bindings", [])
+b = json.load(open(sys.argv[4])).get("bindings", [])
 members = {m for x in b for m in x["members"]}
-reader = any(x["role"] == "roles/storage.objectViewer" and "condition" not in x
-             and "serviceAccount:" + sys.argv[1] in x["members"] for x in b)
-sys.exit(0 if reader and not members & {"allUsers", "allAuthenticatedUsers"} else 1)' "$RUN_SA" "$CHECK/policy.json" \
-  && echo "11c OK" || echo "11c FAIL: do not upload"
+def has(sa, role):
+    return any(x["role"] == role and "condition" not in x and "serviceAccount:" + sa in x["members"] for x in b)
+ok = has(sys.argv[1], "roles/storage.objectViewer") and has(sys.argv[2], "roles/storage.objectViewer") \
+    and has(sys.argv[3], "roles/storage.objectAdmin")
+sys.exit(0 if ok and not members & {"allUsers", "allAuthenticatedUsers"} else 1)' \
+    "$RUN_SA" "$DEPLOY_SA" "$UPLOAD_SA" "$CHECK/policy.json" \
+  && echo "11b OK" || echo "11b FAIL: do not make the key"
 [ -n "$CHECK" ] && rm -rf "$CHECK"
 ```
 
-### 11d. Upload the two files
+### 11c. Give the upload key to the factory
 
-Do this step only when 11c gives "11c OK".
+Do this step only when 11b gives "11b OK". The key is a file for a short time only. Copy
+its content to the factory with `/hemlighet GCP_UPLOAD_KEY`, and tell the factory your
+`PROJECT_ID`. Then the command deletes the local file. Do not put the key in the repo,
+in a GitHub variable or in a message.
 
 ```sh
-gcloud storage cp "$MODEL_FILE" adoption-manifest.json "gs://$PROJECT_ID-models/adoption/"
+KEYDIR=$(mktemp -d) && gcloud iam service-accounts keys create "$KEYDIR/key.json" \
+  --iam-account="$UPLOAD_SA" && echo "Copy the content of $KEYDIR/key.json to the factory now."
+# After you gave the key to the factory:
+rm -rf "$KEYDIR"
 ```
 
-You can also upload the two files in the Cloud Console: **Cloud Storage → Buckets →
-`PROJECT_ID-models`**, make the folder `adoption`, then **Upload files**. Then do 11e.
+### 11d. What the factory does
 
-### 11e. Check the two uploaded files
+The factory runs `infra/upload-adoption-model.sh` with the key. The script checks the SHA-256
+of the model file against `ml/models/adoption-manifest.json`, and checks that a request with
+no login gets 401 or 403. Then it uploads the model file and the manifest to
+`gs://PROJECT_ID-models/adoption/`, reads the two files back, checks them again, and tells
+you the result. The next deploy gives the API the two files.
 
-`gcloud storage hash` gives no SHA-256, thus the commands read the two files back from the
-bucket. The manifest must be the same as your local manifest, and the model file must have the
-SHA-256 of the manifest. A request with no login must get 401 or 403.
+### 11e. Turn off the model or the key
+
+To turn off the model, delete the two files. The next deploy then gives the API no model:
 
 ```sh
-CHECK=$(mktemp -d) && echo "$EXPECTED" | grep -Eq '^[0-9a-f]{64}$' \
-  && gcloud storage cp "gs://$PROJECT_ID-models/adoption/$MODEL_FILE" \
-    "gs://$PROJECT_ID-models/adoption/adoption-manifest.json" "$CHECK/" \
-  && cmp adoption-manifest.json "$CHECK/adoption-manifest.json" \
-  && ACTUAL=$(shasum -a 256 "$CHECK/$MODEL_FILE") && test "${ACTUAL%% *}" = "$EXPECTED" \
-  && CODE=$(curl -s -o /dev/null -w '%{http_code}' \
-    "https://storage.googleapis.com/$PROJECT_ID-models/adoption/$MODEL_FILE") \
-  && { [ "$CODE" = 401 ] || [ "$CODE" = 403 ]; } \
-  && echo "11e OK" || echo "11e FAIL: do not do 11f"
-[ -n "$CHECK" ] && rm -rf "$CHECK"
+gcloud storage rm "gs://$PROJECT_ID-models/adoption/**"
 ```
 
-### 11f. Turn on the model for the deploy
-
-Set the variable only when 11c and 11e both give "OK":
+To stop the upload access, delete the keys of the upload account:
 
 ```sh
-gh variable set ADOPTION_MODEL_EXISTS --repo "$REPO" --body true
-```
-
-The next deploy gives the API the two files. To turn the model off, delete the variable with
-`gh variable delete ADOPTION_MODEL_EXISTS --repo "$REPO"`.
-
-### 11g. Delete the local copy
-
-```sh
-rm -f "$MODEL_FILE" adoption-manifest.json
+gcloud iam service-accounts keys list --iam-account="$UPLOAD_SA" --managed-by=user
+gcloud iam service-accounts keys delete KEY_ID --iam-account="$UPLOAD_SA"
 ```
 
 ## What each deploy does
