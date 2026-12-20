@@ -5,6 +5,8 @@ the Kaggle competition. The team uses it before it builds on a competition fact.
 
 - **Read on:** 16 December 2026, from the public Kaggle pages, without a Kaggle
   login. Each page was opened one time in a browser. No page was scraped.
+  On 20 December 2026, the Fur Good rules and data pages and the Adoption
+  Prediction rules and data pages were read again for section 10 (B-86).
 - **Status `confirmed`:** an official Kaggle page shows the value, or the value
   is converted from a confirmed UTC time (the Swedish time). The source column
   links to that page.
@@ -24,6 +26,8 @@ Official pages:
 | Pawpularity overview | https://www.kaggle.com/competitions/petfinder-pawpularity-score/overview |
 | Pawpularity rules | https://www.kaggle.com/competitions/petfinder-pawpularity-score/rules |
 | Pawpularity data | https://www.kaggle.com/competitions/petfinder-pawpularity-score/data |
+| Adoption Prediction rules | https://www.kaggle.com/competitions/petfinder-adoption-prediction/rules |
+| Adoption Prediction data | https://www.kaggle.com/competitions/petfinder-adoption-prediction/data |
 
 ## 1. Timeline and deadline
 
@@ -155,7 +159,38 @@ data for this competition, with these conditions:
 7. Never use the Pawpularity score to gate, rank or hide a campaign
    (memory #2131).
 
-## 10. The plan compared with the official pages
+## 10. The Adoption Prediction data and the adoption model in the live demo
+
+| Fact | Value | Source | Status |
+|---|---|---|---|
+| Source of the adoption data | PawKind downloads the PetFinder.my Adoption Prediction data as the starter data of Fur Good (folder `petfinder-adoption-prediction`, `ml/notebooks/kaggle_data.py`). Thus the Fur Good rules apply to it. The license is "Subject to Competition Rules". | [Fur Good data](https://www.kaggle.com/competitions/petfinder-ai-fur-good/data) | confirmed |
+| Use of the adoption data | "You may access and use the Competition Data for non-commercial purposes only, including participation in the Competition and on Kaggle.com forums, and for academic research and education." | [Fur Good rules](https://www.kaggle.com/competitions/petfinder-ai-fur-good/rules), section B.4.a | confirmed |
+| Security of the adoption data | Do not transmit, duplicate, publish, redistribute or make the Competition Data available to a party that does not participate. Prevent access by persons who did not agree to the rules. | [Fur Good rules](https://www.kaggle.com/competitions/petfinder-ai-fur-good/rules), section B.4.b | confirmed |
+| A model in the live demo | Each team submits a link to a working system that judges test on fresh inputs, and the models must do real work under the hood. | [Fur Good overview](https://www.kaggle.com/competitions/petfinder-ai-fur-good/overview) | confirmed |
+
+### What this means for the adoption model (B-86)
+
+**Result: the rules permit a private adoption model file in the live demo.**
+The rule is [Fur Good rules, section B.4.a](https://www.kaggle.com/competitions/petfinder-ai-fur-good/rules): the use of the Competition
+Data for "participation in the Competition" is permitted. The live demo is a
+required part of the submission, and PawKind is non-commercial (no real money,
+memory #2107). The rules of the old competition,
+[Adoption Prediction rules](https://www.kaggle.com/competitions/petfinder-adoption-prediction/rules),
+sections 7.A and 7.B, give the same use and security terms.
+
+No rule names a model file in a live demo. Thus this result is our reading of
+section B.4.a. The model file comes from the data and has a word list from the
+pet stories, so we keep it private, the same as the data (section B.4.b):
+
+1. The model file is never in git, in an image or in a public bucket.
+2. The model file is only in a private place in the Google Cloud project of
+   staging. Only the service account of the app can read it
+   (`docs/deploy.md`).
+3. The app shows only the label "Needs extra help" on the PawKind demo
+   campaigns. It never shows the data, the word list or the model file.
+4. The model is used only for the competition. No commercial use.
+
+## 11. The plan compared with the official pages
 
 | Plan value (sections 1 and 11) | Official value | Source | Status |
 |---|---|---|---|
