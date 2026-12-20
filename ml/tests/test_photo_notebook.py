@@ -27,7 +27,7 @@ from photo_notebook_data import (
 from PIL import Image
 from test_baselines_notebook import numpy_predictions
 
-from photo_model import ModelFileError, predict_from_file
+from photo_model import ModelFileError, load_model, predict_from_file
 
 WEIGHTS = "ml/models/photo-ridge-1.0.0.weights.json"
 
@@ -114,7 +114,7 @@ def test_k1_alpha_comes_from_validation_and_the_model_from_train_only(runs):
     alpha = np.logspace(-2, 5, 15)[int(np.argmin(val_rmse))]
     text = cell_text(run["nb03"], "pick_alpha(")
     assert f"Selected alpha (lowest validation RMSE): {alpha:g}" in text
-    weights = json.loads((run["repo"] / WEIGHTS).read_text())
+    weights = load_model(run["repo"] / WEIGHTS)
     mean, std, coef, b = ridge_fit(x[tr], y[tr], alpha)
     assert weights["coef"] == pytest.approx(coef.tolist(), rel=1e-6, abs=1e-9)
     assert weights["mean"] == pytest.approx(mean.tolist())
