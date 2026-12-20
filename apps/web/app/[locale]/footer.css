@@ -39,9 +39,10 @@
 .shell-footer .shell-link {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
   min-width: var(--pk-min-target);
   min-height: var(--pk-min-target);
   margin-block: calc(0.5lh - var(--pk-min-target) / 2);
+  /* The text starts where the artifact text starts; a short name gets the rest of the 44 px target after it. */
+  justify-content: flex-start;
   color: var(--pk-color-foreground-muted);
 }

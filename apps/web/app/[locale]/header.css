@@ -21,7 +21,8 @@
   justify-content: center;
   min-width: var(--pk-min-target);
   min-height: var(--pk-min-target);
-  margin-block: calc(0.5lh - var(--pk-min-target) / 2);
+  /* The target grows more down than up, so the focus outline of each row stays clear of the row above it. */
+  margin-block: calc((1lh - var(--pk-min-target)) / 2 + 0.375rem) calc((1lh - var(--pk-min-target)) / 2 - 0.375rem);
   color: var(--pk-color-foreground);
   text-decoration: none;
   white-space: nowrap;
@@ -31,11 +32,10 @@
   color: var(--pk-color-accent);
 }
 
-/* The brand: the target grows up into the header padding only, so it does not touch the navigation below it. */
+/* The brand row is as high as the paw (1.875rem). */
 .shell-header .shell-brand {
   gap: 0.625rem;
-  margin-block: calc(1.875rem - var(--pk-min-target)) 0;
-  padding-block-start: calc(var(--pk-min-target) - 1.875rem);
+  margin-block: calc((1.875rem - var(--pk-min-target)) / 2);
 }
 
 .shell-paw {
@@ -61,6 +61,11 @@
   list-style: none;
 }
 
+/* Each item is a flex box, so the uneven margins of a link do not move it on a text line. */
+.shell-list li {
+  display: flex;
+}
+
 .shell-list {
   gap: 1.75rem;
   font-size: 0.875rem;
@@ -72,7 +77,6 @@
   flex-wrap: nowrap;
   font-family: var(--pk-font-mono);
   font-size: 0.75rem;
-  font-weight: 400;
   color: var(--pk-color-foreground-muted);
 }
 
