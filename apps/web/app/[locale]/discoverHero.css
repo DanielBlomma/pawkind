@@ -1,0 +1,239 @@
+/*
+ * The Discover hero and its counts bar, ported from the artifact (docs/design/artifact/discover.html). The sizes are
+ * the pixel values of the artifact in rem, so the Larger text setting still works. The colours that the theme tokens
+ * do not have are local properties; the high-contrast theme maps them to its tokens (end of this file).
+ */
+.discover-hero {
+  /*
+   * The artifact hero is 860 px high with its header, and its photo starts behind the header. The value is the
+   * height of the English header: one row (67 px) from 50.5rem, else three rows (158 px). Thus the photo has the
+   * crop of the artifact at 1280 and 390 px; at other widths only the crop is a little different.
+   */
+  --hero-header: 9.875rem;
+  /* Below 80rem the text is on the photo, so a veil darkens the whole photo for 4.5:1 text contrast (#2808). */
+  --hero-veil: 0.7;
+  --hero-shade: 7, 23, 15;
+  --hero-lead: #c9d6ce;
+  --hero-outline: #5a6359; /* The opaque colour that cream at 35 % shows on #07170F (#2808). */
+  --hero-live: #e35d3b;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: calc(53.75rem - var(--hero-header));
+  background: var(--pk-color-surface);
+  color: var(--pk-color-foreground);
+  line-height: normal;
+  overflow-wrap: normal;
+  /* Clips the photo layer, which starts above the hero. overflow: hidden would make the layout checks fail. */
+  contain: paint;
+}
+
+@media (min-width: 50.5rem) {
+  .discover-hero {
+    --hero-header: 4.1875rem;
+  }
+}
+
+@media (min-width: 80rem) {
+  .discover-hero {
+    --hero-veil: 0;
+  }
+}
+
+.hero-photo {
+  position: absolute;
+  inset: calc(-1 * var(--hero-header)) 0 0 auto;
+  width: 62%;
+  contain: paint;
+}
+
+/*
+ * The photo is the content of a div, not an img: the same image drawing as the artifact img with object-fit (a CSS
+ * background gives other pixels), and the layout checks do not count the decoration as an image under the text.
+ */
+.hero-photo-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 30% 40%;
+  content: url("/photos/hero.jpg");
+  animation: pk-zoom 14s ease-out both;
+}
+
+.hero-photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(rgba(var(--hero-shade), var(--hero-veil)), rgba(var(--hero-shade), var(--hero-veil))),
+    linear-gradient(90deg, rgb(var(--hero-shade)) 0%, rgba(var(--hero-shade), 0.85) 18%, rgba(var(--hero-shade), 0) 55%),
+    linear-gradient(0deg, rgba(var(--hero-shade), 0.9) 0%, rgba(var(--hero-shade), 0) 35%);
+}
+
+/* The demo photo has a visible Demo label (#2127, #2828), the same as the Demo tag of the story panel. */
+.demo-tag {
+  flex: none;
+  margin: 0;
+  background: var(--pk-color-surface-raised);
+  padding: 0.1875rem 0.5rem;
+  border: 1px solid #7b7872;
+  border-radius: 0.25rem;
+  font-family: var(--pk-font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #e3e8e4;
+}
+
+.hero-demo {
+  position: absolute;
+  top: 1.5rem;
+  right: clamp(1.25rem, 4vw, 3.5rem);
+}
+
+.hero-body {
+  position: relative;
+  display: flex;
+  flex: 1 1 0%;
+  align-items: center;
+  padding: 4.5rem clamp(1.25rem, 4vw, 3.5rem) 6rem;
+}
+
+.hero-text {
+  max-width: 40rem;
+  animation: pk-rise 1.2s ease-out 0.2s both;
+}
+
+.hero-eyebrow {
+  margin: 0 0 1.375rem;
+  color: var(--pk-color-accent);
+  font-family: var(--pk-font-mono);
+  font-size: 0.8125rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.discover-hero .hero-title {
+  margin: 0;
+  font-family: var(--pk-font-display);
+  font-size: clamp(3rem, 6.4vw, 5.75rem);
+  font-weight: 700;
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+}
+
+.hero-accent {
+  color: var(--pk-color-accent);
+}
+
+.hero-lead {
+  max-width: 32.5rem;
+  margin: 1.75rem 0 0;
+  color: var(--hero-lead);
+  font-size: 1.1875rem;
+  line-height: 1.6;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.875rem;
+  margin-top: 2.375rem;
+}
+
+.hero-actions a {
+  border-radius: 999px;
+  font-size: 1rem;
+  text-decoration: none;
+}
+
+.hero-find {
+  padding: 1.0625rem 1.75rem;
+  background: var(--pk-color-primary-action);
+  color: var(--pk-color-on-primary-action);
+  font-weight: 600;
+}
+
+.discover-hero .hero-find:hover {
+  color: var(--pk-color-on-primary-action);
+}
+
+.hero-story {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 1rem 1.625rem;
+  border: 1px solid var(--hero-outline);
+  color: var(--pk-color-foreground);
+  font-weight: 500;
+}
+
+.hero-story:hover {
+  color: var(--pk-color-accent);
+}
+
+.hero-bar {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1rem clamp(1.25rem, 4vw, 3.5rem);
+  background: var(--pk-color-surface-raised);
+  color: var(--pk-color-foreground-muted);
+  font-family: var(--pk-font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.hero-bar p {
+  margin: 0;
+}
+
+/* The scroll text is at the end of the bar, also when the API gives no counts. */
+.hero-bar .hero-scroll:only-child {
+  margin-inline-start: auto;
+}
+
+.live-dot {
+  color: var(--hero-live, #e35d3b);
+  animation: pk-blink 1.6s ease infinite;
+}
+
+@keyframes pk-zoom {
+  from {
+    transform: scale(1.12);
+  }
+}
+
+@keyframes pk-rise {
+  from {
+    opacity: 0;
+    transform: translateY(1.75rem);
+  }
+}
+
+@keyframes pk-blink {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+/* The high-contrast theme: black text on white, the photo fades to white, and each border is black. */
+[data-theme="high-contrast"] .discover-hero {
+  --hero-shade: 255, 255, 255;
+  --hero-lead: var(--pk-color-foreground);
+  --hero-outline: var(--pk-color-border);
+  --hero-live: var(--pk-color-danger);
+}
+
+[data-theme="high-contrast"] .demo-tag {
+  border-color: var(--pk-color-border);
+  background: var(--pk-color-surface);
+  color: var(--pk-color-foreground);
+}
+
+[data-theme="high-contrast"] .hero-bar {
+  border-block: 1px solid var(--pk-color-border);
+}

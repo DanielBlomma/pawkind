@@ -71,22 +71,16 @@ one marigold accent, a big bold sans headline and large animal photos. Each sect
 - The header and the footer of each page are a port of the artifact header and the bottom row of its footer. Each
   link has a 44x44 CSS px target with the look of the artifact (#2808). The footer links to Help, Settings and the
   other language.
-- Discover (#2551): the hero with the counts of the API, Chapter 01 (the story), Chapter 02 (one featured campaign of
-  the API), Chapter 03 (the campaign list with the search and the filters), Chapter 04 (how it works) and the closing
-  part. The footer is on each page.
+- Discover (#2551, #2776): the hero with the counts of the API, Chapter 01 (Milo's demo story as a film panel with
+  four scenes and the API amount of Milo, #2777), the campaign list, how it works and the closing part. The hero and
+  Chapter 01 are a port of the artifact (B-96). The footer is on each page.
 
 ### Demo photos
 
-Each photo is CC0 (public domain dedication, commercial use allowed), from Wikimedia Commons. The app hosts the photos
-in `apps/web/public/photos/` as WebP. Each photo shows a visible Demo label, and its alt text says that it is a demo
-photo. No photo comes from the Kaggle data.
-
-| File | Source | Author | Licence |
-| --- | --- | --- | --- |
-| `dog-and-kitten.webp` | [Animals-gfce1d0472 1280.jpg](https://commons.wikimedia.org/wiki/File:Animals-gfce1d0472_1280.jpg) | blende12 (Pixabay) | CC0 1.0 |
-| `kitten-in-hand.webp` | [A kitten in the hand (Flickr).jpg](https://commons.wikimedia.org/wiki/File:A_kitten_in_the_hand_(Flickr).jpg) | Leo Rodman | CC0 1.0 |
-| `kitten-at-market.webp` | [9568Black and white kitten portraits in the Philippines 05.jpg](https://commons.wikimedia.org/wiki/File:9568Black_and_white_kitten_portraits_in_the_Philippines_05.jpg) (cropped) | Judgefloro | CC0 1.0 |
-| `kitten-with-flower.webp` | [A curious kitten (Pixabay).jpg](https://commons.wikimedia.org/wiki/File:A_curious_kitten_(Pixabay).jpg) | Dimitri Houtteman | CC0 1.0 |
+The hero photo and the Chapter 01 photo of Discover are the AI-made photos of Daniel's artifact
+(`docs/design/artifact/images/`, #2828). Daniel confirms that they are legal to publish. The app hosts them in
+`apps/web/public/photos/` (`hero.jpg` and `story.jpg`). Each photo shows a visible Demo label, and the Chapter 01 photo
+has an alt text that says that it is a demo photo. No photo comes from the Kaggle data.
 
 ### Demo drawings
 

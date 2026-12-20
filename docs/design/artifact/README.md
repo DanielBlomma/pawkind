@@ -18,6 +18,7 @@ CSS, and an automatic picture test compares the app with it.
 | `images/` | The hero photo and the Chapter 01 photo. |
 | `fonts/` | `fonts.css` and the woff2 files, only the latin and latin-ext subsets. |
 | `discover-1280.png`, `discover-390.png` | The reference pictures: the full page at 1280 and 390 CSS px. |
+| `discover-top-1280.png`, `discover-top-390.png` | The reference pictures of B-96: the top of the page to the end of Chapter 01. |
 
 The snapshot changes the artifact in these ways only:
 
@@ -64,6 +65,20 @@ Run it as the other e2e tests (`tests/e2e/README.md` and the root README):
 cd tests/e2e
 pnpm exec playwright test specs/b92 --project=chromium --no-deps
 ```
+
+## The picture test of the top part (B-96)
+
+`tests/e2e/specs/b96/top.spec.ts` compares the page from the top to the end of Chapter 01 (`#story`) with the
+`discover-top-*.png` pictures. It masks only `hero-campaigns`, `hero-shelters` and `featured-amount`, and it uses the
+same limits (threshold 0, at most 2 % different pixels). Both pages have reduced motion, because the snapshot shows
+the artifact with no animation.
+
+At 1280 the reference is the pure artifact. At 390 the artifact breaks the accessibility rules of #2808 (the panel
+texts overlap, and the text on the photos has a contrast of 1.0 to 2.7). Thus at 390 the reference is the artifact
+with the corrections in `tests/e2e/specs/b96/fixes390.ts` (a decision of the orchestrator): a 70 % veil on the two
+photos, the panel texts in the flow, and one column of scenes. Each rule there gives its #2808 reason.
+
+Make these pictures again with `--grep "artifact copy top" --update-snapshots`.
 
 ## Make the snapshot again
 

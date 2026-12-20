@@ -11,8 +11,8 @@ export async function readLocale(page: Page, locale: "en" | "ms", width: number)
   await expect(page.getByRole("main").getByRole("status").last()).toBeVisible();
 
   const text = await visibleText(page);
-  // The Discover page starts with the campaign list, so its h1 is Browse.title.
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(messages[locale].Browse.title);
+  // The h1 of Discover is Browse.title; its <accent> tag is a span, not text.
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(messages[locale].Browse.title.replace(/<\/?accent>/g, ""));
   // The language links (header and footer) show each language in its own name, and the shelter names are the same
   // in each language (for example "Island Animal Rescue"), so the checks below leave them out.
   let otherText = text.replaceAll(messages.en.Languages.en, "").replaceAll(messages.ms.Languages.ms, "");

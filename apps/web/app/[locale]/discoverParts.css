@@ -1,77 +1,9 @@
-/* The parts of the Discover chapters: the story card, the featured campaign, the steps and the two cards. */
-.discover-story-card {
-  margin: var(--pk-space-5) 0 0;
-}
+/* The parts of the Discover chapters: the steps and the two cards. */
 
-.discover-timecode {
-  margin: 0 0 var(--pk-space-2);
-  color: var(--pk-color-foreground-muted);
-  font-family: ui-monospace, monospace;
-  font-size: var(--pk-font-size-small);
-  text-align: end;
-}
-
-.discover-quote {
-  display: flex;
-  align-items: center;
-  gap: var(--pk-space-3);
-  margin-block-start: var(--pk-space-3);
-  padding: var(--pk-space-3);
-  border-radius: var(--pk-radius-xl);
-  background: var(--pk-color-surface-raised);
-}
-
-.discover-quote blockquote {
-  margin: 0;
-  font-size: var(--pk-font-size-xl);
-  font-weight: 800;
-  line-height: var(--pk-line-height-heading);
-}
-
-.discover-mark {
-  flex: none;
-  width: 2.5rem;
-  height: 2.5rem;
-  fill: var(--pk-color-accent);
-}
-
-.discover-progress {
-  margin-block: var(--pk-space-3);
-}
-
-.discover-verified {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--pk-space-2);
-}
-
-.discover-icon {
-  flex: none;
-  color: var(--pk-color-accent);
-}
-
-.discover-photos,
-.discover-photo-row,
 .discover-steps,
 .discover-cards {
   display: grid;
   gap: var(--pk-space-3);
-}
-
-.discover-update {
-  padding: var(--pk-space-3);
-  border: 1px solid var(--pk-color-border);
-  border-radius: var(--pk-radius-large);
-  background: var(--pk-color-surface-raised);
-}
-
-.discover-update > p {
-  margin: 0;
-}
-
-.discover-update-date {
-  color: var(--pk-color-accent);
-  font-weight: 800;
 }
 
 .discover-steps {
@@ -139,38 +71,13 @@
   text-align: center;
 }
 
-@media (min-width: 30rem) {
-  .discover-photo-row {
-    grid-template-columns: 1fr 1fr;
-    align-items: start;
-  }
-}
-
 @media (min-width: 48rem) {
-  /* The photo and the quote side by side, so the photo is not taller than the screen. */
-  .discover-story-card {
-    display: grid;
-    grid-template-columns: 3fr 2fr;
-    gap: var(--pk-space-3);
-    align-items: center;
-  }
-
-  .discover-timecode {
-    grid-column: 1 / -1;
-  }
-
-  .discover-story-card .discover-quote {
-    margin: 0;
-  }
-
   .discover-steps,
   .discover-cards {
     grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
   }
 }
 
-:root[data-view="simple"] .discover-story-card,
-:root[data-view="simple"] .discover-photo-row,
 :root[data-view="simple"] .discover-steps,
 :root[data-view="simple"] .discover-cards {
   grid-template-columns: 1fr;
