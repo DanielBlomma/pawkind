@@ -35,10 +35,10 @@ EXPR = {
     "vars.GCP_PROJECT_ID": "proj-x",
     "github.event.workflow_run.head_sha": SHA,
     "github.token": "dummy",
-    "vars.OPENAI_SECRET_EXISTS": "",
+    "vars.GEMINI_SECRET_EXISTS": "",
 }
 DB_SECRET = "PGPASSWORD=pawkind-db-password:latest"
-KEY_SECRET = "OPENAI_API_KEY=openai-api-key:latest"
+KEY_SECRET = "GEMINI_API_KEY=gemini-api-key:latest"
 
 
 def expand(value):
@@ -56,9 +56,9 @@ def read_pairs(path):
     return dict(line.split("=", 1) for line in lines if "=" in line)
 
 
-def run_job(tmp, main_sha=SHA, gh_fail="", migrate_exit="0", web=WEB, openai=""):
+def run_job(tmp, main_sha=SHA, gh_fail="", migrate_exit="0", web=WEB, gemini=""):
     """Runs the deploy job. Gives (success, the logged commands, the step summary)."""
-    EXPR["vars.OPENAI_SECRET_EXISTS"] = openai
+    EXPR["vars.GEMINI_SECRET_EXISTS"] = gemini
     tmp = Path(tmp)
     mock = tmp / "bin"
     mock.mkdir(exist_ok=True)
@@ -166,9 +166,9 @@ results = [
     on == {"workflow_run": {"workflows": ["CI"], "types": ["completed"]}}
     and yaml.safe_load(Path(".github/workflows/ci.yml").read_text())["name"] == "CI",
     case("newest commit: build, push, migrate, deploy API, deploy web, smoke check", True, check_full),
-    case("OPENAI_SECRET_EXISTS=true: the API and the worker get OPENAI_API_KEY from Secret Manager", True,
-         lambda c, s: check_full(c, s, f"{DB_SECRET},{KEY_SECRET}"), openai="true"),
-    case("OPENAI_SECRET_EXISTS=yes (not true): no model key, the deploy does not fail", True, check_full, openai="yes"),
+    case("GEMINI_SECRET_EXISTS=true: the API and the worker get GEMINI_API_KEY from Secret Manager", True,
+         lambda c, s: check_full(c, s, f"{DB_SECRET},{KEY_SECRET}"), gemini="true"),
+    case("GEMINI_SECRET_EXISTS=yes (not true): no model key, the deploy does not fail", True, check_full, gemini="yes"),
     case("old commit (main is newer): no build and no deploy", True, no_cloud, main_sha="2" * 40),
     case("gh cannot read main: the job fails with no deploy", False, no_cloud, gh_fail="1"),
     case("migration fails: the job fails, no service deploy", False, no_service_deploy, migrate_exit="1"),

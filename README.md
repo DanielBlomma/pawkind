@@ -195,7 +195,7 @@ at run time:
 | Image         | Dockerfile                  | Build context  | Variables                                 |
 | ------------- | --------------------------- | -------------- | ----------------------------------------- |
 | `pawkind-web` | `apps/web/Dockerfile`       | repo root      | `API_URL`, `PORT` (default 8080)          |
-| `pawkind-api` | `services/api/Dockerfile`   | `services/api` | `DATABASE_URL`, `PORT` (default 8080), `OPENAI_API_KEY` (optional) |
+| `pawkind-api` | `services/api/Dockerfile`   | `services/api` | `DATABASE_URL`, `PORT` (default 8080), model key (optional, docs/deploy.md step 11) |
 
 Build the two images from the repo root:
 

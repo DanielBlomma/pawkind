@@ -33,7 +33,7 @@ else fail "gitleaks found a secret in the work tree"; fi
 
 # 2. The real secrets of the environment, compared as fixed strings. A SOURCE is history or tree.
 for source in history tree; do
-  for name in KAGGLE_API_TOKEN OPENAI_API_KEY; do
+  for name in KAGGLE_API_TOKEN OPENAI_API_KEY GEMINI_API_KEY; do
     [ -n "${!name:-}" ] || { echo "skip $name: not in the environment"; continue; }
     hits=$(grep -acFf <(printf '%s\n' "${!name}") < <($source))
     if [ "$hits" = 0 ]; then echo "ok   $name: 0 hits in the $source"; else fail "$name: $hits hits in the $source"; fi
@@ -53,18 +53,20 @@ if grep -qE 'secrets\.|printenv|set -x|^\s*env\s*$' .github/workflows/*.yml; the
   fail "a workflow reads a secret or prints the environment"
 else echo "ok   workflows: no secrets.*, no printenv, no set -x"; fi
 
-# 6. B-81: the model key goes to Cloud Run only from the Secret Manager secret openai-api-key, never as a value.
-key_lines=$(grep -c 'OPENAI_API_KEY' .github/workflows/deploy.yml)
-from_secret=$(grep -c 'OPENAI_API_KEY=openai-api-key:latest' .github/workflows/deploy.yml)
-if [ "$key_lines" -ge 1 ] && [ "$key_lines" = "$from_secret" ]; then
-  echo "ok   deploy: OPENAI_API_KEY comes only from the secret openai-api-key"
-else fail "deploy: OPENAI_API_KEY is in $key_lines lines, $from_secret of them from the secret openai-api-key"; fi
+# 6. B-81: the model key goes to Cloud Run only from the Secret Manager secret gemini-api-key, never as a value.
+# The provider is Gemini (#2910), so the deploy gives no OpenAI key.
+key_lines=$(grep -c 'GEMINI_API_KEY' .github/workflows/deploy.yml)
+from_secret=$(grep -c 'GEMINI_API_KEY=gemini-api-key:latest' .github/workflows/deploy.yml)
+openai_lines=$(grep -c 'OPENAI_API_KEY' .github/workflows/deploy.yml)
+if [ "$key_lines" -ge 1 ] && [ "$key_lines" = "$from_secret" ] && [ "$openai_lines" = 0 ]; then
+  echo "ok   deploy: GEMINI_API_KEY comes only from the secret gemini-api-key"
+else fail "deploy: GEMINI_API_KEY in $key_lines lines ($from_secret from gemini-api-key), OPENAI_API_KEY in $openai_lines"; fi
 
 # 5. Optional: the log files of runs (for example of act or of the deploy steps).
 if [ -n "${1:-}" ]; then
   if tar -C "$1" -cf - . | gitleaks_tar; then echo "ok   gitleaks: no secret in $1"
   else fail "gitleaks found a secret in $1"; fi
-  for name in KAGGLE_API_TOKEN OPENAI_API_KEY; do
+  for name in KAGGLE_API_TOKEN OPENAI_API_KEY GEMINI_API_KEY; do
     [ -n "${!name:-}" ] || continue
     if grep -rqFf <(printf '%s\n' "${!name}") "$1"; then fail "$name is in $1"; else echo "ok   $name: not in $1"; fi
   done

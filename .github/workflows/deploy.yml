@@ -79,8 +79,8 @@ jobs:
       - if: steps.newest.outputs.deploy == 'true'
         name: Set the names
         env:
-          # "true" when Daniel made the secret openai-api-key (docs/deploy.md, B-81).
-          OPENAI_SECRET_EXISTS: ${{ vars.OPENAI_SECRET_EXISTS }}
+          # "true" when Daniel made the secret gemini-api-key (docs/deploy.md, B-81).
+          GEMINI_SECRET_EXISTS: ${{ vars.GEMINI_SECRET_EXISTS }}
         run: |
           registry="$REGION-docker.pkg.dev/$PROJECT_ID/pawkind"
           connection="$PROJECT_ID:$REGION:pawkind-staging"
@@ -93,10 +93,10 @@ jobs:
             echo "DB_ENV=DATABASE_URL=postgresql+psycopg://,PGHOST=/cloudsql/$connection,PGUSER=pawkind,PGDATABASE=pawkind"
             # The Secret Manager secret that Cloud Run gives to the app as PGPASSWORD.
             echo "DB_SM_REF=pawkind-db-password:latest"
-            # The API image also runs the AI draft worker (B-81). It gets the model key only when the secret
-            # exists; else the worker gives the template draft. --set-secrets replaces all, so this also removes it.
-            if [ "$OPENAI_SECRET_EXISTS" = true ]; then
-              echo "API_SM_REFS=PGPASSWORD=pawkind-db-password:latest,OPENAI_API_KEY=openai-api-key:latest"
+            # The API image also runs the AI draft worker (B-81). It gets the Gemini key only when the secret exists;
+            # else the worker gives the template draft. --set-secrets replaces all, so this also removes the key.
+            if [ "$GEMINI_SECRET_EXISTS" = true ]; then
+              echo "API_SM_REFS=PGPASSWORD=pawkind-db-password:latest,GEMINI_API_KEY=gemini-api-key:latest"
             else
               echo "API_SM_REFS=PGPASSWORD=pawkind-db-password:latest"
             fi
