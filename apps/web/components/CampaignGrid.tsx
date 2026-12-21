@@ -14,9 +14,10 @@ const firstCards = 4;
 /**
  * The cards of the Discover list: the first 4 cards, then all cards after a push on "See all N campaigns". The order
  * is the order of the API, so the button never hides or ranks down a campaign. After the push, the focus goes to the
- * link of the first new card.
+ * link of the first new card. The button is disabled while a chip waits for its list, so the cards do not change
+ * under the focus.
  */
-export function CampaignGrid({ list, locale }: { list: PublicView[]; locale: Locale }) {
+export function CampaignGrid({ list, locale, busy }: { list: PublicView[]; locale: Locale; busy: boolean }) {
   const t = useTranslations("Browse");
   const hydrated = useHydrated();
   const [all, setAll] = useState(false);
@@ -44,7 +45,7 @@ export function CampaignGrid({ list, locale }: { list: PublicView[]; locale: Loc
             type="button"
             className="list-see-all"
             data-pk-mask="see-all"
-            disabled={!hydrated}
+            disabled={!hydrated || busy}
             onClick={() => setAll(true)}
           >
             {t("seeAll", { count: list.length })}

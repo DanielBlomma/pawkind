@@ -22,8 +22,10 @@ for (const locale of locales) {
     for (let i = 0; i < 5; i++) {
       await chips.nth(i).click();
       await expect(chips.nth(i)).toHaveAttribute("aria-pressed", "true");
-      await expect(status).toHaveText(/^[1-9]\d* /);
-      // Discover shows the first 4 cards; the check is on the full list (B-96).
+      // The count names the selected type of help (B-96), so the list is the list of this chip.
+      const label = (await chips.nth(i).innerText()).replace("✓", "").trim();
+      await expect(status).toHaveText(i === 0 ? /^[1-9]\d* \D+$/ : new RegExp(`^[1-9]\\d* .* ${label}$`));
+      // Discover shows the first 4 cards; the check is on the full list.
       await seeAllCards(page);
       for (const campaign of hiddenCampaigns) {
         await expect(list).not.toContainText(campaign.animal.name);

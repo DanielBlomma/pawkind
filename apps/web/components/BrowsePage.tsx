@@ -18,13 +18,12 @@ function useCountText({ cause, list }: SearchResult) {
 }
 
 /**
- * Chapter 02 of Discover: the heading with the type-of-help chips, and the published campaigns of the API. The count
- * is in a live region. It is visually hidden next to the cards, as in the artifact, and visible with an error or with
- * no result.
+ * Chapter 02 of Discover: the heading with the chips, and the published campaigns of the API. The live region with the
+ * count is visually hidden next to the cards (as in the artifact), and visible with an error or no result.
  */
 export function BrowsePage({ initial, heading }: { initial: PublicView[] | null; heading?: ReactNode }) {
   const t = useTranslations("Browse");
-  const { locale, cause, result, search } = useCampaignSearch(initial);
+  const { locale, cause, result, search, busy } = useCampaignSearch(initial);
   const { list } = result;
   const count = useCountText(result);
   return (
@@ -43,7 +42,7 @@ export function BrowsePage({ initial, heading }: { initial: PublicView[] | null;
         </Button>
       )}
       {list?.length === 0 && <p className="list-empty">{t("noResults")}</p>}
-      <CampaignGrid list={list ?? []} locale={locale} />
+      <CampaignGrid list={list ?? []} locale={locale} busy={busy} />
     </>
   );
 }

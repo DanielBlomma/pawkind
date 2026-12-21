@@ -16,7 +16,8 @@ export interface SearchResult {
 }
 
 /**
- * The type of help of the Discover list, and the last list of the API with its type of help. Each change asks the
+ * The type of help of the Discover list, the last list of the API with its type of help, and busy while the list is
+ * not yet for the selected type of help. Each change asks the
  * API again. React runs the server actions one after the other, so the last answer is for the last change. When the
  * API answers after a failure of the first read, the page reads the API again, so the hero and Chapter 01 also update.
  */
@@ -39,5 +40,5 @@ export function useCampaignSearch(initial: PublicView[] | null) {
     );
   }
 
-  return { locale, cause, result, search };
+  return { locale, cause, result, search, busy: cause !== result.cause };
 }

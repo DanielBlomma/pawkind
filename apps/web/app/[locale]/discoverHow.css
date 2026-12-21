@@ -50,6 +50,11 @@
   list-style: none;
 }
 
+:root[data-view="simple"] .how-steps,
+:root[data-view="simple"] .join-inner {
+  grid-template-columns: 1fr;
+}
+
 .how-steps li {
   padding: 2.5rem 2.25rem 3rem;
   background: var(--pk-color-surface);
@@ -185,6 +190,10 @@
   font-weight: 700;
   letter-spacing: -0.035em;
   line-height: 1;
+}
+
+:root[data-text-size="large"] .closing-title {
+  font-size: clamp(min(2.5rem, 13.125vw), 7.5vw, 5.5rem);
 }
 
 .closing-accent {
