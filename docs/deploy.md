@@ -249,7 +249,8 @@ rm -rf "$KEYDIR"
 
 ### 11d. What the factory does
 
-Each run of notebook 04 with the key runs `infra/upload-adoption-model.sh` at the end. Without
+Each run of notebook 04 with the key runs `infra/upload-adoption-model.sh` at the end, in the
+image of `ml/Dockerfile`. Without
 the key, the notebook says that the upload is skipped. The script checks the SHA-256
 of the model file against `ml/models/adoption-manifest.json`, and checks that a request with
 no login gets 401 or 403. Then it uploads the model file and the manifest to

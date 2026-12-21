@@ -54,6 +54,25 @@ def test_a_failed_script_stops_the_build(monkeypatch, tmp_path):
     assert "fake-key-value" not in str(error.value)
 
 
+@pytest.mark.parametrize("key", ["0123456789abcdef-fake-key-value", '{"private_key": "fake-key-value"}'])
+def test_a_key_that_is_not_the_json_key_stops_the_build_before_the_training(monkeypatch, key):
+    monkeypatch.setenv("GCP_UPLOAD_KEY", key)
+    monkeypatch.setattr(adoption_upload.shutil, "which", lambda tool: "/x")
+    with pytest.raises(ValueError, match="not the JSON key") as error:
+        adoption_upload.check_upload_tools()
+    assert "fake-key-value" not in "".join(traceback.format_exception(error.value))
+
+
+def test_project_id_must_be_the_project_of_the_key(monkeypatch, calls):
+    monkeypatch.setenv("GCP_UPLOAD_KEY", KEY)
+    monkeypatch.setenv("PROJECT_ID", "other")
+    with pytest.raises(ValueError, match="PROJECT_ID is not the project"):
+        adoption_upload.upload_model(Path("m.json"), Path("/repo"))
+    monkeypatch.setenv("PROJECT_ID", "p-1")
+    adoption_upload.upload_model(Path("m.json"), Path("/repo"))
+    assert calls[0][1]["env"]["PROJECT_ID"] == "p-1"
+
+
 def test_missing_tools_stop_the_build_before_the_training(monkeypatch):
     monkeypatch.setenv("GCP_UPLOAD_KEY", KEY)
     monkeypatch.setattr(adoption_upload.shutil, "which", lambda tool: None if tool == "gcloud" else "/x")

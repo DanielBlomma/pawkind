@@ -52,7 +52,9 @@ because the API uses it. The first run downloads the archive again when the adop
 in `ml/data/`, and the photo scores of about 14,600 photos take about 20 minutes. When `GCP_UPLOAD_KEY` is
 set, the last cell uploads the model file and the manifest to the private bucket with
 `infra/upload-adoption-model.sh` (`docs/deploy.md`, step 11d); the run then needs `gcloud` and
-`curl` on `PATH`. Without the key, the cell says that the upload is skipped.
+`curl` on `PATH`. The image of `ml/Dockerfile` has them, and its first lines give the commands.
+The first cell stops the run before the training when the key is not the JSON key or a tool is
+missing. Without the key, the last cell says that the upload is skipped.
 
 ## The data and its rules
 
