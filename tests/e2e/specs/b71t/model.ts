@@ -10,7 +10,7 @@ export const locales = ["en", "ms"] as const;
 export const widths = [1280, 390] as const;
 
 /** The label text of the message file, for example "Needs extra help". */
-export const labelText = (locale: Locale): string => messages(locale).Campaign.needsExtraHelp;
+export const labelText = (locale: Locale): string => messages(locale).Labels.needsExtraHelp;
 
 interface Card {
   id: string;

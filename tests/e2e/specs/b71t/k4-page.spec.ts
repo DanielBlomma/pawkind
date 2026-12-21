@@ -13,7 +13,7 @@ for (const locale of locales) {
       await page.goto(`${modelApp}/${locale}/campaigns/${labelled[0].id}`);
       const label = page.getByRole("main").getByText(labelText(locale), { exact: true });
       await expect(label).toBeVisible();
-      await expect(page.locator("h1 + .extra-help-label")).toHaveText(labelText(locale));
+      await expect(page.locator("h1 + .campaign-labels > li").first()).toHaveText(labelText(locale));
       await picture(page, `k4-page-${locale}-${width}`);
       await page.goto(`${modelApp}/${locale}/campaigns/${other[0].id}`);
       await expect(page.locator("h1")).toBeVisible();
