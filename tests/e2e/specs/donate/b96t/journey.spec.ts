@@ -4,6 +4,7 @@ import { seedAgain } from "../../b20t/db";
 import { input } from "../../b16/input";
 import { messages } from "../../campaignText";
 import { test } from "../../consoleErrors";
+import { expectCocoCard } from "./card";
 import { giveToCoco, openCoco } from "./give";
 
 /** A proof picture (the receipt, or the list of Discover), only with BEVIS_DIR. */
@@ -37,7 +38,7 @@ for (const { locale, width, touch } of runs) {
       await shot(page, `k4-receipt-${width}.png`);
       await openCoco(page, use, locale, 440);
       await page.goBack();
-      await expect(page.locator(".browse-list > li").filter({ hasText: "Coco" })).toBeVisible();
+      await expectCocoCard(page, locale, 440);
       await shot(page, `k4-${width}.png`, true);
     });
   });

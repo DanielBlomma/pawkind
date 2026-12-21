@@ -2,8 +2,7 @@ import { expect } from "@playwright/test";
 
 import { apiURL } from "../b20t/api";
 import { test } from "../consoleErrors";
-import { ringCut } from "./cut";
-import { ringFaults } from "./ring";
+import { expectGoodRing } from "./cut";
 import { stops } from "./stops";
 
 // B-96 criterion 4: with Tab, the focus goes to each control of main on Discover in the reading order, with no skip,
@@ -23,14 +22,14 @@ for (const locale of ["en", "ms"] as const) {
       for (const [i, stop] of expected.entries()) {
         if (i > 0) await page.keyboard.press("Tab");
         await expect(stop, `stop ${i + 1}`).toBeFocused();
-        expect(await page.evaluate(ringFaults), `ring of stop ${i + 1}`).toEqual([]);
-        expect(await page.evaluate(ringCut), `ring of stop ${i + 1} is cut`).toBe(false);
+        await expectGoodRing(page, `ring of stop ${i + 1}`);
       }
       await page.keyboard.press("Tab");
       expect(await inMain(), "the focus leaves main after the last stop").toBe(false);
       await expected[13].focus();
       await page.keyboard.press("Enter");
       await expect(page.locator(".browse-list > li").nth(4).getByRole("link")).toBeFocused();
+      await expectGoodRing(page, "ring of card 5");
     });
   }
 }
