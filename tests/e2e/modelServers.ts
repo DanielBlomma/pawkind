@@ -1,5 +1,7 @@
 import type { PlaywrightTestConfig } from "@playwright/test";
 
+import { limits } from "./limits";
+
 type WebServer = Extract<PlaywrightTestConfig["webServer"], unknown[]>[number];
 
 /**
@@ -16,14 +18,14 @@ export const modelServers: WebServer[] = [
   {
     command: `uv run uvicorn app.main:app --host 127.0.0.1 --port ${port + 4}`,
     cwd: "../../services/api",
-    env: { ADOPTION_MANIFEST_PATH: manifest },
+    env: { ADOPTION_MANIFEST_PATH: manifest, ...limits },
     url: `${api}/health`,
     reuseExistingServer,
     timeout: 120_000,
   },
   {
     command: `pnpm --filter @pawkind/web start --hostname 127.0.0.1 --port ${port + 3}`,
-    env: { API_URL: api },
+    env: { API_URL: api, ...limits },
     url: `http://127.0.0.1:${port + 3}/en`,
     reuseExistingServer,
     timeout: 120_000,
