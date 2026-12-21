@@ -3,6 +3,7 @@ import { expect, test } from "@playwright/test";
 import { locales, noConsoleErrors, texts } from "./b12t";
 import { proof } from "./b12t-proof";
 import { openDraft } from "./b13t";
+import { seeAllCards } from "./seeAll";
 
 // K4: the tips are coaching: three points or fewer, no score, Publish works. Discover does not show the campaign.
 for (const locale of locales) {
@@ -26,7 +27,8 @@ for (const locale of locales) {
     await proof(page, locale === "en" ? "k4-dashboard" : "k4-ms-dashboard");
     const b = texts[locale].Browse;
     await page.goto(`/${locale}`);
-    await expect(main.locator("h1")).toHaveText(b.title);
+    await expect(main.locator("h1")).toHaveText(b.title.replace(/<\/?accent>/g, ""));
+    await seeAllCards(page);
     await expect(main.locator(".browse-list > li")).toHaveCount(8);
     await expect(main).not.toContainText("Zuzu");
     done();

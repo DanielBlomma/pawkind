@@ -2,6 +2,10 @@ import { expect, type Page } from "@playwright/test";
 
 import { campaignViews } from "../../../../apps/web/lib/campaigns";
 import { type Locale, messages } from "../campaignText";
+import { seeAllCards } from "../seeAll";
+import { countText, pressedCause } from "./count";
+
+export { countText };
 
 /** The acceptance tests of the browse page (B-7, criteria 1 to 5). */
 
@@ -19,14 +23,13 @@ export function chip(page: Page, locale: Locale, cause: string) {
   return page.getByRole("group", { name: text.Browse.causeLabel }).getByRole("button", { name, exact: true });
 }
 
-export function countText(locale: Locale, count: number) {
-  if (locale === "en") return count === 0 ? "No campaigns found" : count === 1 ? "1 campaign found" : `${count} campaigns found`;
-  return count === 0 ? "Tiada kempen dijumpai" : `${count} kempen dijumpai`;
-}
-
-/** The list shows exactly these campaigns in this sequence, and the live region says the same count. */
+/**
+ * The list shows exactly these campaigns in this sequence, and the live region says the same count. Discover shows the
+ * first 4 cards, so this pushes "See all" first (B-96).
+ */
 export async function expectList(page: Page, locale: Locale, ids: string[]) {
-  await expect(status(page)).toHaveText(countText(locale, ids.length));
-  await expect(cards(page).getByRole("heading", { level: 2 })).toHaveText(ids.map((id) => nameOf(id, locale)));
+  await expect(status(page)).toHaveText(countText(locale, ids.length, await pressedCause(page, locale)));
+  await seeAllCards(page);
+  await expect(cards(page).getByRole("heading", { level: 3 })).toHaveText(ids.map((id) => nameOf(id, locale)));
   await expect(cards(page)).toHaveCount(ids.length);
 }

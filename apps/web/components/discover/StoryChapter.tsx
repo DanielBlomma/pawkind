@@ -1,32 +1,27 @@
 import { useTranslations } from "next-intl";
 
-import { DemoPhoto } from "./DemoPhoto";
-import { PawHeart } from "./icons";
+import type { PublicView } from "../../lib/publicCampaign";
+import { Shield } from "./icons";
+import { StoryPanel } from "./StoryPanel";
 
-/** Chapter 01 of Discover: the idea of PawKind as one story, with a photo card and a quote. */
-export function StoryChapter() {
+/** Chapter 01 of Discover, ported from the artifact: the demo story of Milo as a film panel with four scenes. */
+export function StoryChapter({ list }: { list: PublicView[] | null }) {
   const t = useTranslations("Discover");
   return (
-    <section className="pk-dark discover-section">
-      <div className="discover-inner">
-        <p className="chapter-label">{t("storyChapter")}</p>
-        <div className="discover-split">
-          <h2 className="discover-title">{t("storyTitle")}</h2>
-          <p className="discover-lead">{t("storyText")}</p>
+    <section id="story" className="pk-dark discover-story">
+      <div className="story-inner">
+        <div className="story-head">
+          <div>
+            <p className="story-chapter">{t("storyChapter")}</p>
+            <h2 className="story-title">{t.rich("storyTitle", { br: () => <br /> })}</h2>
+          </div>
+          <p className="story-text">{t("storyText")}</p>
         </div>
-        <figure className="discover-story-card">
-          {/* A film time code: decoration only. */}
-          <p className="discover-timecode" aria-hidden="true">
-            {t("timecode")}
-          </p>
-          <DemoPhoto src="/photos/kitten-in-hand.webp" alt={t("storyPhotoAlt")} width={1000} height={667} />
-          <figcaption className="discover-quote">
-            <PawHeart />
-            <blockquote>
-              <p>{t("storyQuote")}</p>
-            </blockquote>
-          </figcaption>
-        </figure>
+        <StoryPanel list={list} />
+        <p className="story-verified">
+          <Shield />
+          {t("verified")}
+        </p>
       </div>
     </section>
   );
