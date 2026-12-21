@@ -11,6 +11,8 @@ export const labels = {
   en: ["High contrast", "Larger text", "Simplified view", "Reduced motion"],
   ms: ["Kontras tinggi", "Teks lebih besar", "Paparan ringkas", "Kurangkan gerakan"],
 };
+/** The label of the Theme select of the settings page. It is before the checkboxes in the Tab order. */
+export const theme = { en: "Theme", ms: "Tema" };
 export const widths = [
   { width: 1280, height: 800 },
   { width: 390, height: 844 },
