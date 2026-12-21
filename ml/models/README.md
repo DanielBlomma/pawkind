@@ -31,7 +31,7 @@ because its image has no `ml` folder; an API test keeps the two files the same. 
 no model file. A deploy can give the file at another path with the setting
 `ADOPTION_MODEL_PATH`, and the manifest with `ADOPTION_MANIFEST_PATH` (default: the manifest in
 this folder). On staging, the deploy gives the API the files of the private bucket
-`gs://PROJECT_ID-models/adoption/SHA256/` (`docs/deploy.md`, step 11). The model file is not in
+`gs://PROJECT_ID-models/adoption/SHA256/` (`docs/deploy.md`, step 12). The model file is not in
 git or in the images.
 
 A high predicted wait is the class in `high_wait` (4, no adoption after 100 days). PawKind uses it

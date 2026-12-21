@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# B-86: find the adoption model in the private bucket gs://$PROJECT_ID-models (docs/deploy.md, step 11).
+# B-86: find the adoption model in the private bucket gs://$PROJECT_ID-models (docs/deploy.md, step 12).
 # The pair is in the folder adoption/SHA256/, with the SHA-256 of the committed manifest. Thus the deploy uses only the
 # pair of the committed manifest, also when an upload of a later pair failed.
 # The deploy workflow runs it from the repo root before the API deploy:

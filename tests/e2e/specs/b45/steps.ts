@@ -10,7 +10,7 @@ export const locales = ["en", "ms"] as const;
 const otherLocale = { en: "ms", ms: "en" } as const;
 
 export function languageLink(page: Page, locale: "en" | "ms") {
-  return page.getByRole("banner").getByRole("link", { name: messages[locale].Languages[locale], exact: true });
+  return page.getByRole("banner").getByRole("link", { name: messages[locale].Languages[locale] });
 }
 
 /** The 404 page in the locale: lang, title, h1, text, and no text of the other locale. */

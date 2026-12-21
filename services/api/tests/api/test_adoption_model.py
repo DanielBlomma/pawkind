@@ -56,6 +56,18 @@ def test_a_good_file_loads(tmp_path: Path, caplog: pytest.LogCaptureFixture) -> 
     assert caplog.records == []
 
 
+def test_the_e2e_test_model_loads() -> None:
+    """B-91: the synthetic model of the B-71 e2e tests loads through its manifest."""
+    manifest = API.parents[1] / "tests/e2e/specs/b71t/model" / adoption.MANIFEST
+    assert adoption.load(manifest) == TEST_MODEL
+
+
+def test_the_e2e_test_model_name_is_not_a_weights_file() -> None:
+    """B-91: ml/tests/test_repo_hygiene.py refuses each tracked *.weights.json file."""
+    manifest = API.parents[1] / "tests/e2e/specs/b71t/model" / adoption.MANIFEST
+    assert not json.loads(manifest.read_text(encoding="utf-8"))["file"].endswith(".weights.json")
+
+
 def test_a_model_file_in_another_folder_loads(tmp_path: Path) -> None:
     """A deploy can supply the file at its own path, for example from Secret Manager."""
     path = write(tmp_path, TEST_MODEL)

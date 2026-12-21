@@ -1,5 +1,5 @@
 # B-86: the image to run the ml notebooks. Notebook 04 uploads the adoption model with gcloud and curl
-# when GCP_UPLOAD_KEY is set (docs/deploy.md, step 11d). Build and run it from the repo root:
+# when GCP_UPLOAD_KEY is set (docs/deploy.md, step 12d). Build and run it from the repo root:
 #   docker build -t pawkind-ml ml
 #   docker run --rm -v "$PWD":/w -w /w/ml/notebooks -e KAGGLE_API_TOKEN -e GCP_UPLOAD_KEY pawkind-ml \
 #     uv run --locked --project .. jupyter nbconvert --to notebook --execute 04-adoption.ipynb --output-dir output \

@@ -8,6 +8,7 @@ import { newShelter, signUpWith } from "../b62/signup";
 import { approve, waitingIdOf } from "../b62t/review";
 import { draftPreview, openPreview } from "./flow";
 import { expectIntro } from "./intro";
+import { setTheme, themes } from "../themes";
 
 /** B-64 K2: the demo shelter keeps the old preview intro. */
 for (const width of widths) for (const locale of locales) {
@@ -17,7 +18,7 @@ for (const width of widths) for (const locale of locales) {
     await draftPreview(page, locale);
     await expectIntro(page, locale, false);
     await axeInEachTheme(page);
-    await page.getByRole("banner").getByRole("combobox").selectOption({ index: 0 });
+    await setTheme(page, themes[0]);
     await picture(page, locale === "en" ? `k2-demo-${width}` : `k2-demo-ms-${width}`);
   });
 }

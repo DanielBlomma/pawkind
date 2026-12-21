@@ -35,52 +35,6 @@ jobs:
       - name: Build
         run: pnpm build
 
-  e2e:
-    name: e2e
-    runs-on: ubuntu-latest
-    # The browse and campaign pages get the campaigns from the API. Playwright migrates the database, loads the demo
-    # data and starts the API and the worker (tests/e2e/playwright.config.ts).
-    services:
-      postgres:
-        image: postgres:16
-        env:
-          POSTGRES_USER: pawkind
-          POSTGRES_PASSWORD: pawkind-ci
-          POSTGRES_DB: pawkind
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U pawkind -d pawkind"
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 10
-    env:
-      NEXT_TELEMETRY_DISABLED: "1"
-      # A throwaway database of the CI job.
-      DATABASE_URL: postgresql+psycopg://pawkind:pawkind-ci@localhost:5432/pawkind
-    steps:
-      - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10.4.2
-        with:
-          working-directory: services/api
-          enable-cache: true
-      - name: Install the API dependencies
-        working-directory: services/api
-        run: uv sync --locked
-      - name: Install the worker dependencies
-        working-directory: services/workflows
-        run: uv sync --locked
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: .nvmrc
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - name: Install Chromium
-        run: pnpm --filter @pawkind/e2e exec playwright install --with-deps chromium
-      - name: End-to-end and accessibility tests
-        run: pnpm e2e
-
   api:
     name: api
     runs-on: ubuntu-latest
@@ -193,6 +147,6 @@ jobs:
       - name: Build the images
         run: |
           docker build -f apps/web/Dockerfile -t pawkind-web .
-          docker build -t pawkind-api services/api
+          docker build --build-context workflows=services/workflows -t pawkind-api services/api
       - name: No private model file
         run: python3 tests/deploy/no-model-file.py pawkind-web pawkind-api

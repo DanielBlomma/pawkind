@@ -2,7 +2,7 @@
 # B-86: the factory uploads the adoption model file and its manifest to gs://$PROJECT_ID-models/adoption/SHA256/ (#2924).
 # Each pair has its own folder, named by the SHA-256 of the model file. Thus a failed upload never changes an earlier pair.
 # GCP_UPLOAD_KEY is the JSON key of pawkind-model-upload (objectAdmin on that bucket only). The script never prints it.
-# Do it only after Daniel's check 11b (docs/deploy.md) gave "11b OK". The last cell of notebook 04 runs it from the
+# Do it only after Daniel's check 12b (docs/deploy.md) gave "12b OK". The last cell of notebook 04 runs it from the
 # repo root (ml/notebooks/adoption_upload.py), in the image of ml/Dockerfile, which has python3, gcloud and curl.
 # Before the upload: the local SHA-256, and an anonymous list and read must get 401 or 403.
 # After the upload: the two files read back must agree, and an anonymous read of each must get 401 or 403.

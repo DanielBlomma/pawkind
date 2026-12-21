@@ -4,6 +4,7 @@ import { expect } from "@playwright/test";
 import { test } from "../../consoleErrors";
 import { saveSettings, settingModes } from "../../pages";
 import { referenceOf } from "./helpers";
+import { setTheme, themes } from "../../themes";
 
 const tags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
@@ -19,11 +20,8 @@ for (const mode of settingModes) {
       // pages.ts checks the Follow button not pressed. This checks it pressed, with its status text.
       await page.locator(".donate-follow button").click();
       await expect(page.locator(".donate-follow button")).toHaveAttribute("aria-pressed", "true");
-      const select = page.getByRole("banner").getByRole("combobox");
-      const themes = await select.locator("option").evaluateAll((options) => options.map((option) => (option as HTMLOptionElement).value));
-      expect(themes.length).toBeGreaterThan(1);
       for (const theme of themes) {
-        await select.selectOption(theme);
+        await setTheme(page, theme);
         const results = await new AxeBuilder({ page }).withTags(tags).analyze();
         const issues = results.violations.filter((violation) => violation.impact === "critical" || violation.impact === "serious");
         expect(issues.map((violation) => violation.id), `theme ${theme}`).toEqual([]);

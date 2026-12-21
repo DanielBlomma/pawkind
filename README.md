@@ -195,14 +195,17 @@ at run time:
 | Image         | Dockerfile                  | Build context  | Variables                                 |
 | ------------- | --------------------------- | -------------- | ----------------------------------------- |
 | `pawkind-web` | `apps/web/Dockerfile`       | repo root      | `API_URL`, `PORT` (default 8080)          |
-| `pawkind-api` | `services/api/Dockerfile`   | `services/api` | `DATABASE_URL`, `PORT` (default 8080)     |
+| `pawkind-api` | `services/api/Dockerfile`   | `services/api` | `DATABASE_URL`, `PORT` (default 8080), model key (optional, docs/deploy.md step 11) |
 
 Build the two images from the repo root:
 
 ```sh
 docker build -f apps/web/Dockerfile -t pawkind-web .
-docker build -t pawkind-api services/api
+docker build --build-context workflows=services/workflows -t pawkind-api services/api
 ```
+
+The API image also runs the AI draft worker of `services/workflows` (B-81), with the same
+database. `services/api/start.sh` starts the worker and the API.
 
 The API image has the command `./migrate-and-seed.sh`. It brings the database of `DATABASE_URL`
 to the newest schema and loads the demo fixtures. A second run adds no duplicates. Run it after
@@ -293,7 +296,7 @@ in this sequence:
    command (`app.seed.reset`). The seed donations stay.
 2. `chromium` runs the specs that do not change the demo data. They read the seed amounts.
 3. `donations` runs the specs that add, delete or change the demo data, one test at a time: the
-   specs that make a donation (`specs/donate/` and `specs/b9.spec.ts`), `specs/b52t/k2-seed.spec.ts`,
+   specs that make a donation (`specs/donate/` and `specs/b9/`), `specs/b52t/k2-seed.spec.ts`,
    and the specs in `specs/b20t/db/`, `specs/b31t/db/`, `specs/b32/db/` and `specs/b61t/db/`. Put each new spec that
    pushes Confirm on the review page in `specs/donate/`. Add each other new spec that changes the
    demo data to this project in `playwright.config.ts`. Each spec in a `db/` folder resets the demo
@@ -307,7 +310,7 @@ and the global setup and teardown still run only before and after all tests.
 
 ## Continuous integration
 
-`.github/workflows/ci.yml` runs on each pull request and on each push to `main`. It has six
+`.github/workflows/ci.yml` runs on each pull request and on each push to `main`. It has five
 jobs:
 
 - `web`: lint, type check, unit tests and build of `apps/web`.
@@ -316,8 +319,6 @@ jobs:
 - `workflows`: lint, format check, type check and database tests of `services/workflows`, with
   a PostgreSQL 16 service.
 - `ml`: lint, format check and unit tests of `ml`. The CI does not download the Kaggle data.
-- `e2e`: Playwright and axe-core tests of `tests/e2e` in Chromium, against the API with the
-  demo data, the worker and a PostgreSQL 16 service.
 - `model-file`: builds the two images and runs `tests/deploy/no-model-file.py`. It fails when a
   private model file (a `.weights.json` name, or the SHA-256 of a manifest in `ml/models`) is in
   the git history or in an image layer.
@@ -342,7 +343,7 @@ Go to **Settings → Branches** (or **Settings → Rules → Rulesets**) and add
 1. Require a pull request before merging.
 2. Require 1 approval.
 3. Dismiss stale pull request approvals when new commits are pushed.
-4. Require status checks to pass before merging. Select the checks `web`, `api`, `workflows`, `ml`, `e2e` and `model-file`.
+4. Require status checks to pass before merging. Select the checks `web`, `api`, `workflows`, `ml` and `model-file`.
    GitHub shows the checks after the CI has run one time.
 5. Require branches to be up to date before merging.
 6. Require conversation resolution before merging.

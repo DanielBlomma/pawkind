@@ -1,25 +1,26 @@
 # Deploy to staging (GCP)
 
 The workflow `.github/workflows/deploy.yml` deploys the web app and the API to Cloud Run after
-each green CI run of a push to `main`. Before that works, Daniel does the one-time setup below.
+each green CI run of a push to `main`. The API service also runs the AI draft worker of
+`services/workflows`. Before that works, Daniel does the one-time setup below.
 Until the three repo variables of step 9 exist, the workflow skips with a notice and does not fail.
 
 What the setup makes, all in `asia-southeast1` (Singapore):
 
 | Resource                           | Name                                        | Approximate cost       |
 | ---------------------------------- | ------------------------------------------- | ---------------------- |
-| Cloud Run services                 | `pawkind-web`, `pawkind-api` (0–2 instances) | low, pay per request   |
+| Cloud Run services                 | `pawkind-web` (0–2), `pawkind-api` (0–1 instances) | low, pay per request |
 | Cloud Run job (migrate and seed)   | `pawkind-migrate`                           | low, seconds per run   |
 | Cloud SQL for PostgreSQL 16        | `pawkind-staging` (db-f1-micro, 10 GB)      | about 10–12 USD/month  |
 | Artifact Registry (Docker)         | `pawkind`                                   | about 0.10 USD/GB      |
 | Cloud Storage bucket               | `PROJECT_ID-media`                          | low                    |
-| Private Cloud Storage bucket (step 11, optional) | `PROJECT_ID-models`            | almost zero            |
-| Secret Manager secret              | `pawkind-db-password`                       | low                    |
-| Service accounts                   | `pawkind-deployer`, `pawkind-run`, `pawkind-model-upload` (step 11) | free |
+| Private Cloud Storage bucket (step 12, optional) | `PROJECT_ID-models`            | almost zero            |
+| Secret Manager secrets             | `pawkind-db-password`, `gemini-api-key` (step 11, optional) | low |
+| Service accounts                   | `pawkind-deployer`, `pawkind-run`, `pawkind-model-upload` (step 12) | free |
 | Workload Identity Federation       | pool and provider `github`                  | free                   |
 | Budget alarm                       | 30 USD/month, e-mail at 50 %, 90 % and 100 % | free                   |
 
-No step writes a secret to the screen or to the repo. Only step 11c writes a key to a
+No step writes a secret to the screen or to the repo. Only step 12c writes a key to a
 temporary file, and deletes it. GitHub gets no key file: it
 logs in with Workload Identity Federation, and only from the deploy workflow on `main` of `DanielBlomma/pawkind`.
 
@@ -160,6 +161,7 @@ gh variable set GCP_SERVICE_ACCOUNT --repo "$REPO" --body "$DEPLOY_SA"
 | `GCP_PROJECT_ID`                 | the project id of step 1                                                     |
 | `GCP_WORKLOAD_IDENTITY_PROVIDER` | `projects/PROJECT_NUMBER/locations/global/workloadIdentityPools/github/providers/github` |
 | `GCP_SERVICE_ACCOUNT`            | `pawkind-deployer@PROJECT_ID.iam.gserviceaccount.com`                        |
+| `GEMINI_SECRET_EXISTS`           | optional: `true` after step 11                                               |
 
 ## 10. The first deploy
 
@@ -168,7 +170,36 @@ The next green CI run of a push to `main` deploys staging. To deploy now, open
 deploy is done, the summary of the run **Deploy staging** shows the staging URL. Put that URL
 in the section "Staging" of the README.
 
-## 11. The adoption model (optional)
+## 11. The model key of the AI draft (optional)
+
+The API service also runs the AI draft worker (B-81). Without a model key, the worker gives the
+template draft, and the deploy does not fail. The AI drafts use the Google Gemini API. To let the
+model select the draft, put the Gemini API key in Secret Manager. Set `PROJECT_ID` and `REPO` as
+in step 1 first.
+
+```sh
+export CLOUDSDK_CORE_PROJECT="$PROJECT_ID"
+export RUN_SA=pawkind-run@$PROJECT_ID.iam.gserviceaccount.com
+# Paste the key and push Enter. The terminal does not show it, and tr removes the white space.
+read -rs KEY && printf '%s' "$KEY" | tr -d '[:space:]' | gcloud secrets create gemini-api-key --data-file=-; unset KEY
+# Only the identity of Cloud Run can read the key.
+gcloud secrets add-iam-policy-binding gemini-api-key --member="serviceAccount:$RUN_SA" \
+  --role=roles/secretmanager.secretAccessor
+# This tells the deploy that the secret exists. The next deploy gives the key to the worker.
+gh variable set GEMINI_SECRET_EXISTS --repo "$REPO" --body true
+```
+
+The next green CI run of `main` deploys the key. To use a new key, add a version with
+`gcloud secrets versions add gemini-api-key --data-file=-` (the same `read` line as above), and
+then deploy again. To stop the model, run `gh variable delete GEMINI_SECRET_EXISTS --repo "$REPO"`:
+the next deploy removes the key from the API service.
+
+Cloud Run gives the key to the worker as `GEMINI_API_KEY`. Until B-89 changes the model call from OpenAI to
+Gemini, the worker does not use this key and gives the template draft. When the model fails, for
+example with HTTP 429 (no credits), the worker gives the template draft at once. The worker never
+writes the key to a log, an error or the data of a job.
+
+## 12. The adoption model (optional)
 
 The label "Needs extra help" needs the adoption model file. The file is trained on the
 competition data, so it stays private (`docs/competition.md`, section 10). It is never in git,
@@ -188,7 +219,7 @@ export UPLOAD_SA=pawkind-model-upload@$PROJECT_ID.iam.gserviceaccount.com
 export CLOUDSDK_CORE_PROJECT="$PROJECT_ID"
 ```
 
-### 11a. Make the private bucket, the upload account and the access
+### 12a. Make the private bucket, the upload account and the access
 
 `pawkind-run` (the API) and `pawkind-deployer` (the deploy finds the file) can only read.
 `pawkind-model-upload` can write in this bucket only, and has no other access.
@@ -203,13 +234,13 @@ gcloud storage buckets create "gs://$PROJECT_ID-models" --location="$REGION" \
     --member="serviceAccount:$DEPLOY_SA" --role=roles/storage.objectViewer > /dev/null \
   && gcloud storage buckets add-iam-policy-binding "gs://$PROJECT_ID-models" \
     --member="serviceAccount:$UPLOAD_SA" --role=roles/storage.objectAdmin > /dev/null \
-  && echo "11a OK" || echo "11a FAIL"
+  && echo "12a OK" || echo "12a FAIL"
 ```
 
 If an earlier run made the bucket or the account, the create command fails. Then run the
-remaining commands of 11a one at a time, and do 11b.
+remaining commands of 12a one at a time, and do 12b.
 
-### 11b. Check that the bucket is private
+### 12b. Check that the bucket is private
 
 The commands check that public access prevention is `enforced`, that uniform bucket-level
 access is on, that the three accounts have their role with no condition, and that the policy
@@ -229,13 +260,13 @@ ok = has(sys.argv[1], "roles/storage.objectViewer") and has(sys.argv[2], "roles/
     and has(sys.argv[3], "roles/storage.objectAdmin")
 sys.exit(0 if ok and not members & {"allUsers", "allAuthenticatedUsers"} else 1)' \
     "$RUN_SA" "$DEPLOY_SA" "$UPLOAD_SA" "$CHECK/policy.json" \
-  && echo "11b OK" || echo "11b FAIL: do not make the key"
+  && echo "12b OK" || echo "12b FAIL: do not make the key"
 [ -n "$CHECK" ] && rm -rf "$CHECK"
 ```
 
-### 11c. Give the upload key to the factory
+### 12c. Give the upload key to the factory
 
-Do this step only when 11b gives "11b OK". The key is a file for a short time only. Copy
+Do this step only when 12b gives "12b OK". The key is a file for a short time only. Copy
 its content to the factory with `/hemlighet GCP_UPLOAD_KEY`, and tell the factory your
 `PROJECT_ID`. Then the command deletes the local file. Do not put the key in the repo,
 in a GitHub variable or in a message.
@@ -247,7 +278,7 @@ KEYDIR=$(mktemp -d) && gcloud iam service-accounts keys create "$KEYDIR/key.json
 rm -rf "$KEYDIR"
 ```
 
-### 11d. What the factory does
+### 12d. What the factory does
 
 Each run of notebook 04 with the key runs `infra/upload-adoption-model.sh` at the end, in the
 image of `ml/Dockerfile`. Without
@@ -259,7 +290,7 @@ you the result. `SHA256` is the SHA-256 of the model file, thus each model has i
 a failed upload never changes an earlier model. The next deploy gives the API the two files of
 the folder of the committed manifest.
 
-### 11e. Turn off the model or the key
+### 12e. Turn off the model or the key
 
 To turn off the model, delete the two files. The next deploy then gives the API no model:
 
@@ -276,14 +307,24 @@ gcloud iam service-accounts keys delete KEY_ID --iam-account="$UPLOAD_SA"
 
 ## What each deploy does
 
-1. Builds the two images of the tested commit and pushes them to Artifact Registry.
+1. Builds the two images of the tested commit and pushes them to Artifact Registry. The API image
+   also has the AI draft worker of `services/workflows` (`services/api/start.sh` starts both).
 2. Runs the job `pawkind-migrate` (`migrate-and-seed.sh`): the newest schema and the demo fixtures.
-3. Deploys `pawkind-api`, then `pawkind-web` with `API_URL` set to the API.
+3. Deploys `pawkind-api` (the API and the worker, with the same database), then `pawkind-web` with
+   `API_URL` set to the API. The worker gets `GEMINI_API_KEY` from the secret `gemini-api-key` only
+   when the repo variable `GEMINI_SECRET_EXISTS` is `true` (step 11).
+   The API gets the adoption model from the private bucket only when the two files of step 12 are
+   there and private (`infra/adoption-model.sh`). Else it gets no model and shows no label.
 4. Runs `infra/smoke-check.sh`: `GET /health` of the API, and the English browse page must show
    campaigns, the Demo label and the simulation notice. The workflow fails when the check fails.
 
-Cloud Run gets the database password only from Secret Manager (`PGPASSWORD`). The workflow
-never reads it.
+Cloud Run gets the database password (`PGPASSWORD`) and the model key (`GEMINI_API_KEY`) only
+from Secret Manager. The workflow never reads them.
+
+The API service has no extra paid CPU (request-based billing, 0–1 instance). Cloud Run then
+gives the container CPU only while it handles a request. Thus the draft requests of the editor
+wait (max 3 s) while the worker does the job, and a new draft shows in a few seconds. The API has
+max 1 instance, so that the draft requests go to the instance of the worker that has the job.
 
 ## Stop staging
 

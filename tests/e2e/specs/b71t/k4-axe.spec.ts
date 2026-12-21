@@ -1,8 +1,9 @@
 import { expect } from "@playwright/test";
 
-import { optionValues, seriousAxeTargets } from "../axeSteps";
+import { seriousAxeTargets } from "../axeSteps";
 import { test } from "../consoleErrors";
 import { saveSettings, settingModes } from "../pages";
+import { setTheme, themes } from "../themes";
 import { labelGroups, labelText, locales, modelApp } from "./model";
 
 // K4 (B-71): no critical or serious axe issue on the pages with the label, in en and ms, in each theme, with no
@@ -16,11 +17,8 @@ for (const mode of settingModes) {
         const path = where === "Discover" ? "" : `/campaigns/${labelled[0].id}`;
         await page.goto(`${modelApp}/${locale}${path}`);
         await expect(page.getByText(labelText(locale), { exact: true }).first()).toBeVisible();
-        const themes = page.getByRole("banner").getByRole("combobox");
-        const values = await optionValues(themes);
-        expect(values.length).toBeGreaterThan(1);
-        for (const theme of values) {
-          await themes.selectOption(theme);
+        for (const theme of themes) {
+          await setTheme(page, theme);
           expect(await seriousAxeTargets(page), `theme ${theme}`).toEqual([]);
         }
       });

@@ -13,9 +13,9 @@ export async function readLocale(page: Page, locale: "en" | "ms", width: number)
   const text = await visibleText(page);
   // The Discover page starts with the campaign list, so its h1 is Browse.title.
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(messages[locale].Browse.title);
-  // The language links show each language in its own name on each page, and the shelter names are the same
+  // The language links (header and footer) show each language in its own name, and the shelter names are the same
   // in each language (for example "Island Animal Rescue"), so the checks below leave them out.
-  let otherText = text.replace(messages.en.Languages.en, "").replace(messages.ms.Languages.ms, "");
+  let otherText = text.replaceAll(messages.en.Languages.en, "").replaceAll(messages.ms.Languages.ms, "");
   for (const shelter of shelters) otherText = otherText.replaceAll(shelter.name, "");
   const result = { structure: await structure(page), text: otherText };
   if (process.env.BEVIS_DIR) {

@@ -23,25 +23,27 @@
   line-height: 1.75;
 }
 
-:root[data-view="simple"] .shell-bar {
+:root[data-view="simple"] .shell-header {
   flex-direction: column;
   align-items: flex-start;
 }
 
-:root[data-view="simple"] .shell-header {
-  grid-template-columns: 1fr;
-}
-
 :root[data-view="simple"] .shell-nav {
-  justify-self: stretch;
+  align-self: stretch;
 }
 
 :root[data-view="simple"] .shell-nav .shell-list {
   flex-direction: column;
+  align-items: stretch;
   gap: var(--pk-space-2);
 }
 
-:root[data-view="simple"] .shell-nav .shell-link {
+/* No negative margin here, so the targets of the rows do not touch. */
+:root[data-view="simple"] .shell-header .shell-link {
+  margin-block: 0;
+}
+
+:root[data-view="simple"] .shell-list > li > .shell-link:not(.shell-donate) {
   width: 100%;
   padding-inline: var(--pk-space-3);
   border: var(--pk-border-width) solid var(--pk-color-border);

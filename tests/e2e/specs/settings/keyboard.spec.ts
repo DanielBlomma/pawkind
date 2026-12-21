@@ -9,14 +9,12 @@ test("a keyboard user reaches the shell and each setting in order, with a visibl
   const expected = [
     "Skip to main content",
     "PawKind",
-    "English",
-    "Bahasa Melayu",
-    "Theme",
     "Discover",
     "For shelters",
     "For sponsors",
-    "Settings",
-    "Help",
+    "How it works",
+    "EN English",
+    "BM Bahasa Melayu",
     "Donate",
     ...labels,
   ];
