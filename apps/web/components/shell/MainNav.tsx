@@ -2,8 +2,9 @@
 
 import { useLocale, useTranslations } from "next-intl";
 
-import { Link, usePathname } from "../../i18n/navigation";
+import { usePathname } from "../../i18n/navigation";
 import { LanguageNav } from "./LanguageNav";
+import { ShellLink } from "./ShellLink";
 
 /** The pages of the main navigation, without the locale prefix. The label key is the same as the page name. */
 const mainPages = [
@@ -25,9 +26,9 @@ export function MainNav() {
       <ul className="shell-list">
         {mainPages.map(({ key, href }) => (
           <li key={key}>
-            <Link href={href} className="shell-link" aria-current={pathname === href ? "page" : undefined}>
+            <ShellLink href={href} className="shell-link" aria-current={pathname === href ? "page" : undefined}>
               {t(`Nav.${key}`)}
-            </Link>
+            </ShellLink>
           </li>
         ))}
         <li>
