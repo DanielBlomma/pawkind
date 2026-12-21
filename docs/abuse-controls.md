@@ -1,0 +1,54 @@
+# Abuse controls
+
+PawKind has no real money and no automatic rejection (#2107). The controls below slow down abuse.
+They never decide about a campaign: only the moderator rejects (B-26).
+
+## Rate limits (B-33)
+
+The API limits the requests of one client on the endpoints that need no login. All limits are in
+`LIMITS` in `services/api/app/rate_limit.py`. A request above a limit gets `429 Too Many Requests`
+with a `Retry-After` header (seconds) and changes no data. The web app then shows "Too many …
+Wait, and try again later." in the form, as an alert that a screen reader announces.
+
+| Limit         | Endpoint                          | Count | Window     | Reason |
+| ------------- | --------------------------------- | ----- | ---------- | ------ |
+| `login`       | `POST /auth/login`, per address   | 30    | 15 minutes | Stops one client that tries many emails. A shelter member logs in some times a day. |
+| `login_email` | `POST /auth/login`, per email     | 10    | 15 minutes | Stops many password tries for one account from many addresses. A person who forgot the password stops before 10 tries. |
+| `signup`      | `POST /auth/signup`, per address  | 10    | 1 hour     | Stops a script that makes many shelter accounts for the review queue. A shelter signs up one time. |
+| `donation`    | `POST /donations`, per address    | 60    | 10 minutes | Stops a script that adds false progress to a campaign (B-21). A donor gives one or two times. |
+| `report`      | `POST /campaigns/{id}/reports`, per address | 20 | 1 hour | Stops a flood of reports in the review queue. A user reports one or two campaigns. |
+
+The counts per address are high, because a mobile network in Malaysia can give one address to
+many users (carrier-grade NAT). A login counts in both login limits, and the wait of a refused
+request is the longest wait of the full limits. A refused request adds no count. A request with
+a body that is not valid (422) does not count.
+
+### How the API counts
+
+- Each limit counts in a fixed window: the first request starts the window, and the count starts
+  again when the window ends.
+- The counts are in the PostgreSQL table `rate_limit_counts`, so a restart or a second instance of
+  the API keeps them. The table keeps only a SHA-256 of the limit name and the address or the
+  email, never the address or the email. Each accepted request deletes up to 100 expired rows.
+- An IPv6 client is its /64 network, because one device can use each address of its /64.
+- `RATE_LIMIT_FACTOR` (default 1) multiplies each count. The e2e run sets 1000
+  (`tests/e2e/limits.ts`), because all its requests come from 127.0.0.1. The API tests set low
+  limits with `tests/api/limits.py`.
+
+### The address of the client
+
+The browser never calls the API. The web app calls the API from the server, with the server
+actions `logIn`, `signUp` (`lib/authPost.ts`), `recordDonation` and `reportCampaign`. Without help,
+the API sees the address of the web server for each user. Thus:
+
+1. The web server takes the address of the browser from the last `X-Forwarded-For` entry
+   (`apps/web/lib/clientHeaders.ts`). On Cloud Run, the Google front end adds this entry; a client
+   can write only the entries before it. `next start` sets the header when it is missing.
+2. The web server sends `X-Client-Address` and `X-Web-Server-Proof` to the API.
+3. The API accepts `X-Client-Address` only when `X-Web-Server-Proof` is equal to its environment
+   variable `WEB_SERVER_PROOF`. Else it uses the address of the direct client: on Cloud Run
+   (`K_SERVICE` is set) the last `X-Forwarded-For` entry, elsewhere the socket address.
+
+Both Cloud Run services get `WEB_SERVER_PROOF` from the Secret Manager secret
+`pawkind-web-server-proof` (`docs/deploy.md`, step 12). Without the secret, the API counts all users
+of the web app as one client. Locally, without the secret, all requests come from one address.

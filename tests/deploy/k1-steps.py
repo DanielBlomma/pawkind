@@ -1,4 +1,4 @@
-"""B-25 criterion 1 and B-81 criteria 1 and 3: the steps of the deploy job in .github/workflows/deploy.yml, with mock gh, gcloud and docker.
+"""B-25 criterion 1, B-81 criteria 1 and 3, and the B-33 web server proof: the steps of the deploy job in .github/workflows/deploy.yml, with mock gh, gcloud and docker.
 
 The test runs each "run" step as GitHub does (bash -e, GITHUB_ENV, GITHUB_OUTPUT) and stops at the first failed
 step. The mocks write each command to a log. The smoke check is the real infra/smoke-check.sh against the running
@@ -36,9 +36,11 @@ EXPR = {
     "github.event.workflow_run.head_sha": SHA,
     "github.token": "dummy",
     "vars.GEMINI_SECRET_EXISTS": "",
+    "vars.WEB_SERVER_PROOF_EXISTS": "",
 }
 DB_SECRET = "PGPASSWORD=pawkind-db-password:latest"
 KEY_SECRET = "GEMINI_API_KEY=gemini-api-key:latest"
+PROOF_REF = "WEB_SERVER_PROOF=pawkind-web-server-proof:latest"
 
 
 def expand(value):
@@ -56,9 +58,10 @@ def read_pairs(path):
     return dict(line.split("=", 1) for line in lines if "=" in line)
 
 
-def run_job(tmp, main_sha=SHA, gh_fail="", migrate_exit="0", web=WEB, gemini=""):
+def run_job(tmp, main_sha=SHA, gh_fail="", migrate_exit="0", web=WEB, gemini="", proxy=""):
     """Runs the deploy job. Gives (success, the logged commands, the step summary)."""
     EXPR["vars.GEMINI_SECRET_EXISTS"] = gemini
+    EXPR["vars.WEB_SERVER_PROOF_EXISTS"] = proxy
     tmp = Path(tmp)
     mock = tmp / "bin"
     mock.mkdir(exist_ok=True)
@@ -118,7 +121,7 @@ def same_database(migrate, api):
     return same and password == [DB_SECRET] and DB_SECRET in a.get("--set-secrets", "").split(",")
 
 
-def check_full(calls, summary, secrets=DB_SECRET):
+def check_full(calls, summary, api_refs=DB_SECRET, web_flags="--clear-secrets"):
     reg = "asia-southeast1-docker.pkg.dev/proj-x/pawkind"
     web_img, api_img = f"{reg}/web:{SHA}", f"{reg}/api:{SHA}"
     order = [
@@ -139,16 +142,19 @@ def check_full(calls, summary, secrets=DB_SECRET):
     if "--execute-now --wait" not in migrate or "/app/migrate-and-seed.sh" not in migrate:
         problems.append("the migrate job does not run and wait")
     api = calls[places[6]] if places[6] >= 0 else ""
-    if not api.endswith(f"--set-secrets {secrets}"):
-        problems.append(f"the API does not get exactly the secrets {secrets}")
+    if not api.endswith(f"--set-secrets {api_refs}"):
+        problems.append(f"the API does not get exactly the Secret Manager refs {api_refs}")
     if "--min-instances 0 --max-instances 1 " not in api:
         problems.append("the API (and its worker) is not min 0 and max 1 instance")
     if "cpu-throttling" in api:
         problems.append("the API deploy changes the CPU throttling (the local proof of criterion 2 has no throttling)")
     if not same_database(migrate, api):
         problems.append("the API and the worker do not use the database of the migrate job")
-    if f"API_URL={API}" not in (calls[places[7]] if places[7] >= 0 else ""):
+    web = calls[places[7]] if places[7] >= 0 else ""
+    if f"API_URL={API}" not in web:
         problems.append("the web app does not get API_URL of the API")
+    if not web.endswith(f"--set-env-vars API_URL={API} {web_flags}"):
+        problems.append(f"the web app does not end with {web_flags}")
     if f"Staging: {WEB} (API: {API}), commit {SHA}" not in summary:
         problems.append("the summary has no staging URL")
     return problems
@@ -187,6 +193,11 @@ results = [
     case("GEMINI_SECRET_EXISTS=true: the API and the worker get GEMINI_API_KEY from Secret Manager", True,
          lambda c, s: check_full(c, s, f"{DB_SECRET},{KEY_SECRET}"), gemini="true"),
     case("GEMINI_SECRET_EXISTS=yes (not true): no model key, the deploy does not fail", True, check_full, gemini="yes"),
+    case("WEB_SERVER_PROOF_EXISTS=true: the API and the web app get WEB_SERVER_PROOF from Secret Manager", True,
+         lambda c, s: check_full(c, s, f"{DB_SECRET},{PROOF_REF}", f"--set-secrets {PROOF_REF}"), proxy="true"),
+    case("both: the API gets the database password, the model key and the web server proof", True,
+         lambda c, s: check_full(c, s, f"{DB_SECRET},{KEY_SECRET},{PROOF_REF}", f"--set-secrets {PROOF_REF}"),
+         gemini="true", proxy="true"),
     case("old commit (main is newer): no build and no deploy", True, no_cloud, main_sha="2" * 40),
     case("gh cannot read main: the job fails with no deploy", False, no_cloud, gh_fail="1"),
     case("migration fails: the job fails, no service deploy", False, no_service_deploy, migrate_exit="1"),
