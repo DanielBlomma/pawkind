@@ -70,3 +70,12 @@ def test_without_cloud_run_a_forwarded_address_is_not_a_new_client(
     monkeypatch.delenv("K_SERVICE", raising=False)
     first, second = forwarded("203.0.113.1"), forwarded("203.0.113.2")
     assert two_donations(client, first, second) == 429
+
+
+def test_an_ipv4_mapped_address_is_its_ipv4_address(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    set_limit(monkeypatch, "donation", 1)
+    monkeypatch.setenv("WEB_SERVER_PROOF", WEB_SERVER)
+    assert two_donations(client, from_web("::ffff:203.0.113.1"), from_web("203.0.113.1")) == 429
+    assert donate_as(client, from_web("::ffff:203.0.113.2")) == 201
