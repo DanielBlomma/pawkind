@@ -18,6 +18,6 @@ export async function checkEachTheme(page: Page) {
     expect.soft(await page.evaluate(cutFileFields), where).toEqual([]);
     expect.soft(await page.evaluate(overlaps), where).toEqual([]);
     expect.soft(await page.evaluate(imageFaults), where).toEqual([]);
-    expect.soft(await page.evaluate(smallTargets), where).toEqual([]);
+    expect.soft(await page.evaluate(smallTargets, "body"), where).toEqual([]);
   }
 }
