@@ -299,8 +299,8 @@ file name with no wildcard and no folder), and deletes only these two objects. O
 models in the bucket do not change. The next deploy then gives the API no model:
 
 ```sh
-read -r SHA FILE < <(curl -fsSL "https://raw.githubusercontent.com/$REPO/main/ml/models/adoption-manifest.json" \
-  | python3 -c 'import json, re, sys; m = json.load(sys.stdin); sha, name = m["sha256"], m["file"]
+MANIFEST=$(curl -fsSL "https://raw.githubusercontent.com/$REPO/main/ml/models/adoption-manifest.json") \
+  && read -r SHA FILE < <(printf '%s' "$MANIFEST" | python3 -c 'import json, re, sys; m = json.load(sys.stdin); sha, name = m["sha256"], m["file"]
 ok = re.fullmatch("[0-9a-f]{64}", sha) and re.fullmatch(r"[A-Za-z0-9._-]+[.]weights[.]json", name)
 sys.exit("The manifest is not valid. Nothing is deleted.") if not ok else print(sha, name)') \
   && gcloud storage rm "gs://$PROJECT_ID-models/adoption/$SHA/$FILE" \
