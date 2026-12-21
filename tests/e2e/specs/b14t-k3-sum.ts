@@ -1,6 +1,7 @@
 import { expect, type Page } from "@playwright/test";
 
 import { card } from "./b14";
+import { seeAllCards } from "./seeAll";
 import { main, milo, texts, type Loc } from "./b14t";
 
 /** The amount in a money text such as "RM 1,050.50". */
@@ -14,7 +15,8 @@ export async function raisedTexts(page: Page, locale: Loc) {
   const money = await main(page).locator(".campaign-money").innerText();
   const progress = await main(page).locator(".campaign-progress-text").innerText();
   await page.goto(`/${locale}`);
-  const discover = await main(page).locator("li").filter({ hasText: milo.name[locale] }).locator(".card-amount").innerText();
+  await seeAllCards(page);
+  const discover = await main(page).locator("li").filter({ hasText: milo.name[locale] }).locator(".card-amount").textContent();
   return { dashboard, money, progress, discover };
 }
 

@@ -9,7 +9,7 @@ export async function raised(page: Page, name?: string) {
   const cards = page.locator("#campaigns .browse-card");
   await expect(cards).toHaveCount(8);
   const names = await cards.getByRole("heading").allInnerTexts();
-  const texts = await cards.locator(".card-amount").allInnerTexts();
+  const texts = await cards.locator(".card-amount").allTextContents();
   for (const width of process.env.BEVIS_DIR && name ? [1280, 390] : []) {
     await page.setViewportSize({ width, height: 900 });
     await page.locator("#campaigns").screenshot({ path: `${process.env.BEVIS_DIR}/${name}-${width}.png` });
