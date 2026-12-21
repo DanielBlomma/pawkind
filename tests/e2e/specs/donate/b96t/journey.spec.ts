@@ -1,14 +1,20 @@
-import { expect } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 
 import { seedAgain } from "../../b20t/db";
 import { input } from "../../b16/input";
 import { messages } from "../../campaignText";
 import { test } from "../../consoleErrors";
-import { findCoco, giveToCoco } from "./give";
+import { giveToCoco, openCoco } from "./give";
+
+/** A proof picture (the receipt, or the list of Discover), only with BEVIS_DIR. */
+const shot = async (page: Page, name: string, list = false) => {
+  const path = `${process.env.BEVIS_DIR}/${name}`;
+  if (process.env.BEVIS_DIR) await (list ? page.locator("#campaigns").screenshot({ path }) : page.screenshot({ path, fullPage: true }));
+};
 
 // B-96 criterion 4: the donation journey from Discover in en (keyboard, 1280) and ms (touch, 390). Coco is at its
 // target (RM 400 of RM 400). A campaign does not close at its target (#2827): two gifts of RM 20 give RM 440.
-// Project "donations": the test records donations, and the demo data is reset after each test.
+// Project "donations": it records donations, and the demo data is reset after each test.
 test.afterEach(seedAgain);
 
 const runs = [
@@ -28,7 +34,11 @@ for (const { locale, width, touch } of runs) {
       const first = await giveToCoco(page, use, locale, 400);
       const second = await giveToCoco(page, use, locale, 420);
       expect(second).not.toBe(first);
-      await findCoco(page, use, locale, 440);
+      await shot(page, `k4-receipt-${width}.png`);
+      await openCoco(page, use, locale, 440);
+      await page.goBack();
+      await expect(page.locator(".browse-list > li").filter({ hasText: "Coco" })).toBeVisible();
+      await shot(page, `k4-${width}.png`, true);
     });
   });
 }

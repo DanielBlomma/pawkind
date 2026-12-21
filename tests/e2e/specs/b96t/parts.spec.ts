@@ -10,9 +10,9 @@ import { parts } from "./parts";
 import { partShots } from "./shots";
 
 // B-96 criteria 1 and 2: each part of Discover against the same part of the artifact snapshot, at 1280 and 390, with
-// the API data masked as in the picture test. The whole-page limit of 2 % can hide a part that is very different, so
-// each part has its own limit of 2 %. Each pixel with a colour change counts, also an anti-aliased pixel.
-const limit = 2;
+// the API data masked. A whole-page limit can hide one part that is very different, so each part has a 2 % limit.
+// Each pixel with a colour change counts, also an anti-aliased pixel.
+const limit = 0.02;
 
 for (const width of [1280, 390]) {
   test.describe(`width ${width}`, () => {
@@ -30,11 +30,10 @@ for (const width of [1280, 390]) {
       await copyFields(page, fields);
       const app = await partShots(page, "app");
       const ratios: Record<string, number> = {};
-      for (const [i, { name }] of parts.entries()) {
-        ratios[name] = Math.round((await diffRatio(page, art[i], app[i])) * 10000) / 100;
-        info.annotations.push({ type: name, description: `${ratios[name]} % different pixels` });
-      }
-      console.log(`width ${width}, % different pixels: ${JSON.stringify(ratios)}`);
+      for (const [i, { name }] of parts.entries()) ratios[name] = await diffRatio(page, art[i], app[i]);
+      const report = Object.entries(ratios).map(([name, ratio]) => `${name} ${(ratio * 100).toFixed(2)} %`);
+      info.annotations.push({ type: "different pixels", description: report.join(", ") });
+      console.log(`width ${width}, different pixels: ${report.join(", ")}`);
       for (const [name, ratio] of Object.entries(ratios)) expect.soft(ratio, name).toBeLessThanOrEqual(limit);
     });
   });

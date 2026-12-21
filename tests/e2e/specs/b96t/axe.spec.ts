@@ -1,7 +1,7 @@
 import { expect } from "@playwright/test";
 
 import { seriousAxeTargets } from "../axeSteps";
-import { chip } from "../b7/steps";
+import { chip, countText } from "../b7/steps";
 import { test } from "../consoleErrors";
 import { seeAllCards } from "../seeAll";
 import { setTheme, themes } from "../themes";
@@ -15,10 +15,15 @@ for (const locale of ["en", "ms"] as const) {
       await page.goto(`/${locale}`);
       const states = {
         first: async () => {},
-        chip: () => chip(page, locale, "medical").click(),
+        chip: async () => {
+          await chip(page, locale, "medical").click();
+          await expect(page.getByRole("status")).toHaveText(countText(locale, 3, "medical"));
+        },
         all: async () => {
           await chip(page, locale, "").click();
+          await expect(page.getByRole("status")).toHaveText(countText(locale, 8));
           await seeAllCards(page);
+          await expect(page.locator(".browse-list > li")).toHaveCount(8);
         },
       };
       for (const [state, open] of Object.entries(states)) {

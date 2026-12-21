@@ -21,14 +21,3 @@ export function stops(page: Page, locale: Locale, cardNames: string[]) {
     main.locator(".closing-action"),
   ];
 }
-
-/** The focus ring of the focused element: visible (an outline of 2 px or more, or a box shadow) and inside the page. */
-export function ring() {
-  const e = document.activeElement as HTMLElement;
-  const style = getComputedStyle(e);
-  const width = style.outlineStyle === "none" ? 0 : parseFloat(style.outlineWidth);
-  const out = width + Math.max(0, parseFloat(style.outlineOffset) || 0);
-  const box = e.getBoundingClientRect();
-  const inside = box.left - out >= 0 && box.right + out <= document.documentElement.clientWidth;
-  return { visible: width >= 2 || style.boxShadow !== "none", inside };
-}
