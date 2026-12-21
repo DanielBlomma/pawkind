@@ -98,6 +98,8 @@ def decide_campaign(
     if action == "reject":
         campaign.status = "rejected"
     elif campaign.status == "in_review":
+        # Before the check, because a public campaign page has the published time.
+        campaign.published_at = session.scalar(select(func.now()))
         if not _complete(session, campaign):
             raise Incomplete(slug)
         campaign.status = "published"
