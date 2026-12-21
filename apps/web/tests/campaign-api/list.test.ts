@@ -17,7 +17,7 @@ test("the list asks GET /campaigns with the locale and only the filters that hav
   const views = await fetchCampaigns({ ...noFilters, query: "zed food", cause: "food" }, "ms");
   expect(fetchMock.mock.calls[0][0]).toBe("http://api.test/campaigns?locale=ms&q=zed+food&cause=food");
   expect(fetchMock.mock.calls[0][1]).toMatchObject({ cache: "no-store" });
-  expect(views).toEqual([{ campaign: { id: "zed-food", name: item.name, cause: "food" }, animal, shelter, labels: [] }]);
+  expect(views).toEqual([{ campaign: { id: "zed-food", name: item.name, cause: "food" }, animal, shelter }]);
 });
 
 test.each([500, 422, 404])("a status %i gives null", async (status) => {

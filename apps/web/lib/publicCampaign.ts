@@ -29,8 +29,11 @@ export type DetailView = PublicView<DetailCampaign>;
 /** A campaign as the API gives it: the animal and the shelter are in the campaign. */
 export type ApiCampaign<C extends CardCampaign> = C & { animal: PublicAnimal; shelter: Shelter };
 
-/** The view of an API campaign, with its labels at the time now (ms). A list gives the same now to each campaign. */
-export function toView<C extends CardCampaign>({ animal, shelter, ...rest }: ApiCampaign<C>, now: number): PublicView<C> {
-  const campaign = rest as unknown as C;
-  return { campaign, animal, shelter, labels: campaignLabels(campaign, now) };
+export function toView<C extends CardCampaign>({ animal, shelter, ...campaign }: ApiCampaign<C>): PublicView<C> {
+  return { campaign: campaign as unknown as C, animal, shelter };
+}
+
+/** The view with the labels of its campaign at the time now (ms). Read now after the API answers (B-73). */
+export function withLabels<V extends PublicView>(view: V, now: number): V {
+  return { ...view, labels: campaignLabels(view.campaign, now) };
 }

@@ -1,21 +1,25 @@
 import { cleanup, within } from "@testing-library/react";
 import { afterEach, expect, test } from "vitest";
 
-import type { LabelKey } from "../../lib/campaignLabels";
+import type { CardCampaign } from "../../lib/publicCampaign";
 import { api, renderDiscover } from "../discover/page";
 import { view } from "../extra-help/views";
 
-// B-73 K4: no label changes the sequence of the campaigns or hides a campaign. The API order has the campaigns with
-// the most labels last and a campaign with no label first.
+// B-73 K4: no label changes the sequence of the campaigns or hides a campaign. The API order has the campaign with no
+// label first and the campaigns with the most labels last.
 afterEach(cleanup);
 
-const labelled = (id: string, labels: LabelKey[]) => ({ ...view(id), labels });
+const now = new Date().toISOString();
+const data = (id: string, campaign: Partial<CardCampaign>) => {
+  const base = view(id);
+  return { ...base, campaign: { ...base.campaign, verified: false, raised: 0, target: 100, ...campaign } };
+};
 const list = [
-  labelled("e", []),
-  labelled("d", ["new"]),
-  labelled("c", ["verifiedNeed", "new"]),
-  labelled("b", ["almostThere", "verifiedNeed", "new"]),
-  labelled("a", ["needsExtraHelp", "almostThere", "verifiedNeed", "new"]),
+  data("e", {}),
+  data("d", { published_at: now }),
+  data("c", { verified: true, published_at: now }),
+  data("b", { raised: 80, verified: true, published_at: now }),
+  data("a", { needs_extra_help: true, raised: 90, verified: true, published_at: now }),
 ];
 
 test.each(["en", "ms"] as const)("in %s, Discover shows each campaign of the API in its order", async (locale) => {

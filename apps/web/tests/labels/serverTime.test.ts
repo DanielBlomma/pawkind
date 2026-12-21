@@ -1,38 +1,35 @@
 // @vitest-environment node
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
-import { fetchCampaign, fetchCampaigns } from "../../lib/campaignApi";
 import { noFilters } from "../../lib/campaigns";
-import { stubFetch } from "../campaign-api/fetchStub";
+import { labelledCampaign } from "../../lib/labelledCampaign";
+import { searchCampaigns } from "../../lib/searchCampaigns";
+import { item, published, stubApi } from "./publishedApi";
 
-// B-73: the server gives the labels from one time for the full list, so two campaigns with the same data get the same
-// labels, also when the clock passes the 7-day limit during the map.
+// B-73: the server reads the clock after the API answer, and one time gives the labels of each campaign of a list.
 beforeEach(() => vi.stubEnv("API_URL", "http://api.test"));
 afterEach(() => {
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
 
-const published = Date.parse("2026-12-14T12:00:00Z");
-const limit = published + 7 * 24 * 60 * 60 * 1000;
-const animal = { id: "a1", name: "Zed", species: "dog", image: "/demo/dog.svg" };
-const shelter = { id: "s1", name: "Test Shelter", location: "johor" };
-const item = (id: string) => ({
-  id, verified: true, raised: 80, target: 100, needs_extra_help: false,
-  published_at: new Date(published).toISOString(), animal, shelter,
+const all = ["almostThere", "verifiedNeed", "new"];
+
+test("a campaign that becomes public during the list request gets New", async () => {
+  stubApi([item("a"), item("b")], published - 1000, published + 1000);
+  const views = await searchCampaigns(noFilters, "en");
+  expect(views!.map((view) => view.labels)).toEqual([all, all]);
 });
 
-test("each campaign of a list gets its labels from the same time", async () => {
-  let clock = limit;
-  vi.spyOn(Date, "now").mockImplementation(() => clock++);
-  stubFetch(200, [item("a"), item("b"), item("c")]);
-  const views = await fetchCampaigns(noFilters, "en");
-  expect(views!.map((view) => view.labels)).toEqual(Array(3).fill(["almostThere", "verifiedNeed", "new"]));
+test("each campaign of a list gets its labels from the same time at the 7-day limit", async () => {
+  const clock = stubApi([item("a"), item("b"), item("c")], 0, published + 7 * 24 * 60 * 60 * 1000);
+  clock.tick = true;
+  const views = await searchCampaigns(noFilters, "en");
+  expect(views!.map((view) => view.labels)).toEqual([all, all, all]);
 });
 
-test("the campaign page gets its labels from the server time", async () => {
-  vi.spyOn(Date, "now").mockReturnValue(limit + 1);
-  stubFetch(200, item("a"));
-  const view = await fetchCampaign("a");
-  expect(view !== null && view !== "not-found" && view.labels).toEqual(["almostThere", "verifiedNeed"]);
+test("the campaign page gets New when the campaign becomes public during the request", async () => {
+  stubApi(item("a"), published - 1000, published + 1000);
+  const view = await labelledCampaign("a");
+  expect(view !== null && view !== "not-found" && view.labels).toEqual(all);
 });

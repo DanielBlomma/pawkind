@@ -21,7 +21,7 @@ const renderPage = async (locale: "en" | "ms") =>
 test("the browse page shows the campaigns of the API, not the fixture", async () => {
   fetchCampaigns.mockResolvedValue([apiView]);
   await renderPage("ms");
-  expect(fetchCampaigns).toHaveBeenCalledWith({ query: "", species: "", location: "", cause: "" }, "ms", expect.any(Number));
+  expect(fetchCampaigns).toHaveBeenCalledWith({ query: "", species: "", location: "", cause: "" }, "ms");
   expect(document.querySelector(".browse-count")?.textContent).toBe("1 kempen dijumpai");
   expect(screen.getByRole("link", { name: "Kempen API sahaja" })).toBeDefined();
   expect(screen.queryByRole("link", { name: "Vaksin untuk Milo" })).toBeNull();
