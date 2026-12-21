@@ -1,5 +1,6 @@
 import { expect } from "@playwright/test";
 
+import { scrollThrough, watchRequests } from "../b51/requests";
 import { checkEachTheme } from "../b51t/checks";
 import { test } from "../consoleErrors";
 import { saveSettings, settingModes } from "../pages";
@@ -10,17 +11,16 @@ import { seeAllCards } from "../seeAll";
 for (const width of [390, 320]) {
   for (const locale of ["ms", "en"]) {
     for (const mode of settingModes) {
-      test(`/${locale} at ${width} (${mode.name}): Discover has a full layout`, async ({ page }) => {
+      test(`/${locale} at ${width} (${mode.name}): Discover has a full layout`, async ({ page, baseURL }) => {
+        const { pending } = watchRequests(page, new URL(baseURL ?? "").origin);
         await page.setViewportSize({ width, height: 800 });
         await saveSettings(page, mode.storage);
         await page.goto(`/${locale}`);
         await seeAllCards(page);
         await expect(page.locator(".browse-list > li")).toHaveCount(8);
         // Each lazy image loads before the checks.
-        await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-        await page.waitForLoadState("networkidle");
+        await scrollThrough(page, pending);
         await page.evaluate(() => document.fonts.ready);
-        await page.evaluate(() => window.scrollTo(0, 0));
         await checkEachTheme(page);
       });
     }
