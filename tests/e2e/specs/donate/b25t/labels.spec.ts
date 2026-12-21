@@ -1,15 +1,10 @@
-import { expect, type Page } from "@playwright/test";
+import { expect } from "@playwright/test";
 
 import { test } from "../../consoleErrors";
 import { seeAllCards } from "../../seeAll";
+import { shot, text } from "./labelTexts";
 
-// B-25 K3: start the images on E2E_PORT_BASE (web) and +1 (API) first. Run with --no-deps.
-const text = {
-  en: { notice: "All payments are simulated.", confirm: "Confirm simulated donation", sim: "Simulated", pay: "Payment" },
-  ms: { notice: "Semua bayaran ialah simulasi.", confirm: "Sahkan derma simulasi", sim: "Simulasi", pay: "Pembayaran" },
-};
-const shot = (page: Page, name: string) => page.screenshot({ path: `../../.orkestern/bevis/${name}.png`, fullPage: true });
-
+// B-25 K3: start the images on E2E_PORT_BASE (web) and +1 (API). Run with --no-deps.
 for (const locale of ["en", "ms"] as const) {
   for (const width of [1280, 390]) {
     test(`${locale} ${width}: Discover, campaign and receipt show Demo and Simulated`, async ({ page }) => {
@@ -18,7 +13,7 @@ for (const locale of ["en", "ms"] as const) {
       await page.goto(`/${locale}`);
       await seeAllCards(page);
       const cards = page.locator(".browse-card");
-      await expect(cards.first()).toBeVisible();
+      await expect(cards).toHaveCount(8);
       for (const card of await cards.all()) await expect(card.locator(".demo-label:visible")).toHaveText("Demo");
       await expect(page.getByRole("contentinfo")).toContainText(t.notice);
       await shot(page, `k3-${locale}-discover-${width}`);

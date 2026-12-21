@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 
+import { imageBox } from "./b42/imageBox";
 import { seeAllCards } from "./seeAll";
 
 // B-42: the image box shows the full demo drawing. The drawings have the viewBox 0 0 160 90.
@@ -23,28 +24,7 @@ for (const width of widths) {
         // The browse images load lazily, so each image must come into view first.
         await image.scrollIntoViewIfNeeded();
         await expect(image).toHaveJSProperty("complete", true);
-        const result = await image.evaluate((element: HTMLImageElement) => {
-          const box = element.getBoundingClientRect();
-          // An ancestor that hides its overflow must hold the full image box.
-          const clipped = [];
-          for (let parent = element.parentElement; parent; parent = parent.parentElement) {
-            if (getComputedStyle(parent).overflow === "visible") continue;
-            const area = parent.getBoundingClientRect();
-            const inside =
-              box.left >= area.left - 0.5 &&
-              box.top >= area.top - 0.5 &&
-              box.right <= area.right + 0.5 &&
-              box.bottom <= area.bottom + 0.5;
-            if (!inside) clipped.push(parent.tagName);
-          }
-          return {
-            loaded: element.naturalWidth > 0,
-            ratio: box.width / box.height,
-            fit: getComputedStyle(element).objectFit,
-            insidePage: box.left >= -0.5 && box.right <= document.documentElement.clientWidth + 0.5,
-            clipped,
-          };
-        });
+        const result = await image.evaluate(imageBox);
         expect(result.loaded).toBe(true);
         // The box has the ratio of the viewBox and fills it without a crop, so no part of the drawing is cut.
         expect(Math.abs(result.ratio / drawingRatio - 1)).toBeLessThan(0.01);

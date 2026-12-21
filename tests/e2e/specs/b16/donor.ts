@@ -25,7 +25,7 @@ export async function donor(page: Page, use: Input) {
   await expect(main).toContainText("Simulated payment – no real money moves");
   await use.press(main.getByRole("button", { name: "Confirm simulated donation" }));
 
-  // Since B-21 the reference is the uuid of the API record, also the storage key.
+  // Since B-21 the reference is the uuid of the API record.
   const ref = await receiptRef(page, "rimau-eye-treatment");
   await expect(row(page, "Amount")).toHaveText("RM 20");
   await expect(row(page, "Campaign")).toHaveText("Eye treatment for Rimau");
