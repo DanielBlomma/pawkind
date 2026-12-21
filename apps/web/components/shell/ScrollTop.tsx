@@ -1,17 +1,27 @@
 "use client";
 
-import { useLayoutEffect } from "react";
+import { useEffect, useLayoutEffect } from "react";
 
 import { usePathname } from "../../i18n/navigation";
 import { opening } from "./ShellLink";
 
-/** When the page of a shell link shows, it starts at the top. Other navigations keep the scroll of Next.js. */
+/**
+ * When the page of a shell link shows, it starts at the top. The next path change uses the request, and Back or
+ * Forward clears it, so the browser keeps the scroll position of that page.
+ */
 export function ScrollTop() {
   const pathname = usePathname();
+  useEffect(() => {
+    const clear = () => {
+      opening.path = null;
+    };
+    window.addEventListener("popstate", clear);
+    return () => window.removeEventListener("popstate", clear);
+  }, []);
   useLayoutEffect(() => {
-    if (opening.path !== pathname) return;
+    const path = opening.path;
     opening.path = null;
-    window.scrollTo({ top: 0, behavior: "instant" });
+    if (path === pathname) window.scrollTo({ top: 0, behavior: "instant" });
   }, [pathname]);
   return null;
 }
