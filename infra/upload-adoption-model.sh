@@ -2,10 +2,8 @@
 # B-86: the factory uploads the adoption model file and its manifest to gs://$PROJECT_ID-models/adoption/SHA256/ (#2924).
 # Each pair has its own folder, named by the SHA-256 of the model file. Thus a failed upload never changes an earlier pair.
 # GCP_UPLOAD_KEY is the JSON key of pawkind-model-upload (objectAdmin on that bucket only). The script never prints it.
-# Do it only after Daniel's check 11b (docs/deploy.md) gave "11b OK". Run it from the repo root in the gcloud image:
-#   tar -c infra/upload-adoption-model.sh ml/models/adoption-manifest.json -C MODEL_DIR MODEL_FILE_NAME \
-#     | docker run -i --rm -e GCP_UPLOAD_KEY -e PROJECT_ID gcr.io/google.com/cloudsdktool/google-cloud-cli:slim \
-#       bash -c 'mkdir /w && cd /w && tar -x && bash infra/upload-adoption-model.sh MODEL_FILE_NAME'
+# Do it only after Daniel's check 11b (docs/deploy.md) gave "11b OK". The last cell of notebook 04 runs it from the
+# repo root (ml/notebooks/adoption_upload.py), in the image of ml/Dockerfile, which has python3, gcloud and curl.
 # Before the upload: the local SHA-256, and an anonymous list and read must get 401 or 403.
 # After the upload: the two files read back must agree, and an anonymous read of each must get 401 or 403.
 set -uo pipefail
@@ -37,11 +35,11 @@ private "bucket list" "$url/storage/v1/b/$bucket/o"
 private "model file before the upload" "$url/$dir/$file"
 
 umask 077
-work=$(mktemp -d)
+work=$(mktemp -d) && [ -d "$work" ] || fail "no temporary folder"
 trap 'rm -rf "$work"' EXIT
-printf '%s' "$GCP_UPLOAD_KEY" > "$work/key.json"
+printf '%s' "$GCP_UPLOAD_KEY" > "$work/key.json" || fail "the key file"
 export CLOUDSDK_CONFIG="$work/gcloud" CLOUDSDK_AUTH_CREDENTIAL_FILE_OVERRIDE="$work/key.json"
-mkdir "$work/back"
+mkdir "$work/back" || fail "the read-back folder"
 gcloud storage cp "$model" "$manifest" "gs://$dir/" > /dev/null 2>&1 || fail "upload"
 echo "ok   upload to gs://$dir/"
 gcloud storage cp "gs://$dir/$file" "gs://$dir/adoption-manifest.json" "$work/back/" \

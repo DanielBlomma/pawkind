@@ -61,6 +61,7 @@ check "the bucket gives public reads (404 before)" 1 403 404 403
 check "the object is public after the upload" 1 401 401 200
 check "the bucket has other bytes" 1 401 401 403 "$key" bytes
 check "the model file is not the file of the manifest" 1 401 401 403 "$key" "" other.json
+TMPDIR=/missing-b86 check "no temporary folder" 1 401 401 403
 
 # A failed upload of a new pair leaves the earlier pair as it was.
 check "the first pair" 0 401 401 403
