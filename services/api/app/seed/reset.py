@@ -20,12 +20,18 @@ from app.seed import demo_id, demo_published_at, load_fixtures
 
 
 def restore_published_times(connection: Connection) -> None:
-    """Give each published demo campaign of the fixtures its seed published time again."""
+    """Give each published demo campaign of the fixtures its seed published time again.
+    A campaign that the moderator rejected keeps its time.
+    """
     now = datetime.now(UTC)
     for item in load_fixtures()["campaigns"]:
         published_at = demo_published_at(item, now)
         if published_at is not None:
-            query = update(Campaign).where(Campaign.id == demo_id("campaign", item["slug"]))
+            query = update(Campaign).where(
+                Campaign.id == demo_id("campaign", item["slug"]),
+                Campaign.status == "published",
+                Campaign.is_demo.is_(True),
+            )
             connection.execute(query.values(published_at=published_at))
 
 

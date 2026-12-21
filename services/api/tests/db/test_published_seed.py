@@ -63,3 +63,29 @@ def test_the_migration_gives_each_public_campaign_its_created_time(
         rows = session.execute(select(Campaign.status, Campaign.created_at, Campaign.published_at))
         for status, created_at, published_at in rows:
             assert published_at == (created_at if status == "published" else None)
+
+
+def test_the_reset_keeps_the_time_of_a_rejected_demo_campaign(
+    migrated_db: URL, engine: Engine
+) -> None:
+    run_seed_command(migrated_db)
+    with Session(engine) as session, session.begin():
+        rimau = Campaign.slug == "rimau-eye-treatment"
+        session.execute(update(Campaign).where(rimau).values(status="rejected"))
+    before = published(engine)["rimau-eye-treatment"]
+
+    run_reset_command(migrated_db)
+
+    assert published(engine)["rimau-eye-treatment"] == before
+
+
+def test_the_database_sets_the_time_when_an_old_api_publishes(
+    migrated_db: URL, engine: Engine
+) -> None:
+    """The old API approves without published_at in the interval of a deploy."""
+    run_seed_command(migrated_db)
+    with Session(engine) as session, session.begin():
+        gebu = Campaign.slug == "gebu-dental-care"
+        session.execute(update(Campaign).where(gebu).values(status="published"))
+
+    assert new_ones(engine) == NEW | {"gebu-dental-care"}
