@@ -1,6 +1,6 @@
 import { expect, type Page } from "@playwright/test";
 
-import { cardAmountText, type Locale, progressText } from "../../campaignText";
+import { cardAmountText, type Locale, messages, progressText } from "../../campaignText";
 
 const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
@@ -10,6 +10,8 @@ const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
  */
 export async function expectCocoCard(page: Page, locale: Locale, raised: number) {
   const card = page.locator(".browse-list > li").filter({ hasText: "Coco" });
-  const texts = [cardAmountText(locale, raised, 400), progressText(locale, raised, 400)];
+  const texts = [progressText(locale, raised, 400)];
+  // Only B-96 has the card amount message.
+  if (messages(locale).Browse.amount) texts.push(cardAmountText(locale, raised, 400));
   await expect(card).toContainText(new RegExp(texts.map(escape).join("|")));
 }
