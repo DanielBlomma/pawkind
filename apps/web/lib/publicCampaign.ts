@@ -1,4 +1,5 @@
 import type { Campaign } from "./campaignTypes";
+import { campaignLabels, type LabelKey } from "./campaignLabels";
 import type { Animal, Shelter } from "./demoTypes";
 
 /**
@@ -9,6 +10,8 @@ import type { Animal, Shelter } from "./demoTypes";
 export type CardCampaign = Pick<Campaign, "id" | "name" | "purpose" | "cause" | "target" | "raised" | "verified"> & {
   /** The adoption-wait model predicts a long wait (B-71). The API always gives it; the fixtures do not. */
   needs_extra_help?: boolean;
+  /** The time (ISO) when the campaign became public (B-73). The API always gives it; the fixtures do not. */
+  published_at?: string | null;
 };
 export type DetailCampaign = CardCampaign & Pick<Campaign, "verification" | "story" | "updates">;
 export type PublicAnimal = Pick<Animal, "name" | "species" | "image">;
@@ -17,6 +20,8 @@ export interface PublicView<C extends CardCampaign = CardCampaign> {
   campaign: C;
   animal: PublicAnimal;
   shelter: Shelter;
+  /** The labels of the campaign (B-73), from one server time, so the server and the browser show the same labels. */
+  labels?: LabelKey[];
 }
 
 export type DetailView = PublicView<DetailCampaign>;
@@ -24,6 +29,8 @@ export type DetailView = PublicView<DetailCampaign>;
 /** A campaign as the API gives it: the animal and the shelter are in the campaign. */
 export type ApiCampaign<C extends CardCampaign> = C & { animal: PublicAnimal; shelter: Shelter };
 
-export function toView<C extends CardCampaign>({ animal, shelter, ...campaign }: ApiCampaign<C>): PublicView<C> {
-  return { campaign: campaign as unknown as C, animal, shelter };
+/** The view of an API campaign, with its labels at the time now (ms). A list gives the same now to each campaign. */
+export function toView<C extends CardCampaign>({ animal, shelter, ...rest }: ApiCampaign<C>, now: number): PublicView<C> {
+  const campaign = rest as unknown as C;
+  return { campaign, animal, shelter, labels: campaignLabels(campaign, now) };
 }

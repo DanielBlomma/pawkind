@@ -33,7 +33,7 @@ test("the Chapter 03 list keeps the order and each campaign of the API", async (
   api.list.mockResolvedValue(list);
   api.campaign.mockResolvedValue(view("b", true));
   await renderDiscover("en");
-  const cards = within(document.querySelector<HTMLElement>(".browse-list")!).getAllByRole("listitem");
+  const cards = [...document.querySelectorAll<HTMLElement>(".browse-list > li")];
   expect(cards.map((card) => within(card).getByRole("heading").textContent)).toEqual(["Name d", "Name c", "Name b", "Name a"]);
   expect(screen.getByText("4 campaigns found")).toBeDefined();
 });

@@ -49,8 +49,14 @@
     "settingsText": "Open Settings in the menu. You can choose high contrast, larger text, a simplified view and reduced motion. A change of the language does not change these settings.",
     "moneyTitle": "Payments are simulated",
     "moneyText": "PawKind is a demo. No real money moves. Do not enter real card details.",
-    "extraHelpTitle": "The label “Needs extra help”",
-    "extraHelpText": "A computer model predicts which cats and dogs will probably wait a long time for a home. Their campaigns get the label “Needs extra help”. The label only gives these animals extra visibility. It never hides a campaign or moves it down the list. The model can be wrong."
+    "labelsTitle": "Labels on campaigns",
+    "labelsIntro": "A label is a short word with a small picture. PawKind gives labels only from data that it has. A card shows up to 2 labels, and the campaign page shows all labels. A label never hides a campaign or moves it down the list.",
+    "labelTexts": {
+      "needsExtraHelp": "A computer model predicts which cats and dogs will probably wait a long time for a home. Their campaigns get this label. The label only gives these animals extra visibility. The model can be wrong.",
+      "almostThere": "The campaign has 80% or more of its target. It keeps this label after the target, because donations continue.",
+      "verifiedNeed": "A source, for example a vet, confirmed the need. The campaign page shows the source.",
+      "new": "The campaign became public 7 days ago or less."
+    }
   },
   "Settings": {
     "title": "Accessibility settings",
@@ -118,8 +124,7 @@
     "updatePhotoAlt": "Photo from the shelter",
     "loadErrorTitle": "Sorry, we cannot show this campaign now",
     "loadErrorText": "Try again in a few minutes.",
-    "tryAgain": "Try again",
-    "needsExtraHelp": "Needs extra help"
+    "tryAgain": "Try again"
   },
   "Donate": {
     "title": "Donate to {animal}",
@@ -641,5 +646,11 @@
     },
     "backToDashboard": "Back to your dashboard",
     "backToQueue": "Back to the review queue"
+  },
+  "Labels": {
+    "needsExtraHelp": "Needs extra help",
+    "almostThere": "Almost there",
+    "verifiedNeed": "Verified need",
+    "new": "New"
   }
 }

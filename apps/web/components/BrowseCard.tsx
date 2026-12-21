@@ -5,10 +5,11 @@ import { Link } from "../i18n/navigation";
 import type { Locale } from "../i18n/routing";
 import type { PublicView } from "../lib/publicCampaign";
 import { CampaignProgress } from "./CampaignProgress";
-import { ExtraHelpLabel } from "./ExtraHelpLabel";
+import { cardLabelMax } from "../lib/campaignLabels";
+import { CampaignLabels } from "./CampaignLabels";
 
 /** One campaign of the browse list. */
-export function BrowseCard({ view: { campaign, animal, shelter }, locale }: { view: PublicView; locale: Locale }) {
+export function BrowseCard({ view: { campaign, animal, shelter, labels }, locale }: { view: PublicView; locale: Locale }) {
   const t = useTranslations();
   return (
     <li className="pk-card browse-card">
@@ -19,7 +20,7 @@ export function BrowseCard({ view: { campaign, animal, shelter }, locale }: { vi
           {campaign.name[locale]}
         </Link>
       </h2>
-      <ExtraHelpLabel show={campaign.needs_extra_help} />
+      <CampaignLabels labels={labels} max={cardLabelMax} />
       <p className="demo-label">{t("Browse.demoLabel")}</p>
       <p>
         {t("Browse.animalAt", {

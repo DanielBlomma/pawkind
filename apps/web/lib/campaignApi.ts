@@ -13,7 +13,8 @@ export async function fetchCampaigns(filters: CampaignFilters, locale: Locale) {
   const values = { q: filters.query, species: filters.species, location: filters.location, cause: filters.cause };
   for (const [name, value] of Object.entries(values)) if (value) params.set(name, String(value));
   const list = await apiGet<ApiCampaign<CardCampaign>[]>(`/campaigns?${params}`);
-  return Array.isArray(list) ? list.map(toView) : null;
+  const now = Date.now();
+  return Array.isArray(list) ? list.map((item) => toView(item, now)) : null;
 }
 
 /**
@@ -23,5 +24,5 @@ export async function fetchCampaigns(filters: CampaignFilters, locale: Locale) {
 export const fetchCampaign = cache(async (id: string) => {
   if (id === "." || id === "..") return "not-found";
   const item = await apiGet<ApiCampaign<DetailCampaign>>(`/campaigns/${encodeURIComponent(id)}`);
-  return item === null || item === "not-found" ? item : toView(item);
+  return item === null || item === "not-found" ? item : toView(item, Date.now());
 });

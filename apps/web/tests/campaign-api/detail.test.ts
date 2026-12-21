@@ -13,7 +13,7 @@ test("the detail asks GET /campaigns/{id} with the encoded id and gives a view",
   const fetchMock = stubFetch(200, { id: "a b", story: { en: "S", ms: "S" }, animal, shelter });
   const view = await fetchCampaign("a b");
   expect(fetchMock.mock.calls[0][0]).toBe("http://api.test/campaigns/a%20b");
-  expect(view).toEqual({ campaign: { id: "a b", story: { en: "S", ms: "S" } }, animal, shelter });
+  expect(view).toEqual({ campaign: { id: "a b", story: { en: "S", ms: "S" } }, animal, shelter, labels: [] });
 });
 
 test("404 gives not-found, and other errors give null", async () => {
