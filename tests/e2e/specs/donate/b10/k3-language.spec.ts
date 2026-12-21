@@ -7,7 +7,8 @@ import { confirm20, receiptReference, row, storedReceipts, text, widths } from "
 test("a change of language on the receipt with the keyboard keeps the receipt and shows Simulasi", async ({ page }) => {
   const reference = await confirm20(page, "en");
 
-  await tabTo(page, page.getByRole("link", { name: text.ms.language }));
+  // The header link "BM Bahasa Melayu"; the footer has a second link with the same name.
+  await tabTo(page, page.getByRole("banner").getByRole("link", { name: text.ms.language }));
   await page.keyboard.press("Enter");
   expect(await receiptReference(page, "ms")).toBe(reference);
   await expect(page.locator("html")).toHaveAttribute("lang", "ms");
