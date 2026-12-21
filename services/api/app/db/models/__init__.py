@@ -2,6 +2,7 @@
 
 from app.db.models.animal import Animal, MediaAsset, ModelResult
 from app.db.models.campaign import Campaign, CampaignRevision, Evidence, ProgressUpdate
+from app.db.models.limits import RateLimitCount
 from app.db.models.login import LoginSession, Moderator
 from app.db.models.money import DonationSimulation, SponsorPreference
 from app.db.models.operations import AuditEvent, DecisionReason, WorkflowRun
@@ -23,6 +24,7 @@ __all__ = [
     "ModelResult",
     "Moderator",
     "ProgressUpdate",
+    "RateLimitCount",
     "Shelter",
     "SponsorPreference",
     "WorkflowRun",
