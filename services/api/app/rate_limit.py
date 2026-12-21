@@ -64,13 +64,24 @@ def check(session: Session, request: Request, name: str, email: str | None = Non
 
 
 def locked_row(session: Session, name: str, key: str) -> RateLimitCount:
-    """The count of the client in this limit, locked until the commit. A new count is empty."""
+    """The count of the client in this limit, locked until the commit. A new count is empty.
+
+    Another request can delete an expired count between the insert and the lock. Then the row is
+    absent, and the insert and the lock occur again.
+    """
     bucket = hashlib.sha256(f"{name}\n{key}".encode()).hexdigest()
-    empty = {"id": uuid.uuid4(), "bucket": bucket, "hits": 0, "expires_at": func.now()}
-    new = insert(RateLimitCount).values(**empty).on_conflict_do_nothing(index_elements=["bucket"])
-    session.execute(new)
     query = select(RateLimitCount).where(RateLimitCount.bucket == bucket).with_for_update()
-    return session.scalars(query.execution_options(populate_existing=True)).one()
+    row = None
+    while row is None:
+        insert_empty(session, bucket)
+        row = session.scalars(query.execution_options(populate_existing=True)).one_or_none()
+    return row
+
+
+def insert_empty(session: Session, bucket: str) -> None:
+    """Add an empty count for the bucket, when it has none."""
+    empty = {"id": uuid.uuid4(), "bucket": bucket, "hits": 0, "expires_at": func.now()}
+    session.execute(insert(RateLimitCount).values(**empty).on_conflict_do_nothing())
 
 
 def count(row: RateLimitCount, limit: Limit, now: datetime) -> int | None:
