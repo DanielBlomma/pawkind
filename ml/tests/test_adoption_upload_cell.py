@@ -1,10 +1,12 @@
-"""B-86: the last cell of notebook 04 runs the real upload script, with a fake gcloud and a fake storage."""
+"""B-86: the last cell of notebook 04 runs the real upload script with a fake gcloud and storage."""
 
 import hashlib
 import json
 import os
 import shutil
 from pathlib import Path
+
+from test_adoption_upload import KEY
 
 import adoption_upload
 
@@ -33,13 +35,15 @@ def test_the_last_cell_uploads_the_pair_to_its_sha256_folder(monkeypatch, tmp_pa
     model = repo / "ml/models/m.weights.json"
     model.write_text('{"fake": "model"}')
     sha = hashlib.sha256(model.read_bytes()).hexdigest()
-    (repo / "ml/models/adoption-manifest.json").write_text(json.dumps({"file": model.name, "sha256": sha}))
+    (repo / "ml/models/adoption-manifest.json").write_text(
+        json.dumps({"file": model.name, "sha256": sha})
+    )
     for name, text in {"gcloud": GCLOUD, "curl": CURL}.items():
         (bin_dir / name).write_text(text)
         (bin_dir / name).chmod(0o755)
     monkeypatch.setenv("PATH", f"{bin_dir}:{os.environ['PATH']}")
     monkeypatch.setenv("FAKE_BUCKET", str(bucket))
-    monkeypatch.setenv("GCP_UPLOAD_KEY", json.dumps({"project_id": "p-1", "private_key": "fake-key-value"}))
+    monkeypatch.setenv("GCP_UPLOAD_KEY", KEY)
     monkeypatch.delenv("PROJECT_ID", raising=False)
 
     adoption_upload.check_upload_tools()
@@ -50,4 +54,3 @@ def test_the_last_cell_uploads_the_pair_to_its_sha256_folder(monkeypatch, tmp_pa
     assert (folder / "adoption-manifest.json").exists()
     out = capfd.readouterr().out
     assert "ok   upload done" in out and "fake-key-value" not in out
-

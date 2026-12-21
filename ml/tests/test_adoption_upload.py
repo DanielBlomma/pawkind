@@ -1,4 +1,4 @@
-"""B-86: the build of notebook 04 uploads the model only with GCP_UPLOAD_KEY, and never shows the key."""
+"""B-86: notebook 04 uploads the model only with GCP_UPLOAD_KEY, and never shows the key."""
 
 import json
 import subprocess
@@ -9,13 +9,31 @@ import pytest
 
 import adoption_upload
 
-KEY = json.dumps({"project_id": "p-1", "private_key": "fake-key-value-b86"})
+GOOD = {
+    "type": "service_account",
+    "project_id": "p-1",
+    "client_email": "pawkind-model-upload@p-1.iam.gserviceaccount.com",
+    "token_uri": "https://oauth2.googleapis.com/token",
+    "private_key": adoption_upload.PEM_START + "\nfake-key-value-b86\n",
+}
+KEY = json.dumps(GOOD)
+NOT_THE_KEY = [
+    "0123456789abcdef-fake-key-value",
+    json.dumps({"project_id": "p-1", "private_key": "fake-key-value"}),
+    json.dumps(GOOD | {"type": "authorized_user"}),
+    json.dumps(GOOD | {"client_email": "other@p-1.iam.gserviceaccount.com"}),
+    json.dumps(GOOD | {"token_uri": "https://example.org/token"}),
+    json.dumps(GOOD | {"private_key": "fake-key-value"}),
+    json.dumps({k: v for k, v in GOOD.items() if k != "private_key"}),
+]
 
 
 @pytest.fixture
 def calls(monkeypatch):
     found = []
-    monkeypatch.setattr(adoption_upload.subprocess, "run", lambda args, **kw: found.append((args, kw)))
+    monkeypatch.setattr(
+        adoption_upload.subprocess, "run", lambda args, **kw: found.append((args, kw))
+    )
     monkeypatch.delenv("PROJECT_ID", raising=False)
     return found
 
@@ -54,7 +72,7 @@ def test_a_failed_script_stops_the_build(monkeypatch, tmp_path):
     assert "fake-key-value" not in str(error.value)
 
 
-@pytest.mark.parametrize("key", ["0123456789abcdef-fake-key-value", '{"private_key": "fake-key-value"}'])
+@pytest.mark.parametrize("key", NOT_THE_KEY)
 def test_a_key_that_is_not_the_json_key_stops_the_build_before_the_training(monkeypatch, key):
     monkeypatch.setenv("GCP_UPLOAD_KEY", key)
     monkeypatch.setattr(adoption_upload.shutil, "which", lambda tool: "/x")
@@ -75,6 +93,8 @@ def test_project_id_must_be_the_project_of_the_key(monkeypatch, calls):
 
 def test_missing_tools_stop_the_build_before_the_training(monkeypatch):
     monkeypatch.setenv("GCP_UPLOAD_KEY", KEY)
-    monkeypatch.setattr(adoption_upload.shutil, "which", lambda tool: None if tool == "gcloud" else "/x")
+    monkeypatch.setattr(
+        adoption_upload.shutil, "which", lambda tool: None if tool == "gcloud" else "/x"
+    )
     with pytest.raises(RuntimeError, match="gcloud is not on PATH"):
         adoption_upload.check_upload_tools()
