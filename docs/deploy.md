@@ -213,6 +213,7 @@ Do the steps in this sequence. If you use a new terminal, set the variables agai
 ```sh
 export PROJECT_ID=pawkind-staging-XXXX        # the project id of step 1
 export REGION=asia-southeast1
+export REPO=$(gh repo view DanielBlomma/pawkind --json nameWithOwner --jq .nameWithOwner)
 export RUN_SA=pawkind-run@$PROJECT_ID.iam.gserviceaccount.com
 export DEPLOY_SA=pawkind-deployer@$PROJECT_ID.iam.gserviceaccount.com
 export UPLOAD_SA=pawkind-model-upload@$PROJECT_ID.iam.gserviceaccount.com
@@ -292,10 +293,15 @@ the folder of the committed manifest.
 
 ### 12e. Turn off the model or the key
 
-To turn off the model, delete the two files. The next deploy then gives the API no model:
+To turn off the model, delete the two files of the model in the manifest on `main`. The command
+reads the SHA-256 and the file name from that manifest, and deletes only these two objects. Other
+models in the bucket do not change. The next deploy then gives the API no model:
 
 ```sh
-gcloud storage rm "gs://$PROJECT_ID-models/adoption/**"
+read -r SHA FILE < <(curl -fsSL "https://raw.githubusercontent.com/$REPO/main/ml/models/adoption-manifest.json" \
+  | python3 -c 'import json, sys; m = json.load(sys.stdin); print(m["sha256"], m["file"])') \
+  && gcloud storage rm "gs://$PROJECT_ID-models/adoption/$SHA/$FILE" \
+    "gs://$PROJECT_ID-models/adoption/$SHA/adoption-manifest.json"
 ```
 
 To stop the upload access, delete the keys of the upload account:
