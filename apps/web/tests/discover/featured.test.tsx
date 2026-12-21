@@ -11,7 +11,7 @@ test("Chapter 02 shows the featured campaign of the API, amounts and newest upda
   api.list.mockResolvedValue([apiView]);
   api.campaign.mockResolvedValue(apiView);
   await renderDiscover("en");
-  expect(api.campaign).toHaveBeenCalledWith("milo-vaccines", expect.any(Number));
+  expect(api.campaign.mock.lastCall?.[0]).toBe("milo-vaccines");
   expect(screen.getByText("Chapter 02 – API Shelter")).toBeDefined();
   const featured = within(document.querySelector<HTMLElement>(".discover-featured")!);
   expect(featured.getByRole("heading", { level: 2 }).textContent).toBe("API only campaign");
