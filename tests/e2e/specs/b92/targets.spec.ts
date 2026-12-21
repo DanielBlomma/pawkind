@@ -1,13 +1,12 @@
 import { expect } from "@playwright/test";
 
-import { smallTargets } from "../b51t/targets";
 import { mainPages } from "../b98/mainPages";
 import { test } from "../consoleErrors";
 import { locales, saveSettings, settingModes } from "../pages";
 import { sharedTargets } from "./sharedTargets";
 
-// B-92 T2 and B-98 criterion 3: each header and footer link is a 44x44 target, and two targets never share an area,
-// also when the links wrap (320 CSS px with Larger text). A shared area sends a click to the wrong link.
+// B-92 T2 and B-98 criterion 3: the 44 px targets of the header and the footer links never share an area, also when
+// the links wrap (320 CSS px with Larger text). A shared area sends a click to the wrong link. B-51 checks the size.
 for (const mode of settingModes) {
   for (const locale of locales) {
     for (const width of [1280, 390, 320]) {
@@ -18,7 +17,6 @@ for (const mode of settingModes) {
           await page.goto(`/${locale}${path}`);
           await page.evaluate(() => document.fonts.ready);
           expect(await page.evaluate(sharedTargets), `/${locale}${path}`).toEqual([]);
-          expect(await page.evaluate(smallTargets, "header, footer"), `/${locale}${path}`).toEqual([]);
         }
       });
     }

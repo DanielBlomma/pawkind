@@ -1,6 +1,7 @@
 import { expect, type Page } from "@playwright/test";
 
 import { messages, type Locale } from "../campaignText";
+import { uuid } from "../donate/steps";
 import type { Input } from "./input";
 import { impact } from "./impact";
 import { journeyText } from "./journeyText";
@@ -26,7 +27,7 @@ export async function sponsor(page: Page, use: Input, locale: Locale) {
   for (const [name, shelter] of picks) await expect(row(page, `${name} – ${shelter}`)).toHaveText("RM 250");
   await use.press(main.getByRole("button", { name: Sponsors.confirm }));
 
-  await expect(page).toHaveURL(new RegExp(`/${locale}/sponsors/confirmation\\?ref=[0-9a-f-]{36}$`));
+  await expect(page).toHaveURL(new RegExp(`/${locale}/sponsors/confirmation\\?ref=${uuid}$`));
   await expect(row(page, Sponsors.payment)).toHaveText(Sponsors.simulatedLabel);
   await expect(row(page, Sponsors.total)).toHaveText("RM 500");
   await use.press(main.getByRole("link", { name: Sponsors.openDashboard }));
