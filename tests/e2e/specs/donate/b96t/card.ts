@@ -13,5 +13,8 @@ export async function expectCocoCard(page: Page, locale: Locale, raised: number)
   const texts = [progressText(locale, raised, 400)];
   // Only B-96 has the card amount message.
   if (messages(locale).Browse.amount) texts.push(cardAmountText(locale, raised, 400));
-  await expect(card).toContainText(new RegExp(texts.map(escape).join("|")));
+  // The amount line of B-96 (.card-amount) or the progress text before B-96 (.campaign-progress-text).
+  const amount = card.locator(".card-amount, .campaign-progress-text");
+  await expect(amount).toBeVisible();
+  await expect(amount).toHaveText(new RegExp(`^(${texts.map(escape).join("|")})$`));
 }
