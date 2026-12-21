@@ -12,7 +12,7 @@ test.each(["en", "ms"] as const)("in %s, Chapter 02 shows the labelled campaign 
   api.list.mockResolvedValue([view("d", false), view("c", true), view("b", true), view("a")]);
   api.campaign.mockImplementation(async (id: string) => view(id, id !== "a"));
   await renderDiscover(locale);
-  expect(api.campaign).toHaveBeenLastCalledWith("b");
+  expect(api.campaign).toHaveBeenLastCalledWith("b", expect.any(Number));
   expect(featured().getByRole("heading", { level: 2 }).textContent).toMatch(/ b$/);
   expect(featured().getByText(label[locale])).toBeDefined();
 });
@@ -24,7 +24,7 @@ test.each([
   api.list.mockResolvedValue(list);
   api.campaign.mockResolvedValue(view("milo-vaccines", false));
   await renderDiscover("en");
-  expect(api.campaign).toHaveBeenLastCalledWith("milo-vaccines");
+  expect(api.campaign).toHaveBeenLastCalledWith("milo-vaccines", expect.any(Number));
   expect(featured().queryByText(label.en)).toBeNull();
 });
 
