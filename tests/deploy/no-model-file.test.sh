@@ -13,8 +13,10 @@ git init -q repo && cd repo || exit 1
 git config user.email t@example.com && git config user.name t
 echo '{"secret": "weights"}' > "$work/model"
 sha=$(sha256sum "$work/model" | cut -d' ' -f1)
-echo "{\"file\": \"m.weights.json\", \"sha256\": \"$sha\"}" > "$work/manifest.json"
-export MODEL_MANIFESTS=$work/manifest.json
+# The check reads the two manifests at their paths in the repo.
+mkdir -p ml/models
+echo "{\"file\": \"m.weights.json\", \"sha256\": \"$sha\"}" > ml/models/adoption-manifest.json
+echo '{"file": "p.weights.json", "sha256": "'"$(printf 0%.0s {1..64})"'"}' > ml/models/manifest.json
 
 # expect NAME WANT [IMAGE...]: WANT is 0 (pass) or 1 (fail).
 expect() {
@@ -40,6 +42,12 @@ expect "the renamed model file only in an old commit" 1
 git reset -q --hard HEAD~2
 echo '{}' > x.weights.json && commit "a name with the suffix"
 expect "a tracked file that ends in .weights.json" 1
+git reset -q --hard HEAD~1
+echo '{}' > café.weights.json && commit "a quoted name with the suffix"
+expect "a tracked file with a quoted name that ends in .weights.json" 1
+git reset -q --hard HEAD~1
+echo '{}' > "$(printf 'new\nline.weights.json')" && commit "a name with a newline and the suffix"
+expect "a tracked file with a newline in its name that ends in .weights.json" 1
 git reset -q --hard HEAD~1
 git clone -q --depth 1 "file://$PWD" "$work/shallow"
 cd "$work/shallow" && expect "a shallow clone" 1

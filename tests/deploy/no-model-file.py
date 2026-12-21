@@ -3,27 +3,25 @@
 
     python3 tests/deploy/no-model-file.py [IMAGE...]
 
-A private model file is a file with the SHA-256 of a manifest in MODEL_MANIFESTS (default: the adoption
-model and the photo model of ml/models), or a file name that ends in .weights.json. The check reads each
+A private model file is a file with the SHA-256 of a manifest in MANIFESTS (the adoption model and the
+photo model of ml/models), or a file name that ends in .weights.json. The check reads each
 blob of the history of HEAD, the file names of HEAD, and each file in each layer of each image
 (docker save). It prints only paths and counts, and exits 1 when it finds a private model file.
 """
 
 import hashlib
 import json
-import os
 import subprocess
 import sys
 import tarfile
 from typing import IO
 
-DEFAULT_MANIFESTS = "ml/models/adoption-manifest.json ml/models/manifest.json"
+MANIFESTS = ["ml/models/adoption-manifest.json", "ml/models/manifest.json"]
 SUFFIX = ".weights.json"
 
 
 def forbidden_hashes() -> set[str]:
-    paths = os.environ.get("MODEL_MANIFESTS", DEFAULT_MANIFESTS).split()
-    return {json.load(open(path, encoding="utf-8"))["sha256"] for path in paths}
+    return {json.load(open(path, encoding="utf-8"))["sha256"] for path in MANIFESTS}
 
 
 def git(*args: str) -> str:
@@ -34,7 +32,7 @@ def git_findings(hashes: set[str]) -> list[str]:
     """Each blob of the history of HEAD with a private SHA-256, and each name of HEAD with the suffix."""
     if git("rev-parse", "--is-shallow-repository").strip() != "false":
         return ["git: the clone is shallow, thus the history cannot be checked"]
-    found = [f"git HEAD: {name}" for name in git("ls-tree", "-r", "--name-only", "HEAD").split("\n")
+    found = [f"git HEAD: {name!r}" for name in git("ls-tree", "-r", "--name-only", "-z", "HEAD").split("\0")
              if name.endswith(SUFFIX)]
     objects = dict((line + " ").split(" ", 1) for line in git("rev-list", "--objects", "HEAD").splitlines())
     batch = subprocess.run(["git", "cat-file", "--batch"], input="\n".join(objects).encode(),
