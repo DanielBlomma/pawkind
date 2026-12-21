@@ -68,6 +68,8 @@ jobs:
         with:
           ref: ${{ github.event.workflow_run.head_sha }}
           persist-credentials: false
+          # The full history, for the model file check (tests/deploy/no-model-file.py).
+          fetch-depth: 0
       - if: steps.newest.outputs.deploy == 'true'
         uses: google-github-actions/auth@v3
         with:
@@ -107,6 +109,8 @@ jobs:
           gcloud auth configure-docker "$REGION-docker.pkg.dev" --quiet
           docker build -f apps/web/Dockerfile -t "$WEB_IMAGE" .
           docker build --build-context workflows=services/workflows -t "$API_IMAGE" services/api
+          # B-86: no private model file in the git history or in a layer of the two images, before each push.
+          python3 tests/deploy/no-model-file.py "$WEB_IMAGE" "$API_IMAGE"
           docker push "$WEB_IMAGE"
           docker push "$API_IMAGE"
       - if: steps.newest.outputs.deploy == 'true'
