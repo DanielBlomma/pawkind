@@ -15,10 +15,15 @@ cat > "$work/bin/gcloud" << 'EOF'
 [ "$1 $2" = "storage cp" ] && [ "$(cat "$CLOUDSDK_AUTH_CREDENTIAL_FILE_OVERRIDE")" = "$FAKE_KEY" ] || exit 2
 shift 2
 dest=${*: -1}
+# gs://BUCKET/PATH is the file $FAKE_BUCKET/PATH. FAKE_BROKEN=bytes changes the bytes of each file in the bucket.
+# FAKE_BROKEN=stop copies the first file and then fails.
 for src in "${@:1:$#-1}"; do
   case "$dest" in
-    gs://*) [ -z "${FAKE_BROKEN:-}" ] && cp "$src" "$FAKE_BUCKET/" || echo x >> "$FAKE_BUCKET/$(basename "$src")" ;;
-    *) cp "$FAKE_BUCKET/$(basename "$src")" "$dest" || exit 1 ;;
+    gs://*)
+      to="$FAKE_BUCKET/${dest#gs://*/}" && mkdir -p "$to" && cp "$src" "$to"
+      [ "${FAKE_BROKEN:-}" = bytes ] && echo x >> "$to/$(basename "$src")"
+      [ "${FAKE_BROKEN:-}" != stop ] || exit 1 ;;
+    *) cp "$FAKE_BUCKET/${src#gs://*/}" "$dest" || exit 1 ;;
   esac
 done
 EOF
@@ -27,7 +32,7 @@ cat > "$work/bin/curl" << 'EOF'
 u=${*: -1}
 case "$u" in
   */storage/v1/b/*) printf %s "$FAKE_LIST" ;;
-  *) [ -e "$FAKE_BUCKET/$(basename "$u")" ] && printf %s "$FAKE_AFTER" || printf %s "$FAKE_BEFORE" ;;
+  *) [ -e "$FAKE_BUCKET/${u#https://storage.googleapis.com/*/}" ] && printf %s "$FAKE_AFTER" || printf %s "$FAKE_BEFORE" ;;
 esac
 EOF
 chmod +x "$work/bin/gcloud" "$work/bin/curl"
@@ -38,7 +43,7 @@ echo "{\"file\": \"m.weights.json\", \"sha256\": \"$sha\"}" > "$work/w/ml/models
 
 # check NAME WANT LIST BEFORE AFTER [KEY [BROKEN [FILE]]]: WANT is 0 (pass) or 1 (fail).
 check() {
-  rm -rf "$work/bucket" && mkdir "$work/bucket"
+  [ -n "${KEEP_BUCKET:-}" ] || { rm -rf "$work/bucket" && mkdir "$work/bucket"; }
   local out got
   out=$(cd "$work/w" && PATH="$work/bin:$PATH" PROJECT_ID=p-1 FAKE_BUCKET="$work/bucket" FAKE_KEY="$key" \
     GCP_UPLOAD_KEY="${6-$key}" FAKE_BROKEN="${7:-}" FAKE_LIST=$3 FAKE_BEFORE=$4 FAKE_AFTER=$5 \
@@ -54,8 +59,20 @@ check "no key" 1 401 401 403 ""
 check "the bucket list is public" 1 200 401 403
 check "the bucket gives public reads (404 before)" 1 403 404 403
 check "the object is public after the upload" 1 401 401 200
-check "the bucket has other bytes" 1 401 401 403 "$key" broken
+check "the bucket has other bytes" 1 401 401 403 "$key" bytes
 check "the model file is not the file of the manifest" 1 401 401 403 "$key" "" other.json
+
+# A failed upload of a new pair leaves the earlier pair as it was.
+check "the first pair" 0 401 401 403
+cp -r "$work/bucket" "$work/first"
+[ -e "$work/first/adoption/$sha/m.weights.json" ] || { echo "FAIL the pair is not in adoption/SHA256/"; status=1; }
 echo '{"fake": "changed"}' > "$work/w/m.weights.json"
 check "the local file has another SHA-256" 1 401 401 403
+new=$(sha256sum "$work/w/m.weights.json" | cut -d' ' -f1)
+echo "{\"file\": \"m.weights.json\", \"sha256\": \"$new\"}" > "$work/w/ml/models/adoption-manifest.json"
+cp -r "$work/first/." "$work/bucket/"
+KEEP_BUCKET=1 check "the upload of a new pair fails" 1 401 401 403 "$key" stop
+if [ -e "$work/bucket/adoption/$new/m.weights.json" ] && diff -r "$work/first/adoption/$sha" "$work/bucket/adoption/$sha" > /dev/null; then
+  echo "ok   the earlier pair did not change"
+else echo "FAIL the earlier pair changed"; status=1; fi
 cd "$root" && exit $status

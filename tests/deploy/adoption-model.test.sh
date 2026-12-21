@@ -10,6 +10,8 @@ mkdir "$work/bin"
 cat > "$work/bin/gcloud" << 'EOF'
 #!/usr/bin/env bash
 [ "$1 $2 $3" = "storage objects describe" ] || exit 2
+# Only the folder adoption/SHA256/ of the committed manifest has the pair.
+[ "${4%/*}" = "gs://p-1-models/adoption/$FAKE_SHA" ] || exit 1
 [ -n "${FAKE_MISSING:-}" ] && [ "${4##*/}" = "$FAKE_MISSING" ] && exit 1
 exit 0
 EOF
@@ -17,18 +19,19 @@ EOF
 printf '#!/usr/bin/env bash\nprintf %%s "$FAKE_CODE"\n' > "$work/bin/curl"
 chmod +x "$work/bin/gcloud" "$work/bin/curl"
 model=$(python3 -c 'import json; print(json.load(open("ml/models/adoption-manifest.json"))["file"])')
+sha=$(python3 -c 'import json; print(json.load(open("ml/models/adoption-manifest.json"))["sha256"])')
 
-# check NAME MISSING CODE WANT: WANT is "model" or "none".
+# check NAME MISSING CODE WANT [SHA]: WANT is "model" or "none". SHA is the folder of the pair in the bucket.
 check() {
   : > "$work/env"
-  out=$(PATH="$work/bin:$PATH" PROJECT_ID=p-1 GITHUB_ENV="$work/env" FAKE_MISSING=$2 FAKE_CODE=$3 \
+  out=$(PATH="$work/bin:$PATH" PROJECT_ID=p-1 GITHUB_ENV="$work/env" FAKE_MISSING=$2 FAKE_CODE=$3 FAKE_SHA="${5:-$sha}" \
     bash infra/adoption-model.sh) || { echo "FAIL $1: exit code not 0"; status=1; return; }
   local flags env
   flags=$(sed -n 's/^API_MODEL_FLAGS=//p' "$work/env")
   env=$(sed -n 's/^API_MODEL_ENV=//p' "$work/env")
   if [ "$4" = model ]; then
     want_flags="--execution-environment gen2 --add-volume name=models,type=cloud-storage,bucket=p-1-models,readonly=true --add-volume-mount volume=models,mount-path=/models"
-    want_env=",ADOPTION_MANIFEST_PATH=/models/adoption/adoption-manifest.json,ADOPTION_MODEL_PATH=/models/adoption/$model"
+    want_env=",ADOPTION_MANIFEST_PATH=/models/adoption/$sha/adoption-manifest.json,ADOPTION_MODEL_PATH=/models/adoption/$sha/$model"
   else
     want_flags="--clear-volumes --clear-volume-mounts"
     want_env=""
@@ -49,4 +52,5 @@ check "the model file is public (200)" "" 200 none
 check "the bucket answers 404" "" 404 none
 check "the bucket answers 503" "" 503 none
 check "curl gets no answer (000)" "" 000 none
+check "only a pair of another SHA-256 in the bucket" "" 403 none "$(printf '0%.0s' {1..64})"
 exit $status
