@@ -109,11 +109,21 @@ def flags(call):
     return dict(re.findall(r"(--set-[a-z-]+) (\S+)", call))
 
 
+DB_KEYS = ("DATABASE_URL", "PGHOST", "PGUSER", "PGDATABASE")
+
+
+def env_pairs(value):
+    """The KEY=value pairs of a --set-env-vars value."""
+    return dict(pair.split("=", 1) for pair in value.split(",") if "=" in pair)
+
+
 def same_database(migrate, api):
     """B-81: the API service (and its worker) uses the Cloud SQL instance, the settings and the password of the
-    migrate job. The values must be equal, not only a part of the value."""
+    migrate job. The values must be equal, not only a part of the value. The API can have more settings (B-23)."""
     m, a = flags(migrate), flags(api)
-    same = all(k in m and m[k] == a.get(k) for k in ("--set-cloudsql-instances", "--set-env-vars"))
+    same = "--set-cloudsql-instances" in m and m["--set-cloudsql-instances"] == a.get("--set-cloudsql-instances")
+    m_env, a_env = env_pairs(m.get("--set-env-vars", "")), env_pairs(a.get("--set-env-vars", ""))
+    same = same and all(k in m_env and m_env[k] == a_env.get(k) for k in DB_KEYS)
     password = [s for s in m.get("--set-secrets", "").split(",") if s.startswith("PGPASSWORD=")]
     return same and password == [DB_SECRET] and DB_SECRET in a.get("--set-secrets", "").split(",")
 
