@@ -16,6 +16,7 @@ test("a keyboard user reaches the shell and each setting in order, with a visibl
     "EN English",
     "BM Bahasa Melayu",
     "Donate",
+    "Theme",
     ...labels,
   ];
   const reached = [];
