@@ -294,12 +294,15 @@ the folder of the committed manifest.
 ### 12e. Turn off the model or the key
 
 To turn off the model, delete the two files of the model in the manifest on `main`. The command
-reads the SHA-256 and the file name from that manifest, and deletes only these two objects. Other
+reads the SHA-256 and the file name from that manifest, checks them (64 hex characters, and a
+file name with no wildcard and no folder), and deletes only these two objects. Other
 models in the bucket do not change. The next deploy then gives the API no model:
 
 ```sh
 read -r SHA FILE < <(curl -fsSL "https://raw.githubusercontent.com/$REPO/main/ml/models/adoption-manifest.json" \
-  | python3 -c 'import json, sys; m = json.load(sys.stdin); print(m["sha256"], m["file"])') \
+  | python3 -c 'import json, re, sys; m = json.load(sys.stdin); sha, name = m["sha256"], m["file"]
+ok = re.fullmatch("[0-9a-f]{64}", sha) and re.fullmatch(r"[A-Za-z0-9._-]+[.]weights[.]json", name)
+sys.exit("The manifest is not valid. Nothing is deleted.") if not ok else print(sha, name)') \
   && gcloud storage rm "gs://$PROJECT_ID-models/adoption/$SHA/$FILE" \
     "gs://$PROJECT_ID-models/adoption/$SHA/adoption-manifest.json"
 ```
