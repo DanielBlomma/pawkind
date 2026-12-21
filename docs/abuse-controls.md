@@ -26,11 +26,13 @@ a body that is not valid (422) does not count.
 ### How the API counts
 
 - Each limit counts in a fixed window: the first request starts the window, and the count starts
-  again when the window ends.
+  again when the window ends. The API reads the time after it has the lock of each count, so a
+  request that waited for a lock sees the end of the window.
 - The counts are in the PostgreSQL table `rate_limit_counts`, so a restart or a second instance of
   the API keeps them. The table keeps only a SHA-256 of the limit name and the address or the
   email, never the address or the email. Each accepted request deletes up to 100 expired rows.
 - An IPv6 client is its /64 network, because one device can use each address of its /64.
+  An IPv4 address in the IPv6-mapped form (`::ffff:203.0.113.1`) is its IPv4 address.
 - `RATE_LIMIT_FACTOR` (default 1) multiplies each count. The e2e run sets 1000
   (`tests/e2e/limits.ts`), because all its requests come from 127.0.0.1. The API tests set low
   limits with `tests/api/limits.py`.

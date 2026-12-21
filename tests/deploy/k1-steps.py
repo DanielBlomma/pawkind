@@ -40,7 +40,7 @@ EXPR = {
 }
 DB_SECRET = "PGPASSWORD=pawkind-db-password:latest"
 KEY_SECRET = "GEMINI_API_KEY=gemini-api-key:latest"
-PROOF_REF = "WEB_SERVER_PROOF=pawkind-web-server-proof:latest"
+PROOF_REF = "WEB_SERVER_PROOF=pawkind-web-server-proof:1"
 
 
 def expand(value):

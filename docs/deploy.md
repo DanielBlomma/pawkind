@@ -218,9 +218,9 @@ gcloud secrets add-iam-policy-binding pawkind-web-server-proof --member="service
 gh variable set WEB_SERVER_PROOF_EXISTS --repo "$REPO" --body true
 ```
 
-The next green CI run of `main` deploys the secret. To use a new value, add a version with
-`openssl rand -hex 32 | tr -d '\n' | gcloud secrets versions add pawkind-web-server-proof --data-file=-`,
-and then deploy again. The deploy gives the API and the web app the same version.
+The next green CI run of `main` deploys the secret. The deploy gives the API and the web app
+version 1 of the secret, so that the two services always have the same value. Do not add a new
+version: the deploy does not use it.
 
 ## What each deploy does
 
@@ -230,7 +230,7 @@ and then deploy again. The deploy gives the API and the web app the same version
 3. Deploys `pawkind-api` (the API and the worker, with the same database), then `pawkind-web` with
    `API_URL` set to the API. The worker gets `GEMINI_API_KEY` from the secret `gemini-api-key` only
    when the repo variable `GEMINI_SECRET_EXISTS` is `true` (step 11). The API and the web app get
-   `WEB_SERVER_PROOF` from the secret `pawkind-web-server-proof` only when the repo variable
+   `WEB_SERVER_PROOF` from version 1 of the secret `pawkind-web-server-proof` only when the repo variable
    `WEB_SERVER_PROOF_EXISTS` is `true` (step 12).
 4. Runs `infra/smoke-check.sh`: `GET /health` of the API, and the English browse page must show
    campaigns, the Demo label and the simulation notice. The workflow fails when the check fails.

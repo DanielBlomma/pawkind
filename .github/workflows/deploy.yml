@@ -105,7 +105,7 @@ jobs:
             # The web app sends the browser address to the API with this shared value, for the rate limits (B-33).
             # Without it, the API counts all requests of the web app as one client.
             if [ "$WEB_SERVER_PROOF_EXISTS" = true ]; then
-              echo "PROOF_REF=WEB_SERVER_PROOF=pawkind-web-server-proof:latest"
+              echo "PROOF_REF=WEB_SERVER_PROOF=pawkind-web-server-proof:1"
             fi
           } >> "$GITHUB_ENV"
       - if: steps.newest.outputs.deploy == 'true'
