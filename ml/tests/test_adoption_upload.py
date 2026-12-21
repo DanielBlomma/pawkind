@@ -1,0 +1,61 @@
+"""B-86: the build of notebook 04 uploads the model only with GCP_UPLOAD_KEY, and never shows the key."""
+
+import json
+import subprocess
+import traceback
+from pathlib import Path
+
+import pytest
+
+import adoption_upload
+
+KEY = json.dumps({"project_id": "p-1", "private_key": "fake-key-value-b86"})
+
+
+@pytest.fixture
+def calls(monkeypatch):
+    found = []
+    monkeypatch.setattr(adoption_upload.subprocess, "run", lambda args, **kw: found.append((args, kw)))
+    monkeypatch.delenv("PROJECT_ID", raising=False)
+    return found
+
+
+def test_no_key_skips_the_upload(monkeypatch, calls, capsys):
+    monkeypatch.delenv("GCP_UPLOAD_KEY", raising=False)
+    adoption_upload.check_upload_tools()
+    adoption_upload.upload_model(Path("m.json"), Path("/repo"))
+    assert calls == []
+    assert capsys.readouterr().out == adoption_upload.SKIPPED + "\n"
+
+
+def test_the_key_runs_the_script_with_the_project_id(monkeypatch, calls, capsys):
+    monkeypatch.setenv("GCP_UPLOAD_KEY", KEY)
+    adoption_upload.upload_model(Path("/repo/ml/models/m.json"), Path("/repo"))
+    [(args, kw)] = calls
+    assert args == ["bash", "infra/upload-adoption-model.sh", "/repo/ml/models/m.json"]
+    assert (kw["cwd"], kw["env"]["PROJECT_ID"], kw["check"]) == (Path("/repo"), "p-1", True)
+    assert "fake-key-value" not in capsys.readouterr().out
+
+
+def test_a_key_that_is_not_json_gives_no_part_of_the_key(monkeypatch, calls):
+    monkeypatch.setenv("GCP_UPLOAD_KEY", "0123456789abcdef-fake-key-value")
+    with pytest.raises(ValueError) as error:
+        adoption_upload.upload_model(Path("m.json"), Path("/repo"))
+    assert "fake-key-value" not in "".join(traceback.format_exception(error.value))
+    assert calls == []
+
+
+def test_a_failed_script_stops_the_build(monkeypatch, tmp_path):
+    monkeypatch.setenv("GCP_UPLOAD_KEY", KEY)
+    (tmp_path / "infra").mkdir()
+    (tmp_path / "infra/upload-adoption-model.sh").write_text("echo 'FAIL upload'; exit 1\n")
+    with pytest.raises(subprocess.CalledProcessError) as error:
+        adoption_upload.upload_model(tmp_path / "m.json", tmp_path)
+    assert "fake-key-value" not in str(error.value)
+
+
+def test_missing_tools_stop_the_build_before_the_training(monkeypatch):
+    monkeypatch.setenv("GCP_UPLOAD_KEY", KEY)
+    monkeypatch.setattr(adoption_upload.shutil, "which", lambda tool: None if tool == "gcloud" else "/x")
+    with pytest.raises(RuntimeError, match="gcloud is not on PATH"):
+        adoption_upload.check_upload_tools()

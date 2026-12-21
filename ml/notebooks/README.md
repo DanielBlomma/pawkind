@@ -49,7 +49,10 @@ predicted wait is the class 4 (no adoption after 100 days). The notebook writes 
 `ml/models/adoption-manifest.json` (in git). The helpers are in `adoption_model.py`. The
 prediction from the model file is in `adoption_predict.py`, with only the Python standard library,
 because the API uses it. The first run downloads the archive again when the adoption files are not
-in `ml/data/`, and the photo scores of about 14,600 photos take about 20 minutes.
+in `ml/data/`, and the photo scores of about 14,600 photos take about 20 minutes. When `GCP_UPLOAD_KEY` is
+set, the last cell uploads the model file and the manifest to the private bucket with
+`infra/upload-adoption-model.sh` (`docs/deploy.md`, step 11d); the run then needs `gcloud` and
+`curl` on `PATH`. Without the key, the cell says that the upload is skipped.
 
 ## The data and its rules
 

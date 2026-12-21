@@ -249,11 +249,14 @@ rm -rf "$KEYDIR"
 
 ### 11d. What the factory does
 
-The factory runs `infra/upload-adoption-model.sh` with the key. The script checks the SHA-256
+Each run of notebook 04 with the key runs `infra/upload-adoption-model.sh` at the end. Without
+the key, the notebook says that the upload is skipped. The script checks the SHA-256
 of the model file against `ml/models/adoption-manifest.json`, and checks that a request with
 no login gets 401 or 403. Then it uploads the model file and the manifest to
-`gs://PROJECT_ID-models/adoption/`, reads the two files back, checks them again, and tells
-you the result. The next deploy gives the API the two files.
+`gs://PROJECT_ID-models/adoption/SHA256/`, reads the two files back, checks them again, and tells
+you the result. `SHA256` is the SHA-256 of the model file, thus each model has its own folder and
+a failed upload never changes an earlier model. The next deploy gives the API the two files of
+the folder of the committed manifest.
 
 ### 11e. Turn off the model or the key
 
