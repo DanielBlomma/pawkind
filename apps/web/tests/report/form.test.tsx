@@ -12,13 +12,13 @@ import { pick, reasons, send, status, t, write } from "./helpers";
 
 afterEach(cleanup);
 
-function open(answer: boolean) {
+function open(answer: "sent" | "tooMany" | "failed") {
   reportCampaign.mockReset().mockResolvedValue(answer);
   renderIn("en", <ReportCampaign campaignId="milo-vaccines" />);
 }
 
 test("no reason gives an alert and sends nothing", async () => {
-  open(true);
+  open("sent");
   await send();
   expect(screen.getByRole("alert").textContent).toBe(t.reasonMissing);
   expect(reportCampaign).not.toHaveBeenCalled();
@@ -26,7 +26,7 @@ test("no reason gives an alert and sends nothing", async () => {
 });
 
 test("a sent report shows the confirmation in place of the form", async () => {
-  open(true);
+  open("sent");
   pick("wrong_facts");
   write("The age is wrong.");
   await send();
@@ -37,7 +37,7 @@ test("a sent report shows the confirmation in place of the form", async () => {
 });
 
 test("a report that the API does not accept shows the error and no confirmation", async () => {
-  open(false);
+  open("failed");
   pick("other");
   await send();
   expect(screen.getByRole("alert").textContent).toContain(t.failed);

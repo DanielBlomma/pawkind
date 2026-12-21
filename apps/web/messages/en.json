@@ -150,6 +150,7 @@
     "confirming": "Confirming…",
     "confirmError": "We could not confirm the donation, because this browser does not let the demo keep the receipt. Try again.",
     "apiRejected": "We could not record this donation. No money moved. Go back to the amount and try again.",
+    "apiTooMany": "Too many donations in a short time. No money moved. Wait, and try again later.",
     "apiUnavailable": "We cannot reach the demo server now. No money moved. Try again, or go back to the amount.",
     "receiptPageTitle": "Simulated receipt",
     "receiptTitle": "Thank you for your donation",
@@ -467,6 +468,7 @@
     "sending": "Logging in…",
     "errorEmpty": "Enter your email and your password.",
     "errorWrong": "Wrong email or password. Check them and try again.",
+    "errorTooMany": "Too many login tries. Wait, and try again later.",
     "errorUnavailable": "We cannot reach the server now. Try again later."
   },
   "Signup": {
@@ -483,6 +485,7 @@
     "errorShort": "The password must have 12 characters or more.",
     "errorTaken": "An account with this email exists. Log in, or use another email.",
     "errorInvalid": "Check the shelter name, the email and the password, and try again.",
+    "errorTooMany": "Too many sign-up tries. Wait, and try again later.",
     "errorUnavailable": "We cannot reach the server now. Try again later.",
     "haveAccount": "Do you have an account?",
     "logIn": "Log in"
@@ -596,7 +599,8 @@
     "send": "Send report",
     "reasonMissing": "Select a reason.",
     "done": "Thank you. A moderator will review your report. The campaign does not change until then.",
-    "failed": "We could not send the report. Reload the page and try again."
+    "failed": "We could not send the report. Reload the page and try again.",
+    "tooMany": "Too many reports in a short time. Wait, and try again later."
   },
   "OwnCampaign": {
     "unavailable": "PawKind does not answer now, so we could not save your change. Your text is still here. Try again.",

@@ -6,21 +6,22 @@ import { reply } from "../moderation/reply";
 
 beforeEach(() => vi.stubEnv("API_URL", "http://api.test"));
 
-/** B-26: only 204 is a sent report. A 404 (the campaign is not published now) and all else are not. */
+/** B-26: only 204 is a sent report. 429 is the rate limit (B-33). A 404 (the campaign is not published now) and all else fail. */
 test.each([
-  [204, true],
-  [404, false],
-  [422, false],
-  [500, false],
-  [200, false],
+  [204, "sent"],
+  [429, "tooMany"],
+  [404, "failed"],
+  [422, "failed"],
+  [500, "failed"],
+  [200, "failed"],
 ] as const)("the answer %i gives %s", async (status, result) => {
   reply(status);
   expect(await reportCampaign("milo-vaccines", "duplicate", "")).toBe(result);
 });
 
-test("no answer gives false", async () => {
+test("no answer gives failed", async () => {
   vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("down")));
-  expect(await reportCampaign("milo-vaccines", "other", "x")).toBe(false);
+  expect(await reportCampaign("milo-vaccines", "other", "x")).toBe("failed");
 });
 
 test("the request has the reason and the trimmed note, and no note when it is empty", async () => {

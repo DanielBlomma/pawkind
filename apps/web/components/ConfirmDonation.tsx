@@ -6,7 +6,12 @@ import { useTranslations } from "next-intl";
 import { useHydrated } from "../lib/useHydrated";
 import { useConfirmDonation } from "./useConfirmDonation";
 
-const errorText = { rejected: "apiRejected", unavailable: "apiUnavailable", storage: "confirmError" } as const;
+const errorText = {
+  rejected: "apiRejected",
+  tooMany: "apiTooMany",
+  unavailable: "apiUnavailable",
+  storage: "confirmError",
+} as const;
 
 /** The Confirm button of the review page. It sends the donation to the API and opens the receipt. */
 export function ConfirmDonation({ campaignId, amount }: { campaignId: string; amount: number }) {

@@ -3,7 +3,9 @@ import { useRef, useState, type FormEvent } from "react";
 import { useRouter } from "../../i18n/navigation";
 import { logIn } from "../../lib/login";
 
-export type LoginError = "errorEmpty" | "errorWrong" | "errorUnavailable";
+export type LoginError = "errorEmpty" | "errorWrong" | "errorTooMany" | "errorUnavailable";
+
+const errors = { wrong: "errorWrong", tooMany: "errorTooMany", unavailable: "errorUnavailable" } as const;
 
 /** The submit of the login form: one request at a time, the error, and the dashboard after a good login. */
 export function useLogin() {
@@ -32,7 +34,7 @@ export function useLogin() {
     sending.current = false;
     setSendingNow(false);
     password.value = "";
-    setError(result.error === "wrong" ? "errorWrong" : "errorUnavailable");
+    setError(errors[result.error]);
     password.focus();
   }
 
