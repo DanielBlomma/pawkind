@@ -51,6 +51,20 @@ the API sees the address of the web server for each user. Thus:
    variable `WEB_SERVER_PROOF`. Else it uses the address of the direct client: on Cloud Run
    (`K_SERVICE` is set) the last `X-Forwarded-For` entry, elsewhere the socket address.
 
-Both Cloud Run services get `WEB_SERVER_PROOF` from the Secret Manager secret
-`pawkind-web-server-proof` (`docs/deploy.md`, step 12). Without the secret, the API counts all users
-of the web app as one client. Locally, without the secret, all requests come from one address.
+The API compares the value in constant time (`hmac.compare_digest`). No log, error or answer
+shows the value. The tests and the e2e run make a new random value at each run.
+
+### Staging before and after step 12
+
+Both Cloud Run services get `WEB_SERVER_PROOF` from version 1 of the Secret Manager secret
+`pawkind-web-server-proof` (`docs/deploy.md`, step 12), only when the repo variable
+`WEB_SERVER_PROOF_EXISTS` is `true`.
+
+- Before step 12: the deploy works as before and does not fail. The API has no value, so it
+  ignores each `X-Client-Address` header. It counts all users of the web app as one client (the
+  address of the web server). All users then share each limit, for example 60 donations in
+  10 minutes for all users together. A direct client of the API still has its own count.
+- After step 12 and the next deploy: the API counts each user of the web app with the address of
+  that user.
+
+Locally, without the value, all requests come from one address.

@@ -15,6 +15,7 @@ def two_donations(client: TestClient, first: dict[str, str], second: dict[str, s
 @pytest.mark.parametrize(
     ("proof", "sent"),
     [("", WEB_SERVER), (WEB_SERVER, "a-guess"), (WEB_SERVER, ""), (WEB_SERVER, WEB_SERVER + "x")],
+    ids=["no value in the API", "a guess", "no value sent", "a longer value"],
 )
 def test_a_client_cannot_give_its_address(
     client: TestClient, monkeypatch: pytest.MonkeyPatch, proof: str, sent: str

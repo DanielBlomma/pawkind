@@ -15,7 +15,7 @@ import { clientHeaders } from "../../lib/clientHeaders";
 
 afterEach(() => vi.unstubAllEnvs());
 
-const proof = "the-web-server-of-the-test";
+const proof = crypto.randomUUID();
 
 test.each([
   ["one address", "203.0.113.9", "203.0.113.9"],

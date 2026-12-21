@@ -11,8 +11,8 @@ from sqlalchemy import Engine, update
 from app import rate_limit
 from app.db.models import RateLimitCount
 
-# The value that the web server and the API share in the tests. It is not a real value of staging.
-WEB_SERVER = "the-web-server-of-the-test"
+# The value that the web server and the API share in the tests. Each run makes a new one.
+WEB_SERVER = uuid.uuid4().hex
 
 
 def set_limit(monkeypatch: pytest.MonkeyPatch, name: str, count: int, seconds: int = 60) -> None:

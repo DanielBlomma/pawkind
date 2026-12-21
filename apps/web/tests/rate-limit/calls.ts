@@ -3,7 +3,8 @@ import { recordDonation } from "../../lib/recordDonation";
 import { reportCampaign } from "../../lib/reportCampaign";
 import { signUp } from "../../lib/signup";
 
-export const proof = "the-web-server-of-the-test";
+/** The shared value of the web server and the API. Each run makes a new one. */
+export const proof = crypto.randomUUID();
 
 /** The four server actions that call a rate-limited endpoint of the API (B-33). */
 export const calls = {
