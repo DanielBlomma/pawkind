@@ -6,24 +6,29 @@ import { campaignViews } from "../../lib/campaigns";
 import en from "../../messages/en.json";
 import ms from "../../messages/ms.json";
 import { renderIn } from "../helpers/renderIn";
+import { router } from "../helpers/router";
 import { searchMock } from "./searchMock";
+import { firstCards } from "./seeAll";
 
 vi.mock("../../lib/searchCampaigns", async () => ({ searchCampaigns: (await import("./searchMock")).searchMock }));
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  router.refresh.mockClear();
+});
 
 test.each([
   ["en", en],
   ["ms", ms],
-] as const)("in %s, a failed load shows the error, and Try again asks the API again", async (locale, messages) => {
+] as const)("in %s, a failed load shows the error, and Try again asks the API again", async (locale, { Browse }) => {
   renderIn(locale, <BrowsePage initial={null} />);
-  const status = screen.getByRole("status");
-  expect(status.textContent).toBe(messages.Browse.loadError);
+  expect(screen.getByRole("status").textContent).toBe(Browse.loadError);
   expect(screen.queryAllByRole("listitem")).toHaveLength(0);
-  expect(screen.queryByText(messages.Browse.noResults)).toBeNull();
+  expect(screen.queryByText(Browse.noResults)).toBeNull();
 
-  fireEvent.click(screen.getByRole("button", { name: messages.Browse.tryAgain }));
-  await waitFor(() => expect(screen.getAllByRole("listitem")).toHaveLength(campaignViews.length));
-  expect(screen.queryByRole("button", { name: messages.Browse.tryAgain })).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: Browse.tryAgain }));
+  await waitFor(() => expect(screen.getAllByRole("listitem")).toHaveLength(firstCards));
+  expect(screen.queryByRole("button", { name: Browse.tryAgain })).toBeNull();
+  expect(router.refresh).toHaveBeenCalledTimes(1);
 });
 
 test("a failed chip push keeps the chip selected and shows the error", async () => {
@@ -32,5 +37,6 @@ test("a failed chip push keeps the chip selected and shows the error", async () 
   fireEvent.click(screen.getByRole("button", { name: "Medical care" }));
   await waitFor(() => expect(screen.getByRole("status").textContent).toBe(en.Browse.loadError));
   expect(screen.queryAllByRole("listitem")).toHaveLength(0);
+  expect(router.refresh).not.toHaveBeenCalled();
   expect(screen.getByRole("button", { name: /Medical care/, pressed: true })).toBeDefined();
 });
