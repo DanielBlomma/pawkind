@@ -11,11 +11,11 @@ test.skip(!downPort, "Only for the API down run.");
 
 const cases = {
   en: {
-    confirm: "Confirm simulated donation",
+    confirm: "I have paid (simulated)",
     error: "We cannot reach the demo server now. No money moved. Try again, or go back to the amount.",
   },
   ms: {
-    confirm: "Sahkan derma simulasi",
+    confirm: "Saya sudah bayar (simulasi)",
     error: "Kami tidak dapat menghubungi pelayan demo sekarang. Tiada wang berpindah. Cuba lagi, atau kembali ke jumlah.",
   },
 };

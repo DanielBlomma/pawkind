@@ -5,7 +5,7 @@ import { referenceOf, tabTo } from "./helpers";
 
 test("a keyboard user opens the sponsor page from the receipt and goes back to the campaign", async ({ page }) => {
   await page.goto("/ms/campaigns/milo-vaccines/donate/review?amount=20");
-  await tabTo(page, page.getByRole("button", { name: "Sahkan derma simulasi" }));
+  await tabTo(page, page.getByRole("button", { name: "Saya sudah bayar (simulasi)" }));
   await page.keyboard.press("Enter");
   await referenceOf(page);
 

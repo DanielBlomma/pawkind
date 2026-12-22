@@ -27,7 +27,7 @@ export async function donor(page: Page, use: Input, locale: Locale) {
   await expect(row(page, Donate.reviewAmount).first()).toHaveText("RM 20");
   await expect(row(page, Donate.reviewCampaign)).toHaveText(rimau);
   await expect(main).toContainText(Donate.noticeTitle);
-  await use.press(main.getByRole("button", { name: Donate.confirm }));
+  await use.press(main.getByRole("button", { name: Donate.paid }));
 
   await donorReceipt(page, locale);
 }

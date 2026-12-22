@@ -19,14 +19,14 @@ for (const locale of locales) {
     const key = randomUUID();
     const review = `/${locale}/campaigns/milo-vaccines/donate/review`;
     await page.setViewportSize({ width: 390, height: 900 });
-    await page.goto(`${review}?amount=20&key=${key}`);
+    await page.goto(`${review}?amount=20&method=duitnow_qr&key=${key}`);
     await enter(page, t.confirm, "button");
     await receiptRef(page);
-    await page.goto(`${review}?amount=30&key=${key}`);
+    await page.goto(`${review}?amount=30&method=duitnow_qr&key=${key}`);
     await enter(page, t.confirm, "button");
 
     await expectReviewError(page, t.rejected, "rejected");
-    await expect(page).toHaveURL(`${review}?amount=30&key=${key}`);
+    await expect(page).toHaveURL(`${review}?amount=30&method=duitnow_qr&key=${key}`);
     expect(recordsOfKey(key)).toEqual([expect.objectContaining({ amount: 20 })]);
     expect(await page.evaluate(receipts)).toBe(1);
 

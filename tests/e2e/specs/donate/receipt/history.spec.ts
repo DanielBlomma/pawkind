@@ -7,7 +7,7 @@ test("a reload of the receipt, Back and Forward make no second receipt", async (
   await page.goto("/en/campaigns/milo-vaccines/donate");
   await page.getByRole("radio", { name: rm("20") }).check();
   await page.getByRole("button", { name: "Continue to check" }).click();
-  await page.getByRole("button", { name: "Confirm simulated donation" }).click();
+  await page.getByRole("button", { name: "I have paid (simulated)" }).click();
   const reference = await referenceOf(page);
 
   await page.reload();

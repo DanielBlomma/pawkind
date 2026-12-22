@@ -3,7 +3,7 @@ export const ms = {
   continue: "Teruskan untuk semak",
   other: "Jumlah lain",
   field: "Jumlah dalam RM",
-  confirm: "Sahkan derma simulasi",
+  confirm: "Saya sudah bayar (simulasi)",
   confirming: "Sedang mengesahkan…",
   receiptTitle: "Terima kasih atas derma anda",
   pageTitle: "Resit simulasi – Demo PawKind",

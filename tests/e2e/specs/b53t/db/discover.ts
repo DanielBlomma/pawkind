@@ -26,6 +26,6 @@ export async function donate(page: Page, slug: string, animal: string, amount: s
   await expect(radio).toBeEnabled();
   await radio.check();
   await main.getByRole("button", { name: "Continue to check" }).click();
-  await main.getByRole("button", { name: "Confirm simulated donation" }).click();
+  await main.getByRole("button", { name: "I have paid (simulated)" }).click();
   await expect(page).toHaveURL(new RegExp(`/campaigns/${slug}/donate/receipt\\?ref=`));
 }

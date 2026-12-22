@@ -5,7 +5,7 @@ import { referenceOf, storedReceipts } from "./helpers";
 
 test("Follow this animal is a toggle, and the follow stays after a reload", async ({ page }) => {
   await page.goto("/en/campaigns/milo-vaccines/donate/review?amount=20");
-  await page.getByRole("button", { name: "Confirm simulated donation" }).click();
+  await page.getByRole("button", { name: "I have paid (simulated)" }).click();
   await referenceOf(page);
   const follow = page.getByRole("button", { name: "Follow this animal" });
   await expect(follow).toHaveAttribute("aria-pressed", "false");
