@@ -1,4 +1,4 @@
-"""Rate limits of the endpoints that need no login (B-33). See docs/abuse-controls.md.
+"""Rate limits of the public endpoints and of the shelter editor (B-33). See docs/abuse-controls.md.
 
 Each limit counts the requests of one client in a fixed time window. The counts are in
 PostgreSQL, so that a restart or a second instance of the API keeps them.
@@ -34,13 +34,32 @@ LIMITS = {
     "signup": Limit(10, 60 * 60),
     "donation": Limit(60, 10 * 60),
     "report": Limit(20, 60 * 60),
+    # The shelter editor (T3). A "_member" limit counts per logged-in member, the other per address.
+    "campaign_new": Limit(30, 60 * 60),
+    "campaign_new_member": Limit(10, 60 * 60),
+    "campaign_write": Limit(180, 60 * 60),
+    "campaign_write_member": Limit(60, 60 * 60),
+    "draft_start": Limit(
+        30, 60 * 60
+    ),  # Each start can make a Gemini job, and each call costs money.
+    "draft_start_member": Limit(10, 60 * 60),
+    "draft_read": Limit(360, 60 * 60),
+    "draft_read_member": Limit(120, 60 * 60),
 }
 # A test configuration multiplies each count (the e2e run sends all requests from one address).
 FACTOR = int(os.environ.get("RATE_LIMIT_FACTOR", "1"))
 
 
-def check(session: Session, request: Request, name: str, email: str | None = None) -> None:
+def check(
+    session: Session,
+    request: Request,
+    name: str,
+    email: str | None = None,
+    member: str | None = None,
+) -> None:
     """Count the request of the client, or raise 429 when a limit is full.
+
+    member: the email of the logged-in member, counted in the limit "<name>_member".
 
     Call it before the endpoint reads or writes data. It commits the count, so a failed login
     also counts. A refused request adds no count, and its Retry-After is the longest wait.
@@ -48,6 +67,8 @@ def check(session: Session, request: Request, name: str, email: str | None = Non
     keys = [(name, client_address(request))]
     if email is not None:
         keys.append(("login_email", email))
+    if member is not None:
+        keys.append((f"{name}_member", member))
     # The same order in each request, so that two requests never wait for each other in a cycle.
     rows = [(LIMITS[limit], locked_row(session, limit, key)) for limit, key in sorted(keys)]
     # The time after all locks: a request that waited for a lock sees the end of the window.

@@ -8,12 +8,13 @@ shows the draft, and the shelter approves it with the preview and "Approve and p
 import time
 from typing import Any, Literal
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Request
 from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
-from app.auth.scope import ShelterScope
+from app import rate_limit
+from app.auth.scope import CurrentMe, ShelterScope
 from app.campaigns.schemas import Strict
 from app.db.models import Campaign, WorkflowRun
 from app.shelter_campaigns import draft_contract as contract
@@ -76,9 +77,10 @@ def waited(session: Session, campaign: Campaign) -> DraftOut:
 
 @router.post("/{campaign_id}/draft", responses=WRITE)
 def start_draft(
-    shelter: ShelterScope, member: Writer, campaign_id: str, session: SessionDep
+    shelter: ShelterScope, member: Writer, campaign_id: str, session: SessionDep, request: Request
 ) -> DraftOut:
     """Start the AI draft of a draft campaign, once. A second call gives the same job."""
+    rate_limit.check(session, request, "draft_start", member=member.email)
     campaign = found(session, shelter, campaign_id)
     last = queries.newest(session, campaign)
     if last is None or campaign.status != "draft":
@@ -99,7 +101,10 @@ def start_draft(
     return waited(session, campaign)
 
 
-@router.get("/{campaign_id}/draft", responses={**READ, 404: WRITE[404]})
-def get_draft(shelter: ShelterScope, campaign_id: str, session: SessionDep) -> DraftOut:
-    """The state of the AI draft of a campaign of the shelter."""
+@router.get("/{campaign_id}/draft", responses={**READ, 404: WRITE[404], 429: WRITE[429]})
+def get_draft(
+    shelter: ShelterScope, me: CurrentMe, campaign_id: str, session: SessionDep, request: Request
+) -> DraftOut:
+    """The state of the AI draft of a campaign of the shelter. The demo counts only per address."""
+    rate_limit.check(session, request, "draft_read", member=me.email if me else None)
     return waited(session, found(session, shelter, campaign_id))
