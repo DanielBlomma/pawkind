@@ -542,7 +542,7 @@
     "intro": "Approve or reject each new shelter and each campaign. A rejection needs a reason. Nothing is rejected without your decision.",
     "loginNeeded": "Only the PawKind moderator can open the review queue. Log in with the moderator account.",
     "logIn": "Log in",
-    "notModerator": "Only the PawKind moderator can open the review queue. Your account is a shelter account.",
+    "notModerator": "Only the PawKind moderator can open the review queue. Your account is not the moderator account.",
     "loadError": "Sorry, we cannot show the review queue now.",
     "empty": "The review queue is empty. No shelter or campaign waits for a decision.",
     "sheltersTitle": "New shelters",

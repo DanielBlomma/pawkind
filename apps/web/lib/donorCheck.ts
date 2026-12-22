@@ -1,4 +1,4 @@
-import type { DonorSignupResult, TabReceipt } from "./donorActions";
+import type { DonorSignupResult, TabReceipt } from "./donorTypes";
 import { isFollowing, readStoredFollows } from "./follows";
 import type { Receipt } from "./receipts";
 
