@@ -19,7 +19,7 @@ from app.campaigns.schemas import Strict
 from app.db.models import Campaign, WorkflowRun
 from app.shelter_campaigns import draft_contract as contract
 from app.shelter_campaigns import queries
-from app.shelter_campaigns.routes import READ, WRITE, SessionDep, Writer, found
+from app.shelter_campaigns.routes import LIMITED, READ, WRITE, SessionDep, Writer, found
 from app.shelter_campaigns.schemas import Parts
 
 router = APIRouter(prefix="/shelters/{shelter_id}/campaigns", tags=["shelter campaigns"])
@@ -75,7 +75,7 @@ def waited(session: Session, campaign: Campaign) -> DraftOut:
     return result
 
 
-@router.post("/{campaign_id}/draft", responses=WRITE)
+@router.post("/{campaign_id}/draft", responses={**WRITE, **LIMITED})
 def start_draft(
     shelter: ShelterScope, member: Writer, campaign_id: str, session: SessionDep, request: Request
 ) -> DraftOut:
@@ -101,7 +101,7 @@ def start_draft(
     return waited(session, campaign)
 
 
-@router.get("/{campaign_id}/draft", responses={**READ, 404: WRITE[404], 429: WRITE[429]})
+@router.get("/{campaign_id}/draft", responses={**READ, 404: WRITE[404], **LIMITED})
 def get_draft(
     shelter: ShelterScope, me: CurrentMe, campaign_id: str, session: SessionDep, request: Request
 ) -> DraftOut:

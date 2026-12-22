@@ -41,10 +41,11 @@ WRITE: Responses = {
     403: {"model": ErrorOut, "description": "Not of this shelter, or the shelter is not approved."},
     404: {"model": ErrorOut, "description": "The shelter has no such campaign."},
     409: {"model": ErrorOut, "description": "Not a draft, or not the newest revision."},
-    429: {"model": ErrorOut, "description": "Too many requests (B-33)."},
 }
+LIMITED: Responses = {429: {"model": ErrorOut, "description": "Too many requests (B-33)."}}
 UPDATE: Responses = {
     **WRITE,
+    **LIMITED,
     409: {"model": ErrorOut, "description": "The campaign is not published."},
     422: {"description": "No approval (approved is not true), or the text is not valid."},
 }
@@ -107,7 +108,7 @@ def get_campaign(shelter: ShelterScope, campaign_id: str, session: SessionDep) -
     return answer(session, found(session, shelter, campaign_id))
 
 
-@router.post("", status_code=201, responses=WRITE)
+@router.post("", status_code=201, responses={**WRITE, **LIMITED})
 def create_campaign(
     shelter: ShelterScope,
     member: Writer,
@@ -125,7 +126,7 @@ def create_campaign(
     return result
 
 
-@router.post("/{campaign_id}/revisions", status_code=201, responses=WRITE)
+@router.post("/{campaign_id}/revisions", status_code=201, responses={**WRITE, **LIMITED})
 def edit_campaign(
     shelter: ShelterScope,
     member: Writer,
