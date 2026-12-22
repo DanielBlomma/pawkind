@@ -25,6 +25,7 @@
   padding: 0 var(--pk-space-2);
   border: var(--pk-border-width) solid var(--pk-color-foreground);
   border-radius: var(--pk-radius);
+  font-family: var(--pk-font-mono);
   font-weight: 700;
 }
 
