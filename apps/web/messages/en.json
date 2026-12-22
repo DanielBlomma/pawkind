@@ -46,7 +46,7 @@
     "themeTitle": "Change how the page looks",
     "themeText": "Choose a theme at the top of the page. High contrast makes text and borders darker. Your browser keeps your choice on this device.",
     "settingsTitle": "Accessibility settings",
-    "settingsText": "Open Settings in the menu. You can choose high contrast, larger text, a simplified view and reduced motion. A change of the language does not change these settings.",
+    "settingsText": "The Settings link is at the bottom of each page, in the footer. You can choose high contrast, larger text, a simplified view and reduced motion. A change of the language does not change these settings.",
     "moneyTitle": "Payments are simulated",
     "moneyText": "PawKind is a demo. No real money moves. Do not enter real card details.",
     "labelsTitle": "Labels on campaigns",
