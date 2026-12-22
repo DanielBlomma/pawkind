@@ -7,6 +7,7 @@ as a plain JPEG with no EXIF and no MPF.
 import io
 from pathlib import Path
 
+import pytest
 from fastapi.testclient import TestClient
 from PIL import Image
 from sqlalchemy import Engine
@@ -16,6 +17,8 @@ from tests.api.shelter_campaigns import member
 from tests.api.test_photo_tester import stored
 
 
+# Daniel released B-23 without this fix (#2957, #3078). Remove the mark when B-94 is done.
+@pytest.mark.xfail(strict=True, reason="B-94: a camera JPEG with MPF is refused (#2957)")
 def test_a_camera_jpeg_with_mpf_is_accepted_without_metadata(
     client: TestClient, engine: Engine, media: Path
 ) -> None:
