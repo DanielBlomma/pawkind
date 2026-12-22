@@ -319,6 +319,9 @@ jobs:
 - `workflows`: lint, format check, type check and database tests of `services/workflows`, with
   a PostgreSQL 16 service.
 - `ml`: lint, format check and unit tests of `ml`. The CI does not download the Kaggle data.
+- `model-file`: builds the two images and runs `tests/deploy/no-model-file.py`. It fails when a
+  private model file (a `.weights.json` name, or the SHA-256 of a manifest in `ml/models`) is in
+  the git history or in an image layer.
 
 A job fails when a step fails, for example a lint error or a failing test.
 
@@ -340,7 +343,7 @@ Go to **Settings → Branches** (or **Settings → Rules → Rulesets**) and add
 1. Require a pull request before merging.
 2. Require 1 approval.
 3. Dismiss stale pull request approvals when new commits are pushed.
-4. Require status checks to pass before merging. Select the checks `web`, `api`, `workflows`, `ml`, `audit` and `secrets`.
+4. Require status checks to pass before merging. Select the checks `web`, `api`, `workflows`, `ml`, `model-file`, `audit` and `secrets`.
    GitHub shows the checks after the CI has run one time.
 5. Require branches to be up to date before merging.
 6. Require conversation resolution before merging.
