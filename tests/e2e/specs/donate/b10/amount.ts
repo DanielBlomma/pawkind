@@ -17,8 +17,9 @@ export async function chooseAmount(page: Page, locale: Locale, amount: string) {
   await expect(page.getByRole("button", { name: text[locale].confirm })).toBeVisible();
 }
 
-/** Presses Tab until the target has the focus. Only the keyboard moves the focus. */
+/** Presses Tab until the target has the focus. Only the keyboard moves the focus. The target must match one element. */
 export async function tabTo(page: Page, target: Locator) {
+  await expect(target).toHaveCount(1);
   for (let i = 0; i < 60; i++) {
     await page.keyboard.press("Tab");
     if (await target.evaluate((element) => element === document.activeElement).catch(() => false)) return;
