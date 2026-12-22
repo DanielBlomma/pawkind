@@ -2,7 +2,7 @@ import { useTranslations } from "next-intl";
 
 import { Link } from "../../i18n/navigation";
 
-/** "For shelters" without login: Sign up, Log in, or the demo shelter without an account (#2595). */
+/** "For shelters" without login: Sign up, Log in, the demo shelter or the demo queue of the moderator (#2595, #3112). */
 export function ShelterStart() {
   const t = useTranslations();
   return (
@@ -18,9 +18,12 @@ export function ShelterStart() {
         </Link>
       </p>
       <p>{t("ShelterStart.demoText")}</p>
-      <p>
+      <p className="shelter-start-actions">
         <Link href="/shelters/demo" className="pk-button pk-button--secondary">
           {t("ShelterStart.tryDemo")}
+        </Link>
+        <Link href="/moderation/demo" className="pk-button pk-button--secondary">
+          {t("ShelterStart.tryModerator")}
         </Link>
       </p>
     </>

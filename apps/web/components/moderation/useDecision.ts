@@ -1,8 +1,9 @@
-import { useRef, useState } from "react";
+import { useContext, useRef, useState } from "react";
 
 import { decide, type DecisionError } from "../../lib/decide";
 import type { Action, Kind } from "../../lib/moderation";
 import type { Done } from "./DecisionResult";
+import { QueueDemo } from "./queueDemo";
 
 type Item = { kind: Kind; id: string; name: string; onDone: (done: Done) => void };
 
@@ -11,6 +12,7 @@ type Item = { kind: Kind; id: string; name: string; onDone: (done: Done) => void
  * sends nothing. Each push of Reject with an empty reason gives a new alert (emptyCount), so a screen reader says it.
  */
 export function useDecision({ kind, id, name, onDone }: Item) {
+  const demo = useContext(QueueDemo);
   const reason = useRef<HTMLTextAreaElement>(null);
   const sending = useRef(false);
   const [sendingNow, setSendingNow] = useState(false);
@@ -30,7 +32,7 @@ export function useDecision({ kind, id, name, onDone }: Item) {
     setSendingNow(true);
     const given = action === "reject" ? text : undefined;
     // A failed request (no network) is the same as no answer of the server.
-    const result = await decide(kind, id, action, given).catch(() => "unavailable" as const);
+    const result = demo ? "ok" : await decide(kind, id, action, given).catch(() => "unavailable" as const);
     sending.current = false;
     setSendingNow(false);
     if (result === "ok") return onDone({ kind, id, name, action });
