@@ -20,10 +20,12 @@ test("K4: a paint that a filter inverts gives its pair", async ({ page }) => {
 });
 
 test("K4: two painted colours with the same strongest change on one background both give a pair", async ({ page }) => {
-  // The inverted copy (left) paints #D4D4D4 and the shape paints #2B2B2B, both on #666666 with the same change.
+  // The inverted copy (left) paints #D4D4D4 and the shape #2B2B2B, both on #666666 with the same change.
   const shapes =
     '<rect width="24" height="24" fill="#666666"/><use href="#mark" x="-10" style="filter:invert(1)"/>' +
     '<rect id="mark" x="14" y="8" width="6" height="8" fill="#2B2B2B"/>';
   const pairs = await fixturePairs(page, svg(shapes));
+  const onGrey = pairs.filter((pair) => pair.measured === "rgb(102, 102, 102)").map((pair) => pair.painted);
+  expect(onGrey).toEqual(expect.arrayContaining(["rgb(43, 43, 43)", "rgb(212, 212, 212)"]));
   expect(faults(contrastProblems("default", pairs))).toEqual(["ui #2B2B2B on #666666 is 2.47:1"]);
 });
