@@ -24,7 +24,7 @@ export function checkDonor(email: string, password: string): DonorProblem | null
   return null;
 }
 
-type Refused = Exclude<Extract<DonorSignupResult, { error: string }>["error"], "claimFailed">;
+type Refused = Extract<DonorSignupResult, { error: string }>["error"];
 
 /** The error of an answer of the API. An email that has an account is a problem of the email field. */
 export const donorProblems = {

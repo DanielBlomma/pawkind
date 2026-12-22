@@ -36,9 +36,9 @@ test.each([
   expect(paths).toEqual(["/auth/donor-signup"]);
 });
 
-test.each([404, 409, 500])("a claim answer %i after a good sign-up gives claimFailed", async (status) => {
+test.each([404, 409, 500])("a claim answer %i after a sign-up: no receipt in the account", async (status) => {
   const paths = api(201, status);
-  expect(await donorSignUp("d@example.org", "a long password", tab)).toEqual({ error: "claimFailed" });
+  expect(await donorSignUp("d@example.org", "a long password", tab)).toEqual({ claimed: false, followSaved: true });
   expect(paths).toEqual(["/auth/donor-signup", "/donor/claims"]);
 });
 

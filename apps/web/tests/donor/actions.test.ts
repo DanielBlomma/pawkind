@@ -20,7 +20,7 @@ afterEach(() => vi.unstubAllGlobals());
 
 test("the sign-up logs in, then follows and claims the receipt of the tab with the new session", async () => {
   const calls = api({ "/auth/donor-signup": 201 });
-  expect(await donorSignUp("d@example.org", "a long password", tab)).toEqual({ ok: true });
+  expect(await donorSignUp("d@example.org", "a long password", tab)).toEqual({ claimed: true, followSaved: true });
   expect(calls).toEqual([
     ["POST", "/auth/donor-signup", { email: "d@example.org", password: "a long password" }, null],
     ["PUT", "/donor/follows/milo-vaccines", null, "pawkind_session=tok-1"],

@@ -23,6 +23,8 @@ test("the receipt knows the role, and the follow of the campaign in the account 
   }
   expect(roles.map((login) => login.role)).toEqual(["none", "none", "other", "donor"]);
   expect([roles[3].followed, (await receiptLogin("bella-leg-surgery")).followed]).toEqual([true, false]);
+  mocks.animals.mockResolvedValue(null);
+  expect(await receiptLogin("milo-vaccines")).toEqual({ role: "donor", followed: null });
 });
 
 test("My animals sends shelter staff to For shelters and reads no donor data", async () => {

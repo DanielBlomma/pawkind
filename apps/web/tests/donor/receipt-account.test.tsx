@@ -2,7 +2,7 @@ import { cleanup, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
 import { renderIn } from "../helpers/renderIn";
-import { animal, field, receipt, submit, t } from "./accountSetup";
+import { animal, field, receipt, saved, submit, t } from "./accountSetup";
 
 const mocks = vi.hoisted(() => ({ signUp: vi.fn(), claim: vi.fn() }));
 vi.mock("../../lib/donorActions", () => ({ donorSignUp: mocks.signUp, claimReceipt: mocks.claim }));
@@ -23,7 +23,7 @@ test("an empty or short input gives an alert and the focus, and no request", asy
 });
 
 test("a sign-up sends the receipt, its token and the local follow, then shows the result with the focus", async () => {
-  mocks.signUp.mockResolvedValue({ ok: true });
+  mocks.signUp.mockResolvedValue(saved);
   renderIn("en", <ReceiptAccount role="none" receipt={receipt} animal={animal} />);
   await submit(" d@example.org ", "a long password");
   const tab = { reference: receipt.reference, claimToken: "tok", campaignId: "milo-vaccines", follow: true };

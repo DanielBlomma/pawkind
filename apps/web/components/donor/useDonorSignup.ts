@@ -2,13 +2,13 @@ import { useRef, useState, type FormEvent } from "react";
 
 import { donorSignUp } from "../../lib/donorActions";
 import { checkDonor, donorProblems, tabReceipt, type DonorField, type DonorProblem } from "../../lib/donorCheck";
+import type { SignupDone } from "../../lib/donorTypes";
+import { setPending } from "../../lib/pendingClaims";
 import type { Receipt } from "../../lib/receipts";
-
-export type SignupDone = "ok" | "claimFailed";
 
 /**
  * The submit of the account form of the receipt: one request at a time, the error and its field, and the result.
- * The receipt of this tab and the local Follow of its animal go into the new account.
+ * A receipt that is not in the new account gets the pending mark of the tab.
  */
 export function useDonorSignup(receipt: Receipt, animalId: string) {
   const sending = useRef(false);
@@ -25,20 +25,20 @@ export function useDonorSignup(receipt: Receipt, animalId: string) {
     // A new alert each time, so that a screen reader says the same error again.
     setProblem(null);
     const found = checkDonor(email, password);
-    if (found?.field) {
-      setProblem(found);
-      return input(found.field).focus();
-    }
+    if (found?.field) return [setProblem(found), input(found.field).focus()];
     sending.current = true;
     setSendingNow(true);
     const result = await donorSignUp(email.trim(), password, tabReceipt(receipt, animalId)).catch(() => ({ error: "unavailable" as const }));
     sending.current = false;
     setSendingNow(false);
-    if ("ok" in result || result.error === "claimFailed") return setDone("ok" in result ? "ok" : "claimFailed");
+    if (!("error" in result)) {
+      setPending(receipt.reference, !result.claimed);
+      return setDone(result);
+    }
     const next: DonorProblem = donorProblems[result.error];
     setProblem(next);
     if (next.field) input(next.field).focus();
   }
 
-  return { onSubmit, problem, sendingNow, done, setDone };
+  return { onSubmit, problem, sendingNow, done };
 }

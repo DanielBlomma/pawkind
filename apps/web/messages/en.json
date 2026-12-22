@@ -763,6 +763,7 @@
     "emptyLink": "Find an animal to help",
     "loadError": "We cannot load your animals now.",
     "loginNeeded": "Log in to see your donations and the animals that you follow.",
-    "followError": "We could not save the follow in your account. Try again."
+    "followError": "We could not save the follow in your account. Try again.",
+    "followLoadError": "We cannot show if you follow this animal now."
   }
 }

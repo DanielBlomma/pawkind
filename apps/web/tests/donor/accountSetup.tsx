@@ -11,6 +11,8 @@ export const receipt = {
   claimToken: "tok",
 };
 export const animal = { id: "milo", name: "Milo" };
+/** A sign-up with the receipt and the Follow in the new account. */
+export const saved = { claimed: true, followSaved: true };
 
 export const field = (name: string) => screen.getByLabelText(name, { exact: false }) as HTMLInputElement;
 

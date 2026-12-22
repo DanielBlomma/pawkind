@@ -8,6 +8,7 @@ import { AccountFollow } from "./AccountFollow";
 import { ReceiptAccount } from "./donor/ReceiptAccount";
 import { noLogin, type ReceiptLogin } from "../lib/receiptRole";
 import { FollowButton } from "./FollowButton";
+import { FollowUnknown } from "./FollowUnknown";
 import { ShareCampaign } from "./ShareCampaign";
 
 type Props = { view: CampaignView; login?: ReceiptLogin; receipt: Receipt };
@@ -21,10 +22,12 @@ export function ReceiptNext({ view: { campaign, animal }, login = noLogin, recei
       <h2>{t("nextTitle")}</h2>
       <ul className="donate-next">
         <li>
-          {login.role === "donor" ? (
-            <AccountFollow campaignId={campaign.id} animal={animal.name} followed={login.followed} />
-          ) : (
+          {login.role !== "donor" ? (
             <FollowButton animalId={animal.id} animal={animal.name} />
+          ) : login.followed === null ? (
+            <FollowUnknown />
+          ) : (
+            <AccountFollow campaignId={campaign.id} animal={animal.name} followed={login.followed} />
           )}
         </li>
         <li>
