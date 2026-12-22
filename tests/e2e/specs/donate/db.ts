@@ -8,13 +8,13 @@ const python = (code: string, ...args: string[]) =>
 const select = `
 import json, os, sys
 from sqlalchemy import create_engine, text
-q = text("SELECT d.id, c.slug, d.amount FROM donation_simulations d JOIN campaigns c ON c.id = d.campaign_id"
+q = text("SELECT d.id, c.slug, d.amount, d.method FROM donation_simulations d JOIN campaigns c ON c.id = d.campaign_id"
          f" WHERE d.{sys.argv[1]} = CAST(:v AS uuid)")
 with create_engine(os.environ["DATABASE_URL"]).connect() as c:
     rows = c.execute(q, {"v": sys.argv[2]}).all()
-print(json.dumps([{"reference": str(r[0]), "campaignId": r[1], "amount": float(r[2])} for r in rows]))
+print(json.dumps([{"reference": str(r[0]), "campaignId": r[1], "amount": float(r[2]), "method": r[3]} for r in rows]))
 `;
-type DonationRecord = { reference: string; campaignId: string; amount: number };
+type DonationRecord = { reference: string; campaignId: string; amount: number; method: string };
 
 /** The donation records in the database of the API that have this idempotency key. */
 export const recordsOfKey = (key: string): DonationRecord[] => JSON.parse(python(select, "idempotency_key", key));

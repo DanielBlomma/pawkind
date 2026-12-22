@@ -20,7 +20,7 @@ for (const locale of locales) {
       const after = Math.round((before + 37.5) * 100) / 100;
 
       const reference = await donateWithMouse(page, locale, "37.50");
-      expect(recordsWithId(reference)).toEqual([{ reference, campaignId: "milo-vaccines", amount: 37.5 }]);
+      expect(recordsWithId(reference)).toEqual([{ reference, campaignId: "milo-vaccines", amount: 37.5, method: "duitnow_qr" }]);
 
       await main.getByRole("link", { name: t.discover }).click();
       const card = page.locator(".browse-card").filter({ hasText: t.milo });

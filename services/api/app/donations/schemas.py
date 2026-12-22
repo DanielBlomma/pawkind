@@ -15,6 +15,9 @@ from app.campaigns.schemas import Strict
 AMOUNT_MIN = Decimal(5)
 AMOUNT_MAX = Decimal(10_000)
 
+# The simulated payment method (B-120). A request without a method is a card donation.
+Method = Literal["duitnow_qr", "card"]
+
 
 def json_number(value: object) -> object:
     """Only a JSON number: no text such as "25", and no true or false."""
@@ -43,6 +46,7 @@ class DonationIn(Strict):
 
     campaign_id: str = Field(max_length=100)  # The slug of the campaign.
     amount: Amount
+    method: Method = "card"
     # A new random uuid of the browser for each donation, kept in the tab and never in a URL.
     # With it, the browser can put the receipt into a donor account later (B-119).
     claim_token: uuid.UUID | None = None
@@ -54,6 +58,7 @@ class Receipt(Strict):
     reference: uuid.UUID
     campaign_id: str
     amount: float  # MYR
+    method: Method
     created_at: datetime
     # Always true: no money moves (#2107).
     simulated: Literal[True]

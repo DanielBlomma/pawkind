@@ -47,6 +47,7 @@ def test_the_donation_table_keeps_only_the_amount_and_its_links(engine: Engine) 
         "is_demo",
         "created_at",
         "idempotency_key",
+        "method",
         "donor_id",  # B-119: a link to the account, which has the email.
         "claim_token_hash",  # B-119: a hash of a random token of the browser, no donor data.
     }

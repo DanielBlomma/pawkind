@@ -30,9 +30,13 @@ class Me(Strict):
 
 
 def valid_email(value: str) -> str:
-    """The normal form of an email. Lower case can make it longer: check the length again."""
+    """The normal form of an email: one @ with text on each side, and no spaces. Lower case can
+    make it longer: check the length again.
+    """
     email = normal_email(value)
-    if "@" not in email or len(email) > 320 or "\x00" in email:
+    name, _, domain = email.partition("@")
+    unusual = "@" in domain or "\x00" in email or any(c.isspace() for c in email)
+    if not name or not domain or unusual or len(email) > 320:
         raise ValueError("Give a valid email")
     return email
 

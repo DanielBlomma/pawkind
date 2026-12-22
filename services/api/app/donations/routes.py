@@ -5,7 +5,8 @@ from fastapi import APIRouter, BackgroundTasks, Depends, Header, HTTPException, 
 from sqlalchemy.orm import Session
 
 from app import rate_limit
-from app.auth.scope import CurrentMe
+from app.auth import sessions
+from app.auth.schemas import Me
 from app.campaigns.schemas import ErrorOut
 from app.db.session import get_session
 from app.donations import queries
@@ -26,6 +27,14 @@ IdempotencyKey = Annotated[
 ]
 
 
+def me_of_request(session: Session, request: Request) -> Me | None:
+    """The account of the session cookie, or None. The cookie is not a parameter of the OpenAPI
+    schema, because the donation needs no login (#2215).
+    """
+    token = request.cookies.get(sessions.COOKIE)
+    return sessions.me_of(session, token) if token else None
+
+
 @router.post(
     "",
     status_code=201,
@@ -33,7 +42,7 @@ IdempotencyKey = Annotated[
         404: {"model": ErrorOut, "description": "No published campaign has this id."},
         409: {
             "model": ErrorOut,
-            "description": "The key has another campaign, amount or claim token.",
+            "description": "The key has another campaign, amount, method, claim token or donor.",
         },
         429: {"model": ErrorOut, "description": "Too many donations. See Retry-After."},
     },
@@ -44,7 +53,6 @@ def donate(
     session: SessionDep,
     request: Request,
     background: BackgroundTasks,
-    me: CurrentMe,
 ) -> Receipt:
     """Record one simulated donation. No money moves.
 
@@ -58,11 +66,11 @@ def donate(
     campaign = queries.published_campaign(session, body.campaign_id)
     if campaign is None:
         raise HTTPException(status_code=404, detail="Campaign not found")
-    claim = claim_hash(body.claim_token)
-    links = {"donor_id": donor_of(session, me), "claim_token_hash": claim}
-    donation, added = queries.record(session, campaign, body.amount, key, links)
-    same = (donation.campaign_id, donation.amount, donation.claim_token_hash)
-    if same != (campaign.id, body.amount, claim):
+    claim, donor = claim_hash(body.claim_token), donor_of(session, me_of_request(session, request))
+    links = {"donor_id": donor, "claim_token_hash": claim}
+    donation, added = queries.record(session, campaign, body.amount, key, body.method, links)
+    same = (donation.campaign_id, donation.amount, donation.method, donation.claim_token_hash)
+    if same + (donation.donor_id,) != (campaign.id, body.amount, body.method, claim, donor):
         raise HTTPException(status_code=409, detail="Idempotency-Key used for another donation")
     session.commit()
     visit = visit_of(request)
@@ -72,6 +80,7 @@ def donate(
         reference=donation.id,
         campaign_id=campaign.slug,
         amount=float(donation.amount),
+        method=body.method,
         created_at=donation.created_at,
         simulated=True,
     )

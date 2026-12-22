@@ -30,9 +30,12 @@ def shelter_scope(shelter_id: str, request: Request, me: CurrentMe) -> str:
 
     Exception: everyone can read (GET, HEAD) the demo shelter. Without login the answer is 401.
     A member of another shelter and the moderator get 403, also for an unknown shelter.
+    A donor account (B-119) gets 403 on each shelter, also on the demo shelter.
     """
     if me is not None and me.shelter_id == shelter_id:
         return shelter_id
+    if me is not None and me.role == "donor":
+        raise HTTPException(status_code=403, detail="No access to this shelter")
     if shelter_id == DEMO_SHELTER and request.method in READ_METHODS:
         return shelter_id
     if me is None:

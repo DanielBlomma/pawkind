@@ -3,7 +3,7 @@ import { expect, test, vi } from "vitest";
 
 import en from "../../messages/en.json";
 import { renderIn } from "../helpers/renderIn";
-import { apiReceipt, confirmButton, keyInUrl, ok, setUpReview, storedReceipts } from "./confirmSetup";
+import { apiReceipt, confirmButton, confirmProps, keyInUrl, ok, setUpReview, storedReceipts } from "./confirmSetup";
 
 const mocks = vi.hoisted(() => ({ replace: vi.fn(), record: vi.fn() }));
 vi.mock("next/navigation", async (importOriginal) => ({
@@ -20,14 +20,14 @@ test("when the browser does not keep the receipt, an alert shows, and a retry wi
   const setItem = vi.spyOn(Storage.prototype, "setItem").mockImplementationOnce(() => {
     throw new DOMException("full", "QuotaExceededError");
   });
-  renderIn("en", <ConfirmDonation campaignId="milo-vaccines" amount={20} />);
+  renderIn("en", <ConfirmDonation {...confirmProps} />);
   await act(async () => fireEvent.click(confirmButton()));
   expect(screen.getByRole("alert").textContent).toBe(en.Donate.confirmError);
   expect(mocks.replace).not.toHaveBeenCalled();
 
   setItem.mockRestore();
   await act(async () => fireEvent.click(confirmButton()));
-  expect(mocks.record.mock.calls.map((call) => call[2])).toEqual([keyInUrl(), keyInUrl()]);
+  expect(mocks.record.mock.calls.map((call) => call[3])).toEqual([keyInUrl(), keyInUrl()]);
   expect(storedReceipts()).toEqual([expect.objectContaining({ reference: apiReceipt.reference })]);
   expect(mocks.replace).toHaveBeenCalledTimes(1);
 });

@@ -5,7 +5,7 @@ import { recordsOfKey } from "../db";
 import { holdAnswer, reviewKey } from "../steps";
 import { referenceOf, rm, storedReceipts } from "./helpers";
 
-const confirm = "Confirm simulated donation";
+const confirm = "I have paid (simulated)";
 
 test("a reload of the review page before the answer, then Confirm again, makes no second record", async ({ page }) => {
   await page.goto("/en/campaigns/milo-vaccines/donate/review?amount=20");

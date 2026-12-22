@@ -9,7 +9,6 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine
 
-from app.auth.scope import READ_METHODS
 from app.main import app
 from tests.api.donations import donate
 from tests.api.donor_access import donor_routes, fill, staff_routes, uses_donor_only
@@ -105,21 +104,19 @@ def test_a_donor_gets_403_on_each_shelter_and_moderator_endpoint(
         for body in (None, {}, {"reason": "A reason."}):
             response = donor.request(method, url, json=body)
             assert (response.status_code, response.json()) == expected, (method, url, body)
-        # The demo shelter is open for each person to read, but never to change.
+        # Also the demo shelter, which each guest can read (#2302).
         demo = fill(path, "paws-haven-kl", waiting, "milo-vaccines", str(uuid.uuid4()))
-        if path.startswith("/shelters/") and method not in READ_METHODS:
+        if path.startswith("/shelters/"):
             response = donor.request(method, demo, json={})
             assert (response.status_code, response.json()) == SHELTER, (method, demo)
     assert table_counts(engine) == counts
 
 
-def test_the_shelter_donation_list_shows_no_donor_details(
-    client: TestClient, engine: Engine
-) -> None:
-    donor_with_data(client)
-    member = client_of(client, engine, "paws-haven-kl")
-
-    response = member.get("/shelters/paws-haven-kl/campaigns/milo-vaccines/donations")
-    assert response.status_code == 200
-    assert "owner@example.com" not in response.text
-    assert all(set(d) == {"created_at", "amount", "demo"} for d in response.json()["donations"])
+def test_a_guest_still_reads_the_demo_shelter(client: TestClient) -> None:
+    """The demo shelter routes that docs/authz.md opens to each guest, but not to a donor."""
+    guest, donor = browser(client), donor_of(client)
+    for end in ("", "/milo-vaccines", "/milo-vaccines/donations", "/milo-vaccines/draft"):
+        url = f"/shelters/paws-haven-kl/campaigns{end}"
+        # 404: the shelter has no such campaign in the API. It is no refusal of access.
+        assert guest.get(url).status_code in (200, 404), url
+        assert (donor.get(url).status_code, donor.get(url).json()) == SHELTER, url

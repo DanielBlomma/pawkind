@@ -4,7 +4,7 @@ import { expect, test, vi } from "vitest";
 import en from "../../messages/en.json";
 import ms from "../../messages/ms.json";
 import { renderIn } from "../helpers/renderIn";
-import { confirmButton, keyInUrl, ok, setUpReview, storedReceipts } from "./confirmSetup";
+import { confirmButton, confirmProps, keyInUrl, ok, setUpReview, storedReceipts } from "./confirmSetup";
 
 const mocks = vi.hoisted(() => ({ replace: vi.fn(), record: vi.fn() }));
 vi.mock("next/navigation", async (importOriginal) => ({
@@ -24,14 +24,14 @@ test.each([
   else mocks.record.mockResolvedValueOnce(failure);
   mocks.record.mockResolvedValueOnce(ok);
   const name = locale === "en" ? "Confirm simulated donation" : "Sahkan derma simulasi";
-  renderIn(locale, <ConfirmDonation campaignId="milo-vaccines" amount={20} />);
+  renderIn(locale, <ConfirmDonation {...confirmProps} />);
   await act(async () => fireEvent.click(confirmButton(name)));
   expect(screen.getByRole("alert").textContent).toBe(message);
   expect(mocks.replace).not.toHaveBeenCalled();
   expect(storedReceipts()).toEqual([]);
 
   await act(async () => fireEvent.click(confirmButton(name)));
-  expect(mocks.record.mock.calls.map((call) => call[2])).toEqual([keyInUrl(), keyInUrl()]);
+  expect(mocks.record.mock.calls.map((call) => call[3])).toEqual([keyInUrl(), keyInUrl()]);
   expect(screen.queryByRole("alert")).toBeNull();
   expect(mocks.replace).toHaveBeenCalledTimes(1);
 });

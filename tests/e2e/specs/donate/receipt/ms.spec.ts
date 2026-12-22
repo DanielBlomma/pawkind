@@ -5,7 +5,7 @@ import { referenceOf, storedReceipts, today } from "./helpers";
 
 test("in ms, the receipt shows Simulasi as text, and a language change keeps the receipt", async ({ page }) => {
   await page.goto("/ms/campaigns/milo-vaccines/donate/review?amount=20");
-  await page.getByRole("button", { name: "Sahkan derma simulasi" }).click();
+  await page.getByRole("button", { name: "Saya sudah bayar (simulasi)" }).click();
   const reference = await referenceOf(page);
   await expect(page).toHaveTitle("Resit simulasi – Demo PawKind");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Terima kasih atas derma anda");

@@ -17,6 +17,6 @@ export async function milo(page: Page, raised: number, name: string) {
 /** Opens the review page and pushes Confirm, as the test person does. */
 export async function confirm(page: Page, flow: string, query: string, done: RegExp) {
   await page.goto(`${flow}/review${query}`);
-  await page.getByRole("button", { name: /^Confirm simulated (donation|sponsorship)$/ }).click();
+  await page.getByRole("button", { name: /^(I have paid \(simulated\)|Confirm simulated sponsorship)$/ }).click();
   await expect(page).toHaveURL(done);
 }

@@ -23,6 +23,7 @@ def record(
     campaign: Campaign,
     amount: Decimal,
     key: uuid.UUID,
+    method: str = "card",
     links: dict[str, uuid.UUID | None] | None = None,
 ) -> tuple[DonationSimulation, bool]:
     """The record of the key, and True when it is new. A new key adds a record; a known key
@@ -38,6 +39,7 @@ def record(
             shelter_id=campaign.shelter_id,
             campaign_id=campaign.id,
             amount=amount,
+            method=method,
             idempotency_key=key,
             **(links or {}),
         )

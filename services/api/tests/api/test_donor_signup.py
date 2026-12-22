@@ -8,6 +8,7 @@ from app.db.models import Donor
 from tests.api.donors import DONOR, animals, browser, sign_up
 from tests.api.login import PASSWORD, account, log_in
 
+BAD_EMAILS = ["no-at-sign", "@", "name@", "@example.com", "a b@example.com", "a@b@example.com"]
 TAKEN = (409, {"detail": "An account with this email exists"})
 
 
@@ -63,7 +64,7 @@ def test_the_sign_up_needs_only_a_valid_email_and_a_password(
 ) -> None:
     bodies = [
         {"email": DONOR, "password": "tiny-secret"},
-        {"email": "no-at-sign", "password": PASSWORD},
+        *({"email": email, "password": PASSWORD} for email in BAD_EMAILS),
         {"email": DONOR},
         {"email": DONOR, "password": PASSWORD, "name": "Aisyah"},
     ]

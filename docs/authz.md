@@ -15,8 +15,7 @@ The API in `services/api` enforces it. The tests in `services/api/tests/api` pro
 
 The donor and the sponsor use the same open endpoints as each person without login.
 The table calls them "No login". A donor account has no shelter rights and no moderator rights:
-it gets the same refusals as a member of another shelter, and it reads the demo shelter as each
-person can. Only a donor uses the endpoints of `/donor`, and each of them gives only the data of
+it gets 403 on each shelter endpoint, also on the demo shelter, and on each moderator endpoint. Only a donor uses the endpoints of `/donor`, and each of them gives only the data of
 the logged-in donor.
 
 ## Endpoints
@@ -44,17 +43,17 @@ the logged-in donor.
 | `GET /auth/me` | 401 | Yes: its own account | Yes: its own account | Yes: its own account |
 | `GET /shelters/{shelter_id}/campaigns/{campaign_id}/donations`, shelter A | 401 | Yes | 403 | 403 |
 | The same, another shelter B | 401 | 403 | 403 | 403 |
-| The same, the demo shelter `paws-haven-kl` | Yes (read only) | Yes (read only) | Yes (read only) | Yes (read only) |
+| The same, the demo shelter `paws-haven-kl` | Yes (read only) | Yes (read only) | Yes (read only) | 403 |
 | `POST /shelters/{shelter_id}/publish`, shelter A | 401 | Yes, when shelter A is approved | 403 | 403 |
 | The same, another shelter B or the demo shelter | 401 | 403 | 403 | 403 |
 | `GET /shelters/{shelter_id}/campaigns`, `GET /shelters/{shelter_id}/campaigns/{campaign_id}`, shelter A | 401 | Yes | 403 | 403 |
 | The same, another shelter B | 401 | 403 | 403 | 403 |
-| The same, the demo shelter `paws-haven-kl` | Yes (read only) | Yes (read only) | Yes (read only) | Yes (read only) |
+| The same, the demo shelter `paws-haven-kl` | Yes (read only) | Yes (read only) | Yes (read only) | 403 |
 | `POST /shelters/{shelter_id}/campaigns`, `POST /shelters/{shelter_id}/campaigns/{campaign_id}/revisions`, `POST /shelters/{shelter_id}/campaigns/{campaign_id}/publish`, `POST /shelters/{shelter_id}/campaigns/{campaign_id}/updates`, shelter A | 401 | Yes, when shelter A is approved | 403 | 403 |
 | The same, another shelter B or the demo shelter | 401 | 403 | 403 | 403 |
 | `GET /shelters/{shelter_id}/campaigns/{campaign_id}/draft` (the state of the AI draft), shelter A | 401 | Yes | 403 | 403 |
 | The same, another shelter B | 401 | 403 | 403 | 403 |
-| The same, the demo shelter `paws-haven-kl` | Yes (read only) | Yes (read only) | Yes (read only) | Yes (read only) |
+| The same, the demo shelter `paws-haven-kl` | Yes (read only) | Yes (read only) | Yes (read only) | 403 |
 | `POST /shelters/{shelter_id}/campaigns/{campaign_id}/draft` (start the AI draft), shelter A | 401 | Yes, when shelter A is approved | 403 | 403 |
 | The same, another shelter B or the demo shelter | 401 | 403 | 403 | 403 |
 | `GET /shelters/{shelter_id}/campaigns/{campaign_id}/provenance`, shelter A | 401 | Yes | 403 | 403 |
@@ -109,6 +108,7 @@ and change nothing.
 ### Exception: the demo shelter
 
 Each person can read (GET and HEAD) the data of the demo shelter `paws-haven-kl` without login.
+A donor account is the only login that cannot: it gets 403 on each shelter endpoint (B-119).
 The open demo shelter dashboard needs this, because judges and test persons use it without an
 account (decisions #2302 and #2595). The exception is for reading only: a change (POST, PUT,
 PATCH, DELETE) to the demo shelter needs the login of a member of the demo shelter.

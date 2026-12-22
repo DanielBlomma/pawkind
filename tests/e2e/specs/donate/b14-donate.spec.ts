@@ -15,7 +15,7 @@ for (const locale of locales) {
 
   test(`${locale}: after a simulated donation the dashboard lists it and shows the raised amount of the campaign page`, async ({ page }) => {
     await page.goto(`/${locale}/campaigns/milo-vaccines/donate/review?amount=20`);
-    await page.getByRole("button", { name: text.Donate.confirm }).click();
+    await page.getByRole("button", { name: text.Donate.paid }).click();
     await receiptRef(page);
     await page.goto(`/${locale}/campaigns/milo-vaccines`);
     const raised = await raisedOnPage(page);

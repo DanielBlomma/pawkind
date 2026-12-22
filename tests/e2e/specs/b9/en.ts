@@ -18,7 +18,7 @@ export const en = {
   terms: ["Amount", "Campaign", "Shelter"],
   change: "Change the amount",
   back: "Back to the amount",
-  confirm: "Confirm simulated donation",
+  confirm: "I have paid (simulated)",
   receipt: "Thank you for your donation",
   noticeTitle: "Simulated payment – no real money moves",
   simulated: "Simulated",

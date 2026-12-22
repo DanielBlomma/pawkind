@@ -25,7 +25,8 @@ def test_a_donation_without_login_works_as_before(client: TestClient, engine: En
 
     assert first.status_code == again.status_code == 201
     assert first.json() == again.json()
-    assert set(first.json()) == {"reference", "campaign_id", "amount", "created_at", "simulated"}
+    receipt = {"reference", "campaign_id", "amount", "method", "created_at", "simulated"}
+    assert set(first.json()) == receipt
     assert donor_link(engine, first.json()["reference"]) is None
     assert new_records(engine) == 1
 
@@ -109,3 +110,20 @@ def test_a_donation_of_a_shelter_member_goes_into_no_account(
     reference = donate(member).json()["reference"]
 
     assert donor_link(engine, reference) is None
+
+
+def test_a_repeat_after_a_change_of_the_account_gives_409(
+    client: TestClient, engine: Engine
+) -> None:
+    guest_key, donor_key = uuid.uuid4(), uuid.uuid4()
+    guest = donate(client, key=guest_key).json()["reference"]
+    assert sign_up(client).status_code == 201
+    mine = donate(client, key=donor_key).json()["reference"]
+
+    # The browser is now logged in: the receipt of the guest donation is not of this account.
+    assert donate(client, key=guest_key).status_code == 409
+    assert client.post("/auth/logout").status_code == 204
+    # The browser is now a guest: the receipt of the donor is not of the guest.
+    assert donate(client, key=donor_key).status_code == 409
+    assert (donor_link(engine, guest), donor_link(engine, mine)) == (None, "donor@example.com")
+    assert new_records(engine) == 2

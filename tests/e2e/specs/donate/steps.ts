@@ -5,7 +5,7 @@ export const uuid = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12
 
 /** The idempotency key in the review URL. Confirm puts it there before it calls the API. */
 export async function reviewKey(page: Page) {
-  await expect(page).toHaveURL(new RegExp(`/donate/review\\?amount=[^&]+&key=${uuid}$`));
+  await expect(page).toHaveURL(new RegExp(`/donate/review\\?amount=[^&]+&method=[a-z_]+&key=${uuid}$`));
   return new URL(page.url()).searchParams.get("key")!;
 }
 

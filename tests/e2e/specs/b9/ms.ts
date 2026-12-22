@@ -17,7 +17,7 @@ export const ms = {
   terms: ["Jumlah", "Kempen", "Pusat perlindungan"],
   change: "Tukar jumlah",
   back: "Kembali ke jumlah",
-  confirm: "Sahkan derma simulasi",
+  confirm: "Saya sudah bayar (simulasi)",
   receipt: "Terima kasih atas derma anda",
   noticeTitle: "Pembayaran simulasi – tiada wang sebenar berpindah",
   simulated: "Simulasi",

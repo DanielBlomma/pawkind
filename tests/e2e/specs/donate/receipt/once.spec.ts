@@ -6,7 +6,7 @@ import { holdAnswer, reviewKey } from "../steps";
 import { referenceOf, storedReceipts } from "./helpers";
 
 const review = "/en/campaigns/milo-vaccines/donate/review?amount=20";
-const confirm = "Confirm simulated donation";
+const confirm = "I have paid (simulated)";
 
 test("a double click on Confirm makes one receipt and one record", async ({ page }) => {
   await page.goto(review);
@@ -18,7 +18,7 @@ test("a double click on Confirm makes one receipt and one record", async ({ page
   await expect(page.locator(".donate-summary")).toContainText(reference);
   expect(await storedReceipts(page)).toHaveLength(1);
   expect(requests).toHaveLength(1);
-  expect(recordsOfKey(key)).toEqual([{ reference, campaignId: "milo-vaccines", amount: 20 }]);
+  expect(recordsOfKey(key)).toEqual([{ reference, campaignId: "milo-vaccines", amount: 20, method: "duitnow_qr" }]);
 });
 
 test("Enter two times on Confirm makes one receipt and one record", async ({ page }) => {

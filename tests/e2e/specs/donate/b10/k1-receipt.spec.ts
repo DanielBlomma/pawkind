@@ -23,6 +23,6 @@ for (const locale of ["en", "ms"] as const) {
     for (const term of [t.reference, t.amount, t.campaign, t.date]) await expect(row(page, term)).toBeVisible();
     expect(await storedReceipts(page)).toEqual([expect.objectContaining({ reference, campaignId: "milo-vaccines", amount: 20 })]);
     // The receipt is the record of the API.
-    expect(recordsOfKey(key)).toEqual([{ reference, campaignId: "milo-vaccines", amount: 20 }]);
+    expect(recordsOfKey(key)).toEqual([{ reference, campaignId: "milo-vaccines", amount: 20, method: "duitnow_qr" }]);
   });
 }

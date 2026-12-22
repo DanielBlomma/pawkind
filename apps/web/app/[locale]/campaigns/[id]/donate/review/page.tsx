@@ -6,10 +6,12 @@ import { DonateReviewPage } from "../../../../../../components/DonateReviewPage"
 import { redirect } from "../../../../../../i18n/navigation";
 import { findCampaignView } from "../../../../../../lib/campaigns";
 import { parseAmount } from "../../../../../../lib/donation";
+import { uuidPattern } from "../../../../../../lib/donationSteps";
+import { parseMethod } from "../../../../../../lib/paymentMethod";
 
 interface Props {
   params: Promise<{ locale: string; id: string }>;
-  searchParams: Promise<{ amount?: string | string[] }>;
+  searchParams: Promise<{ amount?: string | string[]; method?: string | string[]; key?: string | string[] }>;
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -19,14 +21,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: `${title} – ${t("Metadata.title")}` };
 }
 
-/** The review step. The amount comes only from the URL. Without a valid amount, the donor goes to the amount step. */
+/**
+ * The review step. The amount comes only from the URL. Without a valid amount, the donor goes to the amount step.
+ * A key in the URL is from an earlier push: then the method of the URL stays, and the donor cannot change it.
+ */
 export default async function DonateReview({ params, searchParams }: Props) {
   const { locale, id } = await params;
   setRequestLocale(locale);
   const view = findCampaignView(id);
   if (!view) notFound();
-  const { amount } = await searchParams;
+  const { amount, method, key } = await searchParams;
   const result = typeof amount === "string" ? parseAmount(amount) : undefined;
   if (!result || "error" in result) return redirect({ href: `/campaigns/${id}/donate`, locale });
-  return <DonateReviewPage view={view} amount={result.amount} />;
+  const locked = typeof key === "string" && uuidPattern.test(key);
+  return <DonateReviewPage view={view} amount={result.amount} method={parseMethod(method)} locked={locked} />;
 }
