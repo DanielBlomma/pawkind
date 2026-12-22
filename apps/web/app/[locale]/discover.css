@@ -10,3 +10,9 @@
   max-width: none;
   padding: 0;
 }
+
+/* The other pages use JetBrains Mono for the small labels (B-78). The labels of Discover keep the Inter of the artifact. */
+.discover .demo-label,
+.discover .campaign-label {
+  font-family: var(--pk-font-family);
+}

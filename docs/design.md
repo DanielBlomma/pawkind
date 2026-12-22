@@ -71,7 +71,8 @@ one marigold accent, a big bold sans headline and large animal photos. Each sect
   labels (tokens `--pk-font-family`, `--pk-font-display`, `--pk-font-mono`). All are SIL Open Font License 1.1. The
   app hosts the latin and latin-ext subsets in `apps/web/app/fonts/`, with the licences. The system font is the
   fallback. Each page uses them as Discover does (B-78): Outfit for the headings h1 to h4, JetBrains Mono for the
-  small labels (the Demo, campaign, shelter status and moderator labels) and Inter for the other text.
+  small labels (the Demo, campaign, shelter status and moderator labels) and Inter for the other text. The
+  labels of Discover keep the Inter of the artifact.
 - The header and the footer of each page are a port of the artifact header and the bottom row of its footer. Each
   link has a 44x44 CSS px target with the look of the artifact (#2808). The footer links to Help, Settings and the
   other language.
