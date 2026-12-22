@@ -4,6 +4,8 @@ import { expectListedContrast } from "./contrast";
 import { themeNames } from "./themeSteps";
 
 const notFound = "/campaigns/no-such-campaign";
+// renderedPairs takes pictures of each svg paint; an animation must not move a shape between them (B-79).
+test.use({ contextOptions: { reducedMotion: "reduce" } });
 
 for (const theme of themeNames) {
   for (const locale of locales) {

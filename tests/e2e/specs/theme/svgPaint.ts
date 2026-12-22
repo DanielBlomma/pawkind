@@ -2,7 +2,7 @@ import type { Page } from "@playwright/test";
 
 import { coveredBehind } from "./coveredBehind";
 import { paintClip } from "./paintClip";
-import { hideSvgContents, setStyle } from "./svgStyle";
+import { hideSvgContents, setStyle, showSvgContents } from "./svgStyle";
 
 /** A fill or a stroke of an svg shape that can paint, marked in the page with data-pk-shape, and the CSS background. */
 export type SvgPaint = { id: number; part: "fill" | "stroke"; colour: string; where: string; css: string };
@@ -19,16 +19,17 @@ export async function paintBehind(page: Page, paint: SvgPaint) {
   const pictures: string[] = [];
   const shoot = async () => pictures.push((await page.screenshot({ clip, animations: "disabled" })).toString("base64"));
   const [value, priority] = await setStyle(shape, paint.part, "#000");
+  let hidden: string[][] = [];
   try {
     await shoot();
     await setStyle(shape, paint.part, "#fff");
     await shoot();
     await setStyle(shape, paint.part, "transparent");
     await shoot();
-    await hideSvgContents(shape, true);
+    hidden = await hideSvgContents(shape);
     await shoot();
   } finally {
-    await hideSvgContents(shape, false);
+    await showSvgContents(shape, hidden);
     await setStyle(shape, paint.part, value, priority);
   }
   return page.evaluate(coveredBehind, { pictures, css: paint.css });

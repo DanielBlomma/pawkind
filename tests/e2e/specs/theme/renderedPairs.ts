@@ -8,7 +8,7 @@ import { paintBehind } from "./svgPaint";
 /**
  * Each visible text, svg paint and border, with its colour and the colour behind it. For an svg fill or stroke, the
  * pictures of the page give the colours that the browser really paints behind it (paintBehind), and no pair when it
- * paints nothing.
+ * paints nothing. Use it with reduced motion, so an animation does not move a shape between its pictures.
  */
 export async function renderedPairs(page: Page) {
   await installHelpers(page);

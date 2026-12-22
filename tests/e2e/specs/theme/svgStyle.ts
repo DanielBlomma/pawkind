@@ -9,13 +9,30 @@ export function setStyle(shape: Locator, name: string, value: string, priority =
   }, [name, value, priority]);
 }
 
-/** Hides or shows the contents of the outermost svg of the shape. The svg keeps its CSS background and shadow. */
-export function hideSvgContents(shape: Locator, hidden: boolean) {
-  return shape.evaluate((element: SVGGeometryElement, on) => {
+/**
+ * Hides the contents of the outermost svg of the shape: inline opacity 0 with priority important on each direct child.
+ * The svg keeps its CSS background and shadow. It gives the old opacity and priority of each child back.
+ */
+export function hideSvgContents(shape: Locator) {
+  return shape.evaluate((element: SVGGeometryElement) => {
     let outer = element.ownerSVGElement;
     while (outer?.ownerSVGElement) outer = outer.ownerSVGElement;
-    outer?.toggleAttribute("data-pk-hidden", on);
-    if (document.getElementById("pk-hidden")) return;
-    document.head.append(Object.assign(document.createElement("style"), { id: "pk-hidden", textContent: "[data-pk-hidden] > * { opacity: 0 !important; }" }));
-  }, hidden);
+    return [...(outer?.children ?? [])].map((child) => {
+      const { style } = child as SVGElement;
+      const old = [style.getPropertyValue("opacity"), style.getPropertyPriority("opacity")];
+      style.setProperty("opacity", "0", "important");
+      return old;
+    });
+  });
+}
+
+/** Gives each direct child of the outermost svg of the shape its old opacity and priority (hideSvgContents) back. */
+export function showSvgContents(shape: Locator, old: string[][]) {
+  return shape.evaluate((element: SVGGeometryElement, values) => {
+    let outer = element.ownerSVGElement;
+    while (outer?.ownerSVGElement) outer = outer.ownerSVGElement;
+    for (const [index, child] of [...(outer?.children ?? [])].entries()) {
+      if (values[index]) (child as SVGElement).style.setProperty("opacity", values[index][0], values[index][1]);
+    }
+  }, old);
 }
