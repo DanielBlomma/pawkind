@@ -1,36 +1,28 @@
 import type { Page } from "@playwright/test";
 
-import type { PageHelpers } from "./pageHelpers";
 import type { PaintHelpers } from "./paintHelpers";
+import type { ShapeBehind } from "./shapeBehind";
 
 /** Each paint of an svg shape with the colour behind it: window.pkShapes(shape) gives [paint, behind][]. */
 export type ShapePairs = (shape: SVGGeometryElement) => [string, string][];
 
-/**
- * Puts pkShapes into the page, after installHelpers and installPaintHelpers. The colour behind a shape is the fill of
- * the last earlier shape of the svg that covers the four corners of the shape, else the background of the svg.
- * A ring does not cover a mark in its hole. A line can have a height of 0.
- */
+/** Puts pkShapes into the page, after installPaintHelpers and installShapeBehind. */
 export function installShapePairs(page: Page) {
   return page.evaluate(() => {
-    const helpers = window as unknown as { pkHelpers: PageHelpers; pkPaints: PaintHelpers };
-    const { fill, shapePaints } = helpers.pkPaints;
-    // Whether the fill covers each client point.
-    const covers = (shape: SVGGeometryElement, points: DOMPoint[]) => {
-      const inverse = shape.getScreenCTM()?.inverse();
-      for (const point of points) if (!inverse || !shape.isPointInFill(point.matrixTransform(inverse))) return false;
-      return true;
+    const { pkPaints, pkBehind } = window as unknown as { pkPaints: PaintHelpers; pkBehind: ShapeBehind };
+    // Whether a point of a 9 × 9 grid in the box of the shape is in its fill. A line or a straight path has no area.
+    const area = (shape: SVGGeometryElement) => {
+      const box = shape.getBBox();
+      if (!box.width || !box.height) return false;
+      for (let x = 0.5; x < 9; x++) {
+        for (let y = 0.5; y < 9; y++) if (shape.isPointInFill(new DOMPoint(box.x + (box.width * x) / 9, box.y + (box.height * y) / 9))) return true;
+      }
+      return false;
     };
     const pairs: ShapePairs = (shape) => {
-      const { left, right, top, bottom, width, height } = shape.getBoundingClientRect();
-      const corners = [new DOMPoint(left, top), new DOMPoint(right, top), new DOMPoint(left, bottom), new DOMPoint(right, bottom)];
-      let behind = helpers.pkHelpers.background(shape.ownerSVGElement);
-      for (const other of shape.ownerSVGElement?.querySelectorAll("*") ?? []) {
-        if (other === shape) break;
-        if (other instanceof SVGGeometryElement && fill(other) && covers(other, corners)) behind = fill(other);
-      }
+      const fill = pkPaints.fill(shape) && area(shape) ? pkPaints.fill(shape) : "";
       const found: [string, string][] = [];
-      if (width || height) for (const paint of shapePaints(shape)) found.push([paint, behind]);
+      for (const paint of [fill, pkPaints.stroke(shape)]) if (paint) found.push([paint, pkBehind(shape)]);
       return found;
     };
     Object.assign(window, { pkShapes: pairs });

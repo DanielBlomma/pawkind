@@ -4,22 +4,18 @@ import type { Page } from "@playwright/test";
 export type PaintHelpers = {
   borders: (style: CSSStyleDeclaration) => string[];
   fill: (shape: Element) => string;
-  shapePaints: (shape: SVGGeometryElement) => string[];
+  stroke: (shape: Element) => string;
 };
 
-/** Puts the helpers into the page as window.pkPaints. Call it again after each navigation. */
+/** Puts the helpers into the page as window.pkPaints. */
 export function installPaintHelpers(page: Page) {
   return page.evaluate(() => {
     // Chromium gives a fully transparent colour as rgba(0, 0, 0, 0) or as color(srgb 1 0 0 / 0).
     const clear = (colour: string) => /(^rgba\(.*, 0|\/ 0)\)$/.test(colour);
-    // A colour with opacity 0 or a stroke with width 0 paints nothing.
-    const paints = (colour: string, opacity: string, width = "1") =>
+    // A hidden shape, an opacity of 0 or a stroke width of 0 paints nothing.
+    const paints = (shape: Element, colour: string, opacity: string, width = "1") =>
+      shape.checkVisibility({ opacityProperty: true, visibilityProperty: true }) &&
       colour !== "none" && !clear(colour) && parseFloat(opacity) > 0 && parseFloat(width) > 0;
-    // The fill that the shape paints, or "".
-    const fill = (shape: Element) => {
-      const style = getComputedStyle(shape);
-      return paints(style.fill, style.fillOpacity) ? style.fill : "";
-    };
     const helpers: PaintHelpers = {
       // The colour of each border side that the browser draws.
       borders: (style) => {
@@ -30,12 +26,15 @@ export function installPaintHelpers(page: Page) {
         }
         return colours;
       },
-      fill,
-      // The fill and the stroke that the shape paints.
-      shapePaints: (shape) => {
+      // The fill colour of a shape, or "" when it paints no fill.
+      fill: (shape) => {
         const style = getComputedStyle(shape);
-        const stroke = paints(style.stroke, style.strokeOpacity, style.strokeWidth) ? style.stroke : "";
-        return [fill(shape), stroke].filter(Boolean);
+        return paints(shape, style.fill, style.fillOpacity) ? style.fill : "";
+      },
+      // The stroke colour of a shape, or "" when it paints no stroke.
+      stroke: (shape) => {
+        const style = getComputedStyle(shape);
+        return paints(shape, style.stroke, style.strokeOpacity, style.strokeWidth) ? style.stroke : "";
       },
     };
     Object.assign(window, { pkPaints: helpers });
