@@ -2,6 +2,7 @@
  * In the page: the solid colours of the third picture at each pixel that the part paints, that is, where the first two
  * pictures (the part in black and in white) differ. A colour is solid at a pixel when its neighbours in the picture
  * have the same colour, so the soft edge of a shape behind is not a colour. Each picture is base64 PNG.
+ * Known limit (B-79): a solid background of one pixel width under the paint is not a colour, as a soft edge.
  */
 export async function coveredBehind(pictures: string[]) {
   const pixels = async (png: string) => {
