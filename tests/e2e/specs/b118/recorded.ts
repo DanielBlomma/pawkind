@@ -5,28 +5,25 @@ import { limits } from "../../limits";
 
 const base = Number(process.env.E2E_PORT_BASE ?? 11000);
 const apiPort = base + 6;
-/** The second web app (the same build) on the recording API. */
+/** The second web app (the same build). */
 export const recordedWeb = `http://127.0.0.1:${base + 5}`;
-/** Each request of the second web app to the API, as "METHOD path". */
+/** Each request to the API, as "METHOD path". */
 export const apiRequests: string[] = [];
 
 let api: Server;
 let web: ChildProcess;
 
-async function waitFor(url: string) {
-  for (let i = 0; i < 120; i++) {
-    const ok = await fetch(url)
-      .then((response) => response.ok)
-      .catch(() => false);
-    if (ok) return;
-    await new Promise((done) => setTimeout(done, 500));
-  }
-  throw new Error(`No answer from ${url}`);
+/** Waits for "Ready" of the new process. It fails when the process stops first (a used port). */
+function ready(child: ChildProcess) {
+  return new Promise<void>((done, fail) => {
+    child.stdout?.on("data", (chunk) => String(chunk).includes("Ready") && done());
+    child.once("exit", (code) => fail(new Error(`The web app stopped (${code})`)));
+  });
 }
 
 /**
- * B-118 criterion 3: an API that records each request and answers 503, and a second web app with API_URL on it. A test
- * sees each request of the web server to the API, also one that the browser never sees.
+ * B-118 criterion 3: an API that records each request and answers 503, and a second web app on it. A test sees each
+ * request of the web app to the API.
  */
 export async function startRecorded() {
   api = createServer((request, response) => {
@@ -34,17 +31,21 @@ export async function startRecorded() {
     response.writeHead(503).end();
   });
   await new Promise<void>((done) => api.listen(apiPort, "127.0.0.1", done));
-  const args = ["--filter", "@pawkind/web", "start", "--hostname", "127.0.0.1", "--port", String(base + 5)];
+  const args = ["--filter", "@pawkind/web", "start", "--hostname", "127.0.0.1", "--port", `${base + 5}`];
   const env = { ...process.env, ...limits, API_URL: `http://127.0.0.1:${apiPort}` };
-  web = spawn("pnpm", args, { cwd: "../..", env, detached: true, stdio: "ignore" });
-  await waitFor(`${recordedWeb}/en/moderation/demo`);
+  web = spawn("pnpm", args, { cwd: "../..", env, detached: true, stdio: ["ignore", "pipe", "ignore"] });
+  await ready(web);
 }
 
-/** Stops the second web app (with its child processes) and the API. */
+/** Stops the web app (with its child processes), then always the API. */
 export async function stopRecorded() {
-  if (web?.pid) process.kill(-web.pid, "SIGTERM");
-  await new Promise((done) => api?.close(done));
+  try {
+    if (web?.pid) process.kill(-web.pid, "SIGTERM");
+  } catch {
+    // ESRCH: it stopped already.
+  }
+  if (api) await new Promise((done) => api.close(done));
 }
 
-/** Each request to the API that is not GET. */
+/** Each write request (not GET). */
 export const writeRequests = () => apiRequests.filter((line) => !line.startsWith("GET "));
