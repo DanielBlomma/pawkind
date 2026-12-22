@@ -6,7 +6,8 @@ import { locales, saveSettings } from "../pages";
 import { coveredPoints, notAccepted } from "./coveredPoints";
 
 // B-102 criterion 5 with a touch screen: each header and footer link gets the tap in the middle and 1 CSS px inside
-// each edge of its target, so no other part covers it (except the EN edge of #3136). b98t/shell.spec.ts measures the 44 x 44 CSS px size.
+// each edge of its target, so no other part covers it (only the EN edge of #3136 is accepted). b98t/shell.spec.ts
+// measures the 44 x 44 CSS px size.
 test.use({ hasTouch: true });
 
 for (const width of [1280, 390, 320]) {

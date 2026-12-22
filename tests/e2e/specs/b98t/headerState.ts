@@ -10,11 +10,15 @@ export async function freshSettings(page: Page, locale: string) {
   await page.waitForLoadState("networkidle");
 }
 
-/** Opens a page with the saved settings and goes to its bottom, as a user who read all of it. */
-export async function atBottom(page: Page, url: string) {
+/**
+ * Opens a page with the saved settings and scrolls it: to the bottom, or with a link until the top of the link is at
+ * the top of the viewport, so the paw is cut as in the B-103 fault.
+ */
+export async function scrolled(page: Page, url: string, link?: Locator) {
   await page.goto(url);
   await page.waitForLoadState("networkidle");
-  await page.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: "instant" }));
+  if (link) await link.evaluate((a) => scrollTo({ top: a.getBoundingClientRect().top + scrollY, behavior: "instant" }));
+  else await page.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: "instant" }));
   expect(await page.evaluate(() => scrollY), url).toBeGreaterThan(0);
 }
 
