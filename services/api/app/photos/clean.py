@@ -1,0 +1,68 @@
+"""Check an uploaded photo by its content, and encode it again without metadata (B-23).
+
+The name and the Content-Type of the upload do not matter: Pillow reads the bytes.
+The new image has only the pixels, so EXIF, GPS, ICC, XMP and text chunks do not stay.
+"""
+
+import io
+from typing import BinaryIO
+
+from fastapi import HTTPException
+from PIL import Image, ImageOps, UnidentifiedImageError
+
+MAX_PHOTO_BYTES = 5 * 1024 * 1024
+MAX_PHOTO_PIXELS = 40_000_000
+# The Pillow format, the content type and the file extension of each permitted type.
+FORMATS = {
+    "JPEG": ("image/jpeg", "jpg"),
+    "PNG": ("image/png", "png"),
+    "WEBP": ("image/webp", "webp"),
+}
+
+TOO_LARGE = "File too large: the maximum is 5 MB"
+TOO_MANY_PIXELS = "Image too large: the maximum is 40 million pixels"
+NOT_AN_IMAGE = "Not a valid image"
+WRONG_TYPE = "Wrong file type: use JPEG, PNG or WebP"
+
+
+def read_limited(file: BinaryIO) -> bytes:
+    data = file.read(MAX_PHOTO_BYTES + 1)
+    if len(data) > MAX_PHOTO_BYTES:
+        raise HTTPException(status_code=413, detail=TOO_LARGE)
+    return data
+
+
+def opened(data: bytes) -> Image.Image:
+    """The decoded image. Each fault gives the error of its cause."""
+    try:
+        image = Image.open(io.BytesIO(data))
+    except Image.DecompressionBombError:
+        raise HTTPException(status_code=413, detail=TOO_MANY_PIXELS) from None
+    except (UnidentifiedImageError, OSError, ValueError, SyntaxError):
+        raise HTTPException(status_code=422, detail=NOT_AN_IMAGE) from None
+    if image.format not in FORMATS:
+        raise HTTPException(status_code=415, detail=WRONG_TYPE)
+    if image.width * image.height > MAX_PHOTO_PIXELS:
+        raise HTTPException(status_code=413, detail=TOO_MANY_PIXELS)
+    try:
+        image.load()
+    except (OSError, ValueError, SyntaxError):
+        raise HTTPException(status_code=422, detail=NOT_AN_IMAGE) from None
+    return image
+
+
+def cleaned(file: BinaryIO) -> tuple[bytes, str, str]:
+    """The photo encoded again with only its pixels: (bytes, content type, extension)."""
+    image = opened(read_limited(file))
+    form = image.format or ""
+    try:
+        upright = ImageOps.exif_transpose(image)
+    except (OSError, ValueError, SyntaxError):  # Broken EXIF metadata.
+        raise HTTPException(status_code=422, detail=NOT_AN_IMAGE) from None
+    alpha = form != "JPEG" and (upright.has_transparency_data or "A" in upright.mode)
+    pixels = upright.convert("RGBA" if alpha else "RGB")
+    bare = Image.frombytes(pixels.mode, pixels.size, pixels.tobytes())
+    out = io.BytesIO()
+    bare.save(out, format=form)
+    content_type, extension = FORMATS[form]
+    return out.getvalue(), content_type, extension
