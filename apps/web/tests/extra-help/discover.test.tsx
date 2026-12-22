@@ -6,7 +6,7 @@ import { label, view } from "./views";
 
 afterEach(cleanup);
 
-const cards = () => within(document.querySelector<HTMLElement>(".browse-list")!).getAllByRole("listitem");
+const cards = () => [...document.querySelectorAll<HTMLElement>(".browse-list > li")];
 
 test.each(["en", "ms"] as const)("in %s, each labelled card shows the label; Chapter 01 stays Milo", async (locale) => {
   api.list.mockResolvedValue([view("d", false), view("c", true), view("b", true), view("a")]);

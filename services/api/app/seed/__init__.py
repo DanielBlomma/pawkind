@@ -29,6 +29,11 @@ NAMESPACE = uuid.UUID("6f1c2b0e-3d4a-4b6e-9a51-2f0d7c8e9b13")
 # The public list orders the campaigns by created_at. The seed gives each demo campaign a fixed
 # time one second after the time of the campaign before it, so the list keeps the fixture sequence.
 CAMPAIGNS_CREATED_AT = datetime(2026, 12, 1, tzinfo=UTC)
+# The label "New" is for 7 days (B-73). These demo campaigns became public this number of days
+# before the seed or the reset runs. The other published demo campaigns became public 14 days
+# before, so each seed and each reset gives the same labels.
+NEW_DEMO_CAMPAIGNS = {"rimau-eye-treatment": 1, "max-sterilisation": 2}
+OLD_DEMO_DAYS = 14
 
 
 def demo_id(kind: str, key: str) -> uuid.UUID:
@@ -39,6 +44,13 @@ def demo_id(kind: str, key: str) -> uuid.UUID:
 def load_fixtures() -> dict[str, Any]:
     data: dict[str, Any] = json.loads(FIXTURES.read_text(encoding="utf-8"))
     return data
+
+
+def demo_published_at(item: dict[str, Any], now: datetime) -> datetime | None:
+    """The published time of a demo campaign, or None when it is not published."""
+    if item["status"] != "published":
+        return None
+    return now - timedelta(days=NEW_DEMO_CAMPAIGNS.get(item["slug"], OLD_DEMO_DAYS))
 
 
 def _money(value: float | None) -> Decimal | None:
@@ -65,7 +77,7 @@ def _animal_records(item: dict[str, Any]) -> Iterator[Record]:
     )
 
 
-def _campaign_records(item: dict[str, Any], index: int) -> Iterator[Record]:
+def _campaign_records(item: dict[str, Any], index: int, now: datetime) -> Iterator[Record]:
     shelter_id = demo_id("shelter", item["shelter"])
     campaign_id = demo_id("campaign", item["slug"])
     yield Campaign(
@@ -81,6 +93,7 @@ def _campaign_records(item: dict[str, Any], index: int) -> Iterator[Record]:
         story=item.get("story"),
         target_amount=_money(item.get("target")),
         created_at=CAMPAIGNS_CREATED_AT + timedelta(seconds=index),
+        published_at=demo_published_at(item, now),
         is_demo=True,
     )
     for update in item.get("updates", []):
@@ -104,7 +117,7 @@ def _campaign_records(item: dict[str, Any], index: int) -> Iterator[Record]:
         )
 
 
-def demo_records(fixtures: dict[str, Any]) -> Iterator[Record]:
+def demo_records(fixtures: dict[str, Any], now: datetime) -> Iterator[Record]:
     """All demo records, parents before children."""
     for shelter in fixtures["shelters"]:
         yield Shelter(
@@ -118,12 +131,12 @@ def demo_records(fixtures: dict[str, Any]) -> Iterator[Record]:
     for animal in fixtures["animals"]:
         yield from _animal_records(animal)
     for index, campaign in enumerate(fixtures["campaigns"]):
-        yield from _campaign_records(campaign, index)
+        yield from _campaign_records(campaign, index, now)
 
 
 def seed(session: Session) -> None:
     """Add or update the demo records. The caller commits."""
-    for record in demo_records(load_fixtures()):
+    for record in demo_records(load_fixtures(), datetime.now(UTC)):
         session.merge(record)
         # Flush each record, so that a parent row exists before its children.
         session.flush()

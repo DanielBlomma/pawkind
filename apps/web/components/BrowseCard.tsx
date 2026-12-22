@@ -5,8 +5,9 @@ import type { Ref } from "react";
 import { Link } from "../i18n/navigation";
 import type { Locale } from "../i18n/routing";
 import type { PublicView } from "../lib/publicCampaign";
+import { cardLabelMax } from "../lib/campaignLabels";
 import { CardProgress } from "./discover/CardProgress";
-import { ExtraHelpLabel } from "./ExtraHelpLabel";
+import { CampaignLabels } from "./CampaignLabels";
 
 interface Props {
   view: PublicView;
@@ -15,7 +16,7 @@ interface Props {
 }
 
 /** One campaign card of Discover (artifact port). data-pk-mask: the API fields of the picture test. */
-export function BrowseCard({ view: { campaign, animal, shelter }, locale, linkRef }: Props) {
+export function BrowseCard({ view: { campaign, animal, shelter, labels }, locale, linkRef }: Props) {
   const t = useTranslations();
   const meta = {
     cause: t(`Causes.${campaign.cause}`),
@@ -29,7 +30,7 @@ export function BrowseCard({ view: { campaign, animal, shelter }, locale, linkRe
         <Image className="browse-image" src={animal.image} alt="" width={160} height={90} unoptimized />
         <div className="card-labels">
           <p className="demo-label">{t("Browse.demoLabel")}</p>
-          <ExtraHelpLabel show={campaign.needs_extra_help} />
+          <CampaignLabels labels={labels} max={cardLabelMax} />
         </div>
       </div>
       <div className="card-body">

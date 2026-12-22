@@ -1,3 +1,4 @@
+from datetime import UTC, datetime
 from typing import Any
 
 from fastapi.testclient import TestClient
@@ -77,6 +78,8 @@ def test_an_unknown_filter_value_gives_422(client: TestClient) -> None:
 
 def test_a_card_has_the_data_of_the_browse_card(client: TestClient) -> None:
     card: dict[str, Any] = client.get("/campaigns").json()[0]
+    # The seed gives a published time before the seed runs (B-73). test_published_time checks it.
+    assert datetime.fromisoformat(card.pop("published_at")) < datetime.now(UTC)
     assert card == {
         "id": "milo-vaccines",
         "name": {"en": "Vaccines for Milo", "ms": "Vaksin untuk Milo"},
