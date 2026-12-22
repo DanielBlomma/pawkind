@@ -14,6 +14,8 @@ interface Props {
   role: ReceiptRole;
   receipt: Receipt;
   animal: { id: string; name: string };
+  /** Tells ReceiptNext if the new account saved the local Follow. */
+  onFollowSaved: (saved: boolean) => void;
 }
 
 /**
@@ -21,9 +23,9 @@ interface Props {
  * gets a link to "My animals", or Try again after a reload when the receipt is not in the account yet. Shelter staff
  * and the moderator get nothing.
  */
-export function ReceiptAccount({ role, receipt, animal }: Props) {
+export function ReceiptAccount({ role, receipt, animal, onFollowSaved }: Props) {
   const t = useTranslations("Donor");
-  const signup = useDonorSignup(receipt, animal.id);
+  const signup = useDonorSignup(receipt, animal.id, onFollowSaved);
   const pending = role === "donor" && isPending(receipt.reference);
   const done = signup.done ?? (pending ? { claimed: false, followSaved: true } : null);
   if (role === "other" && !done) return null;

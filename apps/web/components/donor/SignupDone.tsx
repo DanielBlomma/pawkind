@@ -12,8 +12,7 @@ import { MyAnimalsLink } from "./MyAnimalsLink";
 
 /**
  * The result of the sign-up. After the push, the focus goes to the message, because the form is gone. When the receipt is not in the
- * account, Try again sends the same reference and claim token again. A Follow that the account did not save gives an
- * alert: the Follow button of the receipt then saves it again.
+ * account, Try again sends the same reference and claim token again.
  */
 type Props = { done: Done; receipt: Receipt; focus: boolean };
 
@@ -46,7 +45,6 @@ export function SignupDone({ done, receipt, focus }: Props) {
           </Button>
         </StatusMessage>
       )}
-      {!done.followSaved && <StatusMessage tone="danger" title={t("followError")} />}
       <MyAnimalsLink />
     </div>
   );

@@ -12,7 +12,7 @@ afterEach(() => [cleanup(), vi.clearAllMocks(), sessionStorage.clear()]);
 
 async function signUp(result: object) {
   mocks.signUp.mockResolvedValue(result);
-  renderIn("en", <ReceiptAccount role="none" receipt={receipt} animal={animal} />);
+  renderIn("en", <ReceiptAccount role="none" receipt={receipt} animal={animal} onFollowSaved={vi.fn()} />);
   await submit("d@example.org", "a long password");
 }
 

@@ -9,10 +9,10 @@ const { ReceiptAccount } = await import("../../components/donor/ReceiptAccount")
 afterEach(cleanup);
 
 test("a donor gets the link to My animals and no form; shelter staff get nothing", () => {
-  renderIn("en", <ReceiptAccount role="donor" receipt={receipt} animal={animal} />);
+  renderIn("en", <ReceiptAccount role="donor" receipt={receipt} animal={animal} onFollowSaved={vi.fn()} />);
   expect(screen.getByText(t.loggedIn)).toBeTruthy();
   expect(screen.queryByRole("textbox")).toBeNull();
   cleanup();
-  const { container } = renderIn("en", <ReceiptAccount role="other" receipt={receipt} animal={animal} />);
+  const { container } = renderIn("en", <ReceiptAccount role="other" receipt={receipt} animal={animal} onFollowSaved={vi.fn()} />);
   expect(container.innerHTML).toBe("");
 });

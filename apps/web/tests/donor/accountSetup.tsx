@@ -1,4 +1,6 @@
 import { act, fireEvent, screen } from "@testing-library/react";
+import { NextIntlClientProvider } from "next-intl";
+import type { ReactNode } from "react";
 
 import en from "../../messages/en.json";
 
@@ -22,3 +24,10 @@ export async function submit(email: string, password: string) {
   fireEvent.change(field(t.password), { target: { value: password } });
   await act(async () => fireEvent.click(screen.getByRole("button", { name: t.submit })));
 }
+
+/** A node with the en messages, for a rerender. */
+export const inEn = (node: ReactNode) => (
+  <NextIntlClientProvider locale="en" messages={en}>
+    {node}
+  </NextIntlClientProvider>
+);

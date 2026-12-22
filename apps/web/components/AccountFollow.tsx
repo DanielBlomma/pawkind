@@ -11,25 +11,27 @@ interface Props {
   animal: string;
   /** The follow in the account when the page loaded. */
   followed: boolean;
+  /** The one follow error of the receipt (ReceiptNext): also a failed save of the sign-up. */
+  failed: boolean;
+  onSaved: (saved: boolean) => void;
 }
 
 /**
  * Follow of a logged-in donor (B-119): the account keeps the follow of the campaign. One request at a time. A failure
  * keeps the old state and shows an alert.
  */
-export function AccountFollow({ campaignId, animal, followed }: Props) {
+export function AccountFollow({ campaignId, animal, followed, failed, onSaved }: Props) {
   const t = useTranslations("Donor");
   const busy = useRef(false);
   const [following, setFollowing] = useState(followed);
-  const [failed, setFailed] = useState(false);
 
   async function onClick() {
     if (busy.current) return;
     busy.current = true;
-    setFailed(false);
+    onSaved(true);
     const saved = await setFollow(campaignId, !following).catch(() => false);
     if (saved) setFollowing(!following);
-    setFailed(!saved);
+    onSaved(saved);
     busy.current = false;
   }
 

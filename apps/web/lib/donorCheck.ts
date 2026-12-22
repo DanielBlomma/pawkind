@@ -1,6 +1,4 @@
-import type { DonorSignupResult, TabReceipt } from "./donorTypes";
-import { isFollowing, readStoredFollows } from "./follows";
-import type { Receipt } from "./receipts";
+import type { DonorSignupResult } from "./donorTypes";
 
 export type DonorField = "email" | "password";
 export type DonorError =
@@ -33,8 +31,3 @@ export const donorProblems = {
   tooMany: { error: "errorTooMany" },
   unavailable: { error: "errorUnavailable" },
 } as const satisfies Record<Refused, DonorProblem>;
-
-/** The receipt of this tab for the new account, and the local Follow of its animal (lib/follows.ts). */
-export function tabReceipt({ reference, claimToken = "", campaignId }: Receipt, animalId: string): TabReceipt {
-  return { reference, claimToken, campaignId, follow: isFollowing(readStoredFollows(), animalId) };
-}
