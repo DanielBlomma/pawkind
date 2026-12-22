@@ -55,3 +55,83 @@ bash tests/ci/secret-scan.sh
 - If the scan finds a real secret, revoke the secret first, because the repo is public. Then remove it from the
   code.
 - `tests/deploy/k4-secrets.sh` is a larger check of the deploy. It also scans all branches and the logs.
+
+### Backup, restore and migration rollback (job `db-backup`)
+
+```sh
+bash tests/ci/db-backup-restore.sh
+```
+
+- Run it from the repo root. It needs Docker and uv. It starts its own PostgreSQL 16 container on
+  `127.0.0.1:55432` and removes the container at the end. `DB_CHECK_PORT` and `DB_CHECK_NAME` change the port
+  and the container name.
+- The script never reads `DATABASE_URL`. It does not connect to staging or to your local database.
+- The script prints `== STEP:` before each step. These are the steps:
+  1. Start PostgreSQL and make the empty databases `source` and `restored`.
+  2. `source`: `alembic upgrade head` and the demo data (`python -m app.seed`).
+  3. `source`: add 3 donations, 1 sponsorship and 1 visit event, as the prototype adds them.
+  4. Backup: `pg_dump -Fc` of `source`.
+  5. Restore: `pg_restore --exit-on-error` into the empty database `restored`.
+  6. Compare the rows: for each table, the count of rows and an md5 of all the values. Each table prints one
+     line, `ok` or `DIFFERENT`.
+  7. Compare the database objects (tables, indexes, constraints, triggers, functions) of the two databases,
+     from `pg_restore --list`.
+  8. Rollback: `alembic downgrade base` on `source`, with its data. Alembic does one revision at a time and
+     prints `Running downgrade 0012 -> 0011` and so on. Then no revision and no object of the app stay.
+  9. Upgrade: `alembic upgrade head`, again one revision at a time (`Running upgrade -> 0001` to `0012`).
+  10. Load the demo data again. The counts of the demo shelters, animals and campaigns must agree with
+      `services/api/app/seed/demo_fixtures.json`.
+- The last line is `PASS: backup, restore and migration rollback`, with exit code 0. When a step fails, the
+  last line is `FAIL step: ...` with the name of the step, and the exit code is 1.
+- Expected output (shortened):
+
+  ```text
+  == STEP: compare: the same rows in each table
+  ok campaigns: source (10, '...'), restored (10, '...')
+  ok donation_simulations: source (25, '...'), restored (25, '...')
+  == STEP: compare: the same database objects (tables, indexes, constraints, triggers, functions)
+  ok 118 objects are the same
+  == STEP: rollback: downgrade source one revision at a time to base
+  revisions in alembic_version: 0, app objects left: none
+  == STEP: load the demo data again
+  demo records: {'shelters': 4, 'animals': 10, 'campaigns': 10}, fixtures: {'shelters': 4, 'animals': 10, 'campaigns': 10}
+  PASS: backup, restore and migration rollback
+  ```
+
+- Last run: 2026-12-22, migrations `0001` to `0012`, result `PASS` (local Docker). The CI job `db-backup` runs
+  the script on each pull request and on each push to `main`.
+
+### Backup and restore of staging (a human does these steps)
+
+The agents never do these steps, because staging is read-only for the agents. Use the Cloud SQL instance
+`pawkind-staging` in the GCP project of `docs/deploy.md`, step 1.
+
+1. Set the project: `export PROJECT_ID=pawkind-staging-XXXX`.
+2. Make a backup before each risky change:
+
+   ```sh
+   gcloud sql backups create --instance=pawkind-staging --project="$PROJECT_ID" \
+     --description="before CHANGE"
+   gcloud sql backups list --instance=pawkind-staging --project="$PROJECT_ID"   # the new backup is SUCCESSFUL
+   ```
+
+3. Restore a backup only when the data of staging is broken.
+
+   CAUTION: Make a new backup first (step 2). A restore replaces all data of the instance with the data of the
+   backup. The changes after the backup and the point-in-time recovery logs of the instance are lost.
+
+   ```sh
+   gcloud sql backups restore BACKUP_ID --restore-instance=pawkind-staging --project="$PROJECT_ID"
+   gcloud sql operations list --instance=pawkind-staging --limit=1 --project="$PROJECT_ID"   # DONE
+   ```
+
+4. The backup can have an older schema. Run the migrate job to get the newest schema and the demo data:
+
+   ```sh
+   gcloud run jobs execute pawkind-migrate --region=asia-southeast1 --wait --project="$PROJECT_ID"
+   ```
+
+5. Check the restore: open the staging URL of the README. Discover shows the campaigns, and a simulated
+   donation gives a receipt.
+
+More: [Cloud SQL restore](https://cloud.google.com/sql/docs/postgres/backup-recovery/restoring).
