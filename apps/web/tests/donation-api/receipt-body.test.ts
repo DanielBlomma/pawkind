@@ -11,6 +11,7 @@ const good = {
   reference: "0b9d6a4e-8f43-4c1e-9a55-3e6f1d2c7b80",
   campaign_id: "milo-vaccines",
   amount: 20,
+  method: "card",
   created_at: "2026-12-18T08:00:00Z",
   simulated: true,
 };
@@ -24,14 +25,16 @@ test.each([
   ["another campaign", { ...good, campaign_id: "bella-leg-surgery" }],
   ["another amount", { ...good, amount: 25 }],
   ["an amount as text", { ...good, amount: "20" }],
+  ["another method", { ...good, method: "duitnow_qr" }],
+  ["no method", { ...good, method: undefined }],
   ["no date", { ...good, created_at: undefined }],
   ["a date that is not a date", { ...good, created_at: "yesterday" }],
 ])("201 with %s is not a receipt, so the result is unavailable", async (_, body) => {
   stubFetch(201, body);
-  expect(await recordDonation("milo-vaccines", 20, "4f6c1a2b-3d4e-4f50-8a6b-7c8d9e0f1a2b")).toEqual({ error: "unavailable" });
+  expect(await recordDonation("milo-vaccines", 20, "card", "4f6c1a2b-3d4e-4f50-8a6b-7c8d9e0f1a2b")).toEqual({ error: "unavailable" });
 });
 
 test("a JSON body that is not JSON gives unavailable", async () => {
   vi.stubGlobal("fetch", vi.fn(async () => new Response("<html>", { status: 201 })));
-  expect(await recordDonation("milo-vaccines", 20, "4f6c1a2b-3d4e-4f50-8a6b-7c8d9e0f1a2b")).toEqual({ error: "unavailable" });
+  expect(await recordDonation("milo-vaccines", 20, "card", "4f6c1a2b-3d4e-4f50-8a6b-7c8d9e0f1a2b")).toEqual({ error: "unavailable" });
 });

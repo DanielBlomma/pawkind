@@ -19,7 +19,7 @@ def published_campaign(session: Session, slug: str) -> Campaign | None:
 
 
 def record(
-    session: Session, campaign: Campaign, amount: Decimal, key: uuid.UUID
+    session: Session, campaign: Campaign, amount: Decimal, key: uuid.UUID, method: str = "card"
 ) -> tuple[DonationSimulation, bool]:
     """The record of the key, and True when it is new. A new key adds a record; a known key
     gives the existing record.
@@ -34,6 +34,7 @@ def record(
             shelter_id=campaign.shelter_id,
             campaign_id=campaign.id,
             amount=amount,
+            method=method,
             idempotency_key=key,
         )
         .on_conflict_do_nothing(index_elements=["idempotency_key"])

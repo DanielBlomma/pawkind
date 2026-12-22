@@ -3,12 +3,15 @@ import { useLocale, useTranslations } from "next-intl";
 import { Link } from "../i18n/navigation";
 import type { Locale } from "../i18n/routing";
 import type { CampaignView } from "../lib/campaigns";
+import type { PaymentMethod } from "../lib/paymentMethod";
 import { formatMoney } from "../lib/money";
 import { ConfirmDonation } from "./ConfirmDonation";
 import { SimulationNotice } from "./SimulationNotice";
 
-/** Screen 3, the review step: the donor checks the amount and the recipient before the simulated payment, and confirms it. */
-export function DonateReviewPage({ view: { campaign, shelter }, amount }: { view: CampaignView; amount: number }) {
+type Props = { view: CampaignView; amount: number; method: PaymentMethod; locked: boolean };
+
+/** Screen 3, the review step: the donor checks the amount and the recipient, then pays with the simulated method. */
+export function DonateReviewPage({ view: { campaign, shelter }, amount, method, locked }: Props) {
   const t = useTranslations("Donate");
   const locale = useLocale() as Locale;
   const amountStep = `/campaigns/${campaign.id}/donate?amount=${amount}`;
@@ -41,7 +44,7 @@ export function DonateReviewPage({ view: { campaign, shelter }, amount }: { view
           <dd>{shelter.name}</dd>
         </div>
       </dl>
-      <ConfirmDonation campaignId={campaign.id} amount={amount} />
+      <ConfirmDonation campaignId={campaign.id} campaign={campaign.name[locale]} amount={amount} method={method} locked={locked} />
     </>
   );
 }

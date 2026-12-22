@@ -13,7 +13,7 @@ test("the largest amount shows as RM 10,000 on the receipt", async ({ page }) =>
   const reference = await receiptReference(page, "en");
   await expect(row(page, "Amount")).toHaveText(rm("10,000"));
   expect(await storedReceipts(page)).toEqual([expect.objectContaining({ amount: 10000 })]);
-  expect(recordsOfKey(key)).toEqual([{ reference, campaignId: "milo-vaccines", amount: 10000 }]);
+  expect(recordsOfKey(key)).toEqual([{ reference, campaignId: "milo-vaccines", amount: 10000, method: "duitnow_qr" }]);
 });
 
 for (const width of widths) {

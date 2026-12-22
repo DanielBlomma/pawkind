@@ -81,3 +81,28 @@
 .donate-reference {
   overflow-wrap: anywhere;
 }
+
+/* The simulated DuitNow QR payment. The label is near the code; the amount is large, as on a real QR display. */
+.donate-qr {
+  margin-block: var(--pk-space-3) var(--pk-space-4);
+}
+
+.donate-qr p {
+  margin-block: var(--pk-space-2);
+}
+
+/* The label can have two lines in ms at 390 CSS px. A pill radius then cuts the corners of the text. */
+.donate-qr .demo-label {
+  border-radius: var(--pk-radius-medium);
+}
+
+.donate-qr-code {
+  display: block;
+  width: min(100%, 14rem);
+  height: auto;
+}
+
+.donate-qr-amount {
+  font-size: 1.5rem;
+  font-weight: 700;
+}

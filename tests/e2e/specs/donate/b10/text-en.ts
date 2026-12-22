@@ -3,7 +3,7 @@ export const en = {
   continue: "Continue to check",
   other: "Another amount",
   field: "Amount in RM",
-  confirm: "Confirm simulated donation",
+  confirm: "I have paid (simulated)",
   confirming: "Confirming…",
   receiptTitle: "Thank you for your donation",
   pageTitle: "Simulated receipt – PawKind demo",

@@ -45,4 +45,5 @@ def test_the_donation_table_keeps_only_the_amount_and_its_links(engine: Engine) 
         "is_demo",
         "created_at",
         "idempotency_key",
+        "method",
     }

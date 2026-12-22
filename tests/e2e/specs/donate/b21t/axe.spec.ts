@@ -18,13 +18,13 @@ for (const mode of settingModes) {
       const review = `/${locale}/campaigns/milo-vaccines/donate/review`;
       const confirm = page.getByRole("main").getByRole("button", { name: t.confirm });
       await saveSettings(page, mode.storage);
-      await page.goto(`${review}?amount=20&key=${key}`);
+      await page.goto(`${review}?amount=20&method=duitnow_qr&key=${key}`);
       await expect(confirm).toBeEnabled();
       await expectAxeInThemes(page, "review");
       await confirm.click();
       await receiptRef(page);
       await expectAxeInThemes(page, "receipt");
-      await page.goto(`${review}?amount=30&key=${key}`);
+      await page.goto(`${review}?amount=30&method=duitnow_qr&key=${key}`);
       await confirm.click();
       await expect(page.getByRole("main").getByRole("alert")).toHaveText(t.rejected);
       await expectAxeInThemes(page, "rejected");

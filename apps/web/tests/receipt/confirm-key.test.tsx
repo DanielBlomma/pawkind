@@ -2,7 +2,7 @@ import { act, fireEvent } from "@testing-library/react";
 import { expect, test, vi } from "vitest";
 
 import { renderIn } from "../helpers/renderIn";
-import { confirmButton, keyInUrl, ok, setUpReview } from "./confirmSetup";
+import { confirmButton, confirmProps, keyInUrl, ok, setUpReview } from "./confirmSetup";
 
 const mocks = vi.hoisted(() => ({ replace: vi.fn(), record: vi.fn() }));
 vi.mock("next/navigation", async (importOriginal) => ({
@@ -19,8 +19,8 @@ test.each([
 ])("%s", async (_, key, same) => {
   mocks.record.mockResolvedValue(ok);
   window.history.replaceState(null, "", `?amount=20&key=${key}`);
-  renderIn("en", <ConfirmDonation campaignId="milo-vaccines" amount={20} />);
+  renderIn("en", <ConfirmDonation {...confirmProps} />);
   await act(async () => fireEvent.click(confirmButton()));
-  expect(mocks.record.mock.calls[0][2] === key).toBe(same);
-  expect(mocks.record.mock.calls[0][2]).toBe(keyInUrl());
+  expect(mocks.record.mock.calls[0][3] === key).toBe(same);
+  expect(mocks.record.mock.calls[0][3]).toBe(keyInUrl());
 });

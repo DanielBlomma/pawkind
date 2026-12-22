@@ -27,7 +27,7 @@ export async function giveToCoco(page: Page, use: Input, locale: Locale, raised:
   await use.press(page.getByRole("main").getByRole("link", { name: t.Campaign.donate.replace("{animal}", "Coco") }));
   await use.pick(page.getByRole("radio", { name: "RM 20" }));
   await use.press(page.getByRole("button", { name: t.Donate.continue }));
-  await use.press(page.getByRole("button", { name: t.Donate.confirm }));
+  await use.press(page.getByRole("button", { name: t.Donate.paid }));
   const ref = await receiptRef(page, "coco-food");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(t.Donate.receiptTitle);
   return ref;
