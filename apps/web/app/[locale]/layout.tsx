@@ -7,7 +7,6 @@ import "./browse.css";
 import "./campaign.css";
 import "./demo.css";
 import "./discover.css";
-import "./discoverParts.css";
 import "./donate.css";
 import "./sponsors.css";
 import "./settings.css";

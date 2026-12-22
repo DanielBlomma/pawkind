@@ -15,7 +15,7 @@ test("a keyboard user pushes a chip, resets with All and opens a campaign", asyn
   await page.keyboard.press("Enter");
   await tabTo(page, chip("Rescue"));
   await page.keyboard.press("Enter");
-  await expect(status).toHaveText("1 campaign found");
+  await expect(status).toHaveText("1 campaign found for Rescue");
   await expect(chip("Rescue")).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator(".browse-list > li")).toHaveCount(1);
 

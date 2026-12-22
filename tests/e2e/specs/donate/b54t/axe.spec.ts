@@ -14,7 +14,7 @@ for (const locale of locales) {
     for (const { storage } of settingModes) {
       for (const path of ["", "/sponsors", "/sponsors/dashboard"]) {
         await axe(page, `/${locale}${path}`, storage);
-        await expect(page.getByRole("main").locator(".campaign-progress-text").first()).toBeVisible();
+        await expect(page.getByRole("main").locator(".campaign-progress-text, .card-amount").first()).toBeVisible();
       }
     }
   });

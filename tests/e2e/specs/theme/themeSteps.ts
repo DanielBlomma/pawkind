@@ -1,6 +1,13 @@
 import { expect, type Page } from "@playwright/test";
 
-import { darkSectionTheme, themes, type Theme, type ThemeName } from "../../../../packages/design-system/src/index";
+import {
+  creamSectionTheme,
+  darkSectionTheme,
+  discoverColors,
+  discoverHighContrast,
+  themes,
+  type ThemeName,
+} from "../../../../packages/design-system/src/index";
 import { setTheme } from "../themes";
 
 export const themeNames = Object.keys(themes) as ThemeName[];
@@ -16,11 +23,17 @@ export function hex(colour: string) {
     .join("")}`.toUpperCase();
 }
 
-/** The colour sets of a theme. In the default theme, a dark section (pk-dark) uses the dark section colours (B-51). */
-export const palettes = (theme: ThemeName): Theme[] => (theme === "default" ? [themes.default, darkSectionTheme] : [themes[theme]]);
+/**
+ * The colour sets of a theme. The default theme has the dark (pk-dark, B-51) and cream (pk-cream) sections, both with
+ * the Discover colours (B-96). The high-contrast theme has a high-contrast value for each Discover colour.
+ */
+export const palettes = (theme: ThemeName): Record<string, string>[] =>
+  theme === "default"
+    ? [themes.default, { ...darkSectionTheme, ...discoverColors }, { ...creamSectionTheme, ...discoverColors }]
+    : [{ ...themes[theme], ...discoverHighContrast }];
 
 /** The tokens of the colour set that have this colour. */
-export const tokensOf = (palette: Theme, colour: string) =>
+export const tokensOf = (palette: Record<string, string>, colour: string) =>
   Object.entries(palette)
     .filter(([, value]) => value.toUpperCase() === colour)
     .map(([token]) => token);

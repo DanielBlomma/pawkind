@@ -1,13 +1,5 @@
 /* Layout of the browse list on the Discover page. Colours come from the design system tokens. Mobile first. */
 
-/* The type-of-help chips: pills in a row that wraps, as in Daniel's sketch of Chapter 03. */
-.browse-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--pk-space-2);
-  margin-block: var(--pk-space-4);
-}
-
 .browse-count {
   font-weight: 700;
 }
