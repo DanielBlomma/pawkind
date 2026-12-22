@@ -1,4 +1,4 @@
-"""The moderator account and the login sessions (B-19) and of the donors (B-119). See docs/authz.md."""
+"""The moderator account and the login sessions (B-19, donors B-119). See docs/authz.md."""
 
 import uuid
 from datetime import datetime
@@ -20,7 +20,7 @@ class Moderator(Record):
 
 
 class LoginSession(Record):
-    """One login of a member, of the moderator or of a donor. The cookie has the token, never the table."""
+    """One login of a member, the moderator or a donor. The cookie has the token, not the table."""
 
     __tablename__ = "login_sessions"
     __table_args__ = (

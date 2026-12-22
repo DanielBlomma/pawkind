@@ -8,71 +8,81 @@ The API in `services/api` enforces it. The tests in `services/api/tests/api` pro
 | Role | Account | How the API knows the role |
 |---|---|---|
 | Donor | No account. A donor donates without login. | No session cookie. |
+| Donor account | Optional (B-119): only an email and a password, active at once. | The session cookie of a donor. |
 | Sponsor | No account (decision #2595). | No session cookie. |
 | Shelter member | Yes. A member belongs to one shelter. | The session cookie of a member. |
 | Moderator | Yes, one account with no shelter. | The session cookie of the moderator. |
 
 The donor and the sponsor use the same open endpoints as each person without login.
-The table calls them "No login".
+The table calls them "No login". A donor account has no shelter rights and no moderator rights:
+it gets the same refusals as a member of another shelter, and it reads the demo shelter as each
+person can. Only a donor uses the endpoints of `/donor`, and each of them gives only the data of
+the logged-in donor.
 
 ## Endpoints
 
-| Endpoint | No login (donor, sponsor) | Shelter member of shelter A | Moderator |
-|---|---|---|---|
-| `GET /health` | Yes | Yes | Yes |
-| `GET /campaigns` | Yes | Yes | Yes |
-| `GET /campaigns/{campaign_id}` | Yes | Yes | Yes |
-| `POST /donations` (simulated) | Yes | Yes | Yes |
-| `POST /sponsorships` (simulated) | Yes | Yes | Yes |
-| `POST /events` (anonymous visit event, [event-log.md](event-log.md)) | Yes | Yes | Yes |
-| `GET /openapi.json` (API documentation) | Yes | Yes | Yes |
-| `HEAD /openapi.json` (API documentation) | Yes | Yes | Yes |
-| `GET /docs` (API documentation) | Yes | Yes | Yes |
-| `HEAD /docs` (API documentation) | Yes | Yes | Yes |
-| `GET /docs/oauth2-redirect` (API documentation) | Yes | Yes | Yes |
-| `HEAD /docs/oauth2-redirect` (API documentation) | Yes | Yes | Yes |
-| `GET /redoc` (API documentation) | Yes | Yes | Yes |
-| `HEAD /redoc` (API documentation) | Yes | Yes | Yes |
-| `POST /auth/signup` | Yes: a new shelter and its first member | Yes | Yes |
-| `POST /auth/login` | Yes | Yes | Yes |
-| `POST /auth/logout` | Yes (no effect) | Yes | Yes |
-| `GET /auth/me` | 401 | Yes: its own account | Yes: its own account |
-| `GET /shelters/{shelter_id}/campaigns/{campaign_id}/donations`, shelter A | 401 | Yes | 403 |
-| The same, another shelter B | 401 | 403 | 403 |
-| The same, the demo shelter `paws-haven-kl` | Yes (read only) | Yes (read only) | Yes (read only) |
-| `POST /shelters/{shelter_id}/publish`, shelter A | 401 | Yes, when shelter A is approved | 403 |
-| The same, another shelter B or the demo shelter | 401 | 403 | 403 |
-| `GET /shelters/{shelter_id}/campaigns`, `GET /shelters/{shelter_id}/campaigns/{campaign_id}`, shelter A | 401 | Yes | 403 |
-| The same, another shelter B | 401 | 403 | 403 |
-| The same, the demo shelter `paws-haven-kl` | Yes (read only) | Yes (read only) | Yes (read only) |
-| `POST /shelters/{shelter_id}/campaigns`, `POST /shelters/{shelter_id}/campaigns/{campaign_id}/revisions`, `POST /shelters/{shelter_id}/campaigns/{campaign_id}/publish`, `POST /shelters/{shelter_id}/campaigns/{campaign_id}/updates`, shelter A | 401 | Yes, when shelter A is approved | 403 |
-| The same, another shelter B or the demo shelter | 401 | 403 | 403 |
-| `GET /shelters/{shelter_id}/campaigns/{campaign_id}/draft` (the state of the AI draft), shelter A | 401 | Yes | 403 |
-| The same, another shelter B | 401 | 403 | 403 |
-| The same, the demo shelter `paws-haven-kl` | Yes (read only) | Yes (read only) | Yes (read only) |
-| `POST /shelters/{shelter_id}/campaigns/{campaign_id}/draft` (start the AI draft), shelter A | 401 | Yes, when shelter A is approved | 403 |
-| The same, another shelter B or the demo shelter | 401 | 403 | 403 |
-| `GET /shelters/{shelter_id}/campaigns/{campaign_id}/provenance`, shelter A | 401 | Yes | 403 |
-| The same, another shelter B or the demo shelter | 401 | 403 | 403 |
-| `GET /shelters/{shelter_id}/campaigns/{campaign_id}/photos`, `GET /shelters/{shelter_id}/campaigns/{campaign_id}/photos/{photo_id}`, shelter A | 401 | Yes, in each status | 403 |
-| `POST /shelters/{shelter_id}/campaigns/{campaign_id}/photos`, `DELETE /shelters/{shelter_id}/campaigns/{campaign_id}/photos/{photo_id}`, shelter A | 401 | Yes, when shelter A is approved | 403 |
-| The photo endpoints above, another shelter B or the demo shelter | 401 | 403 | 403 |
-| `GET /campaigns/{campaign_id}/photos/{photo_id}` | Yes, only a published campaign (else 404) | Yes, the same | Yes, the same |
-| `POST /campaigns/{campaign_id}/reports` | Yes | Yes | Yes |
-| `GET /moderation/queue` | 401 | 403 | Yes |
-| `POST /moderation/shelters/{shelter_slug}/approve` | 401 | 403 | Yes |
-| `POST /moderation/shelters/{shelter_slug}/reject` | 401 | 403 | Yes |
-| `GET /moderation/shelters/{shelter_slug}/history` | 401 | 403 | Yes |
-| `POST /moderation/campaigns/{campaign_id}/approve` | 401 | 403 | Yes |
-| `POST /moderation/campaigns/{campaign_id}/reject` | 401 | 403 | Yes |
-| `GET /moderation/campaigns/{campaign_id}/history` | 401 | 403 | Yes |
-| `GET /moderation/campaigns/{campaign_id}/provenance` | 401 | 403 | Yes |
+| Endpoint | No login (donor, sponsor) | Shelter member of shelter A | Moderator | Donor account |
+|---|---|---|---|---|
+| `GET /health` | Yes | Yes | Yes | Yes |
+| `GET /campaigns` | Yes | Yes | Yes | Yes |
+| `GET /campaigns/{campaign_id}` | Yes | Yes | Yes | Yes |
+| `POST /donations` (simulated) | Yes | Yes | Yes | Yes: the donation goes into the account |
+| `POST /sponsorships` (simulated) | Yes | Yes | Yes | Yes |
+| `POST /events` (anonymous visit event, [event-log.md](event-log.md)) | Yes | Yes | Yes | Yes |
+| `GET /openapi.json` (API documentation) | Yes | Yes | Yes | Yes |
+| `HEAD /openapi.json` (API documentation) | Yes | Yes | Yes | Yes |
+| `GET /docs` (API documentation) | Yes | Yes | Yes | Yes |
+| `HEAD /docs` (API documentation) | Yes | Yes | Yes | Yes |
+| `GET /docs/oauth2-redirect` (API documentation) | Yes | Yes | Yes | Yes |
+| `HEAD /docs/oauth2-redirect` (API documentation) | Yes | Yes | Yes | Yes |
+| `GET /redoc` (API documentation) | Yes | Yes | Yes | Yes |
+| `HEAD /redoc` (API documentation) | Yes | Yes | Yes | Yes |
+| `POST /auth/signup` | Yes: a new shelter and its first member | Yes | Yes | Yes |
+| `POST /auth/donor-signup` | Yes: a new donor account | Yes | Yes | Yes |
+| `POST /auth/login` | Yes | Yes | Yes | Yes |
+| `POST /auth/logout` | Yes (no effect) | Yes | Yes | Yes |
+| `GET /auth/me` | 401 | Yes: its own account | Yes: its own account | Yes: its own account |
+| `GET /shelters/{shelter_id}/campaigns/{campaign_id}/donations`, shelter A | 401 | Yes | 403 | 403 |
+| The same, another shelter B | 401 | 403 | 403 | 403 |
+| The same, the demo shelter `paws-haven-kl` | Yes (read only) | Yes (read only) | Yes (read only) | Yes (read only) |
+| `POST /shelters/{shelter_id}/publish`, shelter A | 401 | Yes, when shelter A is approved | 403 | 403 |
+| The same, another shelter B or the demo shelter | 401 | 403 | 403 | 403 |
+| `GET /shelters/{shelter_id}/campaigns`, `GET /shelters/{shelter_id}/campaigns/{campaign_id}`, shelter A | 401 | Yes | 403 | 403 |
+| The same, another shelter B | 401 | 403 | 403 | 403 |
+| The same, the demo shelter `paws-haven-kl` | Yes (read only) | Yes (read only) | Yes (read only) | Yes (read only) |
+| `POST /shelters/{shelter_id}/campaigns`, `POST /shelters/{shelter_id}/campaigns/{campaign_id}/revisions`, `POST /shelters/{shelter_id}/campaigns/{campaign_id}/publish`, `POST /shelters/{shelter_id}/campaigns/{campaign_id}/updates`, shelter A | 401 | Yes, when shelter A is approved | 403 | 403 |
+| The same, another shelter B or the demo shelter | 401 | 403 | 403 | 403 |
+| `GET /shelters/{shelter_id}/campaigns/{campaign_id}/draft` (the state of the AI draft), shelter A | 401 | Yes | 403 | 403 |
+| The same, another shelter B | 401 | 403 | 403 | 403 |
+| The same, the demo shelter `paws-haven-kl` | Yes (read only) | Yes (read only) | Yes (read only) | Yes (read only) |
+| `POST /shelters/{shelter_id}/campaigns/{campaign_id}/draft` (start the AI draft), shelter A | 401 | Yes, when shelter A is approved | 403 | 403 |
+| The same, another shelter B or the demo shelter | 401 | 403 | 403 | 403 |
+| `GET /shelters/{shelter_id}/campaigns/{campaign_id}/provenance`, shelter A | 401 | Yes | 403 | 403 |
+| The same, another shelter B or the demo shelter | 401 | 403 | 403 | 403 |
+| `GET /shelters/{shelter_id}/campaigns/{campaign_id}/photos`, `GET /shelters/{shelter_id}/campaigns/{campaign_id}/photos/{photo_id}`, shelter A | 401 | Yes, in each status | 403 | 403 |
+| `POST /shelters/{shelter_id}/campaigns/{campaign_id}/photos`, `DELETE /shelters/{shelter_id}/campaigns/{campaign_id}/photos/{photo_id}`, shelter A | 401 | Yes, when shelter A is approved | 403 | 403 |
+| The photo endpoints above, another shelter B or the demo shelter | 401 | 403 | 403 | 403 |
+| `GET /campaigns/{campaign_id}/photos/{photo_id}` | Yes, only a published campaign (else 404) | Yes, the same | Yes, the same | Yes, the same |
+| `POST /campaigns/{campaign_id}/reports` | Yes | Yes | Yes | Yes |
+| `GET /moderation/queue` | 401 | 403 | Yes | 403 |
+| `POST /moderation/shelters/{shelter_slug}/approve` | 401 | 403 | Yes | 403 |
+| `POST /moderation/shelters/{shelter_slug}/reject` | 401 | 403 | Yes | 403 |
+| `GET /moderation/shelters/{shelter_slug}/history` | 401 | 403 | Yes | 403 |
+| `POST /moderation/campaigns/{campaign_id}/approve` | 401 | 403 | Yes | 403 |
+| `POST /moderation/campaigns/{campaign_id}/reject` | 401 | 403 | Yes | 403 |
+| `GET /moderation/campaigns/{campaign_id}/history` | 401 | 403 | Yes | 403 |
+| `GET /moderation/campaigns/{campaign_id}/provenance` | 401 | 403 | Yes | 403 |
+| `POST /donor/claims` | 401 | 403 | 403 | Yes: only a receipt with the claim token of its browser |
+| `PUT /donor/follows/{campaign_id}`, `DELETE /donor/follows/{campaign_id}` | 401 | 403 | 403 | Yes: only its own follows |
+| `GET /donor/animals` | 401 | 403 | 403 | Yes: only its own data |
 
 - 401 `Login required`: the request has no valid session cookie.
 - 403 `No access to this shelter`: the login is not of that shelter. An unknown shelter gives
   the same 403, so that nobody learns which shelters exist.
 - 403 `Waiting for review`: the shelter of the member waits for review, so it cannot publish.
 - 403 `Shelter rejected`: the moderator rejected the shelter of the member, so it cannot publish.
+- 403 `Donor only`: the login is not of a donor. Each endpoint of `/donor` gives it to each shelter
+  member and to the moderator, so that they cannot read the data of a donor.
 - 403 `Moderator only`: the login is not of the moderator. Each endpoint of `/moderation` gives it
   to each shelter member, also of a shelter that waits for review.
 - 404 `Campaign not found`: the shelter has no such campaign. A campaign of another shelter in
@@ -111,9 +121,10 @@ PATCH, DELETE) to the demo shelter needs the login of a member of the demo shelt
 - The answer sets the cookie `pawkind_session`: HttpOnly, Secure, SameSite=Lax, Path=/, for
   12 hours. The cookie has a random token. The database has only the SHA-256 hash of the token.
 - `GET /auth/me` gives `{"email", "role", "shelter_id", "shelter_name", "shelter_status",
-  "shelter_reason"}`. The role is `shelter_member` or `moderator`. The `shelter_status` is
+  "shelter_reason"}`. The role is `shelter_member`, `moderator` or `donor`. The `shelter_status` is
   `waiting_for_review`, `approved` or `rejected`. The `shelter_reason` is the reason of the newest
-  rejection of a rejected shelter, else `null`. The four shelter fields of the moderator are `null`.
+  rejection of a rejected shelter, else `null`. The four shelter fields of the moderator and of a
+  donor are `null`.
 - `POST /auth/logout` deletes the session in the database and removes the cookie.
 - The passwords are argon2id hashes. No password and no session token is in the logs or in an
   API answer. On `/auth`, a 422 answer does not show the input.
@@ -145,6 +156,35 @@ uv run python -m app.auth approve --shelter happy-tails-ipoh-3f9a1c --moderator 
 ```
 
 No email is sent: the factory has no mail service.
+
+## Donor account (B-119)
+
+A donor account is optional (#3113): a donation without login works as before (#2215).
+
+- `POST /auth/donor-signup` with `{"email": "...", "password": "..."}` and no other field. The
+  password has 12 to 1,024 characters. The account is active at once, with no review. The answer
+  is 201 with the same body as `GET /auth/me` (role `donor`), and it sets the session cookie.
+  An email that has an account (a member, the moderator or a donor) gives 409
+  `An account with this email exists`. The donor logs in with `POST /auth/login`, as the staff.
+- `POST /donations` of a logged-in donor puts the donation into the account at once. The body
+  and the steps do not change.
+- A donation without login can have `"claim_token"`: a new random uuid of the browser for each
+  donation. The browser keeps it in the tab, never in a URL. The API keeps only a hash of it and
+  never gives it back. The Idempotency-Key is not the proof, because it is in the URL of the
+  review page. A repeat of the request with the same key and another token gives 409.
+- `POST /donor/claims` with `{"reference": "...", "claim_token": "..."}` puts that receipt into
+  the account of the logged-in donor (204). A wrong reference or token gives 404
+  `Receipt not found`. A receipt of another donor account gives 409 `Receipt has another account`,
+  and nothing changes. A second claim of the same donor gives 204 again.
+- `PUT /donor/follows/{campaign_id}` follows a published campaign (else 404
+  `Campaign not found`), and `DELETE /donor/follows/{campaign_id}` stops the follow. Both give 204,
+  also when nothing changes.
+- `GET /donor/animals` is the one read of the page "My animals": `donations` (reference, campaign
+  id and name, amount, time, newest first) and `campaigns`: each published campaign with a
+  donation or a follow of the donor, with the fields of a campaign card, `followed` and
+  `newest_update` (the newest progress update in en and ms, or `null`).
+- The tables keep no card data and no donor details on a donation: only the link to the account.
+  `uv run python -m app.seed.reset` deletes each donor account that is not demo.
 
 ## Review queue and reports (B-26)
 

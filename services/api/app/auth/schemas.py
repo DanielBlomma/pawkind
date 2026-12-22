@@ -2,12 +2,12 @@
 
 from typing import Annotated, Literal
 
-from pydantic import Field, StringConstraints, field_validator
+from pydantic import AfterValidator, Field, StringConstraints, field_validator
 
 from app.auth.passwords import MAXIMUM_LENGTH, MINIMUM_LENGTH, normal_email
 from app.campaigns.schemas import Strict
 
-Role = Literal["shelter_member", "moderator"]
+Role = Literal["shelter_member", "moderator", "donor"]
 ReviewStatus = Literal["waiting_for_review", "approved", "rejected"]
 
 
@@ -21,11 +21,27 @@ class Me(Strict):
 
     email: str
     role: Role
-    shelter_id: str | None  # The slug of the shelter of a member. None for the moderator.
+    # The slug of the shelter of a member. None for the moderator and a donor (B-119).
+    shelter_id: str | None
     shelter_name: str | None
     shelter_status: ReviewStatus | None  # A new shelter waits for review (B-62).
     # The moderator approves or rejects it (B-26). The reason of the rejection, else None.
     shelter_reason: str | None
+
+
+def valid_email(value: str) -> str:
+    """The normal form of an email. Lower case can make it longer: check the length again."""
+    email = normal_email(value)
+    if "@" not in email or len(email) > 320 or "\x00" in email:
+        raise ValueError("Give a valid email")
+    return email
+
+
+class DonorSignupIn(Strict):
+    """A donor account: only the email and the password (B-119, #2215)."""
+
+    email: Annotated[str, AfterValidator(valid_email)] = Field(max_length=320)
+    password: str = Field(min_length=MINIMUM_LENGTH, max_length=MAXIMUM_LENGTH)
 
 
 class SignupIn(Strict):

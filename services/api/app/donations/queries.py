@@ -19,10 +19,14 @@ def published_campaign(session: Session, slug: str) -> Campaign | None:
 
 
 def record(
-    session: Session, campaign: Campaign, amount: Decimal, key: uuid.UUID
+    session: Session,
+    campaign: Campaign,
+    amount: Decimal,
+    key: uuid.UUID,
+    links: dict[str, uuid.UUID | None] | None = None,
 ) -> tuple[DonationSimulation, bool]:
     """The record of the key, and True when it is new. A new key adds a record; a known key
-    gives the existing record.
+    gives the existing record. links: donor_id and claim_token_hash of a new record (B-119).
 
     ON CONFLICT makes a second request with the same key wait for the first one. Then it adds
     nothing, and the select reads the committed record of the first request.
@@ -35,6 +39,7 @@ def record(
             campaign_id=campaign.id,
             amount=amount,
             idempotency_key=key,
+            **(links or {}),
         )
         .on_conflict_do_nothing(index_elements=["idempotency_key"])
         .returning(DonationSimulation)

@@ -43,6 +43,9 @@ class DonationIn(Strict):
 
     campaign_id: str = Field(max_length=100)  # The slug of the campaign.
     amount: Amount
+    # A new random uuid of the browser for each donation, kept in the tab and never in a URL.
+    # With it, the browser can put the receipt into a donor account later (B-119).
+    claim_token: uuid.UUID | None = None
 
 
 class Receipt(Strict):

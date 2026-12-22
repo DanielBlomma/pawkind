@@ -8,7 +8,7 @@ from sqlalchemy import URL, Engine, func, select
 from sqlalchemy.orm import Session
 
 from app.db.base import Base
-from app.db.models import Campaign, DonationSimulation, SponsorPreference
+from app.db.models import Campaign, DonationSimulation, Donor, DonorFollow, SponsorPreference
 from app.seed import demo_id
 from tests.conftest import API_DIR
 from tests.db.test_seed import run_seed_command
@@ -48,6 +48,11 @@ def add_session_records(engine: Engine) -> None:
             )
         )
         session.add(SponsorPreference(amount=Decimal(100), campaign_ids=[milo], is_demo=True))
+        # B-119: a donor account of a test person, with a follow.
+        donor = Donor(email="test.person@example.com", password_hash="x")
+        session.add(donor)
+        session.flush()
+        session.add(DonorFollow(donor_id=donor.id, campaign_id=milo))
 
 
 def counts(engine: Engine) -> dict[str, int]:
@@ -86,7 +91,10 @@ def test_the_reset_deletes_only_the_records_of_the_prototype(
     after = counts(engine)
     assert after["donation_simulations"] == before["donation_simulations"] - 3
     assert after["sponsor_preferences"] == before["sponsor_preferences"] - 1 == 1
-    other = {name for name in before if name not in ("donation_simulations", "sponsor_preferences")}
+    assert (before["donors"], before["donor_follows"]) == (1, 1)
+    assert (after["donors"], after["donor_follows"]) == (0, 0)
+    changed = ("donation_simulations", "sponsor_preferences", "donors", "donor_follows")
+    other = {name for name in before if name not in changed}
     assert {name: after[name] for name in other} == {name: before[name] for name in other}
     with Session(engine) as session:
         for model in (DonationSimulation, SponsorPreference):

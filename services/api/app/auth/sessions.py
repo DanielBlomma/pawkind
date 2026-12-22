@@ -14,7 +14,15 @@ from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
 from app.auth.schemas import Me
-from app.db.models import AuditEvent, DecisionReason, LoginSession, Member, Moderator, Shelter
+from app.db.models import (
+    AuditEvent,
+    DecisionReason,
+    Donor,
+    LoginSession,
+    Member,
+    Moderator,
+    Shelter,
+)
 
 COOKIE = "pawkind_session"
 LIFETIME = timedelta(hours=12)
@@ -28,6 +36,7 @@ class Account:
     password_hash: str
     member_id: uuid.UUID | None = None
     moderator_id: uuid.UUID | None = None
+    donor_id: uuid.UUID | None = None
 
 
 def rejection_reason(session: Session, shelter: Shelter) -> str | None:
@@ -54,10 +63,11 @@ def member_me(session: Session, member: Member, shelter: Shelter) -> Me:
     )
 
 
-def moderator_me(moderator: Moderator) -> Me:
+def other_me(account: Moderator | Donor) -> Me:
+    """The moderator or a donor: an account with no shelter."""
     return Me(
-        email=moderator.email,
-        role="moderator",
+        email=account.email,
+        role="moderator" if isinstance(account, Moderator) else "donor",
         shelter_id=None,
         shelter_name=None,
         shelter_status=None,
@@ -70,7 +80,7 @@ def token_hash(token: str) -> str:
 
 
 def find_account(session: Session, email: str) -> Account | None:
-    """The member or the moderator with this email (lower case), or None."""
+    """The member, the moderator or the donor with this email (lower case), or None."""
     # PostgreSQL text cannot have a NUL character, so such an email is unknown.
     if "\x00" in email:
         return None
@@ -84,9 +94,12 @@ def find_account(session: Session, email: str) -> Account | None:
         me = member_me(session, member, found.Shelter)
         return Account(me, member.password_hash, member_id=member.id)
     moderator = session.scalar(select(Moderator).where(Moderator.email == email))
-    if moderator is None:
+    if moderator is not None:
+        return Account(other_me(moderator), moderator.password_hash, moderator_id=moderator.id)
+    donor = session.scalar(select(Donor).where(Donor.email == email))
+    if donor is None:
         return None
-    return Account(moderator_me(moderator), moderator.password_hash, moderator_id=moderator.id)
+    return Account(other_me(donor), donor.password_hash, donor_id=donor.id)
 
 
 def start(session: Session, account: Account) -> str:
@@ -98,6 +111,7 @@ def start(session: Session, account: Account) -> str:
             token_hash=token_hash(token),
             member_id=account.member_id,
             moderator_id=account.moderator_id,
+            donor_id=account.donor_id,
             expires_at=datetime.now(UTC) + LIFETIME,
         )
     )
@@ -115,7 +129,9 @@ def me_of(session: Session, token: str) -> Me | None:
     if found is None:
         return None
     if found.moderator_id is not None:
-        return moderator_me(session.get_one(Moderator, found.moderator_id))
+        return other_me(session.get_one(Moderator, found.moderator_id))
+    if found.donor_id is not None:
+        return other_me(session.get_one(Donor, found.donor_id))
     member = session.get_one(Member, found.member_id)
     return member_me(session, member, session.get_one(Shelter, member.shelter_id))
 
