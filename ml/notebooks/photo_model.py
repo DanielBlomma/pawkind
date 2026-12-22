@@ -186,6 +186,26 @@ class ModelFileError(ValueError):
     """The photo model file is missing or does not agree with manifest.json."""
 
 
+def read_manifest(manifest_path: Path) -> dict:
+    """Return manifest.json as a dict with the fields file, sha256 and version.
+
+    Raise ModelFileError when the manifest is missing, is not valid JSON, is not an object or
+    does not have one of the fields.
+    """
+    if not manifest_path.is_file():
+        raise ModelFileError(f"The manifest {manifest_path} is missing")
+    try:
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, UnicodeDecodeError) as error:
+        raise ModelFileError(f"{manifest_path}: invalid JSON") from error
+    if not isinstance(manifest, dict):
+        raise ModelFileError(f"{manifest_path}: expected a JSON object")
+    for name in ("file", "sha256", "version"):
+        if name not in manifest:
+            raise ModelFileError(f"{manifest_path}: missing field {name}")
+    return manifest
+
+
 def load_model(path: Path) -> dict:
     """Return the weights only when the file agrees with manifest.json in the same folder.
 
@@ -194,9 +214,7 @@ def load_model(path: Path) -> dict:
     """
     path = Path(path)
     manifest_path = path.parent / "manifest.json"
-    if not manifest_path.is_file():
-        raise ModelFileError(f"The manifest {manifest_path} is missing")
-    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    manifest = read_manifest(manifest_path)
     if path.name != manifest["file"]:
         raise ModelFileError(f"{path}: expected the file {manifest['file']} of {manifest_path}")
     if not path.is_file():

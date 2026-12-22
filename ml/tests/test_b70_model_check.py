@@ -99,3 +99,13 @@ def test_a_manifest_that_is_not_json_gives_a_model_file_error(tmp_path, text):
     with pytest.raises(ModelFileError) as error:
         predict_from_file(path, x)
     assert str(manifest) in str(error.value) and "invalid JSON" in str(error.value)
+
+
+@pytest.mark.parametrize("data", [b"[]", b"\xff"])
+def test_a_manifest_that_is_not_a_json_object_gives_a_model_file_error(tmp_path, data):
+    x, path = checked_model(tmp_path)
+    manifest = tmp_path / "manifest.json"
+    manifest.write_bytes(data)
+    with pytest.raises(ModelFileError) as error:
+        predict_from_file(path, x)
+    assert str(manifest) in str(error.value)
