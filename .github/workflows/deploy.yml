@@ -68,6 +68,8 @@ jobs:
         with:
           ref: ${{ github.event.workflow_run.head_sha }}
           persist-credentials: false
+          # The full history, for the model file check (tests/deploy/no-model-file.py).
+          fetch-depth: 0
       - if: steps.newest.outputs.deploy == 'true'
         uses: google-github-actions/auth@v3
         with:
@@ -107,6 +109,8 @@ jobs:
           gcloud auth configure-docker "$REGION-docker.pkg.dev" --quiet
           docker build -f apps/web/Dockerfile -t "$WEB_IMAGE" .
           docker build --build-context workflows=services/workflows -t "$API_IMAGE" services/api
+          # B-86: no private model file in the git history or in a layer of the two images, before each push.
+          python3 tests/deploy/no-model-file.py "$WEB_IMAGE" "$API_IMAGE"
           docker push "$WEB_IMAGE"
           docker push "$API_IMAGE"
       - if: steps.newest.outputs.deploy == 'true'
@@ -117,14 +121,19 @@ jobs:
           --set-cloudsql-instances "$SQL_CONNECTION" --set-env-vars "$DB_ENV"
           --set-secrets "PGPASSWORD=${DB_SM_REF}"
           --max-retries 0 --task-timeout 10m --execute-now --wait
+      # B-86: the adoption model from the private bucket, only when it is there and private (docs/deploy.md, step 12).
+      - if: steps.newest.outputs.deploy == 'true'
+        name: Find the adoption model
+        run: bash infra/adoption-model.sh
       # The API and the AI draft worker of services/workflows (start.sh), with the same database. Max 1 instance: the
       # worker has CPU only during a request of its own instance, so the draft requests must go to that instance.
+      # API_MODEL_FLAGS has more than one word, thus it has no quotes.
       - if: steps.newest.outputs.deploy == 'true'
         name: Deploy the API and the worker
         run: >-
           gcloud run deploy pawkind-api --region "$REGION" --image "$API_IMAGE"
           --service-account "$RUN_ACCOUNT" --allow-unauthenticated --min-instances 0 --max-instances 1
-          --set-cloudsql-instances "$SQL_CONNECTION" --set-env-vars "$DB_ENV"
+          --set-cloudsql-instances "$SQL_CONNECTION" --set-env-vars "$DB_ENV$API_MODEL_ENV" $API_MODEL_FLAGS
           --set-secrets "$API_SM_REFS"
       - if: steps.newest.outputs.deploy == 'true'
         name: Deploy the web app
