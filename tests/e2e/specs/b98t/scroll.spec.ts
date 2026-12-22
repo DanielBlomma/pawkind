@@ -23,11 +23,11 @@ for (const locale of locales) {
       await expect(page).toHaveURL(`/${locale}${path}`);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       await page.waitForTimeout(500);
-      const { y, brand, sizes } = await page.evaluate(headerState);
+      const { y, sizes } = await page.evaluate(headerState);
       expect(y, key).toBe(0);
-      for (const part of brand) {
-        expect(part.top, `${key} ${part.selector}`).toBeGreaterThanOrEqual(0);
-        expect(part.bottom, `${key} ${part.selector}`).toBeLessThanOrEqual(900);
+      for (const part of [".shell-paw", ".shell-brand-name"]) {
+        await expect(page.locator(part), `${key} ${part}`).toBeVisible();
+        await expect(page.locator(part), `${key} ${part}`).toBeInViewport({ ratio: 1 });
       }
       for (const [name, size] of sizes) expect(size, `${key}: ${name}`).toBeGreaterThanOrEqual(44);
     }
