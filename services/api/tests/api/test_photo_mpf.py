@@ -16,9 +16,17 @@ from tests.api.photos import fake_exif, upload
 from tests.api.shelter_campaigns import member
 from tests.api.test_photo_tester import stored
 
+B94_ERROR = '{"detail":"Wrong file type: use JPEG, PNG or WebP"}'
+
+
+class KnownMpfRefusal(Exception):
+    """B-94: the API refuses a camera JPEG with MPF as a wrong file type."""
+
 
 # Daniel released B-23 without this fix (#2957, #3078). Remove the mark when B-94 is done.
-@pytest.mark.xfail(strict=True, reason="B-94: a camera JPEG with MPF is refused (#2957)")
+@pytest.mark.xfail(
+    strict=True, raises=KnownMpfRefusal, reason="B-94: a camera JPEG with MPF is refused (#2957)"
+)
 def test_a_camera_jpeg_with_mpf_is_accepted_without_metadata(
     client: TestClient, engine: Engine, media: Path
 ) -> None:
@@ -28,6 +36,8 @@ def test_a_camera_jpeg_with_mpf_is_accepted_without_metadata(
     frames = [Image.new("RGB", (32, 24), c) for c in ("orange", "blue")]
     frames[0].save(mpo, format="MPO", save_all=True, append_images=frames[1:], exif=exif)
     got = upload(member(client, engine), mpo.getvalue())
+    if (got.status_code, got.text) == (415, B94_ERROR):
+        raise KnownMpfRefusal(got.text)
     assert (got.status_code, got.json().get("content_type")) == (201, "image/jpeg"), got.text
     [path] = stored(media)
     data = path.read_bytes()
