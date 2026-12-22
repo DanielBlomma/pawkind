@@ -28,7 +28,6 @@ export function AccountFollow({ campaignId, animal, followed, failed, onSaved }:
   async function onClick() {
     if (busy.current) return;
     busy.current = true;
-    onSaved(true);
     const saved = await setFollow(campaignId, !following).catch(() => false);
     if (saved) setFollowing(!following);
     onSaved(saved);
