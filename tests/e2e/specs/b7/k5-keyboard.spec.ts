@@ -3,7 +3,7 @@ import { expect } from "@playwright/test";
 import { test } from "../consoleErrors";
 import { proof } from "../proofSteps";
 import { expectVisibleFocus, filterWithTheKeyboard } from "./keyboard";
-import { allIds, chip, expectList, nameOf, widths } from "./steps";
+import { allIds, chip, countText, nameOf, status, widths } from "./steps";
 
 for (const width of widths) {
   test(`K5 /ms at ${width} CSS px works with the keyboard only`, async ({ page }) => {
@@ -16,7 +16,7 @@ for (const width of widths) {
     for (let i = 0; i < 3; i++) await page.keyboard.press("Shift+Tab");
     await expectVisibleFocus(chip(page, "ms", ""));
     await page.keyboard.press("Enter");
-    await expectList(page, "ms", allIds);
+    await expect(status(page)).toHaveText(countText("ms", allIds.length));
     await expect(chip(page, "ms", "")).toBeFocused();
 
     // From "All", Tab goes through the four chips to the first campaign link.

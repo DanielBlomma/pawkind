@@ -22,7 +22,7 @@ test("a double click sends one request; the URL has the key before the request",
   fireEvent.click(confirmButton("Confirming…"));
   fireEvent.submit(confirmButton("Confirming…").closest("form")!);
   expect(mocks.record).toHaveBeenCalledTimes(1);
-  expect(mocks.record).toHaveBeenCalledWith("milo-vaccines", 20, keyInUrl());
+  expect(mocks.record).toHaveBeenCalledWith("milo-vaccines", 20, keyInUrl(), expect.any(String));
   expect(window.location.search).toMatch(/^\?amount=20&key=[0-9a-f-]{36}$/);
   expect(confirmButton("Confirming…").getAttribute("aria-disabled")).toBe("true");
 

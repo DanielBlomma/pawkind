@@ -25,9 +25,9 @@ test("a pushed chip asks the API for its type of help", async () => {
   fireEvent.click(screen.getByRole("button", { name: "Sterilisation" }));
   const count = campaigns.filter((c) => c.cause === "sterilisation").length;
   await waitFor(() => expect(screen.getAllByRole("listitem")).toHaveLength(count));
-  expect(status.textContent).toBe(`${count} campaigns found`);
+  expect(status.textContent).toBe(`${count} campaigns found for Sterilisation`);
   expect(searchMock).toHaveBeenLastCalledWith(expect.objectContaining({ cause: "sterilisation" }), "en");
-  expect(pressed().map((b) => [b.textContent, b.className])).toEqual([["✓Sterilisation", "pk-button pk-button--primary"]]);
+  expect(pressed().map((b) => [b.textContent, b.className])).toEqual([["✓Sterilisation", "list-chip"]]);
 
   fireEvent.click(screen.getByRole("button", { name: "All" }));
   await waitFor(() => expect(status.textContent).toBe(`${campaigns.length} campaigns found`));

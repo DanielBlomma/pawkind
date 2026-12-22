@@ -1,35 +1,37 @@
 import type { Page } from "@playwright/test";
 
-/** The focused control, in the browser: its name, its outline, its place and the contrast of the outline. */
+import { outlineContrast } from "./contrast";
+
+/** The focused control, in the browser: its name, its outline, its place and the backgrounds behind the outline. */
 function focused() {
   const element = document.activeElement as HTMLElement;
   const style = getComputedStyle(element);
   const rect = element.getBoundingClientRect();
   const label = element.closest("label") ?? (element.id ? document.querySelector(`label[for="${element.id}"]`) : null);
-  const rgb = (value: string) => (value.match(/[\d.]+/g) ?? []).slice(0, 3).map(Number);
-  const luminance = (value: string) => {
-    const [r, g, b] = rgb(value).map((c) => {
-      const s = c / 255;
-      return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
-    });
-    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-  };
-  const a = luminance(style.outlineColor);
-  // The outline sits on the first background behind the control, for example the dark header (B-51).
-  let behind = element.parentElement;
-  while (behind && getComputedStyle(behind).backgroundColor === "rgba(0, 0, 0, 0)") behind = behind.parentElement;
-  const b = luminance(getComputedStyle(behind ?? document.body).backgroundColor);
+  // The outline sits on the backgrounds behind the control, for example the dark header (B-51), up to an opaque one.
+  // The skip link is over the header that follows it, so its outline sits on the header.
+  const skip = element.matches(".shell-skip-link");
+  const backgrounds: string[] = [];
+  const first = skip ? document.querySelector("header") : element.parentElement;
+  for (let behind = first; behind; behind = behind.parentElement) {
+    const colour = getComputedStyle(behind).backgroundColor;
+    if (colour === "rgba(0, 0, 0, 0)") continue;
+    backgrounds.push(colour);
+    if (!colour.startsWith("rgba")) break;
+  }
   return {
     name: (label ?? element).textContent?.trim() ?? "",
     outline: style.outlineStyle !== "none" && parseFloat(style.outlineWidth) >= 2,
-    contrast: Math.round(((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)) * 100) / 100,
+    outlineColor: style.outlineColor,
+    backgrounds,
     inView: rect.top >= 0 && rect.bottom <= window.innerHeight && rect.left >= 0 && rect.right <= window.innerWidth,
     rect: { top: rect.top + scrollY, bottom: rect.bottom + scrollY, left: rect.left, right: rect.right },
   };
 }
 
-/** Presses Tab and gives the focused control: its name, its outline, its place and the contrast of the outline. */
-export async function tab(page: Page) {
-  await page.keyboard.press("Tab");
-  return page.evaluate(focused);
+/** Presses the key (Tab or Shift+Tab) and gives the focused control, with the contrast of its outline. */
+export async function tab(page: Page, key = "Tab") {
+  await page.keyboard.press(key);
+  const control = await page.evaluate(focused);
+  return { ...control, contrast: outlineContrast(control.outlineColor, control.backgrounds) };
 }

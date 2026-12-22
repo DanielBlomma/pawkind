@@ -5,7 +5,6 @@ photo_model.ensure_pretrained and photo_model.embed with fakes that read fixed
 embeddings from ml/data/embeddings.csv. All other cells run as they are.
 """
 
-import json
 import re
 from pathlib import Path
 
@@ -15,6 +14,8 @@ import pandas as pd
 from nbclient import NotebookClient
 from notebook02_data import FLAGS
 from PIL import Image
+
+from photo_model import load_model
 
 ROWS = 300
 MODELS = ["mean score", "metadata only (ridge)", "photo model (DINOv2 + ridge)"]
@@ -111,8 +112,8 @@ def subgroups(text: str) -> pd.DataFrame:
 
 
 def predict_file(path: Path, x: np.ndarray) -> np.ndarray:
-    """Predict with the saved JSON weights in plain numpy."""
-    w = json.loads(path.read_text(encoding="utf-8"))
+    """Predict with the saved JSON weights in plain numpy, after the check of load_model."""
+    w = load_model(path)
     return (x - np.array(w["mean"])) / np.array(w["scale"]) @ np.array(w["coef"]) + w["intercept"]
 
 

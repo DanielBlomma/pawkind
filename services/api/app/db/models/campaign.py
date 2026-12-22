@@ -1,9 +1,9 @@
 import uuid
-from datetime import date
+from datetime import date, datetime
 from decimal import Decimal
 from typing import Any
 
-from sqlalchemy import CheckConstraint, ForeignKey, String, UniqueConstraint, func, select
+from sqlalchemy import CheckConstraint, DateTime, ForeignKey, String, UniqueConstraint, func, select
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, column_property, declared_attr, mapped_column
 
@@ -31,6 +31,8 @@ class Campaign(TenantRecord):
     verification: Mapped[dict[str, str] | None] = mapped_column(LocalText)
     story: Mapped[dict[str, str] | None] = mapped_column(LocalText)
     target_amount: Mapped[Decimal | None] = mapped_column(Money)
+    # The time when the moderator approved the campaign and it became public (B-73).
+    published_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
     # The raised amount is always the sum of the simulated donations of the campaign (B-21).
     @declared_attr

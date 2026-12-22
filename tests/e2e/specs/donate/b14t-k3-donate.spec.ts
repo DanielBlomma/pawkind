@@ -1,7 +1,7 @@
 import { expect } from "@playwright/test";
 
 import { formatMoney } from "../../../../apps/web/lib/money";
-import { progressText } from "../campaignText";
+import { cardAmountText, progressText } from "../campaignText";
 import { test } from "../consoleErrors";
 import { locales, publish, toPreview } from "../b14t";
 import { donate, raisedTexts } from "../b14t-k3-sum";
@@ -14,7 +14,7 @@ const raisedIn = (progress: string) => Number(/^RM\s?([\d,.]+)/.exec(progress)![
 for (const locale of locales) {
   test(`${locale}: donations of RM 20 and RM 10,000 add RM 10,020, and a published update adds nothing`, async ({ page }) => {
     const before = await raisedTexts(page, locale);
-    expect(before.discover).toBe(before.progress);
+    expect(before.discover).toBe(cardAmountText(locale, raisedIn(before.progress), 500));
     expect(before.dashboard).toBe(formatMoney(raisedIn(before.progress), locale));
     await donate(page, locale, "20");
     await donate(page, locale, "10000");
@@ -24,7 +24,8 @@ for (const locale of locales) {
     const raised = raisedIn(before.progress) + 10_020;
     const expected = progressText(locale, raised, 500);
     const dashboard = formatMoney(raised, locale);
-    expect(after).toEqual({ dashboard, money: after.money, progress: expected, discover: expected });
+    const discover = cardAmountText(locale, raised, 500);
+    expect(after).toEqual({ dashboard, money: after.money, progress: expected, discover });
     expect(after.money).not.toBe(before.money);
   });
 }

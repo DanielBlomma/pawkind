@@ -5,7 +5,8 @@ const read = `
 import json, os
 from sqlalchemy import create_engine, inspect, text
 with create_engine(os.environ["DATABASE_URL"]).connect() as c:
-    names = sorted(inspect(c).get_table_names())
+    # The demo reset keeps the anonymous visit events for 30 days (B-72, docs/event-log.md).
+    names = sorted(set(inspect(c).get_table_names()) - {"visit_events"})
     q = "SELECT count(*), md5(coalesce(string_agg(t::text, '|' ORDER BY t::text), '')) FROM {} t"
     print(json.dumps({n: list(c.execute(text(q.format(n))).one()) for n in names}))
 `;
