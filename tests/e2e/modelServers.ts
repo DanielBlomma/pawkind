@@ -12,7 +12,6 @@ type WebServer = Extract<PlaywrightTestConfig["webServer"], unknown[]>[number];
 const port = Number(process.env.E2E_PORT_BASE ?? 11000);
 const api = `http://127.0.0.1:${port + 4}`;
 const manifest = process.env.ADOPTION_E2E_MANIFEST ?? "../../tests/e2e/specs/b71t/model/adoption-manifest.json";
-const reuseExistingServer = !process.env.CI;
 
 export const modelServers: WebServer[] = [
   {
@@ -20,14 +19,14 @@ export const modelServers: WebServer[] = [
     cwd: "../../services/api",
     env: { ADOPTION_MANIFEST_PATH: manifest, ...limits },
     url: `${api}/health`,
-    reuseExistingServer,
+    reuseExistingServer: false,
     timeout: 120_000,
   },
   {
     command: `pnpm --filter @pawkind/web start --hostname 127.0.0.1 --port ${port + 3}`,
     env: { API_URL: api, ...limits },
     url: `http://127.0.0.1:${port + 3}/en`,
-    reuseExistingServer,
+    reuseExistingServer: false,
     timeout: 120_000,
   },
 ];

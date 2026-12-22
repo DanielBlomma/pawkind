@@ -32,9 +32,9 @@ def test_the_limit_counts_each_client_of_the_web_server(
     monkeypatch.setenv("WEB_SERVER_PROOF", WEB_SERVER)
     first, second = from_web("203.0.113.7"), from_web("198.51.100.9")
 
-    assert donate_as(client, first) == 201
-    assert donate_as(client, first) == 429
-    assert donate_as(client, second) == 201
+    # The statuses first, so that a failed assertion does not show the shared value.
+    result = [donate_as(client, headers) for headers in (first, first, second)]
+    assert result == [201, 429, 201]
     assert new_records(engine) == 2
 
 

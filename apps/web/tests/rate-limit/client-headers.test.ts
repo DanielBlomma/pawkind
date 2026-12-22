@@ -15,6 +15,7 @@ import { clientHeaders } from "../../lib/clientHeaders";
 
 afterEach(() => vi.unstubAllEnvs());
 
+/** Random in each run. The tests compare it first, so that a failed test does not show it. */
 const proof = crypto.randomUUID();
 
 test.each([
@@ -24,7 +25,9 @@ test.each([
 ])("%s gives the last address with the value", async (_, forwarded, address) => {
   vi.stubEnv("WEB_SERVER_PROOF", proof);
   incoming.headers = new Headers({ "x-forwarded-for": forwarded });
-  expect(await clientHeaders()).toEqual({ "X-Client-Address": address, "X-Web-Server-Proof": proof });
+  const sent = await clientHeaders();
+  const same = sent["X-Web-Server-Proof"] === proof;
+  expect([Object.keys(sent), sent["X-Client-Address"], same]).toEqual([["X-Client-Address", "X-Web-Server-Proof"], address, true]);
 });
 
 test.each([
@@ -34,5 +37,5 @@ test.each([
 ])("%s gives no headers", async (_, value, headers) => {
   vi.stubEnv("WEB_SERVER_PROOF", value);
   incoming.headers = headers;
-  expect(await clientHeaders()).toEqual({});
+  expect(Object.keys(await clientHeaders())).toEqual([]);
 });

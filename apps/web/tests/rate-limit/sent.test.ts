@@ -24,5 +24,7 @@ test.each(Object.keys(calls) as (keyof typeof calls)[])("the %s sends the client
   const fetchMock = stubFetch(500);
   await calls[name]();
   const sent = new Headers(fetchMock.mock.calls[0][1]?.headers);
-  expect([sent.get("X-Client-Address"), sent.get("X-Web-Server-Proof")]).toEqual(["203.0.113.9", proof]);
+  // The value is compared first, so that a failed test does not show it.
+  const same = sent.get("X-Web-Server-Proof") === proof;
+  expect([sent.get("X-Client-Address"), same]).toEqual(["203.0.113.9", true]);
 });
