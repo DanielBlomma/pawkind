@@ -136,3 +136,16 @@ def test_the_api_refuses_a_photo_hash_that_is_not_64_small_hex_letters(
         response = staff[SHELTER].post(f"/shelters/{SHELTER}/campaigns", json=body)
         assert response.status_code == 422, bad
     assert diff(before, snapshot(engine)) == {}
+
+
+def test_the_oldest_other_campaign_comes_first_and_the_story_before_the_photo(
+    client: TestClient, engine: Engine, staff: dict[str, TestClient]
+) -> None:
+    first = to_review(staff[SHELTER], SHELTER, STORY, PHOTO)
+    second = to_review(staff[OTHER], OTHER, STORY, PHOTO)
+    third = to_review(staff[OTHER], OTHER, STORY.upper())
+
+    found = queue(client, engine)
+
+    assert found[third] == [("story", first), ("story", second)]
+    assert found[first] == [("story", second), ("photo", second), ("story", third)]

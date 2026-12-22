@@ -25,46 +25,38 @@ TEXTS = """
       jsonb_each_text(CASE WHEN jsonb_typeof(c.story) = 'object' THEN c.story ELSE '{}' END) AS t
 """
 
+# One statement, so that the match and the data of the other campaign come from one snapshot.
+# The oldest other campaign first, and the story before the photo.
 MATCHES = text(
     f"""
-    WITH texts AS ({TEXTS})
-    SELECT DISTINCT 'story' AS reason, mine.id AS campaign, theirs.id AS other
-    FROM texts AS mine JOIN texts AS theirs ON theirs.story = mine.story AND theirs.id <> mine.id
-    WHERE mine.id IN :ids AND mine.story <> ''
-    UNION
-    SELECT 'photo', mine.id, theirs.id
-    FROM campaigns AS mine JOIN campaigns AS theirs
-      ON theirs.photo_sha256 = mine.photo_sha256 AND theirs.id <> mine.id
-    WHERE mine.id IN :ids
+    WITH texts AS ({TEXTS}),
+    matches AS (
+      SELECT 'story' AS reason, mine.id AS campaign, theirs.id AS other
+      FROM texts AS mine JOIN texts AS theirs ON theirs.story = mine.story AND theirs.id <> mine.id
+      WHERE mine.id IN :ids AND mine.story <> ''
+      UNION
+      SELECT 'photo', mine.id, theirs.id
+      FROM campaigns AS mine JOIN campaigns AS theirs
+        ON theirs.photo_sha256 = mine.photo_sha256 AND theirs.id <> mine.id
+      WHERE mine.id IN :ids
+    )
+    SELECT m.reason, m.campaign, c.slug, c.name, c.status,
+      s.slug AS shelter_id, s.name AS shelter_name
+    FROM matches AS m
+      JOIN campaigns AS c ON c.id = m.other
+      JOIN shelters AS s ON s.id = c.shelter_id
+    ORDER BY c.created_at, c.id, m.reason = 'photo'
     """
 ).bindparams(bindparam("ids", expanding=True))
-
-OTHERS = text(
-    """
-    SELECT c.id, c.slug, c.name, c.status, s.slug AS shelter_id, s.name AS shelter_name
-    FROM campaigns AS c JOIN shelters AS s ON s.id = c.shelter_id
-    WHERE c.id IN :ids ORDER BY c.created_at, c.id
-    """
-).bindparams(bindparam("ids", expanding=True))
-
-
-def _ref(row: Any) -> dict[str, Any]:
-    shelter = {"id": row.shelter_id, "name": row.shelter_name}
-    return {"id": row.slug, "name": row.name, "status": row.status, "shelter": shelter}
 
 
 def find(session: Session, ids: list[uuid.UUID]) -> dict[uuid.UUID, list[dict[str, Any]]]:
-    """The possible duplicates of each campaign of ids: the reason and the other campaign, oldest
-    other campaign first, the story before the photo.
-    """
-    if not ids:
-        return {}
-    matches = session.execute(MATCHES, {"ids": ids, "spaces": SPACES}).all()
-    others = {m.other for m in matches}
-    rows = session.execute(OTHERS, {"ids": list(others)}).all() if others else []
-    order = {row.id: index for index, row in enumerate(rows)}
-    refs = {row.id: _ref(row) for row in rows}
+    """The possible duplicates of each campaign of ids: the reason and the other campaign."""
     found: dict[uuid.UUID, list[dict[str, Any]]] = defaultdict(list)
-    for m in sorted(matches, key=lambda m: (order[m.other], m.reason != "story")):
-        found[m.campaign].append({"reason": m.reason, "campaign": refs[m.other]})
+    if not ids:
+        return found
+    for row in session.execute(MATCHES, {"ids": ids, "spaces": SPACES}):
+        shelter = {"id": row.shelter_id, "name": row.shelter_name}
+        other = {"id": row.slug, "name": row.name, "status": row.status, "shelter": shelter}
+        found[row.campaign].append({"reason": row.reason, "campaign": other})
     return found

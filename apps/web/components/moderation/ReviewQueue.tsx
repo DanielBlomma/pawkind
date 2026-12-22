@@ -3,18 +3,12 @@
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
-import type { Queue, QueueCampaign } from "../../lib/moderation";
+import type { Queue } from "../../lib/moderation";
 import { CampaignItem } from "./CampaignItem";
 import { DecisionResult, type Done } from "./DecisionResult";
 import { QueueGroup } from "./QueueGroup";
+import { afterDecision } from "./queueAfter";
 import { ShelterItem } from "./ShelterItem";
-
-/** The queue without the item of the decision. */
-function without(queue: Queue, { kind, id }: Done): Queue {
-  if (kind === "shelter") return { ...queue, shelters: queue.shelters.filter((item) => item.id !== id) };
-  const keep = (item: QueueCampaign) => item.id !== id;
-  return { ...queue, campaigns: queue.campaigns.filter(keep), reported: queue.reported.filter(keep) };
-}
 
 /** The review queue in three groups. After a decision, the item leaves the list and a status line tells the result. */
 export function ReviewQueue({ initial }: { initial: Queue }) {
@@ -22,7 +16,7 @@ export function ReviewQueue({ initial }: { initial: Queue }) {
   const [queue, setQueue] = useState(initial);
   const [done, setDone] = useState<Done | null>(null);
   function finish(result: Done) {
-    setQueue((old) => without(old, result));
+    setQueue((old) => afterDecision(old, result));
     setDone(result);
   }
   const empty = queue.shelters.length + queue.campaigns.length + queue.reported.length === 0;
