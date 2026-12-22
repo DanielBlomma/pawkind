@@ -17,7 +17,7 @@ for (const locale of ["en", "ms"] as const) {
     changeMiloInDatabase(names.en, names.ms);
     await page.goto(`/${locale}`);
     const first = page.locator(".browse-list > li").first();
-    await expect(first.getByRole("heading", { level: 2 })).toHaveText(names[locale]);
+    await expect(first.getByRole("heading", { level: 3 })).toHaveText(names[locale]);
     await expect(first).toContainText("RM 345");
 
     // The chip asks the API again, and the answer has the new name.

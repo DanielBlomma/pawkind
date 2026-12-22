@@ -1,0 +1,209 @@
+/*
+ * Chapter 03 (How it works), the cards for shelters and for sponsors, and the closing part of Discover, ported from
+ * the artifact. The colours are the dark section (pk-dark) and the Discover colours of the design system. The line
+ * between the steps is the opaque colour that the artifact shows (#2808).
+ */
+.discover-how,
+.discover-join,
+.discover-closing {
+  padding: 7.5rem clamp(1.25rem, 4vw, 3.5rem);
+  color: var(--pk-color-foreground);
+  line-height: normal;
+}
+
+.discover-how {
+  padding-block: 8.125rem;
+  background: var(--pk-color-surface);
+}
+
+.how-inner,
+.join-inner {
+  max-width: 80rem;
+  margin: 0 auto;
+}
+
+.how-chapter {
+  margin: 0 0 0.875rem;
+  color: var(--pk-color-accent);
+  font-family: var(--pk-font-mono);
+  font-size: 0.8125rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.how-title {
+  max-width: 51.25rem;
+  margin: 0;
+  font-size: clamp(2.25rem, 4.4vw, 4rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.02;
+}
+
+.how-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17.5rem), 1fr));
+  gap: 2px;
+  margin: 4rem 0 0;
+  padding: 0;
+  background: var(--pk-color-how-line);
+  list-style: none;
+}
+
+:root[data-view="simple"] .how-steps,
+:root[data-view="simple"] .join-inner {
+  grid-template-columns: 1fr;
+}
+
+.how-steps li {
+  padding: 2.5rem 2.25rem 3rem;
+  background: var(--pk-color-surface);
+}
+
+.how-number {
+  display: block;
+  color: transparent;
+  font-family: var(--pk-font-display);
+  font-size: 6rem;
+  font-weight: 800;
+  line-height: 1;
+  -webkit-text-stroke: 1.5px var(--pk-color-accent);
+}
+
+.how-steps h3 {
+  margin: 1.75rem 0 0.75rem;
+  font-size: 1.625rem;
+  font-weight: 600;
+  letter-spacing: normal;
+  line-height: normal;
+}
+
+.how-steps p {
+  margin: 0;
+  color: var(--pk-color-story-text);
+  line-height: 1.6;
+}
+
+.discover-join {
+  background: var(--pk-color-story-surface);
+}
+
+.join-inner {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 21.25rem), 1fr));
+  gap: 1.5rem;
+}
+
+.join-card {
+  display: flex;
+  flex-direction: column;
+  gap: 1.125rem;
+  padding: 3rem;
+  border-radius: 1.25rem;
+  background: var(--pk-color-shelter-card);
+}
+
+.join-card p,
+.join-card h3 {
+  margin: 0;
+}
+
+.join-label {
+  color: var(--pk-color-accent);
+  font-family: var(--pk-font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.join-card h3 {
+  font-size: 2.375rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.08;
+}
+
+.join-card .join-text {
+  color: var(--pk-color-lead);
+  line-height: 1.6;
+}
+
+.join-action,
+.closing-action {
+  border-radius: 999px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.join-action {
+  align-self: flex-start;
+  margin-top: 0.625rem;
+  padding: 0.9375rem 1.625rem;
+  background: var(--pk-color-foreground);
+  color: var(--pk-color-surface);
+}
+
+.join-card--sponsors {
+  background: var(--pk-color-sponsor-card);
+  color: var(--pk-color-sponsor-text);
+}
+
+.join-card--sponsors .join-label {
+  color: var(--pk-color-sponsor-label);
+}
+
+.join-card--sponsors .join-text {
+  color: var(--pk-color-sponsor-muted);
+}
+
+/* The marigold focus outline has no contrast on the marigold card, so the outline there is dark. */
+.join-card--sponsors :focus-visible {
+  outline-color: var(--pk-color-sponsor-text);
+}
+
+.join-card--sponsors .join-action {
+  background: var(--pk-color-surface);
+  color: var(--pk-color-foreground);
+}
+
+/* The high-contrast theme: white cards with a black border, and black buttons. */
+[data-theme="high-contrast"] .join-card {
+  border: 1px solid var(--pk-color-foreground);
+}
+
+[data-theme="high-contrast"] .join-card--sponsors .join-action {
+  background: var(--pk-color-foreground);
+  color: var(--pk-color-surface);
+}
+
+.discover-closing {
+  padding-bottom: 3rem; /* The footer adds 3rem, so the space is the 6rem of the artifact. */
+  padding-top: 6rem;
+  background: var(--pk-color-surface-raised);
+  text-align: center;
+}
+
+.closing-title {
+  margin: 0;
+  /* Below 390 CSS px the 10.5vw limit keeps each word of the title on one line, also with larger text. */
+  font-size: clamp(min(2.5rem, 10.5vw), 6vw, 5.5rem);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1;
+}
+
+:root[data-text-size="large"] .closing-title {
+  font-size: clamp(min(2.5rem, 13.125vw), 7.5vw, 5.5rem);
+}
+
+.closing-accent {
+  color: var(--pk-color-accent);
+}
+
+.closing-action {
+  display: inline-block;
+  margin-top: 2.5rem;
+  padding: 1.0625rem 1.875rem;
+  background: var(--pk-color-primary-action);
+  color: var(--pk-color-on-primary-action);
+}

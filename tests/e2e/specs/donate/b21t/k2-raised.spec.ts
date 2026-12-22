@@ -1,6 +1,6 @@
 import { expect } from "@playwright/test";
 
-import { progressText } from "../../campaignText";
+import { cardAmountText, progressText } from "../../campaignText";
 import { test } from "../../consoleErrors";
 import { recordsWithId } from "../db";
 import { raisedOnPage } from "../journey/steps";
@@ -24,7 +24,7 @@ for (const locale of locales) {
 
       await main.getByRole("link", { name: t.discover }).click();
       const card = page.locator(".browse-card").filter({ hasText: t.milo });
-      await expect(card.locator(".campaign-progress-text")).toHaveText(progressText(locale, after, 500));
+      await expect(card.locator(".card-amount")).toHaveText(cardAmountText(locale, after, 500));
       await card.getByRole("link", { name: t.milo }).click();
       await expect(page).toHaveURL(`/${locale}/campaigns/milo-vaccines`);
       const progress = main.locator(".campaign-progress-text").first();

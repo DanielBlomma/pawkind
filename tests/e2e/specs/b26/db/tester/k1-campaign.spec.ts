@@ -2,6 +2,7 @@ import { expect } from "@playwright/test";
 
 import { texts } from "../../../b19/login";
 import { test } from "../../../consoleErrors";
+import { seeAllCards } from "../../../seeAll";
 import { decision, logInModerator } from "../../moderator";
 import { state } from "./records";
 import { campaigns } from "./setup";
@@ -11,7 +12,7 @@ const { Moderation: t, Campaign: c } = texts.en;
 const made = campaigns("in_review", "in_review");
 test.use({ document404: true });
 
-/** B-26 criterion 1: the moderator approves one campaign in review and rejects a second one with a reason. */
+/** B-26 K1: the moderator approves one campaign in review and rejects one with a reason. */
 test("k1: approve a campaign; reject a campaign only with a reason; Discover shows only the approved one", async ({ page }) => {
   const [yes, no] = made;
   await logInModerator(page);
@@ -34,6 +35,7 @@ test("k1: approve a campaign; reject a campaign only with a reason; Discover sho
   expect(state("campaign", no.slug).status).toBe("rejected");
 
   await page.goto("/en");
+  await seeAllCards(page);
   const link = (name: string) => page.getByRole("main").getByRole("link", { name, exact: true });
   await expect(link(yes.name)).toHaveCount(1);
   await expect(link(no.name)).toHaveCount(0);

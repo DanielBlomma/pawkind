@@ -2,6 +2,7 @@ import { cleanup, within } from "@testing-library/react";
 import { afterEach, expect, test } from "vitest";
 
 import type { CardCampaign } from "../../lib/publicCampaign";
+import { seeAll } from "../browse/seeAll";
 import { api, renderDiscover } from "../discover/page";
 import { view } from "../extra-help/views";
 
@@ -24,10 +25,10 @@ const list = [
 
 test.each(["en", "ms"] as const)("in %s, Discover shows each campaign of the API in its order", async (locale) => {
   api.list.mockResolvedValue(list);
-  api.campaign.mockResolvedValue(list[4]);
   await renderDiscover(locale);
+  seeAll();
   const cards = [...document.querySelectorAll<HTMLElement>(".browse-list > li")];
-  const names = cards.map((card) => within(card).getByRole("heading", { level: 2 }).textContent);
+  const names = cards.map((card) => within(card).getByRole("heading", { level: 3 }).textContent);
   expect(names).toEqual(["e", "d", "c", "b", "a"].map((id) => (locale === "en" ? `Name ${id}` : `Nama ${id}`)));
   expect(cards.map((card) => card.querySelectorAll(".campaign-labels > li").length)).toEqual([0, 1, 2, 2, 2]);
   expect(document.querySelector(".browse-count")!.textContent).toMatch(/^5 /);

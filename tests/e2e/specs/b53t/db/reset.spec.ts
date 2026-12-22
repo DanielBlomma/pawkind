@@ -1,6 +1,6 @@
 import { expect } from "@playwright/test";
 
-import { progressText } from "../../campaignText";
+import { cardAmountText } from "../../campaignText";
 import { test } from "../../consoleErrors";
 import { confirm } from "../../b61t/db/page";
 import { guideStep, runStep } from "../../b61t/db/step";
@@ -19,12 +19,12 @@ test("B-53 K2: one guide command resets the raised amount of each campaign to th
   expect(runStep()).toBe(none);
   const seed = tables();
   const seedRaised = await raised(page, "k2-before");
-  expect(seedRaised[milo]).toBe(progressText("en", 120, 500));
-  expect(seedRaised[bella]).toBe(progressText("en", 1850, 3000));
+  expect(seedRaised[milo]).toBe(cardAmountText("en", 120, 500));
+  expect(seedRaised[bella]).toBe(cardAmountText("en", 1850, 3000));
 
   await donate(page, "milo-vaccines", "Milo", "RM 20");
   await donate(page, "bella-leg-surgery", "Bella", "RM 50");
-  const donated = { ...seedRaised, [milo]: progressText("en", 140, 500), [bella]: progressText("en", 1900, 3000) };
+  const donated = { ...seedRaised, [milo]: cardAmountText("en", 140, 500), [bella]: cardAmountText("en", 1900, 3000) };
   expect(await raised(page)).toEqual(donated);
   await confirm(page, "/en/sponsors", "?campaigns=milo-vaccines&amount=100", /\/sponsors\/confirmation\?ref=/);
   expect(await raised(page, "k2-donated")).toEqual(donated);

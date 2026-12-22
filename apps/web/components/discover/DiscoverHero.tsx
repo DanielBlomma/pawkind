@@ -1,33 +1,38 @@
 import { useTranslations } from "next-intl";
 
-import { Link } from "../../i18n/navigation";
-import { discoverCounts } from "../../lib/discoverCounts";
 import type { PublicView } from "../../lib/publicCampaign";
-import { DemoPhoto } from "./DemoPhoto";
+import { HeroBar } from "./HeroBar";
+import { Play } from "./icons";
 
-/** The top of Discover: the headline, one line of text, a link to Milo's story, a photo and the counts of the API. */
+/** The top of Discover, ported from the artifact: a demo photo, the headline, two links and the bar of API counts. */
 export function DiscoverHero({ list }: { list: PublicView[] | null }) {
   const t = useTranslations();
-  const counts = list && discoverCounts(list);
   return (
-    <section className="pk-dark discover-section discover-hero">
-      <div className="discover-inner discover-split">
-        <div>
-          <h1 className="discover-headline">{t("Browse.title")}</h1>
-          <p className="discover-lead">{t("Discover.heroText")}</p>
-          <Link href="/campaigns/milo-vaccines" className="pk-button pk-button--primary discover-action">
-            {t("Discover.heroLink")}
-          </Link>
-        </div>
-        <DemoPhoto src="/photos/dog-and-kitten.webp" alt={t("Discover.heroPhotoAlt")} width={1000} height={667} priority />
+    <section className="pk-dark discover-hero">
+      {/* The photo is decoration: the headline says what the page is about. */}
+      <div className="hero-photo" aria-hidden="true">
+        <div className="hero-photo-image" />
       </div>
-      {/* Real counts from the API. When the API does not answer, the bar is not on the page. */}
-      {counts && (
-        <ul className="discover-inner discover-counts" aria-label={t("Discover.countsLabel")}>
-          <li>{t("Discover.openCampaigns", { count: counts.open })}</li>
-          <li>{t("Discover.shelters", { count: counts.shelters })}</li>
-        </ul>
-      )}
+      <p className="demo-tag hero-demo">{t("Discover.demoLabel")}</p>
+      <div className="hero-body">
+        <div className="hero-text">
+          <p className="hero-eyebrow">{t("Discover.heroEyebrow")}</p>
+          <h1 className="hero-title">
+            {t.rich("Browse.title", { accent: (chunks) => <span className="hero-accent">{chunks}</span> })}
+          </h1>
+          <p className="hero-lead">{t("Discover.heroText")}</p>
+          <div className="hero-actions">
+            <a href="#campaigns" className="hero-find">
+              {t("Discover.heroFind")}
+            </a>
+            <a href="#story" className="hero-story">
+              <Play size={14} />
+              {t("Discover.heroStory")}
+            </a>
+          </div>
+        </div>
+      </div>
+      <HeroBar list={list} />
     </section>
   );
 }

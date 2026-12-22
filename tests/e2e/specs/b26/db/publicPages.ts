@@ -2,6 +2,7 @@ import { expect, type Page } from "@playwright/test";
 
 import { texts } from "../../b19/login";
 import { dashboardCard, sponsorCard } from "../../donate/b54t/sponsor";
+import { seeAllCards } from "../../seeAll";
 
 /** Keeps a sponsorship of the campaign in the storage of the tab, as a confirmation does (B-15). */
 export async function storeSponsorship(page: Page, campaignId: string) {
@@ -14,6 +15,7 @@ export async function storeSponsorship(page: Page, campaignId: string) {
 export async function expectOnPublicPages(page: Page, { name, slug }: { name: string; slug: string }, shows: boolean) {
   const count = shows ? 1 : 0;
   await page.goto("/en");
+  await seeAllCards(page);
   await expect(page.getByRole("main").getByRole("link", { name, exact: true })).toHaveCount(count);
   await page.goto(`/en/campaigns/${slug}`);
   const h1 = shows ? name : texts.en.Campaign.notFoundTitle;

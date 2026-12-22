@@ -36,4 +36,4 @@ export async function labelGroups(locale: Locale) {
 
 /** The Discover card of a campaign id. */
 export const card = (page: Page, id: string) =>
-  page.locator(".browse-list > li").filter({ has: page.locator(`h2 a[href$="/campaigns/${id}"]`) });
+  page.locator(".browse-list > li").filter({ has: page.locator(`h3 a[href$="/campaigns/${id}"]`) });

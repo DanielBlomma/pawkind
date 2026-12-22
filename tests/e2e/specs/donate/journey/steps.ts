@@ -28,7 +28,7 @@ export async function findMilo(page: Page) {
   await tabTo(page, chip);
   await page.keyboard.press("Enter");
   await expect(chip).toHaveAttribute("aria-pressed", "true");
-  await expect(count).toHaveText("3 campaigns found");
+  await expect(count).toHaveText("3 campaigns found for Medical care");
   await expect(page.locator(".browse-list > li")).toHaveCount(3);
   const card = page.locator(".browse-list > li").filter({ hasText: "Vaccines for Milo" });
   await expect(card).toHaveCount(1);

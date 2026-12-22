@@ -5,6 +5,7 @@ import { locales } from "../b44-tester/steps";
 import { proof } from "../b12t-proof";
 import { test } from "../consoleErrors";
 import { hiddenCampaigns } from "../b20/hidden";
+import { seeAllCards } from "../seeAll";
 
 test.use({ document404: true });
 
@@ -13,6 +14,7 @@ for (const locale of locales) {
   test(`/${locale}: the Draft and In review campaigns do not show`, async ({ page }) => {
     for (const { id, status, animal } of hiddenCampaigns) {
       await page.goto(`/${locale}`);
+      await seeAllCards(page);
       await expect(page.locator(".browse-list > li")).toHaveCount(8);
       await expect(page.locator(".browse-list")).not.toContainText(animal.name);
       await proof(page, `k3-list-${status}-${locale}`);
