@@ -9,4 +9,4 @@
     sleep 2
   done
 ) &
-exec uvicorn app.main:app --host 0.0.0.0 --port "$PORT"
+exec uvicorn app.main:app --no-access-log --host 0.0.0.0 --port "$PORT"

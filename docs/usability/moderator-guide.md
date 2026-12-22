@@ -410,9 +410,11 @@ After each session, do this step on the computer of the prototype server:
 Then do these steps on the test device:
 
 1. Close each browser tab of the prototype. This removes the simulated
-   receipts, the sponsorships, the new campaigns and the updates (the
-   sessionStorage keys `pawkind-receipts`, `pawkind-sponsorships`,
-   `pawkind-new-campaigns` and `pawkind-campaign-updates`).
+   receipts, the sponsorships, the new campaigns, the updates and the anonymous
+   session id (the sessionStorage keys `pawkind-receipts`, `pawkind-sponsorships`,
+   `pawkind-new-campaigns`, `pawkind-campaign-updates` and `pawkind-visit`). The
+   API deletes the anonymous events of the session after 30 days
+   ([event-log.md](../event-log.md)).
 2. Ask the test person if you can remove the preferences and the follows of the
    prototype from the device. If the test person agrees, remove the
    `pawkind-*` keys with the

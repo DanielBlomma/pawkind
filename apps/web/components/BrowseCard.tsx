@@ -23,7 +23,7 @@ export function BrowseCard({ view: { campaign, animal, shelter }, locale, linkRe
     location: t(`Locations.${shelter.location}`),
   };
   return (
-    <li className="browse-card">
+    <li className="browse-card" data-campaign={campaign.id}>
       <div className="card-photo" data-pk-mask="card-photo">
         {/* A mock drawing of the species. It gives no information that the text does not give, so it is decorative. */}
         <Image className="browse-image" src={animal.image} alt="" width={160} height={90} unoptimized />
@@ -37,7 +37,7 @@ export function BrowseCard({ view: { campaign, animal, shelter }, locale, linkRe
           {t("Browse.meta", meta)}
         </p>
         <h3 className="card-title" data-pk-mask="card-title">
-          <Link href={`/campaigns/${campaign.id}`} className="browse-link" ref={linkRef}>
+          <Link href={`/campaigns/${campaign.id}`} className="browse-link" ref={linkRef} data-visit="click">
             {campaign.name[locale]}
           </Link>
         </h3>

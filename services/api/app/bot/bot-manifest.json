@@ -1,0 +1,62 @@
+{
+  "version": "1.0.0",
+  "file": "bot-logreg-1.0.0.model.json",
+  "sha256": "a3fbd1ce5fba622cbc1c8627d2839d6cc8aee51047756a641d752f6362f7d6a0",
+  "threshold": 0.37836737457067954,
+  "features": {
+    "events_per_minute": "60 * (n - 1) / max(duration, 1 s), where n is the number of events and duration is the time from the first to the last event. 0 when n < 2.",
+    "median_gap_seconds": "The median of the times between two events that follow each other. 1800 s (the session timeout) when n < 2.",
+    "gap_cv": "Regularity: the population standard deviation of the gaps divided by their mean. A low value is a regular rhythm. 1.0 (the value of random Poisson gaps) when n < 3, and 0 when the mean gap is 0.",
+    "repeated_amount_share": "(donations - distinct amounts) / donations. 0 when the session has no donation.",
+    "campaign_count": "The number of distinct campaigns in the events.",
+    "ua_automation": "1 when the user agent class is automation, else 0. The class is automation when the lowercase user agent contains one of: bot, crawl, spider, headless, python-requests, curl, wget, go-http-client, okhttp, selenium, playwright, puppeteer, phantomjs.",
+    "ua_unknown": "1 when the user agent class is unknown (empty or only white space), else 0."
+  },
+  "seed": 2024,
+  "max_validation_fpr": 0.01,
+  "rules": {
+    "events_per_minute above": 30.0,
+    "gap_cv below": 0.2,
+    "repeated_amount_share at or above": 0.5
+  },
+  "data": {
+    "source": "synthetic",
+    "generator": "ml/notebooks/bot_data.py",
+    "sessions": 6000,
+    "bot_sessions": 872,
+    "public_dataset": null
+  },
+  "sizes": {
+    "train": 3600,
+    "validation": 1200,
+    "test": 1200
+  },
+  "test_metrics": {
+    "model": {
+      "n": 1200,
+      "bots": 174,
+      "precision": 0.948,
+      "precision_low": 0.913,
+      "precision_high": 0.979,
+      "recall": 0.937,
+      "recall_low": 0.899,
+      "recall_high": 0.97,
+      "fpr": 0.009,
+      "fpr_low": 0.003,
+      "fpr_high": 0.015
+    },
+    "rule baseline": {
+      "n": 1200,
+      "bots": 174,
+      "precision": 0.681,
+      "precision_low": 0.603,
+      "precision_high": 0.752,
+      "recall": 0.563,
+      "recall_low": 0.486,
+      "recall_high": 0.637,
+      "fpr": 0.045,
+      "fpr_low": 0.033,
+      "fpr_high": 0.058
+    }
+  }
+}

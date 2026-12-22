@@ -607,7 +607,19 @@
         "reject": "Menolak kempen"
       }
     },
-    "backToQueue": "Kembali ke barisan semakan"
+    "backToQueue": "Kembali ke barisan semakan",
+    "flagged": {
+      "title": "Sesi yang mungkin automatik",
+      "byModel": "Satu model komputer menandakan sesi yang mungkin automatik.",
+      "noDecision": "Tanda ini bukan keputusan dan tidak mengubah apa-apa. Ia tidak menyekat, memadam atau mengubah derma atau sesi.",
+      "empty": "Tiada sesi yang ditandakan.",
+      "session": "Sesi {session}",
+      "first": "Peristiwa pertama",
+      "last": "Peristiwa terakhir",
+      "events": "Bilangan peristiwa",
+      "reason": "Sebab",
+      "at": "{date}, {time} (waktu Malaysia)"
+    }
   },
   "Report": {
     "open": "Laporkan kempen ini",

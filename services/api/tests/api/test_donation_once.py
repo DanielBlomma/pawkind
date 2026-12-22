@@ -76,12 +76,13 @@ def test_a_second_request_waits_for_the_first_and_reads_its_record(
         campaign = queries.published_campaign(first, "milo-vaccines")
         other = queries.published_campaign(second, "milo-vaccines")
         assert campaign is not None and other is not None
-        added = queries.record(first, campaign, Decimal(25), key)
+        added, _ = queries.record(first, campaign, Decimal(25), key)
         # The first transaction is open, so the second one waits on the unique key.
         with ThreadPoolExecutor(1) as pool:
             waiting = pool.submit(queries.record, second, other, Decimal(25), key)
             time.sleep(0.5)
             assert not waiting.done()
             first.commit()
-            assert waiting.result(timeout=10).id == added.id
+            existing, new = waiting.result(timeout=10)
+            assert existing.id == added.id and not new
     assert new_records(engine) == 1

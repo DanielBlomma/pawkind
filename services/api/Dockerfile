@@ -24,4 +24,4 @@ ENV PATH=/app/.venv/bin:$PATH
 RUN useradd --system --uid 10001 api
 USER api
 EXPOSE 8080
-CMD ["/app/start.sh"]
+CMD ["./start.sh"]
