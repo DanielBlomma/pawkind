@@ -45,6 +45,9 @@ LIMITS = {
     "draft_start_member": Limit(10, 60 * 60),
     "draft_read": Limit(360, 60 * 60),
     "draft_read_member": Limit(120, 60 * 60),
+    # The photo upload (B-23): each upload decodes an image and adds a file to the bucket.
+    "photo_upload": Limit(60, 60 * 60),
+    "photo_upload_member": Limit(20, 60 * 60),
 }
 # A test configuration multiplies each count (the e2e run sends all requests from one address).
 FACTOR = int(os.environ.get("RATE_LIMIT_FACTOR", "1"))
