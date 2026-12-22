@@ -13,7 +13,7 @@ for (const locale of locales) {
     await page.getByRole("navigation", { name: t.Header.mainNav }).getByRole("link", { name: t.Nav.shelters }).click();
     await expect(page).toHaveURL(`/${locale}/shelters`);
     await expect(main.getByRole("heading", { level: 1 })).toHaveText(t.Nav.shelters);
-    await expect(main.getByRole("link")).toHaveText([t.ShelterStart.signUp, t.ShelterStart.logIn, t.ShelterStart.tryDemo]);
+    await expect(main.getByRole("link")).toHaveText([t.ShelterStart.signUp, t.ShelterStart.logIn, t.ShelterStart.tryDemo, t.ShelterStart.tryModerator]);
 
     await main.getByRole("link", { name: t.ShelterStart.tryDemo }).click();
     await expect(page).toHaveURL(`/${locale}/shelters/demo`);

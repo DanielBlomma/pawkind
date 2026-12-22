@@ -1,4 +1,5 @@
 import { useLocale, useTranslations } from "next-intl";
+import { useContext } from "react";
 
 import type { Locale } from "../../i18n/routing";
 import { localText, type QueueCampaign } from "../../lib/moderation";
@@ -9,6 +10,7 @@ import { Duplicates } from "./Duplicates";
 import { EvidenceList } from "./EvidenceList";
 import { HistoryLink } from "./HistoryLink";
 import { ProvenanceLink } from "../provenance/ProvenanceLink";
+import { QueueDemo } from "./queueDemo";
 import { Reports } from "./Reports";
 
 type Props = { campaign: QueueCampaign; reported: boolean; onDone: (done: Done) => void };
@@ -17,6 +19,7 @@ type Props = { campaign: QueueCampaign; reported: boolean; onDone: (done: Done) 
 export function CampaignItem({ campaign, reported, onDone }: Props) {
   const t = useTranslations("Moderation");
   const locale = useLocale() as Locale;
+  const demo = useContext(QueueDemo);
   const name = localText(campaign.name, locale) || campaign.id;
   return (
     <li className="pk-card moderation-item">
@@ -28,9 +31,9 @@ export function CampaignItem({ campaign, reported, onDone }: Props) {
       <CampaignFacts campaign={campaign} />
       <EvidenceList evidence={campaign.evidence} />
       <HistoryLink kind="campaign" id={campaign.id} name={name} />
-      <ProvenanceLink id={campaign.id} name={name} />
+      {!demo && <ProvenanceLink id={campaign.id} name={name} />}
       <HistoryLink kind="shelter" id={campaign.shelter.id} name={campaign.shelter.name} text="shelterHistoryLink" />
-      {reported && <p>{t("reportedHint")}</p>}
+      {reported && !demo && <p>{t("reportedHint")}</p>}
       <DecisionForm kind="campaign" id={campaign.id} name={name} onDone={onDone} />
     </li>
   );

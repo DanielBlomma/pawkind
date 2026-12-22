@@ -1,0 +1,37 @@
+import type { Metadata } from "next";
+import { getTranslations, setRequestLocale } from "next-intl/server";
+
+import { DemoQueue } from "../../../../components/moderation/DemoQueue";
+import type { Locale } from "../../../../i18n/routing";
+import { demoQueue } from "../../../../lib/moderationDemo";
+
+interface Props {
+  params: Promise<{ locale: string }>;
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale });
+  return {
+    title: `${t("Moderation.title")} (${t("Shelter.demoLabel")}) – ${t("Metadata.title")}`,
+  };
+}
+
+/**
+ * "Try as the moderator" (#3112): the review queue with four fixed demo items, without login. It reads no session and
+ * asks the API nothing. A reload starts again with the four items.
+ */
+export default async function ModerationDemoPage({ params }: Props) {
+  const { locale } = await params;
+  setRequestLocale(locale);
+  const t = await getTranslations();
+  const demo = await getTranslations("ModerationDemo");
+  return (
+    <>
+      <h1>{t("Moderation.title")}</h1>
+      <p className="demo-label">{t("Shelter.demoLabel")}</p>
+      <p>{demo("intro")}</p>
+      <DemoQueue initial={demoQueue(demo, locale as Locale)} />
+    </>
+  );
+}

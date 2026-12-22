@@ -526,8 +526,9 @@
     "intro": "Shelter staff log in to see the dashboard of their shelter. A new shelter can sign up.",
     "signUp": "Sign up",
     "logIn": "Log in",
-    "demoText": "No account? Try the dashboard of a demo shelter. You do not need to log in.",
-    "tryDemo": "Try the demo shelter"
+    "demoText": "No account? Try the dashboard of a demo shelter, or the review queue of the moderator. You do not need to log in.",
+    "tryDemo": "Try the demo shelter",
+    "tryModerator": "Try as the moderator"
   },
   "Moderation": {
     "title": "Review queue",
@@ -639,6 +640,24 @@
       "reason": "Reason",
       "at": "{date}, {time} (Malaysia time)"
     }
+  },
+  "ModerationDemo": {
+    "intro": "This is a demo of the review queue. Approve or reject the demo items to see how PawKind checks new shelters and campaigns. Your decisions stay in this browser tab only and change no real data. A reload starts the demo again.",
+    "newShelter": "Penang Whisker Rescue",
+    "review": {
+      "name": "Eye surgery for Comel",
+      "purpose": "Surgery to save the left eye of Comel, and the medicine for two weeks after it.",
+      "verification": "A quote from the vet, dated 10 December 2026.",
+      "story": "Comel came to us with a bad eye infection. The vet says that surgery can save her eye."
+    },
+    "reported": {
+      "name": "Food for Lucky and his friends",
+      "purpose": "Dry food for 12 dogs for three months.",
+      "verification": "The receipts of the pet shop for the last three months.",
+      "story": "Lucky lives with 11 other dogs at our shelter. They eat 60 kg of food each month."
+    },
+    "reportNote": "The same photo is on another fundraiser.",
+    "flaggedReason": "Many donation pages in a few seconds, with no pause between the clicks."
   },
   "Report": {
     "open": "Report this campaign",
