@@ -20,6 +20,6 @@ test("K2: a hidden shape is not a pair and not a background", async ({ page }) =
 
 test("K2: a line and a straight path give only their stroke", async ({ page }) => {
   const line = '<line x1="0" y1="12" x2="24" y2="12" stroke="#CCCCCC" stroke-width="2"/>';
-  const bar = '<path d="M12 4v10M12 18h.01" stroke="#767676" stroke-width="2"/>';
+  const bar = '<path d="M12 15v6M12 4h.01" stroke="#767676" stroke-width="2"/>';
   expect(await pairsOf(page, svg(line + bar))).toEqual(["ui #CCCCCC on #FFFFFF", "ui #767676 on #FFFFFF"]);
 });

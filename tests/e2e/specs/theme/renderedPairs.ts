@@ -1,36 +1,22 @@
 import type { Page } from "@playwright/test";
 
-import { installPaint } from "./installPaint";
-import type { PageHelpers } from "./pageHelpers";
-import type { PaintHelpers } from "./paintHelpers";
-import type { ShapePairs } from "./shapePairs";
+import { installHelpers } from "./pageHelpers";
+import { pagePairs } from "./pagePairs";
+import { installPaintHelpers } from "./paintHelpers";
+import { paintBehind } from "./svgPaint";
 
-type Kind = "text" | "large-text" | "ui";
-type Helpers = { pkHelpers: PageHelpers; pkPaints: PaintHelpers; pkShapes: ShapePairs };
-
-/** Each visible text, svg paint and border, with its colour and the colour that the browser paints behind it. */
+/**
+ * Each visible text, svg paint and border, with its colour and the colour behind it. For an svg fill or stroke, the
+ * pictures of the page give the colours that the browser really paints behind it, and no pair when it paints nothing.
+ */
 export async function renderedPairs(page: Page) {
-  await installPaint(page);
-  return page.evaluate(async () => {
-    const { pkHelpers, pkPaints, pkShapes } = window as unknown as Helpers;
-    const { background, name, textKind, value } = pkHelpers;
-    const found: { kind: Kind; foreground: string; background: string; where: string }[] = [];
-    const add = (kind: Kind, foreground: string, element: Element, behind: string) =>
-      found.push({ kind, foreground, background: behind, where: name(element) });
-    for (const element of document.body.querySelectorAll("*")) {
-      const style = getComputedStyle(element);
-      const rect = element.getBoundingClientRect();
-      if (style.visibility === "hidden" || element.closest("[aria-hidden=true]:not(svg)")) continue;
-      if (element instanceof SVGGeometryElement) {
-        for (const [paint, behind] of await pkShapes(element)) add("ui", paint, element, behind);
-        continue;
-      }
-      if (rect.width < 2 || rect.height < 2) continue;
-      const kind = textKind(element, style);
-      if (kind) add(kind, style.color, element, background(element));
-      if (value(element)?.trim()) add("text", style.color, element, background(element));
-      for (const colour of pkPaints.borders(style)) add("ui", colour, element, background(element.parentElement));
+  await installHelpers(page);
+  await installPaintHelpers(page);
+  const { found, paints } = await page.evaluate(pagePairs);
+  for (const paint of paints) {
+    for (const behind of await paintBehind(page, paint)) {
+      found.push({ kind: "ui", foreground: paint.colour, background: behind, where: paint.where });
     }
-    return found;
-  });
+  }
+  return found;
 }
