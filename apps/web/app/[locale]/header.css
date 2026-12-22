@@ -23,6 +23,8 @@
   min-height: var(--pk-min-target);
   /* The target grows more down than up, so the focus outline of each row stays clear of the row above it. */
   margin-block: calc((1lh - var(--pk-min-target)) / 2 + 0.375rem) calc((1lh - var(--pk-min-target)) / 2 - 0.375rem);
+  /* The text moves up the same 0.375rem, so it stays on the line of its row, with the Donate text (B-102). */
+  padding-block-end: 0.75rem;
   color: var(--pk-color-foreground);
   text-decoration: none;
   white-space: nowrap;
@@ -36,6 +38,7 @@
 .shell-header .shell-brand {
   gap: 0.625rem;
   margin-block: calc((1.875rem - var(--pk-min-target)) / 2);
+  padding-block-end: 0;
 }
 
 .shell-paw {
@@ -82,6 +85,8 @@
 
 .shell-language li + li::before {
   content: "/";
+  /* In the middle of the li, so it is on the line of EN and BM, also when the li is higher (Simplified view). */
+  align-self: center;
   padding-inline: calc((var(--pk-min-target) - 3ch) / 2);
 }
 
@@ -98,6 +103,7 @@
 /* The link is the target; the pill inside it has the size of the artifact Donate button (89x39 at 1280). */
 .shell-header .shell-donate {
   margin-block: calc(0.5lh + 0.6875rem - var(--pk-min-target) / 2);
+  padding-block-end: 0;
   font-weight: 600;
 }
 

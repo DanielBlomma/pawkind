@@ -4,6 +4,7 @@ import { useLocale } from "next-intl";
 import type { ComponentProps } from "react";
 
 import { Link, usePathname } from "../../i18n/navigation";
+import { pageStart } from "./pageStart";
 
 /** The page that a shell link opens now. ScrollTop moves that page to the top when it shows. */
 export const opening: { path: string | null } = { path: null };
@@ -18,13 +19,13 @@ export function ShellLink({ href, ...props }: ComponentProps<typeof Link> & { hr
   const onNavigate = (event: { preventDefault: () => void }) => {
     opening.path = href === pathname ? null : href;
     if (opening.path) return;
-    // The same page: a link that removes a query or a fragment loads the page again, else the page goes to the top.
+    // The same page: a link that removes a query or a fragment loads the page again, else the user goes to the page start.
     if (location.search || location.hash) {
       event.preventDefault();
       // A full load on purpose: Next.js keeps the scroll of the same page.
       // eslint-disable-next-line @next/next/no-location-assign-relative-destination
       location.assign(`/${locale}${href === "/" ? "" : href}`);
-    } else window.scrollTo({ top: 0, behavior: "instant" });
+    } else pageStart();
   };
   return <Link {...props} href={href} scroll={false} onNavigate={onNavigate} />;
 }
