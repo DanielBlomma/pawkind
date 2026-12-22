@@ -5,7 +5,7 @@ import { PawMark } from "./PawMark";
 import { ShellLink } from "./ShellLink";
 
 /** The header of each page, ported from the artifact (docs/design/artifact): the brand, then the navigation. */
-export function SiteHeader() {
+export function SiteHeader({ donor }: { donor: boolean }) {
   const t = useTranslations("Header");
   return (
     <header className="shell-header pk-dark">
@@ -13,7 +13,7 @@ export function SiteHeader() {
         <PawMark />
         <span className="shell-brand-name">{t("brand")}</span>
       </ShellLink>
-      <MainNav />
+      <MainNav donor={donor} />
     </header>
   );
 }

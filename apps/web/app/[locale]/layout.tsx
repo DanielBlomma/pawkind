@@ -12,6 +12,7 @@ import "./sponsors.css";
 import "./settings.css";
 import "./shelters.css";
 import "./moderation.css";
+import "./donor.css";
 
 import { themeCss } from "@pawkind/design-system";
 import type { Metadata } from "next";
@@ -23,6 +24,7 @@ import type { ReactNode } from "react";
 import { AppShell } from "../../components/AppShell";
 import { VisitEvents } from "../../components/VisitEvents";
 import { routing } from "../../i18n/routing";
+import { currentAccount } from "../../lib/session";
 import { settingsScript } from "../../lib/settings";
 
 interface Props {
@@ -46,6 +48,8 @@ export default async function LocaleLayout({ children, params }: Props) {
     notFound();
   }
   setRequestLocale(locale);
+  // The header links "My animals" for a logged-in donor (B-119).
+  const donor = (await currentAccount())?.role === "donor";
 
   return (
     // The settings script sets data attributes before React loads.
@@ -56,7 +60,7 @@ export default async function LocaleLayout({ children, params }: Props) {
       </head>
       <body>
         <NextIntlClientProvider>
-          <AppShell>{children}</AppShell>
+          <AppShell donor={donor}>{children}</AppShell>
           <VisitEvents />
         </NextIntlClientProvider>
       </body>

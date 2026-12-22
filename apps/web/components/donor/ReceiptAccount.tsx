@@ -1,0 +1,45 @@
+"use client";
+
+import { useTranslations } from "next-intl";
+
+import type { Receipt } from "../../lib/receipts";
+import type { ReceiptRole } from "../../lib/receiptRole";
+import { DonorSignupForm } from "./DonorSignupForm";
+import { MyAnimalsLink } from "./MyAnimalsLink";
+import { SignupDone } from "./SignupDone";
+import { useDonorSignup } from "./useDonorSignup";
+
+interface Props {
+  role: ReceiptRole;
+  receipt: Receipt;
+  animal: { id: string; name: string };
+}
+
+/**
+ * The optional donor account on the receipt (B-119, #3113). Without login: a short form, then the result. A donor
+ * gets a link to "My animals". Shelter staff and the moderator get nothing.
+ */
+export function ReceiptAccount({ role, receipt, animal }: Props) {
+  const t = useTranslations("Donor");
+  const signup = useDonorSignup(receipt, animal.id);
+  if (role === "other" && !signup.done) return null;
+  return (
+    <section aria-labelledby="donor-account" className="donor-account">
+      <h2 id="donor-account">{t("offerTitle", { animal: animal.name })}</h2>
+      {/* After the sign-up the page loads the role again (donor), so the result comes first. */}
+      {signup.done ? (
+        <SignupDone done={signup.done} receipt={receipt} onDone={() => signup.setDone("ok")} />
+      ) : role === "donor" ? (
+        <>
+          <p>{t("loggedIn")}</p>
+          <MyAnimalsLink />
+        </>
+      ) : (
+        <>
+          <p>{t("offerText")}</p>
+          <DonorSignupForm onSubmit={signup.onSubmit} problem={signup.problem} sendingNow={signup.sendingNow} />
+        </>
+      )}
+    </section>
+  );
+}

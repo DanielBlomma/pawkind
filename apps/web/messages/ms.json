@@ -18,7 +18,8 @@
     "sponsors": "Untuk penaja",
     "how": "Cara ia berfungsi",
     "settings": "Tetapan",
-    "help": "Bantuan"
+    "help": "Bantuan",
+    "myAnimals": "Haiwan saya"
   },
   "Languages": {
     "en": "English",
@@ -499,7 +500,7 @@
   },
   "Login": {
     "title": "Log masuk",
-    "intro": "Log masuk dengan e-mel dan kata laluan akaun pusat perlindungan anda.",
+    "intro": "Log masuk dengan e-mel dan kata laluan akaun PawKind anda.",
     "email": "E-mel",
     "password": "Kata laluan",
     "submit": "Log masuk",
@@ -727,5 +728,41 @@
     "almostThere": "Hampir tercapai",
     "verifiedNeed": "Keperluan disahkan",
     "new": "Baharu"
+  },
+  "Donor": {
+    "offerTitle": "Ikuti perkembangan {animal}",
+    "offerText": "Buat akaun percuma dengan e-mel dan kata laluan sahaja. Derma ini masuk ke akaun anda, dan anda melihat berita haiwan yang anda bantu.",
+    "email": "E-mel",
+    "password": "Kata laluan",
+    "passwordHint": "12 aksara atau lebih.",
+    "submit": "Buat akaun",
+    "sending": "Sedang membuat akaun anda…",
+    "errorEmpty": "Masukkan e-mel anda dan kata laluan.",
+    "errorEmail": "Masukkan e-mel yang sah, contohnya nama@example.org.",
+    "errorShort": "Kata laluan mesti mempunyai 12 aksara atau lebih.",
+    "errorTaken": "Akaun dengan e-mel ini sudah wujud.",
+    "errorInvalid": "Semak e-mel dan kata laluan, kemudian cuba lagi.",
+    "errorTooMany": "Terlalu banyak cubaan mendaftar. Tunggu, dan cuba lagi kemudian.",
+    "errorUnavailable": "Kami tidak dapat menghubungi pelayan sekarang. Cuba lagi kemudian.",
+    "logIn": "Log masuk",
+    "done": "Akaun anda sudah sedia. Derma ini ada dalam akaun anda.",
+    "claimFailed": "Akaun anda sudah sedia, tetapi kami tidak dapat menambah derma ini ke akaun anda.",
+    "retry": "Cuba lagi",
+    "retrying": "Sedang mencuba lagi…",
+    "loggedIn": "Anda sudah log masuk. Derma dan haiwan anda ada di halaman Haiwan saya.",
+    "myAnimalsLink": "Buka Haiwan saya",
+    "intro": "Derma simulasi anda dan haiwan yang anda ikuti, dengan berita terbaharu setiap haiwan.",
+    "animalsTitle": "Haiwan anda",
+    "following": "Anda mengikuti haiwan ini.",
+    "newestUpdate": "Kemas kini terbaharu",
+    "noUpdate": "Belum ada kemas kini.",
+    "donationsTitle": "Derma anda",
+    "simulated": "Simulasi",
+    "donationRow": "{amount} untuk <campaign></campaign>",
+    "empty": "Anda belum membuat derma, dan anda belum mengikuti haiwan.",
+    "emptyLink": "Cari haiwan untuk dibantu",
+    "loadError": "Kami tidak dapat memuatkan haiwan anda sekarang.",
+    "loginNeeded": "Log masuk untuk melihat derma anda dan haiwan yang anda ikuti.",
+    "followError": "Kami tidak dapat menyimpan ikutan dalam akaun anda. Cuba lagi."
   }
 }

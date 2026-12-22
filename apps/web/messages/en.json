@@ -18,7 +18,8 @@
     "sponsors": "For sponsors",
     "how": "How it works",
     "settings": "Settings",
-    "help": "Help"
+    "help": "Help",
+    "myAnimals": "My animals"
   },
   "Languages": {
     "en": "English",
@@ -499,7 +500,7 @@
   },
   "Login": {
     "title": "Log in",
-    "intro": "Log in with the email and the password of your shelter account.",
+    "intro": "Log in with the email and the password of your PawKind account.",
     "email": "Email",
     "password": "Password",
     "submit": "Log in",
@@ -727,5 +728,41 @@
     "almostThere": "Almost there",
     "verifiedNeed": "Verified need",
     "new": "New"
+  },
+  "Donor": {
+    "offerTitle": "Keep track of {animal}",
+    "offerText": "Make a free account with only your email and a password. This donation goes into your account, and you see the news of the animals that you help.",
+    "email": "Email",
+    "password": "Password",
+    "passwordHint": "12 characters or more.",
+    "submit": "Make an account",
+    "sending": "Making your account…",
+    "errorEmpty": "Enter your email and a password.",
+    "errorEmail": "Enter a valid email, for example name@example.org.",
+    "errorShort": "The password must have 12 characters or more.",
+    "errorTaken": "An account with this email exists.",
+    "errorInvalid": "Check the email and the password, and try again.",
+    "errorTooMany": "Too many sign-up tries. Wait, and try again later.",
+    "errorUnavailable": "We cannot reach the server now. Try again later.",
+    "logIn": "Log in",
+    "done": "Your account is ready. This donation is in your account.",
+    "claimFailed": "Your account is ready, but we could not add this donation to it.",
+    "retry": "Try again",
+    "retrying": "Trying again…",
+    "loggedIn": "You are logged in. Your donations and your animals are on the page My animals.",
+    "myAnimalsLink": "Open My animals",
+    "intro": "Your simulated donations and the animals that you follow, with the newest news of each animal.",
+    "animalsTitle": "Your animals",
+    "following": "You follow this animal.",
+    "newestUpdate": "Newest update",
+    "noUpdate": "No update yet.",
+    "donationsTitle": "Your donations",
+    "simulated": "Simulated",
+    "donationRow": "{amount} to <campaign></campaign>",
+    "empty": "You have no donations yet, and you follow no animals.",
+    "emptyLink": "Find an animal to help",
+    "loadError": "We cannot load your animals now.",
+    "loginNeeded": "Log in to see your donations and the animals that you follow.",
+    "followError": "We could not save the follow in your account. Try again."
   }
 }

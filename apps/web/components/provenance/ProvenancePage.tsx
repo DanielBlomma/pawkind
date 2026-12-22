@@ -22,6 +22,7 @@ export async function ProvenancePage({ id }: { id: string }) {
     const logIn = <Link href="/shelters/login" className="pk-button pk-button--primary">{t("logIn")}</Link>;
     return <>{title}{noAccess}<p>{logIn}</p></>;
   }
+  if (account.role === "donor") return <>{title}{noAccess}</>;
   const result = await fetchProvenance(account, id);
   const moderator = account.role === "moderator";
   return (

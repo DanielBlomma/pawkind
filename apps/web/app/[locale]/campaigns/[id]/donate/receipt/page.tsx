@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 
 import { DonateReceiptPage } from "../../../../../../components/DonateReceiptPage";
 import { findCampaignView } from "../../../../../../lib/campaigns";
+import { receiptLogin } from "../../../../../../lib/receiptLogin";
 
 interface Props {
   params: Promise<{ locale: string; id: string }>;
@@ -17,12 +18,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: `${title} – ${t("Metadata.title")}` };
 }
 
-/** The receipt step. The reference comes from the URL, and the receipt from the storage of the browser tab. */
+/**
+ * The receipt step. The reference comes from the URL, and the receipt from the storage of the browser tab. The login
+ * gives the donor account part and the Follow of a donor (B-119).
+ */
 export default async function DonateReceipt({ params, searchParams }: Props) {
   const { locale, id } = await params;
   setRequestLocale(locale);
   const view = findCampaignView(id);
   if (!view) notFound();
   const { ref } = await searchParams;
-  return <DonateReceiptPage view={view} reference={typeof ref === "string" ? ref : ""} />;
+  const login = await receiptLogin(view.campaign.id);
+  return <DonateReceiptPage view={view} reference={typeof ref === "string" ? ref : ""} login={login} />;
 }
