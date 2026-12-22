@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import type { FormEvent } from "react";
 
 import { useRouter } from "../i18n/navigation";
-import { donationKey, keepReceipt } from "../lib/donationSteps";
+import { donationIds, keepReceipt } from "../lib/donationSteps";
 import type { PaymentMethod } from "../lib/paymentMethod";
 import { recordDonation } from "../lib/recordDonation";
 import { visitSession } from "../lib/visitSession";
@@ -13,8 +13,8 @@ export type ConfirmError = "rejected" | "tooMany" | "unavailable" | "storage";
 
 /**
  * The Confirm action. The review URL gets the method and the key before the API call, so a reload or a retry sends the
- * same method and key, and the API makes no second record. Then the method is locked. A second push does nothing.
- * router.replace removes the review page from the history, so Back goes to the amount step, which starts a new key.
+ * same method, key and claim token, and the API makes no second record. Then the method is locked. A second push does
+ * nothing. router.replace removes the review page from the history: Back goes to the amount step (a new key).
  */
 export function useConfirmDonation(campaignId: string, amount: number, method: PaymentMethod, lockedAtStart: boolean) {
   const router = useRouter();
@@ -30,10 +30,10 @@ export function useConfirmDonation(campaignId: string, amount: number, method: P
     setPending(true);
     setLocked(true);
     setError(undefined);
-    const key = donationKey();
+    const { key, token } = donationIds();
     window.history.replaceState(null, "", `?amount=${amount}&method=${method}&key=${key}`);
-    const result = await recordDonation(campaignId, amount, method, key, visitSession()).catch(() => ({ error: "unavailable" as const }));
-    if ("receipt" in result && keepReceipt(result.receipt)) {
+    const result = await recordDonation(campaignId, amount, method, key, visitSession(), token).catch(() => ({ error: "unavailable" as const }));
+    if ("receipt" in result && keepReceipt(result.receipt, token)) {
       router.replace(`/campaigns/${campaignId}/donate/receipt?ref=${result.receipt.reference}`);
       return;
     }
