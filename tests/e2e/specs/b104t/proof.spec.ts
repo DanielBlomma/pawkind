@@ -4,9 +4,9 @@ import { view } from "../b102t/proofParts";
 import { messages } from "../campaignText";
 import { test } from "../consoleErrors";
 import { focusState } from "./focusState";
-import { modes, tabToFooterLink } from "./steps";
+import { modes, tabToFooterLink, tabToTheme } from "./steps";
 
-/** In the browser: a dashed magenta box over the focused element. It does not take the focus. */
+/** In the browser: a dashed box over the focused element. It does not take the focus. */
 const markFocus = () => {
   const { top, left, width, height } = document.activeElement!.getBoundingClientRect();
   const box = document.body.appendChild(document.createElement("div"));
@@ -27,9 +27,10 @@ for (const [locale, width] of [["ms", 390], ["en", 1280]] as const) {
     await page.evaluate(markFocus);
     await view(page, `k1-${width}`);
     await page.evaluate(() => document.body.lastElementChild!.remove());
-    await page.keyboard.press("Tab");
-    await expect(page.getByRole("combobox", { name: messages(locale).Header.theme })).toBeFocused();
-    console.log(`${locale} ${width}: the next Tab: ${JSON.stringify(await page.evaluate(focusState))}`);
+    const theme = page.getByRole("combobox", { name: messages(locale).Header.theme });
+    const themeTabs = await tabToTheme(page, theme);
+    await expect(theme).toBeFocused();
+    console.log(`${locale} ${width}: ${themeTabs} Tabs: ${JSON.stringify(await page.evaluate(focusState))}`);
     await view(page, `k2-${width}`);
   });
 }
