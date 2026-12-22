@@ -20,8 +20,8 @@ function Controlled({ followed }: { followed: boolean }) {
 const push = () => act(async () => fireEvent.click(button()));
 
 test("the alert stays while a new save waits for the API, and goes only after a good save", async () => {
-  let answer = (saved: boolean) => void saved;
-  mocks.setFollow.mockResolvedValueOnce(false).mockReturnValueOnce(new Promise((resolve) => (answer = resolve)));
+  let answer: (saved: boolean) => void = () => {};
+  mocks.setFollow.mockResolvedValueOnce(false).mockReturnValueOnce(new Promise<boolean>((resolve) => (answer = resolve)));
   renderIn("en", <Controlled followed={false} />);
   await push();
   fireEvent.click(button());
