@@ -1,14 +1,13 @@
 import { expect } from "@playwright/test";
 
-import { texts } from "../b19/login";
 import { approvedShelter } from "../b22/steps";
 import { draftJob } from "../b28/db";
 import { holdJobs, release } from "../b28t/hold";
 import { test } from "../consoleErrors";
-import { type Case, cases, startWorker, toSave } from "./steps";
+import { type Case, cases, startWorker } from "./geminiWorker";
+import { expectTemplate, toSave } from "./steps";
 
 const limitMs = 10_000;
-const t = texts.en.AiDraft.template;
 
 /**
  * B-89 criterion 3 (tester): without the key, with a wrong key, or when Gemini does not answer or sends a redirect,
@@ -28,8 +27,7 @@ for (const [mode, fallback] of Object.entries(cases) as [Case, string][]) {
       const save = await toSave(page);
       const start = Date.now();
       await save.click();
-      const label = page.getByRole("main").getByRole("status").filter({ hasText: t.title });
-      await expect(label).toContainText(t.text, { timeout: 40_000 });
+      await expectTemplate(page);
       const elapsed = Date.now() - start;
       test.info().annotations.push({ type: "template draft ms", description: String(elapsed) });
       const id = new URL(page.url()).pathname.split("/").at(-1) as string;
