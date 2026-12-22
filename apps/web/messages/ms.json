@@ -49,8 +49,14 @@
     "settingsText": "Buka Tetapan dalam menu. Anda boleh pilih kontras tinggi, teks lebih besar, paparan ringkas dan kurangkan gerakan. Pertukaran bahasa tidak mengubah tetapan ini.",
     "moneyTitle": "Bayaran ialah simulasi",
     "moneyText": "PawKind ialah demo. Tiada wang sebenar dipindahkan. Jangan masukkan butiran kad sebenar.",
-    "extraHelpTitle": "Label “Perlu bantuan tambahan”",
-    "extraHelpText": "Model komputer meramalkan kucing dan anjing yang mungkin menunggu lama untuk mendapat rumah. Kempen mereka mendapat label “Perlu bantuan tambahan”. Label ini hanya memberi haiwan ini lebih perhatian. Label ini tidak pernah menyembunyikan kempen atau menurunkannya dalam senarai. Model ini boleh tersilap."
+    "labelsTitle": "Label pada kempen",
+    "labelsIntro": "Label ialah perkataan pendek dengan gambar kecil. PawKind memberi label hanya daripada data yang ada. Kad menunjukkan sehingga 2 label, dan halaman kempen menunjukkan semua label. Label tidak pernah menyembunyikan kempen atau menurunkannya dalam senarai.",
+    "labelTexts": {
+      "needsExtraHelp": "Model komputer meramalkan kucing dan anjing yang mungkin menunggu lama untuk mendapat rumah. Kempen mereka mendapat label ini. Label ini hanya memberi haiwan ini lebih perhatian. Model ini boleh tersilap.",
+      "almostThere": "Kempen ini sudah mencapai 80% atau lebih daripada sasarannya. Label ini kekal selepas sasaran, kerana derma diteruskan.",
+      "verifiedNeed": "Satu sumber, contohnya doktor haiwan, mengesahkan keperluan ini. Halaman kempen menunjukkan sumber itu.",
+      "new": "Kempen ini menjadi awam 7 hari lalu atau kurang."
+    }
   },
   "Settings": {
     "title": "Tetapan kebolehcapaian",
@@ -120,8 +126,7 @@
     "updatePhotoAlt": "Foto daripada pusat perlindungan",
     "loadErrorTitle": "Maaf, kami tidak dapat menunjukkan kempen ini sekarang",
     "loadErrorText": "Cuba lagi dalam beberapa minit.",
-    "tryAgain": "Cuba lagi",
-    "needsExtraHelp": "Perlu bantuan tambahan"
+    "tryAgain": "Cuba lagi"
   },
   "Donate": {
     "title": "Derma kepada {animal}",
@@ -675,5 +680,11 @@
     },
     "backToDashboard": "Kembali ke papan pemuka anda",
     "backToQueue": "Kembali ke barisan semakan"
+  },
+  "Labels": {
+    "needsExtraHelp": "Perlu bantuan tambahan",
+    "almostThere": "Hampir tercapai",
+    "verifiedNeed": "Keperluan disahkan",
+    "new": "Baharu"
   }
 }

@@ -1,6 +1,6 @@
 """The response models of the public campaign endpoints. They give the OpenAPI schema."""
 
-from datetime import date
+from datetime import date, datetime
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict
@@ -49,6 +49,8 @@ class CampaignCard(Strict):
     verified: bool  # The need has a verification source.
     # The adoption-wait model predicts a high wait (B-71). Only a label: it never hides or moves.
     needs_extra_help: bool
+    # The time when the campaign became public (B-73). It never changes the sequence of the list.
+    published_at: datetime
     animal: AnimalOut
     shelter: ShelterOut
 

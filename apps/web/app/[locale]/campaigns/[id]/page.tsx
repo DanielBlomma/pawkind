@@ -5,6 +5,7 @@ import { CampaignLoadError } from "../../../../components/CampaignLoadError";
 import { CampaignPage } from "../../../../components/CampaignPage";
 import type { Locale } from "../../../../i18n/routing";
 import { fetchCampaign } from "../../../../lib/campaignApi";
+import { labelledCampaign } from "../../../../lib/labelledCampaign";
 
 interface Props {
   params: Promise<{ locale: string; id: string }>;
@@ -24,6 +25,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function Campaign({ params }: Props) {
   const { locale, id } = await params;
   setRequestLocale(locale);
-  const view = await fetchCampaign(id);
+  const view = await labelledCampaign(id);
   return typeof view === "object" && view !== null ? <CampaignPage view={view} /> : <CampaignLoadError id={id} />;
 }

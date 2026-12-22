@@ -14,7 +14,7 @@ for (const mode of settingModes) {
     test(`K5 /${locale}/help: no critical or serious axe issue in each theme (${mode.name})`, async ({ page }) => {
       await saveSettings(page, mode.storage);
       await page.goto(`/${locale}/help`);
-      await expect(page.getByRole("heading", { name: messages(locale).Help.extraHelpTitle })).toBeVisible();
+      await expect(page.getByRole("heading", { name: messages(locale).Help.labelsTitle })).toBeVisible();
       for (const theme of themes) {
         await setTheme(page, theme);
         expect(await seriousAxeTargets(page), `theme ${theme}`).toEqual([]);
