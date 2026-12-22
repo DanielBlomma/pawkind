@@ -34,3 +34,9 @@ export async function pushWithKeys(page: Page, target: Locator) {
   await tabTo(page, target);
   await page.keyboard.press("Enter");
 }
+
+/** The new text, literal, not from the message files. */
+export const later = {
+  en: "You can publish it when your shelter is approved.",
+  ms: "Anda boleh menerbitkannya selepas pusat perlindungan anda diluluskan.",
+};

@@ -2,10 +2,11 @@ import { expect, type Page } from "@playwright/test";
 
 import { texts, type Loc } from "../b19/login";
 import { expectButtonLook, noSideScroll } from "./look";
+import { shot } from "./shot";
 import { cards, pushWithKeys } from "./steps";
 
-/** The Draft card of Luna: Status Draft, and "Edit draft" looks like a button. It stays after a reload. */
-export async function expectDraftCard(page: Page, locale: Loc, heading: string) {
+/** The Draft card: Status Draft, and "Edit draft" looks like a button, also after a reload. */
+export async function expectDraftCard(page: Page, locale: Loc, heading: string, k: string) {
   const t = texts[locale];
   for (const reload of [false, true]) {
     if (reload) await page.reload();
@@ -14,24 +15,27 @@ export async function expectDraftCard(page: Page, locale: Loc, heading: string) 
     await expectButtonLook(cards(page, heading).getByRole("link", { name: t.DraftEditor.editLink }));
     await noSideScroll(page);
   }
+  await shot(page, cards(page, heading), k, locale, "draft");
 }
 
-/** Keys on Edit draft, Preview, a reload, a new title, Preview again, then keys on "Approve and publish". */
-export async function publishWithKeys(page: Page, locale: Loc, heading: string, title: string) {
+/** Keys on Edit draft, Preview, a reload, a title, Preview, then keys on "Approve and publish". */
+export async function publishWithKeys(page: Page, locale: Loc, heading: string, title: string, k: string) {
   const t = texts[locale].DraftEditor;
   const main = page.getByRole("main");
+  const h1 = main.getByRole("heading", { level: 1 });
   await pushWithKeys(page, cards(page, heading).getByRole("link", { name: t.editLink }));
-  await expect(main.getByRole("heading", { level: 1 })).toHaveText(t.editTitle);
+  await expect(h1).toHaveText(t.editTitle);
   await expect(main.getByLabel(t.parts.title)).toBeEnabled();
   await main.getByRole("button", { name: t.preview }).click();
-  await expect(main.getByRole("heading", { level: 1 })).toHaveText(t.previewTitle);
+  await expect(h1).toHaveText(t.previewTitle);
   await page.reload();
   await expect(main.getByLabel(t.parts.title)).toBeEnabled();
   await main.getByLabel(t.parts.title).fill(title);
   await main.getByRole("button", { name: t.preview }).click();
-  await expect(main.getByRole("heading", { level: 1 })).toHaveText(t.previewTitle);
+  await expect(h1).toHaveText(t.previewTitle);
   const approve = main.getByRole("button", { name: t.approve });
   await noSideScroll(page);
+  await shot(page, approve, k, locale, "preview");
   await pushWithKeys(page, approve);
-  await expect(main.getByRole("heading", { level: 1 })).not.toHaveText(t.previewTitle);
+  await expect(h1).not.toHaveText(t.previewTitle);
 }

@@ -4,14 +4,9 @@ import { test } from "../consoleErrors";
 import { locales, texts } from "../b19/login";
 import { widths } from "../b19t/steps";
 import { newShelter, signUpWith } from "../b62/signup";
-import { checkPage, shot } from "./look";
-import { cards, saveNew } from "./steps";
-
-/** The new text, literal, not from the message files. */
-const later = {
-  en: "You can publish it when your shelter is approved.",
-  ms: "Anda boleh menerbitkannya selepas pusat perlindungan anda diluluskan.",
-};
+import { checkPage } from "./look";
+import { shot } from "./shot";
+import { cards, later, saveNew } from "./steps";
 
 /** B-123 K4: a waiting shelter reads the text on the card and in the editor, and has no publish. */
 for (const width of widths) for (const locale of locales) {
@@ -28,13 +23,15 @@ for (const width of widths) for (const locale of locales) {
     await expect(card).toContainText(t.Shelter.status.draft);
     await expect(card.getByText(later[locale], { exact: true })).toBeVisible();
     await checkPage(page);
-    await shot(page, card, locale === "en" ? `k4-${width}` : `k4-ms-${width}`);
+    await shot(page, card, "k4", locale);
 
     await card.getByRole("link", { name: t.DraftEditor.editLink }).click();
     await expect(main.getByText(later[locale], { exact: true })).toBeVisible();
+    await shot(page, main.getByText(later[locale]), "k4", locale, "editor");
     await main.getByRole("button", { name: t.DraftEditor.preview }).click();
     await expect(main.locator("h1")).toHaveText(t.DraftEditor.previewTitle);
     await expect(main.getByRole("button", { name: t.DraftEditor.approve })).toHaveCount(0);
     await expect(main.getByRole("status").filter({ hasText: t.Shelter.waiting })).toBeVisible();
+    await shot(page, main.getByRole("button", { name: t.DraftEditor.backToEdit }), "k4", locale, "preview");
   });
 }

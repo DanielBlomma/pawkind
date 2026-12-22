@@ -4,7 +4,8 @@ import { test } from "../consoleErrors";
 import { locales, texts } from "../b19/login";
 import { widths } from "../b19t/steps";
 import { expectDraftCard, publishWithKeys } from "./flow";
-import { checkPage, shot } from "./look";
+import { checkPage } from "./look";
+import { shot } from "./shot";
 import { cards, openDemo, saveNew } from "./steps";
 
 /** B-123 K2 and K5: the demo shelter, from a new campaign to the preview, "Approve and publish" and Published. */
@@ -17,13 +18,13 @@ for (const width of widths) for (const locale of locales) {
     await openDemo(page, locale);
     await saveNew(page, locale);
     await expect(page).toHaveURL(`/${locale}/shelters/demo`);
-    await expectDraftCard(page, locale, luna);
-    await publishWithKeys(page, locale, luna, title);
+    await expectDraftCard(page, locale, luna, "k2");
+    await publishWithKeys(page, locale, luna, title, "k2");
     await expect(page).toHaveURL(`/${locale}/shelters/demo`);
     await expect(cards(page, title)).toHaveCount(1);
     await expect(cards(page, title)).toContainText(t.Shelter.status.published);
     await expect(cards(page, luna)).toHaveCount(0);
     await checkPage(page);
-    await shot(page, cards(page, title), locale === "en" ? `k2-${width}` : `k2-ms-${width}`);
+    await shot(page, cards(page, title), "k2", locale);
   });
 }

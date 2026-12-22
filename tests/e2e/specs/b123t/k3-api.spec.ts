@@ -5,7 +5,8 @@ import { locales, texts } from "../b19/login";
 import { widths } from "../b19t/steps";
 import { approvedShelter, saveInApi } from "../b22/steps";
 import { expectDraftCard, publishWithKeys } from "./flow";
-import { checkPage, shot } from "./look";
+import { checkPage } from "./look";
+import { shot } from "./shot";
 import { cards } from "./steps";
 
 /** B-123 K3 and K5: an approved shelter that is logged in sends a new campaign to review with "Approve and publish". */
@@ -20,8 +21,8 @@ for (const width of widths) for (const locale of locales) {
     const draft = await main.getByLabel(t.DraftEditor.parts.title).inputValue();
     await main.getByRole("link", { name: t.DraftEditor.backToDashboard }).click();
     await expect(page).toHaveURL(`/${locale}/shelters`);
-    await expectDraftCard(page, locale, draft);
-    await publishWithKeys(page, locale, draft, title);
+    await expectDraftCard(page, locale, draft, "k3");
+    await publishWithKeys(page, locale, draft, title, "k3");
     await expect(page).toHaveURL(`/${locale}/shelters`);
     await expect(cards(page, title)).toHaveCount(1);
     await expect(cards(page, title)).toContainText(t.Shelter.status.inReview);
@@ -29,6 +30,6 @@ for (const width of widths) for (const locale of locales) {
     await page.reload();
     await expect(cards(page, title)).toContainText(t.Shelter.status.inReview);
     await checkPage(page);
-    await shot(page, cards(page, title), locale === "en" ? `k3-${width}` : `k3-ms-${width}`);
+    await shot(page, cards(page, title), "k3", locale);
   });
 }
