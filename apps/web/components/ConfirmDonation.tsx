@@ -2,8 +2,12 @@
 
 import { Button, StatusMessage } from "@pawkind/design-system";
 import { useTranslations } from "next-intl";
+import { useState } from "react";
 
+import type { PaymentMethod } from "../lib/paymentMethod";
 import { useHydrated } from "../lib/useHydrated";
+import { DuitNowPanel } from "./DuitNowPanel";
+import { PaymentMethodChoice } from "./PaymentMethodChoice";
 import { useConfirmDonation } from "./useConfirmDonation";
 
 const errorText = {
@@ -13,17 +17,26 @@ const errorText = {
   storage: "confirmError",
 } as const;
 
-/** The Confirm button of the review page. It sends the donation to the API and opens the receipt. */
-export function ConfirmDonation({ campaignId, amount }: { campaignId: string; amount: number }) {
+type Props = { campaignId: string; campaign: string; amount: number; method: PaymentMethod; locked: boolean };
+
+/**
+ * The payment step of the review page: the method choice (DuitNow QR first), the demo QR code, and the button that
+ * sends the donation to the API and opens the receipt.
+ */
+export function ConfirmDonation({ campaignId, campaign, amount, ...start }: Props) {
   const t = useTranslations("Donate");
   const hydrated = useHydrated();
-  const { onSubmit, pending, error } = useConfirmDonation(campaignId, amount);
+  const [method, setMethod] = useState(start.method);
+  const { onSubmit, pending, error, locked } = useConfirmDonation(campaignId, amount, method, start.locked);
+  const qr = method === "duitnow_qr";
 
   return (
     <form onSubmit={onSubmit} noValidate>
+      <PaymentMethodChoice value={method} disabled={!hydrated || locked} onChange={setMethod} />
+      {qr ? <DuitNowPanel campaignId={campaignId} campaign={campaign} amount={amount} /> : null}
       {error ? <StatusMessage tone="danger" title={t(errorText[error])} className="donate-error" /> : null}
       <Button type="submit" disabled={!hydrated} aria-disabled={pending || undefined}>
-        {pending ? t("confirming") : t("confirm")}
+        {pending ? t("confirming") : t(qr ? "paid" : "confirm")}
       </Button>
     </form>
   );

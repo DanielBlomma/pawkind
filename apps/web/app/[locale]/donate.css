@@ -81,3 +81,23 @@
 .donate-reference {
   overflow-wrap: anywhere;
 }
+
+/* The simulated DuitNow QR payment. The label is near the code; the amount is large, as on a real QR display. */
+.donate-qr {
+  margin-block: var(--pk-space-3) var(--pk-space-4);
+}
+
+.donate-qr p {
+  margin-block: var(--pk-space-2);
+}
+
+.donate-qr-code {
+  display: block;
+  width: min(100%, 14rem);
+  height: auto;
+}
+
+.donate-qr-amount {
+  font-size: 1.5rem;
+  font-weight: 700;
+}
