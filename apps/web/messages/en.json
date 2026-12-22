@@ -530,6 +530,12 @@
     "reportsTitle": "Reports ({count})",
     "reportLine": "{reason}, {date}",
     "noNote": "No note.",
+    "duplicateTitle": "Possible duplicate",
+    "duplicateHint": "Compare the campaigns before you decide. The check does not reject a campaign: only you decide.",
+    "duplicate": {
+      "story": "Same story as: {name}, {shelter}. {status}",
+      "photo": "Same photo as: {name}, {shelter}. {status}"
+    },
     "reasons": {
       "duplicate": "Duplicate campaign",
       "photo_not_own": "The photo is not the shelter's own photo",

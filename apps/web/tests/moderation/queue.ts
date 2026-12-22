@@ -16,6 +16,10 @@ const gebu: QueueCampaign = {
   story: null,
   evidence: [{ uri: "javascript:alert(1)", content_type: "application/pdf", created_at: "2026-12-16T10:00:00Z" }],
   reports: [],
+  duplicates: [
+    { reason: "story", campaign: { id: "gebu-copy", name: text("<script>alert(1)</script> Copy"), status: "published", shelter: { id: "x", name: "Copy Shelter" } } },
+    { reason: "photo", campaign: { id: "gebu-old", name: text("Old Gebu"), status: "rejected", shelter: { id: "y", name: "Old Shelter" } } },
+  ],
 };
 export const note = "<b>bold</b> <img src=x onerror=alert(1)>";
 const milo: QueueCampaign = {
@@ -25,6 +29,7 @@ const milo: QueueCampaign = {
   name: text("Vaccines for Milo"),
   evidence: [],
   reports: [{ reason: "photo_not_own", note, created_at: "2026-12-18T09:00:00Z" }],
+  duplicates: [],
 };
 export const queue: Queue = { shelters: [shelter], campaigns: [gebu], reported: [milo] };
 export const emptyQueue: Queue = { shelters: [], campaigns: [], reported: [] };

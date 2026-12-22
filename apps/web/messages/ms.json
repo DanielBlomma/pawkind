@@ -530,6 +530,12 @@
     "reportsTitle": "Laporan ({count})",
     "reportLine": "{reason}, {date}",
     "noNote": "Tiada nota.",
+    "duplicateTitle": "Mungkin pendua",
+    "duplicateHint": "Bandingkan kempen ini sebelum anda membuat keputusan. Semakan ini tidak menolak kempen: hanya anda yang membuat keputusan.",
+    "duplicate": {
+      "story": "Kisah yang sama dengan: {name}, {shelter}. {status}",
+      "photo": "Foto yang sama dengan: {name}, {shelter}. {status}"
+    },
     "reasons": {
       "duplicate": "Kempen berganda",
       "photo_not_own": "Foto bukan foto pusat perlindungan sendiri",

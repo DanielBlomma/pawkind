@@ -21,7 +21,7 @@ function removeFromTab(id: string, key: string) {
  * the address of the page is the address of the API draft. On an error, the tab keeps the draft.
  */
 export async function moveTabDraft(draft: EditorCampaign, parts: DraftParts, shelterId: string, locale: Locale, key: string): Promise<OwnResult> {
-  const created = await createOwnCampaign(shelterId, locale, ownFacts({ ...draft, photo: "" }), parts);
+  const created = await createOwnCampaign(shelterId, locale, ownFacts({ ...draft, photo: "" }), parts, draft.photoSha256);
   if ("error" in created) return created;
   removeFromTab(draft.id, key);
   const path = location.pathname.replace(draft.id, encodeURIComponent(created.campaign.id));

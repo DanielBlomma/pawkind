@@ -17,8 +17,9 @@
   border-block-end: var(--pk-border-width) solid var(--pk-color-border);
 }
 
-/* The type is a word in a bordered label, so it never shows by colour alone. */
-.moderation-type {
+/* The type and the duplicate mark (B-33) are words in a bordered label, so they never show by colour alone. */
+.moderation-type,
+.moderation-mark {
   display: inline-block;
   padding: 0 var(--pk-space-2);
   border: var(--pk-border-width) solid var(--pk-color-foreground);
@@ -42,6 +43,11 @@
   margin: 0 0 var(--pk-space-1);
 }
 
+.moderation-duplicates {
+  margin-block: var(--pk-space-2);
+}
+
+.moderation-duplicates p,
 .moderation-reports p {
   margin: 0;
 }

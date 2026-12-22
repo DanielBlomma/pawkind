@@ -9,7 +9,7 @@ import { afterEach, beforeEach, expect, test } from "vitest";
 
 import { area } from "../draft-editor/helpers";
 import { approved, bobbyDraft, click, messages, previewTitle, revised } from "./helpers";
-import { openTabDraft } from "./tabDraft";
+import { openTabDraft, tabPhotoSha256 } from "./tabDraft";
 
 const t = messages.en.DraftEditor;
 beforeEach(() => {
@@ -18,7 +18,7 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
-test("after the approval, Preview moves a tab draft to the API with its facts and the edited text", async () => {
+test("after the approval, Preview moves a tab draft to the API with its facts, the edited text and the photo hash", async () => {
   mocks.create.mockResolvedValue({ campaign: revised(2, "Edited") });
   openTabDraft();
   fireEvent.change(area(t.parts.title), { target: { value: "Edited" } });
@@ -26,7 +26,7 @@ test("after the approval, Preview moves a tab draft to the API with its facts an
   await waitFor(() => expect(previewTitle()).toBe("Edited"));
   // One API call: the facts and the text of the tab (the web template) with the edited title.
   const parts = expect.objectContaining({ title: "Edited", story: "Bobby is a dog. Age: 3 years." });
-  expect(mocks.create).toHaveBeenCalledWith(approved.shelterId, "en", bobbyDraft.facts, parts);
+  expect(mocks.create).toHaveBeenCalledWith(approved.shelterId, "en", bobbyDraft.facts, parts, tabPhotoSha256);
   expect(sessionStorage.getItem(approved.draftsKey)).toBe("[]");
   expect(location.pathname + location.search).toBe(`/en/shelters/drafts/${bobbyDraft.id}?dashboard=own`);
 });

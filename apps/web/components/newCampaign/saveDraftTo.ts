@@ -23,6 +23,6 @@ export function keepInTab(draft: Draft, dashboard: Dashboard): { href: string } 
 export async function saveInApi(draft: Draft, dashboard: Dashboard, locale: Locale) {
   const facts = ownFacts(draft);
   // A server action rejects when the browser cannot reach the web server.
-  const result: OwnResult = await createOwnCampaign(dashboard.shelterId, locale, facts).catch(() => ({ error: "unavailable" }));
+  const result: OwnResult = await createOwnCampaign(dashboard.shelterId, locale, facts, undefined, draft.photoSha256).catch(() => ({ error: "unavailable" }));
   return "error" in result ? { error: result.error } : { href: `/shelters/drafts/${result.campaign.id}${dashboard.query}` };
 }

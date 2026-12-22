@@ -3,9 +3,12 @@ import { saveNewCampaign } from "../../lib/newCampaignStore";
 import { bobby } from "../draft-editor/helpers";
 import { approved, renderOwn } from "./helpers";
 
+/** The photo hash of the tab draft (B-33). */
+export const tabPhotoSha256 = "ab".repeat(32);
+
 /** A draft of the tab from the time when the shelter waited, opened in the editor after the approval (B-22). */
 export function openTabDraft() {
-  const saved = saveNewCampaign({ ...bobby, evidenceType: "application/pdf" }, approved.draftsKey);
+  const saved = saveNewCampaign({ ...bobby, evidenceType: "application/pdf", photoSha256: tabPhotoSha256 }, approved.draftsKey);
   history.replaceState(null, "", `/en/shelters/drafts/${saved.id}?dashboard=own`);
   renderOwn(<DraftEditorPage id={saved.id} />);
 }
