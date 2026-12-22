@@ -1,12 +1,14 @@
 """Helpers of the B-33 tests with malicious input: the values and a snapshot of all data."""
 
 from collections import Counter
+from urllib.parse import quote
 
 from httpx2 import Response
 from sqlalchemy import Engine, text
 
 SQL = "x' OR '1'='1'; DROP TABLE campaigns; --"
-SCRIPT = '<script>alert(1)</script><img src=x onerror="alert(1)">'
+# 48 characters, so that it also fits in the age of a campaign (50).
+SCRIPT = "<script>alert(1)</script><img src=x onerror=a()>"
 # Control characters inside the text, so that the strip of the spaces at the ends keeps them.
 CONTROL = "a\x01b\x07c\x1b[31md\u202ee\x7ff\u200bg"
 NUL = "a\x00b"
@@ -25,6 +27,11 @@ HEADER = {"sql": SQL, "script": SCRIPT, "long": LONG}
 
 # The request counts change at each request of a limited endpoint (B-33 T1).
 SKIP = ("alembic_version", "rate_limit_counts")
+
+
+def seg(value: str) -> str:
+    """The value as one path segment, so that the API gets it as it is (also a / or a ?)."""
+    return quote(value, safe="")
 
 
 def snapshot(engine: Engine) -> dict[str, dict[str, str]]:

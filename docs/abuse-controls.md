@@ -68,3 +68,35 @@ Both Cloud Run services get `WEB_SERVER_PROOF` from version 1 of the Secret Mana
   that user.
 
 Locally, without the value, all requests come from one address.
+
+## Duplicate checks (B-33)
+
+The review queue of the moderator marks a campaign as a "Possible duplicate" ("Mungkin pendua"),
+with the reason and the name, shelter and status of the other campaign. The mark only helps the
+moderator to compare. It never rejects, hides or blocks a campaign, and it changes no data: only
+the moderator approves or rejects (B-26).
+
+| Reason       | Rule |
+| ------------ | ---- |
+| Same story   | A story text of the campaign is the same as a story text of another campaign (any shelter, any status, any language), after the API changes each group of space characters to one space, removes the spaces at the ends and makes all letters lower case. The space characters are those of JavaScript `trim()`, also the no-break space. An empty story never matches. |
+| Same photo   | The SHA-256 of the photo file of step 1 is the same as the photo hash of another campaign. |
+
+- The API checks each campaign in the queue when the moderator opens the queue
+  (`GET /moderation/queue`, `services/api/app/moderation/duplicates.py`). Thus the result is
+  always for the data as it is now.
+- The API keeps no photo (#2715). The browser makes the SHA-256 of the original photo file
+  (`apps/web/lib/photoHash.ts`) and sends it as `photo_sha256` with the new campaign. The API
+  keeps only this hash, in `campaigns.photo_sha256`. A campaign without a hash (an old draft, or a
+  browser that cannot make it) has no photo check.
+- Only an exact copy matches: a photo that is changed (cut, resized or saved again) has another
+  hash. The evidence file is not compared.
+
+## Malicious input (B-33)
+
+The API tests `services/api/tests/api/test_b33_malicious_*.py` send SQL injection text, script
+text, control characters, a NUL character and very large text to each text input of the API: the
+request bodies, the path ids, the search and the filters, the `Idempotency-Key` header and the
+session cookie. Each test proves that the API refuses the input with a clear 4xx, or keeps the
+text exactly; that no other data changes (a snapshot of all tables before and after); and that the
+API gives no 500. The web shows all text of the API as plain text (React text nodes); the e2e test
+`tests/e2e/specs/b33/db/duplicate.spec.ts` proves that script text in the review queue never runs.
