@@ -1,35 +1,33 @@
-import { expect } from "@playwright/test";
-
 import { messages } from "../campaignText";
 import { test } from "../consoleErrors";
 import { locales } from "../pages";
-import { freshSettings, headerState } from "./headerState";
+import { freshSettings, opensAtTop, scrolled } from "./headerState";
+import { headerLink, links, long, modes } from "./scrollCases";
 
-// B-98 criteria 1 and 7, B-102 T3: with Larger text and Simplified view at 390 x 900 CSS px, each header page link
-// opens the page at scrollY 0 with the full paw and PawKind. On f251de2, Discover and the two "For" links left 19 px
-// (en) and 49 px (ms). Each header link stays 44 x 44 CSS px or more.
-test.use({ viewport: { width: 390, height: 900 } });
-
-const links = [["brand", ""], ["discover", ""], ["shelters", "/shelters"], ["sponsors", "/sponsors"]] as const;
-
-for (const locale of locales) {
-  test(`in ${locale}, each header page link opens at the top after Larger text and Simplified view`, async ({ page }) => {
-    const { Header, Nav, Settings } = messages(locale);
-    for (const [key, path] of links) {
-      await freshSettings(page, locale);
-      await page.getByRole("checkbox", { name: Settings.largeTextLabel }).check();
-      await page.getByRole("checkbox", { name: Settings.simplifiedLabel }).check();
-      await page.getByRole("banner").getByRole("link", { name: key === "brand" ? Header.brand : Nav[key], exact: true }).click();
-      await expect(page).toHaveURL(`/${locale}${path}`);
-      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-      await page.waitForTimeout(500);
-      const { y, sizes } = await page.evaluate(headerState);
-      expect(y, key).toBe(0);
-      for (const part of [".shell-paw", ".shell-brand-name"]) {
-        await expect(page.locator(part), `${key} ${part}`).toBeVisible();
-        await expect(page.locator(part), `${key} ${part}`).toBeInViewport({ ratio: 1 });
-      }
-      for (const [name, size] of sizes) expect(size, `${key}: ${name}`).toBeGreaterThanOrEqual(44);
+// B-98 criteria 1 and 7, B-103 criteria 1 and 2: each header page link opens the page at scrollY 0 with the full paw
+// and PawKind: after a check of the settings in Settings (on f251de2: 19 px in en and 49 px in ms at 390 with both
+// settings), from the bottom of a long page, and from a long page with the link at the top edge of the viewport. The
+// EN/BM link opens the other language at the top too, and the link of the open page goes to the top of that page.
+for (const width of [390, 1280]) {
+  for (const [mode, boxes] of modes) {
+    for (const locale of locales) {
+      test(`at ${width} CSS px (${mode}) in ${locale}, each header link opens the page at the top`, async ({ page }) => {
+        test.setTimeout(120_000);
+        await page.setViewportSize({ width, height: 900 });
+        const { Settings } = messages(locale);
+        for (const item of links) {
+          const { link, to } = headerLink(page, locale, item);
+          await freshSettings(page, locale);
+          for (const box of boxes) await page.getByRole("checkbox", { name: Settings[box] }).check();
+          await opensAtTop(page, link, to("/settings"));
+          await scrolled(page, `/${locale}${long}`);
+          await opensAtTop(page, link, to(long));
+          await scrolled(page, `/${locale}${long}`, link);
+          await opensAtTop(page, link, to(long));
+        }
+        await scrolled(page, `/${locale}`);
+        await opensAtTop(page, headerLink(page, locale, links[1]).link, `/${locale}`);
+      });
     }
-  });
+  }
 }
