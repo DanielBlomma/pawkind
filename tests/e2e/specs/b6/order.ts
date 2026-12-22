@@ -13,3 +13,11 @@ export function expectVisualOrder(reached: Awaited<ReturnType<typeof tab>>[]) {
     expect(sameRow ? now.left >= before.right - 1 : now.top >= before.bottom - 1, `${reached[i - 1].name} → ${reached[i].name}`).toBe(true);
   }
 }
+
+/** Checks that each control has a visible outline of 3:1 contrast or more, and is in the window. */
+export function expectFocus(reached: Awaited<ReturnType<typeof tab>>[]) {
+  for (const control of reached) {
+    expect(control, control.name).toMatchObject({ outline: true, inView: true });
+    expect(control.contrast, `${control.name}: outline contrast`).toBeGreaterThanOrEqual(3);
+  }
+}
