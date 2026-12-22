@@ -6,14 +6,14 @@ import type { CampaignView } from "../lib/campaigns";
 import type { Receipt } from "../lib/receipts";
 import { AccountFollow } from "./AccountFollow";
 import { ReceiptAccount } from "./donor/ReceiptAccount";
-import type { ReceiptLogin } from "../lib/receiptRole";
+import { noLogin, type ReceiptLogin } from "../lib/receiptRole";
 import { FollowButton } from "./FollowButton";
 import { ShareCampaign } from "./ShareCampaign";
 
-type Props = { view: CampaignView; login: ReceiptLogin; receipt: Receipt };
+type Props = { view: CampaignView; login?: ReceiptLogin; receipt: Receipt };
 
 /** The optional next steps after a donation: Follow (in the account of a donor), Sponsor, Share and the account. */
-export function ReceiptNext({ view: { campaign, animal }, login, receipt }: Props) {
+export function ReceiptNext({ view: { campaign, animal }, login = noLogin, receipt }: Props) {
   const t = useTranslations("Donate");
   const locale = useLocale() as Locale;
   return (

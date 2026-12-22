@@ -1,18 +1,4 @@
-import "@pawkind/design-system/styles.css";
-import "../fonts/fonts.css";
-import "./shell.css";
-import "./header.css";
-import "./footer.css";
-import "./browse.css";
-import "./campaign.css";
-import "./demo.css";
-import "./discover.css";
-import "./donate.css";
-import "./sponsors.css";
-import "./settings.css";
-import "./shelters.css";
-import "./moderation.css";
-import "./donor.css";
+import "./styles";
 
 import { themeCss } from "@pawkind/design-system";
 import type { Metadata } from "next";
@@ -48,7 +34,7 @@ export default async function LocaleLayout({ children, params }: Props) {
     notFound();
   }
   setRequestLocale(locale);
-  // The header links "My animals" for a logged-in donor (B-119).
+  // The header links "My animals" for a donor (B-119).
   const donor = (await currentAccount())?.role === "donor";
 
   return (
