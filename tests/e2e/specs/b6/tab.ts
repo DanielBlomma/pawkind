@@ -9,8 +9,11 @@ function focused() {
   const rect = element.getBoundingClientRect();
   const label = element.closest("label") ?? (element.id ? document.querySelector(`label[for="${element.id}"]`) : null);
   // The outline sits on the backgrounds behind the control, for example the dark header (B-51), up to an opaque one.
+  // The skip link is over the header that follows it, so its outline sits on the header.
+  const skip = element.matches(".shell-skip-link");
   const backgrounds: string[] = [];
-  for (let behind = element.parentElement; behind; behind = behind.parentElement) {
+  const first = skip ? document.querySelector("header") : element.parentElement;
+  for (let behind = first; behind; behind = behind.parentElement) {
     const colour = getComputedStyle(behind).backgroundColor;
     if (colour === "rgba(0, 0, 0, 0)") continue;
     backgrounds.push(colour);

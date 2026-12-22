@@ -1,25 +1,20 @@
 import { expect } from "@playwright/test";
 
-import { allOn, labels, shellOrder, theme, widths } from "./data";
+import { labels, shellOrder, theme, widths } from "./data";
 import { test } from "./fixture";
+import { modes, open } from "./modes";
 import { expectFocus, expectVisualOrder } from "./order";
 import { shot } from "./page";
 import { tab } from "./tab";
 
 for (const viewport of widths) {
-  for (const mode of [
-    { name: "standard", storage: {} },
-    { name: "all settings on", storage: allOn },
-  ]) {
+  for (const mode of modes) {
     test.describe(`K3 ${viewport.width} CSS px, ${mode.name}`, () => {
       test.use({ viewport });
 
       for (const locale of ["en", "ms"] as const) {
         test(`/${locale}/settings: each control in a logical order with a visible focus`, async ({ page }) => {
-          await page.addInitScript((values) => {
-            for (const [key, value] of Object.entries(values)) localStorage.setItem(key, value);
-          }, mode.storage);
-          await page.goto(`/${locale}/settings`);
+          await open(page, `/${locale}/settings`, mode);
           const expected = [...shellOrder[locale], theme[locale], ...labels[locale]];
           const tag = `${mode.name === "standard" ? "" : "all-on-"}${viewport.width}`;
           const reached = [];
