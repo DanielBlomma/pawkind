@@ -21,6 +21,9 @@ export async function expectDemo(page: Page, locale: Loc) {
   await expect(main.locator("li.moderation-item h3")).toHaveText(names(locale));
   const types = t.Moderation.type;
   await expect(main.locator(".moderation-type")).toHaveText([types.shelter, types.campaign, types.reported]);
+  for (const part of await main.locator("li.moderation-item :is(h3, .moderation-type)").all()) {
+    await expect(part).toBeVisible();
+  }
   const flagged = main.locator("li.moderation-flagged");
   await expect(flagged.locator("h3")).toHaveText(t.Moderation.flagged.session.replace("{session}", "demo-7f3a"));
   await expect(flagged.getByText(t.ModerationDemo.flaggedReason)).toBeVisible();

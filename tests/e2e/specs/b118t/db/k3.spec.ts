@@ -25,7 +25,7 @@ for (const locale of locales) {
       await page.goto(url);
       await expectDemo(page, locale);
       const before = await storage(page);
-      await decideAll(page, locale);
+      await decideAll(page, locale, true);
       await shot(page, "k3", locale);
       expect(await storage(page)).toEqual(before);
       await expectDemo(other, locale);

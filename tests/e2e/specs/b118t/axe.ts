@@ -1,12 +1,13 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, type Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 
 import { setTheme, themes } from "../themes";
 
-/** The default axe scan (all rules) in each theme: no critical or serious issue. Ends in the default theme. */
-export async function axeAll(page: Page, state: string) {
+/** The default axe scan in each theme: no critical or serious issue. shown must be visible. Ends in the default theme. */
+export async function axeAll(page: Page, state: string, shown?: Locator) {
   for (const theme of themes) {
     await setTheme(page, theme);
+    if (shown) await expect(shown).toBeVisible();
     const { violations } = await new AxeBuilder({ page }).analyze();
     const serious = violations.filter(({ impact }) => impact === "critical" || impact === "serious");
     const found = serious.map(({ id, nodes }) => ({ id, targets: nodes.map((node) => node.target.join(" ")) }));

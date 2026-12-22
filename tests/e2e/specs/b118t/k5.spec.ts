@@ -18,8 +18,9 @@ for (const locale of locales) {
       await expectDemo(page, locale);
       await axeAll(page, "start");
       expect(await tabReaches(page)).not.toContain(false);
-      await decision(page, t.ModerationDemo.review.name, locale).reject.click();
-      await axeAll(page, "empty reason");
+      const review = decision(page, t.ModerationDemo.review.name, locale);
+      await review.reject.click();
+      await axeAll(page, "empty reason", review.item.getByRole("alert"));
       await decideAll(page, locale);
       await axeAll(page, "all decided");
     });

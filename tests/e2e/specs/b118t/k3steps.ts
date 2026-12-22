@@ -2,9 +2,10 @@ import { expect, type Page } from "@playwright/test";
 
 import { decision } from "../b26/moderator";
 import { texts, type Loc } from "../b19/login";
+import { shot } from "./shots";
 
 /** Approve the shelter, Reject the review campaign with a too long reason, Approve the reported one. */
-export async function decideAll(page: Page, locale: Loc) {
+export async function decideAll(page: Page, locale: Loc, proof = false) {
   const m = texts[locale].Moderation;
   const d = texts[locale].ModerationDemo;
   const main = page.getByRole("main");
@@ -19,6 +20,7 @@ export async function decideAll(page: Page, locale: Loc) {
   expect(await review.reason.inputValue()).toHaveLength(500);
   await review.reject.click();
   await expect(status).toHaveText(m.done.campaign.reject.replace("{name}", d.review.name));
+  if (proof) await shot(page, "k3-reject", locale);
 
   await decision(page, d.reported.name, locale).approve.click();
   await expect(status).toHaveText(m.done.campaign.approve.replace("{name}", d.reported.name));

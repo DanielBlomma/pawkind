@@ -9,6 +9,8 @@ export function browserWrites(context: BrowserContext) {
   return writes;
 }
 
-/** The storage that a tab can share. */
-export const storage = (page: Page) =>
-  page.evaluate(() => JSON.stringify([{ ...localStorage }, { ...sessionStorage }, document.cookie]));
+/** The storage that a tab can share: localStorage, sessionStorage and all cookies (also HttpOnly). */
+export async function storage(page: Page) {
+  const tab = await page.evaluate(() => JSON.stringify([{ ...localStorage }, { ...sessionStorage }]));
+  return [tab, await page.context().cookies()];
+}
