@@ -1,9 +1,10 @@
 import { expect } from "@playwright/test";
 
-import { freshSettings, headerSizes } from "../b98t/headerState";
+import { freshSettings } from "../b98t/headerState";
 import { header, view } from "../b102t/proofParts";
 import { messages } from "../campaignText";
 import { test } from "../consoleErrors";
+import { headerSizes } from "./headerSizes";
 
 // The B-103 proof pictures (with BEVIS_DIR), with Larger text and Simplified view: k1 the new page after a click on
 // the header link "For shelters", k2 its header with the full paw and PawKind, k4 the header targets with an outline.

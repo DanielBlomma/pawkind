@@ -30,14 +30,8 @@ export async function opensAtTop(page: Page, link: Locator, url: string) {
   await page.waitForTimeout(500);
   expect(await page.evaluate(() => scrollY), url).toBe(0);
   for (const part of [".shell-paw", ".shell-brand-name"]) {
-    await expect(page.locator(part), `${url} ${part}`).toBeVisible();
+    const seen = await page.locator(part).evaluate((e) => e.checkVisibility({ opacityProperty: true, visibilityProperty: true }));
+    expect(seen, `${url} ${part}`).toBe(true);
     await expect(page.locator(part), `${url} ${part}`).toBeInViewport({ ratio: 1 });
   }
 }
-
-/** In the browser: the smaller side of each header link. */
-export const headerSizes = () =>
-  [...document.querySelectorAll("header a")].map((a) => {
-    const { width, height } = a.getBoundingClientRect();
-    return [a.textContent, Math.min(width, height)] as const;
-  });

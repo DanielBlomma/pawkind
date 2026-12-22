@@ -1,10 +1,10 @@
 import { expect } from "@playwright/test";
 
 import { settings } from "../../../../apps/web/lib/settings";
-import { headerSizes } from "../b98t/headerState";
-import { coveredPoints, notAccepted } from "../b102t/coveredPoints";
+import { coveredPoints } from "../b102t/coveredPoints";
 import { test } from "../consoleErrors";
 import { locales, saveSettings } from "../pages";
+import { headerSizes } from "./headerSizes";
 
 // B-103 criterion 4: with Larger text, Simplified view or both, each of the 8 header links is 44 x 44 CSS px or more,
 // and a tap in its middle and 1 CSS px inside each edge reaches it (only the EN edge of #3136 is accepted).
@@ -28,7 +28,7 @@ for (const width of [1280, 390]) {
         const sizes = await page.evaluate(headerSizes);
         expect(sizes).toHaveLength(8);
         for (const [name, size] of sizes) expect(size, `${name}`).toBeGreaterThanOrEqual(44);
-        expect(notAccepted(await page.evaluate(coveredPoints))).toEqual([]);
+        expect(await page.evaluate(coveredPoints, "header a")).toEqual([]);
       });
     }
   }
