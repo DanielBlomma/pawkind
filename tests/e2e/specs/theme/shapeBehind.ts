@@ -3,23 +3,23 @@ import type { Page } from "@playwright/test";
 import type { PageHelpers } from "./pageHelpers";
 import type { PaintHelpers } from "./paintHelpers";
 
-/** The colour behind an svg shape: window.pkBehind(shape). */
+/** The colour behind an svg shape. */
 export type ShapeBehind = (shape: SVGGeometryElement) => string;
 
-/**
- * Puts pkBehind into the page, after pkHelpers and pkPaints. It gives the fill of the last earlier circle or rect that
- * covers the four corners of the shape (convex, so all of the box), else the background of the svg.
- */
+/** pkBehind: the fill of the last earlier circle or rect that covers the shape, else the svg background. */
 export function installShapeBehind(page: Page) {
   return page.evaluate(() => {
     const { pkHelpers, pkPaints } = window as unknown as { pkHelpers: PageHelpers; pkPaints: PaintHelpers };
-    // Whether an opaque, unclipped circle or rect covers each client point.
+    // Whether a whole (opaque, no clip or mask up to the svg) circle or rect covers each client point.
     const covers = (shape: Element, points: DOMPoint[]) => {
-      const style = getComputedStyle(shape);
       const round = shape instanceof SVGCircleElement || shape instanceof SVGRectElement;
-      const opaque = pkPaints.fill(shape).startsWith("rgb(") && style.fillOpacity === "1" && style.opacity === "1";
-      const inverse = round && shape.getScreenCTM()?.inverse();
-      if (!opaque || style.clipPath !== "none" || style.mask !== "none" || !inverse) return false;
+      let whole = pkPaints.fill(shape).startsWith("rgb(") && getComputedStyle(shape).fillOpacity === "1";
+      for (let up: Element | null = shape; up instanceof SVGElement; up = up.parentElement) {
+        const { clipPath, mask, opacity } = getComputedStyle(up);
+        whole &&= clipPath === "none" && mask === "none" && opacity === "1";
+      }
+      const inverse = whole && round && shape.getScreenCTM()?.inverse();
+      if (!inverse) return false;
       for (const point of points) if (!shape.isPointInFill(point.matrixTransform(inverse))) return false;
       return true;
     };
