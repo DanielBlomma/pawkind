@@ -24,7 +24,7 @@ The table `visit_events` keeps these fields and no other data.
 | `id` | A random uuid of the event | The key of the row. |
 | `session_id` | A random uuid of the browser tab. The web app makes it in the `sessionStorage` key `pawkind-visit`, and the browser removes it when the tab closes. It has no link to a person, an account or a device. | The model groups the events of one session. |
 | `kind` | `donation`, `click` or `share` | The feature `repeated_amount_share` uses the donations. |
-| `campaign` | The id (slug) of the campaign, for example `milo-vaccines` | The feature `campaign_count`. |
+| `campaign` | The id (slug) of a published campaign, for example `milo-vaccines`. The API keeps no click or share of another value. | The feature `campaign_count`. |
 | `amount` | The amount of a donation in RM. Empty for a click or a share. | The feature `repeated_amount_share`. |
 | `ua_class` | The class of the user agent: `browser`, `automation` (for example a headless browser or a script) or `unknown` (empty). The API never keeps the full user agent. | The features `ua_automation` and `ua_unknown`. |
 | `ip_hash` | The HMAC-SHA256 of the IP address with a salt. The API never keeps the clear IP address. Empty when the API has no salt. | A person with access to the database can see that two sessions come from the same address, with no address. The API gives it to nobody, also not in the queue of the moderator. |
