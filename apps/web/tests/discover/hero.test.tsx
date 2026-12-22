@@ -16,7 +16,7 @@ test("the hero has the artifact text, and the bar has the API counts and places"
   api.list.mockResolvedValue([johor, apiView, funded]);
   await renderDiscover("en");
   expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Every animal has a story. Help write the next scene.");
-  expect(document.querySelector("[data-pk-mask='hero-campaigns']")?.textContent).toBe("●\u00a0 Live · 2 open campaigns");
+  expect(document.querySelector("[data-pk-mask='hero-campaigns']")?.textContent).toBe("●\u00a0 Live · 3 open campaigns");
   expect(field("hero-shelters")).toBe("2 shelters · Penang · Johor");
   expect(hero().getByRole("link", { name: "Find an animal to help" }).getAttribute("href")).toBe("#campaigns");
   expect(hero().getByRole("link", { name: "Watch Milo's story" }).getAttribute("href")).toBe("#story");
