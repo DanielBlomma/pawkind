@@ -133,3 +133,20 @@ jobs:
         run: uv run ruff format --check
       - name: Unit tests
         run: uv run pytest
+
+  # B-86: no private model file in the git history or in the two images (tests/deploy/no-model-file.py).
+  model-file:
+    name: model-file
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Test the check
+        run: bash tests/deploy/no-model-file.test.sh
+      - name: Build the images
+        run: |
+          docker build -f apps/web/Dockerfile -t pawkind-web .
+          docker build --build-context workflows=services/workflows -t pawkind-api services/api
+      - name: No private model file
+        run: python3 tests/deploy/no-model-file.py pawkind-web pawkind-api

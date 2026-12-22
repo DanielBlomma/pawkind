@@ -27,11 +27,13 @@ MODEL: dict[str, Any] = {
 MODEL |= {"intercept": 0.0, "cuts": [0.0], "high_wait_class": 1}
 
 
-def loaded(manifest: Path) -> str:
+def loaded(manifest: Path, model: Path | None = None) -> str:
     """The text that the API process gives: "model" or "none", and its log."""
     code = "from app import adoption; print('model' if adoption.MODEL else 'none')"
     env = {**os.environ, "ADOPTION_MANIFEST_PATH": str(manifest)}
     env.pop("ADOPTION_MODEL_PATH", None)
+    if model:
+        env["ADOPTION_MODEL_PATH"] = str(model)
     done = subprocess.run(
         [sys.executable, "-c", code], cwd=API, env=env, capture_output=True, text=True, check=True
     )
@@ -69,3 +71,15 @@ def test_one_changed_byte_is_refused(tmp_path: Path) -> None:
     path.write_bytes(path.read_bytes().replace(b'"cuts": [0.0]', b'"cuts": [1.0]'))
 
     assert loaded(tmp_path / "adoption-manifest.json").startswith("none\n")
+
+
+@pytest.mark.parametrize("change", [b"", b" "])
+def test_the_deploy_paths_check_the_sha256(tmp_path: Path, change: bytes) -> None:
+    """B-86: the deploy gives both paths, as the bucket mount does. A changed file: no model."""
+    mounted = tmp_path / "models" / "adoption" / "model.json"
+    mounted.parent.mkdir(parents=True)
+    path = setup(tmp_path).rename(mounted)
+    path.write_bytes(path.read_bytes() + change)
+
+    result = loaded(tmp_path / "adoption-manifest.json", path)
+    assert result.startswith("none\n" if change else "model\n")

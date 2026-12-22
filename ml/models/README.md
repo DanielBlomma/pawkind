@@ -36,8 +36,9 @@ model, and the story in English. The API has a copy of `ml/notebooks/adoption_pr
 because its image has no `ml` folder; an API test keeps the two files the same. The API image has
 no model file. A deploy can give the file at another path with the setting
 `ADOPTION_MODEL_PATH`, and the manifest with `ADOPTION_MANIFEST_PATH` (default: the manifest in
-this folder). Staging shows no "Needs extra help" label until Daniel decides where the model file
-can be. The model file is not in git or in the deployed app.
+this folder). On staging, the deploy gives the API the files of the private bucket
+`gs://PROJECT_ID-models/adoption/SHA256/` (`docs/deploy.md`, step 12). The model file is not in
+git or in the images.
 
 A high predicted wait is the class in `high_wait` (4, no adoption after 100 days). PawKind uses it
 only for the label "Needs extra help". The model never hides a campaign and never moves a campaign

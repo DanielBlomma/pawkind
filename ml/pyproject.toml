@@ -35,7 +35,7 @@ extend-include = ["*.ipynb"]
 select = ["E", "F", "W", "I", "B", "UP"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["adoption_model", "adoption_predict", "baselines", "bot_data", "bot_model", "bot_predict", "exploration", "kaggle_data", "photo_model"]
+known-first-party = ["adoption_model", "adoption_predict", "adoption_upload", "baselines", "bot_data", "bot_model", "bot_predict", "exploration", "kaggle_data", "photo_model"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
