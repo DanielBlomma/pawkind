@@ -30,8 +30,10 @@ def test_the_receipt_has_the_reference_campaign_amount_date_and_simulated(
     key = uuid.uuid4()
     for response in [donate(client, key=key, amount=50), donate(client, key=key, amount=50)]:
         receipt = response.json()
-        assert set(receipt) == {"reference", "campaign_id", "amount", "created_at", "simulated"}
+        fields = {"reference", "campaign_id", "amount", "method", "created_at", "simulated"}
+        assert set(receipt) == fields
         assert receipt["simulated"] is True
+        assert receipt["method"] == "card"
         assert (receipt["campaign_id"], receipt["amount"]) == ("milo-vaccines", 50)
         assert uuid.UUID(receipt["reference"])
         assert datetime.fromisoformat(receipt["created_at"]).tzinfo is not None
