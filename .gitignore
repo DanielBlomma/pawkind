@@ -41,3 +41,6 @@ ml/models/*.weights.json
 
 # Orkestern factory files
 .orkestern/
+
+# Uploaded photos of the local storage backend (B-23)
+services/api/media/

@@ -1,4 +1,5 @@
 from collections.abc import Iterator
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
@@ -9,6 +10,7 @@ from app import adoption, rate_limit
 from app.db.session import get_session
 from app.events import record
 from app.main import app
+from app.photos.storage import LocalStorage, get_storage
 from app.seed import seed
 from app.shelter_campaigns import drafts
 from tests.api.visits import SALT
@@ -27,7 +29,13 @@ def high_rate_limits(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 @pytest.fixture
-def client(engine: Engine, monkeypatch: pytest.MonkeyPatch) -> Iterator[TestClient]:
+def media(tmp_path: Path) -> Path:
+    """The photo folder of the test: the client stores the photos here, not in services/api."""
+    return tmp_path / "media"
+
+
+@pytest.fixture
+def client(engine: Engine, media: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[TestClient]:
     """A client of the API on a new database with the demo fixtures.
 
     It has no adoption-wait model, also when ml/models has the real one. A test can set one.
@@ -41,6 +49,7 @@ def client(engine: Engine, monkeypatch: pytest.MonkeyPatch) -> Iterator[TestClie
             yield session
 
     app.dependency_overrides[get_session] = session_of_the_test
+    app.dependency_overrides[get_storage] = lambda: LocalStorage(media)
     try:
         # https, because the session cookie is Secure.
         yield TestClient(app, base_url="https://testserver")
