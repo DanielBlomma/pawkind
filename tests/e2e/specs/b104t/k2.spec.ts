@@ -4,6 +4,7 @@ import { messages } from "../campaignText";
 import { test } from "../consoleErrors";
 import { locales } from "../pages";
 import { focusState } from "./focusState";
+import { outlineShows } from "./outline";
 import { modes, tabToFooterLink, tabToTheme } from "./steps";
 
 // B-104 criterion 2, keyboard only: after Enter on the footer link Settings, Tab reaches the Theme select before a
@@ -29,7 +30,7 @@ for (const width of [390, 1280]) {
           const [style, outlineWidth] = state.outline;
           expect(style).not.toBe("none");
           expect(parseFloat(outlineWidth)).toBeGreaterThan(0);
-          expect(state.outlineAlpha).toBeGreaterThan(0);
+          expect(await outlineShows(page, theme)).toBe(true);
         });
       }
     }
