@@ -24,7 +24,7 @@ def schema(url: URL) -> tuple[bool, bool, bool]:
 
 def test_alembic_has_one_head() -> None:
     script = ScriptDirectory.from_config(alembic_config(URL.create("postgresql")))
-    assert script.get_heads() == ["0010"]
+    assert len(script.get_heads()) == 1
     assert script.get_revision("0010").down_revision == "0009"
 
 
@@ -44,11 +44,12 @@ def test_upgrade_head_from_the_visit_events_0009(empty_db: URL) -> None:
     assert schema(empty_db) == (True, True, True)
 
 
-def test_downgrade_one_step_and_upgrade_again(migrated_db: URL) -> None:
-    config = alembic_config(migrated_db)
+def test_downgrade_one_step_and_upgrade_again(empty_db: URL) -> None:
+    config = alembic_config(empty_db)
+    command.upgrade(config, "0010")
 
     command.downgrade(config, "-1")
-    assert schema(migrated_db) == (True, False, False)
-    command.upgrade(config, "head")
+    assert schema(empty_db) == (True, False, False)
+    command.upgrade(config, "0010")
 
-    assert schema(migrated_db) == (True, True, True)
+    assert schema(empty_db) == (True, True, True)
