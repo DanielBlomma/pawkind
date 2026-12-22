@@ -16,7 +16,7 @@ for (const locale of locales) {
     // The only fields of the amount step: the three preset amounts, Another amount and the amount field.
     const fields = page.getByRole("main").locator("input, select, textarea");
     await expect(fields).toHaveCount(5);
-    const labels = await page.getByRole("main").getByRole("radio").evaluateAll((radios) => radios.map((radio) => radio.closest("label")?.textContent));
+    const labels = await page.getByRole("main").getByRole("radio").evaluateAll((all) => all.map((radio) => radio.closest("label")?.textContent));
     expect(labels).toEqual([rm("20"), rm("50"), rm("100"), t.other]);
     await expect(page.getByRole("main")).not.toContainText(recurring);
     await expectNoAccountOrCard(page);
@@ -24,7 +24,9 @@ for (const locale of locales) {
     await page.getByRole("button", { name: t.continue }).click();
 
     await expect(page).toHaveURL(review(locale, "?amount=25"));
-    await expect(fields).toHaveCount(0);
+    // B-120: the only fields are the two method radios.
+    await expect(fields).toHaveCount(2);
+    await expect(fields.and(page.getByRole("radio"))).toHaveCount(2);
     await expect(page.getByRole("main")).not.toContainText(recurring);
     await expectNoAccountOrCard(page);
     await page.getByRole("button", { name: t.confirm }).click();

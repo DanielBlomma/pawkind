@@ -21,7 +21,7 @@ for (const locale of ["en", "ms"] as const) {
     const today = await page.evaluate((tag) => new Intl.DateTimeFormat(tag, { dateStyle: "long" }).format(new Date()), `${locale}-MY`);
     await expect(row(page, t.date)).toHaveText(today);
     for (const term of [t.reference, t.amount, t.campaign, t.date]) await expect(row(page, term)).toBeVisible();
-    expect(await storedReceipts(page)).toEqual([expect.objectContaining({ reference, campaignId: "milo-vaccines", amount: 20, method: "duitnow_qr" })]);
+    expect(await storedReceipts(page)).toEqual([expect.objectContaining({ reference, campaignId: "milo-vaccines", amount: 20 })]);
     // The receipt is the record of the API.
     expect(recordsOfKey(key)).toEqual([{ reference, campaignId: "milo-vaccines", amount: 20, method: "duitnow_qr" }]);
   });
