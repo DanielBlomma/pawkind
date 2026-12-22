@@ -35,9 +35,11 @@ bash tests/ci/secret-scan.sh
 - Scan 1: each commit of `HEAD`, also the changes that a merge commit adds. On a pull request, `HEAD` is the merge
   commit, thus the scan includes each commit of the pull request.
 - Scan 2: the files that git tracks.
-- The job fails (exit 1) when a scan finds a secret. The log shows `FAIL` and, for each finding, the rule
-  (`RuleID`), the file, the line and the commit.
-- gitleaks redacts each value: the log shows `REDACTED`, never the secret.
+- The job fails (exit 1) when a scan finds a secret. The log shows only `ok` or `FAIL` for each scan, because a
+  finding can show a secret also in a file name, and the CI log is public.
+- To find the place of a finding, run gitleaks on your computer, not in the CI. It shows the rule, the file, the
+  line and the commit, with the value redacted:
+  `docker run --rm -v "$PWD:/repo:ro" zricethezav/gitleaks:v8.30.1 git /repo --log-opts="HEAD --diff-merges=first-parent" --config /repo/tests/deploy/gitleaks.toml --redact --verbose`
 - If the scan finds a real secret, revoke the secret first, because the repo is public. Then remove it from the
   code.
 - `tests/deploy/k4-secrets.sh` is a larger check of the deploy. It also scans all branches and the logs.
