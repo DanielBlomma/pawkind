@@ -1,35 +1,35 @@
 import type { Page } from "@playwright/test";
 
 import { coveredBehind } from "./coveredBehind";
+import { paintClip } from "./paintClip";
+import { hideSvgContents, setStyle } from "./svgStyle";
 
-/** A fill or a stroke of an svg shape that can paint, marked in the page with data-pk-shape. */
-export type SvgPaint = { id: number; part: "fill" | "stroke"; colour: string; where: string };
-
-/** The page picture as base64 PNG, with the part of the shape in a paint, for example "#000" or "transparent". */
-async function picture(page: Page, paint: SvgPaint, colour: string) {
-  await page.locator(`[data-pk-shape="${paint.id}"]`).evaluate((shape: SVGElement, [part, value]) => {
-    shape.style.setProperty(part, value, "important");
-  }, [paint.part, colour]);
-  return (await page.screenshot({ animations: "disabled" })).toString("base64");
-}
+/** A fill or a stroke of an svg shape that can paint, marked in the page with data-pk-shape, and the CSS background. */
+export type SvgPaint = { id: number; part: "fill" | "stroke"; colour: string; where: string; css: string };
 
 /**
- * The colours that the browser really paints behind the part (B-79): one for each solid colour behind the pixels that
- * the part paints. The part paints a pixel when the pictures with the part in black and in white differ there.
- * A part that paints no pixel gives no colour. The viewport picture also has the paint outside the box of the svg.
+ * The backgrounds of the part (B-79), from 4 pictures of its clip: the part in black, in white and transparent, and
+ * the svg with no contents. Each solid colour behind a painted pixel gives a measured background for the contrast.
+ * The listed background is the CSS background where the HTML or the svg itself is behind, else the measured colour.
  */
-export async function paintBehind(page: Page, paint: SvgPaint): Promise<string[]> {
+export async function paintBehind(page: Page, paint: SvgPaint) {
   const shape = page.locator(`[data-pk-shape="${paint.id}"]`);
-  const before = await shape.evaluate((element: SVGElement, part) => {
-    element.scrollIntoView({ block: "center", inline: "center" });
-    return [element.style.getPropertyValue(part), element.style.getPropertyPriority(part)];
-  }, paint.part);
+  const clip = await paintClip(shape);
+  if (clip.width < 1 || clip.height < 1) return [];
+  const pictures: string[] = [];
+  const shoot = async () => pictures.push((await page.screenshot({ clip, animations: "disabled" })).toString("base64"));
+  const [value, priority] = await setStyle(shape, paint.part, "#000");
   try {
-    const pictures = [await picture(page, paint, "#000"), await picture(page, paint, "#fff"), await picture(page, paint, "transparent")];
-    return await page.evaluate(coveredBehind, pictures);
+    await shoot();
+    await setStyle(shape, paint.part, "#fff");
+    await shoot();
+    await setStyle(shape, paint.part, "transparent");
+    await shoot();
+    await hideSvgContents(shape, true);
+    await shoot();
   } finally {
-    await shape.evaluate((element: SVGElement, [part, value, priority]) => {
-      element.style.setProperty(part, value, priority);
-    }, [paint.part, ...before]);
+    await hideSvgContents(shape, false);
+    await setStyle(shape, paint.part, value, priority);
   }
+  return page.evaluate(coveredBehind, { pictures, css: paint.css });
 }

@@ -1,9 +1,7 @@
 import type { PageHelpers } from "./pageHelpers";
 import type { PaintHelpers } from "./paintHelpers";
+import type { Kind, Pair } from "./pair";
 import type { SvgPaint } from "./svgPaint";
-
-type Kind = "text" | "large-text" | "ui";
-export type Pair = { kind: Kind; foreground: string; background: string; where: string };
 
 /**
  * In the page, after installHelpers and installPaintHelpers: each visible text and border with its colour and the
@@ -24,7 +22,8 @@ export function pagePairs() {
       element.setAttribute("data-pk-shape", `${id}`);
       for (const part of ["fill", "stroke"] as const) {
         const colour = pkPaints[part](element);
-        if (colour) paints.push({ id, part, colour, where: name(element) });
+        const where = `${name(element.ownerSVGElement!)} ${element.tagName}`;
+        if (colour) paints.push({ id, part, colour, where, css: background(element.ownerSVGElement) });
       }
       continue;
     }

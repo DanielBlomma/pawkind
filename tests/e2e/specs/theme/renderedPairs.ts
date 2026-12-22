@@ -7,15 +7,16 @@ import { paintBehind } from "./svgPaint";
 
 /**
  * Each visible text, svg paint and border, with its colour and the colour behind it. For an svg fill or stroke, the
- * pictures of the page give the colours that the browser really paints behind it, and no pair when it paints nothing.
+ * pictures of the page give the colours that the browser really paints behind it (paintBehind), and no pair when it
+ * paints nothing.
  */
 export async function renderedPairs(page: Page) {
   await installHelpers(page);
   await installPaintHelpers(page);
   const { found, paints } = await page.evaluate(pagePairs);
   for (const paint of paints) {
-    for (const behind of await paintBehind(page, paint)) {
-      found.push({ kind: "ui", foreground: paint.colour, background: behind, where: paint.where });
+    for (const { listed, measured } of await paintBehind(page, paint)) {
+      found.push({ kind: "ui", foreground: paint.colour, background: listed, measured, where: paint.where });
     }
   }
   return found;
