@@ -44,6 +44,13 @@ def handler(answer: Answer) -> type[BaseHTTPRequestHandler]:
             except OSError:
                 pass  # The client closed the connection after its timeout.
 
+        def do_GET(self) -> None:
+            # A client that follows a 301 or 302 sends a GET. Record it, so that a test sees it.
+            answer.seen.append({"key": self.headers["x-goog-api-key"], "path": self.path})
+            self.send_response(501)
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+
         def log_message(self, *args: Any) -> None:
             pass
 

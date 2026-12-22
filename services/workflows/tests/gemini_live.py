@@ -28,9 +28,11 @@ def test_gemini_gives_a_draft_for_the_demo_campaign(
     monkeypatch.delenv("DRAFT_MODEL", raising=False)
     job = run_draft(engine, shelter, dict(TOOLS), locale=locale)
 
+    # First, so that no output of this test can show the key.
+    if os.environ["GEMINI_API_KEY"].strip() in row_text(job):
+        pytest.fail("The job has the key.", pytrace=False)
     draft = job.data["draft"]
     print({key: draft[key] for key in ("source", "fallback", "template", "model", "tokens")})
     assert (draft["source"], draft["fallback"]) == ("model", None)
     assert draft["model"] == gemini.DEFAULT_MODEL
     assert draft["tokens"] > 0
-    assert os.environ["GEMINI_API_KEY"].strip() not in row_text(job)

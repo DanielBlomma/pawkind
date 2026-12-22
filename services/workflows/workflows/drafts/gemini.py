@@ -42,11 +42,11 @@ def reply(payload: Any) -> ModelReply:
         candidate = payload["candidates"][0]
         parts = candidate["content"]["parts"]
         text = "".join(part["text"] for part in parts if not part.get("thought"))
-        tokens = int(payload["usageMetadata"]["totalTokenCount"])
+        tokens = payload["usageMetadata"]["totalTokenCount"]
         stopped = candidate["finishReason"] == "STOP"
-    except (KeyError, IndexError, TypeError, ValueError, AttributeError):
+    except (KeyError, IndexError, TypeError, AttributeError):
         raise ModelError("failed") from None
-    if not stopped:
+    if not stopped or type(tokens) is not int or tokens < 0:
         raise ModelError("failed")
     return ModelReply(text, tokens)
 

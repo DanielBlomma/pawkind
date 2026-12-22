@@ -74,6 +74,10 @@ def test_a_redirect_is_not_followed(monkeypatch: pytest.MonkeyPatch, status: int
         (Answer(body=b'{"candidates": []}'), "failed"),
         (Answer(body=gemini_body('{"template": "wa', finish="MAX_TOKENS")), "failed"),
         (Answer(body=gemini_body("", finish="SAFETY")), "failed"),
+        (Answer(body=gemini_body('{"template": "warm"}', tokens=-9)), "failed"),
+        (Answer(body=GOOD.replace(b"99", b"12.7")), "failed"),
+        (Answer(body=GOOD.replace(b"99", b"true")), "failed"),
+        (Answer(body=GOOD.replace(b"99", b'"99"')), "failed"),
         (Answer(delay=2, body=GOOD), "timeout"),
     ],
 )
