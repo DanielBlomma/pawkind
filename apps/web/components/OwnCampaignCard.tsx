@@ -24,7 +24,7 @@ export function OwnCampaignCard({ campaign }: { campaign: OwnCampaign }) {
       <p>{t(`Shelter.statusHint.${key}`)}</p>
       <p>
         {/* The link name stays short. The card heading is its description (#2363). */}
-        <Link href={`/shelters/drafts/${id}?dashboard=own`} className="pk-link draft-link" aria-describedby={headingId}>
+        <Link href={`/shelters/drafts/${id}?dashboard=own`} className={status === "draft" ? "pk-button pk-button--secondary" : "pk-link draft-link"} aria-describedby={headingId}>
           {t(status === "draft" ? "DraftEditor.editLink" : "DraftEditor.previewLink")}
         </Link>
       </p>
