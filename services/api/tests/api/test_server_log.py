@@ -69,7 +69,8 @@ def test_the_api_image_command_prints_no_ip_address_and_no_user_agent(
         donation = {"campaign_id": "milo-vaccines", "amount": 25}
         key = {"Idempotency-Key": str(uuid.uuid4())}
         assert call(port, "/donations", donation, headers | key) == 201
-        assert call(port, "/events", {"kind": "share", "campaign_id": "x"}, headers) == 204
+        share = {"kind": "share", "campaign_id": "milo-vaccines"}
+        assert call(port, "/events", share, headers) == 204
         assert call(port, "/health", None, headers) == 200
         # The events are written after the answer.
         for _ in range(50):
