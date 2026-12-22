@@ -10,23 +10,26 @@ server="postgresql+psycopg://pawkind:dbcheck@127.0.0.1:$port"
 source_url="$server/source"
 restored_url="$server/restored"
 step=""
+id=""
 finish() {
   code=$?
-  docker rm -f "$name" > /dev/null 2>&1 || true
+  # Remove only the container that this script made, with its data volume.
+  if [ -n "$id" ]; then docker rm -fv "$id" > /dev/null 2>&1 || true; fi
   if [ "$code" -ne 0 ]; then echo "FAIL step: $step (exit code $code)"; exit 1; fi
 }
 trap finish EXIT
 
 run() { step=$1; echo "== STEP: $1"; }
-db() { docker exec "$name" "$@"; }
+db() { docker exec "$id" "$@"; }
 api() { (cd services/api && uv run "$@"); }
 check() { api python -m tests.backup.check "$@"; }
 # The objects of a custom dump, without the header and the numeric ids of the archive.
 objects() { db pg_restore --list "$1" | grep -v '^;' | sed -E 's/^[0-9]+; [0-9]+ [0-9]+ //' | sort; }
 
 run "start PostgreSQL 16 in Docker (container $name, port $port)"
-docker run -d --name "$name" -e POSTGRES_USER=pawkind -e POSTGRES_PASSWORD=dbcheck \
-  -p "127.0.0.1:$port:5432" postgres:16 > /dev/null
+id=$(docker create --name "$name" -e POSTGRES_USER=pawkind -e POSTGRES_PASSWORD=dbcheck \
+  -p "127.0.0.1:$port:5432" postgres:16)
+docker start "$id" > /dev/null
 for _ in $(seq 60); do db pg_isready -q -h 127.0.0.1 -U pawkind && break; sleep 1; done
 db pg_isready -h 127.0.0.1 -U pawkind
 db createdb -h 127.0.0.1 -U pawkind source
@@ -51,8 +54,11 @@ check compare "$source_url" "$restored_url"
 
 run "compare: the same database objects (tables, indexes, constraints, triggers, functions)"
 db pg_dump -h 127.0.0.1 -U pawkind -Fc -f /tmp/restored.dump restored
-diff <(objects /tmp/source.dump) <(objects /tmp/restored.dump)
-echo "ok $(objects /tmp/source.dump | wc -l) objects are the same"
+# Separate assignments, so that set -e stops the script when a list fails.
+source_objects=$(objects /tmp/source.dump)
+restored_objects=$(objects /tmp/restored.dump)
+diff <(echo "$source_objects") <(echo "$restored_objects")
+echo "ok $(echo "$source_objects" | wc -l) objects are the same"
 
 run "rollback: downgrade source one revision at a time to base"
 DATABASE_URL=$source_url api alembic downgrade base

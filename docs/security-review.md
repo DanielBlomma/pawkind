@@ -121,11 +121,12 @@ The agents never do these steps, because staging is read-only for the agents. Us
    backup. The changes after the backup and the point-in-time recovery logs of the instance are lost.
 
    ```sh
-   gcloud sql backups restore BACKUP_ID --restore-instance=pawkind-staging --project="$PROJECT_ID"
-   gcloud sql operations list --instance=pawkind-staging --limit=1 --project="$PROJECT_ID"   # DONE
+   gcloud sql backups restore BACKUP_ID --restore-instance=pawkind-staging --project="$PROJECT_ID" \
+     --timeout=unlimited
    ```
 
-4. The backup can have an older schema. Run the migrate job to get the newest schema and the demo data:
+4. Do this step only when the restore command of step 3 ended with exit code 0. The backup can have an older
+   schema. Run the migrate job to get the newest schema and the demo data:
 
    ```sh
    gcloud run jobs execute pawkind-migrate --region=asia-southeast1 --wait --project="$PROJECT_ID"
