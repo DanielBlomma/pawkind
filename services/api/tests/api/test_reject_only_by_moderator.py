@@ -37,6 +37,7 @@ ALLOWED = sorted(
         # Answer data that reads a status; it does not write a campaign status.
         ("main.py", "'ok'"),  # The health answer {"status": "ok"}.
         ("moderation/queries.py", "campaign.status"),  # The moderation queue.
+        ("moderation/duplicates.py", "row.status"),  # B-33: the status in a duplicate mark.
         ("provenance/queries.py", "job.state"),  # B-32: the AI draft job state.
         ("provenance/queries.py", "APPROVALS[e.action][1]"),  # B-32: the approval.
     ]

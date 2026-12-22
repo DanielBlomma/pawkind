@@ -1,7 +1,7 @@
 import type { DraftParts } from "./draftParts";
 import { storedSpecies, type StoredSpecies } from "./campaignSpecies";
 
-/** A new campaign in the tab (#2302). target is in MYR. The photo is a small JPEG data URL. */
+/** A new campaign in the tab (#2302). target is in MYR. photo: a small JPEG data URL. */
 export interface NewCampaign {
   id: string;
   animalName: string;
@@ -10,8 +10,9 @@ export interface NewCampaign {
   careNeed: string;
   target: number;
   evidenceName: string;
-  evidenceType?: string; // For the API after the approval (B-22).
+  evidenceType?: string; // For the API (B-22).
   photo: string;
+  photoSha256?: string; // B-33
   parts?: DraftParts; // The approved text of a published one.
   status?: "draft" | "published";
 }

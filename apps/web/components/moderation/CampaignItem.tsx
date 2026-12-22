@@ -5,6 +5,7 @@ import { localText, type QueueCampaign } from "../../lib/moderation";
 import { CampaignFacts } from "./CampaignFacts";
 import type { Done } from "./DecisionResult";
 import { DecisionForm } from "./DecisionForm";
+import { Duplicates } from "./Duplicates";
 import { EvidenceList } from "./EvidenceList";
 import { HistoryLink } from "./HistoryLink";
 import { ProvenanceLink } from "../provenance/ProvenanceLink";
@@ -22,6 +23,7 @@ export function CampaignItem({ campaign, reported, onDone }: Props) {
       <h3>{name}</h3>
       <p className="moderation-type">{t(reported ? "type.reported" : "type.campaign")}</p>
       {reported && <Reports reports={campaign.reports} />}
+      <Duplicates duplicates={campaign.duplicates} />
       <h4>{t("evidenceTitle")}</h4>
       <CampaignFacts campaign={campaign} />
       <EvidenceList evidence={campaign.evidence} />

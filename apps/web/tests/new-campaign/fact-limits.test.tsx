@@ -3,6 +3,7 @@ import { vi } from "vitest";
 const mocks = vi.hoisted(() => ({ push: vi.fn(), read: vi.fn<(file: File) => Promise<string>>() }));
 vi.mock("next/navigation", async (original) => ({ ...(await original<object>()), useRouter: () => mocks }));
 vi.mock("../../lib/photoDataUrl", () => ({ photoDataUrl: mocks.read }));
+vi.mock("../../lib/photoHash", () => ({ photoSha256: async () => "hash" }));
 
 import { expect, test } from "vitest";
 

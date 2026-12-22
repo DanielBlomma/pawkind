@@ -7,9 +7,10 @@ a campaign (#2715). Each change is one transaction with its AuditEvent.
 
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy.orm import Session
 
+from app import rate_limit
 from app.auth.scope import CurrentMe, ShelterScope
 from app.campaigns.schemas import ErrorOut
 from app.db.models import Campaign, CampaignRevision, Member
@@ -41,8 +42,10 @@ WRITE: Responses = {
     404: {"model": ErrorOut, "description": "The shelter has no such campaign."},
     409: {"model": ErrorOut, "description": "Not a draft, or not the newest revision."},
 }
+LIMITED: Responses = {429: {"model": ErrorOut, "description": "Too many requests (B-33)."}}
 UPDATE: Responses = {
     **WRITE,
+    **LIMITED,
     409: {"model": ErrorOut, "description": "The campaign is not published."},
     422: {"description": "No approval (approved is not true), or the text is not valid."},
 }
@@ -105,24 +108,35 @@ def get_campaign(shelter: ShelterScope, campaign_id: str, session: SessionDep) -
     return answer(session, found(session, shelter, campaign_id))
 
 
-@router.post("", status_code=201, responses=WRITE)
+@router.post("", status_code=201, responses={**WRITE, **LIMITED})
 def create_campaign(
-    shelter: ShelterScope, member: Writer, body: NewCampaignIn, session: SessionDep
+    shelter: ShelterScope,
+    member: Writer,
+    body: NewCampaignIn,
+    session: SessionDep,
+    request: Request,
 ) -> ShelterCampaign:
     """A new draft from the source facts. Revision 1 is the template of the prototype (#2132).
     Edited parts (a draft of the tab of the waiting time) become revision 2 in the same transaction.
     """
+    rate_limit.check(session, request, "campaign_new", member=member.email)
     campaign = queries.create(session, member, body)
     result = answer(session, campaign)
     session.commit()
     return result
 
 
-@router.post("/{campaign_id}/revisions", status_code=201, responses=WRITE)
+@router.post("/{campaign_id}/revisions", status_code=201, responses={**WRITE, **LIMITED})
 def edit_campaign(
-    shelter: ShelterScope, member: Writer, campaign_id: str, body: EditIn, session: SessionDep
+    shelter: ShelterScope,
+    member: Writer,
+    campaign_id: str,
+    body: EditIn,
+    session: SessionDep,
+    request: Request,
 ) -> ShelterCampaign:
     """Save an edit of a draft as a new revision. Only a draft can be edited."""
+    rate_limit.check(session, request, "campaign_write", member=member.email)
     campaign = found(session, shelter, campaign_id, lock=True)
     last = queries.newest(session, campaign)
     if last is None or campaign.status != "draft":
@@ -155,11 +169,17 @@ def publish_campaign(
 
 @router.post("/{campaign_id}/updates", status_code=201, responses=UPDATE)
 def add_update(
-    shelter: ShelterScope, member: Writer, campaign_id: str, body: UpdateIn, session: SessionDep
+    shelter: ShelterScope,
+    member: Writer,
+    campaign_id: str,
+    body: UpdateIn,
+    session: SessionDep,
+    request: Request,
 ) -> ShelterUpdate:
     """Keep a progress update that the member approved after the preview (B-32, #2330). Only a
     published campaign gets updates. The public campaign page (GET /campaigns/{id}) shows it.
     """
+    rate_limit.check(session, request, "campaign_write", member=member.email)
     campaign = found(session, shelter, campaign_id, lock=True)
     if campaign.status != "published":
         raise HTTPException(status_code=409, detail="Only a published campaign gets updates")

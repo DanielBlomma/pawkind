@@ -18,12 +18,12 @@ const body = {
 
 test("POST /donations sends the donation and the key, and 201 gives the receipt", async () => {
   const fetchMock = stubFetch(201, body);
-  const result = recordDonation("milo-vaccines", 35.5, key);
+  const result = await recordDonation("milo-vaccines", 35.5, key);
   const [url, init] = fetchMock.mock.calls[0];
   expect([url, init?.method]).toEqual(["http://api.test/donations", "POST"]);
   expect(new Headers(init?.headers).get("Idempotency-Key")).toBe(key);
   expect(JSON.parse(String(init?.body))).toEqual({ campaign_id: "milo-vaccines", amount: 35.5 });
-  expect(await result).toEqual({
+  expect(result).toEqual({
     receipt: { reference: body.reference, campaignId: "milo-vaccines", amount: 35.5, createdAt: body.created_at },
   });
 });

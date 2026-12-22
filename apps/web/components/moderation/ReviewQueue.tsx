@@ -8,8 +8,8 @@ import { CampaignItem } from "./CampaignItem";
 import { DecisionResult, type Done } from "./DecisionResult";
 import { FlaggedSessions } from "./FlaggedSessions";
 import { QueueGroup } from "./QueueGroup";
+import { afterDecision } from "./queueAfter";
 import { ShelterItem } from "./ShelterItem";
-import { without } from "./without";
 
 /**
  * The review queue in three groups, then the sessions that the bot model flags (B-72). After a decision, the item
@@ -20,7 +20,7 @@ export function ReviewQueue({ initial }: { initial: Queue }) {
   const [queue, setQueue] = useState(initial);
   const [done, setDone] = useState<Done | null>(null);
   function finish(result: Done) {
-    setQueue((old) => without(old, result));
+    setQueue((old) => afterDecision(old, result));
     setDone(result);
   }
   const { shelters, campaigns, reported, flagged_sessions: flagged } = queue;

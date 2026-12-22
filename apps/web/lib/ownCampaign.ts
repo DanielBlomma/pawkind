@@ -22,8 +22,8 @@ export interface OwnCampaign {
   revision: { number: number; parts: DraftParts; created_at: string };
 }
 
-/** "stale": a newer revision exists. "refused": the API does not accept the change. "unavailable": no answer. */
-export type OwnError = "unavailable" | "refused" | "stale";
+/** "stale": a newer revision exists. "refused": the API does not accept the change. "unavailable": no answer. "tooMany": the rate limit (429, B-33). */
+export type OwnError = "unavailable" | "refused" | "stale" | "tooMany";
 export type OwnResult = { campaign: OwnCampaign } | { error: OwnError; campaign?: OwnCampaign };
 
 export const ownPath = (shelterId: string, id?: string) =>

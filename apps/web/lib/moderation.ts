@@ -1,5 +1,6 @@
 import type { Locale } from "../i18n/routing";
 import { formatDate, malaysiaDate } from "./date";
+import type { Duplicate } from "./duplicate";
 import type { FlaggedSession } from "./flagged";
 
 /** The review queue of GET /moderation/queue (B-26). Each list is oldest first. Times are ISO strings. */
@@ -22,6 +23,7 @@ export type QueueCampaign = {
   story: LocalText;
   evidence: Evidence[];
   reports: Report[];
+  duplicates: Duplicate[];
 };
 export type Queue = {
   shelters: QueueShelter[];
@@ -29,7 +31,6 @@ export type Queue = {
   reported: QueueCampaign[];
   flagged_sessions: FlaggedSession[];
 };
-export type HistoryEntry = { action: string; moderator: string | null; created_at: string; reason: string | null };
 
 export type Kind = "shelter" | "campaign";
 export type Action = "approve" | "reject";

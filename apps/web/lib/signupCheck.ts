@@ -1,5 +1,12 @@
 export type SignupField = "shelterName" | "email" | "password";
-export type SignupError = "errorEmpty" | "errorEmail" | "errorShort" | "errorTaken" | "errorInvalid" | "errorUnavailable";
+export type SignupError =
+  | "errorEmpty"
+  | "errorEmail"
+  | "errorShort"
+  | "errorTaken"
+  | "errorInvalid"
+  | "errorTooMany"
+  | "errorUnavailable";
 /** An error of the sign-up form, and the field that has the problem. */
 export type SignupProblem = { error: SignupError; field?: SignupField };
 
@@ -18,5 +25,6 @@ export function checkSignup(name: string, email: string, password: string): Sign
 export const serverProblems = {
   taken: { error: "errorTaken", field: "email" },
   invalid: { error: "errorInvalid" },
+  tooMany: { error: "errorTooMany" },
   unavailable: { error: "errorUnavailable" },
 } as const satisfies Record<string, SignupProblem>;

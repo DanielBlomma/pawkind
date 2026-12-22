@@ -1,0 +1,135 @@
+# Abuse controls
+
+PawKind has no real money and no automatic rejection (#2107). The controls below slow down abuse.
+They never decide about a campaign: only the moderator rejects (B-26).
+
+## Rate limits (B-33)
+
+The API limits the requests of one client on the endpoints that need no login, and on the
+endpoints of the shelter editor that receive the photo, the evidence or the AI draft data. All
+limits are in `LIMITS` in `services/api/app/rate_limit.py`. A request above a limit gets `429 Too Many Requests`
+with a `Retry-After` header (seconds) and changes no data. The web app then shows "Too many …
+Wait, and try again later." in the form, as an alert that a screen reader announces.
+
+| Limit         | Endpoint                          | Count | Window     | Reason |
+| ------------- | --------------------------------- | ----- | ---------- | ------ |
+| `login`       | `POST /auth/login`, per address   | 30    | 15 minutes | Stops one client that tries many emails. A shelter member logs in some times a day. |
+| `login_email` | `POST /auth/login`, per email     | 10    | 15 minutes | Stops many password tries for one account from many addresses. A person who forgot the password stops before 10 tries. |
+| `signup`      | `POST /auth/signup`, per address  | 10    | 1 hour     | Stops a script that makes many shelter accounts for the review queue. A shelter signs up one time. |
+| `donation`    | `POST /donations`, per address    | 60    | 10 minutes | Stops a script that adds false progress to a campaign (B-21). A donor gives one or two times. |
+| `report`      | `POST /campaigns/{id}/reports`, per address | 20 | 1 hour | Stops a flood of reports in the review queue. A user reports one or two campaigns. |
+
+### The shelter editor (B-33 T3)
+
+These endpoints need a login, except the draft read of the demo shelter. Each request counts
+two times: per address in the limit `<name>`, and per logged-in member (the email) in the limit
+`<name>_member`. The address count is higher, because members of more than one shelter can share
+one address. The demo shelter reads without login, so it counts only per address. A request that
+gets 401 or 403, or a 422 of the request validation before the rate check, adds no count. The photo
+upload is different, see below.
+
+| Limit            | Endpoint | Per address | Per member | Window | Reason |
+| ---------------- | -------- | ----------- | ---------- | ------ | ------ |
+| `campaign_new`   | `POST /shelters/{id}/campaigns` | 30 | 10 | 1 hour | The new campaign has the photo hash and the evidence data. A shelter makes one to three campaigns in a day. |
+| `campaign_write` | `POST …/campaigns/{id}/revisions` and `POST …/campaigns/{id}/updates` (one count for both) | 180 | 60 | 1 hour | The editor saves a revision only at Preview with a changed text. A shelter writes some updates in a day. |
+| `draft_start`    | `POST …/campaigns/{id}/draft` | 30 | 10 | 1 hour | Each start can add one AI draft job, and each Gemini call costs money. |
+| `draft_read`     | `GET …/campaigns/{id}/draft` | 360 | 120 | 1 hour | One editor visit reads the draft max about 7 times (30 s deadline, a 3 s wait and a 2 s pause). Each read can hold an API thread for 3 s. |
+| `photo_upload`   | `POST …/campaigns/{id}/photos` (B-23) | 60 | 20 | 1 hour | Each upload decodes an image of up to 40 million pixels and adds a file to the bucket. A shelter adds some photos to a few campaigns in a day. |
+
+The cost of the AI drafts: each member can start up to 10 draft jobs in each fixed one-hour
+window, and each job can make up to three Gemini calls (`MAX_ATTEMPTS`). A campaign has only one
+draft job, so a second start of the same campaign makes no new job.
+
+The web app shows "Too many … Wait, and try again later." as an alert (`role="alert"`) in en and
+ms: in the new campaign form (step 3), in the draft editor (save and preview), above the AI draft
+(the template draft stays, and the shelter can edit it) and in the update form. The typed text
+stays in the form.
+
+The photo upload counts before the image decode, so a refused upload decodes nothing. The
+validation of the photo file comes after the rate check, thus an upload that gets 413, 415 or 422
+for its file (too large, a wrong type or not a valid image) keeps its count. A request that gets
+401, 403 or 404, or a 422 of the request validation (for example no file), adds no count.
+
+The counts per address are high, because a mobile network in Malaysia can give one address to
+many users (carrier-grade NAT). A login counts in both login limits, and the wait of a refused
+request is the longest wait of the full limits. A refused request adds no count. A request with
+a body that is not valid (422) does not count.
+
+### How the API counts
+
+- Each limit counts in a fixed window: the first request starts the window, and the count starts
+  again when the window ends. The API reads the time after it has the lock of each count, so a
+  request that waited for a lock sees the end of the window.
+- The counts are in the PostgreSQL table `rate_limit_counts`, so a restart or a second instance of
+  the API keeps them. The table keeps only a SHA-256 of the limit name and the address or the
+  email, never the address or the email. Each accepted request deletes up to 100 expired rows.
+- An IPv6 client is its /64 network, because one device can use each address of its /64.
+  An IPv4 address in the IPv6-mapped form (`::ffff:203.0.113.1`) is its IPv4 address.
+- `RATE_LIMIT_FACTOR` (default 1) multiplies each count. The e2e run sets 1000
+  (`tests/e2e/limits.ts`), because all its requests come from 127.0.0.1. The API tests set low
+  limits with `tests/api/limits.py`.
+
+### The address of the client
+
+The browser never calls the API. The web app calls the API from the server, with the server
+actions `logIn`, `signUp` (`lib/authPost.ts`), `recordDonation` and `reportCampaign`, and the
+editor actions in `lib/ownPost.ts`, `lib/ownDraftActions.ts` and `lib/ownUpdateActions.ts`. Without help,
+the API sees the address of the web server for each user. Thus:
+
+1. The web server takes the address of the browser from the last `X-Forwarded-For` entry
+   (`apps/web/lib/clientHeaders.ts`). On Cloud Run, the Google front end adds this entry; a client
+   can write only the entries before it. `next start` sets the header when it is missing.
+2. The web server sends `X-Client-Address` and `X-Web-Server-Proof` to the API.
+3. The API accepts `X-Client-Address` only when `X-Web-Server-Proof` is equal to its environment
+   variable `WEB_SERVER_PROOF`. Else it uses the address of the direct client: on Cloud Run
+   (`K_SERVICE` is set) the last `X-Forwarded-For` entry, elsewhere the socket address.
+
+The API compares the value in constant time (`hmac.compare_digest`). No log, error or answer
+shows the value. The tests and the e2e run make a new random value at each run.
+
+### Staging before and after step 13
+
+Both Cloud Run services get `WEB_SERVER_PROOF` from version 1 of the Secret Manager secret
+`pawkind-web-server-proof` (`docs/deploy.md`, step 13), only when the repo variable
+`WEB_SERVER_PROOF_EXISTS` is `true`.
+
+- Before step 13: the deploy works as before and does not fail. The API has no value, so it
+  ignores each `X-Client-Address` header. It counts all users of the web app as one client (the
+  address of the web server). All users then share each limit, for example 60 donations in
+  10 minutes for all users together. A direct client of the API still has its own count.
+- After step 13 and the next deploy: the API counts each user of the web app with the address of
+  that user.
+
+Locally, without the value, all requests come from one address.
+
+## Duplicate checks (B-33)
+
+The review queue of the moderator marks a campaign as a "Possible duplicate" ("Mungkin pendua"),
+with the reason and the name, shelter and status of the other campaign. The mark only helps the
+moderator to compare. It never rejects, hides or blocks a campaign, and it changes no data: only
+the moderator approves or rejects (B-26).
+
+| Reason       | Rule |
+| ------------ | ---- |
+| Same story   | A story text of the campaign is the same as a story text of another campaign (any shelter, any status, any language), after the API changes each group of space characters to one space, removes the spaces at the ends and makes all letters lower case. The space characters are those of JavaScript `trim()`, also the no-break space. An empty story never matches. |
+| Same photo   | The SHA-256 of the photo file of step 1 is the same as the photo hash of another campaign. |
+
+- The API checks each campaign in the queue when the moderator opens the queue
+  (`GET /moderation/queue`, `services/api/app/moderation/duplicates.py`). Thus the result is
+  always for the data as it is now.
+- The API keeps no photo (#2715). The browser makes the SHA-256 of the original photo file
+  (`apps/web/lib/photoHash.ts`) and sends it as `photo_sha256` with the new campaign. The API
+  keeps only this hash, in `campaigns.photo_sha256`. A campaign without a hash (an old draft, or a
+  browser that cannot make it) has no photo check.
+- Only an exact copy matches: a photo that is changed (cut, resized or saved again) has another
+  hash. The evidence file is not compared.
+
+## Malicious input (B-33)
+
+The API tests `services/api/tests/api/test_b33_malicious_*.py` send SQL injection text, script
+text, control characters, a NUL character and very large text to each text input of the API: the
+request bodies, the path ids, the search and the filters, the `Idempotency-Key` header and the
+session cookie. Each test proves that the API refuses the input with a clear 4xx, or keeps the
+text exactly; that no other data changes (a snapshot of all tables before and after); and that the
+API gives no 500. The web shows all text of the API as plain text (React text nodes); the e2e test
+`tests/e2e/specs/b33/db/duplicate.spec.ts` proves that script text in the review queue never runs.

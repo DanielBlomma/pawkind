@@ -134,6 +134,40 @@ jobs:
       - name: Unit tests
         run: uv run pytest
 
+  audit:
+    name: audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Dependency audit (fails only on a critical finding)
+        run: bash tests/ci/dependency-audit.sh
+
+  secrets:
+    name: secrets
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # The full history, thus gitleaks scans each commit of the push or the pull request.
+          fetch-depth: 0
+      - name: Secret scan (gitleaks, redacted)
+        run: bash tests/ci/secret-scan.sh
+
+  # B-36: backup, restore and migration rollback on a PostgreSQL of its own (docs/security-review.md).
+  db-backup:
+    name: db-backup
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          working-directory: services/api
+          enable-cache: true
+      - run: uv sync --locked
+        working-directory: services/api
+      - name: Backup, restore and migration rollback
+        run: bash tests/ci/db-backup-restore.sh
+
   # B-86: no private model file in the git history or in the two images (tests/deploy/no-model-file.py).
   model-file:
     name: model-file

@@ -12,11 +12,14 @@ function run(command: "make" | "drop", input: object) {
   execFileSync("uv", ["run", "python", script, command], { cwd: apiDir, env, input: JSON.stringify(input), stdio: "pipe" });
 }
 
-/** A new campaign in the API database: "in_review", or "published" for a report. Give it to dropCampaign at the end. */
-export function makeCampaign(status: "in_review" | "published") {
+/**
+ * A new campaign in the API database: "in_review", or "published" for a report. Give it to dropCampaign at the end.
+ * extra: the English story and the photo hash (B-33).
+ */
+export function makeCampaign(status: "in_review" | "published", extra: { story?: string; photo?: string } = {}) {
   const end = randomUUID().slice(0, 8);
   const campaign = { slug: `e2e-b26-${end}`, name: `Eye check for Tompok ${end}`, status };
-  run("make", campaign);
+  run("make", { ...campaign, ...extra });
   return campaign;
 }
 

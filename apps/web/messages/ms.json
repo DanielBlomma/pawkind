@@ -157,6 +157,7 @@
     "confirming": "Sedang mengesahkan…",
     "confirmError": "Kami tidak dapat mengesahkan derma ini kerana pelayar ini tidak membenarkan demo menyimpan resit. Cuba lagi.",
     "apiRejected": "Kami tidak dapat merekodkan derma ini. Tiada wang berpindah. Kembali ke jumlah dan cuba lagi.",
+    "apiTooMany": "Terlalu banyak derma dalam masa yang singkat. Tiada wang berpindah. Tunggu, dan cuba lagi kemudian.",
     "apiUnavailable": "Kami tidak dapat menghubungi pelayan demo sekarang. Tiada wang berpindah. Cuba lagi, atau kembali ke jumlah.",
     "receiptPageTitle": "Resit simulasi",
     "receiptTitle": "Terima kasih atas derma anda",
@@ -412,6 +413,10 @@
     "error": {
       "title": "Kami tidak dapat mendapatkan draf AI sekarang",
       "text": "PawKind tidak menjawab. Anda melihat draf templat, dengan fakta yang anda masukkan. Anda boleh menyuntingnya sekarang."
+    },
+    "tooMany": {
+      "title": "Terlalu banyak draf AI dalam masa yang singkat",
+      "text": "Anda melihat draf templat, dengan fakta yang anda masukkan. Anda boleh menyuntingnya sekarang. Tunggu, dan cuba lagi kemudian untuk draf AI."
     }
   },
   "Update": {
@@ -429,7 +434,8 @@
     "publish": "Luluskan dan terbitkan",
     "change": "Ubah berita",
     "publishError": "Kami tidak dapat menerbitkan berita, kerana pelayar ini tidak membenarkan demo menyimpannya. Cuba lagi.",
-    "publishApiError": "Kami tidak dapat menerbitkan berita ini, jadi tiada sesiapa melihatnya. Cuba lagi nanti."
+    "publishApiError": "Kami tidak dapat menerbitkan berita ini, jadi tiada sesiapa melihatnya. Cuba lagi nanti.",
+    "publishTooMany": "Terlalu banyak berita dalam masa yang singkat, jadi tiada sesiapa melihat berita ini. Teks anda masih di sini. Tunggu, dan cuba lagi kemudian."
   },
   "Discover": {
     "heroText": "Setiap kempen membayar satu keperluan yang disahkan untuk seekor haiwan — vaksin, pembedahan, perjalanan selamat ke pusat perlindungan. Anda lihat dengan tepat ke mana setiap ringgit pergi.",
@@ -494,6 +500,7 @@
     "sending": "Sedang log masuk…",
     "errorEmpty": "Masukkan e-mel dan kata laluan anda.",
     "errorWrong": "E-mel atau kata laluan salah. Semak dan cuba lagi.",
+    "errorTooMany": "Terlalu banyak cubaan log masuk. Tunggu, dan cuba lagi kemudian.",
     "errorUnavailable": "Kami tidak dapat menghubungi pelayan sekarang. Cuba lagi kemudian."
   },
   "Signup": {
@@ -510,6 +517,7 @@
     "errorShort": "Kata laluan mesti mempunyai 12 aksara atau lebih.",
     "errorTaken": "Akaun dengan e-mel ini sudah wujud. Log masuk, atau gunakan e-mel lain.",
     "errorInvalid": "Semak nama pusat perlindungan, e-mel dan kata laluan, kemudian cuba lagi.",
+    "errorTooMany": "Terlalu banyak cubaan mendaftar. Tunggu, dan cuba lagi kemudian.",
     "errorUnavailable": "Kami tidak dapat menghubungi pelayan sekarang. Cuba lagi kemudian.",
     "haveAccount": "Sudah ada akaun?",
     "logIn": "Log masuk"
@@ -554,6 +562,12 @@
     "reportsTitle": "Laporan ({count})",
     "reportLine": "{reason}, {date}",
     "noNote": "Tiada nota.",
+    "duplicateTitle": "Mungkin pendua",
+    "duplicateHint": "Bandingkan kempen ini sebelum anda membuat keputusan. Semakan ini tidak menolak kempen: hanya anda yang membuat keputusan.",
+    "duplicate": {
+      "story": "Kisah yang sama dengan: {name}, {shelter}. {status}",
+      "photo": "Foto yang sama dengan: {name}, {shelter}. {status}"
+    },
     "reasons": {
       "duplicate": "Kempen berganda",
       "photo_not_own": "Foto bukan foto pusat perlindungan sendiri",
@@ -635,12 +649,14 @@
     "send": "Hantar laporan",
     "reasonMissing": "Pilih satu sebab.",
     "done": "Terima kasih. Moderator akan menyemak laporan anda. Kempen tidak berubah sehingga itu.",
-    "failed": "Kami tidak dapat menghantar laporan. Muat semula halaman dan cuba lagi."
+    "failed": "Kami tidak dapat menghantar laporan. Muat semula halaman dan cuba lagi.",
+    "tooMany": "Terlalu banyak laporan dalam masa yang singkat. Tunggu, dan cuba lagi kemudian."
   },
   "OwnCampaign": {
     "unavailable": "PawKind tidak menjawab sekarang, jadi kami tidak dapat menyimpan perubahan anda. Teks anda masih di sini. Cuba lagi.",
     "refused": "PawKind tidak menerima perubahan ini. Kembali ke papan pemuka dan buka kempen itu semula.",
     "stale": "Versi kempen ini yang lebih baharu wujud. Pratonton kini menunjukkan versi terbaharu. Semaknya, kemudian luluskan dan terbitkannya.",
+    "tooMany": "Terlalu banyak perubahan dalam masa yang singkat, jadi kami tidak dapat menyimpan perubahan anda. Teks anda masih di sini. Tunggu, dan cuba lagi kemudian.",
     "loadError": "Maaf, kami tidak dapat menunjukkan kempen ini sekarang.",
     "notFoundText": "Pusat perlindungan anda tiada kempen dengan alamat ini."
   },

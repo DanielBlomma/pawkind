@@ -1,6 +1,7 @@
 """Test campaigns of the B-26 e2e tests in the API database. Input: JSON on stdin.
 
 "make": a complete campaign of the demo shelter with an animal image and one evidence record, in the given status.
+Optional: "story" (the English story) and "photo" (the photo hash of B-33).
 "drop": the campaign and each record that belongs to it.
 """
 
@@ -38,8 +39,9 @@ def make() -> None:
             name=local(data["name"]),
             purpose=local("Pays for an eye check."),
             verification=local("A vet letter (demo)"),
-            story=local("Tompok is a young cat."),
+            story=local(data.get("story", "Tompok is a young cat.")),
             target_amount=300,
+            photo_sha256=data.get("photo"),
         )
         session.add(campaign)
         session.flush()

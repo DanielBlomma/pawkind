@@ -343,7 +343,7 @@ Go to **Settings → Branches** (or **Settings → Rules → Rulesets**) and add
 1. Require a pull request before merging.
 2. Require 1 approval.
 3. Dismiss stale pull request approvals when new commits are pushed.
-4. Require status checks to pass before merging. Select the checks `web`, `api`, `workflows`, `ml` and `model-file`.
+4. Require status checks to pass before merging. Select the checks `web`, `api`, `workflows`, `ml`, `model-file`, `audit`, `secrets` and `db-backup`.
    GitHub shows the checks after the CI has run one time.
 5. Require branches to be up to date before merging.
 6. Require conversation resolution before merging.

@@ -3,6 +3,7 @@ import { vi } from "vitest";
 const mocks = vi.hoisted(() => ({ push: vi.fn(), read: vi.fn<(file: File) => Promise<string>>() }));
 vi.mock("next/navigation", async (original) => ({ ...(await original<object>()), useRouter: () => mocks }));
 vi.mock("../../lib/photoDataUrl", () => ({ photoDataUrl: mocks.read }));
+vi.mock("../../lib/photoHash", () => ({ photoSha256: async () => "hash" }));
 
 import { fireEvent, screen } from "@testing-library/react";
 import { expect, test } from "vitest";
@@ -28,6 +29,6 @@ test.each(["en", "ms"] as const)("in %s, step 3 shows the photo and all facts, a
   expect(mocks.push).toHaveBeenCalledWith(`/${locale}/shelters/demo`);
   const stored = parseNewCampaigns(sessionStorage.getItem(newCampaignsKey));
   expect(stored).toHaveLength(1);
-  expect(stored[0]).toMatchObject({ animalName: "Bobby", species: "dog", age: "", target: 1500, evidenceName: "estimate.pdf" });
+  expect(stored[0]).toMatchObject({ animalName: "Bobby", species: "dog", age: "", target: 1500, evidenceName: "estimate.pdf", photoSha256: "hash" });
   expect(JSON.stringify(stored)).not.toContain("%PDF");
 });

@@ -83,6 +83,8 @@ jobs:
         env:
           # "true" when Daniel made the secret gemini-api-key (docs/deploy.md, B-81).
           GEMINI_SECRET_EXISTS: ${{ vars.GEMINI_SECRET_EXISTS }}
+          # "true" when Daniel made pawkind-web-server-proof in Secret Manager (docs/deploy.md, step 13, B-33).
+          WEB_SERVER_PROOF_EXISTS: ${{ vars.WEB_SERVER_PROOF_EXISTS }}
         run: |
           registry="$REGION-docker.pkg.dev/$PROJECT_ID/pawkind"
           connection="$PROJECT_ID:$REGION:pawkind-staging"
@@ -101,6 +103,11 @@ jobs:
               echo "API_SM_REFS=PGPASSWORD=pawkind-db-password:latest,GEMINI_API_KEY=gemini-api-key:latest"
             else
               echo "API_SM_REFS=PGPASSWORD=pawkind-db-password:latest"
+            fi
+            # The web app sends the browser address to the API with this shared value, for the rate limits (B-33).
+            # Without it, the API counts all requests of the web app as one client.
+            if [ "$WEB_SERVER_PROOF_EXISTS" = true ]; then
+              echo "PROOF_REF=WEB_SERVER_PROOF=pawkind-web-server-proof:1"
             fi
           } >> "$GITHUB_ENV"
       - if: steps.newest.outputs.deploy == 'true'
@@ -135,14 +142,17 @@ jobs:
           --service-account "$RUN_ACCOUNT" --allow-unauthenticated --min-instances 0 --max-instances 1
           --set-cloudsql-instances "$SQL_CONNECTION"
           --set-env-vars "$DB_ENV,MEDIA_STORAGE=gcs,MEDIA_BUCKET=$PROJECT_ID-media$API_MODEL_ENV" $API_MODEL_FLAGS
-          --set-secrets "$API_SM_REFS"
+          --set-secrets "$API_SM_REFS${PROOF_REF:+,$PROOF_REF}"
       - if: steps.newest.outputs.deploy == 'true'
         name: Deploy the web app
         run: |
           api_url=$(gcloud run services describe pawkind-api --region "$REGION" --format 'value(status.url)')
+          # The web app gets the Secret Manager ref of step 13 only when it exists; else it gets none.
+          web_refs=(--clear-secrets)
+          if [ -n "${PROOF_REF:-}" ]; then web_refs=(--set-secrets "$PROOF_REF"); fi
           gcloud run deploy pawkind-web --region "$REGION" --image "$WEB_IMAGE" \
             --service-account "$RUN_ACCOUNT" --allow-unauthenticated --min-instances 0 --max-instances 2 \
-            --set-env-vars "API_URL=$api_url"
+            --set-env-vars "API_URL=$api_url" "${web_refs[@]}"
           web_url=$(gcloud run services describe pawkind-web --region "$REGION" --format 'value(status.url)')
           echo "API_URL=$api_url" >> "$GITHUB_ENV"
           echo "WEB_URL=$web_url" >> "$GITHUB_ENV"
