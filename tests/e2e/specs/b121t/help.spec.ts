@@ -13,7 +13,10 @@ for (const width of [1280, 390]) {
       // The header has no Settings link and no menu button that can hide one.
       const banner = page.getByRole("banner");
       await expect(banner.getByRole("link", { name: words[locale].link, exact: true })).toHaveCount(0);
-      await expect(banner.locator(`a[href^="/${locale}/settings"]`)).toHaveCount(0);
+      // Each header link resolved to a URL: none is the Settings page, also with another name or an absolute URL.
+      const urls = await banner.locator("a").evaluateAll((links) => links.map((link) => (link as HTMLAnchorElement).href));
+      const settings = new URL(`/${locale}/settings`, page.url()).href;
+      expect(urls.map((url) => new URL(new URL(url).pathname, url).href)).not.toContain(settings);
       await expect(banner.getByRole("button")).toHaveCount(0);
       await page.screenshot({ path: `../../.orkestern/bevis/k1-${locale}-${width}.png`, fullPage: true });
       const link = page.getByRole("contentinfo").getByRole("link", { name: words[locale].link, exact: true });

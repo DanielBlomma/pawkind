@@ -25,5 +25,5 @@ export async function checkHelp(page: Page, locale: "en" | "ms") {
   await expect(paragraph).toBeVisible();
   const text = await paragraph.innerText();
   expect(text.split(/(?<=\.) /)[0]).toBe(words[locale].first);
-  for (const old of [...words[locale].old, words[other].first]) expect(text).not.toContain(old);
+  for (const old of [...words.en.old, ...words.ms.old, words[other].first]) expect(text).not.toContain(old);
 }

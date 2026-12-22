@@ -22,12 +22,14 @@ test.each(["en", "ms"] as const)("in %s, Help says that the Settings link is in 
   const { Help, Nav } = messages[locale];
   const heading = within(screen.getByRole("main")).getByRole("heading", { level: 2, name: Help.settingsTitle });
   const text = heading.nextElementSibling?.textContent ?? "";
-  expect(text).not.toContain(words[locale].menu);
+  for (const { menu } of Object.values(words)) expect(text).not.toContain(menu);
   expect(text.split(/(?<=\.) /)[0]).toBe(words[locale].first);
   const footer = screen.getByRole("contentinfo");
   expect(within(footer).getByRole("link", { name: Nav.settings })).toBeDefined();
   const banner = screen.getByRole("banner");
   expect(within(banner).queryByRole("link", { name: Nav.settings })).toBeNull();
-  const paths = within(banner).queryAllByRole("link").map((link) => link.getAttribute("href"));
-  expect(paths).not.toContain(`/${locale}/settings`);
+  // Each header link resolved to a URL: none is the Settings page, also with another name or an absolute URL.
+  const settings = new URL(`/${locale}/settings`, location.href).href;
+  const urls = within(banner).queryAllByRole("link").map((link) => new URL(link.getAttribute("href") ?? "", location.href));
+  expect(urls.map(({ origin, pathname }) => new URL(pathname, origin).href)).not.toContain(settings);
 });
