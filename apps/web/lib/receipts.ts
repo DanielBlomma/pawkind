@@ -12,6 +12,8 @@ export interface Receipt {
   amount: number;
   /** The local date of the donation, as YYYY-MM-DD. */
   date: string;
+  /** The proof of this tab for a claim into a donor account (B-119, lib/claimToken.ts). */
+  claimToken?: string;
 }
 
 export const receiptsKey = "pawkind-receipts";

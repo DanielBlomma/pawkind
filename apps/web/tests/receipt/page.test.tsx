@@ -24,6 +24,7 @@ test.each(pageCases)("in $locale, the receipt shows the rows, Simulated, the nex
   expect(screen.getByRole("link", { name: c.sponsor }).getAttribute("href")).toBe(`/${c.locale}/campaigns/milo-vaccines/sponsor`);
   const hrefs = c.links.map((name) => screen.getByRole("link", { name }).getAttribute("href"));
   expect(hrefs).toEqual([`/${c.locale}/campaigns/milo-vaccines`, `/${c.locale}`]);
-  // jsdom has no Web Share API, so Share gives Copy link.
-  expect(screen.getAllByRole("button")).toEqual([follow, screen.getByRole("button", { name: c.copy })]);
+  // jsdom has no Web Share API, so Share gives Copy link. The donor account part ends with its button (B-119).
+  const buttons = [follow, ...[c.copy, c.account].map((name) => screen.getByRole("button", { name }))];
+  expect(screen.getAllByRole("button")).toEqual(buttons);
 });

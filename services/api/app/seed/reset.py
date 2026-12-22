@@ -2,6 +2,8 @@
 
 The prototype adds a record for each simulated donation and each simulated sponsorship. These
 records have is_demo = false. The command deletes them and keeps the demo fixtures of the seed.
+It also deletes each donor account (B-119) with its follows and sessions, so that no email of a
+test person stays. The output does not change, because the usability kit reads it.
 The raised amount of a campaign is the sum of its donations, thus it is the seed value again.
 The published demo campaigns get the published times of the seed again, so the label "New"
 (B-73) shows on the same demo campaigns after each reset.
@@ -14,7 +16,7 @@ from psycopg.errors import UndefinedTable
 from sqlalchemy import Connection, create_engine, delete, update
 from sqlalchemy.exc import ProgrammingError
 
-from app.db.models import Campaign, DonationSimulation, SponsorPreference
+from app.db.models import Campaign, DonationSimulation, Donor, SponsorPreference
 from app.db.settings import database_url
 from app.seed import demo_id, demo_published_at, load_fixtures
 
@@ -45,6 +47,7 @@ def main() -> None:
             sponsorships = connection.execute(
                 delete(SponsorPreference).where(SponsorPreference.is_demo.is_(False))
             ).rowcount
+            connection.execute(delete(Donor).where(Donor.is_demo.is_(False)))
             restore_published_times(connection)
     except ProgrammingError as error:
         if not isinstance(error.orig, UndefinedTable):

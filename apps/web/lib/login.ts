@@ -20,8 +20,11 @@ export async function logIn(email: string, password: string): Promise<LoginResul
   return { error: result === 401 || result === 422 ? "wrong" : "unavailable" };
 }
 
-/** Ends the session in the API, removes the cookie and opens "For shelters". */
-export async function logOut(): Promise<void> {
+/**
+ * Ends the session in the API, removes the cookie and opens "For shelters", or Discover for a donor (B-119). Only the
+ * value true opens Discover: a form without a bound value gives its FormData.
+ */
+export async function logOut(toDiscover?: unknown): Promise<void> {
   const headers = await sessionHeaders();
   if (headers) {
     const init = { method: "POST", headers, cache: "no-store", signal: AbortSignal.timeout(timeoutMs) } as const;
@@ -29,5 +32,5 @@ export async function logOut(): Promise<void> {
     await fetch(`${process.env.API_URL}/auth/logout`, init).catch(() => null);
   }
   (await cookies()).delete(sessionCookie);
-  redirect({ href: "/shelters", locale: await getLocale() });
+  redirect({ href: toDiscover === true ? "/" : "/shelters", locale: await getLocale() });
 }

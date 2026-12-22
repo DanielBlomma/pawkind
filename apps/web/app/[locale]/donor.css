@@ -1,0 +1,60 @@
+/* The donor account (B-119): the part of the receipt and the page "My animals", in the card style of Discover. */
+.donor-account {
+  margin-block: var(--pk-space-4);
+}
+
+.donor-done .pk-status .pk-button {
+  margin-block-start: var(--pk-space-2);
+}
+
+.donor-section {
+  margin-block: var(--pk-space-5);
+}
+
+.donor-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  gap: var(--pk-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.donor-item {
+  padding: var(--pk-space-3);
+  border-radius: 1.25rem;
+  background: var(--pk-color-surface-raised);
+  overflow-wrap: anywhere;
+  box-shadow:
+    rgba(16, 36, 27, 0.06) 0 1px 2px,
+    rgba(16, 36, 27, 0.35) 0 18px 40px -24px;
+}
+
+/* The high-contrast theme has white cards on white, so a black border gives each card a visible edge. */
+[data-theme="high-contrast"] .donor-item {
+  border: 1px solid var(--pk-color-border);
+}
+
+.donor-item > * {
+  margin-block: 0 var(--pk-space-2);
+}
+
+.donor-item h3 {
+  margin-block-end: var(--pk-space-2);
+}
+
+/* A link alone in a heading: a touch target of 44 CSS px or more. */
+.donor-item h3 .pk-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--pk-min-target);
+}
+
+.donor-update-title {
+  font-weight: 700;
+}
+
+.donor-item .campaign-updates > li {
+  padding-block: 0;
+  border: 0;
+}

@@ -7,7 +7,10 @@ from app.main import app
 from tests.api.isolation import routes
 
 DOC = Path(__file__).resolve().parents[4] / "docs" / "authz.md"
-HEADER = "| Endpoint | No login (donor, sponsor) | Shelter member of shelter A | Moderator |"
+HEADER = (
+    "| Endpoint | No login (donor, sponsor) | Shelter member of shelter A | Moderator"
+    " | Donor account |"
+)
 
 
 def matrix() -> list[list[str]]:
@@ -32,4 +35,4 @@ def test_each_row_gives_the_access_of_each_role() -> None:
     rows = matrix()
     assert len(rows) >= len(endpoints())
     for row in rows:
-        assert len(row) == 4 and all(row), row
+        assert len(row) == 5 and all(row), row

@@ -1,10 +1,10 @@
 "use client";
 
-import { Button, StatusMessage } from "@pawkind/design-system";
 import { useTranslations } from "next-intl";
 import { useState, useSyncExternalStore } from "react";
 
 import { followsEvent, isFollowing, readStoredFollows, toggleFollow } from "../lib/follows";
+import { FollowToggle } from "./FollowToggle";
 
 function subscribe(onChange: () => void) {
   window.addEventListener(followsEvent, onChange);
@@ -15,11 +15,10 @@ function subscribe(onChange: () => void) {
   };
 }
 
-/** The Follow toggle of the receipt. The state shows as text and a tick, not by colour alone. */
+/** Follow without login: the browser keeps the animal ids in localStorage (#2214). */
 export function FollowButton({ animalId, animal }: { animalId: string; animal: string }) {
   const t = useTranslations("Donate");
   const stored = useSyncExternalStore(subscribe, readStoredFollows, () => null);
-  const following = isFollowing(stored, animalId);
   const [failed, setFailed] = useState(false);
 
   function onClick() {
@@ -31,21 +30,13 @@ export function FollowButton({ animalId, animal }: { animalId: string; animal: s
     }
   }
 
+  const following = isFollowing(stored, animalId);
   return (
-    <div className="donate-follow">
-      {failed ? <StatusMessage tone="danger" title={t("followError")} className="donate-error" /> : null}
-      <Button variant="secondary" aria-pressed={following} onClick={onClick}>
-        {following ? (
-          <>
-            <span aria-hidden="true">✓ </span>
-            {t("following")}
-          </>
-        ) : (
-          t("follow")
-        )}
-      </Button>
-      {/* Always on the page, so a screen reader says the new text after a push. */}
-      <p role="status">{following ? t("followingText", { animal }) : ""}</p>
-    </div>
+    <FollowToggle
+      following={following}
+      followingText={t("followingText", { animal })}
+      error={failed ? t("followError") : null}
+      onClick={onClick}
+    />
   );
 }

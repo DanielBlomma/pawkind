@@ -37,6 +37,9 @@ def test_the_donation_table_has_only_ids_the_amount_the_demo_flag_and_the_time(
         "idempotency_key": "uuid",
         # B-120: the simulated payment method. A CHECK allows only 'duitnow_qr' and 'card'.
         "method": "character varying",
+        # B-119: the link to the donor account and a hash of the claim token, no free text.
+        "donor_id": "uuid",
+        "claim_token_hash": "uuid",
     }
     others = {name: kind for name, kind in columns.items() if name != "method"}
     assert not TEXT_TYPES & set(others.values())

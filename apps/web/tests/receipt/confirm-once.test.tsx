@@ -22,13 +22,14 @@ test.each(["duitnow_qr", "card"] as const)("%s: two clicks send one request; the
   fireEvent.click(confirmButton("Confirming…"));
   fireEvent.submit(confirmButton("Confirming…").closest("form")!);
   expect(mocks.record).toHaveBeenCalledTimes(1);
-  expect(mocks.record).toHaveBeenCalledWith("milo-vaccines", 20, method, keyInUrl(), expect.any(String));
+  const any = expect.any(String);
+  expect(mocks.record).toHaveBeenCalledWith("milo-vaccines", 20, method, keyInUrl(), any, any);
   expect(window.location.search).toMatch(new RegExp(`^\\?amount=20&method=${method}&key=[0-9a-f-]{36}$`));
   expect(confirmButton("Confirming…").getAttribute("aria-disabled")).toBe("true");
 
   await act(async () => answer(ok));
-  const { reference, campaignId, amount } = apiReceipt;
-  expect(storedReceipts()).toEqual([{ reference, campaignId, amount, date: localDate(new Date(apiReceipt.createdAt)) }]);
+  const { createdAt, ...kept } = apiReceipt;
+  expect(storedReceipts()).toEqual([{ ...kept, date: localDate(new Date(createdAt)), claimToken: any }]);
   expect(mocks.replace).toHaveBeenCalledTimes(1);
   expect(mocks.replace).toHaveBeenCalledWith(`/en/campaigns/milo-vaccines/donate/receipt?ref=${apiReceipt.reference}`);
 });
