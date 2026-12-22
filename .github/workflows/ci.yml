@@ -133,3 +133,22 @@ jobs:
         run: uv run ruff format --check
       - name: Unit tests
         run: uv run pytest
+
+  audit:
+    name: audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Dependency audit (fails only on a critical finding)
+        run: bash tests/ci/dependency-audit.sh
+
+  secrets:
+    name: secrets
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # The full history, thus gitleaks scans each commit of the push or the pull request.
+          fetch-depth: 0
+      - name: Secret scan (gitleaks, redacted)
+        run: bash tests/ci/secret-scan.sh
