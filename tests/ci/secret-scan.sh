@@ -11,8 +11,9 @@ if docker run --rm -v "$PWD:/repo:ro" "$image" git /repo --log-opts="HEAD --diff
 then echo "ok   no secret in the commits of HEAD"
 else echo "FAIL gitleaks found a secret in the commits of HEAD"; status=1; fi
 # The tracked files go as a tar stream, because the Docker daemon cannot see each folder of the host.
-if git ls-files -z | tar --null -T - -cf - | docker run -i --rm -v "$PWD:/repo:ro" --entrypoint sh "$image" -c \
-  "mkdir /scan && tar -xf - -C /scan && gitleaks dir /scan ${opts[*]}" >/dev/null 2>&1
+# The group has no output, because a tar error can also show a file name.
+if { git ls-files -z | tar --null -T - -cf - | docker run -i --rm -v "$PWD:/repo:ro" --entrypoint sh "$image" -c \
+  "mkdir /scan && tar -xf - -C /scan && gitleaks dir /scan ${opts[*]}"; } >/dev/null 2>&1
 then echo "ok   no secret in the tracked files"
-else echo "FAIL gitleaks found a secret in the tracked files"; status=1; fi
+else echo "FAIL gitleaks found a secret in the tracked files, or the scan of the files did not work"; status=1; fi
 exit $status
