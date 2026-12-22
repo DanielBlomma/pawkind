@@ -526,8 +526,9 @@
     "intro": "Kakitangan pusat perlindungan log masuk untuk melihat papan pemuka pusat perlindungan mereka. Pusat perlindungan baharu boleh mendaftar.",
     "signUp": "Daftar",
     "logIn": "Log masuk",
-    "demoText": "Tiada akaun? Cuba papan pemuka pusat perlindungan demo. Anda tidak perlu log masuk.",
-    "tryDemo": "Cuba pusat perlindungan demo"
+    "demoText": "Tiada akaun? Cuba papan pemuka pusat perlindungan demo, atau barisan semakan moderator. Anda tidak perlu log masuk.",
+    "tryDemo": "Cuba pusat perlindungan demo",
+    "tryModerator": "Cuba sebagai moderator"
   },
   "Moderation": {
     "title": "Barisan semakan",
@@ -639,6 +640,24 @@
       "reason": "Sebab",
       "at": "{date}, {time} (waktu Malaysia)"
     }
+  },
+  "ModerationDemo": {
+    "intro": "Ini ialah demo barisan semakan. Luluskan atau tolak item demo untuk melihat cara PawKind menyemak pusat perlindungan dan kempen baharu. Keputusan anda kekal dalam tab pelayar ini sahaja dan tidak mengubah data sebenar. Muat semula halaman untuk memulakan demo semula.",
+    "newShelter": "Penang Whisker Rescue",
+    "review": {
+      "name": "Pembedahan mata untuk Comel",
+      "purpose": "Pembedahan untuk menyelamatkan mata kiri Comel, dan ubat selama dua minggu selepas itu.",
+      "verification": "Sebut harga daripada doktor haiwan, bertarikh 10 Disember 2026.",
+      "story": "Comel datang kepada kami dengan jangkitan mata yang teruk. Doktor haiwan berkata pembedahan boleh menyelamatkan matanya."
+    },
+    "reported": {
+      "name": "Makanan untuk Lucky dan kawan-kawannya",
+      "purpose": "Makanan kering untuk 12 ekor anjing selama tiga bulan.",
+      "verification": "Resit kedai haiwan untuk tiga bulan yang lalu.",
+      "story": "Lucky tinggal bersama 11 ekor anjing lain di pusat perlindungan kami. Mereka makan 60 kg makanan setiap bulan."
+    },
+    "reportNote": "Foto yang sama ada pada kutipan dana lain.",
+    "flaggedReason": "Banyak halaman derma dalam beberapa saat, tanpa jeda antara klik."
   },
   "Report": {
     "open": "Laporkan kempen ini",
