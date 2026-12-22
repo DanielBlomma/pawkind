@@ -5,8 +5,7 @@ from fastapi import APIRouter, BackgroundTasks, Depends, Header, HTTPException, 
 from sqlalchemy.orm import Session
 
 from app import rate_limit
-from app.auth import sessions
-from app.auth.schemas import Me
+from app.auth.scope import CurrentMe
 from app.campaigns.schemas import ErrorOut
 from app.db.session import get_session
 from app.donations import queries
@@ -27,14 +26,6 @@ IdempotencyKey = Annotated[
 ]
 
 
-def me_of_request(session: Session, request: Request) -> Me | None:
-    """The account of the session cookie, or None. The cookie is not a parameter of the OpenAPI
-    schema, because the donation needs no login (#2215).
-    """
-    token = request.cookies.get(sessions.COOKIE)
-    return sessions.me_of(session, token) if token else None
-
-
 @router.post(
     "",
     status_code=201,
@@ -53,6 +44,7 @@ def donate(
     session: SessionDep,
     request: Request,
     background: BackgroundTasks,
+    me: CurrentMe,
 ) -> Receipt:
     """Record one simulated donation. No money moves.
 
@@ -66,9 +58,10 @@ def donate(
     campaign = queries.published_campaign(session, body.campaign_id)
     if campaign is None:
         raise HTTPException(status_code=404, detail="Campaign not found")
-    claim, donor = claim_hash(body.claim_token), donor_of(session, me_of_request(session, request))
-    links = {"donor_id": donor, "claim_token_hash": claim}
-    donation, added = queries.record(session, campaign, body.amount, key, body.method, links)
+    claim, donor = claim_hash(body.claim_token), donor_of(session, me)
+    donation, added = queries.record(
+        session, campaign, body.amount, key, body.method, donor_id=donor, claim_token_hash=claim
+    )
     same = (donation.campaign_id, donation.amount, donation.method, donation.claim_token_hash)
     if same + (donation.donor_id,) != (campaign.id, body.amount, body.method, claim, donor):
         raise HTTPException(status_code=409, detail="Idempotency-Key used for another donation")
