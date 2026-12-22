@@ -7,8 +7,7 @@ import { HowItWorks } from "../../components/discover/HowItWorks";
 import { JoinCards } from "../../components/discover/JoinCards";
 import { StoryChapter } from "../../components/discover/StoryChapter";
 import type { Locale } from "../../i18n/routing";
-import { fetchCampaigns } from "../../lib/campaignApi";
-import { noFilters } from "../../lib/campaigns";
+import { discoverCampaigns } from "../../lib/discoverCampaigns";
 import { pageMetadata } from "../../lib/pageTitle";
 
 interface Props {
@@ -23,7 +22,7 @@ export function generateMetadata({ params }: Props) {
 export default async function LocalePage({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const list = await fetchCampaigns(noFilters, locale as Locale);
+  const list = await discoverCampaigns(locale as Locale);
   return (
     <div className="discover">
       <DiscoverHero list={list} />

@@ -13,7 +13,7 @@ import re
 import numpy as np
 import pandas as pd
 import pytest
-from notebook02_data import FLAGS, cell_text, copy_project, errors, execute
+from notebook02_data import FLAGS, ROOT, cell_text, copy_project, errors, execute
 from photo_notebook_data import (
     MODELS,
     PHOTO,
@@ -27,7 +27,7 @@ from photo_notebook_data import (
 from PIL import Image
 from test_baselines_notebook import numpy_predictions
 
-from photo_model import predict_from_file
+from photo_model import ModelFileError, load_model, predict_from_file
 
 WEIGHTS = "ml/models/photo-ridge-1.0.0.weights.json"
 
@@ -114,7 +114,7 @@ def test_k1_alpha_comes_from_validation_and_the_model_from_train_only(runs):
     alpha = np.logspace(-2, 5, 15)[int(np.argmin(val_rmse))]
     text = cell_text(run["nb03"], "pick_alpha(")
     assert f"Selected alpha (lowest validation RMSE): {alpha:g}" in text
-    weights = json.loads((run["repo"] / WEIGHTS).read_text())
+    weights = load_model(run["repo"] / WEIGHTS)
     mean, std, coef, b = ridge_fit(x[tr], y[tr], alpha)
     assert weights["coef"] == pytest.approx(coef.tolist(), rel=1e-6, abs=1e-9)
     assert weights["mean"] == pytest.approx(mean.tolist())
@@ -227,7 +227,9 @@ def test_k4_the_manifest_and_the_output_record_the_version_and_the_hash(runs, na
 
 
 def test_k4_a_missing_model_file_gives_an_error_with_the_file_name(tmp_path):
-    with pytest.raises(FileNotFoundError, match="photo-ridge-1.0.0.weights.json"):
+    (tmp_path / "manifest.json").write_bytes((ROOT / "ml/models/manifest.json").read_bytes())
+    missing = re.escape("photo-ridge-1.0.0.weights.json is missing")
+    with pytest.raises(ModelFileError, match=missing):
         predict_from_file(tmp_path / "photo-ridge-1.0.0.weights.json", np.zeros((1, 8)))
 
 

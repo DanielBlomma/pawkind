@@ -39,8 +39,11 @@
   gap: 0.5rem;
 }
 
-.card-labels .extra-help-label {
+.card-labels .campaign-labels {
   margin: 0;
+}
+
+.card-labels .campaign-label {
   background: var(--pk-color-surface-raised);
 }
 

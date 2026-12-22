@@ -1,7 +1,6 @@
 import { useTranslations } from "next-intl";
 
-import { Link } from "../../i18n/navigation";
-import { OtherLanguageLink } from "./OtherLanguageLink";
+import { FooterNav } from "./FooterNav";
 
 /**
  * The footer of each page, ported from the bottom row of the artifact footer: the copyright, the demo notice, and
@@ -14,23 +13,7 @@ export function SiteFooter() {
       <div className="shell-footer-bar">
         <p>{t("Footer.copyright")}</p>
         <p>{t("Footer.text")}</p>
-        <nav aria-label={t("Footer.nav")}>
-          <ul className="shell-footer-list">
-            <li>
-              <Link href="/help" className="shell-link">
-                {t("Nav.help")}
-              </Link>
-            </li>
-            <li>
-              <Link href="/settings" className="shell-link">
-                {t("Nav.settings")}
-              </Link>
-            </li>
-            <li>
-              <OtherLanguageLink />
-            </li>
-          </ul>
-        </nav>
+        <FooterNav />
       </div>
     </footer>
   );
