@@ -1,4 +1,4 @@
-/** In a blank page (no imports): the RGBA pixels of each PNG picture. */
+/** In the browser (no imports): the RGBA pixels of each PNG picture. */
 export async function rgba(sources: string[]) {
   const all = [];
   for (const source of sources) {

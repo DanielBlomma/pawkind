@@ -21,9 +21,7 @@ export async function expectSeenOutline(page: Page, name: string) {
   await page.evaluate(outline, "transparent");
   const hidden = await shot();
   await page.evaluate(outline, "");
-  const blank = await page.context().newPage();
-  const [a, b] = await blank.evaluate(rgba, [seen, hidden]);
-  await blank.close();
+  const [a, b] = await page.evaluate(rgba, [seen, hidden]);
   let changed = 0;
   for (let i = 0; i < a.length; i += 4) {
     const rgb = (p: number[]) => `rgb(${p[i]}, ${p[i + 1]}, ${p[i + 2]})`;
