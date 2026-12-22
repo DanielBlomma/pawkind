@@ -4,6 +4,7 @@ import type { Page } from "@playwright/test";
 export type PageHelpers = {
   background: (start: Element | null) => string;
   name: (element: Element) => string;
+  textKind: (element: Element, style: CSSStyleDeclaration) => "text" | "large-text" | "";
   value: (element: Element) => string | undefined;
 };
 
@@ -21,6 +22,14 @@ export function installHelpers(page: Page) {
       },
       name: (element) =>
         `${element.tagName.toLowerCase()}.${element.getAttribute("class") ?? ""} "${element.textContent?.trim().slice(0, 30)}"`,
+      // The kind of the own text of the element, or "".
+      textKind: (element, style) => {
+        let text = false;
+        for (const node of element.childNodes) text ||= node.nodeType === Node.TEXT_NODE && !!node.textContent?.trim();
+        const size = parseFloat(style.fontSize);
+        const large = size >= 24 || (size >= 18.66 && Number(style.fontWeight) >= 700);
+        return text ? (large ? "large-text" : "text") : "";
+      },
       // The value of a text field and the selected option of a select are text too.
       value: (element) =>
         element instanceof HTMLInputElement && !["checkbox", "radio", "hidden"].includes(element.type)

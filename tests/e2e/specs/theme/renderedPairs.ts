@@ -1,33 +1,34 @@
 import type { Page } from "@playwright/test";
 
 import { installHelpers, type PageHelpers } from "./pageHelpers";
+import { installPaintHelpers, type PaintHelpers } from "./paintHelpers";
+import { installShapePairs, type ShapePairs } from "./shapePairs";
 
 type Kind = "text" | "large-text" | "ui";
+type Helpers = { pkHelpers: PageHelpers; pkPaints: PaintHelpers; pkShapes: ShapePairs };
 
-/** Each visible text, icon and border with its colour and the colour of the first background behind it. */
+/** Each visible text, svg shape paint and border with its colour and the colour that the browser paints behind it. */
 export async function renderedPairs(page: Page) {
-  await installHelpers(page);
+  for (const install of [installHelpers, installPaintHelpers, installShapePairs]) await install(page);
   return page.evaluate(() => {
-    const { background, name, value } = (window as unknown as { pkHelpers: PageHelpers }).pkHelpers;
+    const { pkHelpers, pkPaints, pkShapes } = window as unknown as Helpers;
+    const { background, name, textKind, value } = pkHelpers;
     const found: { kind: Kind; foreground: string; background: string; where: string }[] = [];
-    const add = (kind: Kind, foreground: string, element: Element, behind: Element | null) =>
-      found.push({ kind, foreground, background: background(behind), where: name(element) });
+    const add = (kind: Kind, foreground: string, element: Element, behind: string) =>
+      found.push({ kind, foreground, background: behind, where: name(element) });
     for (const element of document.body.querySelectorAll("*")) {
       const style = getComputedStyle(element);
       const rect = element.getBoundingClientRect();
-      if (rect.width < 2 || rect.height < 2 || style.visibility === "hidden" || element.closest("[aria-hidden=true]:not(svg)")) continue;
-      if ([...element.childNodes].some((node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim())) {
-        const size = parseFloat(style.fontSize);
-        const large = size >= 24 || (size >= 18.66 && Number(style.fontWeight) >= 700);
-        add(large ? "large-text" : "text", style.color, element, element);
+      if (style.visibility === "hidden" || element.closest("[aria-hidden=true]:not(svg)")) continue;
+      if (element instanceof SVGGeometryElement) {
+        for (const [paint, behind] of pkShapes(element)) add("ui", paint, element, behind);
+        continue;
       }
-      if (value(element)?.trim()) add("text", style.color, element, element);
-      if (element.tagName === "svg") add("ui", style.color, element, element);
-      for (const side of ["Top", "Right", "Bottom", "Left"] as const) {
-        if (parseFloat(style[`border${side}Width`]) > 0 && style[`border${side}Style`] !== "none") {
-          add("ui", style[`border${side}Color`], element, element.parentElement);
-        }
-      }
+      if (rect.width < 2 || rect.height < 2) continue;
+      const kind = textKind(element, style);
+      if (kind) add(kind, style.color, element, background(element));
+      if (value(element)?.trim()) add("text", style.color, element, background(element));
+      for (const colour of pkPaints.borders(style)) add("ui", colour, element, background(element.parentElement));
     }
     return found;
   });
