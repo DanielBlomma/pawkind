@@ -1,7 +1,6 @@
 import { expect, type Page } from "@playwright/test";
 
 import { contrastRatio, type ThemeName } from "../../../../packages/design-system/src/index";
-import { blend } from "./blend";
 import { listedPair } from "./listed";
 import type { Pair } from "./pair";
 import { renderedPairs } from "./renderedPairs";
@@ -27,7 +26,7 @@ export function contrastProblems(theme: ThemeName, pairs: Pair[]) {
     const foreground = hex(pair.foreground);
     const background = hex(pair.background);
     const measured = hex(pair.measured ?? pair.background);
-    const painted = blend(foreground, measured, pair.opacity);
+    const painted = hex(pair.painted ?? pair.foreground);
     const ratio = contrastRatio(painted, measured);
     const minimum = pair.kind === "text" ? 4.5 : 3;
     const { listed, fgTokens, bgTokens } = listedPair(theme, foreground, background, pair.kind);

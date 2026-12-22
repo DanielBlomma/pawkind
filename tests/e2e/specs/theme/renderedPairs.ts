@@ -15,8 +15,8 @@ export async function renderedPairs(page: Page) {
   await installPaintHelpers(page);
   const { found, paints } = await page.evaluate(pagePairs);
   for (const paint of paints) {
-    for (const { listed, measured, opacity } of await paintBehind(page, paint)) {
-      found.push({ kind: "ui", foreground: paint.colour, background: listed, measured, opacity, where: paint.where });
+    for (const { listed, measured, painted } of await paintBehind(page, paint)) {
+      found.push({ kind: "ui", foreground: paint.colour, background: listed, measured, painted, where: paint.where });
     }
   }
   return found;

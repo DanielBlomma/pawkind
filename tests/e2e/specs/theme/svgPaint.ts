@@ -1,8 +1,8 @@
 import type { Page } from "@playwright/test";
 
 import { coveredBehind } from "./coveredBehind";
+import { decodePictures } from "./decodePictures";
 import { paintClip } from "./paintClip";
-import { paintOpacity } from "./paintOpacity";
 import { hideSvgContents, setStyle, showSvgContents } from "./svgStyle";
 
 /** A fill or a stroke of an svg shape that can paint, marked in the page with data-pk-shape, and the CSS background. */
@@ -33,6 +33,6 @@ export async function paintBehind(page: Page, paint: SvgPaint) {
     await showSvgContents(shape, hidden);
     await setStyle(shape, paint.part, value, priority);
   }
-  const opacity = await paintOpacity(shape, paint.part);
-  return (await page.evaluate(coveredBehind, { pictures, css: paint.css })).map((pair) => ({ ...pair, opacity }));
+  await page.evaluate(decodePictures, pictures);
+  return page.evaluate(coveredBehind, { css: paint.css, colour: paint.colour });
 }
