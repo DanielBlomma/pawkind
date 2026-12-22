@@ -11,8 +11,10 @@ import { hex, selectTheme } from "./themeSteps";
 export async function expectListedContrast(page: Page, theme: ThemeName) {
   await selectTheme(page, theme);
   await showSpecimens(page);
+  // The status after a submit. A review page stays as it is: its submit opens the receipt page (B-79).
   const buttons = page.locator("main form").getByRole("button");
-  if (await buttons.count()) await buttons.last().click(); // The status after a submit.
+  const review = new URL(page.url()).pathname.endsWith("/review");
+  if (!review && (await buttons.count())) await buttons.last().click();
 
   expect(contrastProblems(theme, await renderedPairs(page))).toEqual([]);
 }
