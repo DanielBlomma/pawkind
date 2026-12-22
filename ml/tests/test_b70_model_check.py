@@ -109,3 +109,14 @@ def test_a_manifest_that_is_not_a_json_object_gives_a_model_file_error(tmp_path,
     with pytest.raises(ModelFileError) as error:
         predict_from_file(path, x)
     assert str(manifest) in str(error.value)
+
+
+@pytest.mark.parametrize("constant", ["NaN", "Infinity", "-Infinity"])
+def test_a_manifest_with_a_constant_that_json_does_not_permit_is_invalid_json(tmp_path, constant):
+    x, path = checked_model(tmp_path)
+    manifest = tmp_path / "manifest.json"
+    content = json.loads(manifest.read_text()) | {"test_metrics": {"p": {"rmse": 0}}}
+    manifest.write_text(json.dumps(content).replace('"rmse": 0', f'"rmse": {constant}'))
+    with pytest.raises(ModelFileError) as error:
+        predict_from_file(path, x)
+    assert str(manifest) in str(error.value) and "invalid JSON" in str(error.value)

@@ -186,6 +186,11 @@ class ModelFileError(ValueError):
     """The photo model file is missing or does not agree with manifest.json."""
 
 
+def _refuse_constant(name: str):
+    """JSON has no NaN, Infinity or -Infinity, but json.loads accepts them."""
+    raise ValueError(f"{name} is not valid JSON")
+
+
 def read_manifest(manifest_path: Path) -> dict:
     """Return manifest.json as a dict with the fields file, sha256 and version.
 
@@ -195,8 +200,9 @@ def read_manifest(manifest_path: Path) -> dict:
     if not manifest_path.is_file():
         raise ModelFileError(f"The manifest {manifest_path} is missing")
     try:
-        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-    except (json.JSONDecodeError, UnicodeDecodeError) as error:
+        text = manifest_path.read_text(encoding="utf-8")
+        manifest = json.loads(text, parse_constant=_refuse_constant)
+    except ValueError as error:  # JSONDecodeError and UnicodeDecodeError are ValueErrors.
         raise ModelFileError(f"{manifest_path}: invalid JSON") from error
     if not isinstance(manifest, dict):
         raise ModelFileError(f"{manifest_path}: expected a JSON object")
