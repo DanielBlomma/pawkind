@@ -69,6 +69,24 @@ class AnimalRef(Strict):
     species: str
 
 
+class DuplicateRef(Strict):
+    """The other campaign of a possible duplicate. It can have any status and any shelter."""
+
+    id: str  # The slug of the campaign.
+    name: dict[str, str]
+    status: str
+    shelter: ShelterRef
+
+
+class Duplicate(Strict):
+    """A possible duplicate (B-33): the same story, or a photo with the same SHA-256. Only a mark
+    for the moderator: it never rejects, hides or blocks the campaign.
+    """
+
+    reason: Literal["story", "photo"]
+    campaign: DuplicateRef
+
+
 class QueueCampaign(Strict):
     """A campaign in review, or a published campaign with open reports, and its evidence."""
 
@@ -85,6 +103,7 @@ class QueueCampaign(Strict):
     needs_extra_help: bool  # The adoption-wait model predicts a high wait (B-71).
     evidence: list[EvidenceOut]
     reports: list[ReportOut]  # The open reports, oldest first.
+    duplicates: list[Duplicate]  # The oldest other campaign first.
 
 
 class Queue(Strict):

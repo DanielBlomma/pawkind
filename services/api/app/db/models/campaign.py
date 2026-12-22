@@ -14,13 +14,17 @@ from app.db.types import LocalText, Money
 # Only a moderator decision sets "rejected" (app/moderation/decisions.py, B-26).
 CAMPAIGN_STATUSES = ("draft", "in_review", "published", "rejected")
 STATUS_CHECK = "status IN ('draft', 'in_review', 'published', 'rejected')"
+PHOTO_CHECK = "photo_sha256 ~ '^[0-9a-f]{64}$'"
 
 
 class Campaign(TenantRecord):
     """A fundraising campaign for one animal. Only the name is required in a draft."""
 
     __tablename__ = "campaigns"
-    __table_args__ = (CheckConstraint(STATUS_CHECK, name="status_is_known"),)
+    __table_args__ = (
+        CheckConstraint(STATUS_CHECK, name="status_is_known"),
+        CheckConstraint(PHOTO_CHECK, name="photo_sha256_is_hex"),
+    )
 
     animal_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("animals.id"))
     slug: Mapped[str] = mapped_column(String(100), unique=True)
@@ -31,6 +35,9 @@ class Campaign(TenantRecord):
     verification: Mapped[dict[str, str] | None] = mapped_column(LocalText)
     story: Mapped[dict[str, str] | None] = mapped_column(LocalText)
     target_amount: Mapped[Decimal | None] = mapped_column(Money)
+    # The SHA-256 of the photo file of step 1, never the photo (#2715). The moderator sees a
+    # campaign with the same hash as a possible duplicate (B-33).
+    photo_sha256: Mapped[str | None] = mapped_column(String(64), index=True)
 
     # The raised amount is always the sum of the simulated donations of the campaign (B-21).
     @declared_attr
