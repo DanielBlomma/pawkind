@@ -21,9 +21,9 @@ interface Props {
   disabled?: boolean;
 }
 
-/** Each part with its source facts, then the photo tips. disabled: before hydration and during a save. */
 export function EditView({ campaign, draft, parts, setParts, errors, onPreview, disabled }: Props) {
   const t = useTranslations("DraftEditor");
+  const { href, review } = useDashboard();
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     onPreview();
@@ -31,6 +31,7 @@ export function EditView({ campaign, draft, parts, setParts, errors, onPreview, 
   return (
     <form onSubmit={onSubmit} noValidate>
       <p>{t("editIntro")}</p>
+      {review?.shelter_status === "waiting_for_review" && <p>{t("publishAfterApproval")}</p>}
       <h2>
         {t("textTitle")} <span className="demo-label">{t("suggestion")}</span>
       </h2>
@@ -51,7 +52,7 @@ export function EditView({ campaign, draft, parts, setParts, errors, onPreview, 
         <Button type="submit" disabled={disabled}>
           {t("preview")}
         </Button>
-        <Link href={useDashboard().href} className="pk-button pk-button--secondary">
+        <Link href={href} className="pk-button pk-button--secondary">
           {t("backToDashboard")}
         </Link>
       </div>

@@ -386,6 +386,7 @@
     "previewIntro": "This is how the campaign page shows your text. Check it. Then approve and publish it.",
     "previewIntroWaiting": "This is how the campaign page will show your text. You can publish it when your shelter is approved.",
     "previewIntroOnly": "This is how the campaign page will show your text.",
+    "publishAfterApproval": "You can publish it when your shelter is approved.",
     "approve": "Approve and publish",
     "backToEdit": "Back to edit",
     "publishError": "We could not publish the campaign, because this browser does not let the demo keep it. Try again.",
