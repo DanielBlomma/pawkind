@@ -14,8 +14,8 @@ async function picture(page: Page, paint: SvgPaint, colour: string) {
 }
 
 /**
- * The colours that the browser really paints behind the part (B-79): one for each colour behind the pixels that the
- * part covers most. The part paints a pixel when the pictures with the part in black and in white differ there.
+ * The colours that the browser really paints behind the part (B-79): one for each solid colour behind the pixels that
+ * the part paints. The part paints a pixel when the pictures with the part in black and in white differ there.
  * A part that paints no pixel gives no colour. The viewport picture also has the paint outside the box of the svg.
  */
 export async function paintBehind(page: Page, paint: SvgPaint): Promise<string[]> {
