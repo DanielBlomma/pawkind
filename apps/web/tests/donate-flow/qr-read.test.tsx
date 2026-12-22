@@ -10,15 +10,15 @@ afterEach(cleanup);
 const square = /M(\d+) (\d+)h1v1h-1z/g;
 const scale = 4;
 
-/** Paints one module as a black square of scale x scale pixels in an RGBA picture. */
+/** Paints one module as a black square of scale x scale pixels in an RGB picture (3 bytes for each pixel, no alpha). */
 function paint(data: Uint8Array, width: number, left: number, top: number) {
-  for (let y = top; y < top + scale; y++) data.fill(0, (y * width + left) * 4, (y * width + left + scale) * 4);
+  for (let y = top; y < top + scale; y++) data.fill(0, (y * width + left) * 3, (y * width + left + scale) * 3);
 }
 
 /** The picture of the rendered svg: white, with a black square for each square of its path. */
 function pictureOf(svg: SVGSVGElement) {
   const width = Number(svg.getAttribute("viewBox")!.split(" ")[2]) * scale;
-  const data = new Uint8Array(width * width * 4).fill(255);
+  const data = new Uint8Array(width * width * 3).fill(255);
   for (const [, x, y] of svg.querySelector("path")!.getAttribute("d")!.matchAll(square)) {
     paint(data, width, Number(x) * scale, Number(y) * scale);
   }
