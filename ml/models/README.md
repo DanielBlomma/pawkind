@@ -1,7 +1,8 @@
 # ML models
 
-The photo coaching model of notebook 03 (`ml/notebooks/03-model.ipynb`) and the adoption-wait
-model of notebook 04 (`ml/notebooks/04-adoption.ipynb`).
+The photo coaching model of notebook 03 (`ml/notebooks/03-model.ipynb`), the adoption-wait
+model of notebook 04 (`ml/notebooks/04-adoption.ipynb`) and the bot model of notebook 05
+(`ml/notebooks/05-bots.ipynb`).
 
 | File                                 | In git | Content                                                 |
 | ------------------------------------ | ------ | ------------------------------------------------------- |
@@ -36,3 +37,15 @@ can be. The model file is not in git or in the deployed app.
 A high predicted wait is the class in `high_wait` (4, no adoption after 100 days). PawKind uses it
 only for the label "Needs extra help". The model never hides a campaign and never moves a campaign
 down.
+
+## The bot model
+
+| File                              | In git | Content                                                       |
+| --------------------------------- | ------ | ------------------------------------------------------------- |
+| `bot-manifest.json`               | yes    | Version, SHA-256, threshold, features, rules and test metrics |
+| `bot-logreg-<version>.model.json` | yes    | The features, the scaler, the coefficients and the threshold  |
+
+Notebook 05 writes both files. The model file is in git, because all its training data is
+synthetic. A reader of the model file must check that its SHA-256 is the `sha256` value of the
+manifest before it uses the file (`load_model` in `ml/notebooks/bot_predict.py`). The model only
+flags a session for the moderator. It never blocks, deletes or changes a donation.

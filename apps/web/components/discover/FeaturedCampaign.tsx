@@ -27,7 +27,12 @@ export function FeaturedCampaign({ view: { campaign, animal, shelter } }: { view
             <Shield />
             <span>{t("Discover.verifiedBy", { source: campaign.verification[locale] })}</span>
           </p>
-          <Link href={`/campaigns/${campaign.id}/donate`} className="pk-button pk-button--primary discover-action">
+          <Link
+            href={`/campaigns/${campaign.id}/donate`}
+            className="pk-button pk-button--primary discover-action"
+            data-visit="click"
+            data-campaign={campaign.id}
+          >
             {t("Campaign.donate", { animal: animal.name })}
           </Link>
         </div>

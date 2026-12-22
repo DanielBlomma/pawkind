@@ -585,7 +585,19 @@
         "reject": "Rejected the campaign"
       }
     },
-    "backToQueue": "Back to the review queue"
+    "backToQueue": "Back to the review queue",
+    "flagged": {
+      "title": "Possible automated sessions",
+      "byModel": "A computer model flags the sessions that are probably automated.",
+      "noDecision": "A flag is not a decision and changes nothing. It does not block, delete or change a donation or a session.",
+      "empty": "No session is flagged.",
+      "session": "Session {session}",
+      "first": "First event",
+      "last": "Last event",
+      "events": "Number of events",
+      "reason": "Reason",
+      "at": "{date}, {time} (Malaysia time)"
+    }
   },
   "Report": {
     "open": "Report this campaign",
