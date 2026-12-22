@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 
 import { settings } from "./picture";
 
@@ -10,11 +10,30 @@ export async function freshSettings(page: Page, locale: string) {
   await page.waitForLoadState("networkidle");
 }
 
-/** In the browser: scrollY and the smaller side of each header link. */
-export const headerState = () => ({
-  y: scrollY,
-  sizes: [...document.querySelectorAll("header a")].map((a) => {
+/** Opens a page with the saved settings and goes to its bottom, as a user who read all of it. */
+export async function atBottom(page: Page, url: string) {
+  await page.goto(url);
+  await page.waitForLoadState("networkidle");
+  await page.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: "instant" }));
+  expect(await page.evaluate(() => scrollY), url).toBeGreaterThan(0);
+}
+
+/** Clicks a header link. The page must be the URL at scrollY 0, with the full paw and PawKind (B-98, B-103). */
+export async function opensAtTop(page: Page, link: Locator, url: string) {
+  await link.click();
+  await expect(page).toHaveURL(url);
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await page.waitForTimeout(500);
+  expect(await page.evaluate(() => scrollY), url).toBe(0);
+  for (const part of [".shell-paw", ".shell-brand-name"]) {
+    await expect(page.locator(part), `${url} ${part}`).toBeVisible();
+    await expect(page.locator(part), `${url} ${part}`).toBeInViewport({ ratio: 1 });
+  }
+}
+
+/** In the browser: the smaller side of each header link. */
+export const headerSizes = () =>
+  [...document.querySelectorAll("header a")].map((a) => {
     const { width, height } = a.getBoundingClientRect();
     return [a.textContent, Math.min(width, height)] as const;
-  }),
-});
+  });
