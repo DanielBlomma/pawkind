@@ -9,13 +9,13 @@ export type ShapePairs = (shape: SVGGeometryElement) => [string, string][];
 /**
  * Puts pkShapes into the page, after installHelpers and installPaintHelpers. The colour behind a shape is the fill of
  * the last earlier shape of the svg that covers the four corners of the shape, else the background of the svg.
- * A ring does not cover a mark in its hole. A straight line can have a height of 0.
+ * A ring does not cover a mark in its hole. A line can have a height of 0.
  */
 export function installShapePairs(page: Page) {
   return page.evaluate(() => {
     const helpers = window as unknown as { pkHelpers: PageHelpers; pkPaints: PaintHelpers };
     const { fill, shapePaints } = helpers.pkPaints;
-    // Whether the fill of the shape covers each client point.
+    // Whether the fill covers each client point.
     const covers = (shape: SVGGeometryElement, points: DOMPoint[]) => {
       const inverse = shape.getScreenCTM()?.inverse();
       for (const point of points) if (!inverse || !shape.isPointInFill(point.matrixTransform(inverse))) return false;
