@@ -1,27 +1,20 @@
 import { expect } from "@playwright/test";
 
+import { settings } from "../../../../apps/web/lib/settings";
 import { shellModes } from "../b98t/shellModes";
 import { test } from "../consoleErrors";
 import { locales, saveSettings } from "../pages";
 import { inkCentres } from "./ink";
-
-/** In the browser: the box of the language list and the left and right of the EN and BM texts. */
-function languageBoxes() {
-  const list = document.querySelector("header .shell-language ul")!.getBoundingClientRect();
-  const texts = [...document.querySelectorAll("header .shell-language a")].map((link) => {
-    const range = document.createRange();
-    range.selectNodeContents(link.firstChild!);
-    const { left, right } = range.getBoundingClientRect();
-    return [left - list.left, right - list.left] as [number, number];
-  });
-  return { list: { x: list.left, y: list.top - 8, width: list.width, height: list.height + 16 }, texts };
-}
+import { languageBoxes } from "./languageBoxes";
 
 test.use({ deviceScaleFactor: 2 });
 
-// B-102 criterion 3: the ink of the "/" is centred on the ink of EN and of BM (1 px at most), in each setting mode.
+const { largeText: l, simplified: s } = settings;
+const modes = [...shellModes, { name: "Larger text and Simplified view", storage: { [l.key]: l.on, [s.key]: s.on } }];
+
+// B-102 criterion 3 and T3: the ink of the "/" is centred on the ink of EN and of BM (1 px at most), in each mode.
 for (const width of [1280, 390]) {
-  for (const mode of shellModes) {
+  for (const mode of modes) {
     for (const locale of locales) {
       test(`at ${width} CSS px (${mode.name}) in ${locale}, the "/" is centred on EN and BM`, async ({ page }) => {
         await saveSettings(page, mode.storage);
