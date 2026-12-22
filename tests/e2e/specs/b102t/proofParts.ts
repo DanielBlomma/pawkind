@@ -26,3 +26,6 @@ export async function header(page: Page, name: string) {
 export async function view(page: Page, name: string) {
   if (process.env.BEVIS_DIR) await page.screenshot({ path: `${process.env.BEVIS_DIR}/${name}.png` });
 }
+
+/** The scroll position of the window. */
+export const scrollY = (page: Page) => page.evaluate(() => window.scrollY);
