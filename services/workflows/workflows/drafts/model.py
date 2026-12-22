@@ -3,8 +3,8 @@
 from dataclasses import dataclass
 from typing import Any, Protocol
 
-# The cost limit of one request.
-MAX_OUTPUT_TOKENS = 400
+# The cost limit of one request. The thought tokens of the model are in it.
+MAX_OUTPUT_TOKENS = 1024
 # Less than the lease of the worker (1 minute), so that the node ends in time.
 TIMEOUT_SECONDS = 20.0
 

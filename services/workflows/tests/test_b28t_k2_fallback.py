@@ -1,5 +1,5 @@
 """B-28 criterion 2 (tester): the model fails, times out or has no key. The job gives the template
-draft. The path is the real draft_model tool and OpenAI client, against a local HTTP stub."""
+draft. The path is the real draft_model tool and Gemini client, against a local HTTP stub."""
 
 import uuid
 from collections.abc import Callable
@@ -10,17 +10,21 @@ from sqlalchemy import Engine
 
 from tests.b28t import KEY, real_model, reply, row_text
 from tests.drafts import FACTS, run_draft, template_parts
-from tests.openai_server import Answer
+from tests.model_server import Answer
 from workflows.drafts import prompt
 from workflows.drafts.model import ModelRequest
 from workflows.tools import TOOLS
 
+NO_USAGE = b'{"candidates": [{"content": {"parts": [{"text": "x"}]}, "finishReason": "STOP"}]}'
+WARM = reply('{"template": "warm"}').body
 # Each answer of the stub, as a function, so that each test gets a new record of the requests.
 FAILURES = {
     "http 500": (lambda: Answer(status=500, body=b"{}"), "failed"),
     "http 429": (lambda: Answer(status=429, body=b'{"error": {"code": "rate"}}'), "failed"),
-    "no usage": (lambda: Answer(body=b'{"choices": [{"message": {"content": "x"}}]}'), "failed"),
-    "slow": (lambda: Answer(delay=2, body=reply('{"template": "warm"}').body), "timeout"),
+    "no usage": (lambda: Answer(body=NO_USAGE), "failed"),
+    # The client does not follow the redirect (SR-10): the stub sees one request only.
+    "redirect": (lambda: Answer(status=307, location="/v1beta/other", body=WARM), "failed"),
+    "slow": (lambda: Answer(delay=2, body=WARM), "timeout"),
 }
 
 
@@ -55,9 +59,9 @@ def test_no_api_key_gives_the_template_draft(
     answer = reply('{"template": "warm"}')
     with real_model(monkeypatch, answer):
         if key is None:
-            monkeypatch.delenv("OPENAI_API_KEY")
+            monkeypatch.delenv("GEMINI_API_KEY")
         else:
-            monkeypatch.setenv("OPENAI_API_KEY", key)
+            monkeypatch.setenv("GEMINI_API_KEY", key)
         job = run_draft(engine, shelter, dict(TOOLS))
 
     assert answer.seen == [], "no request goes to the model without a key"

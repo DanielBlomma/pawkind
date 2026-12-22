@@ -1,13 +1,13 @@
 """The tool "draft_model": one request to the model. Its arguments are a ModelRequest.
 
 The tool gives each failure as a short code in "error", so that the node gives the template:
-"unavailable" (no model, for example no OPENAI_API_KEY), "timeout" or "failed".
+"unavailable" (no model, for example no GEMINI_API_KEY), "timeout" or "failed".
 """
 
 from collections.abc import Callable
 from typing import Any
 
-from workflows.drafts import openai
+from workflows.drafts import gemini
 from workflows.drafts.model import ModelError, ModelRequest, TextModel
 
 Tool = Callable[[dict[str, Any]], dict[str, Any]]
@@ -31,4 +31,4 @@ def model_tool(get_model: Callable[[], TextModel | None]) -> Tool:
 
 
 # The real tool reads the key from the environment at each call.
-draft_model = model_tool(openai.from_env)
+draft_model = model_tool(gemini.from_env)

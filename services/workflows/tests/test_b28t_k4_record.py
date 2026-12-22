@@ -1,5 +1,5 @@
 """B-28 criterion 4 (tester): each draft record has the prompt version, the model and the token
-count, for each outcome. The real OpenAI client records the model of DRAFT_MODEL and the tokens
+count, for each outcome. The real Gemini client records the model of DRAFT_MODEL and the tokens
 of the reply. The key is never in the job row."""
 
 import uuid
@@ -46,7 +46,7 @@ def test_the_real_client_records_its_model_and_the_tokens_of_the_reply(
     with real_model(monkeypatch, reply(content, tokens=123)) as answer:
         job = run_draft(engine, shelter, dict(TOOLS))
 
-    assert answer.seen[0]["body"]["model"] == "b28t-model"
+    assert answer.seen[0]["path"] == "/v1beta/models/b28t-model:generateContent"
     assert job.data["draft"]["source"] == source
     assert record(job) == ("draft-v1", "b28t-model", 123)
     assert KEY not in row_text(job)
