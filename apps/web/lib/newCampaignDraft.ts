@@ -3,7 +3,7 @@ import { targetLimits, type FactsInput } from "./newCampaign";
 import type { NewCampaign } from "./newCampaignStore";
 
 /** The Draft that step 3 shows and saves, or null when the facts are not complete. */
-export function draftOf(photo: string, facts: FactsInput): Omit<NewCampaign, "id"> | null {
+export function draftOf(photo: { url: string; sha256?: string }, facts: FactsInput): Omit<NewCampaign, "id"> | null {
   const target = parseAmount(facts.target, targetLimits);
   if (!facts.evidence || facts.species === "" || "error" in target) return null;
   return {
@@ -14,6 +14,7 @@ export function draftOf(photo: string, facts: FactsInput): Omit<NewCampaign, "id
     target: target.amount,
     evidenceName: facts.evidence.name,
     evidenceType: facts.evidence.type,
-    photo,
+    photo: photo.url,
+    photoSha256: photo.sha256,
   };
 }

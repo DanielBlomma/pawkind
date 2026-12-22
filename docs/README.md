@@ -12,3 +12,4 @@ Project documentation.
 | [usability/consent-form-en.md](usability/consent-form-en.md) | The consent form for the test persons, in English |
 | [usability/consent-form-ms.md](usability/consent-form-ms.md) | The consent form for the test persons, in Bahasa Melayu (Daniel reviews it before use) |
 | [usability/results-template.md](usability/results-template.md) | The results template: sample size, task completion, barriers and their severity |
+| [security-review.md](security-review.md) | The security review: the release checks (dependency audit and secret scan) and how to read them |

@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 
+import { clientHeaders } from "./clientHeaders";
 import { sessionCookie } from "./session";
 import { sessionOf } from "./sessionOf";
 
@@ -14,7 +15,7 @@ export async function authPost(path: string, body: object): Promise<"ok" | "unav
   try {
     const response = await fetch(`${process.env.API_URL}${path}`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", ...(await clientHeaders()) },
       body: JSON.stringify(body),
       cache: "no-store",
       signal: AbortSignal.timeout(timeoutMs),

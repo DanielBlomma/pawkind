@@ -33,10 +33,11 @@ export function usePublish() {
     if (publishing.current) return;
     publishing.current = true;
     setPublishingNow(true);
+    setFailed(null); // A new alert for each failure (B-33).
     if (!api) return done(saveInTab(update), update.campaignId);
     // A failed request of the server action (no network) also shows the error.
     void publishOwnUpdate(shelterId, update.campaignId, locale, update.text).then(
-      (result) => done(result === "ok" ? null : "publishApiError", update.campaignId),
+      (r) => done(r === "ok" ? null : r === "tooMany" ? "publishTooMany" : "publishApiError", update.campaignId),
       () => done("publishApiError", update.campaignId),
     );
   }

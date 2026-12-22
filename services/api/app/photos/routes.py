@@ -8,21 +8,27 @@ that the file exists.
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Response, UploadFile
+from fastapi import APIRouter, Depends, HTTPException, Request, Response, UploadFile
 from pydantic import BaseModel
 
+from app import rate_limit
 from app.auth.scope import CurrentMe, ShelterScope
 from app.db.models import Campaign, MediaAsset
 from app.photos import queries
 from app.photos.clean import cleaned
 from app.photos.storage import Storage, get_storage
-from app.shelter_campaigns.routes import READ, WRITE, SessionDep, Writer, found
+from app.shelter_campaigns.routes import LIMITED, READ, WRITE, SessionDep, Writer, found
 
 router = APIRouter(tags=["photos"])
 OWN = "/shelters/{shelter_id}/campaigns/{campaign_id}/photos"
 StorageDep = Annotated[Storage, Depends(get_storage)]
 NOT_FOUND = "Photo not found"
-ERRORS = {**WRITE, 413: {"description": "Too large."}, 415: {"description": "Wrong file type."}}
+ERRORS = {
+    **WRITE,
+    **LIMITED,
+    413: {"description": "Too large."},
+    415: {"description": "Wrong file type."},
+}
 ERRORS[422] = {"description": "Not a valid image."}
 
 
@@ -63,9 +69,14 @@ def upload_photo(
     file: UploadFile,
     session: SessionDep,
     storage: StorageDep,
+    request: Request,
 ) -> PhotoOut:
-    """Upload a JPEG, PNG or WebP photo. The API stores it encoded again, without metadata."""
+    """Upload a JPEG, PNG or WebP photo. The API stores it encoded again, without metadata.
+
+    The rate limit counts before the API reads the image, so a refused upload decodes nothing.
+    """
     campaign: Campaign = found(session, shelter, campaign_id)
+    rate_limit.check(session, request, "photo_upload", member=writer.email)
     data, content_type, extension = cleaned(file.file)
     photo = queries.add_photo(session, campaign, content_type, extension)
     storage.save(photo.uri, data, content_type)

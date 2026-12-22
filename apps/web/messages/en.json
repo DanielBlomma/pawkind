@@ -157,6 +157,7 @@
     "confirming": "Confirming…",
     "confirmError": "We could not confirm the donation, because this browser does not let the demo keep the receipt. Try again.",
     "apiRejected": "We could not record this donation. No money moved. Go back to the amount and try again.",
+    "apiTooMany": "Too many donations in a short time. No money moved. Wait, and try again later.",
     "apiUnavailable": "We cannot reach the demo server now. No money moved. Try again, or go back to the amount.",
     "receiptPageTitle": "Simulated receipt",
     "receiptTitle": "Thank you for your donation",
@@ -412,6 +413,10 @@
     "error": {
       "title": "We cannot get the AI draft now",
       "text": "PawKind does not answer. You see the template draft, with the facts that you entered. You can edit it now."
+    },
+    "tooMany": {
+      "title": "Too many AI drafts in a short time",
+      "text": "You see the template draft, with the facts that you entered. You can edit it now. Wait, and try again later for an AI draft."
     }
   },
   "Update": {
@@ -429,7 +434,8 @@
     "publish": "Approve and publish",
     "change": "Change the update",
     "publishError": "We could not publish the update, because this browser does not let the demo keep it. Try again.",
-    "publishApiError": "We could not publish the update, so nobody sees it. Try again later."
+    "publishApiError": "We could not publish the update, so nobody sees it. Try again later.",
+    "publishTooMany": "Too many updates in a short time, so nobody sees this update. Your text is still here. Wait, and try again later."
   },
   "Discover": {
     "heroText": "Each campaign pays for one verified need of one animal — a vaccine, a surgery, a safe ride to a shelter. You see exactly where every ringgit goes.",
@@ -494,6 +500,7 @@
     "sending": "Logging in…",
     "errorEmpty": "Enter your email and your password.",
     "errorWrong": "Wrong email or password. Check them and try again.",
+    "errorTooMany": "Too many login tries. Wait, and try again later.",
     "errorUnavailable": "We cannot reach the server now. Try again later."
   },
   "Signup": {
@@ -510,6 +517,7 @@
     "errorShort": "The password must have 12 characters or more.",
     "errorTaken": "An account with this email exists. Log in, or use another email.",
     "errorInvalid": "Check the shelter name, the email and the password, and try again.",
+    "errorTooMany": "Too many sign-up tries. Wait, and try again later.",
     "errorUnavailable": "We cannot reach the server now. Try again later.",
     "haveAccount": "Do you have an account?",
     "logIn": "Log in"
@@ -554,6 +562,12 @@
     "reportsTitle": "Reports ({count})",
     "reportLine": "{reason}, {date}",
     "noNote": "No note.",
+    "duplicateTitle": "Possible duplicate",
+    "duplicateHint": "Compare the campaigns before you decide. The check does not reject a campaign: only you decide.",
+    "duplicate": {
+      "story": "Same story as: {name}, {shelter}. {status}",
+      "photo": "Same photo as: {name}, {shelter}. {status}"
+    },
     "reasons": {
       "duplicate": "Duplicate campaign",
       "photo_not_own": "The photo is not the shelter's own photo",
@@ -635,12 +649,14 @@
     "send": "Send report",
     "reasonMissing": "Select a reason.",
     "done": "Thank you. A moderator will review your report. The campaign does not change until then.",
-    "failed": "We could not send the report. Reload the page and try again."
+    "failed": "We could not send the report. Reload the page and try again.",
+    "tooMany": "Too many reports in a short time. Wait, and try again later."
   },
   "OwnCampaign": {
     "unavailable": "PawKind does not answer now, so we could not save your change. Your text is still here. Try again.",
     "refused": "PawKind did not accept the change. Go back to the dashboard and open the campaign again.",
     "stale": "A newer version of this campaign exists. The preview now shows the newest version. Check it, then approve and publish it.",
+    "tooMany": "Too many changes in a short time, so we could not save your change. Your text is still here. Wait, and try again later.",
     "loadError": "Sorry, we cannot show the campaign now.",
     "notFoundText": "Your shelter has no campaign with this address."
   },

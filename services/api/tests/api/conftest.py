@@ -6,7 +6,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import Engine
 from sqlalchemy.orm import Session
 
-from app import adoption
+from app import adoption, rate_limit
 from app.db.session import get_session
 from app.events import record
 from app.main import app
@@ -20,6 +20,12 @@ from tests.api.visits import SALT
 def no_draft_wait(monkeypatch: pytest.MonkeyPatch) -> None:
     """No worker runs in the API tests, so a draft request does not wait (B-81)."""
     monkeypatch.setattr(drafts, "WAIT_SECONDS", 0.0)
+
+
+@pytest.fixture(autouse=True)
+def high_rate_limits(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The other tests send many requests from one client. The B-33 tests set low limits."""
+    monkeypatch.setattr(rate_limit, "FACTOR", 1000)
 
 
 @pytest.fixture

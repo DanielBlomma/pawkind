@@ -15,7 +15,7 @@ const report = <ReportCampaign campaignId="milo-vaccines" />;
 const closed = [false, false, false, false, false, false];
 
 test("the controls wait for the request, and a second send makes no second request", async () => {
-  let answer: (sent: boolean) => void = () => {};
+  let answer: (result: string) => void = () => {};
   reportCampaign.mockReset().mockReturnValue(new Promise((resolve) => (answer = resolve)));
   renderIn("en", report);
   pick("duplicate");
@@ -23,7 +23,7 @@ test("the controls wait for the request, and a second send makes no second reque
   expect(controls()).toEqual(closed.map(() => true));
   fireEvent.submit(document.querySelector("form")!);
   expect(reportCampaign).toHaveBeenCalledTimes(1);
-  await act(async () => answer(false));
+  await act(async () => answer("failed"));
   expect(controls()).toEqual(closed);
 });
 

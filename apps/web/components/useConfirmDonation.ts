@@ -8,7 +8,7 @@ import { donationKey, keepReceipt } from "../lib/donationSteps";
 import { recordDonation } from "../lib/recordDonation";
 import { visitSession } from "../lib/visitSession";
 
-export type ConfirmError = "rejected" | "unavailable" | "storage";
+export type ConfirmError = "rejected" | "tooMany" | "unavailable" | "storage";
 
 /**
  * The Confirm action. The review URL gets the key before the API call, so a reload and Confirm again, or a retry after

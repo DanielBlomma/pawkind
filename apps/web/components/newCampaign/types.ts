@@ -7,6 +7,8 @@ export interface Photo {
   file: File;
   /** A small JPEG copy of the photo. It is the preview and the stored photo. */
   url: string;
+  /** The SHA-256 of the file (B-33), or undefined when the browser cannot make it. */
+  sha256?: string;
 }
 
 /** What a step gets from the form. */

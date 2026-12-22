@@ -108,6 +108,7 @@ def create(session: Session, member: Member, body: NewCampaignIn) -> Campaign:
         status="draft",
         name={},
         target_amount=facts.target,
+        photo_sha256=body.photo_sha256,
     )
     session.add(campaign)
     session.flush()

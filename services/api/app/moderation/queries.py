@@ -19,6 +19,7 @@ from app.db.models import (
     Moderator,
     Shelter,
 )
+from app.moderation import duplicates
 
 OPEN = CampaignReport.closed_at.is_(None)
 
@@ -66,8 +67,11 @@ def _reports(session: Session, campaign: Campaign) -> list[dict[str, Any]]:
 
 
 def _campaign_item(
-    session: Session, campaign: Campaign, animal: Animal, shelter: Shelter, image: str | None
+    session: Session,
+    found: dict[uuid.UUID, list[dict[str, Any]]],
+    row: tuple[Campaign, Animal, Shelter, str | None],
 ) -> dict[str, Any]:
+    campaign, animal, shelter, image = row
     return {
         "id": campaign.slug,
         "status": campaign.status,
@@ -82,11 +86,14 @@ def _campaign_item(
         "needs_extra_help": needs_extra_help(animal.species, campaign.story, image),
         "evidence": _evidence(session, campaign),
         "reports": _reports(session, campaign),
+        "duplicates": found.get(campaign.id, []),
     }
 
 
 def campaigns(session: Session, where: ColumnElement[bool]) -> list[dict[str, Any]]:
-    """The campaigns of the condition, oldest first, with the evidence and the open reports."""
+    """The campaigns of the condition, oldest first, with the evidence, the open reports and the
+    possible duplicates (B-33).
+    """
     query = (
         select(Campaign, Animal, Shelter, first_image())
         .join(Animal, Campaign.animal_id == Animal.id)
@@ -94,7 +101,9 @@ def campaigns(session: Session, where: ColumnElement[bool]) -> list[dict[str, An
         .where(where)
         .order_by(Campaign.created_at, Campaign.id)
     )
-    return [_campaign_item(session, *row) for row in session.execute(query)]
+    rows = session.execute(query).all()
+    found = duplicates.find(session, [row[0].id for row in rows])
+    return [_campaign_item(session, found, row) for row in rows]
 
 
 IN_REVIEW = Campaign.status == "in_review"

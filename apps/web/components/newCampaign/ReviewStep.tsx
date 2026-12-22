@@ -14,7 +14,7 @@ export function ReviewStep({ photo, facts, goTo }: { photo: Photo; facts: FactsI
   const t = useTranslations("NewCampaign");
   const own = useTranslations("OwnCampaign");
   const { save, savingNow, failed } = useSaveDraft();
-  const draft = draftOf(photo.url, facts);
+  const draft = draftOf(photo, facts);
   if (!draft) return null;
 
   function onSave(event: FormEvent<HTMLFormElement>) {

@@ -15,7 +15,7 @@ What the setup makes, all in `asia-southeast1` (Singapore):
 | Artifact Registry (Docker)         | `pawkind`                                   | about 0.10 USD/GB      |
 | Cloud Storage bucket               | `PROJECT_ID-media`                          | low                    |
 | Private Cloud Storage bucket (step 12, optional) | `PROJECT_ID-models`            | almost zero            |
-| Secret Manager secrets             | `pawkind-db-password`, `gemini-api-key` (step 11, optional) | low |
+| Secret Manager secrets             | `pawkind-db-password`, `gemini-api-key` (step 11, optional), `pawkind-web-server-proof` (step 13) | low |
 | Service accounts                   | `pawkind-deployer`, `pawkind-run`, `pawkind-model-upload` (step 12) | free |
 | Workload Identity Federation       | pool and provider `github`                  | free                   |
 | Budget alarm                       | 30 USD/month, e-mail at 50 %, 90 % and 100 % | free                   |
@@ -162,6 +162,7 @@ gh variable set GCP_SERVICE_ACCOUNT --repo "$REPO" --body "$DEPLOY_SA"
 | `GCP_WORKLOAD_IDENTITY_PROVIDER` | `projects/PROJECT_NUMBER/locations/global/workloadIdentityPools/github/providers/github` |
 | `GCP_SERVICE_ACCOUNT`            | `pawkind-deployer@PROJECT_ID.iam.gserviceaccount.com`                        |
 | `GEMINI_SECRET_EXISTS`           | optional: `true` after step 11                                               |
+| `WEB_SERVER_PROOF_EXISTS`            | `true` after step 13                                                         |
 
 ## 10. The first deploy
 
@@ -314,6 +315,30 @@ gcloud iam service-accounts keys list --iam-account="$UPLOAD_SA" --managed-by=us
 gcloud iam service-accounts keys delete KEY_ID --iam-account="$UPLOAD_SA"
 ```
 
+## 13. The secret of the web app for the rate limits
+
+The API limits the requests of each user (B-33, `docs/abuse-controls.md`). The users come to the
+API through the web app, so the web app tells the API the address of each user. The API accepts
+this address only with a secret that only the two services know. Until this step is done, the API
+counts all users of staging as one client, so they share one limit (for example 60 donations in
+10 minutes for all users). The deploy does not fail without the secret.
+
+```sh
+export CLOUDSDK_CORE_PROJECT="$PROJECT_ID"
+export RUN_SA=pawkind-run@$PROJECT_ID.iam.gserviceaccount.com
+# A new random value goes directly to Secret Manager. The terminal never shows it.
+openssl rand -hex 32 | tr -d '\n' | gcloud secrets create pawkind-web-server-proof --data-file=-
+# Only the identity of Cloud Run can read the secret.
+gcloud secrets add-iam-policy-binding pawkind-web-server-proof --member="serviceAccount:$RUN_SA" \
+  --role=roles/secretmanager.secretAccessor
+# This tells the deploy that the secret exists. The next deploy gives it to the API and the web app.
+gh variable set WEB_SERVER_PROOF_EXISTS --repo "$REPO" --body true
+```
+
+The next green CI run of `main` deploys the secret. The deploy gives the API and the web app
+version 1 of the secret, so that the two services always have the same value. Do not add a new
+version: the deploy does not use it.
+
 ## What each deploy does
 
 1. Builds the two images of the tested commit and pushes them to Artifact Registry. The API image
@@ -321,14 +346,16 @@ gcloud iam service-accounts keys delete KEY_ID --iam-account="$UPLOAD_SA"
 2. Runs the job `pawkind-migrate` (`migrate-and-seed.sh`): the newest schema and the demo fixtures.
 3. Deploys `pawkind-api` (the API and the worker, with the same database), then `pawkind-web` with
    `API_URL` set to the API. The worker gets `GEMINI_API_KEY` from the secret `gemini-api-key` only
-   when the repo variable `GEMINI_SECRET_EXISTS` is `true` (step 11).
+   when the repo variable `GEMINI_SECRET_EXISTS` is `true` (step 11). The API and the web app get
+   `WEB_SERVER_PROOF` from version 1 of the secret `pawkind-web-server-proof` only when the repo variable
+   `WEB_SERVER_PROOF_EXISTS` is `true` (step 13).
    The API gets the adoption model from the private bucket only when the two files of step 12 are
    there and private (`infra/adoption-model.sh`). Else it gets no model and shows no label.
 4. Runs `infra/smoke-check.sh`: `GET /health` of the API, and the English browse page must show
    campaigns, the Demo label and the simulation notice. The workflow fails when the check fails.
 
-Cloud Run gets the database password (`PGPASSWORD`) and the model key (`GEMINI_API_KEY`) only
-from Secret Manager. The workflow never reads them.
+Cloud Run gets the database password (`PGPASSWORD`), the model key (`GEMINI_API_KEY`) and the
+proxy secret (`WEB_SERVER_PROOF`) only from Secret Manager. The workflow never reads them.
 
 The API service has no extra paid CPU (request-based billing, 0–1 instance). Cloud Run then
 gives the container CPU only while it handles a request. Thus the draft requests of the editor

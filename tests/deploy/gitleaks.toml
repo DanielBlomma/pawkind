@@ -1,5 +1,6 @@
-# gitleaks rules for tests/deploy/k4-secrets.sh: the default rules. The rule generic-api-key ignores only the fixed
-# idempotency keys (uuids) of 4 test files: a finding is ignored only when both the path and the value agree.
+# gitleaks rules for tests/deploy/k4-secrets.sh and tests/ci/secret-scan.sh: the default rules. The rule
+# generic-api-key ignores only the fixed idempotency keys (uuids) of 5 test files: a finding is ignored only when
+# both the path and the value agree.
 [extend]
 useDefault = true
 
@@ -9,7 +10,7 @@ id = "generic-api-key"
 [[rules.allowlists]]
 description = "The fixed idempotency key of the web donation and sponsorship tests"
 condition = "AND"
-paths = ['''(^|/)apps/web/tests/(sponsorship-api/setup\.ts|sponsorship/reload\.test\.tsx|donation-api/request\.test\.ts)$''']
+paths = ['''(^|/)apps/web/tests/(sponsorship-api/setup\.ts|sponsorship/reload\.test\.tsx|donation-api/(request|visit)\.test\.ts)$''']
 regexes = ['''^4f6c1a2b-3d4e-4f50-8a6b-7c8d9e0f1a2b$''']
 
 [[rules.allowlists]]

@@ -4,6 +4,7 @@ from typing import Annotated
 from fastapi import APIRouter, BackgroundTasks, Depends, Header, HTTPException, Request
 from sqlalchemy.orm import Session
 
+from app import rate_limit
 from app.campaigns.schemas import ErrorOut
 from app.db.session import get_session
 from app.donations import queries
@@ -28,6 +29,7 @@ IdempotencyKey = Annotated[
     responses={
         404: {"model": ErrorOut, "description": "No published campaign has this id."},
         409: {"model": ErrorOut, "description": "The key has another campaign or amount."},
+        429: {"model": ErrorOut, "description": "Too many donations. See Retry-After."},
     },
 )
 def donate(
@@ -43,6 +45,7 @@ def donate(
     A new donation with the header X-Visit-Session also adds an anonymous visit event after the
     answer (docs/event-log.md). The event never stops or slows the donation.
     """
+    rate_limit.check(session, request, "donation")
     campaign = queries.published_campaign(session, body.campaign_id)
     if campaign is None:
         raise HTTPException(status_code=404, detail="Campaign not found")

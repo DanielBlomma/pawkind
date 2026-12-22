@@ -86,6 +86,8 @@ class NewCampaignIn(Strict):
     locale: Locale
     facts: Facts
     parts: Parts | None = None
+    # The SHA-256 (hex) of the photo of step 1. The API keeps only the hash (B-33, #2715).
+    photo_sha256: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
 
 
 class EditIn(Strict):

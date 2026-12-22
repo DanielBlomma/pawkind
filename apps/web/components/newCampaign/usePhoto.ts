@@ -3,6 +3,7 @@ import { useRef, useState } from "react";
 
 import { isPhotoFile } from "../../lib/newCampaign";
 import { photoDataUrl } from "../../lib/photoDataUrl";
+import { photoSha256 } from "../../lib/photoHash";
 import type { Errors, Photo } from "./types";
 
 /** The photo of step 1. Only the last selection counts: a slow read of an earlier photo does not replace it. */
@@ -19,9 +20,9 @@ export function usePhoto(setErrors: (errors: Errors) => void) {
     setReading(true);
     try {
       if (!isPhotoFile(file)) throw new Error("Not a photo");
-      const url = await photoDataUrl(file);
+      const [url, sha256] = await Promise.all([photoDataUrl(file), photoSha256(file)]);
       if (current !== request.current) return;
-      setPhoto({ file, url });
+      setPhoto({ file, url, sha256 });
       setErrors({});
     } catch {
       if (current !== request.current) return;

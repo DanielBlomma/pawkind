@@ -2,10 +2,11 @@
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app import rate_limit
 from app.campaigns.schemas import ErrorOut
 from app.db.models import Campaign, CampaignReport
 from app.db.session import get_session
@@ -30,16 +31,23 @@ def locked_published(session: Session, slug: str) -> Campaign | None:
 @router.post(
     "/{campaign_id}/reports",
     status_code=204,
-    responses={404: {"model": ErrorOut, "description": "No published campaign has this id."}},
+    responses={
+        404: {"model": ErrorOut, "description": "No published campaign has this id."},
+        429: {"model": ErrorOut, "description": "Too many reports. See Retry-After."},
+    },
 )
 def report(
-    campaign_id: str, body: ReportIn, session: Annotated[Session, Depends(get_session)]
+    campaign_id: str,
+    body: ReportIn,
+    request: Request,
+    session: Annotated[Session, Depends(get_session)],
 ) -> None:
     """Report a published campaign to the moderator. The report goes to the review queue.
 
     The report only adds a record. It never changes the campaign, and its text never starts or
     authorizes an action (#2135).
     """
+    rate_limit.check(session, request, "report")
     campaign = locked_published(session, campaign_id)
     if campaign is None:
         raise HTTPException(status_code=404, detail="Campaign not found")
