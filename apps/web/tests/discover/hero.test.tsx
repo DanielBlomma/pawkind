@@ -2,41 +2,36 @@ import { cleanup, screen, within } from "@testing-library/react";
 import { afterEach, expect, test } from "vitest";
 
 import { apiView } from "../api-pages/apiView";
+import { text } from "../helpers/renderIn";
 import { api, renderDiscover } from "./page";
 
 afterEach(cleanup);
 
 const funded = { ...apiView, campaign: { ...apiView.campaign, id: "funded", raised: 777 } };
-const sameShelter = { ...apiView, campaign: { ...apiView.campaign, id: "second" } };
+const johor = { ...apiView, shelter: { id: "johor-shelter", name: "J", location: "johor" as const } };
+const field = (name: string) => text(document.querySelector(`[data-pk-mask="${name}"]`)!);
+const hero = () => within(document.querySelector<HTMLElement>(".discover-hero")!);
 
-test("the hero counts the open campaigns and the shelters of the API list", async () => {
-  api.list.mockResolvedValue([apiView, funded, sameShelter]);
-  api.campaign.mockResolvedValue(null);
+test("the hero has the artifact text, and the bar has the API counts and places", async () => {
+  api.list.mockResolvedValue([johor, apiView, funded]);
   await renderDiscover("en");
-  expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Every animal deserves a happy ending.");
-  const counts = screen.getByRole("list", { name: "PawKind now" });
-  expect(within(counts).getAllByRole("listitem").map((item) => item.textContent)).toEqual([
-    "2 open campaigns",
-    "1 shelter",
-  ]);
+  expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Every animal has a story. Help write the next scene.");
+  expect(document.querySelector("[data-pk-mask='hero-campaigns']")?.textContent).toBe("●\u00a0 Live · 2 open campaigns");
+  expect(field("hero-shelters")).toBe("2 shelters · Penang · Johor");
+  expect(hero().getByRole("link", { name: "Find an animal to help" }).getAttribute("href")).toBe("#campaigns");
+  expect(hero().getByRole("link", { name: "Watch Milo's story" }).getAttribute("href")).toBe("#story");
 });
 
-test("when the API does not answer, the hero has no counts", async () => {
+test("when the API does not answer, the bar has no counts", async () => {
   api.list.mockResolvedValue(null);
-  api.campaign.mockResolvedValue(null);
   await renderDiscover("ms");
-  expect(screen.queryByRole("list", { name: "PawKind sekarang" })).toBeNull();
-  expect(screen.getByRole("link", { name: "Baca kisah Milo" }).getAttribute("href")).toBe("/ms/campaigns/milo-vaccines");
+  expect(document.querySelector("[data-pk-mask^='hero-']")).toBeNull();
+  expect(document.querySelector(".hero-bar")?.textContent).toBe("Tatal ↓");
 });
 
-test("each demo photo has a visible Demo label and alt text", async () => {
+test("the hero photo is decoration with a visible Demo label", async () => {
   api.list.mockResolvedValue([apiView]);
-  api.campaign.mockResolvedValue(apiView);
   await renderDiscover("en");
-  const photos = document.querySelectorAll(".discover-photo");
-  expect(photos).toHaveLength(4);
-  for (const photo of photos) {
-    expect(photo.querySelector("img")?.getAttribute("alt")).toMatch(/^Demo photo/);
-    expect(photo.querySelector(".demo-label")?.textContent).toBe("Demo");
-  }
+  expect(document.querySelector(".hero-photo")?.getAttribute("aria-hidden")).toBe("true");
+  expect(document.querySelector(".discover-hero .demo-tag")?.textContent).toBe("Demo");
 });

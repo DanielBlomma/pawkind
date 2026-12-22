@@ -1,0 +1,128 @@
+/*
+ * A campaign card of Discover, ported from the artifact: a 4:3 photo area, then the type of help, the name, the
+ * purpose and the progress. The species drawing keeps its own ratio (B-42) and has the labels above it.
+ */
+.discover-list .browse-card {
+  display: flex;
+  flex-direction: column;
+  border-radius: 1.25rem;
+  background: var(--pk-color-surface-raised);
+  box-shadow:
+    rgba(16, 36, 27, 0.06) 0 1px 2px,
+    rgba(16, 36, 27, 0.35) 0 18px 40px -24px;
+}
+
+/* The high-contrast theme has white cards on white, so a black border gives each card a visible edge. */
+[data-theme="high-contrast"] .discover-list .browse-card {
+  border: 1px solid var(--pk-color-border);
+}
+
+.discover-list .browse-card > * {
+  margin: 0;
+}
+
+.card-photo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  aspect-ratio: 4 / 3;
+  padding: 0.75rem;
+  border-radius: 1.25rem 1.25rem 0 0;
+  background: var(--pk-color-card-photo);
+}
+
+.card-labels {
+  display: flex;
+  flex-wrap: wrap;
+  align-self: stretch;
+  gap: 0.5rem;
+}
+
+.card-labels .extra-help-label {
+  margin: 0;
+  background: var(--pk-color-surface-raised);
+}
+
+.discover-list .browse-image {
+  width: 80%;
+  height: auto;
+  margin-block: auto;
+  border-radius: 0;
+}
+
+.card-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.625rem;
+  padding: 1.5rem;
+}
+
+.card-body p,
+.card-body h3 {
+  margin: 0;
+}
+
+.card-meta {
+  color: var(--pk-color-accent);
+  font-family: var(--pk-font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.card-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: normal;
+  line-height: normal;
+}
+
+/* The padding makes the link a 44 px target, and an inline padding does not change the height of the line. */
+.card-title .browse-link {
+  display: inline;
+  min-height: 0;
+  padding-block: 0.5rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+.card-title .browse-link:hover {
+  text-decoration: underline;
+}
+
+.card-body .card-summary {
+  color: var(--pk-color-foreground-muted);
+  font-size: 0.9375rem;
+  line-height: 1.55;
+}
+
+.card-progress {
+  margin-top: auto;
+  padding-top: 0.75rem;
+}
+
+.card-body .card-amount {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+  font-size: 0.875rem;
+}
+
+.card-percent {
+  color: var(--pk-color-accent);
+  font-weight: 600;
+}
+
+.card-bar {
+  height: 0.375rem;
+  border-radius: 99px;
+  background: var(--list-track);
+}
+
+.card-bar > div {
+  height: 100%;
+  border-radius: 99px;
+  background: var(--list-fill);
+}

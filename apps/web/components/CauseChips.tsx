@@ -1,6 +1,5 @@
 "use client";
 
-import { Button } from "@pawkind/design-system";
 import { useTranslations } from "next-intl";
 
 import { causeValues, type Cause } from "../lib/campaigns";
@@ -12,8 +11,9 @@ interface Props {
 }
 
 /**
- * The type-of-help chips of Discover. The chip "All" is the reset. The selected chip has aria-pressed, the filled style
- * and a check mark, so its state does not show by colour alone. Disabled until hydration (#2413).
+ * The type-of-help chips of Discover, native buttons with the artifact pill style. The chip "All" is the reset. The
+ * selected chip has aria-pressed, the filled style and a check mark, so its state does not show by colour alone.
+ * Disabled until hydration (#2413).
  */
 export function CauseChips({ cause, onChange }: Props) {
   const t = useTranslations();
@@ -21,16 +21,17 @@ export function CauseChips({ cause, onChange }: Props) {
   const chip = (value: Cause | "", label: string) => {
     const selected = value === cause;
     return (
-      <Button
+      <button
         key={value || "all"}
-        variant={selected ? "primary" : "secondary"}
+        type="button"
+        className="list-chip"
         aria-pressed={selected}
         disabled={!hydrated}
         onClick={() => onChange(value)}
       >
         {selected && <span aria-hidden="true">✓</span>}
         {label}
-      </Button>
+      </button>
     );
   };
   return (

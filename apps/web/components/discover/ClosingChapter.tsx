@@ -1,19 +1,17 @@
 import { useTranslations } from "next-intl";
 
-/** The end of Discover, on near-black: one headline and one button that goes back to the campaign list. */
+/** The closing part of Discover, ported from the top of the artifact footer: one headline and one link to the list. */
 export function ClosingChapter() {
   const t = useTranslations("Discover");
   return (
-    <section className="pk-dark discover-section discover-closing">
-      <div className="discover-inner">
-        <h2 className="discover-headline">
-          {t.rich("closingTitle", { accent: (chunks) => <span className="discover-accent">{chunks}</span> })}
-        </h2>
-        {/* A plain link to the list on the same page, so the next Tab goes into the list. */}
-        <a href="#campaigns" className="pk-button pk-button--primary discover-action">
-          {t("closingLink")}
-        </a>
-      </div>
+    <section className="pk-dark discover-closing">
+      <h2 className="closing-title">
+        {t.rich("closingTitle", { accent: (chunks) => <span className="closing-accent">{chunks}</span> })}
+      </h2>
+      {/* A plain link to the list on the same page, so the next Tab goes into the list. */}
+      <a href="#campaigns" className="closing-action">
+        {t("closingLink")}
+      </a>
     </section>
   );
 }
