@@ -89,3 +89,22 @@ def test_the_database_sets_the_time_when_an_old_api_publishes(
         session.execute(update(Campaign).where(gebu).values(status="published"))
 
     assert new_ones(engine) == NEW | {"gebu-dental-care"}
+
+
+def test_each_reset_gives_the_fixed_b73_ages_again(migrated_db: URL, engine: Engine) -> None:
+    """B-113 K3: two resets in sequence give each seed campaign its fixed age again."""
+    days = {"rimau-eye-treatment": 1, "max-sterilisation": 2}
+    unpublished = {"tompok-skin-treatment", "gebu-dental-care"}
+    run_seed_command(migrated_db)
+    for _ in range(2):
+        start = datetime.now(UTC)
+        run_reset_command(migrated_db)
+        end = datetime.now(UTC)
+        times = published(engine)
+        assert len(times) == 10
+        for slug, at in times.items():
+            if slug in unpublished:
+                assert at is None, slug
+            else:
+                age = timedelta(days=days.get(slug, 14))
+                assert at is not None and start - age <= at <= end - age, (slug, at)
