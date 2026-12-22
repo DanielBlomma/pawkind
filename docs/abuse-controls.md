@@ -25,7 +25,8 @@ These endpoints need a login, except the draft read of the demo shelter. Each re
 two times: per address in the limit `<name>`, and per logged-in member (the email) in the limit
 `<name>_member`. The address count is higher, because members of more than one shelter can share
 one address. The demo shelter reads without login, so it counts only per address. A request that
-gets 401, 403 or 422 adds no count.
+gets 401 or 403, or a 422 of the request validation before the rate check, adds no count. The photo
+upload is different, see below.
 
 | Limit            | Endpoint | Per address | Per member | Window | Reason |
 | ---------------- | -------- | ----------- | ---------- | ------ | ------ |
@@ -44,9 +45,10 @@ ms: in the new campaign form (step 3), in the draft editor (save and preview), a
 (the template draft stays, and the shelter can edit it) and in the update form. The typed text
 stays in the form.
 
-The photo upload counts before the API reads the image, so a refused upload decodes nothing.
-Thus an upload that gets 413, 415 or 422 (a file that is too large or not a valid image) also
-counts. An upload that gets 401, 403 or 404 adds no count.
+The photo upload counts before the image decode, so a refused upload decodes nothing. The
+validation of the photo file comes after the rate check, thus an upload that gets 413, 415 or 422
+for its file (too large, a wrong type or not a valid image) keeps its count. A request that gets
+401, 403 or 404, or a 422 of the request validation (for example no file), adds no count.
 
 The counts per address are high, because a mobile network in Malaysia can give one address to
 many users (carrier-grade NAT). A login counts in both login limits, and the wait of a refused
