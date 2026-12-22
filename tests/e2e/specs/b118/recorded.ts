@@ -2,6 +2,7 @@ import { spawn, type ChildProcess } from "node:child_process";
 import { createServer, type Server } from "node:http";
 
 import { limits } from "../../limits";
+import { ready } from "./ready";
 
 const base = Number(process.env.E2E_PORT_BASE ?? 11000);
 const apiPort = base + 6;
@@ -13,14 +14,6 @@ export const apiRequests: string[] = [];
 let api: Server;
 let web: ChildProcess;
 
-/** Waits for "Ready" of the new process. It fails when the process stops first (a used port). */
-function ready(child: ChildProcess) {
-  return new Promise<void>((done, fail) => {
-    child.stdout?.on("data", (chunk) => String(chunk).includes("Ready") && done());
-    child.once("exit", (code) => fail(new Error(`The web app stopped (${code})`)));
-  });
-}
-
 /**
  * B-118 criterion 3: an API that records each request and answers 503, and a second web app on it. A test sees each
  * request of the web app to the API.
@@ -30,7 +23,7 @@ export async function startRecorded() {
     apiRequests.push(`${request.method} ${request.url}`);
     response.writeHead(503).end();
   });
-  await new Promise<void>((done) => api.listen(apiPort, "127.0.0.1", done));
+  await new Promise<void>((done, fail) => api.once("error", fail).listen(apiPort, "127.0.0.1", done));
   const args = ["--filter", "@pawkind/web", "start", "--hostname", "127.0.0.1", "--port", `${base + 5}`];
   const env = { ...process.env, ...limits, API_URL: `http://127.0.0.1:${apiPort}` };
   web = spawn("pnpm", args, { cwd: "../..", env, detached: true, stdio: ["ignore", "pipe", "ignore"] });
@@ -44,7 +37,7 @@ export async function stopRecorded() {
   } catch {
     // ESRCH: it stopped already.
   }
-  if (api) await new Promise((done) => api.close(done));
+  if (api?.listening) await new Promise((done) => api.close(done));
 }
 
 /** Each write request (not GET). */
