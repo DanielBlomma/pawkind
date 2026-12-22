@@ -1,6 +1,6 @@
 import { expect } from "@playwright/test";
 
-import { allOn, labels, shellOrder, widths } from "./data";
+import { allOn, labels, shellOrder, theme, widths } from "./data";
 import { test } from "./fixture";
 import { expectVisualOrder } from "./order";
 import { shot } from "./page";
@@ -20,7 +20,7 @@ for (const viewport of widths) {
             for (const [key, value] of Object.entries(values)) localStorage.setItem(key, value);
           }, mode.storage);
           await page.goto(`/${locale}/settings`);
-          const expected = [...shellOrder[locale], ...labels[locale]];
+          const expected = [...shellOrder[locale], theme[locale], ...labels[locale]];
           const reached = [];
           for (let i = 0; i < expected.length; i++) {
             reached.push(await tab(page));
