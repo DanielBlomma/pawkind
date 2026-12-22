@@ -16,3 +16,6 @@ export function coveredPoints() {
   }
   return covered;
 }
+
+/** Memory #3136: Daniel accepts that the BM li covers the right edge of the EN target. Only that point is accepted. */
+export const notAccepted = (points: string[]) => points.filter((point) => point !== "EN English right: LI ");
