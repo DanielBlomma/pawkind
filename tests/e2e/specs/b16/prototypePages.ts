@@ -14,6 +14,7 @@ export const prototypePages = [
   "/shelters/drafts/published-page-test",
   "/shelters/drafts/no-such-draft",
   "/moderation",
+  "/moderation/demo",
   "/moderation/shelters/paws-haven-kl",
   "/moderation/campaigns/milo-vaccines",
   "/provenance/milo-vaccines",
