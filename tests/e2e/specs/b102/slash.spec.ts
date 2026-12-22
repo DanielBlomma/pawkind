@@ -4,23 +4,13 @@ import { shellModes } from "../b98t/shellModes";
 import { test } from "../consoleErrors";
 import { locales, saveSettings } from "../pages";
 import { inkCentres } from "./ink";
-
-/** In the browser: the box of the language list and the left and right of the EN and BM texts. */
-function languageBoxes() {
-  const list = document.querySelector("header .shell-language ul")!.getBoundingClientRect();
-  const texts = [...document.querySelectorAll("header .shell-language a")].map((link) => {
-    const range = document.createRange();
-    range.selectNodeContents(link.firstChild!);
-    const { left, right } = range.getBoundingClientRect();
-    return [left - list.left, right - list.left] as [number, number];
-  });
-  return { list: { x: list.left, y: list.top - 8, width: list.width, height: list.height + 16 }, texts };
-}
+import { languageBoxes } from "./languageBoxes";
 
 test.use({ deviceScaleFactor: 2 });
 
-// B-102 criterion 3: the ink of the "/" is centred on the ink of EN and of BM (1 px at most), in each setting mode.
-for (const width of [1280, 390]) {
+// B-102 criterion 3: the ink of the "/" is centred on the ink of EN and of BM (1 px at most), in each setting mode,
+// also at 320 CSS px (the tester).
+for (const width of [1280, 390, 320]) {
   for (const mode of shellModes) {
     for (const locale of locales) {
       test(`at ${width} CSS px (${mode.name}) in ${locale}, the "/" is centred on EN and BM`, async ({ page }) => {
