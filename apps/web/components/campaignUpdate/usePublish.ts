@@ -6,7 +6,7 @@ import type { Locale } from "../../i18n/routing";
 import type { StoredUpdate } from "../../lib/campaignUpdates";
 import { publishOwnUpdate } from "../../lib/ownUpdateActions";
 import { useDashboard } from "../DashboardContext";
-import { saveInTab, type Failure } from "./saveInTab";
+import { apiFailure, saveInTab, type Failure } from "./saveInTab";
 
 /**
  * Publishes the approved update and opens its campaign page. An approved own shelter sends it to the API (B-32); the
@@ -36,7 +36,7 @@ export function usePublish() {
     if (!api) return done(saveInTab(update), update.campaignId);
     // A failed request of the server action (no network) also shows the error.
     void publishOwnUpdate(shelterId, update.campaignId, locale, update.text).then(
-      (result) => done(result === "ok" ? null : "publishApiError", update.campaignId),
+      (result) => done(apiFailure(result), update.campaignId),
       () => done("publishApiError", update.campaignId),
     );
   }

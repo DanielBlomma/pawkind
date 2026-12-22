@@ -406,6 +406,10 @@
     "error": {
       "title": "We cannot get the AI draft now",
       "text": "PawKind does not answer. You see the template draft, with the facts that you entered. You can edit it now."
+    },
+    "tooMany": {
+      "title": "Too many AI drafts in a short time",
+      "text": "You see the template draft, with the facts that you entered. You can edit it now. Wait, and try again later for an AI draft."
     }
   },
   "Update": {
@@ -423,7 +427,8 @@
     "publish": "Approve and publish",
     "change": "Change the update",
     "publishError": "We could not publish the update, because this browser does not let the demo keep it. Try again.",
-    "publishApiError": "We could not publish the update, so nobody sees it. Try again later."
+    "publishApiError": "We could not publish the update, so nobody sees it. Try again later.",
+    "publishTooMany": "Too many updates in a short time, so nobody sees this update. Your text is still here. Wait, and try again later."
   },
   "Discover": {
     "heroText": "Pick one animal, give what you can, and follow its story to the day it goes home.",
@@ -612,6 +617,7 @@
     "unavailable": "PawKind does not answer now, so we could not save your change. Your text is still here. Try again.",
     "refused": "PawKind did not accept the change. Go back to the dashboard and open the campaign again.",
     "stale": "A newer version of this campaign exists. The preview now shows the newest version. Check it, then approve and publish it.",
+    "tooMany": "Too many changes in a short time, so we could not save your change. Your text is still here. Wait, and try again later.",
     "loadError": "Sorry, we cannot show the campaign now.",
     "notFoundText": "Your shelter has no campaign with this address."
   },

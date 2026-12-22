@@ -406,6 +406,10 @@
     "error": {
       "title": "Kami tidak dapat mendapatkan draf AI sekarang",
       "text": "PawKind tidak menjawab. Anda melihat draf templat, dengan fakta yang anda masukkan. Anda boleh menyuntingnya sekarang."
+    },
+    "tooMany": {
+      "title": "Terlalu banyak draf AI dalam masa yang singkat",
+      "text": "Anda melihat draf templat, dengan fakta yang anda masukkan. Anda boleh menyuntingnya sekarang. Tunggu, dan cuba lagi kemudian untuk draf AI."
     }
   },
   "Update": {
@@ -423,7 +427,8 @@
     "publish": "Luluskan dan terbitkan",
     "change": "Ubah berita",
     "publishError": "Kami tidak dapat menerbitkan berita, kerana pelayar ini tidak membenarkan demo menyimpannya. Cuba lagi.",
-    "publishApiError": "Kami tidak dapat menerbitkan berita ini, jadi tiada sesiapa melihatnya. Cuba lagi nanti."
+    "publishApiError": "Kami tidak dapat menerbitkan berita ini, jadi tiada sesiapa melihatnya. Cuba lagi nanti.",
+    "publishTooMany": "Terlalu banyak berita dalam masa yang singkat, jadi tiada sesiapa melihat berita ini. Teks anda masih di sini. Tunggu, dan cuba lagi kemudian."
   },
   "Discover": {
     "heroText": "Pilih seekor haiwan, beri apa yang anda mampu, dan ikuti kisahnya hingga hari ia pulang ke rumah.",
@@ -612,6 +617,7 @@
     "unavailable": "PawKind tidak menjawab sekarang, jadi kami tidak dapat menyimpan perubahan anda. Teks anda masih di sini. Cuba lagi.",
     "refused": "PawKind tidak menerima perubahan ini. Kembali ke papan pemuka dan buka kempen itu semula.",
     "stale": "Versi kempen ini yang lebih baharu wujud. Pratonton kini menunjukkan versi terbaharu. Semaknya, kemudian luluskan dan terbitkannya.",
+    "tooMany": "Terlalu banyak perubahan dalam masa yang singkat, jadi kami tidak dapat menyimpan perubahan anda. Teks anda masih di sini. Tunggu, dan cuba lagi kemudian.",
     "loadError": "Maaf, kami tidak dapat menunjukkan kempen ini sekarang.",
     "notFoundText": "Pusat perlindungan anda tiada kempen dengan alamat ini."
   },

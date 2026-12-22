@@ -5,8 +5,9 @@ They never decide about a campaign: only the moderator rejects (B-26).
 
 ## Rate limits (B-33)
 
-The API limits the requests of one client on the endpoints that need no login. All limits are in
-`LIMITS` in `services/api/app/rate_limit.py`. A request above a limit gets `429 Too Many Requests`
+The API limits the requests of one client on the endpoints that need no login, and on the
+endpoints of the shelter editor that receive the photo, the evidence or the AI draft data. All
+limits are in `LIMITS` in `services/api/app/rate_limit.py`. A request above a limit gets `429 Too Many Requests`
 with a `Retry-After` header (seconds) and changes no data. The web app then shows "Too many …
 Wait, and try again later." in the form, as an alert that a screen reader announces.
 
@@ -17,6 +18,34 @@ Wait, and try again later." in the form, as an alert that a screen reader announ
 | `signup`      | `POST /auth/signup`, per address  | 10    | 1 hour     | Stops a script that makes many shelter accounts for the review queue. A shelter signs up one time. |
 | `donation`    | `POST /donations`, per address    | 60    | 10 minutes | Stops a script that adds false progress to a campaign (B-21). A donor gives one or two times. |
 | `report`      | `POST /campaigns/{id}/reports`, per address | 20 | 1 hour | Stops a flood of reports in the review queue. A user reports one or two campaigns. |
+
+### The shelter editor (B-33 T3)
+
+These endpoints need a login, except the draft read of the demo shelter. Each request counts
+two times: per address in the limit `<name>`, and per logged-in member (the email) in the limit
+`<name>_member`. The address count is higher, because members of more than one shelter can share
+one address. The demo shelter reads without login, so it counts only per address. A request that
+gets 401, 403 or 422 adds no count.
+
+| Limit            | Endpoint | Per address | Per member | Window | Reason |
+| ---------------- | -------- | ----------- | ---------- | ------ | ------ |
+| `campaign_new`   | `POST /shelters/{id}/campaigns` | 30 | 10 | 1 hour | The new campaign has the photo hash and the evidence data. A shelter makes one to three campaigns in a day. |
+| `campaign_write` | `POST …/campaigns/{id}/revisions` and `POST …/campaigns/{id}/updates` (one count for both) | 180 | 60 | 1 hour | The editor saves a revision only at Preview with a changed text. A shelter writes some updates in a day. |
+| `draft_start`    | `POST …/campaigns/{id}/draft` | 30 | 10 | 1 hour | Each start can add one AI draft job, and each Gemini call costs money. |
+| `draft_read`     | `GET …/campaigns/{id}/draft` | 360 | 120 | 1 hour | One editor visit reads the draft max about 7 times (30 s deadline, a 3 s wait and a 2 s pause). Each read can hold an API thread for 3 s. |
+
+The cost of the AI drafts: each member can start up to 10 draft jobs in each fixed one-hour
+window, and each job can make up to three Gemini calls (`MAX_ATTEMPTS`). A campaign has only one
+draft job, so a second start of the same campaign makes no new job.
+
+The web app shows "Too many … Wait, and try again later." as an alert (`role="alert"`) in en and
+ms: in the new campaign form (step 3), in the draft editor (save and preview), above the AI draft
+(the template draft stays, and the shelter can edit it) and in the update form. The typed text
+stays in the form.
+
+The photo upload of B-23 (`plan-b23/kod`) is not on `main` now. When the second of the two plans
+(B-23 and this one) comes to `main`, that plan adds `rate_limit.check()` with its own limit to
+the photo upload route, and a test of 429 above the limit.
 
 The counts per address are high, because a mobile network in Malaysia can give one address to
 many users (carrier-grade NAT). A login counts in both login limits, and the wait of a refused
@@ -40,7 +69,8 @@ a body that is not valid (422) does not count.
 ### The address of the client
 
 The browser never calls the API. The web app calls the API from the server, with the server
-actions `logIn`, `signUp` (`lib/authPost.ts`), `recordDonation` and `reportCampaign`. Without help,
+actions `logIn`, `signUp` (`lib/authPost.ts`), `recordDonation` and `reportCampaign`, and the
+editor actions in `lib/ownPost.ts`, `lib/ownDraftActions.ts` and `lib/ownUpdateActions.ts`. Without help,
 the API sees the address of the web server for each user. Thus:
 
 1. The web server takes the address of the browser from the last `X-Forwarded-For` entry

@@ -6,7 +6,7 @@ import { waitForDraft } from "../../lib/waitForDraft";
 import { useDashboard } from "../DashboardContext";
 
 /** The draft that the editor shows. none: the saved text of the shelter (a revision after the first). */
-export type DraftSource = "waiting" | "ai" | "template" | "error" | "none";
+export type DraftSource = "waiting" | "ai" | "template" | "error" | "tooMany" | "none";
 
 /**
  * The AI draft of a new campaign of the API (B-28): only for a draft that the shelter did not save yet (revision 1).
@@ -22,8 +22,9 @@ export function useAiDraft(own: OwnCampaign | undefined, setParts: (parts: Draft
     let stopped = false;
     void waitForDraft(shelterId, ask, () => stopped).then((draft) => {
       if (stopped) return;
-      if (draft?.state === "ai_ready" && draft.parts) setParts(draft.parts);
-      setSource(!draft ? "error" : draft.state === "ai_ready" ? "ai" : "template");
+      if (draft === "tooMany" || !draft) return setSource(draft ?? "error");
+      if (draft.state === "ai_ready" && draft.parts) setParts(draft.parts);
+      setSource(draft.state === "ai_ready" ? "ai" : "template");
     });
     return () => {
       stopped = true;
