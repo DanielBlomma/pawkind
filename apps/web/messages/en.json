@@ -49,8 +49,14 @@
     "settingsText": "Open Settings in the menu. You can choose high contrast, larger text, a simplified view and reduced motion. A change of the language does not change these settings.",
     "moneyTitle": "Payments are simulated",
     "moneyText": "PawKind is a demo. No real money moves. Do not enter real card details.",
-    "extraHelpTitle": "The label “Needs extra help”",
-    "extraHelpText": "A computer model predicts which cats and dogs will probably wait a long time for a home. Their campaigns get the label “Needs extra help”. The label only gives these animals extra visibility. It never hides a campaign or moves it down the list. The model can be wrong."
+    "labelsTitle": "Labels on campaigns",
+    "labelsIntro": "A label is a short word with a small picture. PawKind gives labels only from data that it has. A card shows up to 2 labels, and the campaign page shows all labels. A label never hides a campaign or moves it down the list.",
+    "labelTexts": {
+      "needsExtraHelp": "A computer model predicts which cats and dogs will probably wait a long time for a home. Their campaigns get this label. The label only gives these animals extra visibility. The model can be wrong.",
+      "almostThere": "The campaign has 80% or more of its target. It keeps this label after the target, because donations continue.",
+      "verifiedNeed": "A source, for example a vet, confirmed the need. The campaign page shows the source.",
+      "new": "The campaign became public 7 days ago or less."
+    }
   },
   "Settings": {
     "title": "Accessibility settings",
@@ -67,8 +73,7 @@
     "note": "At first, PawKind uses the contrast and motion settings of your device. Your browser keeps your choices on this device only. PawKind does not send them anywhere."
   },
   "Browse": {
-    "title": "Every animal deserves a happy ending.",
-    "intro": "Each campaign pays for one need of one animal. Choose a type of help, then open a campaign.",
+    "title": "Every animal has a story. <accent>Help write the next scene.</accent>",
     "causeLabel": "Type of help",
     "allChip": "All",
     "allCauses": "All types of help",
@@ -76,11 +81,14 @@
     "noResults": "No campaign has this type of help now. Choose All to see all campaigns.",
     "demoLabel": "Demo",
     "animalAt": "{animal} at {shelter}, {location}",
-    "facts": "{cause} · {species}",
     "loadError": "Sorry, we cannot show the campaigns now.",
     "tryAgain": "Try again",
     "listTitle": "Find an animal to help",
-    "chapter": "Chapter 03 – Discover"
+    "chapter": "Chapter 02 — Discover",
+    "resultsFor": "{count, plural, =0 {No campaigns found} one {# campaign found} other {# campaigns found}} for {cause}",
+    "meta": "{cause} · {species} · {location}",
+    "amount": "<b>{raised}</b> of {target}",
+    "seeAll": "See all {count} campaigns"
   },
   "Species": {
     "cat": "Cat",
@@ -118,8 +126,7 @@
     "updatePhotoAlt": "Photo from the shelter",
     "loadErrorTitle": "Sorry, we cannot show this campaign now",
     "loadErrorText": "Try again in a few minutes.",
-    "tryAgain": "Try again",
-    "needsExtraHelp": "Needs extra help"
+    "tryAgain": "Try again"
   },
   "Donate": {
     "title": "Donate to {animal}",
@@ -431,25 +438,13 @@
     "publishTooMany": "Too many updates in a short time, so nobody sees this update. Your text is still here. Wait, and try again later."
   },
   "Discover": {
-    "heroText": "Pick one animal, give what you can, and follow its story to the day it goes home.",
-    "heroLink": "Read Milo's story",
-    "heroPhotoAlt": "Demo photo: a puppy and a kitten look at each other.",
+    "heroText": "Each campaign pays for one verified need of one animal — a vaccine, a surgery, a safe ride to a shelter. You see exactly where every ringgit goes.",
     "demoLabel": "Demo",
-    "countsLabel": "PawKind now",
-    "openCampaigns": "{count, plural, one {# open campaign} other {# open campaigns}}",
-    "shelters": "{count, plural, one {# shelter} other {# shelters}}",
-    "storyChapter": "Chapter 01 – Now showing",
-    "storyTitle": "One need. One animal. One story you can follow.",
-    "storyText": "Shelters post real updates as the money is used – from the first vet check to the day they go home.",
-    "storyQuote": "The moment someone says yes, the story changes.",
-    "storyPhotoAlt": "Demo photo: a small kitten in a person's hand.",
-    "timecode": "00:01:24:07",
-    "featuredChapter": "Chapter 02 – {shelter}",
-    "featuredPhotoAlt": "Demo photo of a kitten at a market. It is not a photo of {animal}.",
-    "featuredSmallPhotoAlt": "Demo photo of a kitten with a flower. It is not a photo of {animal}.",
-    "latestUpdate": "Latest update · {date}",
-    "verifiedBy": "Need verified by: {source}",
-    "howChapter": "Chapter 04 – How it works",
+    "storyChapter": "Chapter 01 — Now showing",
+    "storyTitle": "One need. One animal. <br></br>One story you can follow.",
+    "storyText": "Every campaign plays out scene by scene. The shelter posts each update, and your gift moves the story forward.",
+    "storyPhotoAlt": "Demo photo: a tabby kitten and a smiling dog, cheek to cheek.",
+    "howChapter": "Chapter 03 — How it works",
     "howTitle": "Three scenes from need to happy ending.",
     "step1Title": "A shelter shows a need",
     "step1Text": "The shelter tells what one animal needs and what it costs.",
@@ -457,12 +452,44 @@
     "step2Text": "Pick an amount. Every gift moves the bar.",
     "step3Title": "Follow the story",
     "step3Text": "The shelter posts updates as the money is used.",
-    "sheltersText": "PawKind helps you write clear campaigns in English and Malay.",
+    "sheltersText": "PawKind's AI helps you write clear campaigns in English and Bahasa Melayu, so you can spend your time with the animals.",
     "sheltersLink": "Start a campaign",
-    "sponsorsText": "Support many animals with one amount.",
+    "sponsorsText": "Companies and foundations can sponsor many campaigns at once and see the result in one dashboard.",
     "sponsorsLink": "Become a sponsor",
     "closingTitle": "Be part of the <accent>happy ending.</accent>",
-    "closingLink": "Find an animal to help"
+    "closingLink": "Find an animal to help",
+    "heroEyebrow": "AI for animal welfare · Malaysia",
+    "heroFind": "Find an animal to help",
+    "heroStory": "Watch Milo's story",
+    "live": "Live · {count, plural, one {# open campaign} other {# open campaigns}}",
+    "shelters": "{count, plural, one {# shelter} other {# shelters}}",
+    "scroll": "Scroll ↓",
+    "storyPlace": "Paws Haven KL · Kuala Lumpur",
+    "featured": "Featured campaign",
+    "featuredTitle": "Vaccines for Milo",
+    "featuredText": "A volunteer found Milo alone near a market in Kuala Lumpur. Your gift pays for his first two vaccines and a health check.",
+    "nowPlaying": "Now playing",
+    "nowScene": "Milo's story · scene 2 of 4",
+    "readStory": "Read Milo's story",
+    "raisedOf": "raised of {target}",
+    "funded": "{percent} funded",
+    "scene1Meta": "Sc. 01 · 05 Dec",
+    "scene1Title": "Arrived",
+    "scene1Text": "Milo is in a quiet room at the shelter.",
+    "scene2Meta": "Sc. 02 · 12 Dec · Now",
+    "scene2Title": "Health check done",
+    "scene2Text": "The vet says Milo is ready for his first vaccine.",
+    "scene3Meta": "Sc. 03 · Up next",
+    "scene3Title": "First vaccine",
+    "scene3Text": "Your gift moves the story here.",
+    "scene4Meta": "Sc. 04 · Finale",
+    "scene4Title": "Second vaccine",
+    "scene4Text": "Milo is fully protected.",
+    "verified": "Need verified by a written cost estimate from the shelter's vet clinic (demo)",
+    "sheltersLabel": "For shelters",
+    "sheltersTitle": "Tell each animal's story in minutes.",
+    "sponsorsLabel": "For sponsors",
+    "sponsorsTitle": "Fund whole chapters, not just scenes."
   },
   "Login": {
     "title": "Log in",
@@ -599,7 +626,19 @@
         "reject": "Rejected the campaign"
       }
     },
-    "backToQueue": "Back to the review queue"
+    "backToQueue": "Back to the review queue",
+    "flagged": {
+      "title": "Possible automated sessions",
+      "byModel": "A computer model flags the sessions that are probably automated.",
+      "noDecision": "A flag is not a decision and changes nothing. It does not block, delete or change a donation or a session.",
+      "empty": "No session is flagged.",
+      "session": "Session {session}",
+      "first": "First event",
+      "last": "Last event",
+      "events": "Number of events",
+      "reason": "Reason",
+      "at": "{date}, {time} (Malaysia time)"
+    }
   },
   "Report": {
     "open": "Report this campaign",
@@ -657,5 +696,11 @@
     },
     "backToDashboard": "Back to your dashboard",
     "backToQueue": "Back to the review queue"
+  },
+  "Labels": {
+    "needsExtraHelp": "Needs extra help",
+    "almostThere": "Almost there",
+    "verifiedNeed": "Verified need",
+    "new": "New"
   }
 }

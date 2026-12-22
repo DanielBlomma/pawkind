@@ -3,13 +3,11 @@ import { setRequestLocale } from "next-intl/server";
 import { CampaignsChapter } from "../../components/discover/CampaignsChapter";
 import { ClosingChapter } from "../../components/discover/ClosingChapter";
 import { DiscoverHero } from "../../components/discover/DiscoverHero";
-import { FeaturedCampaign } from "../../components/discover/FeaturedCampaign";
 import { HowItWorks } from "../../components/discover/HowItWorks";
+import { JoinCards } from "../../components/discover/JoinCards";
 import { StoryChapter } from "../../components/discover/StoryChapter";
 import type { Locale } from "../../i18n/routing";
-import { fetchCampaign, fetchCampaigns } from "../../lib/campaignApi";
-import { noFilters } from "../../lib/campaigns";
-import { featuredId } from "../../lib/featuredCampaign";
+import { discoverCampaigns } from "../../lib/discoverCampaigns";
 import { pageMetadata } from "../../lib/pageTitle";
 
 interface Props {
@@ -20,19 +18,18 @@ export function generateMetadata({ params }: Props) {
   return pageMetadata(params, "discover");
 }
 
-/** Discover (#2551): the hero, Chapters 01 to 04 and the closing part. The amounts and counts come from the API. */
+/** Discover (Daniel's artifact, #2776): the hero, Chapter 01 to 03, the cards for shelters and sponsors, and the closing part. Counts and amounts: the API. */
 export default async function LocalePage({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const list = await fetchCampaigns(noFilters, locale as Locale);
-  const featured = await fetchCampaign(featuredId(list));
+  const list = await discoverCampaigns(locale as Locale);
   return (
     <div className="discover">
       <DiscoverHero list={list} />
-      <StoryChapter />
-      {featured && featured !== "not-found" && <FeaturedCampaign view={featured} />}
+      <StoryChapter list={list} />
       <CampaignsChapter list={list} />
       <HowItWorks />
+      <JoinCards />
       <ClosingChapter />
     </div>
   );

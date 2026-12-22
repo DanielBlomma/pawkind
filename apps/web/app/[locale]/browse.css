@@ -1,13 +1,5 @@
 /* Layout of the browse list on the Discover page. Colours come from the design system tokens. Mobile first. */
 
-/* The type-of-help chips: pills in a row that wraps, as in Daniel's sketch of Chapter 03. */
-.browse-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--pk-space-2);
-  margin-block: var(--pk-space-4);
-}
-
 .browse-count {
   font-weight: 700;
 }
@@ -57,12 +49,34 @@
   margin-block-end: var(--pk-space-2);
 }
 
-/* "Needs extra help" (B-71): a word in a border with the colour of the text, so it never shows by colour alone. */
-.extra-help-label {
-  display: inline-block;
-  margin-inline-end: var(--pk-space-2);
-  padding: 0 var(--pk-space-2);
+/*
+ * The campaign labels (B-73): a row of pills, each a word with a decorative icon. The border and the icon have the
+ * colour of the text, so a label never shows by colour alone (#2126) and it works in each theme and on dark sections.
+ */
+.campaign-labels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pk-space-2);
+  margin-block: 0 var(--pk-space-2);
+  padding: 0;
+  list-style: none;
+}
+
+.campaign-label,
+.help-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.campaign-label {
+  padding: 0.125rem 0.75rem;
   border: var(--pk-border-width) solid currentcolor;
-  border-radius: var(--pk-radius);
+  border-radius: 999px;
+  font-size: var(--pk-font-size-small);
   font-weight: 700;
+}
+
+.label-icon {
+  flex: none;
 }

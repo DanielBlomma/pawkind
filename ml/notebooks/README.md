@@ -1,6 +1,7 @@
 # ML notebooks
 
-Notebooks for the photo coaching model and the adoption-wait model.
+Notebooks for the photo coaching model (01 to 03), the adoption-wait model (04) and the bot
+model (05).
 
 | Notebook               | Content                                            |
 | ---------------------- | -------------------------------------------------- |
@@ -8,6 +9,7 @@ Notebooks for the photo coaching model and the adoption-wait model.
 | `02-baselines.ipynb`   | Group split and the two baselines (RMSE and MAE)   |
 | `03-model.ipynb`       | Photo model against the baselines, with a verdict  |
 | `04-adoption.ipynb`    | Adoption-wait model against two baselines          |
+| `05-bots.ipynb`        | Bot model on a synthetic event log, against rules  |
 
 `01-exploration.ipynb` shows the score distribution, the missing values, the 12 photo flags,
 the photo properties, possible proxy bias and duplicate photos. It records the data source,
@@ -51,6 +53,21 @@ prediction from the model file is in `adoption_predict.py`, with only the Python
 because the API uses it. The first run downloads the archive again when the adoption files are not
 in `ml/data/`, and the photo scores of about 14,600 photos take about 20 minutes.
 
+`05-bots.ipynb` makes a synthetic event log of human sessions and bot sessions (donations,
+clicks and shares) with a fixed seed (2024). It tells how the generator makes each session type.
+It uses no public bot-traffic dataset and no Kaggle data, so it needs no token and no download.
+It computes the features of each session from `FEATURES` in `bot_predict.py`, the one place that
+defines them. A later API task must compute the same values, so `bot_predict.py` imports only the
+Python standard library. The notebook splits the sessions into training, validation and held-out
+test sets, fits a logistic regression on the training set, and selects the flag threshold on the
+validation set (at most 1 % of the human sessions get a flag). It gives the precision, the
+recall and the false positive rate of the model and of a fixed rule baseline on the test set,
+each with a bootstrap 95 % interval, and the limits of synthetic data. It writes the model file
+`ml/models/bot-logreg-<version>.model.json` and `ml/models/bot-manifest.json`. Both files are in
+git, because all the training data is synthetic. The model only flags a session for the
+moderator. It never blocks, deletes or changes a donation. The helpers are in `bot_data.py`,
+`bot_predict.py` and `bot_model.py`. The notebook runs in less than a minute.
+
 ## The data and its rules
 
 The notebooks use the Pawpularity data from the Fur Good competition on Kaggle
@@ -87,8 +104,8 @@ Run this command from the repository root. It runs the notebook from start to en
 uv run --locked --project ml jupyter nbconvert --to notebook --execute ml/notebooks/01-exploration.ipynb --output-dir ml/notebooks/output
 ```
 
-For the baselines, the photo model and the adoption-wait model, use the same command with
-`02-baselines.ipynb`, `03-model.ipynb` and `04-adoption.ipynb`.
+For the baselines, the photo model, the adoption-wait model and the bot model, use the same
+command with `02-baselines.ipynb`, `03-model.ipynb`, `04-adoption.ipynb` and `05-bots.ipynb`.
 
 The executed notebook with its output is `ml/notebooks/output/01-exploration.ipynb`.
 The committed notebook has no output, because the output can show rows of the data.

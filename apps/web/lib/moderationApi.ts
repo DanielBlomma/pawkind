@@ -1,5 +1,6 @@
 import { apiGet } from "./apiGet";
-import type { HistoryEntry, Kind, Queue } from "./moderation";
+import type { HistoryEntry } from "./historyEntry";
+import type { Kind, Queue } from "./moderation";
 import { sessionHeaders } from "./session";
 
 /** The review queue with the session of the moderator, or null when the API does not answer or refuses. */

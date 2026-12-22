@@ -16,6 +16,7 @@ setUpReview(mocks);
 
 test("when the browser does not keep the receipt, an alert shows, and a retry with the same key keeps one receipt", async () => {
   mocks.record.mockResolvedValue(ok);
+  sessionStorage.setItem("pawkind-visit", "0b9d6a4e-8f43-4c1e-9a55-3e6f1d2c7b80"); // The receipt is the first write.
   const setItem = vi.spyOn(Storage.prototype, "setItem").mockImplementationOnce(() => {
     throw new DOMException("full", "QuotaExceededError");
   });

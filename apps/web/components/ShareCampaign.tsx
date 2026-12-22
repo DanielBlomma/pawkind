@@ -23,10 +23,10 @@ export function ShareCampaign({ campaignId, campaignName }: { campaignId: string
   const { copy, onCopy } = useCopyLink(url);
 
   return (
-    <div className="donate-share">
+    <div className="donate-share" data-campaign={campaignId}>
       <p>{t("shareHint", { campaign: campaignName })}</p>
       {/* One button for both modes, so it keeps the focus when it changes to Copy link. */}
-      <Button variant="secondary" onClick={native ? onShare : onCopy}>
+      <Button variant="secondary" onClick={native ? onShare : onCopy} data-visit="share">
         {native ? t("share") : t("copyLink")}
       </Button>
       {native ? null : (

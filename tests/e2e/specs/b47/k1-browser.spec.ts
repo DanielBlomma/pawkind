@@ -29,6 +29,6 @@ for (const locale of locales) {
     await takePictures(page, `k1${suffixOf(locale)}`);
     await link.click();
     await expect(page).toHaveURL(`/${locale}`);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText(t.Browse.title);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(t.Browse.title.replace(/<\/?accent>/g, ""));
   });
 }

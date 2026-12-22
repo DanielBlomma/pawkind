@@ -1,4 +1,7 @@
 import type { Queue, QueueCampaign } from "../../lib/moderation";
+import { flagged } from "./flagged";
+
+export { flagged };
 
 /** Queue data of the API for the tests. The note of the report has HTML, which must show as plain text (#2135). */
 export const shelter = { id: "happy-tails-1a2b3c", name: "Happy Tails", email: "new@happy.example", signed_up_at: "2026-12-17T08:00:00Z" };
@@ -31,5 +34,5 @@ const milo: QueueCampaign = {
   reports: [{ reason: "photo_not_own", note, created_at: "2026-12-18T09:00:00Z" }],
   duplicates: [],
 };
-export const queue: Queue = { shelters: [shelter], campaigns: [gebu], reported: [milo] };
-export const emptyQueue: Queue = { shelters: [], campaigns: [], reported: [] };
+export const queue: Queue = { shelters: [shelter], campaigns: [gebu], reported: [milo], flagged_sessions: [flagged] };
+export const emptyQueue: Queue = { shelters: [], campaigns: [], reported: [], flagged_sessions: [] };

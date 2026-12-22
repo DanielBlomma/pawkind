@@ -49,8 +49,14 @@
     "settingsText": "Buka Tetapan dalam menu. Anda boleh pilih kontras tinggi, teks lebih besar, paparan ringkas dan kurangkan gerakan. Pertukaran bahasa tidak mengubah tetapan ini.",
     "moneyTitle": "Bayaran ialah simulasi",
     "moneyText": "PawKind ialah demo. Tiada wang sebenar dipindahkan. Jangan masukkan butiran kad sebenar.",
-    "extraHelpTitle": "Label “Perlu bantuan tambahan”",
-    "extraHelpText": "Model komputer meramalkan kucing dan anjing yang mungkin menunggu lama untuk mendapat rumah. Kempen mereka mendapat label “Perlu bantuan tambahan”. Label ini hanya memberi haiwan ini lebih perhatian. Label ini tidak pernah menyembunyikan kempen atau menurunkannya dalam senarai. Model ini boleh tersilap."
+    "labelsTitle": "Label pada kempen",
+    "labelsIntro": "Label ialah perkataan pendek dengan gambar kecil. PawKind memberi label hanya daripada data yang ada. Kad menunjukkan sehingga 2 label, dan halaman kempen menunjukkan semua label. Label tidak pernah menyembunyikan kempen atau menurunkannya dalam senarai.",
+    "labelTexts": {
+      "needsExtraHelp": "Model komputer meramalkan kucing dan anjing yang mungkin menunggu lama untuk mendapat rumah. Kempen mereka mendapat label ini. Label ini hanya memberi haiwan ini lebih perhatian. Model ini boleh tersilap.",
+      "almostThere": "Kempen ini sudah mencapai 80% atau lebih daripada sasarannya. Label ini kekal selepas sasaran, kerana derma diteruskan.",
+      "verifiedNeed": "Satu sumber, contohnya doktor haiwan, mengesahkan keperluan ini. Halaman kempen menunjukkan sumber itu.",
+      "new": "Kempen ini menjadi awam 7 hari lalu atau kurang."
+    }
   },
   "Settings": {
     "title": "Tetapan kebolehcapaian",
@@ -67,8 +73,7 @@
     "note": "Pada mulanya, PawKind menggunakan tetapan kontras dan gerakan peranti anda. Pelayar anda menyimpan pilihan anda pada peranti ini sahaja. PawKind tidak menghantarnya ke mana-mana."
   },
   "Browse": {
-    "title": "Setiap haiwan layak mendapat pengakhiran gembira.",
-    "intro": "Setiap kempen membayar satu keperluan untuk seekor haiwan. Pilih jenis bantuan, kemudian buka kempen.",
+    "title": "Setiap haiwan ada kisah. <accent>Bantu tulis babak seterusnya.</accent>",
     "causeLabel": "Jenis bantuan",
     "allChip": "Semua",
     "allCauses": "Semua jenis bantuan",
@@ -76,11 +81,14 @@
     "noResults": "Tiada kempen dengan jenis bantuan ini sekarang. Pilih Semua untuk melihat semua kempen.",
     "demoLabel": "Demo",
     "animalAt": "{animal} di {shelter}, {location}",
-    "facts": "{cause} · {species}",
     "loadError": "Maaf, kami tidak dapat menunjukkan kempen sekarang.",
     "tryAgain": "Cuba lagi",
     "listTitle": "Cari haiwan untuk dibantu",
-    "chapter": "Bab 03 – Teroka"
+    "chapter": "Bab 02 — Teroka",
+    "resultsFor": "{count, plural, =0 {Tiada kempen dijumpai} other {# kempen dijumpai}} untuk {cause}",
+    "meta": "{cause} · {species} · {location}",
+    "amount": "<b>{raised}</b> daripada {target}",
+    "seeAll": "Lihat semua {count} kempen"
   },
   "Species": {
     "cat": "Kucing",
@@ -118,8 +126,7 @@
     "updatePhotoAlt": "Foto daripada pusat perlindungan",
     "loadErrorTitle": "Maaf, kami tidak dapat menunjukkan kempen ini sekarang",
     "loadErrorText": "Cuba lagi dalam beberapa minit.",
-    "tryAgain": "Cuba lagi",
-    "needsExtraHelp": "Perlu bantuan tambahan"
+    "tryAgain": "Cuba lagi"
   },
   "Donate": {
     "title": "Derma kepada {animal}",
@@ -431,25 +438,13 @@
     "publishTooMany": "Terlalu banyak berita dalam masa yang singkat, jadi tiada sesiapa melihat berita ini. Teks anda masih di sini. Tunggu, dan cuba lagi kemudian."
   },
   "Discover": {
-    "heroText": "Pilih seekor haiwan, beri apa yang anda mampu, dan ikuti kisahnya hingga hari ia pulang ke rumah.",
-    "heroLink": "Baca kisah Milo",
-    "heroPhotoAlt": "Foto demo: seekor anak anjing dan seekor anak kucing saling memandang.",
+    "heroText": "Setiap kempen membayar satu keperluan yang disahkan untuk seekor haiwan — vaksin, pembedahan, perjalanan selamat ke pusat perlindungan. Anda lihat dengan tepat ke mana setiap ringgit pergi.",
     "demoLabel": "Demo",
-    "countsLabel": "PawKind sekarang",
-    "openCampaigns": "{count} kempen dibuka",
-    "shelters": "{count} pusat perlindungan",
-    "storyChapter": "Bab 01 – Sedang ditayangkan",
-    "storyTitle": "Satu keperluan. Seekor haiwan. Satu kisah yang anda boleh ikuti.",
-    "storyText": "Pusat perlindungan menghantar berita sebenar semasa wang digunakan – dari pemeriksaan doktor haiwan yang pertama hingga hari haiwan pulang ke rumah.",
-    "storyQuote": "Saat seseorang berkata ya, kisahnya berubah.",
-    "storyPhotoAlt": "Foto demo: seekor anak kucing kecil di tangan seseorang.",
-    "timecode": "00:01:24:07",
-    "featuredChapter": "Bab 02 – {shelter}",
-    "featuredPhotoAlt": "Foto demo seekor anak kucing di pasar. Ini bukan foto {animal}.",
-    "featuredSmallPhotoAlt": "Foto demo seekor anak kucing dengan bunga. Ini bukan foto {animal}.",
-    "latestUpdate": "Berita terkini · {date}",
-    "verifiedBy": "Keperluan disahkan oleh: {source}",
-    "howChapter": "Bab 04 – Cara ia berfungsi",
+    "storyChapter": "Bab 01 — Sedang ditayangkan",
+    "storyTitle": "Satu keperluan. Seekor haiwan. <br></br>Satu kisah yang anda boleh ikuti.",
+    "storyText": "Setiap kempen berlaku babak demi babak. Pusat perlindungan menghantar setiap berita, dan pemberian anda menggerakkan kisah ke hadapan.",
+    "storyPhotoAlt": "Foto demo: seekor anak kucing belang dan seekor anjing yang tersenyum, pipi ke pipi.",
+    "howChapter": "Bab 03 — Cara ia berfungsi",
     "howTitle": "Tiga babak dari keperluan hingga pengakhiran gembira.",
     "step1Title": "Pusat perlindungan menunjukkan keperluan",
     "step1Text": "Pusat perlindungan memberitahu keperluan seekor haiwan dan kosnya.",
@@ -457,12 +452,44 @@
     "step2Text": "Pilih jumlah. Setiap pemberian menggerakkan bar.",
     "step3Title": "Ikuti kisahnya",
     "step3Text": "Pusat perlindungan menghantar berita semasa wang digunakan.",
-    "sheltersText": "PawKind membantu anda menulis kempen yang jelas dalam bahasa Inggeris dan Bahasa Melayu.",
+    "sheltersText": "AI PawKind membantu anda menulis kempen yang jelas dalam bahasa Inggeris dan Bahasa Melayu, supaya anda boleh meluangkan masa bersama haiwan.",
     "sheltersLink": "Mulakan kempen",
-    "sponsorsText": "Sokong banyak haiwan dengan satu jumlah.",
+    "sponsorsText": "Syarikat dan yayasan boleh menaja banyak kempen sekali gus dan melihat hasilnya dalam satu papan pemuka.",
     "sponsorsLink": "Jadi penaja",
     "closingTitle": "Jadilah sebahagian daripada <accent>pengakhiran gembira.</accent>",
-    "closingLink": "Cari haiwan untuk dibantu"
+    "closingLink": "Cari haiwan untuk dibantu",
+    "heroEyebrow": "AI untuk kebajikan haiwan · Malaysia",
+    "heroFind": "Cari haiwan untuk dibantu",
+    "heroStory": "Tonton kisah Milo",
+    "live": "Langsung · {count} kempen dibuka",
+    "shelters": "{count} pusat perlindungan",
+    "scroll": "Tatal ↓",
+    "storyPlace": "Paws Haven KL · Kuala Lumpur",
+    "featured": "Kempen pilihan",
+    "featuredTitle": "Vaksin untuk Milo",
+    "featuredText": "Seorang sukarelawan menemui Milo bersendirian dekat sebuah pasar di Kuala Lumpur. Pemberian anda membayar dua vaksin pertamanya dan pemeriksaan kesihatan.",
+    "nowPlaying": "Sedang ditayangkan",
+    "nowScene": "Kisah Milo · babak 2 daripada 4",
+    "readStory": "Baca kisah Milo",
+    "raisedOf": "dikumpul daripada {target}",
+    "funded": "{percent} dibiayai",
+    "scene1Meta": "Bbk. 01 · 05 Dis",
+    "scene1Title": "Tiba",
+    "scene1Text": "Milo berada di bilik yang tenang di pusat perlindungan.",
+    "scene2Meta": "Bbk. 02 · 12 Dis · Kini",
+    "scene2Title": "Pemeriksaan kesihatan selesai",
+    "scene2Text": "Doktor veterinar berkata Milo sedia untuk vaksin pertamanya.",
+    "scene3Meta": "Bbk. 03 · Seterusnya",
+    "scene3Title": "Vaksin pertama",
+    "scene3Text": "Pemberian anda menggerakkan kisah ke sini.",
+    "scene4Meta": "Bbk. 04 · Penamat",
+    "scene4Title": "Vaksin kedua",
+    "scene4Text": "Milo dilindungi sepenuhnya.",
+    "verified": "Keperluan disahkan oleh anggaran kos bertulis daripada klinik veterinar pusat perlindungan (demo)",
+    "sheltersLabel": "Untuk pusat perlindungan",
+    "sheltersTitle": "Ceritakan kisah setiap haiwan dalam beberapa minit.",
+    "sponsorsLabel": "Untuk penaja",
+    "sponsorsTitle": "Biayai seluruh bab, bukan hanya babak."
   },
   "Login": {
     "title": "Log masuk",
@@ -599,7 +626,19 @@
         "reject": "Menolak kempen"
       }
     },
-    "backToQueue": "Kembali ke barisan semakan"
+    "backToQueue": "Kembali ke barisan semakan",
+    "flagged": {
+      "title": "Sesi yang mungkin automatik",
+      "byModel": "Satu model komputer menandakan sesi yang mungkin automatik.",
+      "noDecision": "Tanda ini bukan keputusan dan tidak mengubah apa-apa. Ia tidak menyekat, memadam atau mengubah derma atau sesi.",
+      "empty": "Tiada sesi yang ditandakan.",
+      "session": "Sesi {session}",
+      "first": "Peristiwa pertama",
+      "last": "Peristiwa terakhir",
+      "events": "Bilangan peristiwa",
+      "reason": "Sebab",
+      "at": "{date}, {time} (waktu Malaysia)"
+    }
   },
   "Report": {
     "open": "Laporkan kempen ini",
@@ -657,5 +696,11 @@
     },
     "backToDashboard": "Kembali ke papan pemuka anda",
     "backToQueue": "Kembali ke barisan semakan"
+  },
+  "Labels": {
+    "needsExtraHelp": "Perlu bantuan tambahan",
+    "almostThere": "Hampir tercapai",
+    "verifiedNeed": "Keperluan disahkan",
+    "new": "Baharu"
   }
 }

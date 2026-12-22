@@ -1,7 +1,8 @@
 import { useLocale, useTranslations } from "next-intl";
 
 import type { Locale } from "../../i18n/routing";
-import { dayOf, type HistoryEntry } from "../../lib/moderation";
+import type { HistoryEntry } from "../../lib/historyEntry";
+import { dayOf } from "../../lib/moderation";
 
 /** The decisions, in the sequence of the list (newest first). Each line: date, moderator, action and reason. */
 export function HistoryList({ entries }: { entries: HistoryEntry[] }) {

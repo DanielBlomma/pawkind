@@ -6,11 +6,15 @@ import { useState } from "react";
 import type { Queue } from "../../lib/moderation";
 import { CampaignItem } from "./CampaignItem";
 import { DecisionResult, type Done } from "./DecisionResult";
+import { FlaggedSessions } from "./FlaggedSessions";
 import { QueueGroup } from "./QueueGroup";
 import { afterDecision } from "./queueAfter";
 import { ShelterItem } from "./ShelterItem";
 
-/** The review queue in three groups. After a decision, the item leaves the list and a status line tells the result. */
+/**
+ * The review queue in three groups, then the sessions that the bot model flags (B-72). After a decision, the item
+ * leaves the list and a status line tells the result.
+ */
 export function ReviewQueue({ initial }: { initial: Queue }) {
   const t = useTranslations("Moderation");
   const [queue, setQueue] = useState(initial);
@@ -19,13 +23,14 @@ export function ReviewQueue({ initial }: { initial: Queue }) {
     setQueue((old) => afterDecision(old, result));
     setDone(result);
   }
-  const empty = queue.shelters.length + queue.campaigns.length + queue.reported.length === 0;
+  const { shelters, campaigns, reported, flagged_sessions: flagged } = queue;
+  const empty = shelters.length + campaigns.length + reported.length + flagged.length === 0;
   return (
     <>
       <DecisionResult done={done} />
       {empty && <p className="browse-count">{t("empty")}</p>}
-      <QueueGroup group="shelters" count={queue.shelters.length}>
-        {queue.shelters.map((item) => (
+      <QueueGroup group="shelters" count={shelters.length}>
+        {shelters.map((item) => (
           <ShelterItem key={item.id} shelter={item} onDone={finish} />
         ))}
       </QueueGroup>
@@ -36,6 +41,7 @@ export function ReviewQueue({ initial }: { initial: Queue }) {
           ))}
         </QueueGroup>
       ))}
+      <FlaggedSessions sessions={flagged} />
     </>
   );
 }

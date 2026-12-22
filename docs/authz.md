@@ -24,6 +24,7 @@ The table calls them "No login".
 | `GET /campaigns/{campaign_id}` | Yes | Yes | Yes |
 | `POST /donations` (simulated) | Yes | Yes | Yes |
 | `POST /sponsorships` (simulated) | Yes | Yes | Yes |
+| `POST /events` (anonymous visit event, [event-log.md](event-log.md)) | Yes | Yes | Yes |
 | `GET /openapi.json` (API documentation) | Yes | Yes | Yes |
 | `HEAD /openapi.json` (API documentation) | Yes | Yes | Yes |
 | `GET /docs` (API documentation) | Yes | Yes | Yes |
@@ -143,11 +144,25 @@ No email is sent: the factory has no mail service.
 
 ## Review queue and reports (B-26)
 
-- `GET /moderation/queue` gives `{"shelters", "campaigns", "reported"}`, each oldest first:
-  the shelters that wait for review (id, name, email of the first member, `signed_up_at`), the
-  campaigns in review, and the published campaigns with open reports. A campaign item has the
+- `GET /moderation/queue` gives `{"shelters", "campaigns", "reported", "flagged_sessions"}`, each
+  oldest first: the shelters that wait for review (id, name, email of the first member,
+  `signed_up_at`), the campaigns in review, and the published campaigns with open reports
+  (`flagged_sessions`: see below). A campaign item has the
   shelter, the animal, the target, the care purpose (`purpose`), the verification source, the
   story, the evidence records and the open reports (reason, note, date).
+- The queue also gives `flagged_sessions` (B-72), oldest first: the sessions of the anonymous
+  event log (`docs/event-log.md`) that the bot model of notebook 05 flags. Each item has
+  `session` (the first 8 characters of the random session id), `first_at`, `last_at`, `events`
+  (the number of events), `score` (0 to 1) and `reason` (`{"en", "ms"}` in plain words: the
+  features that added most to the score). An item never has the IP hash or the user agent class.
+  Only the moderator gets the list, with `ModeratorOnly` as each other part of the queue.
+- The API loads the bot model (`app/bot/`, byte copies of `ml/models/bot-manifest.json` and its
+  model file) when it starts, and only when the SHA-256 of the file agrees with the manifest.
+  Else the list is empty, the API logs `The bot model was not loaded: ... No session gets a flag.`
+  and keeps running. A session is flagged when its score is at or above the `threshold` of the
+  manifest. The flag only shows the session to the moderator: it never blocks, deletes or changes
+  a donation, a click or a share, and the donations of a flagged session still add to the raised
+  amount (#2469).
 - `POST /moderation/shelters/{shelter_slug}/approve` and `.../reject`: only for a shelter that
   waits for review. An approved shelter can publish. A rejected shelter gets the status
   `rejected` and cannot publish.

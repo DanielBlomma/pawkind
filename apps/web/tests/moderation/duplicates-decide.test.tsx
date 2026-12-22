@@ -22,6 +22,7 @@ const pair: Queue = {
   shelters: [],
   campaigns: [{ ...gebu, duplicates: [{ reason: "story", campaign: ref(milo) }] }],
   reported: [{ ...milo, duplicates: [{ reason: "photo", campaign: ref(gebu) }] }],
+  flagged_sessions: [],
 };
 const line = (status: string) => t.duplicate.photo.replace("{name}", "Dental care for Gebu").replace("{shelter}", "Paws Haven KL").replace("{status}", status);
 

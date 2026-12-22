@@ -18,7 +18,7 @@ export type ApiCampaign = {
   name: Record<string, string>;
   purpose: Record<string, string>;
   animal: { name: string };
-  shelter: { name: string };
+  shelter: { name: string; location: string };
 };
 
 /** GET /campaigns of the API with these parameters. */

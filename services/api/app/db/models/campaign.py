@@ -1,9 +1,9 @@
 import uuid
-from datetime import date
+from datetime import date, datetime
 from decimal import Decimal
 from typing import Any
 
-from sqlalchemy import CheckConstraint, ForeignKey, String, UniqueConstraint, func, select
+from sqlalchemy import CheckConstraint, DateTime, ForeignKey, String, UniqueConstraint, func, select
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, column_property, declared_attr, mapped_column
 
@@ -35,6 +35,8 @@ class Campaign(TenantRecord):
     verification: Mapped[dict[str, str] | None] = mapped_column(LocalText)
     story: Mapped[dict[str, str] | None] = mapped_column(LocalText)
     target_amount: Mapped[Decimal | None] = mapped_column(Money)
+    # The time when the moderator approved the campaign and it became public (B-73).
+    published_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     # The SHA-256 of the photo file of step 1, never the photo (#2715). The moderator sees a
     # campaign with the same hash as a possible duplicate (B-33).
     photo_sha256: Mapped[str | None] = mapped_column(String(64), index=True)

@@ -1,6 +1,6 @@
 import { setRequestLocale } from "next-intl/server";
 
-import { ExtraHelpHelp } from "../../../components/ExtraHelpHelp";
+import { LabelsHelp } from "../../../components/LabelsHelp";
 import { HelpPage } from "../../../components/HelpPage";
 import { pageMetadata } from "../../../lib/pageTitle";
 
@@ -18,7 +18,7 @@ export default async function Help({ params }: Props) {
   return (
     <>
       <HelpPage />
-      <ExtraHelpHelp />
+      <LabelsHelp />
     </>
   );
 }

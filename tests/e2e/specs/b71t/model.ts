@@ -10,7 +10,7 @@ export const locales = ["en", "ms"] as const;
 export const widths = [1280, 390] as const;
 
 /** The label text of the message file, for example "Needs extra help". */
-export const labelText = (locale: Locale): string => messages(locale).Campaign.needsExtraHelp;
+export const labelText = (locale: Locale): string => messages(locale).Labels.needsExtraHelp;
 
 interface Card {
   id: string;
@@ -36,4 +36,4 @@ export async function labelGroups(locale: Locale) {
 
 /** The Discover card of a campaign id. */
 export const card = (page: Page, id: string) =>
-  page.locator(".browse-list > li").filter({ has: page.locator(`h2 a[href$="/campaigns/${id}"]`) });
+  page.locator(".browse-list > li").filter({ has: page.locator(`h3 a[href$="/campaigns/${id}"]`) });

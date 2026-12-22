@@ -11,6 +11,7 @@ NOT_TENANT_SCOPED = {
     "login_sessions",
     "decision_reasons",  # B-26: it belongs to an audit event, which has the shelter.
     "rate_limit_counts",  # B-33: the counts belong to a client, not to a shelter.
+    "visit_events",  # B-72: an anonymous event of a browser tab, also for no shelter.
 }
 
 

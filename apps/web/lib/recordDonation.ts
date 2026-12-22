@@ -2,6 +2,7 @@
 
 import { toReceipt, type ApiReceipt } from "./apiReceipt";
 import { clientHeaders } from "./clientHeaders";
+import { visitHeaders } from "./visitHeaders";
 
 export type { ApiReceipt };
 export type DonationResult = { receipt: ApiReceipt } | { error: "rejected" | "tooMany" | "unavailable" };
@@ -13,11 +14,16 @@ const timeoutMs = 5000;
  * no second record. 429 is the rate limit (B-33). Another 4xx answer is "rejected"; no answer, a 5xx or a body that is
  * not the receipt is "unavailable".
  */
-export async function recordDonation(campaignId: string, amount: number, key: string): Promise<DonationResult> {
+export async function recordDonation(campaignId: string, amount: number, key: string, session = ""): Promise<DonationResult> {
   try {
     const response = await fetch(`${process.env.API_URL}/donations`, {
       method: "POST",
-      headers: { "Content-Type": "application/json", "Idempotency-Key": key, ...(await clientHeaders()) },
+      headers: {
+        "Content-Type": "application/json",
+        "Idempotency-Key": key,
+        ...(await clientHeaders()),
+        ...(session ? await visitHeaders(session) : {}),
+      },
       body: JSON.stringify({ campaign_id: campaignId, amount }),
       cache: "no-store",
       signal: AbortSignal.timeout(timeoutMs),

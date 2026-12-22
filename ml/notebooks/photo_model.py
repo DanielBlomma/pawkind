@@ -182,9 +182,38 @@ def save_model(model: Pipeline, folder: Path) -> Path:
     return path
 
 
+class ModelFileError(ValueError):
+    """The photo model file is missing or does not agree with manifest.json."""
+
+
+def load_model(path: Path) -> dict:
+    """Return the weights only when the file agrees with manifest.json in the same folder.
+
+    The file name, the SHA-256 and the version must be those of the manifest. Each load of the
+    photo model uses this function. The caller catches ModelFileError and uses the fallback advice.
+    """
+    path = Path(path)
+    manifest_path = path.parent / "manifest.json"
+    if not manifest_path.is_file():
+        raise ModelFileError(f"The manifest {manifest_path} is missing")
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    if path.name != manifest["file"]:
+        raise ModelFileError(f"{path}: expected the file {manifest['file']} of {manifest_path}")
+    if not path.is_file():
+        raise ModelFileError(f"The photo model file {path} is missing")
+    actual = sha256_of(path)
+    if actual != manifest["sha256"]:
+        raise ModelFileError(f"{path}: expected SHA-256 {manifest['sha256']}, actual {actual}")
+    weights = json.loads(path.read_text(encoding="utf-8"))
+    if weights.get("version") != manifest["version"]:
+        expected, found = manifest["version"], weights.get("version")
+        raise ModelFileError(f"{path}: expected version {expected}, actual {found}")
+    return weights
+
+
 def predict_from_file(path: Path, x: np.ndarray) -> np.ndarray:
-    """Predict with a saved model file, without scikit-learn."""
-    w = json.loads(Path(path).read_text(encoding="utf-8"))
+    """Predict with the checked model file (load_model), without scikit-learn."""
+    w = load_model(path)
     z = (np.asarray(x, dtype=float) - np.array(w["mean"])) / np.array(w["scale"])
     return z @ np.array(w["coef"]) + w["intercept"]
 
