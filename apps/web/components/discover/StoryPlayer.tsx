@@ -31,7 +31,12 @@ export function StoryPlayer({ list }: { list: PublicView[] | null }) {
       <div className="story-give">
         <StoryAmount view={view} failed={!list} />
         {links && (
-          <Link href={`/campaigns/${storyId}/donate`} className="story-donate">
+          <Link
+            href={`/campaigns/${storyId}/donate`}
+            className="story-donate"
+            data-visit="click"
+            data-campaign={storyId}
+          >
             {t("Campaign.donate", { animal: "Milo" })}
           </Link>
         )}

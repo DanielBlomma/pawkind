@@ -26,5 +26,14 @@ const milo: QueueCampaign = {
   evidence: [],
   reports: [{ reason: "photo_not_own", note, created_at: "2026-12-18T09:00:00Z" }],
 };
-export const queue: Queue = { shelters: [shelter], campaigns: [gebu], reported: [milo] };
-export const emptyQueue: Queue = { shelters: [], campaigns: [], reported: [] };
+/** A flagged session of the bot model (B-72). 02:05 UTC is 10:05 in Malaysia. The reason has HTML (#2135). */
+export const flagged = {
+  session: "1a2b3c4d",
+  first_at: "2026-12-19T02:05:00Z",
+  last_at: "2026-12-19T02:07:30Z",
+  events: 42,
+  score: 0.97,
+  reason: { en: "Many events per minute <b>x</b>", ms: "Banyak peristiwa seminit <b>x</b>" },
+};
+export const queue: Queue = { shelters: [shelter], campaigns: [gebu], reported: [milo], flagged_sessions: [flagged] };
+export const emptyQueue: Queue = { shelters: [], campaigns: [], reported: [], flagged_sessions: [] };

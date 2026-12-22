@@ -6,6 +6,7 @@ import type { FormEvent } from "react";
 import { useRouter } from "../i18n/navigation";
 import { donationKey, keepReceipt } from "../lib/donationSteps";
 import { recordDonation } from "../lib/recordDonation";
+import { visitSession } from "../lib/visitSession";
 
 export type ConfirmError = "rejected" | "unavailable" | "storage";
 
@@ -29,7 +30,7 @@ export function useConfirmDonation(campaignId: string, amount: number) {
     const key = donationKey();
     // Next.js supports window.history.replaceState. A reload of the review page then keeps the key.
     window.history.replaceState(null, "", `?amount=${amount}&key=${key}`);
-    const result = await recordDonation(campaignId, amount, key).catch(() => ({ error: "unavailable" as const }));
+    const result = await recordDonation(campaignId, amount, key, visitSession()).catch(() => ({ error: "unavailable" as const }));
     if ("receipt" in result && keepReceipt(result.receipt)) {
       router.replace(`/campaigns/${campaignId}/donate/receipt?ref=${result.receipt.reference}`);
       return;
