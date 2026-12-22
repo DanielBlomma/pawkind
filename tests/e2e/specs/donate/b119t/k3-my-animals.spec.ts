@@ -2,16 +2,16 @@ import { expect } from "@playwright/test";
 
 import { deleteUpdates } from "../../b32/db";
 import { test } from "../../consoleErrors";
+import { takePictures } from "../../proofSteps";
 import { newestUpdate, texts } from "../b119/donor";
 import { rm } from "../receipt/helpers";
 import { donorWithAnimals, names } from "./animals";
-import { shots } from "./shot";
 import { newBellaUpdate } from "./update";
 
 // B-119 K3: the donations (newest first), the follows and the newest update of each campaign.
 for (const locale of ["en", "ms"] as const) {
-  test(`${locale}: My animals shows each donation, each follow and the newest update of each campaign`, async ({ page }) => {
-    const [t, n, to] = [texts[locale].Donor, names[locale], locale === "en" ? "to" : "untuk"];
+  test(`${locale}: My animals has the donations, the follows and the newest updates`, async ({ page }) => {
+    const [t, n, to] = [texts[locale].Donor, names[locale], { en: "to", ms: "untuk" }[locale]];
     let update = "";
     try {
       await donorWithAnimals(page, locale);
@@ -30,7 +30,7 @@ for (const locale of ["en", "ms"] as const) {
       await expect(text(n.coco)).toHaveText(await newestUpdate(page, "coco-food", locale));
       await expect(animal(n.coco)).toContainText(t.following);
       for (const name of [n.milo, n.bella]) await expect(animal(name)).not.toContainText(t.following);
-      await shots(page, locale === "en" ? "k3" : "k3-ms");
+      await takePictures(page, locale === "en" ? "k3" : "k3-ms");
     } finally {
       if (update) deleteUpdates(update);
     }
