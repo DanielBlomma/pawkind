@@ -35,5 +35,8 @@ def test_the_donation_table_has_only_ids_the_amount_the_demo_flag_and_the_time(
         "is_demo": "boolean",
         "created_at": "timestamp with time zone",
         "idempotency_key": "uuid",
+        # B-120: the simulated payment method. A CHECK allows only 'duitnow_qr' and 'card'.
+        "method": "character varying",
     }
-    assert not TEXT_TYPES & set(columns.values())
+    others = {name: kind for name, kind in columns.items() if name != "method"}
+    assert not TEXT_TYPES & set(others.values())

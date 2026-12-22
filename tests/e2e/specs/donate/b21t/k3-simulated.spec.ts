@@ -31,7 +31,7 @@ for (const locale of locales) {
       await page.reload();
       await expect(page.locator(".donate-summary")).toHaveText(shown);
       await expectSeen(main.getByText(t.notice));
-      expect(recordsWithId(reference)).toEqual([{ reference, campaignId: "milo-vaccines", amount: 25 }]);
+      expect(recordsWithId(reference)).toEqual([{ reference, campaignId: "milo-vaccines", amount: 25, method: "duitnow_qr" }]);
     });
   }
 }

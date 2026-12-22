@@ -28,7 +28,7 @@ IdempotencyKey = Annotated[
     status_code=201,
     responses={
         404: {"model": ErrorOut, "description": "No published campaign has this id."},
-        409: {"model": ErrorOut, "description": "The key has another campaign or amount."},
+        409: {"model": ErrorOut, "description": "The key has another campaign, amount or method."},
         429: {"model": ErrorOut, "description": "Too many donations. See Retry-After."},
     },
 )
@@ -49,8 +49,9 @@ def donate(
     campaign = queries.published_campaign(session, body.campaign_id)
     if campaign is None:
         raise HTTPException(status_code=404, detail="Campaign not found")
-    donation, added = queries.record(session, campaign, body.amount, key)
-    if donation.campaign_id != campaign.id or donation.amount != body.amount:
+    donation, added = queries.record(session, campaign, body.amount, key, body.method)
+    same = (donation.campaign_id, donation.amount, donation.method)
+    if same != (campaign.id, body.amount, body.method):
         raise HTTPException(status_code=409, detail="Idempotency-Key used for another donation")
     session.commit()
     visit = visit_of(request)
@@ -60,6 +61,7 @@ def donate(
         reference=donation.id,
         campaign_id=campaign.slug,
         amount=float(donation.amount),
+        method=body.method,
         created_at=donation.created_at,
         simulated=True,
     )

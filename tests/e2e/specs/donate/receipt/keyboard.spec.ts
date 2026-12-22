@@ -22,7 +22,7 @@ test("a keyboard user goes from Discover to the receipt, and leaves without Foll
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL("/en/campaigns/milo-vaccines/donate/review?amount=50");
 
-  await tabTo(page, page.getByRole("button", { name: "Confirm simulated donation" }));
+  await tabTo(page, page.getByRole("button", { name: "I have paid (simulated)" }));
   await page.keyboard.press("Enter");
   const reference = await referenceOf(page);
   await expectMiloReceipt(page, reference, "50");

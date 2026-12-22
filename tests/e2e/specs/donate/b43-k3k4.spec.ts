@@ -7,7 +7,7 @@ test("B-43 K3 and K4: from Confirm to Share, the page makes no request to anothe
   const hosts = new Set<string>();
   page.on("request", (request) => hosts.add(new URL(request.url()).host));
   await page.goto("/en/campaigns/milo-vaccines/donate/review?amount=20");
-  await page.getByRole("button", { name: "Confirm simulated donation" }).click();
+  await page.getByRole("button", { name: "I have paid (simulated)" }).click();
   const reference = await receiptRef(page);
   const shareLinks = page.locator(".donate-share").getByRole("link");
   await expect(shareLinks).toHaveCount(3);

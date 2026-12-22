@@ -27,6 +27,6 @@ export async function donate(page: Page, locale: Loc, amount: string) {
   await main(page).getByRole("radio", { name: t.otherOption }).check();
   await main(page).getByRole("textbox", { name: t.otherLabel }).fill(amount);
   await main(page).getByRole("button", { name: t.continue }).click();
-  await main(page).getByRole("button", { name: t.confirm }).click();
+  await main(page).getByRole("button", { name: t.paid }).click();
   await expect(main(page).getByRole("heading", { level: 1 })).toHaveText(t.receiptTitle);
 }

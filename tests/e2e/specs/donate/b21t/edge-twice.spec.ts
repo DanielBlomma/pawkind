@@ -28,7 +28,7 @@ for (const locale of locales) {
       const reference = await receiptRef(page);
       const receipts = await page.evaluate(() => Object.keys(JSON.parse(sessionStorage.getItem("pawkind-receipts") ?? "{}")));
       expect(receipts).toEqual([reference]);
-      expect(recordsWithId(reference)).toEqual([{ reference, campaignId: "milo-vaccines", amount: 45 }]);
+      expect(recordsWithId(reference)).toEqual([{ reference, campaignId: "milo-vaccines", amount: 45, method: "duitnow_qr" }]);
       // A late second request must not add a record.
       await page.waitForTimeout(1500);
       expect(allRecords()).toBe(before + 1);

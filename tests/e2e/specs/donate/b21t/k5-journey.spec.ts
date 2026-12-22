@@ -20,7 +20,7 @@ for (const locale of locales) {
       await expect(row(page, t.payment)).toHaveText(t.simulated);
       await expect(page.locator(".donate-reference")).toHaveText(reference);
       await expectSeen(page.locator(".donate-summary"));
-      expect(recordsWithId(reference)).toEqual([{ reference, campaignId: "milo-vaccines", amount: 20 }]);
+      expect(recordsWithId(reference)).toEqual([{ reference, campaignId: "milo-vaccines", amount: 20, method: "duitnow_qr" }]);
       await expectNoScroll(page, width);
       const name = locale === "en" ? `k5-${width}` : `k5-ms-${width}`;
       await page.screenshot({ path: picture(name), fullPage: true });

@@ -16,6 +16,10 @@ export const ok: DonationResult = { receipt: apiReceipt };
 export const storedReceipts = () => Object.values(parseReceipts(sessionStorage.getItem(receiptsKey)));
 export const keyInUrl = () => new URLSearchParams(window.location.search).get("key");
 export const confirmButton = (name = "Confirm simulated donation") => screen.getByRole("button", { name });
+/** The button text of each method in en. */
+export const payButton = { duitnow_qr: "I have paid (simulated)", card: "Confirm simulated donation" } as const;
+/** The props of the payment step of RM 20 to Milo, with the simulated card (the path before B-120). */
+export const confirmProps = { campaignId: "milo-vaccines", campaign: "Vaccines for Milo", amount: 20, method: "card", locked: false } as const;
 
 /** Clears the tab and opens the review page of RM 20 before each test. */
 export function setUpReview(mocks: { replace: ReturnType<typeof vi.fn>; record: ReturnType<typeof vi.fn> }) {
