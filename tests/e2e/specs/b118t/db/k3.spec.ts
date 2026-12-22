@@ -26,7 +26,7 @@ for (const locale of locales) {
       await expectDemo(page, locale);
       const before = await storage(page);
       await decideAll(page, locale, true);
-      await shot(page, "k3", locale);
+      await shot(page, "k3-done", locale);
       expect(await storage(page)).toEqual(before);
       await expectDemo(other, locale);
       await other.reload();

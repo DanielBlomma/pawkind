@@ -14,12 +14,12 @@ for (const locale of locales) {
       await page.goto(`/${locale}/shelters`);
       const link = page.getByRole("main").getByRole("link", { name: t.ShelterStart.tryModerator, exact: true });
       await expect(link).toBeVisible();
-      await shot(page, "k1-shelters", locale);
+      await shot(page, "k1", locale);
       await link.click();
       await expect(page).toHaveURL(`/${locale}/moderation/demo`);
       await expectDemo(page, locale);
       expect(await sideScroll(page)).toBe(false);
-      await shot(page, "k1", locale);
+      await shot(page, "k1-queue", locale);
       // No login: the demo gives no session cookie, and the real queue still asks for the login.
       const cookies = (await page.context().cookies()).map((cookie) => cookie.name);
       expect(cookies.filter((name) => name !== "NEXT_LOCALE")).toEqual([]);

@@ -22,8 +22,7 @@ for (const locale of locales) {
         await expect(item.reject).toBeEnabled();
         await expect(page.locator("main .demo-label")).toHaveCount(0);
         for (const name of names(locale)) await expect(page.getByText(name)).toHaveCount(0);
-        await item.item.scrollIntoViewIfNeeded();
-        await shot(page, "k4", locale);
+        await shot(page, "k4", locale, false);
       }
     } finally {
       dropCampaign(campaign.slug);

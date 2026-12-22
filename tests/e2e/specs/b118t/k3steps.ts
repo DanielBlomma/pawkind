@@ -20,7 +20,7 @@ export async function decideAll(page: Page, locale: Loc, proof = false) {
   expect(await review.reason.inputValue()).toHaveLength(500);
   await review.reject.click();
   await expect(status).toHaveText(m.done.campaign.reject.replace("{name}", d.review.name));
-  if (proof) await shot(page, "k3-reject", locale);
+  if (proof) await shot(page, "k3", locale);
 
   await decision(page, d.reported.name, locale).approve.click();
   await expect(status).toHaveText(m.done.campaign.approve.replace("{name}", d.reported.name));
