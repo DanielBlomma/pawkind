@@ -187,8 +187,8 @@ pet stories, so we keep it private, the same as the data (section B.4.b):
    approves the private place, the read access and the transfer of the file
    before a deploy uses the file.
 3. The API can give the label "Needs extra help" to each published campaign
-   on staging. Discover uses the label to select its featured campaign. The
-   app never shows the data, the word list or the model file.
+   on staging. Discover shows the label on the list cards that the API marks.
+   The app never shows the data, the word list or the model file.
 4. The model is used only for the competition. No commercial use.
 
 ## 11. The plan compared with the official pages
