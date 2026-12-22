@@ -9,6 +9,8 @@ NOT_TENANT_SCOPED = {
     "alembic_version",
     "moderators",
     "login_sessions",
+    "donors",  # B-119: a donor gives to campaigns of many shelters.
+    "donor_follows",  # B-119: it belongs to a donor.
     "decision_reasons",  # B-26: it belongs to an audit event, which has the shelter.
     "rate_limit_counts",  # B-33: the counts belong to a client, not to a shelter.
     "visit_events",  # B-72: an anonymous event of a browser tab, also for no shelter.
@@ -45,4 +47,6 @@ def test_the_donation_table_keeps_only_the_amount_and_its_links(engine: Engine) 
         "is_demo",
         "created_at",
         "idempotency_key",
+        "donor_id",  # B-119: a link to the account, which has the email.
+        "claim_token_hash",  # B-119: a hash of a random token of the browser, no donor data.
     }

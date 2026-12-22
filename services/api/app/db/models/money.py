@@ -10,7 +10,10 @@ from app.db.types import Money
 
 
 class DonationSimulation(TenantRecord):
-    """A simulated donation. It keeps only the amount: no card data and no donor details."""
+    """A simulated donation. It keeps only the amount: no card data and no donor details.
+
+    The donor account (B-119) is a link only. The account has the email, never this table.
+    """
 
     __tablename__ = "donation_simulations"
 
@@ -18,6 +21,14 @@ class DonationSimulation(TenantRecord):
     amount: Mapped[Decimal] = mapped_column(Money)
     # The Idempotency-Key of the request: a uuid, so it cannot keep free text. The seed has none.
     idempotency_key: Mapped[uuid.UUID | None] = mapped_column(unique=True)
+    # The donor account of the donation, or None for a donation without an account (B-119).
+    donor_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("donors.id", ondelete="SET NULL"), index=True
+    )
+    # A hash of the claim token of the browser (app/donations/claim.py), never the token. Only the
+    # browser with the token can put the receipt into a donor account (B-119). It is a uuid, so
+    # that the table keeps no text (B-18).
+    claim_token_hash: Mapped[uuid.UUID | None]
 
 
 class SponsorPreference(Record):
