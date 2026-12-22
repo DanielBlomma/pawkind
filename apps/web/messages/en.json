@@ -764,6 +764,8 @@
     "loadError": "We cannot load your animals now.",
     "loginNeeded": "Log in to see your donations and the animals that you follow.",
     "followError": "We could not save the follow in your account. Try again.",
-    "followLoadError": "We cannot show if you follow this animal now."
+    "followLoadError": "We cannot show if you follow this animal now.",
+    "followingText": "You follow {animal}. See the updates in My animals.",
+    "date": "{date} (Malaysia time)"
   }
 }

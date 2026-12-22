@@ -28,6 +28,6 @@ const texts = (t: typeof en, locale: "en" | "ms") => ({
 
 /** The Malaysia date of 17:00 UTC is the next day. */
 export const locales = [
-  { ...texts(en, "en"), donation: "22 December 2026RM 20 to Vaccines for MiloSimulated" },
-  { ...texts(ms, "ms"), donation: "22 Disember 2026RM 20 untuk Vaksin untuk MiloSimulasi" },
+  { ...texts(en, "en"), donation: "22 December 2026 (Malaysia time)RM 20 to Vaccines for MiloSimulated" },
+  { ...texts(ms, "ms"), donation: "22 Disember 2026 (waktu Malaysia)RM 20 untuk Vaksin untuk MiloSimulasi" },
 ];

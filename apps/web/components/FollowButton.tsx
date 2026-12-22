@@ -31,5 +31,12 @@ export function FollowButton({ animalId, animal }: { animalId: string; animal: s
   }
 
   const following = isFollowing(stored, animalId);
-  return <FollowToggle animal={animal} following={following} error={failed ? t("followError") : null} onClick={onClick} />;
+  return (
+    <FollowToggle
+      following={following}
+      followingText={t("followingText", { animal })}
+      error={failed ? t("followError") : null}
+      onClick={onClick}
+    />
+  );
 }

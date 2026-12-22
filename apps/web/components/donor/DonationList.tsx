@@ -6,7 +6,7 @@ import { formatDate, malaysiaDate } from "../../lib/date";
 import { formatMoney } from "../../lib/money";
 import type { DonorDonation } from "../../lib/myAnimals";
 
-/** The donation history of the donor, newest first: the Malaysia date, the amount, the campaign and Simulated. */
+/** The donation history of the donor, newest first: the labelled Malaysia date, the amount, the campaign and Simulated. */
 export function DonationList({ donations }: { donations: DonorDonation[] }) {
   const t = useTranslations("Donor");
   const locale = useLocale() as Locale;
@@ -17,7 +17,9 @@ export function DonationList({ donations }: { donations: DonorDonation[] }) {
         {donations.map((donation) => (
           <li key={donation.reference} className="donor-item">
             <time dateTime={donation.created_at} className="campaign-update-date">
-              {formatDate(malaysiaDate(new Date(donation.created_at)), locale)}
+              {t("date", {
+                date: formatDate(malaysiaDate(new Date(donation.created_at)), locale),
+              })}
             </time>
             <p>
               {t.rich("donationRow", {

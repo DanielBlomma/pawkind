@@ -764,6 +764,8 @@
     "loadError": "Kami tidak dapat memuatkan haiwan anda sekarang.",
     "loginNeeded": "Log masuk untuk melihat derma anda dan haiwan yang anda ikuti.",
     "followError": "Kami tidak dapat menyimpan ikutan dalam akaun anda. Cuba lagi.",
-    "followLoadError": "Kami tidak dapat menunjukkan sama ada anda mengikuti haiwan ini sekarang."
+    "followLoadError": "Kami tidak dapat menunjukkan sama ada anda mengikuti haiwan ini sekarang.",
+    "followingText": "Anda mengikuti {animal}. Lihat berita dalam Haiwan saya.",
+    "date": "{date} (waktu Malaysia)"
   }
 }

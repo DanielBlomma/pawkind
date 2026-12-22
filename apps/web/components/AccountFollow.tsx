@@ -34,5 +34,12 @@ export function AccountFollow({ campaignId, animal, followed, failed, onSaved }:
     busy.current = false;
   }
 
-  return <FollowToggle animal={animal} following={following} error={failed ? t("followError") : null} onClick={onClick} />;
+  return (
+    <FollowToggle
+      following={following}
+      followingText={t("followingText", { animal })}
+      error={failed ? t("followError") : null}
+      onClick={onClick}
+    />
+  );
 }
