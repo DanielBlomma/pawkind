@@ -33,6 +33,7 @@ gets 401, 403 or 422 adds no count.
 | `campaign_write` | `POST …/campaigns/{id}/revisions` and `POST …/campaigns/{id}/updates` (one count for both) | 180 | 60 | 1 hour | The editor saves a revision only at Preview with a changed text. A shelter writes some updates in a day. |
 | `draft_start`    | `POST …/campaigns/{id}/draft` | 30 | 10 | 1 hour | Each start can add one AI draft job, and each Gemini call costs money. |
 | `draft_read`     | `GET …/campaigns/{id}/draft` | 360 | 120 | 1 hour | One editor visit reads the draft max about 7 times (30 s deadline, a 3 s wait and a 2 s pause). Each read can hold an API thread for 3 s. |
+| `photo_upload`   | `POST …/campaigns/{id}/photos` (B-23) | 60 | 20 | 1 hour | Each upload decodes an image of up to 40 million pixels and adds a file to the bucket. A shelter adds some photos to a few campaigns in a day. |
 
 The cost of the AI drafts: each member can start up to 10 draft jobs in each fixed one-hour
 window, and each job can make up to three Gemini calls (`MAX_ATTEMPTS`). A campaign has only one
@@ -43,9 +44,9 @@ ms: in the new campaign form (step 3), in the draft editor (save and preview), a
 (the template draft stays, and the shelter can edit it) and in the update form. The typed text
 stays in the form.
 
-The photo upload of B-23 (`plan-b23/kod`) is not on `main` now. When the second of the two plans
-(B-23 and this one) comes to `main`, that plan adds `rate_limit.check()` with its own limit to
-the photo upload route, and a test of 429 above the limit.
+The photo upload counts before the API reads the image, so a refused upload decodes nothing.
+Thus an upload that gets 413, 415 or 422 (a file that is too large or not a valid image) also
+counts. An upload that gets 401, 403 or 404 adds no count.
 
 The counts per address are high, because a mobile network in Malaysia can give one address to
 many users (carrier-grade NAT). A login counts in both login limits, and the wait of a refused
