@@ -14,12 +14,14 @@ What the setup makes, all in `asia-southeast1` (Singapore):
 | Cloud SQL for PostgreSQL 16        | `pawkind-staging` (db-f1-micro, 10 GB)      | about 10–12 USD/month  |
 | Artifact Registry (Docker)         | `pawkind`                                   | about 0.10 USD/GB      |
 | Cloud Storage bucket               | `PROJECT_ID-media`                          | low                    |
+| Private Cloud Storage bucket (step 12, optional) | `PROJECT_ID-models`            | almost zero            |
 | Secret Manager secrets             | `pawkind-db-password`, `gemini-api-key` (step 11, optional) | low |
-| Service accounts                   | `pawkind-deployer`, `pawkind-run`           | free                   |
+| Service accounts                   | `pawkind-deployer`, `pawkind-run`, `pawkind-model-upload` (step 12) | free |
 | Workload Identity Federation       | pool and provider `github`                  | free                   |
 | Budget alarm                       | 30 USD/month, e-mail at 50 %, 90 % and 100 % | free                   |
 
-No step writes a secret to the screen, to a file or to the repo. GitHub gets no key file: it
+No step writes a secret to the screen or to the repo. Only step 12c writes a key to a
+temporary file, and deletes it. GitHub gets no key file: it
 logs in with Workload Identity Federation, and only from the deploy workflow on `main` of `DanielBlomma/pawkind`.
 
 ## Before you start
@@ -197,6 +199,121 @@ Gemini, the worker does not use this key and gives the template draft. When the 
 example with HTTP 429 (no credits), the worker gives the template draft at once. The worker never
 writes the key to a log, an error or the data of a job.
 
+## 12. The adoption model (optional)
+
+The label "Needs extra help" needs the adoption model file. The file is trained on the
+competition data, so it stays private (`docs/competition.md`, section 10). It is never in git,
+in an image or in a public bucket. You make a private bucket and an upload account with a
+limited key. The factory uploads the file with the key and checks it. Each deploy then finds
+the file by itself and gives it to the API. No repo variable is necessary.
+Without this step, staging works as now and shows no label.
+
+Do the steps in this sequence. If you use a new terminal, set the variables again:
+
+```sh
+export PROJECT_ID=pawkind-staging-XXXX        # the project id of step 1
+export REGION=asia-southeast1
+export REPO=$(gh repo view DanielBlomma/pawkind --json nameWithOwner --jq .nameWithOwner)
+export RUN_SA=pawkind-run@$PROJECT_ID.iam.gserviceaccount.com
+export DEPLOY_SA=pawkind-deployer@$PROJECT_ID.iam.gserviceaccount.com
+export UPLOAD_SA=pawkind-model-upload@$PROJECT_ID.iam.gserviceaccount.com
+export CLOUDSDK_CORE_PROJECT="$PROJECT_ID"
+```
+
+### 12a. Make the private bucket, the upload account and the access
+
+`pawkind-run` (the API) and `pawkind-deployer` (the deploy finds the file) can only read.
+`pawkind-model-upload` can write in this bucket only, and has no other access.
+
+```sh
+gcloud storage buckets create "gs://$PROJECT_ID-models" --location="$REGION" \
+  --uniform-bucket-level-access --public-access-prevention \
+  && gcloud iam service-accounts create pawkind-model-upload --display-name="PawKind model upload" \
+  && gcloud storage buckets add-iam-policy-binding "gs://$PROJECT_ID-models" \
+    --member="serviceAccount:$RUN_SA" --role=roles/storage.objectViewer > /dev/null \
+  && gcloud storage buckets add-iam-policy-binding "gs://$PROJECT_ID-models" \
+    --member="serviceAccount:$DEPLOY_SA" --role=roles/storage.objectViewer > /dev/null \
+  && gcloud storage buckets add-iam-policy-binding "gs://$PROJECT_ID-models" \
+    --member="serviceAccount:$UPLOAD_SA" --role=roles/storage.objectAdmin > /dev/null \
+  && echo "12a OK" || echo "12a FAIL"
+```
+
+If an earlier run made the bucket or the account, the create command fails. Then run the
+remaining commands of 12a one at a time, and do 12b.
+
+### 12b. Check that the bucket is private
+
+The commands check that public access prevention is `enforced`, that uniform bucket-level
+access is on, that the three accounts have their role with no condition, and that the policy
+has no `allUsers` or `allAuthenticatedUsers`.
+
+```sh
+CHECK=$(mktemp -d) && gcloud storage buckets describe "gs://$PROJECT_ID-models" \
+  --format='value(public_access_prevention,uniform_bucket_level_access)' > "$CHECK/settings.txt" \
+  && gcloud storage buckets get-iam-policy "gs://$PROJECT_ID-models" --format=json > "$CHECK/policy.json" \
+  && grep -Eq '^enforced[[:space:]]+True$' "$CHECK/settings.txt" \
+  && python3 -c 'import json, sys
+b = json.load(open(sys.argv[4])).get("bindings", [])
+members = {m for x in b for m in x["members"]}
+def has(sa, role):
+    return any(x["role"] == role and "condition" not in x and "serviceAccount:" + sa in x["members"] for x in b)
+ok = has(sys.argv[1], "roles/storage.objectViewer") and has(sys.argv[2], "roles/storage.objectViewer") \
+    and has(sys.argv[3], "roles/storage.objectAdmin")
+sys.exit(0 if ok and not members & {"allUsers", "allAuthenticatedUsers"} else 1)' \
+    "$RUN_SA" "$DEPLOY_SA" "$UPLOAD_SA" "$CHECK/policy.json" \
+  && echo "12b OK" || echo "12b FAIL: do not make the key"
+[ -n "$CHECK" ] && rm -rf "$CHECK"
+```
+
+### 12c. Give the upload key to the factory
+
+Do this step only when 12b gives "12b OK". The key is a file for a short time only. Copy
+its content to the factory with `/hemlighet GCP_UPLOAD_KEY`, and tell the factory your
+`PROJECT_ID`. Then the command deletes the local file. Do not put the key in the repo,
+in a GitHub variable or in a message.
+
+```sh
+KEYDIR=$(mktemp -d) && gcloud iam service-accounts keys create "$KEYDIR/key.json" \
+  --iam-account="$UPLOAD_SA" && echo "Copy the content of $KEYDIR/key.json to the factory now."
+# After you gave the key to the factory:
+rm -rf "$KEYDIR"
+```
+
+### 12d. What the factory does
+
+Each run of notebook 04 with the key runs `infra/upload-adoption-model.sh` at the end, in the
+image of `ml/Dockerfile`. Without
+the key, the notebook says that the upload is skipped. The script checks the SHA-256
+of the model file against `ml/models/adoption-manifest.json`, and checks that a request with
+no login gets 401 or 403. Then it uploads the model file and the manifest to
+`gs://PROJECT_ID-models/adoption/SHA256/`, reads the two files back, checks them again, and tells
+you the result. `SHA256` is the SHA-256 of the model file, thus each model has its own folder and
+a failed upload never changes an earlier model. The next deploy gives the API the two files of
+the folder of the committed manifest.
+
+### 12e. Turn off the model or the key
+
+To turn off the model, delete the two files of the model in the manifest on `main`. The command
+reads the SHA-256 and the file name from that manifest, checks them (64 hex characters, and a
+file name with no wildcard and no folder), and deletes only these two objects. Other
+models in the bucket do not change. The next deploy then gives the API no model:
+
+```sh
+MANIFEST=$(curl -fsSL "https://raw.githubusercontent.com/$REPO/main/ml/models/adoption-manifest.json") \
+  && read -r SHA FILE < <(printf '%s' "$MANIFEST" | python3 -c 'import json, re, sys; m = json.load(sys.stdin); sha, name = m["sha256"], m["file"]
+ok = re.fullmatch("[0-9a-f]{64}", sha) and re.fullmatch(r"[A-Za-z0-9._-]+[.]weights[.]json", name)
+sys.exit("The manifest is not valid. Nothing is deleted.") if not ok else print(sha, name)') \
+  && gcloud storage rm "gs://$PROJECT_ID-models/adoption/$SHA/$FILE" \
+    "gs://$PROJECT_ID-models/adoption/$SHA/adoption-manifest.json"
+```
+
+To stop the upload access, delete the keys of the upload account:
+
+```sh
+gcloud iam service-accounts keys list --iam-account="$UPLOAD_SA" --managed-by=user
+gcloud iam service-accounts keys delete KEY_ID --iam-account="$UPLOAD_SA"
+```
+
 ## What each deploy does
 
 1. Builds the two images of the tested commit and pushes them to Artifact Registry. The API image
@@ -205,6 +322,8 @@ writes the key to a log, an error or the data of a job.
 3. Deploys `pawkind-api` (the API and the worker, with the same database), then `pawkind-web` with
    `API_URL` set to the API. The worker gets `GEMINI_API_KEY` from the secret `gemini-api-key` only
    when the repo variable `GEMINI_SECRET_EXISTS` is `true` (step 11).
+   The API gets the adoption model from the private bucket only when the two files of step 12 are
+   there and private (`infra/adoption-model.sh`). Else it gets no model and shows no label.
 4. Runs `infra/smoke-check.sh`: `GET /health` of the API, and the English browse page must show
    campaigns, the Demo label and the simulation notice. The workflow fails when the check fails.
 

@@ -1,10 +1,12 @@
 import "@pawkind/design-system/styles.css";
+import "../fonts/fonts.css";
 import "./shell.css";
+import "./header.css";
+import "./footer.css";
 import "./browse.css";
 import "./campaign.css";
 import "./demo.css";
 import "./discover.css";
-import "./discoverParts.css";
 import "./donate.css";
 import "./sponsors.css";
 import "./settings.css";
@@ -19,6 +21,7 @@ import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { AppShell } from "../../components/AppShell";
+import { VisitEvents } from "../../components/VisitEvents";
 import { routing } from "../../i18n/routing";
 import { settingsScript } from "../../lib/settings";
 
@@ -45,7 +48,7 @@ export default async function LocaleLayout({ children, params }: Props) {
   setRequestLocale(locale);
 
   return (
-    // The settings script sets data attributes before React loads, so React must not warn about them.
+    // The settings script sets data attributes before React loads.
     <html lang={locale} suppressHydrationWarning>
       <head>
         <style>{themeCss()}</style>
@@ -54,6 +57,7 @@ export default async function LocaleLayout({ children, params }: Props) {
       <body>
         <NextIntlClientProvider>
           <AppShell>{children}</AppShell>
+          <VisitEvents />
         </NextIntlClientProvider>
       </body>
     </html>

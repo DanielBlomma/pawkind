@@ -20,8 +20,9 @@ def published_campaign(session: Session, slug: str) -> Campaign | None:
 
 def record(
     session: Session, campaign: Campaign, amount: Decimal, key: uuid.UUID
-) -> DonationSimulation:
-    """The record of the key. A new key adds a record; a known key gives the existing record.
+) -> tuple[DonationSimulation, bool]:
+    """The record of the key, and True when it is new. A new key adds a record; a known key
+    gives the existing record.
 
     ON CONFLICT makes a second request with the same key wait for the first one. Then it adds
     nothing, and the select reads the committed record of the first request.
@@ -39,9 +40,9 @@ def record(
         .returning(DonationSimulation)
     )
     if added is not None:
-        return added
+        return added, True
     existing = session.scalar(
         select(DonationSimulation).where(DonationSimulation.idempotency_key == key)
     )
     assert existing is not None
-    return existing
+    return existing, False

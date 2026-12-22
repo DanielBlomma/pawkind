@@ -1,10 +1,11 @@
 import { expect, type Page } from "@playwright/test";
 
-import { optionValues, seriousAxeTargets } from "../axeSteps";
+import { seriousAxeTargets } from "../axeSteps";
 import type { Locale } from "../campaignText";
 import { test } from "../consoleErrors";
 import { saveSettings, settingModes } from "../pages";
 import { chip, countText, locales, status } from "./steps";
+import { setTheme, themes } from "../themes";
 
 // K5: axe-core in each state of the list.
 const states: { name: string; act: (page: Page, locale: Locale) => Promise<unknown> }[] = [
@@ -19,13 +20,10 @@ for (const mode of settingModes) {
         await saveSettings(page, mode.storage);
         await page.goto(`/${locale}`);
         await state.act(page, locale);
-        await expect(status(page)).toHaveText(countText(locale, state.name === "all" ? 8 : 3));
+        await expect(status(page)).toHaveText(state.name === "all" ? countText(locale, 8) : countText(locale, 3, "medical"));
         await expect(chip(page, locale, "")).toBeEnabled();
-        const themes = page.getByRole("banner").getByRole("combobox");
-        const values = await optionValues(themes);
-        expect(values.length).toBeGreaterThan(1);
-        for (const theme of values) {
-          await themes.selectOption(theme);
+        for (const theme of themes) {
+          await setTheme(page, theme);
           expect(await seriousAxeTargets(page), `theme ${theme}`).toEqual([]);
         }
       });

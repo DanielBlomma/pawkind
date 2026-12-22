@@ -8,6 +8,7 @@ images. Run from the repo root, with the images up (README, "Container images"):
 
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -23,7 +24,15 @@ job = flow["jobs"]["deploy"]
 GATE = "steps.newest.outputs.deploy == 'true'"
 MOCKS = {
     "gh": 'echo "gh $*" >> "$CALLS"; [ -z "$GH_FAIL" ] || exit 1; echo "$MAIN_SHA"',
-    "docker": 'echo "docker $*" >> "$CALLS"',
+    # B-86: "docker save" gives an archive with one layer, as tests/deploy/no-model-file.py reads it. The layer of the
+    # image MOCK_BAD_IMAGE has a private model file.
+    "docker": 'echo "docker $*" >> "$CALLS"; [ "$1" != save ] || exec python3 "$SAVE" "$2"',
+    # B-86: infra/adoption-model.sh asks the bucket: 404, thus no adoption model and no network. Other URLs (the smoke
+    # check) go to the real curl.
+    "curl": f"""case "$*" in
+  *storage.googleapis.com*) echo "curl $*" >> "$CALLS"; printf 404 ;;
+  *) exec {shutil.which("curl")} "$@" ;;
+esac""",
     "gcloud": """echo "gcloud $*" >> "$CALLS"
 case "$*" in
   "run jobs deploy"*) exit "$MIGRATE_EXIT" ;;
@@ -56,7 +65,21 @@ def read_pairs(path):
     return dict(line.split("=", 1) for line in lines if "=" in line)
 
 
-def run_job(tmp, main_sha=SHA, gh_fail="", migrate_exit="0", web=WEB, gemini=""):
+SAVE = """import io, os, sys, tarfile
+def tar(files):
+    data = io.BytesIO()
+    with tarfile.open(fileobj=data, mode="w") as archive:
+        for name, body in files.items():
+            info = tarfile.TarInfo(name)
+            info.size = len(body)
+            archive.addfile(info, io.BytesIO(body))
+    return data.getvalue()
+name = "app/m.weights.json" if sys.argv[1] == os.environ.get("MOCK_BAD_IMAGE") else "app/readme.txt"
+sys.stdout.buffer.write(tar({"layer.tar": tar({name: b"{}"})}))
+"""
+
+
+def run_job(tmp, main_sha=SHA, gh_fail="", migrate_exit="0", web=WEB, gemini="", bad_image=""):
     """Runs the deploy job. Gives (success, the logged commands, the step summary)."""
     EXPR["vars.GEMINI_SECRET_EXISTS"] = gemini
     tmp = Path(tmp)
@@ -68,12 +91,14 @@ def run_job(tmp, main_sha=SHA, gh_fail="", migrate_exit="0", web=WEB, gemini="")
     files = {k: tmp / k for k in ("GITHUB_ENV", "GITHUB_OUTPUT", "GITHUB_STEP_SUMMARY", "calls")}
     for path in files.values():
         path.write_text("")
+    (tmp / "save.py").write_text(SAVE)
     # B-81: no secret of the host goes into the mock deploy: only PATH and HOME of the host, and test values.
     host = {k: os.environ[k] for k in ("PATH", "HOME") if k in os.environ}
     env = {**host, "PATH": f"{mock}:{os.environ['PATH']}", "CALLS": str(files["calls"])}
     env |= {k: str(v) for k, v in files.items() if k.startswith("GITHUB")}
     env |= {"GITHUB_REPOSITORY": "Danielblomma/pawkind", "MAIN_SHA": main_sha, "GH_FAIL": gh_fail}
     env |= {"MIGRATE_EXIT": migrate_exit, "MOCK_API": API, "MOCK_WEB": web}
+    env |= {"SAVE": str(tmp / "save.py"), "MOCK_BAD_IMAGE": bad_image}
     env |= {k: expand(v) for k, v in {**flow["env"], **job["env"]}.items()}
     outputs, ok, printed = {}, True, []
     for step in job["steps"]:
@@ -185,6 +210,10 @@ def no_service_deploy(calls, _):
     return [c for c in calls if c.startswith("gcloud run deploy")]
 
 
+def no_push(calls, _):
+    return [c for c in calls if c.startswith("docker push") or c.startswith("gcloud run")]
+
+
 def no_summary(_, summary):
     return [f"summary after a failed smoke check: {summary}"] if summary else []
 
@@ -201,6 +230,8 @@ results = [
     case("gh cannot read main: the job fails with no deploy", False, no_cloud, gh_fail="1"),
     case("migration fails: the job fails, no service deploy", False, no_service_deploy, migrate_exit="1"),
     case("smoke check fails: the job fails, no staging URL", False, no_summary, web=CLOSED),
+    case("B-86: a private model file in the web image: the job fails, no push and no deploy", False, no_push,
+         bad_image=f"asia-southeast1-docker.pkg.dev/proj-x/pawkind/web:{SHA}"),
 ]
 print("ok   trigger: workflow_run of CI, completed" if results[0] else "FAIL trigger: not workflow_run of CI")
 sys.exit(0 if all(results) else 1)

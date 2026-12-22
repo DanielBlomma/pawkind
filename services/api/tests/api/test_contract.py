@@ -62,3 +62,15 @@ def test_the_schema_finds_an_extra_field() -> None:
 
     assert card["additionalProperties"] is False
     assert "404" in SPEC["paths"]["/campaigns/{campaign_id}"]["get"]["responses"]
+
+
+def test_the_schema_has_the_published_time() -> None:
+    """B-73: each card and each campaign page gives the time when the campaign became public."""
+    for name in ("CampaignCard", "CampaignDetail"):
+        schema = SPEC["components"]["schemas"][name]
+        assert "published_at" in schema["required"]
+        assert schema["properties"]["published_at"] == {
+            "type": "string",
+            "format": "date-time",
+            "title": "Published At",
+        }

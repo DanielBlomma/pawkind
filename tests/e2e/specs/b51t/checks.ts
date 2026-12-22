@@ -6,12 +6,12 @@ import { imageFaults } from "./images";
 import { textOutsideOfPage } from "./outside";
 import { overlaps } from "./overlap";
 import { smallTargets } from "./targets";
+import { setTheme } from "../themes";
 
 /** The layout checks of B-51 criterion 4, in the default and the high-contrast theme. */
 export async function checkEachTheme(page: Page) {
-  const select = page.getByRole("banner").getByRole("combobox");
   for (const theme of ["default", "high-contrast"]) {
-    await select.selectOption(theme);
+    await setTheme(page, theme);
     const where = `theme ${theme}`;
     expect.soft(await page.evaluate(cutContent), where).toEqual({ scroll: 0, cut: [] });
     expect.soft(await page.evaluate(textOutsideOfPage), where).toEqual([]);

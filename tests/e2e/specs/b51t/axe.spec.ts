@@ -1,10 +1,11 @@
 import { expect, type Page } from "@playwright/test";
 
-import { optionValues, seriousAxeTargets } from "../axeSteps";
+import { seriousAxeTargets } from "../axeSteps";
 import { prepare, prototypePages } from "../b16/prototypePages";
 import { texts } from "../b12t";
 import { test } from "../consoleErrors";
 import { locales } from "../pages";
+import { setTheme, themes } from "../themes";
 
 /**
  * B-51 criterion 3 at a phone width: no critical or serious axe issue on each page, in en and ms, in each theme.
@@ -13,11 +14,9 @@ import { locales } from "../pages";
 test.use({ document404: true });
 
 async function expectNoIssueInEachTheme(page: Page) {
-  const select = page.getByRole("banner").getByRole("combobox");
-  const themes = await optionValues(select);
   expect(themes).toEqual(["default", "high-contrast"]);
   for (const theme of themes) {
-    await select.selectOption(theme);
+    await setTheme(page, theme);
     expect(await seriousAxeTargets(page), `theme ${theme}`).toEqual([]);
   }
 }

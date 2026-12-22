@@ -10,8 +10,8 @@ test.describe("K1 edge cases", () => {
     const requests: string[] = [];
     page.on("request", (request) => requests.push(`${request.method()} ${request.url()}`));
     for (const label of labels.en) await page.getByRole("checkbox", { name: label }).check();
-    await page.getByRole("banner").getByRole("combobox", { name: "Theme" }).selectOption("default");
-    await page.getByRole("banner").getByRole("combobox", { name: "Theme" }).selectOption("high-contrast");
+    await page.getByRole("checkbox", { name: "High contrast" }).uncheck();
+    await page.getByRole("checkbox", { name: "High contrast" }).check();
     await page.waitForTimeout(500);
     expect(requests).toEqual([]);
 

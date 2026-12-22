@@ -4,6 +4,7 @@ import { expect } from "@playwright/test";
 import { prepare, prototypePages } from "./b16/prototypePages";
 import { test } from "./consoleErrors";
 import { locales, saveSettings, settingModes } from "./pages";
+import { setTheme, themes } from "./themes";
 
 // The not-found campaign page is a 404 document. consoleErrors removes only the native 404 message of that document.
 test.use({ document404: true });
@@ -19,15 +20,9 @@ for (const mode of settingModes) {
         await page.goto(`/${locale}${path}`);
         // The receipt page shows its content after the browser reads the storage.
         await expect(page.locator("main h1")).toBeVisible();
-        // The options of the theme select are the themes, so a new theme is tested without a change here.
-        const select = page.getByRole("banner").getByRole("combobox");
-        const themes = await select.locator("option").evaluateAll((options) =>
-          options.map((option) => (option as HTMLOptionElement).value),
-        );
-        expect(themes.length).toBeGreaterThan(1);
-
+        // The themes of the design system, so a new theme is tested without a change here.
         for (const theme of themes) {
-          await select.selectOption(theme);
+          await setTheme(page, theme);
           const results = await new AxeBuilder({ page }).withTags(wcagTags).analyze();
           const issues = results.violations
             .filter((violation) => violation.impact === "critical" || violation.impact === "serious")

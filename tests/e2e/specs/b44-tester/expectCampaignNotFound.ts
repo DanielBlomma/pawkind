@@ -24,5 +24,10 @@ export async function expectCampaignNotFound(page: Page, locale: Locale) {
   expect(texts.length).toBeGreaterThan(10);
   expect(texts.filter(({ text, lang }) => !localeStrings[lang]?.has(text))).toEqual([]);
   const other = otherLocale[locale];
-  expect(texts.filter((entry) => entry.lang !== locale)).toEqual([{ text: messages[other].Languages[other], lang: other }]);
+  // The only texts in the other language: "BM Bahasa Melayu" in the header link and the name in the footer link.
+  expect(texts.filter((entry) => entry.lang !== locale)).toEqual([
+    { text: messages[other].LanguagesShort[other], lang: other },
+    { text: messages[other].Languages[other], lang: other },
+    { text: messages[other].Languages[other], lang: other },
+  ]);
 }
