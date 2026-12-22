@@ -23,10 +23,6 @@ def error_of(tmp_path, change):
     return manifest, path, str(error.value)
 
 
-def write_content(content):
-    return lambda manifest: manifest.write_text(json.dumps(content))
-
-
 def edit(manifest, **fields):
     manifest.write_text(json.dumps(json.loads(manifest.read_text()) | fields))
 
@@ -72,7 +68,7 @@ def test_k2_a_second_json_object_after_the_manifest_is_invalid_json(tmp_path):
 
 @pytest.mark.parametrize("content", [[], None, "x", 5, ["file", "sha256", "version"]])
 def test_a_json_value_that_is_not_an_object_gives_expected_a_json_object(tmp_path, content):
-    manifest, _, text = error_of(tmp_path, write_content(content))
+    manifest, _, text = error_of(tmp_path, lambda m: m.write_text(json.dumps(content)))
     assert text == f"{manifest}: expected a JSON object"
 
 
