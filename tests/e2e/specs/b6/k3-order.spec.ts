@@ -4,6 +4,7 @@ import { labels, shellOrder, theme, widths } from "./data";
 import { test } from "./fixture";
 import { modes, open } from "./modes";
 import { expectFocus, expectVisualOrder } from "./order";
+import { expectSeenOutline } from "./outline";
 import { shot } from "./page";
 import { tab } from "./tab";
 
@@ -20,6 +21,7 @@ for (const viewport of widths) {
           const reached = [];
           for (let i = 0; i < expected.length; i++) {
             reached.push(await tab(page));
+            await expectSeenOutline(page, expected[i]);
             if (locale === "en" && i === expected.length - 5) await shot(page, `k3-theme-${tag}`, false);
             if (locale === "en" && i === expected.length - 2) await shot(page, `k3-${tag}`, false);
           }
