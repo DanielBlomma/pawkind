@@ -9,10 +9,10 @@ from functools import cache
 
 import anyio
 import anyio.to_thread
-from sqlalchemy import Engine, create_engine
+from sqlalchemy import Engine, create_engine, select
 from sqlalchemy.orm import Session
 
-from app.db.models import VisitEvent
+from app.db.models import Campaign, VisitEvent
 from app.db.settings import database_url
 
 SLOTS = 4
@@ -29,12 +29,23 @@ def event_engine() -> Engine:
         pool_size=SLOTS,
         max_overflow=0,
         pool_timeout=2,
+        # A log of the SQL never shows a value of an event (criterion 5).
+        hide_parameters=True,
         connect_args={"connect_timeout": 2, "options": "-c statement_timeout=2000"},
     )
 
 
 def write(values: dict[str, object]) -> None:
+    """Add the event. A click or a share keeps only the slug of a published campaign, so no other
+    text reaches the log (criterion 5). A donation event has the slug that the donation checked.
+    """
     with Session(event_engine()) as session, session.begin():
+        if values["kind"] != "donation":
+            published = select(Campaign.slug).where(
+                Campaign.slug == values["campaign"], Campaign.status == "published"
+            )
+            if session.scalar(published) is None:
+                return
         session.add(VisitEvent(**values))
 
 
