@@ -202,7 +202,7 @@ def read_manifest(manifest_path: Path) -> dict:
     try:
         text = manifest_path.read_text(encoding="utf-8")
         manifest = json.loads(text, parse_constant=_refuse_constant)
-    except ValueError as error:  # JSONDecodeError and UnicodeDecodeError are ValueErrors.
+    except (ValueError, RecursionError) as error:  # Also JSONDecodeError and UnicodeDecodeError.
         raise ModelFileError(f"{manifest_path}: invalid JSON") from error
     if not isinstance(manifest, dict):
         raise ModelFileError(f"{manifest_path}: expected a JSON object")
