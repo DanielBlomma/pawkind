@@ -5,7 +5,8 @@ import { test } from "../consoleErrors";
 
 /**
  * B-51 criterion 1, design principle 1 of docs/design.md: "Each card and each campaign page starts with the animal:
- * the drawing, the name and the need." Each campaign card (li.pk-card) starts with the picture of the animal.
+ * the drawing, the name and the need." Each campaign card (li.pk-card.browse-card) starts with the picture of the
+ * animal. The moderator review items also use pk-card, but they are not campaign cards.
  */
 test.use({ document404: true });
 
@@ -14,7 +15,7 @@ for (const path of prototypePages) {
     await prepare(page);
     await page.goto(`/en${path}`);
     await expect(page.locator("main h1")).toBeVisible();
-    const cards = await page.locator("main li.pk-card").evaluateAll((list) =>
+    const cards = await page.locator("main li.pk-card.browse-card").evaluateAll((list) =>
       list.map((card) => ({
         card: card.querySelector("h2, h3, strong")?.textContent?.trim(),
         first: card.firstElementChild?.tagName,
