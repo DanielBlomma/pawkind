@@ -1,5 +1,6 @@
 import { expect } from "@playwright/test";
 
+import { settings } from "../../../../apps/web/lib/settings";
 import { shellModes } from "../b98t/shellModes";
 import { test } from "../consoleErrors";
 import { locales, saveSettings } from "../pages";
@@ -8,10 +9,13 @@ import { languageBoxes } from "./languageBoxes";
 
 test.use({ deviceScaleFactor: 2 });
 
-// B-102 criterion 3: the ink of the "/" is centred on the ink of EN and of BM (1 px at most), in each setting mode,
+const { largeText: l, simplified: s } = settings;
+const modes = [...shellModes, { name: "Larger text and Simplified view", storage: { [l.key]: l.on, [s.key]: s.on } }];
+
+// B-102 criterion 3 and T3: the ink of the "/" is centred on the ink of EN and of BM (1 px at most), in each mode,
 // also at 320 CSS px (the tester).
 for (const width of [1280, 390, 320]) {
-  for (const mode of shellModes) {
+  for (const mode of modes) {
     for (const locale of locales) {
       test(`at ${width} CSS px (${mode.name}) in ${locale}, the "/" is centred on EN and BM`, async ({ page }) => {
         await saveSettings(page, mode.storage);
