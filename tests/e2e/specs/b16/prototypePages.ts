@@ -18,7 +18,6 @@ export const prototypePages = [
   "/moderation/demo",
   "/moderation/shelters/paws-haven-kl",
   "/moderation/campaigns/milo-vaccines",
-  "/moderation/demo",
   "/provenance/milo-vaccines",
 ] as const;
 
