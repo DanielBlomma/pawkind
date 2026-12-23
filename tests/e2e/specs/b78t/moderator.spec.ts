@@ -22,7 +22,7 @@ for (const locale of locales) {
       await page.goto(`/${locale}${path}`);
       await expect(content(page, locale, path)).toBeVisible();
       await page.evaluate(() => document.fonts.ready);
-      expect(differences(await page.evaluate(looks, "main"), ref), path).toEqual([]);
+      expect.soft(differences(await page.evaluate(looks, "main"), ref), path).toEqual([]);
       if (path === "/moderation") await proof(page, locale === "en" ? "k2-moderator" : "k2-moderator-ms");
       await noSeriousAxeIssue(page);
       // The axe check ends in the last theme and saves it. The next page starts in the default theme again.

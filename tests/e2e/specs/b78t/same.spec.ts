@@ -20,6 +20,8 @@ for (const locale of locales) {
       await prepare(page);
       await page.goto(`/${locale}${path}`);
       await expect(page.locator("main h1")).toBeVisible();
+      // The forms are disabled until the page is hydrated; the check reads the page as a user uses it.
+      await page.waitForLoadState("networkidle");
       await page.evaluate(() => document.fonts.ready);
       if (path === "/campaigns/milo-vaccines") await proof(page, locale === "en" ? "k2" : "k2-ms");
       if (path === "/help") await proof(page, locale === "en" ? "k1" : "k1-ms");
