@@ -6,8 +6,8 @@
 set -uo pipefail
 status=0
 fail() { echo "FAIL $1"; status=1; }
-# gitleaks ARGS...: the repo is /repo (the history and the config).
-gitleaks() { docker run --rm -v "$PWD:/repo:ro" zricethezav/gitleaks:latest \
+# gitleaks ARGS...: the repo is /repo (the history and the config). --quiet: no download messages of the image.
+gitleaks() { docker run --rm --quiet -v "$PWD:/repo:ro" zricethezav/gitleaks:latest \
   "$@" --config /repo/tests/deploy/gitleaks.toml --redact --no-banner --log-level warn; }
 # gitleaks on a tar stream from stdin. The Docker daemon cannot see each folder of the host (for example /tmp).
 gitleaks_tar() { docker run -i --rm -v "$PWD:/repo:ro" --entrypoint sh zricethezav/gitleaks:latest -c \
