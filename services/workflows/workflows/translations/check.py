@@ -17,7 +17,9 @@ at the same position:
   surgery".
 - Negation: the claim has the same number of negations.
 A good translation that the check cannot confirm is refused too: then the campaign keeps the
-original text, which is the safe result.
+original text, which is the safe result. The rules find only the words of their lists. Thus a
+second model call then checks the meaning of each claim (supported), and the workflow saves the
+translation only when that check confirms each claim.
 """
 
 import json
@@ -133,3 +135,16 @@ def checked(source: Parts, reply: str, target: Locale) -> Parts | None:
     if same_text(source, parts) or not all(in_language(texts[0], p, target) for p in translated):
         return None
     return None if adds_a_fact(*texts) else parts
+
+
+def supported(reply: str) -> bool:
+    """True only when the meaning check of the model is exactly {"all_supported": true}."""
+    try:
+        verdict = json.loads(reply, object_pairs_hook=unique)
+    except ValueError:
+        return False
+    return (
+        isinstance(verdict, dict)
+        and set(verdict) == {"all_supported"}
+        and verdict["all_supported"] is True
+    )

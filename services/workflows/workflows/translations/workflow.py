@@ -3,7 +3,8 @@ Out: data["translation"] with the checked parts (or null), the error code, the p
 model and the tokens. The save of the node writes the checked parts to the campaign in the
 transaction of the end of the job.
 
-The only tool is the model. Text in the parts is data only: it goes to the model as JSON, and no
+The only tool is the model: one call translates, and a second call checks the meaning after the
+rule check (check.py) passes. Text in the parts is data only: it goes to the model as JSON, and no
 text selects a tool. The workflow cannot publish or approve: the moderator approves (B-66).
 """
 
@@ -21,7 +22,7 @@ from sqlalchemy.dialects.postgresql import JSONB
 from workflows.model import Data, Job, Node, Workflow
 from workflows.tools import Toolbox
 from workflows.translations import prompt
-from workflows.translations.check import checked
+from workflows.translations.check import checked, supported
 
 CAMPAIGNS = Campaign.metadata.tables["campaigns"]
 # The part of the editor and its column on the campaign.
@@ -35,25 +36,39 @@ class NotSaved(Exception):
 def outcome(
     source: Parts, reply: dict[str, Any], target: Locale
 ) -> tuple[Parts | None, str | None]:
-    """The checked parts, or None and the error code."""
+    """The parts that the rules accept, or None and the error code."""
     if reply["error"] is not None:
         return None, reply["error"]
     parts = checked(source, reply["text"], target)
     return (parts, None) if parts is not None else (None, "rejected")
 
 
+def judged(verdict: dict[str, Any]) -> str | None:
+    """The error code of the meaning check: None only when the model confirms each claim."""
+    if verdict["error"] is not None:
+        return str(verdict["error"])
+    return None if supported(verdict["text"]) else "rejected"
+
+
 def translate(job: Job, tools: Toolbox) -> Data:
+    """The translation, then the rule check, then the meaning check by a second model call."""
     locale = job.data["locale"]
     source = Parts.model_validate(job.data["parts"])
     target = contract.OTHER[locale]
     reply = tools.call("translation_model", asdict(prompt.request(locale, target, source)))
     parts, error = outcome(source, reply, target)
+    tokens = reply["tokens"]
+    if parts is not None:
+        judge = prompt.judge_request(locale, target, source, parts)
+        verdict = tools.call("translation_model", asdict(judge))
+        tokens += verdict["tokens"]
+        error = judged(verdict)
     record = {
-        "parts": None if parts is None else parts.model_dump(),
+        "parts": None if parts is None or error is not None else parts.model_dump(),
         "error": error,
         "prompt_version": prompt.PROMPT_VERSION,
         "model": reply["model"],
-        "tokens": reply["tokens"],
+        "tokens": tokens,
     }
     return {**job.data, "translation": record}
 

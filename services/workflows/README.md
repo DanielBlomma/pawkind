@@ -132,8 +132,13 @@ moderator adds the job (`services/api/app/shelter_campaigns/translations.py`). I
   a word with a capital letter that is not in the source claim and not a common word (a new
   name), an other medical fact or a medical fact with an other negation before it, or an other
   number of negations. A good translation that the check cannot confirm is refused too.
+- The rules find only the words of their lists. Thus, after the rules pass, a second call of the
+  model checks the meaning: it gets the source and the translation as JSON data, and must reply
+  exactly `{"all_supported": true}`. Each other reply refuses the translation (`rejected`), and a
+  failure of this call gives its code. The two calls take a maximum of 2 x 20 seconds, less than
+  the lease of 1 minute.
 - `data["translation"]` has `parts` (the checked parts, or null), `error` (null, `rejected`,
-  `failed`, `timeout` or `unavailable`), `prompt_version`, `model` and `tokens`.
+  `failed`, `timeout` or `unavailable`), `prompt_version`, `model` and `tokens` (of both calls).
 - The `save` of the node adds the checked parts to `name`, `story` and `purpose` of a campaign in
   review, in the transaction of the checkpoint. The save runs first and locks the campaign; then
   the checkpoint checks the lease and the deadline with the time of the check

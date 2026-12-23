@@ -2,7 +2,7 @@
 
 import json
 import uuid
-from dataclasses import replace
+from dataclasses import dataclass, field, replace
 from datetime import timedelta
 from typing import Any
 
@@ -10,6 +10,7 @@ from sqlalchemy import Engine, Row, text
 
 from tests.drafts import Stub
 from tests.jobs import row, run_all, worker
+from workflows.drafts.model import ModelReply, ModelRequest
 from workflows.drafts.tool import model_tool
 from workflows.model import Workflow
 from workflows.queue import enqueue
@@ -29,9 +30,33 @@ GOOD_MS = {
 }
 
 
-def stub_of(parts: dict[str, Any] | str) -> Stub:
-    """A model stub that replies with the parts as JSON, or with the text as it is."""
-    return Stub(text=parts if isinstance(parts, str) else json.dumps(parts, ensure_ascii=False))
+SUPPORTED = '{"all_supported": true}'
+
+
+@dataclass
+class Replies(Stub):
+    """The model stub of the translation: it gives the texts in sequence (the translation, then
+    the meaning check), again for each try, and records each request. failing_call: the number of
+    the call in each try (1 or 2) that raises error.
+    """
+
+    texts: list[str] = field(default_factory=list)
+    failing_call: int | None = None
+
+    def complete(self, request: ModelRequest) -> ModelReply:
+        self.requests.append(request)
+        call = (len(self.requests) - 1) % len(self.texts)
+        if self.error is not None and self.failing_call in (None, call + 1):
+            raise self.error
+        return ModelReply(self.texts[call], self.tokens)
+
+
+def stub_of(parts: dict[str, Any] | str, verdict: str = SUPPORTED) -> Replies:
+    """A stub that translates to the parts as JSON (or the text as it is), and then confirms
+    each claim with the verdict.
+    """
+    text = parts if isinstance(parts, str) else json.dumps(parts, ensure_ascii=False)
+    return Replies(texts=[text, verdict])
 
 
 def stub_tools(stub: Stub | None) -> dict[str, Tool]:

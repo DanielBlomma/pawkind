@@ -12,11 +12,11 @@ from datetime import timedelta
 from sqlalchemy import Engine, text
 
 from tests.conftest import add_shelter
-from tests.drafts import Stub
 from tests.translations import (
     FAST,
     GOOD_MS,
     SOURCE,
+    Replies,
     add_campaign,
     only_original,
     run_translation,
@@ -28,7 +28,7 @@ from workflows.drafts.model import ModelReply, ModelRequest
 
 
 @dataclass
-class SlowStub(Stub):
+class SlowStub(Replies):
     """The stub replies after the deadline of the run."""
 
     seconds: float = 1.5
@@ -40,7 +40,7 @@ class SlowStub(Stub):
 
 def test_a_reply_after_the_deadline_saves_nothing(engine: Engine, shelter: uuid.UUID) -> None:
     campaign = add_campaign(engine, shelter)
-    stub = SlowStub(text=stub_of(GOOD_MS).text)
+    stub = SlowStub(texts=stub_of(GOOD_MS).texts)
     short = replace(FAST, deadline=timedelta(seconds=1))
 
     job = run_translation(engine, shelter, campaign, stub_tools(stub), workflow=short)

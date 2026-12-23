@@ -71,18 +71,21 @@ def test_a_good_translation_is_saved_in_the_campaign(engine: Engine, shelter: uu
     assert (job.state, record["error"], record["parts"]) == ("succeeded", None, GOOD_MS)
     assert (record["model"], record["tokens"], record["prompt_version"]) == (
         "stub-model",
-        42,
-        "translation-v1",
+        84,
+        "translation-v2",
     )
     assert texts(engine, campaign) == {
         "name": {"en": SOURCE["title"], "ms": GOOD_MS["title"]},
         "story": {"en": SOURCE["story"], "ms": GOOD_MS["story"]},
         "purpose": {"en": SOURCE["need"], "ms": GOOD_MS["need"]},
     }
-    # Only the parts go to the model, as JSON data, from English to Malay.
-    (request,) = stub.requests
+    # Only the parts go to the model, as JSON data, from English to Malay. Then the meaning
+    # check gets the source and the translation.
+    request, judge = stub.requests
     assert json.loads(request.user) == SOURCE
     assert "from English to Bahasa Melayu" in request.system
+    assert json.loads(judge.user) == {"source": SOURCE, "translation": GOOD_MS}
+    assert "all_supported" in judge.system
 
 
 def test_a_malay_story_gets_an_english_translation(engine: Engine, shelter: uuid.UUID) -> None:
@@ -206,3 +209,64 @@ def test_no_model_keeps_only_the_original(engine: Engine, shelter: uuid.UUID) ->
     job = run_translation(engine, shelter, campaign, stub_tools(None))
 
     assert_only_the_original(engine, campaign, job, "unavailable")
+
+
+# Fix of the buddy (structure C): a new fact in a word that no rule knows. The rules pass it, and
+# the meaning check of the model refuses it.
+AT_HOME = {**SOURCE, "story": "Milo is at home."}
+UNKNOWN_WORDS = {
+    "a new name in lower case": "Milo di rumah bersama bella.",
+    "a new place in lower case": "Milo tinggal di batu caves.",
+}
+NOT_SUPPORTED = {
+    "false": '{"all_supported": false}',
+    "not JSON": "yes",
+    "a text for true": '{"all_supported": "true"}',
+    "an extra field": '{"all_supported": true, "note": "ok"}',
+    "a field two times": '{"all_supported": false, "all_supported": true}',
+}
+
+
+@pytest.mark.parametrize("story", UNKNOWN_WORDS.values(), ids=UNKNOWN_WORDS.keys())
+def test_the_meaning_check_refuses_a_new_fact_that_the_rules_pass(
+    engine: Engine, shelter: uuid.UUID, story: str
+) -> None:
+    campaign = add_campaign(engine, shelter, AT_HOME)
+    stub = stub_of({**GOOD_MS, "story": story}, '{"all_supported": false}')
+
+    job = run_translation(engine, shelter, campaign, stub_tools(stub), AT_HOME)
+
+    assert len(stub.requests) == 2
+    assert_only_the_original(engine, campaign, job, "rejected", AT_HOME)
+
+
+@pytest.mark.parametrize("verdict", NOT_SUPPORTED.values(), ids=NOT_SUPPORTED.keys())
+def test_only_a_confirmed_meaning_check_saves(
+    engine: Engine, shelter: uuid.UUID, verdict: str
+) -> None:
+    campaign = add_campaign(engine, shelter)
+
+    job = run_translation(engine, shelter, campaign, stub_tools(stub_of(GOOD_MS, verdict)))
+
+    assert_only_the_original(engine, campaign, job, "rejected")
+
+
+def test_a_failure_of_the_meaning_check_keeps_only_the_original(
+    engine: Engine, shelter: uuid.UUID
+) -> None:
+    campaign = add_campaign(engine, shelter)
+    stub = stub_of(GOOD_MS)
+    stub.error, stub.failing_call = ModelError("failed"), 2
+
+    job = run_translation(engine, shelter, campaign, stub_tools(stub))
+
+    assert_only_the_original(engine, campaign, job, "failed")
+
+
+def test_the_rules_refuse_before_the_meaning_check(engine: Engine, shelter: uuid.UUID) -> None:
+    campaign = add_campaign(engine, shelter)
+    stub = stub_of(NEW_FACTS["number"])
+
+    run_translation(engine, shelter, campaign, stub_tools(stub))
+
+    assert len(stub.requests) == 1
