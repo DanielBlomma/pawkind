@@ -8,7 +8,7 @@ const facts = { animalName: "Luna", species: "cat", age: "3", careNeed: "Mata", 
 /** A published new campaign of the demo shelter in the tab, with the long title. */
 export const longTitleCampaign = { id: "long-title", ...facts, parts, status: "published" };
 
-/** In the browser: the overflow of the element with exactly this text (side, down) and the side scroll of the page. */
+/** In the browser: the overflow of the element with exactly this text (side, down) and the page side scroll. */
 export function overflow(text: string) {
   const found = [...document.querySelectorAll("main *")].find((node) => node.textContent === text);
   const page = document.documentElement;

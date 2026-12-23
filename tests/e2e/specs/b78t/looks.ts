@@ -2,8 +2,7 @@ import type { Look } from "./compare";
 
 /**
  * In the browser: the look of each visible element under the root that has its own text, and of each primary
- * button and status box. The kind tells which Discover element it must match: label, mono-label, heading, button, control,
- * status-box, status, link or text.
+ * button and status box. The kind tells which rule of compare.ts applies.
  */
 export function looks(root: string): Look[] {
   const kindOf = (element: Element) => {
@@ -13,6 +12,7 @@ export function looks(root: string): Look[] {
     if (element.matches(".pk-button--primary:not(:disabled)")) return "button";
     if (element.closest("button, .pk-button, [disabled], [aria-disabled=true]")) return "control";
     if (element.matches(".pk-status")) return "status-box";
+    if (element.closest(".pk-status__title")) return "status-title";
     if (element.closest(".pk-status, [role=alert], [role=status]")) return "status";
     if (element.closest("a")) return "link";
     return "text";

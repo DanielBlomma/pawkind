@@ -4,6 +4,7 @@ import { settings } from "../../../../apps/web/lib/settings";
 import { proof } from "../b12t-proof";
 import { test } from "../consoleErrors";
 import { saveSettings } from "../pages";
+import { clippers } from "./clip";
 import { differences } from "./compare";
 import { reference } from "./discover";
 import { longTitleCampaign, overflow, title } from "./longTitle";
@@ -21,6 +22,7 @@ test("ms, Larger text, 320 CSS px: a title of 1,000 characters fits the preview 
     await expect(page.locator("main").getByText(title, { exact: true }).first()).toBeVisible();
     await page.evaluate(() => document.fonts.ready);
     expect(await page.evaluate(overflow, title), path).toEqual([0, 0, 0]);
+    expect(await page.evaluate(clippers, title), path).toEqual([]);
     if (path.endsWith("demo")) await proof(page, "k4", [1280, 390, 320]);
     expect(differences(await page.evaluate(looks, "main"), ref), path).toEqual([]);
   }
