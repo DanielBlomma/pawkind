@@ -58,7 +58,7 @@ the logged-in donor.
 | The same, another shelter B or the demo shelter | 401 | 403 | 403 | 403 |
 | `GET /shelters/{shelter_id}/campaigns/{campaign_id}/share-kit` (the Share kit, B-139), shelter A | 401 | Yes, only a published campaign | 403 | 403 |
 | The same, another shelter B | 401 | 403 | 403 | 403 |
-| The same, the demo shelter `paws-haven-kl` | Yes, only a published seed campaign (a campaign that a member made: 401) | Yes, the same (a campaign that a member made: 403) | Yes, the same (a campaign that a member made: 403) | 403 |
+| The same, the demo shelter `paws-haven-kl` | Yes, only a published seed campaign (a campaign that a member made: 401) | A member of `paws-haven-kl`: yes, each published campaign. A member of another shelter: only a published seed campaign (a campaign that a member made: 403) | Only a published seed campaign (a campaign that a member made: 403) | 403 |
 | `GET /shelters/{shelter_id}/campaigns/{campaign_id}/provenance`, shelter A | 401 | Yes | 403 | 403 |
 | The same, another shelter B or the demo shelter | 401 | 403 | 403 | 403 |
 | `GET /shelters/{shelter_id}/campaigns/{campaign_id}/photos`, `GET /shelters/{shelter_id}/campaigns/{campaign_id}/photos/{photo_id}`, shelter A | 401 | Yes, in each status | 403 | 403 |
@@ -304,11 +304,13 @@ API (#2715). The demo shelter without login keeps its campaigns in the browser t
   job. The state is `in_progress`, `ready` (`texts` has the 6 post texts: `network`, `locale`,
   `text`, `link`) or `failed` (the job failed, or its deadline passed). Like the draft, the call
   waits max 3 s while the job is in progress.
-- The demo shelter is open only for its seed campaigns (no revision). A campaign that a member
-  of the demo shelter made needs the login of that shelter: 401 without login, else 403.
+- The demo shelter is open to everyone only for its seed campaigns (no revision). A member of
+  `paws-haven-kl` gets each published campaign of it. For a campaign that a member made, a call
+  without login gets 401, and an account outside the shelter gets 403.
 - The API locks the campaign row while it checks the status and starts the job, and it checks
   the status again with each read of the job: a campaign that the moderator rejects in that time
-  gives 409. A done job with other links (a new `WEB_URL`) runs again with the new links.
+  gives 409. A job that did not fail and has other links (a new `WEB_URL`) goes back to the
+  queue with the new links, also while it is in progress.
 - `?retry=true` is "try again": a failed job goes back to the queue, in the same row. A call
   without it never changes a failed job. It is a GET, because the demo shelter is open only to
   read, and the judges use the demo shelter (#2595).

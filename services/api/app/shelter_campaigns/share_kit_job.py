@@ -71,8 +71,8 @@ def same_job(campaign: Campaign) -> ColumnElement[bool]:
 
 
 def start(session: Session, campaign: Campaign, again: bool) -> None:
-    """Add the job once. again: a failed job goes back to the queue, in the same row. A done job
-    with old links (WEB_URL changed) also goes back to the queue, with the new links.
+    """Add the job once. again: a failed job goes back to the queue, in the same row. A job that
+    did not fail and has old links (a new WEB_URL) also goes back to the queue, with new links.
 
     A job that goes back keeps attempts, because it is the ownership token of the worker: a worker
     that had the job before cannot change it any more. It gets MAX_ATTEMPTS new tries.
@@ -89,9 +89,8 @@ def start(session: Session, campaign: Campaign, again: bool) -> None:
         deadline_at=func.now() + contract.DEADLINE,
     )
     session.execute(new.on_conflict_do_nothing(index_elements=["shelter_id", "idempotency_key"]))
-    old_links = (WorkflowRun.state == "succeeded") & (
-        WorkflowRun.data["links"] != type_coerce(data["links"], JSONB)
-    )
+    # Each job that did not fail: a job that ends during the wait must not give the old links.
+    old_links = ~failed() & (WorkflowRun.data["links"] != type_coerce(data["links"], JSONB))
     queued = {
         "state": "queued",
         "node": contract.NODE,

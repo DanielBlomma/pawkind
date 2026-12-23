@@ -102,3 +102,38 @@ def test_a_done_job_with_old_links_runs_again_with_the_new_links(
     }
     assert (job.id, job.state, job.attempts, job.max_attempts) == (before.id, "queued", 1, 4)
     assert job.data == {**before.data, "links": links}
+
+
+@pytest.mark.parametrize("state", ["queued", "running"])
+def test_a_job_in_progress_with_old_links_gets_the_new_links(
+    client: TestClient, engine: Engine, monkeypatch: pytest.MonkeyPatch, state: str
+) -> None:
+    """A worker that ends the old job during the wait cannot give the old links."""
+    staff, campaign = published(client, engine)
+    share_kit(staff, campaign)
+    set_job(engine, state=state, attempts=1)
+    [before] = jobs(engine)
+    monkeypatch.setenv("WEB_URL", "https://new.example")
+
+    assert share_kit(staff, campaign).json() == {"state": "in_progress", "texts": None}
+    [job] = jobs(engine)
+    assert (job.id, job.state, job.attempts, job.max_attempts) == (before.id, "queued", 1, 4)
+    assert job.data["links"]["en"] == f"https://new.example/en/campaigns/{campaign}"
+
+
+def test_a_failed_job_with_old_links_waits_for_the_try_again(
+    client: TestClient, engine: Engine, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    staff, campaign = published(client, engine)
+    share_kit(staff, campaign)
+    set_job(engine, state="failed", attempts=3)
+    monkeypatch.setenv("WEB_URL", "https://new.example")
+
+    assert share_kit(staff, campaign).json() == {"state": "failed", "texts": None}
+    assert jobs(engine)[0].state == "failed"
+    assert retry(staff, campaign).json() == {"state": "in_progress", "texts": None}
+    [job] = jobs(engine)
+    assert (job.state, job.data["links"]["en"]) == (
+        "queued",
+        f"https://new.example/en/campaigns/{campaign}",
+    )
