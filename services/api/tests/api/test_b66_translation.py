@@ -118,6 +118,11 @@ def test_a_failed_translation_shows_and_the_original_text_is_public(
     found = page.json()
     assert found["story"] == {"en": PARTS["story"], "ms": PARTS["story"]}
     assert (found["original_locale"], found["translated"]) == ("en", False)
+    # The Discover card gives the same, so that it can give the lang of the original text.
+    cards = client.get("/campaigns")
+    assert_agrees_with_the_schema("/campaigns", cards)
+    card = next(item for item in cards.json() if item["id"] == campaign)
+    assert (card["original_locale"], card["translated"]) == ("en", False)
 
 
 def test_a_saved_translation_shows_in_the_queue_and_on_the_page(
@@ -156,9 +161,10 @@ def test_a_seed_campaign_has_no_translation(client: TestClient, engine: Engine) 
 
     seeds = [item for item in queue["campaigns"] + queue["reported"] if item["locale"] is None]
     assert all(item["translation"] is None for item in seeds)
-    page = client.get("/campaigns").json()[0]["id"]
-    found = client.get(f"/campaigns/{page}").json()
+    card = client.get("/campaigns").json()[0]
+    found = client.get(f"/campaigns/{card['id']}").json()
     assert (found["original_locale"], found["translated"]) == (None, False)
+    assert (card["original_locale"], card["translated"]) == (None, False)
 
 
 def test_the_queue_waits_while_a_translation_runs(

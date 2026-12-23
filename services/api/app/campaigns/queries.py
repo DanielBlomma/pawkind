@@ -122,6 +122,8 @@ def card_fields(row: CardRow) -> dict[str, Any]:
             "image": image,
         },
         "shelter": {"id": shelter.slug, "name": shelter.name, "location": shelter.location},
+        "original_locale": campaign.locale,
+        "translated": is_translated(campaign),
     }
 
 
@@ -150,6 +152,4 @@ def detail_fields(session: Session, row: CardRow) -> dict[str, Any]:
         "verification": campaign.verification or approval_note(campaign),
         "story": public_text(campaign.story),
         "updates": updates,
-        "original_locale": campaign.locale,
-        "translated": is_translated(campaign),
     }

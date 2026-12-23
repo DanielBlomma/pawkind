@@ -13,14 +13,12 @@ export type CardCampaign = Pick<Campaign, "id" | "name" | "purpose" | "cause" | 
   needs_extra_help?: boolean;
   /** The time (ISO) when the campaign became public (B-73). The API always gives it; the fixtures do not. */
   published_at?: string | null;
+  /** The language of the text of the shelter (B-66), or null for a seed campaign. The fixtures do not give it. */
+  original_locale?: Locale | null;
+  /** True when the text in the other language is the automatic translation (#3242). */
+  translated?: boolean;
 };
-export type DetailCampaign = CardCampaign &
-  Pick<Campaign, "verification" | "story" | "updates"> & {
-    /** The language of the text of the shelter (B-66), or null for a seed campaign. The fixtures do not give it. */
-    original_locale?: Locale | null;
-    /** True when the text in the other language is the automatic translation (#3242). */
-    translated?: boolean;
-  };
+export type DetailCampaign = CardCampaign & Pick<Campaign, "verification" | "story" | "updates">;
 export type PublicAnimal = Pick<Animal, "name" | "species" | "image">;
 
 export interface PublicView<C extends CardCampaign = CardCampaign> {
