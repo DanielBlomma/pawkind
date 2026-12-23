@@ -3,13 +3,16 @@ of the shelter, the photo and the story in en and ms. The text in the other lang
 original text until task 2 adds the translation (#3242).
 """
 
+import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine, update
 from sqlalchemy.orm import Session
 
+from app import adoption
 from app.db.models import Campaign
-from tests.api.moderation import moderator_of
+from tests.api.moderation import moderator_of, report
 from tests.api.shelter_campaigns import PARTS, add_photo, create, edit, member, path, publish
+from tests.api.test_adoption_model import TEST_MODEL
 from tests.api.test_contract import assert_agrees_with_the_schema
 
 
@@ -75,3 +78,23 @@ def test_a_sent_campaign_keeps_its_last_photo(client: TestClient, engine: Engine
     )
     second = add_photo(staff, campaign)
     assert staff.delete(path(campaign, end=f"/photos/{second}")).status_code == 204
+
+
+def test_a_malay_story_has_the_same_label_in_the_queue_and_on_the_public_page(
+    client: TestClient, engine: Engine, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The adoption model reads the stored story, not the display fallback (fix of the buddy)."""
+    monkeypatch.setattr(adoption, "MODEL", {**TEST_MODEL, "terms": {"kucing": [1.0, 3.0]}})
+    staff = member(client, engine)
+    campaign = create(staff, locale="ms")["id"]
+    add_photo(staff, campaign)
+    with_cause(engine, campaign)
+    assert publish(staff, campaign, 1).status_code == 200
+    moderator = moderator_of(client, engine)
+    assert moderator.post(f"/moderation/campaigns/{campaign}/approve").status_code == 204
+    assert report(client, campaign) == 204
+    queue = moderator.get("/moderation/queue").json()
+    entry = next(item for item in queue["reported"] if item["id"] == campaign)
+    detail = client.get(f"/campaigns/{campaign}").json()
+    assert detail["story"]["ms"] == "Milo ialah seekor kucing. Umur: 2 years."
+    assert detail["needs_extra_help"] == entry["needs_extra_help"]
