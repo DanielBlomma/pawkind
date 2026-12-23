@@ -33,6 +33,7 @@ export function EditView({ campaign, draft, parts, setParts, errors, onPreview, 
         onPreview();
       }}
       noValidate
+      className="pk-card"
     >
       <EditIntro language={language} />
       <h2>

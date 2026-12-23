@@ -9,8 +9,10 @@ export function SponsorPage({ view: { campaign, animal } }: { view: CampaignView
   return (
     <>
       <h1>{t("title", { animal: animal.name })}</h1>
-      <p>{t("intro", { animal: animal.name })}</p>
-      <p>{t("later")}</p>
+      <div className="pk-card">
+        <p>{t("intro", { animal: animal.name })}</p>
+        <p>{t("later")}</p>
+      </div>
       <p>
         <Link href={`/campaigns/${campaign.id}`} className="pk-link campaign-text-link">
           {t("backToCampaign")}

@@ -52,9 +52,9 @@ one marigold accent, a big bold sans headline and large animal photos. Each sect
 | Token | Light section (default theme) | Dark section (`pk-dark`) |
 | --- | --- | --- |
 | Surface / raised surface | `#F7F1E3` cream / `#FFFDF8` | `#07170F` dark green / `#000000` black (header, footer) |
-| Text / muted text | `#16261E` / `#4A564F` | `#F5EFE3` cream / `#9DB3A6` |
-| Action (button) / text on it | `#1F4A36` forest / `#FFF8EA` | `#E3A93B` marigold / `#07170F` |
-| Link | `#1F4A36` | `#F5EFE3` |
+| Text / muted text | `#10241B` / `#43574D` | `#F5EFE3` cream / `#9DB3A6` |
+| Action (button) / text on it | `#10241B` dark green / `#FFF8EA` | `#E3A93B` marigold / `#07170F` |
+| Link | `#10241B` | `#F5EFE3` |
 | Accent (chapter labels, progress bar) | `#8A4B00` dark amber | `#E3A93B` marigold |
 | Focus | `#A34A00` | `#E3A93B` |
 
@@ -70,7 +70,14 @@ one marigold accent, a big bold sans headline and large animal photos. Each sect
 - Fonts (B-92, from the artifact): Inter for the text, Outfit for the headings and the brand, JetBrains Mono for small
   labels (tokens `--pk-font-family`, `--pk-font-display`, `--pk-font-mono`). All are SIL Open Font License 1.1. The
   app hosts the latin and latin-ext subsets in `apps/web/app/fonts/`, with the licences. The system font is the
-  fallback.
+  fallback. Each page uses them as Discover does (B-78): Outfit for the headings h1 to h4, Inter for the Demo and
+  campaign labels (as on the Discover cards), JetBrains Mono for the shelter status and moderator labels, and Inter
+  for the other text.
+- The page look of the Discover cream list (B-78): a page wraps its content in the `Page` component of the design
+  system (`packages/design-system/src/page.tsx` and `page.css`). It gives the full-width cream surface (`pk-cream`),
+  the page spacing, the Discover card (`pk-card`), the pill buttons, pill fields and status messages with the card
+  radius. All rules are under `.pk-page`, so a page without `Page` does not change. The campaign page and the
+  donation flow use it; the other page groups follow in plan-b87-b78 tasks 4 to 6.
 - The header and the footer of each page are a port of the artifact header and the bottom row of its footer. Each
   link has a 44x44 CSS px target with the look of the artifact (#2808). The footer links to Help, Settings and the
   other language.

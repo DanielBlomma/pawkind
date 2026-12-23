@@ -1,5 +1,4 @@
 import { useTranslations } from "next-intl";
-import { Fragment } from "react";
 
 const sections = ["nav", "language", "theme", "settings", "money"] as const;
 
@@ -11,10 +10,10 @@ export function HelpPage() {
       <h1>{t("title")}</h1>
       <p>{t("intro")}</p>
       {sections.map((section) => (
-        <Fragment key={section}>
+        <div key={section} className="pk-card">
           <h2>{t(`${section}Title`)}</h2>
           <p>{t(`${section}Text`)}</p>
-        </Fragment>
+        </div>
       ))}
     </>
   );

@@ -9,16 +9,18 @@ export function NoAccess({ email }: { email?: string }) {
   return (
     <>
       <h1>{t("title")}</h1>
-      <p>{t(email ? "notModerator" : "loginNeeded")}</p>
-      {email ? (
-        <LogOut email={email} />
-      ) : (
-        <p>
-          <Link href="/shelters/login" className="pk-button pk-button--primary">
-            {t("logIn")}
-          </Link>
-        </p>
-      )}
+      <div className="pk-card">
+        <p>{t(email ? "notModerator" : "loginNeeded")}</p>
+        {email ? (
+          <LogOut email={email} />
+        ) : (
+          <p>
+            <Link href="/shelters/login" className="pk-button pk-button--primary">
+              {t("logIn")}
+            </Link>
+          </p>
+        )}
+      </div>
     </>
   );
 }

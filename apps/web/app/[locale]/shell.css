@@ -26,6 +26,12 @@
   overflow-wrap: anywhere;
 }
 
+/* A page with the cream look (the Page component of the design system) fills the width between the header and the footer. */
+.shell-main:has(> .pk-page) {
+  max-width: none;
+  padding: 0;
+}
+
 /*
  * A narrow screen: smaller headings, so a long word fits on one line, also with larger text.
  * Else overflow-wrap breaks the word without a hyphen, for example "kebolehcapaian" from 320 to 400 CSS px.

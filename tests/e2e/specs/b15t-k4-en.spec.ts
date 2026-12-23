@@ -2,7 +2,7 @@ import { test } from "./b15t";
 import { checkNoClaim } from "./b15t-k4";
 
 const card = (name: string, shelter: string, progress: string) =>
-  [name, "Demo", shelter, "Your simulated amount", "RM 250", "Public progress of the campaign", progress];
+  ["Demo", name, shelter, "Your simulated amount", "RM 250", "Public progress of the campaign", progress];
 
 test("/en/sponsors/dashboard shows only the amount and the progress and makes no impact claim", async ({ page }) => {
   await checkNoClaim(page, "en", [

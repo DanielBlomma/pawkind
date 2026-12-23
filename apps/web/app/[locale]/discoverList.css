@@ -5,17 +5,10 @@
  * is decoration (aria-hidden), because the text above it gives the same value.
  */
 .discover-list {
-  --list-track: #ece5d6;
-  --list-fill: #0b2a20;
   padding: 7.5rem clamp(1.25rem, 4vw, 3.5rem);
   background: var(--pk-color-surface);
   color: var(--pk-color-foreground);
   line-height: normal;
-}
-
-[data-theme="high-contrast"] .discover-list {
-  --list-track: #e0e0e0;
-  --list-fill: #000000;
 }
 
 .list-inner {

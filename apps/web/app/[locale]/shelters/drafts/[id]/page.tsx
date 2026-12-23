@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Page } from "@pawkind/design-system";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { DashboardProvider } from "../../../../../components/DashboardContext";
@@ -29,16 +30,18 @@ export default async function DraftEditorRoute({ params, searchParams }: Props) 
   const dashboard = await dashboardOf(searchParams);
   if (!dashboard) return redirect({ href: "/shelters", locale });
   return (
-    <DashboardProvider value={dashboard}>
-      {dashboard.api ? (
-        <OwnDraft
-          id={id}
-          found={await fetchOwnCampaign(dashboard.shelterId, id)}
-          photo={await fetchOwnPhoto(dashboard.shelterId, id)}
-        />
-      ) : (
-        <DraftEditorPage id={id} />
-      )}
-    </DashboardProvider>
+    <Page className="shelter-page">
+      <DashboardProvider value={dashboard}>
+        {dashboard.api ? (
+          <OwnDraft
+            id={id}
+            found={await fetchOwnCampaign(dashboard.shelterId, id)}
+            photo={await fetchOwnPhoto(dashboard.shelterId, id)}
+          />
+        ) : (
+          <DraftEditorPage id={id} />
+        )}
+      </DashboardProvider>
+    </Page>
   );
 }

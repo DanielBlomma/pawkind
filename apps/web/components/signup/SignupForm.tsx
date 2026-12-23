@@ -26,7 +26,7 @@ export function SignupForm() {
     <>
       <h1>{t("title")}</h1>
       <p>{t("intro")}</p>
-      <form onSubmit={onSubmit} noValidate className="login-form">
+      <form onSubmit={onSubmit} noValidate className="pk-card login-form">
         {problem && <StatusMessage id={errorId} tone="danger" title={t(problem.error)} />}
         <TextField {...field("shelterName")} label={t("shelterName")} autoComplete="organization" maxLength={200} />
         <TextField {...field("email")} label={t("email")} type="email" autoComplete="username" maxLength={320} />

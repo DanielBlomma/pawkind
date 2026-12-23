@@ -23,7 +23,7 @@ export function FactsStep({ facts, setFacts, errors, showErrors, goTo }: StepPro
   }
 
   return (
-    <form onSubmit={onSubmit} noValidate>
+    <form onSubmit={onSubmit} noValidate className="pk-card">
       <FactField name="animalName" {...fields} />
       <SpeciesField {...fields} />
       <FactField name="age" hint={t("ageHint")} {...fields} />

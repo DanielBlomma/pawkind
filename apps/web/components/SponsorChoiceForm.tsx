@@ -12,7 +12,7 @@ import { SponsorRecommendations } from "./SponsorRecommendations";
 import { useSponsorChoice } from "./useSponsorChoice";
 
 interface Props {
-  /** The campaigns that the filter shows. */
+  /** The shown campaigns. */
   shown: PublicView[];
   /** The filter. The recommendations use it and the amount. */
   cause: Cause | "";
@@ -32,10 +32,12 @@ export function SponsorChoiceForm({ shown, cause, initialIds, initialAmount, dis
     <form onSubmit={choice.onSubmit} noValidate>
       <SponsorRecommendations items={items} selected={choice.selected} onToggle={choice.toggle} disabled={disabled} />
       <SponsorChoiceList shown={shown} selected={choice.selected} error={choice.chooseError} onToggle={choice.toggle} disabled={disabled} />
-      <SponsorAmountField value={choice.amountText} error={choice.amountError} onChange={choice.changeAmount} disabled={disabled} />
-      <Button type="submit" disabled={disabled}>
-        {t("continue")}
-      </Button>
+      <div className="pk-card">
+        <SponsorAmountField value={choice.amountText} error={choice.amountError} onChange={choice.changeAmount} disabled={disabled} />
+        <Button type="submit" disabled={disabled}>
+          {t("continue")}
+        </Button>
+      </div>
     </form>
   );
 }

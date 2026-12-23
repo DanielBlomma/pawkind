@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Page } from "@pawkind/design-system";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 
@@ -34,5 +35,9 @@ export default async function DonateReview({ params, searchParams }: Props) {
   const result = typeof amount === "string" ? parseAmount(amount) : undefined;
   if (!result || "error" in result) return redirect({ href: `/campaigns/${id}/donate`, locale });
   const locked = typeof key === "string" && uuidPattern.test(key);
-  return <DonateReviewPage view={view} amount={result.amount} method={parseMethod(method)} locked={locked} />;
+  return (
+    <Page>
+      <DonateReviewPage view={view} amount={result.amount} method={parseMethod(method)} locked={locked} />
+    </Page>
+  );
 }
