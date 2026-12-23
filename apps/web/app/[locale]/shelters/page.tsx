@@ -20,8 +20,9 @@ export function generateMetadata({ params }: Props) {
 }
 
 /**
- * "For shelters": the own dashboard of a logged-in member (B-19). Without login: "Sign up", "Log in" and "Try the demo
- * shelter" (#2595). The moderator goes to the review queue (B-26). A sign-up shelter has the name of the account (B-62).
+ * "For shelters": the dashboard of the own shelter for a logged-in member (B-19). Without login it shows "Sign up",
+ * "Log in" and "Try the demo shelter" (#2595). The moderator goes to the review queue (B-26). A shelter of a sign-up is
+ * not in the demo data, so its name comes from the account (B-62). A donor goes to "My animals" (B-119).
  */
 export default async function SheltersPage({ params }: Props) {
   const { locale } = await params;
@@ -35,7 +36,7 @@ export default async function SheltersPage({ params }: Props) {
     );
   }
   const id = account.shelter_id;
-  if (!id) return redirect({ href: "/moderation", locale });
+  if (!id) return redirect({ href: account.role === "donor" ? "/my-animals" : "/moderation", locale });
   const shelter = shelters.find((item) => item.id === id) ?? { name: account.shelter_name ?? id };
   const donations = await fetchDashboardDonations(id, await sessionHeaders());
   const dashboard = ownDashboard(id, account);

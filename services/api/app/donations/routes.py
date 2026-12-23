@@ -5,10 +5,13 @@ from fastapi import APIRouter, BackgroundTasks, Depends, Header, HTTPException, 
 from sqlalchemy.orm import Session
 
 from app import rate_limit
+from app.auth.scope import CurrentMe
 from app.campaigns.schemas import ErrorOut
 from app.db.session import get_session
 from app.donations import queries
+from app.donations.claim import claim_hash
 from app.donations.schemas import DonationIn, Receipt
+from app.donors.scope import donor_of
 from app.events.record import record_event
 from app.events.visit import visit_of
 
@@ -28,7 +31,10 @@ IdempotencyKey = Annotated[
     status_code=201,
     responses={
         404: {"model": ErrorOut, "description": "No published campaign has this id."},
-        409: {"model": ErrorOut, "description": "The key has another campaign, amount or method."},
+        409: {
+            "model": ErrorOut,
+            "description": "The key has another campaign, amount, method, claim token or donor.",
+        },
         429: {"model": ErrorOut, "description": "Too many donations. See Retry-After."},
     },
 )
@@ -38,20 +44,26 @@ def donate(
     session: SessionDep,
     request: Request,
     background: BackgroundTasks,
+    me: CurrentMe,
 ) -> Receipt:
     """Record one simulated donation. No money moves.
 
     A second request with the same Idempotency-Key adds no record and gives the same receipt.
     A new donation with the header X-Visit-Session also adds an anonymous visit event after the
     answer (docs/event-log.md). The event never stops or slows the donation.
+    The donation of a logged-in donor goes into the account at once (B-119). A donation without
+    login can have a claim_token: then the browser can put the receipt into an account later.
     """
     rate_limit.check(session, request, "donation")
     campaign = queries.published_campaign(session, body.campaign_id)
     if campaign is None:
         raise HTTPException(status_code=404, detail="Campaign not found")
-    donation, added = queries.record(session, campaign, body.amount, key, body.method)
-    same = (donation.campaign_id, donation.amount, donation.method)
-    if same != (campaign.id, body.amount, body.method):
+    claim, donor = claim_hash(body.claim_token), donor_of(session, me)
+    donation, added = queries.record(
+        session, campaign, body.amount, key, body.method, donor_id=donor, claim_token_hash=claim
+    )
+    same = (donation.campaign_id, donation.amount, donation.method, donation.claim_token_hash)
+    if same + (donation.donor_id,) != (campaign.id, body.amount, body.method, claim, donor):
         raise HTTPException(status_code=409, detail="Idempotency-Key used for another donation")
     session.commit()
     visit = visit_of(request)

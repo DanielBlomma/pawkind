@@ -1,6 +1,6 @@
 """B-28 criterion 1 (tester): a model stub that gives an invented fact. The validator rejects the
 reply, and the job keeps the template draft. The path is the real one: the draft_model tool of
-TOOLS, the OpenAI client and its HTTP request, against a local stub of the OpenAI API."""
+TOOLS, the Gemini client and its HTTP request, against a local stub of the Gemini API."""
 
 import json
 import uuid

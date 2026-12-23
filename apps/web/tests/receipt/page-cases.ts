@@ -9,6 +9,7 @@ export const pageCases = [
     follow: "Follow this animal",
     sponsor: "Sponsor",
     copy: "Copy link",
+    account: "Make an account",
     links: ["Back to the campaign", "Back to Discover"],
   },
   {
@@ -20,6 +21,7 @@ export const pageCases = [
     follow: "Ikuti haiwan ini",
     sponsor: "Taja",
     copy: "Salin pautan",
+    account: "Buat akaun",
     links: ["Kembali ke kempen", "Kembali ke Teroka"],
   },
 ] as const;

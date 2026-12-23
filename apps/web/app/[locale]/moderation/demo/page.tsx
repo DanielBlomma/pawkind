@@ -4,6 +4,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { DemoQueue } from "../../../../components/moderation/DemoQueue";
 import type { Locale } from "../../../../i18n/routing";
+import { sendDonorAway } from "../../../../lib/donorAway";
 import { demoQueue } from "../../../../lib/moderationDemo";
 
 interface Props {
@@ -19,12 +20,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 /**
- * "Try as the moderator" (#3112): the review queue with four fixed demo items, without login. It reads no session and
- * asks the API nothing. A reload starts again with the four items.
+ * "Try as the moderator" (#3112): the review queue with four fixed demo items, without login. The API gives no queue
+ * data: the page only reads the role of a session, because a donor goes to "My animals" (B-119). A reload starts again
+ * with the four items.
  */
 export default async function ModerationDemoPage({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
+  await sendDonorAway(locale);
   const t = await getTranslations();
   const demo = await getTranslations("ModerationDemo");
   return (

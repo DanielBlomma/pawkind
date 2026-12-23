@@ -1,4 +1,4 @@
-"""The moderator account and the login sessions (B-19). See docs/authz.md."""
+"""The moderator account and the login sessions (B-19, donors B-119). See docs/authz.md."""
 
 import uuid
 from datetime import datetime
@@ -20,11 +20,11 @@ class Moderator(Record):
 
 
 class LoginSession(Record):
-    """One login of a member or of the moderator. The cookie has the token, never the table."""
+    """One login of a member, the moderator or a donor. The cookie has the token, not the table."""
 
     __tablename__ = "login_sessions"
     __table_args__ = (
-        CheckConstraint("num_nonnulls(member_id, moderator_id) = 1", name="one_account"),
+        CheckConstraint("num_nonnulls(member_id, moderator_id, donor_id) = 1", name="one_account"),
     )
 
     token_hash: Mapped[str] = mapped_column(String(64), unique=True)  # sha256 hex of the token
@@ -33,5 +33,8 @@ class LoginSession(Record):
     )
     moderator_id: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("moderators.id", ondelete="CASCADE"), index=True
+    )
+    donor_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("donors.id", ondelete="CASCADE"), index=True
     )
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))

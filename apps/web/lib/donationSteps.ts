@@ -1,3 +1,4 @@
+import { claimToken } from "./claimToken";
 import type { ApiReceipt } from "./recordDonation";
 import { saveReceipt } from "./saveReceipt";
 
@@ -10,10 +11,16 @@ export function donationKey(): string {
   return fromUrl && uuidPattern.test(fromUrl) ? fromUrl : crypto.randomUUID();
 }
 
-/** Keeps the receipt of the API in the browser tab. False when the browser does not allow the storage. */
-export function keepReceipt({ reference, campaignId, amount, createdAt }: ApiReceipt): boolean {
+/** The idempotency key of this confirmation and the claim token of the same key (B-119). */
+export function donationIds() {
+  const key = donationKey();
+  return { key, token: claimToken(key) };
+}
+
+/** Keeps the receipt of the API and its claim token in the browser tab. False when the browser does not allow the storage. */
+export function keepReceipt({ reference, campaignId, amount, createdAt }: ApiReceipt, claimToken = ""): boolean {
   try {
-    saveReceipt(reference, { campaignId, amount }, new Date(createdAt));
+    saveReceipt(reference, { campaignId, amount, ...(claimToken && { claimToken }) }, new Date(createdAt));
     return true;
   } catch {
     return false;

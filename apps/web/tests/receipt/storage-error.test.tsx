@@ -16,9 +16,10 @@ setUpReview(mocks);
 
 test("when the browser does not keep the receipt, an alert shows, and a retry with the same key keeps one receipt", async () => {
   mocks.record.mockResolvedValue(ok);
-  sessionStorage.setItem("pawkind-visit", "0b9d6a4e-8f43-4c1e-9a55-3e6f1d2c7b80"); // The receipt is the first write.
-  const setItem = vi.spyOn(Storage.prototype, "setItem").mockImplementationOnce(() => {
-    throw new DOMException("full", "QuotaExceededError");
+  const write = Storage.prototype.setItem;
+  const setItem = vi.spyOn(Storage.prototype, "setItem").mockImplementation(function (this: Storage, key, value) {
+    if (key === "pawkind-receipts") throw new DOMException("full", "QuotaExceededError");
+    write.call(this, key, value);
   });
   renderIn("en", <ConfirmDonation {...confirmProps} />);
   await act(async () => fireEvent.click(confirmButton()));
@@ -28,6 +29,8 @@ test("when the browser does not keep the receipt, an alert shows, and a retry wi
   setItem.mockRestore();
   await act(async () => fireEvent.click(confirmButton()));
   expect(mocks.record.mock.calls.map((call) => call[3])).toEqual([keyInUrl(), keyInUrl()]);
+  const [first, second] = mocks.record.mock.calls.map((call) => call[5]);
+  expect([second, first]).toEqual([first, expect.stringMatching(/^[0-9a-f-]{36}$/)]); // The same claim token.
   expect(storedReceipts()).toEqual([expect.objectContaining({ reference: apiReceipt.reference })]);
   expect(mocks.replace).toHaveBeenCalledTimes(1);
 });

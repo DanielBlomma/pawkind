@@ -7,7 +7,7 @@ import { getTranslations } from "next-intl/server";
  */
 export async function pageMetadata(
   params: Promise<{ locale: string }>,
-  page: "discover" | "shelters" | "sponsors" | "settings" | "help",
+  page: "discover" | "shelters" | "sponsors" | "settings" | "help" | "myAnimals",
 ): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale });

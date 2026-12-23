@@ -55,10 +55,16 @@ def test_each_answer_agrees_with_the_schema(client: TestClient, fields: dict[str
 
 
 def test_the_schema_describes_the_key_the_request_and_the_errors() -> None:
-    (header,) = POST["parameters"]
+    header, cookie = POST["parameters"]
     body = POST["requestBody"]["content"]["application/json"]["schema"]["$ref"]
 
     assert (header["name"], header["in"], header["required"]) == ("Idempotency-Key", "header", True)
     assert header["schema"]["format"] == "uuid"
+    # B-119: the optional session cookie of a donor account. A donation needs no login.
+    assert (cookie["name"], cookie["in"], cookie.get("required", False)) == (
+        "pawkind_session",
+        "cookie",
+        False,
+    )
     assert body == "#/components/schemas/DonationIn"
     assert {"201", "404", "409", "422"} <= set(POST["responses"])
