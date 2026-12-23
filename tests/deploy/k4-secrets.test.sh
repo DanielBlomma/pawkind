@@ -19,7 +19,7 @@ git config user.email t@example.com && git config user.name t
 mkdir -p .github/workflows
 echo 'GEMINI_API_KEY=gemini-api-key:latest' > .github/workflows/deploy.yml
 
-# expect NAME WANT LINE...: WANT is the exit code, and each LINE starts a line of the output.
+# expect NAME WANT LINE...: WANT is the exit code, and each LINE is a full line of the output.
 expect() {
   local name=$1 want=$2 got line
   shift 2
@@ -27,31 +27,41 @@ expect() {
   got=$?
   [ "$got" = "$want" ] || { echo "FAIL $name: exit $got"; cat "$work/out"; status=1; return; }
   for line in "$@"; do
-    grep -qF -- "$line" "$work/out" || { echo "FAIL $name: no line '$line'"; cat "$work/out"; status=1; return; }
+    grep -qxF -- "$line" "$work/out" || { echo "FAIL $name: no line '$line'"; cat "$work/out"; status=1; return; }
   done
   echo "ok   $name (exit $got)"
 }
 commit() { git add -A && git commit -q -m "$1"; }
+# The base commit has the workflow file and no URL. Each case starts from it.
+commit "the workflow" && base=$(git rev-parse HEAD)
+ok=": only the CI, local backup and placeholder passwords"
+bad=": 1 with an unknown password"
+# case_ NAME WANT REST: commit the URL "postgresql" + REST, run the check, then reset to the base commit.
+# The test source never has a full URL that the check must reject, because the check would reject this file.
+case_() {
+  local name=$1 want=$2
+  printf 'url="postgresql%s"\n' "$3" > url.sh && commit "$name"
+  if [ "$want" = 0 ]; then
+    expect "$name" 0 "ok   database URLs in the history$ok" "ok   database URLs in the tree$ok"
+  else expect "$name" 1 "FAIL database URLs in the history$bad" "FAIL database URLs in the tree$bad"; fi
+  git reset -q --hard "$base"
+}
 
 # LOG_DIR of the check: empty for no logs.
-logs=""
-echo 'server="postgresql+psycopg://pawkind:dbcheck@127.0.0.1:$port"' > backup.sh && commit "the local backup URL"
-expect "the exact local backup URL" 0 "ok   database URLs in the history" "ok   database URLs in the tree"
 logs=$work/logs && mkdir "$logs"
 # The URL is an argument of printf, thus the escapes are not after the URL in this file.
 printf 'connect %s\tok\n' "postgresql+psycopg://pawkind:dbcheck@127.0.0.1:5432/source" > "$logs/tab.log"
 printf 'connect %s\r\n' "postgresql+psycopg://pawkind:dbcheck@127.0.0.1:5432/restored" > "$logs/crlf.log"
-expect "the local backup URL in logs with a tab and with CRLF" 0 "ok   database URLs in the logs"
+expect "the local backup URL in logs with a tab and with CRLF" 0 "ok   database URLs in the logs$ok"
 logs=""
-# The test source never has a full URL that the check must reject, because the check would reject this file.
-printf 'url="postgresql+psycopg%s"\n' "://pawkind:dbcheck@db.example.com:5432/x" > remote.sh && commit "another host"
-expect "the same password for another host" 1 "FAIL database URLs in the history: 1" "FAIL database URLs in the tree: 1"
-git reset -q --hard HEAD~1
-printf 'url="postgresql+psycopg%s"\n' "://pawkind:dbcheck@127.0.0.1:5432/source?host=db.example.com" > remote.sh
-commit "a host option for another host"
-expect "a host option for another host" 1 "FAIL database URLs in the history: 1" "FAIL database URLs in the tree: 1"
-git reset -q --hard HEAD~1
-printf 'url="postgresql+psycopg%s"\n' "://pawkind:xpostgresql://y@db.example.com:5432/x" > remote.sh
-commit "a scheme in the password"
-expect "a scheme in the password" 1 "FAIL database URLs in the history: 1" "FAIL database URLs in the tree: 1"
+case_ "the exact local backup URL" 0 '+psycopg://pawkind:dbcheck@127.0.0.1:$port'
+case_ "the exact local backup URL with database source" 0 "+psycopg://pawkind:dbcheck@127.0.0.1:55432/source"
+case_ "the local backup URL with another port (DB_CHECK_PORT)" 0 "+psycopg://pawkind:dbcheck@127.0.0.1:6543/restored"
+case_ "the same password for another host" 1 "+psycopg://pawkind:dbcheck@db.example.com:5432/x"
+case_ "a host option for another host" 1 "+psycopg://pawkind:dbcheck@127.0.0.1:5432/source?host=db.example.com"
+case_ "a scheme in the password" 1 "+psycopg://pawkind:xpostgresql://y@db.example.com:5432/x"
+case_ "an unknown password for another host" 1 "://app:Zq7uKx2Lm9@db.prod.example.com:5432/app"
+case_ "another password on 127.0.0.1" 1 "+psycopg://pawkind:Zq7uKx2Lm9@127.0.0.1:5432/source"
+case_ "another database name" 1 "+psycopg://pawkind:dbcheck@127.0.0.1:5432/other"
+case_ "a host that starts with 127.0.0.1" 1 "+psycopg://pawkind:dbcheck@127.0.0.1.evil.example:5432/source"
 exit $status
