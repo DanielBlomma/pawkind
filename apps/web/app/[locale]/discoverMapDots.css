@@ -17,7 +17,7 @@
   cursor: pointer;
 }
 
-.map-dot[aria-pressed="true"] {
+.map-dot--on {
   z-index: 3;
 }
 
@@ -75,21 +75,29 @@
   right: calc(40px + var(--map-shift, 0px));
 }
 
-.map-dot[aria-pressed="true"] .map-ring {
+.map-dot--on .map-ring {
   opacity: 0.9;
   animation: pk-pulse 1.8s ease-out infinite;
 }
 
-.map-dot[aria-pressed="true"] .map-point {
+.map-dot--on .map-point {
   width: 18px;
   height: 18px;
   margin: -9px 0 0 -9px;
 }
 
-.map-dot[aria-pressed="true"] .map-label {
+.map-dot--on .map-label {
   background: var(--pk-color-accent);
   color: var(--pk-color-surface);
   font-weight: 600;
+}
+
+/* At the smallest phone widths a long label (Negeri Sembilan with Larger text) wraps, so the page gets no horizontal scroll. */
+@media (max-width: 352px) {
+  .map-label {
+    max-width: 100px;
+    white-space: normal;
+  }
 }
 
 @keyframes pk-pulse {
