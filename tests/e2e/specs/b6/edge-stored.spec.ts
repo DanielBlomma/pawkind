@@ -9,8 +9,9 @@ test.describe("K1 edge cases", () => {
     await page.goto("/en/settings");
     await page.waitForLoadState("networkidle");
     const requests: string[] = [];
-    page.on("request", async (request) => {
-      if (!(await helpPrefetch(request))) requests.push(`${request.method()} ${request.url()}`);
+    const origin = new URL(page.url()).origin;
+    page.on("request", (request) => {
+      if (!helpPrefetch(request, origin)) requests.push(`${request.method()} ${request.url()}`);
     });
     for (const label of labels.en) await page.getByRole("checkbox", { name: label }).check();
     await page.getByRole("checkbox", { name: "High contrast" }).uncheck();
