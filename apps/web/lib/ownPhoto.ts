@@ -1,4 +1,6 @@
+import { isPhotoFile } from "./newCampaign";
 import { ownPath } from "./ownCampaign";
+import { photoDataUrl } from "./photoDataUrl";
 
 /** The address of a photo of an own campaign for the editor: the web forwards it to the API (app/api/shelters). */
 export const ownPhotoPath = (shelterId: string, campaignId: string, photoId: string) =>
@@ -18,4 +20,9 @@ export async function uploadOwnPhoto(shelterId: string, campaignId: string, data
   } catch {
     return null; // No network: the API keeps no photo, and the editor shows the photo field.
   }
+}
+
+/** The small JPEG copy of a photo file (lib/photoDataUrl.ts), or null when the file is not a photo that the browser reads. */
+export async function photoCopyOf(file: File): Promise<string | null> {
+  return isPhotoFile(file) ? await photoDataUrl(file).catch(() => null) : null;
 }
