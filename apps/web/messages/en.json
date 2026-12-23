@@ -99,7 +99,19 @@
     "kuala-lumpur": "Kuala Lumpur",
     "selangor": "Selangor",
     "penang": "Penang",
-    "johor": "Johor"
+    "johor": "Johor",
+    "kedah": "Kedah",
+    "kelantan": "Kelantan",
+    "melaka": "Melaka",
+    "negeri-sembilan": "Negeri Sembilan",
+    "pahang": "Pahang",
+    "perak": "Perak",
+    "perlis": "Perlis",
+    "sabah": "Sabah",
+    "sarawak": "Sarawak",
+    "terengganu": "Terengganu",
+    "labuan": "Labuan",
+    "putrajaya": "Putrajaya"
   },
   "Causes": {
     "medical": "Medical care",
@@ -403,7 +415,15 @@
     "notFoundText": "The demo keeps new campaigns only in this browser tab.",
     "editLink": "Edit draft",
     "previewLink": "View preview",
-    "backToDashboard": "Back to the dashboard"
+    "backToDashboard": "Back to the dashboard",
+    "send": "Send to the moderator",
+    "previewIntroSend": "This is how the campaign page shows your text. Check it. Then send it to the moderator. Donors see the campaign only after the moderator approves it.",
+    "languageHint": "Write the text in {language}. After you send the campaign, PawKind translates it to {other} automatically.",
+    "placeLabel": "Place of your shelter",
+    "placeHint": "Select the state or federal territory. You select it one time for all your campaigns.",
+    "placeEmpty": "Select a place",
+    "photoHint": "Your campaign has no photo yet. Add one photo of the animal, for example a JPG or PNG file.",
+    "photoUploadError": "We could not save your photo. Select the photo again."
   },
   "AiDraft": {
     "waiting": {
@@ -685,7 +705,13 @@
     "stale": "A newer version of this campaign exists. The preview now shows the newest version. Check it, then approve and publish it.",
     "tooMany": "Too many changes in a short time, so we could not save your change. Your text is still here. Wait, and try again later.",
     "loadError": "Sorry, we cannot show the campaign now.",
-    "notFoundText": "Your shelter has no campaign with this address."
+    "notFoundText": "Your shelter has no campaign with this address.",
+    "incomplete": "The campaign cannot go to the moderator yet. It stays a draft. Add these parts:",
+    "missing": {
+      "story": "The story of the animal: go back to edit and write it.",
+      "place": "The place of your shelter: select it below.",
+      "photo": "A photo of the animal: add it below."
+    }
   },
   "Provenance": {
     "title": "AI and approval history",

@@ -9,7 +9,7 @@ export function CampaignPreview({ campaign, parts }: { campaign: EditorCampaign;
   const t = useTranslations("NewCampaign");
   return (
     <article className="pk-card draft-preview">
-      {/* A campaign of the API has no photo before B-23 (#2715). */}
+      {/* A campaign of the API without a photo (B-23) shows none; the send asks for it (B-66). */}
       {campaign.photo && (
         <Image
           className="new-campaign-photo"

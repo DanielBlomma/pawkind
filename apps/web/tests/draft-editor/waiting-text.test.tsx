@@ -12,7 +12,7 @@ import { bobby } from "./helpers";
 beforeEach(() => sessionStorage.clear());
 afterEach(cleanup);
 
-const own = (shelter_status: Review["shelter_status"]) => ownDashboard("h", { shelter_status, shelter_reason: null });
+const own = (shelter_status: Review["shelter_status"]) => ownDashboard("h", { shelter_status, shelter_reason: null, shelter_place: null });
 const cases: [string, Dashboard][] = [["waiting", own("waiting_for_review")], ["rejected", own("rejected")], ["approved", own("approved")], ["demo", demoDashboard]];
 
 // B-123: a waiting shelter reads on the Draft card and in the editor that it can publish after the approval.

@@ -99,7 +99,19 @@
     "kuala-lumpur": "Kuala Lumpur",
     "selangor": "Selangor",
     "penang": "Pulau Pinang",
-    "johor": "Johor"
+    "johor": "Johor",
+    "kedah": "Kedah",
+    "kelantan": "Kelantan",
+    "melaka": "Melaka",
+    "negeri-sembilan": "Negeri Sembilan",
+    "pahang": "Pahang",
+    "perak": "Perak",
+    "perlis": "Perlis",
+    "sabah": "Sabah",
+    "sarawak": "Sarawak",
+    "terengganu": "Terengganu",
+    "labuan": "Labuan",
+    "putrajaya": "Putrajaya"
   },
   "Causes": {
     "medical": "Rawatan perubatan",
@@ -403,7 +415,15 @@
     "notFoundText": "Demo menyimpan kempen baharu hanya dalam tab pelayar ini.",
     "editLink": "Sunting draf",
     "previewLink": "Lihat pratonton",
-    "backToDashboard": "Kembali ke papan pemuka"
+    "backToDashboard": "Kembali ke papan pemuka",
+    "send": "Hantar kepada moderator",
+    "previewIntroSend": "Beginilah halaman kempen menunjukkan teks anda. Semak teks itu. Kemudian hantar kepada moderator. Penderma melihat kempen hanya selepas moderator meluluskannya.",
+    "languageHint": "Tulis teks dalam {language}. Selepas anda menghantar kempen, PawKind menterjemahkannya ke {other} secara automatik.",
+    "placeLabel": "Tempat pusat perlindungan anda",
+    "placeHint": "Pilih negeri atau wilayah persekutuan. Anda memilihnya sekali sahaja untuk semua kempen anda.",
+    "placeEmpty": "Pilih tempat",
+    "photoHint": "Kempen anda belum ada foto. Tambah satu foto haiwan itu, contohnya fail JPG atau PNG.",
+    "photoUploadError": "Kami tidak dapat menyimpan foto anda. Pilih foto itu sekali lagi."
   },
   "AiDraft": {
     "waiting": {
@@ -685,7 +705,13 @@
     "stale": "Versi kempen ini yang lebih baharu wujud. Pratonton kini menunjukkan versi terbaharu. Semaknya, kemudian luluskan dan terbitkannya.",
     "tooMany": "Terlalu banyak perubahan dalam masa yang singkat, jadi kami tidak dapat menyimpan perubahan anda. Teks anda masih di sini. Tunggu, dan cuba lagi kemudian.",
     "loadError": "Maaf, kami tidak dapat menunjukkan kempen ini sekarang.",
-    "notFoundText": "Pusat perlindungan anda tiada kempen dengan alamat ini."
+    "notFoundText": "Pusat perlindungan anda tiada kempen dengan alamat ini.",
+    "incomplete": "Kempen belum boleh dihantar kepada moderator. Kempen kekal sebagai draf. Tambah bahagian ini:",
+    "missing": {
+      "story": "Kisah haiwan itu: kembali untuk menyunting dan tulis kisahnya.",
+      "place": "Tempat pusat perlindungan anda: pilih di bawah.",
+      "photo": "Foto haiwan itu: tambah di bawah."
+    }
   },
   "Provenance": {
     "title": "Sejarah AI dan kelulusan",

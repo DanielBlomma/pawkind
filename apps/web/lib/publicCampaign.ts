@@ -1,3 +1,4 @@
+import type { Locale } from "../i18n/routing";
 import type { Campaign } from "./campaignTypes";
 import { campaignLabels, type LabelKey } from "./campaignLabels";
 import type { Animal, Shelter } from "./demoTypes";
@@ -13,7 +14,13 @@ export type CardCampaign = Pick<Campaign, "id" | "name" | "purpose" | "cause" | 
   /** The time (ISO) when the campaign became public (B-73). The API always gives it; the fixtures do not. */
   published_at?: string | null;
 };
-export type DetailCampaign = CardCampaign & Pick<Campaign, "verification" | "story" | "updates">;
+export type DetailCampaign = CardCampaign &
+  Pick<Campaign, "verification" | "story" | "updates"> & {
+    /** The language of the text of the shelter (B-66), or null for a seed campaign. The fixtures do not give it. */
+    original_locale?: Locale | null;
+    /** True when the text in the other language is the automatic translation (#3242). */
+    translated?: boolean;
+  };
 export type PublicAnimal = Pick<Animal, "name" | "species" | "image">;
 
 export interface PublicView<C extends CardCampaign = CardCampaign> {
@@ -25,13 +32,6 @@ export interface PublicView<C extends CardCampaign = CardCampaign> {
 }
 
 export type DetailView = PublicView<DetailCampaign>;
-
-/** A campaign as the API gives it: the animal and the shelter are in the campaign. */
-export type ApiCampaign<C extends CardCampaign> = C & { animal: PublicAnimal; shelter: Shelter };
-
-export function toView<C extends CardCampaign>({ animal, shelter, ...campaign }: ApiCampaign<C>): PublicView<C> {
-  return { campaign: campaign as unknown as C, animal, shelter };
-}
 
 /** The view with the labels of its campaign at the time now (ms). Read now after the API answers (B-73). */
 export function withLabels<V extends PublicView>(view: V, now: number): V {

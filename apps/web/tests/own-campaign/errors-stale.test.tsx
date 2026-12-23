@@ -24,11 +24,11 @@ test("a newer revision at the publish: a message, the newest text, and a second 
   await ready();
   click(t.preview);
   await waitFor(() => expect(screen.getByRole("article")).toBeTruthy());
-  click(t.approve);
+  click(t.send);
   await waitFor(() => expect(screen.getByRole("status").textContent).toBe(own.stale));
   expect(previewTitle()).toBe("Newer title");
   expect(mocks.push).not.toHaveBeenCalled();
-  click(t.approve);
+  click(t.send);
   await waitFor(() => expect(mocks.push).toHaveBeenCalledWith("/en/shelters"));
   expect(mocks.publish).toHaveBeenLastCalledWith(expect.any(String), bobbyDraft.id, 3);
 });

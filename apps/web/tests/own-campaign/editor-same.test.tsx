@@ -22,7 +22,7 @@ test("Preview without a change saves nothing, and the publish sends the loaded r
   await ready();
   click(t.preview);
   await waitFor(() => expect(previewTitle()).toBe(bobbyDraft.revision.parts.title));
-  click(t.approve);
+  click(t.send);
   await waitFor(() => expect(mocks.publish).toHaveBeenCalledWith(approved.shelterId, bobbyDraft.id, 1));
   expect(mocks.save).not.toHaveBeenCalled();
 });

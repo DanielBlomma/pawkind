@@ -19,7 +19,7 @@ function cards(dashboard: Dashboard) {
   return links;
 }
 
-const approved = { shelter_status: "approved", shelter_reason: null } as const;
+const approved = { shelter_status: "approved", shelter_reason: null, shelter_place: null } as const;
 
 test("the demo keeps its drafts under the old key, and a member does not see them", () => {
   expect(demoDashboard.draftsKey).toBe(newCampaignsKey);

@@ -1,14 +1,15 @@
 import { Button } from "@pawkind/design-system";
 import { useTranslations } from "next-intl";
-import type { FormEvent } from "react";
 
 import { Link } from "../../i18n/navigation";
+import type { Locale } from "../../i18n/routing";
 import type { DraftPart } from "../../lib/campaignDraft";
 import type { DraftParts } from "../../lib/draftParts";
 import type { EditorCampaign } from "../../lib/ownCampaignMap";
 import type { Errors } from "../newCampaign/types";
 import { DraftField } from "./DraftField";
 import { useDashboard } from "../DashboardContext";
+import { EditIntro } from "./EditIntro";
 import { PhotoTips } from "./PhotoTips";
 
 interface Props {
@@ -19,19 +20,21 @@ interface Props {
   errors: Errors;
   onPreview: () => void;
   disabled?: boolean;
+  language?: Locale;
 }
 
-export function EditView({ campaign, draft, parts, setParts, errors, onPreview, disabled }: Props) {
+export function EditView({ campaign, draft, parts, setParts, errors, onPreview, disabled, language }: Props) {
   const t = useTranslations("DraftEditor");
-  const { href, review } = useDashboard();
-  function onSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    onPreview();
-  }
+  const { href } = useDashboard();
   return (
-    <form onSubmit={onSubmit} noValidate>
-      <p>{t("editIntro")}</p>
-      {review?.shelter_status === "waiting_for_review" && <p>{t("publishAfterApproval")}</p>}
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        onPreview();
+      }}
+      noValidate
+    >
+      <EditIntro language={language} />
       <h2>
         {t("textTitle")} <span className="demo-label">{t("suggestion")}</span>
       </h2>
