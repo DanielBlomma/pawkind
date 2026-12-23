@@ -54,8 +54,8 @@ def change_person(
     """Change the name, the role, the text and the consent of a person."""
     found = queries.by_slug(session, shelter)
     person = person_found(session, found, person_id)
-    for name, value in body.model_dump().items():
-        setattr(person, name, value)
+    person.name, person.role, person.text = body.name, body.role, body.text
+    person.consent = body.consent
     session.flush()
     result = out(session, found, person)
     session.commit()

@@ -5,7 +5,7 @@ import { api } from "../../b75/shelter";
 const notAPhoto = { file: { name: "a.png", mimeType: "image/png", buffer: Buffer.from("not a photo") } };
 
 /** Each read and each change of the member page of a shelter in the API (B-75 task 1), with its status. */
-export async function pageCalls(request: APIRequestContext, shelter: string, person: string, headers: object) {
+export async function pageCalls(request: APIRequestContext, shelter: string, person: string, headers: Record<string, string>) {
   const base = `${api}/shelters/${shelter}/page`;
   const about = { about: "Changed by another shelter." };
   const body = { name: "Intruder", role: "None", text: "", consent: true };
