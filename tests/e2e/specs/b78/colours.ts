@@ -13,7 +13,10 @@ export function colourFaults(allowed: { page: string[]; cream: string[] }) {
     const colours = [style.color, style.backgroundColor, style.borderTopColor, style.borderBottomColor];
     if (colours.some((colour) => oldGreens.includes(colour))) faults.push(`${name}: old green`);
     const noText = element.matches("img, input[type=checkbox], input[type=radio]");
-    const checked = element.closest("main") && !element.closest(".discover") && !noText;
+    // The public shelter page (B-75) and the edit bar of its ?edit=demo mode are an artifact port (#2748), the same as
+    // Discover, so they have the artifact colours.
+    const artifact = element.closest(".discover, .shelter-public, .edit-bar");
+    const checked = element.closest("main") && !artifact && !noText;
     const tokens = element.closest(".pk-cream") ? allowed.cream : allowed.page;
     if (checked && !tokens.includes(style.color)) faults.push(`${name}: colour ${style.color}`);
   }

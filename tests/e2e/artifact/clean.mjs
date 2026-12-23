@@ -2,7 +2,7 @@ import { mark } from "./mark.mjs";
 
 /**
  * A static copy of the rendered Discover: no scripts and no base (the base sends relative URLs to claude.ai),
- * local photos and fonts, no #map (B-75), and data-pk-mask on the API data fields.
+ * local photos and fonts, and data-pk-mask on the API data fields. The map section (#map) stays since B-75.
  */
 export async function clean(browser, html, photos) {
   const page = await browser.newPage({ javaScriptEnabled: false });
@@ -15,7 +15,7 @@ export async function clean(browser, html, photos) {
 }
 
 function strip(photos) {
-  const drop = 'script, base, link[href*="fonts.googleapis.com"], link[href*="fonts.gstatic.com"], #map';
+  const drop = 'script, base, link[href*="fonts.googleapis.com"], link[href*="fonts.gstatic.com"]';
   for (const e of document.querySelectorAll(drop)) e.remove();
   document.documentElement.removeAttribute("style");
   const fonts = document.createElement("link");
