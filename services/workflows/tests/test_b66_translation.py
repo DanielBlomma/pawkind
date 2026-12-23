@@ -1,0 +1,132 @@
+"""B-66 task 2: the AI translation of a campaign, with a model stub (never the paid model).
+
+The four cases: a good translation is saved in the campaign; a translation with a new fact, a
+reply with the wrong structure and a model failure leave only the original text, and the job
+records the failure.
+"""
+
+import json
+import uuid
+from typing import Any
+
+import pytest
+from sqlalchemy import Engine, Row
+
+from tests.drafts import Stub
+from tests.translations import (
+    GOOD_MS,
+    SOURCE,
+    add_campaign,
+    only_original,
+    run_translation,
+    stub_of,
+    stub_tools,
+    texts,
+)
+from workflows.drafts.model import ModelError
+
+NEW_FACTS = {
+    "number": {**GOOD_MS, "story": GOOD_MS["story"].replace("2 tahun", "3 tahun")},
+    "number word": {**GOOD_MS, "need": "RM 1,200 membayar untuk pembedahan Milo dan tiga ubat."},
+    "name": {**GOOD_MS, "story": GOOD_MS["story"] + " Dr Tan merawat Milo."},
+    "name first in a sentence": {**GOOD_MS, "story": "Bella perlu rehat. " + GOOD_MS["story"]},
+    "place": {**GOOD_MS, "story": GOOD_MS["story"] + " Milo tinggal di Penang."},
+    "medical fact": {**GOOD_MS, "story": GOOD_MS["story"] + " Milo juga ada kanser."},
+    "negation": {**GOOD_MS, "story": GOOD_MS["story"].replace("perlu", "tidak perlu")},
+}
+TOO_LONG = "a" * 1001
+WRONG_STRUCTURES = {
+    "not JSON": "Bantu Milo berjalan semula",
+    "a list": json.dumps([GOOD_MS["title"], GOOD_MS["story"], GOOD_MS["need"]]),
+    "an extra field": json.dumps({**GOOD_MS, "note": "Diterjemah"}),
+    "a missing part": json.dumps({"title": GOOD_MS["title"], "story": GOOD_MS["story"]}),
+    "an empty part": json.dumps({**GOOD_MS, "need": "   "}),
+    "a part longer than a story": json.dumps({**GOOD_MS, "story": TOO_LONG}),
+    "a number as a part": json.dumps({**GOOD_MS, "title": 7}),
+}
+FAILURES = [
+    (ModelError("failed"), "failed"),
+    (ModelError("timeout"), "timeout"),
+    (RuntimeError("the provider broke"), "failed"),
+]
+
+
+def test_a_good_translation_is_saved_in_the_campaign(engine: Engine, shelter: uuid.UUID) -> None:
+    campaign = add_campaign(engine, shelter)
+    stub = stub_of(GOOD_MS)
+
+    job = run_translation(engine, shelter, campaign, stub_tools(stub))
+
+    record = job.data["translation"]
+    assert (job.state, record["error"], record["parts"]) == ("succeeded", None, GOOD_MS)
+    assert (record["model"], record["tokens"], record["prompt_version"]) == (
+        "stub-model",
+        42,
+        "translation-v1",
+    )
+    assert texts(engine, campaign) == {
+        "name": {"en": SOURCE["title"], "ms": GOOD_MS["title"]},
+        "story": {"en": SOURCE["story"], "ms": GOOD_MS["story"]},
+        "purpose": {"en": SOURCE["need"], "ms": GOOD_MS["need"]},
+    }
+    # Only the parts go to the model, as JSON data, from English to Malay.
+    (request,) = stub.requests
+    assert json.loads(request.user) == SOURCE
+    assert "from English to Bahasa Melayu" in request.system
+
+
+def test_a_malay_story_gets_an_english_translation(engine: Engine, shelter: uuid.UUID) -> None:
+    campaign = add_campaign(engine, shelter, GOOD_MS, "ms")
+
+    run_translation(engine, shelter, campaign, stub_tools(stub_of(SOURCE)), GOOD_MS, "ms")
+
+    assert texts(engine, campaign)["story"] == {"ms": GOOD_MS["story"], "en": SOURCE["story"]}
+
+
+def assert_only_the_original(engine: Engine, campaign: uuid.UUID, job: Row[Any], code: str) -> None:
+    record = job.data["translation"]
+    assert (job.state, record["error"], record["parts"]) == ("succeeded", code, None)
+    assert texts(engine, campaign) == only_original()
+
+
+@pytest.mark.parametrize("reply", NEW_FACTS.values(), ids=NEW_FACTS.keys())
+def test_a_translation_with_a_new_fact_is_rejected(
+    engine: Engine, shelter: uuid.UUID, reply: dict[str, str]
+) -> None:
+    campaign = add_campaign(engine, shelter)
+
+    job = run_translation(engine, shelter, campaign, stub_tools(stub_of(reply)))
+
+    assert_only_the_original(engine, campaign, job, "rejected")
+
+
+@pytest.mark.parametrize("reply", WRONG_STRUCTURES.values(), ids=WRONG_STRUCTURES.keys())
+def test_a_reply_with_the_wrong_structure_is_rejected(
+    engine: Engine, shelter: uuid.UUID, reply: str
+) -> None:
+    campaign = add_campaign(engine, shelter)
+
+    job = run_translation(engine, shelter, campaign, stub_tools(stub_of(reply)))
+
+    assert_only_the_original(engine, campaign, job, "rejected")
+
+
+@pytest.mark.parametrize(("error", "code"), FAILURES)
+def test_a_model_failure_keeps_only_the_original(
+    engine: Engine, shelter: uuid.UUID, error: Exception, code: str
+) -> None:
+    campaign = add_campaign(engine, shelter)
+    stub = Stub(error=error)
+
+    job = run_translation(engine, shelter, campaign, stub_tools(stub))
+
+    assert_only_the_original(engine, campaign, job, code)
+    assert len(stub.requests) == 1
+
+
+def test_no_model_keeps_only_the_original(engine: Engine, shelter: uuid.UUID) -> None:
+    campaign = add_campaign(engine, shelter)
+
+    job = run_translation(engine, shelter, campaign, stub_tools(None))
+
+    assert_only_the_original(engine, campaign, job, "unavailable")

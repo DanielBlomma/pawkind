@@ -112,6 +112,30 @@ is `data["draft"]`.
   `template`), `fallback` (null or the code), `prompt_version`, `model` (null when no model was
   called) and `tokens`.
 
+## The campaign translation workflow (B-66)
+
+`workflows/translations/` has the workflow `campaign_translation`. The send of a campaign to the
+moderator adds the job (`services/api/app/shelter_campaigns/translations.py`). Its input is
+`{"campaign_id", "locale", "parts"}`: the sent title, story and need in `en` or `ms`. The contract
+(kind, node, tries, deadline of 5 minutes) is `services/api/app/shelter_campaigns/translation_contract.py`.
+
+- The model translates the parts to the other language (#3242). The tool is `translation_model`,
+  the same Gemini client as the draft (no redirects, the key only from `GEMINI_API_KEY`), with
+  `MAX_OUTPUT_TOKENS` 4096 and a timeout of 20 seconds. The parts go to the model as JSON data.
+- `translations/check.py` is the fact check (#2132). It refuses a reply with the wrong structure
+  (not the JSON of title, story and need; an empty part; a part longer than 1,000 characters). It
+  refuses a translation that adds a fact: a new number, a word with a capital letter that is not
+  in the source and not a common word (a new name or place), a new medical fact, or a change of
+  the number of negations. A good translation that the check cannot confirm is refused too.
+- `data["translation"]` has `parts` (the checked parts, or null), `error` (null, `rejected`,
+  `failed`, `timeout` or `unavailable`), `prompt_version`, `model` and `tokens`.
+- The `save` of the node adds the checked parts to `name`, `story` and `purpose` of the campaign
+  in the transaction of the checkpoint, only while the worker has the lease and before the
+  deadline. When the save does not change exactly one campaign, the transaction rolls back and
+  the try fails. When the model fails or the check refuses, the campaign keeps only the original
+  text.
+- The tests use a model stub, never the paid model.
+
 ## Run the worker
 
 PostgreSQL must run, and `DATABASE_URL` must be in the environment, with the newest schema (see
