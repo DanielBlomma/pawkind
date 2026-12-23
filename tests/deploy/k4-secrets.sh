@@ -15,8 +15,9 @@ gitleaks_tar() { docker run -i --rm -v "$PWD:/repo:ro" --entrypoint sh zricethez
 
 # The work tree: the tracked files and the untracked files that git does not ignore.
 files() { git ls-files -co --exclude-standard -z; }
+# The "@@ " hunk headers are removed: git cuts their function context, which can cut a URL. The patch lines keep each line.
 # shellcheck disable=SC2329 # history and tree are called as $source below.
-history() { git log --all -p --no-color --no-ext-diff; }
+history() { git log --all -p --no-color --no-ext-diff | grep -av '^@@ '; }
 # shellcheck disable=SC2329
 tree() { files | xargs -0 cat 2>/dev/null; }
 # shellcheck disable=SC2329
