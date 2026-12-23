@@ -9,8 +9,6 @@ import "./demo.css";
 import "./discover.css";
 import "./donate.css";
 import "./sponsors.css";
-import "./sponsorPage.css";
-import "./sponsorCards.css";
 import "./settings.css";
 import "./shelters.css";
 import "./moderation.css";
