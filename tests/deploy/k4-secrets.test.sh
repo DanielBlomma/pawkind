@@ -54,4 +54,21 @@ git reset -q --hard HEAD~1
 printf 'url="postgresql+psycopg%s"\n' "://pawkind:xpostgresql://y@db.example.com:5432/x" > remote.sh
 commit "a scheme in the password"
 expect "a scheme in the password" 1 "FAIL database URLs in the history: 1" "FAIL database URLs in the tree: 1"
+git reset -q --hard HEAD~1
+# The tester edge cases. Each case is one commit on the local backup URL, then a reset to it.
+ok_lines=("ok   database URLs in the history" "ok   database URLs in the tree")
+bad_lines=("FAIL database URLs in the history: 1" "FAIL database URLs in the tree: 1")
+# edge NAME WANT REST: the URL is "postgresql" + REST, thus the source never holds a full URL that the check rejects.
+edge() {
+  local name=$1 want=$2
+  printf 'url="postgresql%s"\n' "$3" > edge.sh && commit "$name"
+  if [ "$want" = 0 ]; then expect "$name" 0 "${ok_lines[@]}"; else expect "$name" 1 "${bad_lines[@]}"; fi
+  git reset -q --hard HEAD~1
+}
+edge "the exact local backup URL with database source" 0 "+psycopg://pawkind:dbcheck@127.0.0.1:55432/source"
+edge "the local backup URL with another port (DB_CHECK_PORT)" 0 "+psycopg://pawkind:dbcheck@127.0.0.1:6543/restored"
+edge "an unknown password for another host" 1 "://app:Zq7uKx2Lm9@db.prod.example.com:5432/app"
+edge "another password on 127.0.0.1" 1 "+psycopg://pawkind:Zq7uKx2Lm9@127.0.0.1:5432/source"
+edge "another database name" 1 "+psycopg://pawkind:dbcheck@127.0.0.1:5432/other"
+edge "a host that starts with 127.0.0.1" 1 "+psycopg://pawkind:dbcheck@127.0.0.1.evil.example:5432/source"
 exit $status
