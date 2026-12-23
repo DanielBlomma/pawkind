@@ -28,7 +28,7 @@ for (const locale of locales) {
     await expect(one.getByRole("button", { name: t.Moderation.approve, exact: true })).toBeDisabled();
     await showsState(two, locale, "failed");
     await axeInEachTheme(mod.page);
-    if (locale === "en") await itemPictures(one, "k5");
+    if (locale === "en") await itemPictures(one.locator(".moderation-translation"), "k5");
     release(held);
     await expect.poll(() => translationJob(id), { timeout: 30_000 }).toEqual([["succeeded", null]]);
     await mod.page.reload();
