@@ -46,6 +46,8 @@ the logged-in donor.
 | The same, the demo shelter `paws-haven-kl` | Yes (read only) | Yes (read only) | Yes (read only) | 403 |
 | `POST /shelters/{shelter_id}/publish`, shelter A | 401 | Yes, when shelter A is approved | 403 | 403 |
 | The same, another shelter B or the demo shelter | 401 | 403 | 403 | 403 |
+| `PUT /shelters/{shelter_id}/place`, shelter A | 401 | Yes, when shelter A is approved | 403 | 403 |
+| The same, another shelter B or the demo shelter | 401 | 403 | 403 | 403 |
 | `GET /shelters/{shelter_id}/campaigns`, `GET /shelters/{shelter_id}/campaigns/{campaign_id}`, shelter A | 401 | Yes | 403 | 403 |
 | The same, another shelter B | 401 | 403 | 403 | 403 |
 | The same, the demo shelter `paws-haven-kl` | Yes (read only) | Yes (read only) | Yes (read only) | 403 |
@@ -253,7 +255,20 @@ API (#2715). The demo shelter without login keeps its campaigns in the browser t
   1,000 characters without the spaces at the ends (#2366). Only a draft can be edited, else 409.
 - `POST /shelters/{shelter_id}/campaigns/{campaign_id}/publish` with `{"revision": N}` is "Approve
   and publish". N must be the newest revision, else 409 `Not the newest revision`. Without N the
-  answer is 422. Then the status is `in_review`, and the moderator decides (B-26).
+  answer is 422. Then the status is `in_review`, and the moderator decides (B-26). A campaign
+  goes to the moderator only with the story of its newest revision, the place of its shelter and
+  one photo (B-66). Else the answer is 422 `{"detail": "Campaign incomplete", "missing": [...]}`
+  with each missing part, in this order: `story`, `place`, `photo`. The campaign stays a draft.
+- `PUT /shelters/{shelter_id}/place` with `{"place": "..."}` sets or changes the place of the
+  shelter (B-66). The place is one id of `services/api/app/places.json`: the 13 states and 3
+  federal territories of Malaysia (#2749). The web reads the same file. `GET /auth/me` gives it
+  as `shelter_place` (null before the member sets it).
+- The campaign keeps the language of its story (`locale`, `en` or `ms`). The name, the purpose
+  and the story keep the text of the shelter. Until a campaign has the text in the other
+  language (the translation, #3242), the public pages give the original text in each language.
+- The approval of the moderator (B-26) gives an editor campaign the verification source "Evidence
+  of the need from the shelter, checked by the PawKind moderator". The public `animal.image` is
+  the path of its first photo, `/campaigns/{campaign_id}/photos/{photo_id}`.
 - `GET /shelters/{shelter_id}/campaigns` gives the campaigns of the editor, newest first, and
   `GET /shelters/{shelter_id}/campaigns/{campaign_id}` gives one. Each item has `id`, `status`,
   `created_at`, `locale`, `facts` and the newest `revision` (`number`, `parts`, `created_at`).
@@ -330,7 +345,9 @@ The photos of a campaign are files in the storage of the API. The database keeps
 - `GET .../photos` lists the photos (`id`, `content_type`), oldest first. `GET .../photos/{photo_id}`
   gives the file, in each status of the campaign, for the preview. `DELETE .../photos/{photo_id}`
   deletes the row and then the file (204). These routes need the login of a member of the
-  shelter, also for the demo shelter. A campaign of another shelter gives 404.
+  shelter, also for the demo shelter. A campaign of another shelter gives 404. An editor
+  campaign in review or published keeps its last photo: its delete gives 409
+  `The campaign needs its last photo` (B-66).
 - `GET /campaigns/{campaign_id}/photos/{photo_id}` gives the file to everyone, only when the
   campaign is published. A draft, a campaign in review, a rejected campaign or an unknown photo
   gives 404 `Photo not found`, so that nobody learns that the file exists.

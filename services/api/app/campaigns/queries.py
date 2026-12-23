@@ -2,7 +2,7 @@
 
 from typing import Any
 
-from sqlalchemy import Row, ScalarSelect, Select, select
+from sqlalchemy import Row, ScalarSelect, Select, case, func, or_, select
 from sqlalchemy.orm import Session
 
 from app.adoption import needs_extra_help
@@ -13,10 +13,13 @@ CardRow = Row[Campaign, Animal, Shelter, str]
 
 
 def first_image() -> ScalarSelect[str]:
-    """The uri of the first image of the Animal of the query."""
+    """The first image of the Animal or the Campaign of the query. A seed image gives its uri. A
+    photo of a campaign (B-23) gives the path of its public endpoint, GET /campaigns/{id}/photos/.
+    """
+    public = func.concat("/campaigns/", Campaign.slug, "/photos/", MediaAsset.id)
     return (
-        select(MediaAsset.uri)
-        .where(MediaAsset.animal_id == Animal.id)
+        select(case((MediaAsset.campaign_id.is_(None), MediaAsset.uri), else_=public))
+        .where(or_(MediaAsset.animal_id == Animal.id, MediaAsset.campaign_id == Campaign.id))
         .order_by(MediaAsset.created_at, MediaAsset.id)
         .limit(1)
         .scalar_subquery()
@@ -79,6 +82,14 @@ def both(text: dict[str, str]) -> dict[str, str]:
     return {"en": text.get("en") or text.get("ms", ""), "ms": text.get("ms") or text.get("en", "")}
 
 
+def public_text(text: dict[str, str] | None) -> dict[str, str] | None:
+    """The text of a campaign in en and ms, or None when it has no text. An editor campaign has
+    the text in the language of the shelter, and the page shows the original text in the other
+    language until it has a translation (#3242).
+    """
+    return both(text) if text else None
+
+
 def source(text: dict[str, str]) -> str | None:
     """The language of an update that a shelter wrote in one language, else None."""
     return next(iter(text)) if len(text) == 1 else None
@@ -89,13 +100,13 @@ def card_fields(row: CardRow) -> dict[str, Any]:
     campaign, animal, shelter, image = row
     return {
         "id": campaign.slug,
-        "name": campaign.name,
-        "purpose": campaign.purpose,
+        "name": public_text(campaign.name),
+        "purpose": public_text(campaign.purpose),
         "cause": campaign.cause,
         "target": campaign.target_amount,
         "raised": campaign.raised_amount,
         "verified": campaign.verification is not None,
-        "needs_extra_help": needs_extra_help(animal.species, campaign.story, image),
+        "needs_extra_help": needs_extra_help(animal.species, public_text(campaign.story), image),
         "published_at": campaign.published_at,
         "animal": {
             "id": str(animal.id),
@@ -117,6 +128,6 @@ def detail_fields(session: Session, row: CardRow) -> dict[str, Any]:
     return {
         **card_fields(row),
         "verification": campaign.verification,
-        "story": campaign.story,
+        "story": public_text(campaign.story),
         "updates": updates,
     }

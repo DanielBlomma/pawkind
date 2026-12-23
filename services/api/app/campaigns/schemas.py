@@ -5,10 +5,12 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict
 
+from app.places import Place
+
 # The same values as apps/web/lib/demoTypes.ts.
 Locale = Literal["en", "ms"]
 Species = Literal["cat", "dog"]
-Location = Literal["kuala-lumpur", "selangor", "penang", "johor"]
+Location = Place  # One of app/places.json.
 Cause = Literal["medical", "food", "sterilisation", "rescue"]
 
 

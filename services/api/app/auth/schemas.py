@@ -24,6 +24,7 @@ class Me(Strict):
     # The slug of the shelter of a member. None for the moderator and a donor (B-119).
     shelter_id: str | None
     shelter_name: str | None
+    shelter_place: str | None  # The place of the shelter (B-66), None before the member sets it.
     shelter_status: ReviewStatus | None  # A new shelter waits for review (B-62).
     # The moderator approves or rejects it (B-26). The reason of the rejection, else None.
     shelter_reason: str | None
