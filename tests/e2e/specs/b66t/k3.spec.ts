@@ -5,6 +5,7 @@ import { test } from "../consoleErrors";
 import { approveAsFood } from "../b66/moderator";
 import { expectOriginal } from "../b66/original";
 import { fill } from "../b66/public";
+import { expectCardLang } from "./cardLang";
 import { sendWithoutStep } from "./send";
 import { source, stubDraft, titleOf, type Marker } from "./stub";
 import { onlyOriginal } from "./texts";
@@ -32,6 +33,7 @@ for (const locale of locales) {
       await page.goto(`/${other}/campaigns/${id}`);
       await expect(page.getByRole("main")).toContainText(source[locale].story);
       await expect(page.getByRole("main")).not.toContainText("Penang");
+      await expectCardLang(page, other, id, locale);
     });
   }
 }

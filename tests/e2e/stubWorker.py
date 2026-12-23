@@ -7,7 +7,7 @@ The stub selects its reply from a marker word in the source title, so that a tes
 - Stubfail: the model raises (error "failed").
 - Stubhold: the good translation, after the test writes the release file (HOLD_DIR/<title>).
 Without a marker, the tool is the real model with no key ("unavailable"), as before. The second
-call (the meaning check) gets {"all_supported": true}. Two threads, so that a held job does not
+call (the meaning check) gets {"all_supported": true}. Four threads, so that held jobs do not
 stop the other jobs.
 """
 
@@ -75,7 +75,9 @@ STUBBED = model_tool(lambda: Stub())
 
 
 def translation(args: dict[str, object]) -> dict[str, object]:
-    title = json.loads(str(args["user"]))["title"]
+    # The meaning check sends {"source": parts, "translation": parts}; the translation sends the parts.
+    data = json.loads(str(args["user"]))
+    title = data.get("source", data)["title"]
     if any(marker in title for marker in MARKERS):
         return STUBBED(args)
     return TOOLS["translation_model"](args)
@@ -85,7 +87,7 @@ if __name__ == "__main__":
     print("The worker runs. Push Ctrl+C to stop it.", flush=True)
     engine = create_engine(database_url(), hide_parameters=True)
     worker = Worker(engine, WORKFLOWS, tools={**TOOLS, "translation_model": translation})
-    threads = [threading.Thread(target=worker.run_forever, daemon=True) for _ in range(2)]
+    threads = [threading.Thread(target=worker.run_forever, daemon=True) for _ in range(4)]
     for thread in threads:
         thread.start()
     for thread in threads:
