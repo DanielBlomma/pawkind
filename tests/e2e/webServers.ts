@@ -13,7 +13,8 @@ export const webServers = [
     // The newest schema and the demo data (a second seed adds no duplicates), then the API.
     command: `uv run alembic upgrade head && uv run python -m app.seed && uv run uvicorn app.main:app --host 127.0.0.1 --port ${port + 1}`,
     cwd: "../../services/api",
-    env: limits,
+    // The links of the Share kit go to the web app (B-139).
+    env: { WEB_URL: baseURL, ...limits },
     url: `${apiURL}/health`,
     reuseExistingServer: false,
     timeout: 120_000,
