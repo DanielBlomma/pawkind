@@ -1,10 +1,10 @@
 import { useLocale, useTranslations } from "next-intl";
-import Image from "next/image";
 
 import type { Locale } from "../i18n/routing";
 import { formatMoney } from "../lib/money";
 import type { SponsoredCampaign } from "../lib/sponsorDashboard";
 import { CampaignProgress } from "./CampaignProgress";
+import { SponsorCardPhoto } from "./SponsorCardPhoto";
 
 /** One campaign on the sponsor dashboard: only the simulated amount and the public progress (memory #2329). */
 export function SponsoredCampaignCard({ sponsored }: { sponsored: SponsoredCampaign }) {
@@ -14,10 +14,7 @@ export function SponsoredCampaignCard({ sponsored }: { sponsored: SponsoredCampa
   const { campaign, animal, shelter } = sponsored.view;
   return (
     <li className="pk-card browse-card">
-      {/* The demo drawing of the species in the photo area of a Discover card: decorative, because the text gives the animal (#2192). */}
-      <div className="card-photo">
-        <Image className="browse-image" src={animal.image} alt="" width={160} height={90} unoptimized />
-      </div>
+      <SponsorCardPhoto image={animal.image} />
       <h2>{campaign.name[locale]}</h2>
       <p className="demo-label">{browse("demoLabel")}</p>
       <p>{shelter.name}</p>

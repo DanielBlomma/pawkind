@@ -1,11 +1,11 @@
 import { Checkbox } from "@pawkind/design-system";
 import { useLocale, useTranslations } from "next-intl";
-import Image from "next/image";
 
 import type { Locale } from "../i18n/routing";
 import { formatMoney } from "../lib/money";
 import type { PublicView } from "../lib/publicCampaign";
 import { CampaignProgress } from "./CampaignProgress";
+import { SponsorCardPhoto } from "./SponsorCardPhoto";
 
 interface Props {
   view: PublicView;
@@ -21,10 +21,7 @@ export function SponsorOpportunityCard({ view: { campaign, animal, shelter }, ch
   const detailsId = `sponsor-${campaign.id}`;
   return (
     <li className="pk-card browse-card">
-      {/* The demo drawing of the species in the photo area of a Discover card: decorative, because the text gives the animal (#2192). */}
-      <div className="card-photo">
-        <Image className="browse-image" src={animal.image} alt="" width={160} height={90} unoptimized />
-      </div>
+      <SponsorCardPhoto image={animal.image} />
       <Checkbox
         name="campaigns"
         value={campaign.id}

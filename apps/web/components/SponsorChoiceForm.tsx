@@ -12,7 +12,7 @@ import { SponsorRecommendations } from "./SponsorRecommendations";
 import { useSponsorChoice } from "./useSponsorChoice";
 
 interface Props {
-  /** The campaigns that the filter shows. */
+  /** The shown campaigns. */
   shown: PublicView[];
   /** The filter. The recommendations use it and the amount. */
   cause: Cause | "";
