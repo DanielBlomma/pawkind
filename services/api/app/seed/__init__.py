@@ -22,6 +22,7 @@ from app.db.models import (
     MediaAsset,
     ProgressUpdate,
     Shelter,
+    TeamMember,
 )
 
 FIXTURES = Path(__file__).with_name("demo_fixtures.json")
@@ -117,17 +118,47 @@ def _campaign_records(item: dict[str, Any], index: int, now: datetime) -> Iterat
         )
 
 
+def _shelter_records(item: dict[str, Any]) -> Iterator[Record]:
+    """The shelter with its page (B-75): the about text, the photo and invented team persons.
+
+    The photo is a file of the web (apps/web/public). Each demo person agrees to be shown and has
+    no photo. The fixed old times keep the sequence, and a photo that a member uploads is newer.
+    """
+    shelter_id = demo_id("shelter", item["slug"])
+    yield Shelter(
+        id=shelter_id,
+        slug=item["slug"],
+        name=item["name"],
+        location=item["location"],
+        review_status="approved",
+        about=item["about"],
+        is_demo=True,
+    )
+    yield MediaAsset(
+        id=demo_id("shelter-photo", item["slug"]),
+        shelter_id=shelter_id,
+        uri=item["photo"],
+        content_type="image/jpeg",
+        created_at=CAMPAIGNS_CREATED_AT,
+        is_demo=True,
+    )
+    for index, person in enumerate(item["team"]):
+        yield TeamMember(
+            id=demo_id("team", f"{item['slug']}:{person['key']}"),
+            shelter_id=shelter_id,
+            name=person["name"],
+            role=person["role"],
+            text=person["text"],
+            consent=True,
+            created_at=CAMPAIGNS_CREATED_AT + timedelta(seconds=index),
+            is_demo=True,
+        )
+
+
 def demo_records(fixtures: dict[str, Any], now: datetime) -> Iterator[Record]:
     """All demo records, parents before children."""
     for shelter in fixtures["shelters"]:
-        yield Shelter(
-            id=demo_id("shelter", shelter["slug"]),
-            slug=shelter["slug"],
-            name=shelter["name"],
-            location=shelter["location"],
-            review_status="approved",
-            is_demo=True,
-        )
+        yield from _shelter_records(shelter)
     for animal in fixtures["animals"]:
         yield from _animal_records(animal)
     for index, campaign in enumerate(fixtures["campaigns"]):

@@ -1,3 +1,5 @@
+import { mapColors } from "./mapColors";
+
 /**
  * The extra colours of the dark parts of Discover in Daniel's artifact (docs/design/artifact, B-96), as hex
  * values. Each transparent colour of the artifact is the opaque colour that it shows (#2808). A dark section (pk-dark)
@@ -23,6 +25,7 @@ export const discoverColors = {
   sponsorLabel: "#4A3208", // The label of the card for sponsors.
   sponsorMuted: "#2E2208", // The text of the card for sponsors.
   cardPhoto: "#DCE6DF", // The photo area of a campaign card, in the cream section.
+  ...mapColors,
   barTrack: "#ECE5D6", // The track of a progress bar in the cream section (decoration).
   barFill: "#0B2A20", // The fill of a progress bar in the cream section (decoration).
 };

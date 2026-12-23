@@ -21,6 +21,10 @@ export const discoverHighContrast: Record<DiscoverColor, string> = {
   sponsorLabel: "#000000",
   sponsorMuted: "#1A1A1A",
   cardPhoto: "#FFFFFF",
+  mapSurface: "#FFFFFF",
+  mapMuted: "#1A1A1A",
+  mapLabel: "#FFFFFF",
+  mapRowOn: "#FFFFFF",
   barTrack: "#E0E0E0",
   barFill: "#000000",
 };

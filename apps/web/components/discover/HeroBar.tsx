@@ -2,12 +2,18 @@ import { useTranslations } from "next-intl";
 
 import { discoverCounts } from "../../lib/discoverCounts";
 import type { PublicView } from "../../lib/publicCampaign";
+import type { ShelterSummary } from "../../lib/shelterList";
 import { LiveDot } from "./icons";
 
-/** The black bar of the hero: real counts from the API. When the API does not answer, the bar has no counts. */
-export function HeroBar({ list }: { list: PublicView[] | null }) {
+type Props = { list: PublicView[] | null; shelters: ShelterSummary[] | null };
+
+/**
+ * The black bar of the hero: real counts from the API. The shelter count links to the map chapter. When the API does
+ * not answer, the bar has no counts.
+ */
+export function HeroBar({ list, shelters }: Props) {
   const t = useTranslations();
-  const counts = list && discoverCounts(list);
+  const counts = discoverCounts(list, shelters);
   return (
     <div className="hero-bar">
       {counts && (
@@ -18,7 +24,9 @@ export function HeroBar({ list }: { list: PublicView[] | null }) {
             {t("Discover.live", { count: counts.open })}
           </p>
           <p data-pk-mask="hero-shelters">
-            {[t("Discover.shelters", { count: counts.shelters }), ...counts.places.map((place) => t(`Locations.${place}`))].join(" · ")}
+            <a href="#map" className="hero-shelters">
+              {[t("Discover.shelters", { count: counts.shelters }), ...counts.places.map((place) => t(`Locations.${place}`))].join(" · ")}
+            </a>
           </p>
         </>
       )}

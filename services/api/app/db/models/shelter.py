@@ -24,6 +24,9 @@ class Shelter(Record):
     name: Mapped[str] = mapped_column(String(200))
     location: Mapped[str | None] = mapped_column(String(50))  # A sign-up gives no location.
     review_status: Mapped[str] = mapped_column(String(30), server_default="waiting_for_review")
+    # The about text of the public page (B-75). The photo is a MediaAsset of the shelter with no
+    # animal, no campaign and no team member.
+    about: Mapped[str | None] = mapped_column(String(1000))
 
 
 class Member(TenantRecord):

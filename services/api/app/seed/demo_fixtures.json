@@ -3,22 +3,98 @@
     {
       "slug": "paws-haven-kl",
       "name": "Paws Haven KL",
-      "location": "kuala-lumpur"
+      "location": "kuala-lumpur",
+      "about": "Paws Haven KL is a small shelter in Kuala Lumpur. We rescue stray cats and dogs from the city streets, give them medical care, and find them safe homes. Our volunteers feed, clean and play with the animals every day.",
+      "photo": "/photos/shelters/paws-haven-kl.jpg",
+      "team": [
+        {
+          "key": "aina",
+          "name": "Aina Rahman",
+          "role": "Shelter manager",
+          "text": "Aina plans the rescues and the vet visits."
+        },
+        {
+          "key": "wei-jie",
+          "name": "Tan Wei Jie",
+          "role": "Volunteer",
+          "text": "Wei Jie walks the dogs each weekend."
+        },
+        {
+          "key": "priya",
+          "name": "Priya Nair",
+          "role": "Foster carer",
+          "text": "Priya cares for kittens until they are ready for adoption."
+        }
+      ]
     },
     {
       "slug": "selangor-stray-care",
       "name": "Selangor Stray Care",
-      "location": "selangor"
+      "location": "selangor",
+      "about": "Selangor Stray Care helps stray animals in Selangor. We sterilise street cats and dogs, treat injured animals, and teach the community how to care for strays.",
+      "photo": "/photos/shelters/selangor-stray-care.jpg",
+      "team": [
+        {
+          "key": "hafiz",
+          "name": "Hafiz Ismail",
+          "role": "Rescue lead",
+          "text": "Hafiz answers the rescue calls in Petaling Jaya and Shah Alam."
+        },
+        {
+          "key": "mei-ling",
+          "name": "Lim Mei Ling",
+          "role": "Volunteer",
+          "text": "Mei Ling helps at the sterilisation days."
+        }
+      ]
     },
     {
       "slug": "island-animal-rescue",
       "name": "Island Animal Rescue",
-      "location": "penang"
+      "location": "penang",
+      "about": "Island Animal Rescue works on Penang island. We take in abandoned cats and dogs, care for the sick and the old, and help each animal find a family.",
+      "photo": "/photos/shelters/island-animal-rescue.jpg",
+      "team": [
+        {
+          "key": "kavitha",
+          "name": "Kavitha Raj",
+          "role": "Founder",
+          "text": "Kavitha started the rescue in her own garden."
+        },
+        {
+          "key": "amir",
+          "name": "Amir Hassan",
+          "role": "Volunteer",
+          "text": "Amir drives the animals to the vet."
+        },
+        {
+          "key": "siew-yen",
+          "name": "Ong Siew Yen",
+          "role": "Adoption helper",
+          "text": "Siew Yen meets each new family before an adoption."
+        }
+      ]
     },
     {
       "slug": "johor-furry-friends",
       "name": "Johor Furry Friends",
-      "location": "johor"
+      "location": "johor",
+      "about": "Johor Furry Friends is a group of volunteers in Johor. We feed street animals, bring sick animals to the vet, and look for foster homes and adopters.",
+      "photo": "/photos/shelters/johor-furry-friends.jpg",
+      "team": [
+        {
+          "key": "farah",
+          "name": "Farah Aziz",
+          "role": "Coordinator",
+          "text": "Farah plans the feeding rounds."
+        },
+        {
+          "key": "ravi",
+          "name": "Ravi Kumar",
+          "role": "Volunteer",
+          "text": "Ravi builds shelters for the street cats."
+        }
+      ]
     }
   ],
   "animals": [
