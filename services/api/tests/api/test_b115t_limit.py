@@ -2,6 +2,7 @@
 
 import hashlib
 import math
+import re
 import uuid
 from collections.abc import Callable
 from datetime import datetime, timedelta
@@ -51,7 +52,9 @@ def refused_in_time(engine: Engine, name: str, send: Callable[[], Response]) -> 
     end = expiry(engine, name)
     low, high = (max(1, math.ceil((end - time).total_seconds())) for time in (after, before))
     assert (response.status_code, response.json()) == (429, {"detail": "Too many requests"})
-    assert low <= int(response.headers["Retry-After"]) <= high
+    wait = response.headers["Retry-After"]
+    assert re.fullmatch(r"[0-9]+", wait, flags=re.ASCII)
+    assert low <= int(wait) <= high
     return response
 
 
