@@ -2,7 +2,7 @@
 # B-149: step 1 of tests/deploy/k4-secrets.sh with the real gitleaks image (Docker and the image are necessary).
 # A: a linked worktree, where gitleaks cannot read the git history: exit 1, fixed text, no secret and no private path.
 # B: a stand-alone repo with the history of HEAD: the scan of the history completes and the check passes.
-# C: B with a fake key in a commit of a second branch: the check finds it in the history.
+# C: B with a fake key in an old commit of a second branch (a later commit removes it): the check finds it in the history.
 # D: a folder that is not a git repository: exit 1 with the fixed text.
 # The folders are under the repo root, because the Docker daemon cannot see each folder of the host (for example /tmp).
 # Run from the repo root:
@@ -11,7 +11,7 @@ set -uo pipefail
 status=0
 root=$PWD
 work=$(mktemp -d "$root/.k4-history.XXXXXX")
-cleanup() { git -C "$root" worktree remove --force "$work/wt" 2> /dev/null; rm -rf "$work"; git -C "$root" worktree prune; }
+cleanup() { git -C "$root" worktree remove --force "$work/wt" 2> /dev/null; rm -rf "$work"; }
 trap cleanup EXIT
 # rand CHARS: 16 different characters of CHARS in a random sequence.
 rand() { fold -w1 <<< "$1" | shuf | head -16 | tr -d '\n'; }
@@ -49,6 +49,7 @@ git clone -q "$work/b" "$work/c" && cd "$work/c" || exit 1
 git config user.email t@example.com && git config user.name t && git checkout -q -b second
 key=AKIA$(rand "$b32")
 echo "aws_access_key_id = $key" > fake-key.txt && git add fake-key.txt && git commit -q -m "a fake key"
+git rm -q fake-key.txt && git commit -q -m "remove the fake key"
 git checkout -q first && cd "$root" || exit 1
 run C "$work/c" 1
 has C "FAIL gitleaks found a secret in the history"
