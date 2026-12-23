@@ -2,6 +2,7 @@ import { expect, type Page } from "@playwright/test";
 
 import { cutContent } from "./cut";
 import { cutFileFields } from "./fileField";
+import { demoLabelFaults } from "./demoLabels";
 import { imageFaults } from "./images";
 import { textOutsideOfPage } from "./outside";
 import { overlaps } from "./overlap";
@@ -18,6 +19,7 @@ export async function checkEachTheme(page: Page) {
     expect.soft(await page.evaluate(cutFileFields), where).toEqual([]);
     expect.soft(await page.evaluate(overlaps), where).toEqual([]);
     expect.soft(await page.evaluate(imageFaults), where).toEqual([]);
+    expect.soft(await page.evaluate(demoLabelFaults), where).toEqual([]);
     expect.soft(await page.evaluate(smallTargets), where).toEqual([]);
   }
 }
