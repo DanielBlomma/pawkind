@@ -11,13 +11,17 @@ const marked = (page: string, key: string) => ({
 });
 
 /**
- * The rewrites to the 404 page (next.config.ts, afterFiles: files of the app come first). An unknown campaign id goes
- * there, also for /donate and the other steps, and a shelter with no public page (B-75). A first segment that is not
- * a locale and that the proxy does not redirect (for example /unknown.txt) also goes there. Without this, the locale
- * layout throws notFound() and the server HTML has no lang and no text.
+ * The rewrites to the 404 page (next.config.ts). afterFiles: an unknown campaign id, also for /donate and the other
+ * steps, a shelter with no public page (B-75), and a first segment that is not a locale (for example /unknown.txt).
+ * Without them, the locale layout throws notFound() and the server HTML has no lang and no text. /api is not in
+ * afterFiles, because Next.js matches the dynamic route handlers (app/api/shelters) after afterFiles. An unknown
+ * /api path goes to the 404 page in fallback, after all routes.
  */
-export const notFoundRewrites = [
-  marked("campaigns", campaignNotFoundHeader),
-  marked("shelter", shelterNotFoundHeader),
-  { source: `/:locale((?!(?:${locales})(?:/|$))[^/]+)/:path*`, destination: "/_not-found" },
-];
+export const notFoundRewrites = {
+  afterFiles: [
+    marked("campaigns", campaignNotFoundHeader),
+    marked("shelter", shelterNotFoundHeader),
+    { source: `/:locale((?!(?:${locales}|api)(?:/|$))[^/]+)/:path*`, destination: "/_not-found" },
+  ],
+  fallback: [{ source: "/api/:path*", destination: "/_not-found" }],
+};

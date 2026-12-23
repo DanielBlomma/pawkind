@@ -17,7 +17,7 @@ const nextConfig: NextConfig = {
   transpilePackages: ["@pawkind/design-system"],
   // The 404 page for an unknown campaign, a shelter with no public page and an unknown first segment.
   async rewrites() {
-    return { afterFiles: notFoundRewrites };
+    return notFoundRewrites;
   },
 };
 
