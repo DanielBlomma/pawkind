@@ -190,12 +190,14 @@
   margin: 0;
 }
 
-/* The shelter count links to the map chapter (B-75). The target is 44 px high, but the bar keeps its height. */
+/*
+ * The shelter count links to the map chapter (B-75). The padding makes a 44 px target, and the negative margin keeps
+ * the height of the bar, also when the link has two lines.
+ */
 .hero-bar .hero-shelters {
-  display: inline-flex;
-  align-items: center;
-  min-height: 2.75rem;
-  margin-block: calc((1lh - 2.75rem) / 2);
+  display: block;
+  padding-block: max(0px, (2.75rem - 1lh) / 2);
+  margin-block: min(0px, (1lh - 2.75rem) / 2);
   color: inherit;
   text-underline-offset: 0.25em;
 }

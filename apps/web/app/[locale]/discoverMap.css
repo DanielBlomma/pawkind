@@ -5,17 +5,19 @@
  */
 .discover-map {
   --map-surface: #0a1f16;
-  --map-edge: #1d3026;
-  --map-grid: #162920;
+  --map-edge: #1c2f26;
+  /* The grid is decoration under the map, so it keeps the transparent colour of the artifact. */
+  --map-grid: rgba(245, 239, 227, 0.05);
   --map-neighbour: #0e2a1f;
   --map-land: #164a37;
   --map-coast: #3b7a5c;
   --map-muted: #7e978a;
   --map-label: #0a2117;
-  --map-row-on: #192312;
-  --map-track: #2c4e3e;
+  --map-row: #1f2c24;
+  --map-row-on: #182212;
+  --map-track: #2c4e3f;
   padding: 8.125rem clamp(1.25rem, 4vw, 3.5rem);
-  border-bottom: 1px solid #1a2820;
+  border-bottom: 1px solid #19281f;
   background: var(--pk-color-surface);
   color: var(--pk-color-foreground);
   line-height: normal;
@@ -72,8 +74,10 @@
   gap: 3rem;
 }
 
+/* As in the artifact, the basis and the maximum width are of the content box. */
 .map-box {
   position: relative;
+  box-sizing: content-box;
   flex: 1 1 30rem;
   min-width: 0;
   max-width: 38.75rem;

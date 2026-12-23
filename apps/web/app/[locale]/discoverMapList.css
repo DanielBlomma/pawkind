@@ -24,7 +24,7 @@
   width: 100%;
   min-height: 4rem;
   padding: 1rem 1.25rem;
-  border: 1px solid var(--pk-color-how-line);
+  border: 1px solid var(--map-row);
   border-radius: 0.75rem;
   background: transparent;
   color: var(--pk-color-foreground);
@@ -142,12 +142,11 @@
   font-size: 0.8125rem;
 }
 
-/* The link is a 44 px target, but its negative margin keeps the place of the artifact text. */
+/* The padding makes a 44 px target, and the negative margin keeps the place of the artifact link. */
 .map-card-link {
-  display: inline-flex;
-  align-items: center;
-  min-height: 2.75rem;
-  margin: calc(1.625rem - (2.75rem - 1lh) / 2) 0 calc((1lh - 2.75rem) / 2);
+  display: inline-block;
+  padding-block: max(0px, (2.75rem - 1lh) / 2);
+  margin: calc(1.625rem + min(0px, (1lh - 2.75rem) / 2)) 0 min(0px, (1lh - 2.75rem) / 2);
   color: var(--pk-color-accent);
   font-size: 0.9375rem;
   font-weight: 600;
@@ -170,6 +169,7 @@
   --map-coast: var(--pk-color-border);
   --map-muted: var(--pk-color-foreground-muted);
   --map-label: #fff;
+  --map-row: var(--pk-color-border);
   --map-row-on: #fff;
   --map-track: var(--pk-color-border);
 }

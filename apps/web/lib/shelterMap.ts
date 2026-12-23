@@ -1,10 +1,10 @@
-import { mapPoint, placeOf, places } from "./places";
+import { placeOf, places } from "./places";
 import type { ShelterSummary } from "./shelterList";
 
 /** The latitude of a shelter on the map. A shelter that is not on the map comes last. */
 function latitude({ place }: ShelterSummary) {
   const known = placeOf(place);
-  return known && mapPoint(known) ? known.lat : -100;
+  return known?.map ? known.lat : -100;
 }
 
 /** The rows of the list: north to south, as the artifact, then the shelters that are not on the map. */
@@ -17,7 +17,7 @@ export function mapDots(rows: ShelterSummary[]) {
   const dots = new Map<string, ShelterSummary>();
   for (const row of rows) {
     const place = placeOf(row.place);
-    if (row.place && place && mapPoint(place) && !dots.has(row.place)) dots.set(row.place, row);
+    if (row.place && place?.map && !dots.has(row.place)) dots.set(row.place, row);
   }
   return [...dots].map(([place, shelter]) => ({ place, shelter }));
 }
