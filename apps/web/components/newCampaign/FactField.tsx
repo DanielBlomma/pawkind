@@ -1,6 +1,6 @@
 import { TextField } from "@pawkind/design-system";
 import { useTranslations } from "next-intl";
-import type { HTMLAttributes } from "react";
+import type { InputHTMLAttributes } from "react";
 
 import { factMaxLength } from "../../lib/newCampaign";
 import type { FactsProps } from "./types";
@@ -8,8 +8,11 @@ import type { FactsProps } from "./types";
 interface Props extends FactsProps {
   name: "animalName" | "age" | "careNeed" | "target";
   hint?: string;
-  inputMode?: HTMLAttributes<HTMLInputElement>["inputMode"];
+  inputMode?: InputHTMLAttributes<HTMLInputElement>["inputMode"];
   className?: string;
+  /** A free text field gets the browser spell check, with the language of its text (B-124). */
+  spellCheck?: boolean;
+  lang?: string;
 }
 
 /** A text field of step 2. Its label is the message <name>Label. A text fact keeps the length limit of the API. */
