@@ -266,9 +266,10 @@ API (#2715). The demo shelter without login keeps its campaigns in the browser t
 - The campaign keeps the language of its story (`locale`, `en` or `ms`). The name, the purpose
   and the story keep the text of the shelter. Until a campaign has the text in the other
   language (the translation, #3242), the public pages give the original text in each language.
-- The approval of the moderator (B-26) gives an editor campaign the verification source "Evidence
-  of the need from the shelter, checked by the PawKind moderator". The public `animal.image` is
-  the path of its first photo, `/campaigns/{campaign_id}/photos/{photo_id}`.
+- After the approval of the moderator (B-26), the public `verification` of an editor campaign
+  without a verification source is the note "The PawKind moderator approved this campaign.", and
+  `verified` stays false. The public `animal.image` is the path of its first photo,
+  `/campaigns/{campaign_id}/photos/{photo_id}`.
 - `GET /shelters/{shelter_id}/campaigns` gives the campaigns of the editor, newest first, and
   `GET /shelters/{shelter_id}/campaigns/{campaign_id}` gives one. Each item has `id`, `status`,
   `created_at`, `locale`, `facts` and the newest `revision` (`number`, `parts`, `created_at`).

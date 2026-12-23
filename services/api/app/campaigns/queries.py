@@ -106,7 +106,7 @@ def card_fields(row: CardRow) -> dict[str, Any]:
         "target": campaign.target_amount,
         "raised": campaign.raised_amount,
         "verified": campaign.verification is not None,
-        "needs_extra_help": needs_extra_help(animal.species, public_text(campaign.story), image),
+        "needs_extra_help": needs_extra_help(animal.species, campaign.story, image),
         "published_at": campaign.published_at,
         "animal": {
             "id": str(animal.id),
@@ -118,6 +118,19 @@ def card_fields(row: CardRow) -> dict[str, Any]:
     }
 
 
+# The source text of an editor campaign without a verification source (B-66, choice A of the
+# orchestrator until Daniel decides). It is no verified need: "verified" stays false.
+APPROVED = {
+    "en": "The PawKind moderator approved this campaign.",
+    "ms": "Moderator PawKind telah meluluskan kempen ini.",
+}
+
+
+def approval_note(campaign: Campaign) -> dict[str, str] | None:
+    """The approval note for an editor campaign (it has a locale), else None."""
+    return APPROVED if campaign.locale is not None else None
+
+
 def detail_fields(session: Session, row: CardRow) -> dict[str, Any]:
     """The fields of a campaign page, in the shape of CampaignDetail."""
     campaign = row[0]
@@ -127,7 +140,7 @@ def detail_fields(session: Session, row: CardRow) -> dict[str, Any]:
     ]
     return {
         **card_fields(row),
-        "verification": campaign.verification,
+        "verification": campaign.verification or approval_note(campaign),
         "story": public_text(campaign.story),
         "updates": updates,
     }

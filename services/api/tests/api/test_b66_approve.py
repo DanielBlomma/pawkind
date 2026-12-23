@@ -45,7 +45,11 @@ def test_the_approval_gives_a_public_campaign(client: TestClient, engine: Engine
     assert found["name"] == {"en": PARTS["title"], "ms": PARTS["title"]}
     assert found["story"] == {"en": PARTS["story"], "ms": PARTS["story"]}
     assert found["purpose"] == {"en": PARTS["need"], "ms": PARTS["need"]}
-    assert found["verified"] is True
+    assert found["verified"] is False
+    assert found["verification"] == {
+        "en": "The PawKind moderator approved this campaign.",
+        "ms": "Moderator PawKind telah meluluskan kempen ini.",
+    }
 
 
 def test_discover_finds_it_in_each_language(client: TestClient, engine: Engine) -> None:

@@ -16,11 +16,6 @@ from app.campaigns.schemas import CampaignDetail
 from app.db.models import AuditEvent, Campaign, CampaignReport, DecisionReason, Shelter
 
 Action = Literal["approve", "reject"]
-# The verification source of an editor campaign: the moderator checked its evidence file (B-83).
-CHECKED_EVIDENCE = {
-    "en": "Evidence of the need from the shelter, checked by the PawKind moderator",
-    "ms": "Bukti keperluan daripada pusat perlindungan, disemak oleh moderator PawKind",
-}
 
 
 class NotInQueue(Exception):
@@ -105,8 +100,6 @@ def decide_campaign(
     elif campaign.status == "in_review":
         # Before the check, because a public campaign page has the published time.
         campaign.published_at = session.scalar(select(func.now()))
-        if campaign.locale is not None and campaign.verification is None:
-            campaign.verification = CHECKED_EVIDENCE  # An editor campaign (B-66).
         if not _complete(session, campaign):
             raise Incomplete(slug)
         campaign.status = "published"
