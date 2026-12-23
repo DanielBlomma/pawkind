@@ -15,7 +15,7 @@
 
 /* The rows have the thin line of the Discover chips. The last row of a card needs no line. */
 .sponsor-page .donate-summary > div {
-  border-block-end-width: 1px;
+  border-block-end: 1px solid var(--pk-color-border);
 }
 
 .sponsor-page :is(.pk-card .donate-summary, .donate-summary.pk-card) > div:last-child {
