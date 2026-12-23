@@ -1,4 +1,4 @@
-"""A local HTTP server in place of the OpenAI API, for the tests of the real client."""
+"""A local HTTP server in place of the Gemini API, for the tests of the real client."""
 
 import json
 import os
@@ -18,6 +18,8 @@ class Answer:
     delay: float = 0.0
     # The time between two bytes of the body: each wait is short, but the full body is slow.
     drip: float = 0.0
+    # The Location header of a redirect.
+    location: str | None = None
     seen: list[dict[str, Any]] = field(default_factory=list)
 
 
@@ -26,9 +28,12 @@ def handler(answer: Answer) -> type[BaseHTTPRequestHandler]:
         def do_POST(self) -> None:
             size = int(self.headers["Content-Length"])
             body = json.loads(self.rfile.read(size))
-            answer.seen.append({"auth": self.headers["Authorization"], "body": body})
+            key = self.headers["x-goog-api-key"]
+            answer.seen.append({"key": key, "path": self.path, "body": body})
             time.sleep(answer.delay)
             self.send_response(answer.status)
+            if answer.location:
+                self.send_header("Location", answer.location)
             self.send_header("Content-Length", str(len(answer.body)))
             self.end_headers()
             try:
@@ -39,6 +44,13 @@ def handler(answer: Answer) -> type[BaseHTTPRequestHandler]:
             except OSError:
                 pass  # The client closed the connection after its timeout.
 
+        def do_GET(self) -> None:
+            # A client that follows a 301 or 302 sends a GET. Record it, so that a test sees it.
+            answer.seen.append({"key": self.headers["x-goog-api-key"], "path": self.path})
+            self.send_response(501)
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+
         def log_message(self, *args: Any) -> None:
             pass
 
@@ -47,7 +59,7 @@ def handler(answer: Answer) -> type[BaseHTTPRequestHandler]:
 
 @contextmanager
 def serve(answer: Answer) -> Iterator[str]:
-    """Give the URL of the server while it runs."""
+    """Give the base URL of the server (in place of gemini.BASE) while it runs."""
     # A sandbox can permit only the ports of its block (E2E_PORT_BASE). CI takes a free port.
     base = os.environ.get("E2E_PORT_BASE")
     port = int(base) + 20 if base else 0
@@ -55,7 +67,14 @@ def serve(answer: Answer) -> Iterator[str]:
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
     try:
-        yield f"http://127.0.0.1:{server.server_address[1]}/v1/chat/completions"
+        yield f"http://127.0.0.1:{server.server_address[1]}/v1beta"
     finally:
         server.shutdown()
         server.server_close()
+
+
+def gemini_body(text: str, tokens: int = 77, finish: str = "STOP") -> bytes:
+    """A reply as the generateContent API gives it."""
+    candidate = {"content": {"parts": [{"text": text}]}, "finishReason": finish}
+    payload = {"candidates": [candidate], "usageMetadata": {"totalTokenCount": tokens}}
+    return json.dumps(payload).encode()

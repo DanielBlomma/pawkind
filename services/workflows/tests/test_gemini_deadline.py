@@ -1,6 +1,5 @@
 """The timeout of the real client is for the full request, also when the body comes slowly."""
 
-import json
 import time
 import uuid
 from dataclasses import dataclass, replace
@@ -10,21 +9,20 @@ import pytest
 from sqlalchemy import Engine
 
 from tests.drafts import FAST_DRAFT, run_draft, stub_tools, template_parts
-from tests.openai_server import Answer, serve
-from workflows.drafts import openai
+from tests.model_server import Answer, gemini_body, serve
+from workflows.drafts import gemini
 from workflows.drafts.model import ModelError, ModelReply, ModelRequest
 from workflows.drafts.tool import model_tool
 
-GOOD = {"choices": [{"message": {"content": '{"template": "warm"}'}}], "usage": {"total_tokens": 9}}
 # Each byte comes after 0.02 s: the full body takes more than 1.5 s.
-SLOW = Answer(body=json.dumps(GOOD).encode(), drip=0.02)
+SLOW = Answer(body=gemini_body('{"template": "warm"}', tokens=9), drip=0.02)
 
 
 @dataclass(frozen=True)
 class ShortTimeout:
     """The real client with a timeout of 0.3 s in place of TIMEOUT_SECONDS."""
 
-    model: openai.OpenAIModel
+    model: gemini.GeminiModel
     name: str = "slow-model"
 
     def complete(self, request: ModelRequest) -> ModelReply:
@@ -32,12 +30,12 @@ class ShortTimeout:
 
 
 def slow_model() -> ShortTimeout:
-    return ShortTimeout(openai.OpenAIModel("a-model", f"k{uuid.uuid4().hex}"))
+    return ShortTimeout(gemini.GeminiModel("a-model", f"k{uuid.uuid4().hex}"))
 
 
 def test_a_slow_body_gives_a_timeout(monkeypatch: pytest.MonkeyPatch) -> None:
-    with serve(replace(SLOW, seen=[])) as url:
-        monkeypatch.setattr(openai, "URL", url)
+    with serve(replace(SLOW, seen=[])) as base:
+        monkeypatch.setattr(gemini, "BASE", base)
         started = time.monotonic()
         with pytest.raises(ModelError) as error:
             slow_model().complete(ModelRequest("s", "{}", {}))
@@ -51,8 +49,8 @@ def test_a_slow_model_gives_the_template_before_the_lease_ends(
     engine: Engine, shelter: uuid.UUID, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     model = slow_model()
-    with serve(replace(SLOW, seen=[])) as url:
-        monkeypatch.setattr(openai, "URL", url)
+    with serve(replace(SLOW, seen=[])) as base:
+        monkeypatch.setattr(gemini, "BASE", base)
         tools = {**stub_tools(None), "draft_model": model_tool(lambda: model)}
         job = run_draft(engine, shelter, tools, lease=timedelta(seconds=1))
 

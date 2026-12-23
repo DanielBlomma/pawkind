@@ -174,9 +174,13 @@ in the section "Staging" of the README.
 ## 11. The model key of the AI draft (optional)
 
 The API service also runs the AI draft worker (B-81). Without a model key, the worker gives the
-template draft, and the deploy does not fail. The AI drafts use the Google Gemini API. To let the
-model select the draft, put the Gemini API key in Secret Manager. Set `PROJECT_ID` and `REPO` as
-in step 1 first.
+template draft, and the deploy does not fail. The AI drafts use the Google Gemini API (the model
+`gemini-3.8-flash`). To let the model select the draft, put the Gemini API key in Secret Manager.
+
+1. Open <https://aistudio.google.com/apikey>, select **Create API key**, and copy the key. Do not
+   paste it in a file, a chat or a terminal command.
+2. Set `PROJECT_ID` and `REPO` as in step 1.
+3. Run the commands below. At the `read` line, paste the key and push Enter.
 
 ```sh
 export CLOUDSDK_CORE_PROJECT="$PROJECT_ID"
@@ -195,10 +199,27 @@ The next green CI run of `main` deploys the key. To use a new key, add a version
 then deploy again. To stop the model, run `gh variable delete GEMINI_SECRET_EXISTS --repo "$REPO"`:
 the next deploy removes the key from the API service.
 
-Cloud Run gives the key to the worker as `GEMINI_API_KEY`. Until B-89 changes the model call from OpenAI to
-Gemini, the worker does not use this key and gives the template draft. When the model fails, for
-example with HTTP 429 (no credits), the worker gives the template draft at once. The worker never
-writes the key to a log, an error or the data of a job.
+Cloud Run gives the key to the worker as `GEMINI_API_KEY`. The worker sends it only in the header
+of the request to the Gemini API. When the model fails, for example with HTTP 429 (no credits), a
+wrong key or a redirect, the worker gives the template draft at once. The worker never writes the
+key to a log, an error or the data of a job.
+
+To check the key on staging after the deploy:
+
+1. Log in as a member of an approved shelter, and make a new campaign until the draft step.
+2. The editor shows **AI draft** when Gemini selected the draft. It shows **Template draft** when
+   the model failed.
+3. Open **AI and approval history** of the campaign. The AI model is `gemini-3.8-flash`.
+
+To check the key on your computer first, start PostgreSQL as in "API database" of the README.
+Then run the live check in `services/workflows`. It makes two paid requests and never prints
+the key:
+
+```sh
+read -rs GEMINI_API_KEY && export GEMINI_API_KEY
+PYTHONPATH=../api uv run pytest tests/gemini_live.py -s
+unset GEMINI_API_KEY
+```
 
 ## 12. The adoption model (optional)
 

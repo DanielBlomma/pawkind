@@ -5,7 +5,7 @@
 export const worker = {
   command: "uv run --locked python -m workflows",
   cwd: "../../services/workflows",
-  env: { PYTHONPATH: "../api", OPENAI_API_KEY: "" },
+  env: { PYTHONPATH: "../api", GEMINI_API_KEY: "" },
   wait: { stdout: /The worker runs/ },
   reuseExistingServer: !process.env.CI,
 };
