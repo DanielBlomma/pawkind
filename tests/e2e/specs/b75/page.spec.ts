@@ -15,7 +15,9 @@ for (const locale of locales) {
     const main = page.getByRole("main");
     await expect(main.getByRole("heading", { level: 1 })).toHaveText(data.name);
     await expect(page).toHaveTitle(`${data.name} – ${t.Metadata.title}`);
-    const place = t.Locations[data.place as keyof typeof t.Locations];
+    // The eyebrow has the place and its coordinates (Kuala Lumpur), as the map rows.
+    const coords = fill(t.DiscoverMap.coords, { lat: "3.14", lon: "101.69" });
+    const place = `${t.Locations[data.place as keyof typeof t.Locations]} · ${coords}`;
     await expect(main.getByText(fill(t.ShelterPage.eyebrow, { place }), { exact: true })).toBeVisible();
     await expect(main.getByText(data.about ?? "", { exact: true })).toBeVisible();
     // The shelter photo is the CSS image behind the hero, with the Demo label of a demo photo.
