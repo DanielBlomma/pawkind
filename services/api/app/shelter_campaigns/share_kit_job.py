@@ -1,0 +1,110 @@
+"""The Share kit job of a published campaign (B-139) in workflow_runs: its input, its start and
+the start again after a failure.
+
+The job gets only the approved facts and the campaign links, never the body of a request. There
+is one job for each campaign (share_kit_contract.idempotency_key), also after a try again.
+"""
+
+import os
+from typing import Any
+from urllib.parse import quote
+
+from fastapi import HTTPException
+from sqlalchemy import ColumnElement, func, or_, select, update
+from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy.orm import Session
+
+from app.db.models import Animal, Campaign, WorkflowRun
+from app.shelter_campaigns import queries
+from app.shelter_campaigns import share_kit_contract as contract
+from app.shelter_campaigns.schemas import ShareFacts
+
+# A job that will not give texts: it ended without a result, or its deadline passed before it
+# ended. The API gives "failed" for it, and only "try again" runs it again.
+ENDED = ("failed", "timed_out")
+IN_PROGRESS = ("queued", "running")
+
+
+def failed() -> ColumnElement[bool]:
+    late = WorkflowRun.state.in_(IN_PROGRESS) & (WorkflowRun.deadline_at <= func.now())
+    return or_(WorkflowRun.state.in_(ENDED), late)
+
+
+def links(slug: str) -> dict[str, str]:
+    """The campaign page in each language. The web URL comes from the environment, never from a
+    request, so that nobody puts another host into the job of a demo campaign."""
+    web = os.environ.get("WEB_URL", "").rstrip("/")
+    if not web:
+        raise HTTPException(status_code=503, detail="Share kit not available")
+    return {locale: f"{web}/{locale}/campaigns/{quote(slug, safe='')}" for locale in ("en", "ms")}
+
+
+def facts_of(session: Session, campaign: Campaign) -> tuple[str, ShareFacts]:
+    """The language of the shelter and the approved facts.
+
+    A campaign of the editor has them in its newest revision. A seed campaign has no revision:
+    its text is in en, and its facts are the animal, the purpose and the target of the campaign.
+    """
+    revision = queries.newest(session, campaign)
+    if revision is not None:
+        stored = revision.content["facts"]
+        given = {name: stored[name] for name in ShareFacts.model_fields}
+        return revision.content["locale"], ShareFacts.model_validate(given)
+    animal = session.get_one(Animal, campaign.animal_id)
+    seed = {
+        "animal_name": animal.name,
+        "species": animal.species,
+        "care_need": (campaign.purpose or {}).get("en"),
+        "target": campaign.target_amount,
+    }
+    return "en", ShareFacts.model_validate(seed)
+
+
+def job_data(session: Session, campaign: Campaign) -> dict[str, Any]:
+    locale, facts = facts_of(session, campaign)
+    return {"locale": locale, "facts": facts.model_dump(mode="json"), "links": links(campaign.slug)}
+
+
+def same_job(campaign: Campaign) -> ColumnElement[bool]:
+    key = contract.idempotency_key(campaign.id)
+    return (WorkflowRun.shelter_id == campaign.shelter_id) & (WorkflowRun.idempotency_key == key)
+
+
+def start(session: Session, campaign: Campaign, again: bool) -> None:
+    """Add the job once. again: a failed job goes back to the queue, in the same row.
+
+    The try again keeps attempts, because it is the ownership token of the worker: a worker that
+    had the job before cannot change it any more. It gives the job MAX_ATTEMPTS new tries.
+    """
+    data = job_data(session, campaign)
+    new = insert(WorkflowRun).values(
+        shelter_id=campaign.shelter_id,
+        kind=contract.KIND,
+        state="queued",
+        idempotency_key=contract.idempotency_key(campaign.id),
+        node=contract.NODE,
+        data=data,
+        max_attempts=contract.MAX_ATTEMPTS,
+        deadline_at=func.now() + contract.DEADLINE,
+    )
+    session.execute(new.on_conflict_do_nothing(index_elements=["shelter_id", "idempotency_key"]))
+    if again:
+        queued = {
+            "state": "queued",
+            "node": contract.NODE,
+            "data": data,
+            "max_attempts": WorkflowRun.attempts + contract.MAX_ATTEMPTS,
+            "run_after": func.now(),
+            "deadline_at": func.now() + contract.DEADLINE,
+            "locked_until": None,
+            "finished_at": None,
+            "error": None,
+        }
+        session.execute(update(WorkflowRun).where(same_job(campaign), failed()).values(queued))
+    session.commit()
+
+
+def job_of(session: Session, campaign: Campaign) -> tuple[WorkflowRun, bool]:
+    """The job and True when it failed, from one snapshot of the database."""
+    row = session.execute(select(WorkflowRun, failed()).where(same_job(campaign))).one()
+    return row[0], bool(row[1])
