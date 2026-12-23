@@ -1,4 +1,4 @@
-import { withPerson, type EditorPerson, type Update } from "../../lib/shelterPage/editorPage";
+import { changedPerson, removedPerson, type EditorPerson, type Update } from "../../lib/shelterPage/editorPage";
 import type { PageStore } from "../../lib/shelterPage/store";
 import type { usePersonCard } from "./usePersonCard";
 
@@ -12,7 +12,7 @@ export function usePersonActions(person: EditorPerson, card: Card, store: PageSt
     card.setStatus("saving");
     const result = await store.personPhoto(id, file);
     if (!("ok" in result)) return card.setStatus(result.error);
-    card.setStatus(update((page) => withPerson(page, person.key, result.ok)) ? "saved" : "unavailable");
+    card.setStatus(update(changedPerson(person.key, result.ok)) ? "saved" : "unavailable");
   };
   const remove = async (onRemoved: () => void) => {
     const id = card.saver.id();
@@ -21,7 +21,7 @@ export function usePersonActions(person: EditorPerson, card: Card, store: PageSt
       const result = await store.removePerson(id);
       if (!("ok" in result)) return card.setStatus(result.error);
     }
-    const kept = update((page) => ({ ...page, team: page.team.filter((other) => other.key !== person.key) }));
+    const kept = update(removedPerson(person.key));
     if (kept) onRemoved();
     else card.setStatus("unavailable");
   };

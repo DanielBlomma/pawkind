@@ -2,7 +2,7 @@
 
 import { useMessages, useTranslations } from "next-intl";
 
-import type { Update } from "../../lib/shelterPage/editorPage";
+import { withField, type Update } from "../../lib/shelterPage/editorPage";
 import type { PageStore } from "../../lib/shelterPage/store";
 import { useSaveStatus } from "../../lib/shelterPage/useSaveStatus";
 import { EditStatus } from "./EditStatus";
@@ -15,7 +15,7 @@ export function PlaceSelect({ place, store, update }: Props) {
   const name = useTranslations("Locations");
   const places = Object.keys(useMessages().Locations);
   const { status, run } = useSaveStatus();
-  const choose = (id: string) => void run(store.place(id), (value) => update((page) => ({ ...page, place: value })));
+  const choose = (id: string) => void run(store.place(id), (value) => update(withField("place", value)));
   return (
     <div className="edit-place">
       <label htmlFor="edit-place" className="shelter-eyebrow">

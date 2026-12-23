@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 
-import { newPerson, type EditorPerson, type Update } from "../../lib/shelterPage/editorPage";
+import { addedPerson, newPerson, type EditorPerson, type Update } from "../../lib/shelterPage/editorPage";
 import type { PageStore } from "../../lib/shelterPage/store";
 import { PersonEditor } from "./PersonEditor";
 import { TeamSection } from "./ShelterTeam";
@@ -20,7 +20,7 @@ export function TeamEditor({ team, store, update }: Props) {
   }, [added]);
   const add = () => {
     const person = newPerson();
-    if (update((page) => ({ ...page, team: [...page.team, person] }))) setAdded(person.key);
+    if (update(addedPerson(person))) setAdded(person.key);
   };
   return (
     <TeamSection>

@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
-import type { Update } from "../../lib/shelterPage/editorPage";
+import { withField, type Update } from "../../lib/shelterPage/editorPage";
 import type { PageStore } from "../../lib/shelterPage/store";
 import { textLimits } from "../../lib/shelterPage/types";
 import { useSaveStatus } from "../../lib/shelterPage/useSaveStatus";
@@ -18,7 +18,7 @@ export function AboutEditor({ about, store, update }: Props) {
   const { status, run } = useSaveStatus();
   const save = () => {
     if (text.trim() === (about ?? "")) return;
-    void run(store.about(text), (value) => update((page) => ({ ...page, about: value })));
+    void run(store.about(text), (value) => update(withField("about", value)));
   };
   return (
     <div className="edit-about">

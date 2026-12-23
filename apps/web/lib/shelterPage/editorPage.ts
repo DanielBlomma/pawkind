@@ -21,3 +21,15 @@ export function withPerson(page: EditorPage, key: string, change: Partial<Person
 
 /** A change of the page. It is false when the tab refuses to keep it (demo). */
 export type Update = (change: (page: EditorPage) => EditorPage) => boolean;
+
+/** The changes for update (lib/shelterPage/useEditablePage.ts): one field, and a person added, changed or removed. */
+export const withField =
+  <K extends "about" | "place" | "photo">(field: K, value: EditorPage[K]) =>
+  (page: EditorPage): EditorPage => ({ ...page, [field]: value });
+export const changedPerson = (key: string, change: Partial<Person>) => (page: EditorPage) =>
+  withPerson(page, key, change);
+export const addedPerson = (person: EditorPerson) => (page: EditorPage) => ({ ...page, team: [...page.team, person] });
+export const removedPerson = (key: string) => (page: EditorPage) => ({
+  ...page,
+  team: page.team.filter((person) => person.key !== key),
+});

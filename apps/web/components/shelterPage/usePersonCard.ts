@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 import { cardSaver, type CardStatus } from "../../lib/shelterPage/cardSaver";
-import { withPerson, type EditorPerson, type Update } from "../../lib/shelterPage/editorPage";
+import { changedPerson, type EditorPerson, type Update } from "../../lib/shelterPage/editorPage";
 import type { PageStore, PersonFields } from "../../lib/shelterPage/store";
 
 /** The fields, the status and the saves of one team card (lib/shelterPage/cardSaver.ts). */
@@ -11,7 +11,7 @@ export function usePersonCard(person: EditorPerson, store: PageStore, update: Up
   const [status, setStatus] = useState<CardStatus | null>(person.id ? null : "needName");
   const [saver] = useState(() =>
     cardSaver(store, person.id, ({ status: next, person: saved }) => {
-      const kept = !saved || update((page) => withPerson(page, key, saved));
+      const kept = !saved || update(changedPerson(key, saved));
       setStatus(kept ? next : "unavailable");
     }),
   );
