@@ -9,7 +9,8 @@ export function ShelterStats({ views }: { views: PublicView[] }) {
   const t = useTranslations("ShelterPage");
   const locale = useLocale() as Locale;
   const sum = (key: "raised" | "target") => views.reduce((total, view) => total + view.campaign[key], 0);
-  const money = { raised: formatMoney(sum("raised"), locale), target: formatMoney(sum("target"), locale) };
+  // The design gives the target with no currency: "RM 330 / 800".
+  const money = { raised: formatMoney(sum("raised"), locale), target: sum("target") };
   return (
     <dl className="shelter-stats">
       <div>

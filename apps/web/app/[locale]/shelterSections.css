@@ -47,7 +47,7 @@
   flex-wrap: wrap;
   gap: 0 2rem;
   padding: 0 clamp(1.25rem, 4vw, 3.5rem);
-  border-bottom: 1px solid var(--pk-color-border);
+  border-bottom: 1px solid rgba(245, 239, 227, 0.1);
   background: var(--pk-color-surface);
   font-size: 0.9375rem;
   font-weight: 500;
@@ -57,9 +57,16 @@
   display: inline-flex;
   align-items: center;
   min-height: 2.75rem;
-  padding-block: 0.625rem;
-  color: var(--pk-color-foreground);
+  padding-block: 1.25rem calc(1.25rem - 2px);
+  border-bottom: 2px solid transparent;
+  color: var(--shelter-soft);
   text-decoration: none;
+}
+
+/* The design marks the first link, Campaigns, with a marigold line. */
+.shelter-tabs a:first-child {
+  border-bottom-color: var(--pk-color-accent);
+  color: var(--pk-color-foreground);
 }
 
 .shelter-section {
@@ -104,4 +111,8 @@
 
 .shelter-campaigns .browse-list {
   margin: 0;
+}
+
+[data-theme="high-contrast"] .shelter-tabs {
+  border-bottom-color: var(--pk-color-border);
 }

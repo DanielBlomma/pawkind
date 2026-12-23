@@ -12,6 +12,7 @@
   --shelter-shade: 7, 23, 15;
   --shelter-photo-bg: #12392b;
   --shelter-card: #0f3326;
+  --shelter-soft: #b8c9bf;
   line-height: normal;
 }
 
@@ -19,6 +20,7 @@
   --shelter-shade: 255, 255, 255;
   --shelter-photo-bg: #ffffff;
   --shelter-card: #ffffff;
+  --shelter-soft: #000000;
 }
 
 .shelter-hero {
@@ -79,7 +81,7 @@
   display: inline-flex;
   align-items: center;
   min-height: 2.75rem;
-  color: var(--pk-color-foreground);
+  color: var(--shelter-soft);
   font-family: var(--pk-font-mono);
   font-size: 0.75rem;
   letter-spacing: 0.14em;
@@ -88,7 +90,8 @@
 }
 
 .shelter-back::before {
-  content: "← " / "";
+  content: "←" / "";
+  margin-inline-end: 0.5em;
 }
 
 .shelter-eyebrow,

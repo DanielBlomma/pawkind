@@ -30,7 +30,7 @@ test("a member uploads the photos, and removes a team card", async ({ page, brow
   const photo = (await apiPage(request, shelter)).photo;
   expect(photo).toMatch(/^\/shelter-pages\/selangor-stray-care\/photos\//);
 
-  await page.getByRole("button", { name: "Remove Hafiz" }).click();
+  await page.getByRole("button", { name: "Remove Hafiz", exact: true }).click();
   await expect(page.locator('input[value="Hafiz"]')).toHaveCount(0);
   await expect.poll(async () => (await apiPage(request, shelter)).team.map((p) => p.name)).not.toContain("Hafiz");
 });

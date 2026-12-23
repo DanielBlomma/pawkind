@@ -84,7 +84,7 @@
   justify-content: center;
   gap: 0.875rem;
   min-height: 20rem;
-  border: 2px dashed var(--pk-color-accent);
+  border: 1.5px dashed var(--pk-color-accent);
   border-radius: 0.875rem;
   background: transparent;
   color: var(--pk-color-foreground);
@@ -103,6 +103,7 @@
   color: var(--pk-color-on-primary-action);
   font-size: 2rem;
   font-weight: 700;
+  box-shadow: 0 0 2rem rgba(227, 169, 59, 0.45);
 }
 
 .team-add-label {
@@ -114,4 +115,30 @@
 .team-add-help {
   color: var(--pk-color-foreground-muted);
   font-size: 0.875rem;
+}
+
+/* A card with no photo: a dashed frame with the upload in the centre (TeamEdit.dc.html). */
+.team-photo:not(:has(.shelter-photo-image)) .edit-photo {
+  inset: 0.625rem;
+  display: flex;
+  border: 1.5px dashed var(--pk-color-accent);
+  border-radius: 0.625rem;
+}
+
+.team-photo:not(:has(.shelter-photo-image)) .edit-photo span {
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.75rem;
+  border: 0;
+  background: transparent;
+}
+
+.team-photo:not(:has(.shelter-photo-image)) .edit-photo svg {
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0.875rem;
+  border-radius: 50%;
+  background: rgba(227, 169, 59, 0.15);
+  color: var(--pk-color-accent);
 }
