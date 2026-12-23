@@ -11,3 +11,12 @@ export type Translated = { locale?: Locale | null; translation?: Translation | n
 
 /** The other language of a text. */
 export const otherLocale = { en: "ms", ms: "en" } as const;
+
+/**
+ * The language of the text of a campaign page when it differs from the page: the original text in the other language,
+ * because the translation failed or waits (#3242). Else undefined, and the text has the language of the page.
+ */
+export function originalLang(campaign: { original_locale?: Locale | null; translated?: boolean }, page: Locale) {
+  const original = campaign.original_locale;
+  return original && original !== page && !campaign.translated ? original : undefined;
+}

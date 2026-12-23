@@ -4,6 +4,7 @@ import Image from "next/image";
 import { Link } from "../i18n/navigation";
 import type { Locale } from "../i18n/routing";
 import type { DetailView } from "../lib/publicCampaign";
+import { originalLang } from "../lib/translationState";
 import { CampaignProgress } from "./CampaignProgress";
 import { CampaignLabels } from "./CampaignLabels";
 
@@ -14,7 +15,7 @@ export function CampaignHero({ view: { campaign, animal, shelter, labels } }: { 
   const location = t(`Locations.${shelter.location}`);
   return (
     <>
-      <h1>{campaign.name[locale]}</h1>
+      <h1 lang={originalLang(campaign, locale)}>{campaign.name[locale]}</h1>
       <CampaignLabels labels={labels} />
       <p className="demo-label">{t("Campaign.demoLabel")}</p>
       <Image

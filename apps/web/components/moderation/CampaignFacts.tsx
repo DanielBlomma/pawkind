@@ -11,7 +11,8 @@ export function CampaignFacts({ campaign }: { campaign: QueueCampaign }) {
   const locale = useLocale() as Locale;
   const { animal, cause, target } = campaign;
   const species = t.has(`Species.${animal.species}`) ? t(`Species.${animal.species}`) : animal.species;
-  const facts: [string, string][] = [
+  const ready = campaign.translation?.state === "ready";
+  const all: [string, string][] = [
     ["shelter", campaign.shelter.name],
     ["animal", t("Shelter.animal", { animal: animal.name, species })],
     ["cause", cause ? (t.has(`Causes.${cause}`) ? t(`Causes.${cause}`) : cause) : ""],
@@ -20,6 +21,8 @@ export function CampaignFacts({ campaign }: { campaign: QueueCampaign }) {
     ["verification", localText(campaign.verification, locale)],
     ["story", localText(campaign.story, locale)],
   ];
+  // When the translation is ready, TranslationFacts shows the purpose and the story next to the translation.
+  const facts = ready ? all.filter(([key]) => key !== "purpose" && key !== "story") : all;
   return (
     <>
       <dl className="moderation-facts">
