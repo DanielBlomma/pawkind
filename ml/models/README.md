@@ -1,8 +1,9 @@
 # ML models
 
 The photo coaching model of notebook 03 (`ml/notebooks/03-model.ipynb`), the adoption-wait
-model of notebook 04 (`ml/notebooks/04-adoption.ipynb`) and the bot model of notebook 05
-(`ml/notebooks/05-bots.ipynb`).
+model of notebook 04 (`ml/notebooks/04-adoption.ipynb`), the bot model of notebook 05
+(`ml/notebooks/05-bots.ipynb`) and the cat or dog model of notebook 06
+(`ml/notebooks/06-species.ipynb`).
 
 | File                                 | In git | Content                                                 |
 | ------------------------------------ | ------ | ------------------------------------------------------- |
@@ -55,3 +56,17 @@ Notebook 05 writes both files. The model file is in git, because all its trainin
 synthetic. A reader of the model file must check that its SHA-256 is the `sha256` value of the
 manifest before it uses the file (`load_model` in `ml/notebooks/bot_predict.py`). The model only
 flags a session for the moderator. It never blocks, deletes or changes a donation.
+
+## The cat or dog model
+
+| File                                    | In git | Content                                                    |
+| --------------------------------------- | ------ | ---------------------------------------------------------- |
+| `species-manifest.json`                 | yes    | Version, SHA-256, pretrained model, split and test metrics |
+| `species-logreg-<version>.weights.json` | no     | The scaler and the logistic regression, as JSON            |
+
+Notebook 06 writes both files, with the same rules as the adoption model: the model file is in
+`.gitignore`, because it is trained on the competition data (`ml/notebooks/README.md`, "The
+adoption data"). The model gives the probability of cat from the DINOv2 small embedding of a
+photo (`cat_probability` in `ml/notebooks/species_model.py`). The SHA-256 in the manifest
+identifies the file of the run that gave the metrics. `meets_goal` in the manifest tells if the
+test accuracy is at least `goal_accuracy` (0.95).
