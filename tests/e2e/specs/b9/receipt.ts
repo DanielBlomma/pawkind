@@ -1,6 +1,6 @@
 import { expect, type Page } from "@playwright/test";
 
-import { expectNoCard } from "./account";
+import { expectNoCard } from "./card";
 import { type Locale, rm, text } from "./data";
 
 /**
