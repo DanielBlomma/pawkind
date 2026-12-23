@@ -31,10 +31,11 @@
   margin-block-end: var(--pk-space-3);
 }
 
-/* The note of a copy is right below its Copy button. */
+/* The note of a copy is right below its Copy button. A scroll to the note keeps a small space below it. */
 .share-kit-post .share-kit-note {
   margin-block: var(--pk-space-1) 0;
   font-weight: 700;
+  scroll-margin-block: var(--pk-space-2);
 }
 
 .share-kit-post h5 {
