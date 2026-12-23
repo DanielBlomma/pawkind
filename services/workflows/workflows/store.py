@@ -28,11 +28,10 @@ def add(entry: dict[str, Any]) -> ColumnElement[Any]:
 
 def checkpoint(
     connection: Connection, job: Job, node: str | None, lease: timedelta, entry: dict[str, Any]
-) -> bool:
-    """Keep the data and the next node in one statement. True when the job continues here.
-
-    After the deadline the job ends as timed_out. After the last node it ends as succeeded.
-    False also when another worker has the job now.
+) -> str | None:
+    """Keep the data and the next node in one statement. Give the new state: "running" when the
+    job continues here, "succeeded" after the last node, "timed_out" after the deadline, or None
+    when another worker has the job now.
     """
     late = RUNS.c.deadline_at <= func.now()
     ended = or_(late, literal(node is None))
@@ -46,7 +45,8 @@ def checkpoint(
         "locked_until": case((ended, None), else_=func.now() + lease),
     }
     query = update(RUNS).where(owned(job)).values(values).returning(RUNS.c.state)
-    return bool(connection.scalar(query) == "running")
+    state = connection.scalar(query)
+    return None if state is None else str(state)
 
 
 def fail(
