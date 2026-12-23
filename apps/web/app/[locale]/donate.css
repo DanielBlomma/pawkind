@@ -107,11 +107,7 @@
   font-weight: 700;
 }
 
-/* A summary card has thin lines between its rows, as the Discover cards, and no line under its last row. */
+/* A summary card has space between its rows and no lines, as the Discover cards. */
 .pk-card.donate-summary > div {
-  border-block-end-width: 1px;
-}
-
-.pk-card.donate-summary > div:last-child {
   border-block-end: 0;
 }

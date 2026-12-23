@@ -140,7 +140,23 @@
   background: var(--pk-color-bar-fill);
 }
 
-/* Thin lines between the updates, as between the rows of a summary card. */
+/* The image fills the top of the hero card, as the photo area of a Discover card. */
+.pk-page .pk-card > .campaign-image:first-child {
+  width: calc(100% + 2 * var(--pk-space-4));
+  max-width: none;
+  margin: calc(-1 * var(--pk-space-4)) calc(-1 * var(--pk-space-4)) var(--pk-space-3);
+  border-radius: var(--pk-radius-xl) var(--pk-radius-xl) 0 0;
+}
+
+.pk-page .card-labels {
+  margin-block: var(--pk-space-3);
+}
+
+/* The updates in a card have space between them and no lines, as the Discover cards. Report keeps a thin line. */
 .pk-page .campaign-updates > li {
+  border-block-start: 0;
+}
+
+.pk-page .campaign-report {
   border-block-start-width: 1px;
 }

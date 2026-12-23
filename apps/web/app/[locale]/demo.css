@@ -13,3 +13,9 @@
   line-height: 1.5rem;
   font-weight: 800;
 }
+
+/* A page with the cream look (Page, B-78) uses the Inter labels of the Discover cards. */
+.pk-page .demo-label,
+.pk-page .campaign-label {
+  font-family: var(--pk-font-family);
+}

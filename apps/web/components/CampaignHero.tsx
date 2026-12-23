@@ -15,8 +15,10 @@ export function CampaignHero({ view: { campaign, animal, shelter, labels } }: { 
   return (
     <>
       <h1>{campaign.name[locale]}</h1>
-      <CampaignLabels labels={labels} />
-      <p className="demo-label">{t("Campaign.demoLabel")}</p>
+      <div className="card-labels">
+        <CampaignLabels labels={labels} />
+        <p className="demo-label">{t("Campaign.demoLabel")}</p>
+      </div>
       <div className="pk-card">
         <Image
           className="campaign-image"

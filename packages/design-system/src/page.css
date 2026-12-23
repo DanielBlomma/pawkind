@@ -31,6 +31,14 @@
   letter-spacing: -0.03em;
 }
 
+/* A wide screen has the size of the Discover list title. A narrow screen keeps the smaller size of the app. */
+@media (min-width: 40rem) {
+  .pk-page h1 {
+    font-size: clamp(2.25rem, 4.4vw, 4rem);
+    line-height: 1.02;
+  }
+}
+
 /* Card: the Discover campaign card, white with a large radius and a soft green shadow. */
 .pk-page .pk-card {
   margin-block: var(--pk-space-4);
@@ -59,6 +67,7 @@
 .pk-page .pk-button {
   padding: 0.9375rem 1.75rem;
   font-weight: 600;
+  line-height: normal;
 }
 
 .pk-page .pk-button:not(:disabled) {
@@ -69,9 +78,21 @@
   background: none;
 }
 
-/* Form fields: the thin border of the Discover chips. An error or a disabled field keeps its own border. */
+/* Form fields: the pill shape and the thin border of the Discover chips. An error or a disabled field keeps its own border. */
+.pk-page .pk-input,
+.pk-page .pk-select {
+  padding-inline: var(--pk-space-3);
+  border-radius: var(--pk-radius-pill);
+}
+
 .pk-page .pk-input:not(:disabled, [aria-invalid="true"]),
 .pk-page .pk-select:not(:disabled, [aria-invalid="true"]),
 .pk-page .pk-choice input:not(:disabled) {
   border-width: 1.5px;
+}
+
+/* A status message has the large radius and the thin border of the cards. The icon and the title show the status. */
+.pk-page .pk-status {
+  border-width: 1.5px;
+  border-radius: var(--pk-radius-xl);
 }
