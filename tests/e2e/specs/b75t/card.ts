@@ -21,6 +21,9 @@ export async function expectEntries(card: Locator, locale: Loc, campaigns: Card[
       el.firstElementChild?.getBoundingClientRect().width ?? -1,
       el.getBoundingClientRect().width,
     ]);
+    await expect(entry.locator(".map-entry-bar")).toBeVisible();
+    expect(track, `the drawn track of ${c.id}`).toBeGreaterThan(0);
+    if (c.raised > 0) await expect(entry.locator(".map-entry-bar > div")).toBeVisible();
     expect(Math.abs(drawn - Math.min(ratio, 1) * track), `the drawn bar of ${c.id}`).toBeLessThanOrEqual(1);
   }
 }
