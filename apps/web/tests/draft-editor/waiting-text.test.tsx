@@ -15,7 +15,7 @@ afterEach(cleanup);
 const own = (shelter_status: Review["shelter_status"]) => ownDashboard("h", { shelter_status, shelter_reason: null, shelter_place: null });
 const cases: [string, Dashboard][] = [["waiting", own("waiting_for_review")], ["rejected", own("rejected")], ["approved", own("approved")], ["demo", demoDashboard]];
 
-// B-123: a waiting shelter reads on the Draft card and in the editor that it can publish after the approval.
+// B-123: a waiting shelter reads on the Draft card and in the editor that it can publish when approved.
 for (const locale of ["en", "ms"] as const) {
   for (const [who, dashboard] of cases) {
     test(`${locale}: the Draft card and the editor, ${who}`, () => {
