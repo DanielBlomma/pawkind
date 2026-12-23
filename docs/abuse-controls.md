@@ -19,7 +19,7 @@ Wait, and try again later." in the form, as an alert that a screen reader announ
 | `donation`    | `POST /donations`, per address    | 60    | 10 minutes | Stops a script that adds false progress to a campaign (B-21). A donor gives one or two times. |
 | `report`      | `POST /campaigns/{id}/reports`, per address | 20 | 1 hour | Stops a flood of reports in the review queue. A user reports one or two campaigns. |
 | `sponsorship` | `POST /sponsorships`, per address | 30 | 1 hour | Stops a script that adds many simulated sponsorship records (SR-02). Each record can have up to 50 campaigns, so one address adds at most 1,500 campaign entries in one hour. A sponsor confirms one or two sponsorships in a visit. |
-| `event`       | `POST /events`, per address       | 600 | 1 hour     | Stops a script that fills the database with visit events (SR-03). One address adds at most 14,400 events in a day. A visitor makes some tens of clicks and shares in a visit, so 600 also covers many visitors behind one shared mobile address. The web route `/api/events` still gives 204 to the browser, so a refused event is lost and the visitor sees nothing. The B-72 e2e bots send 12 clicks. |
+| `event`       | `POST /events`, per address       | 600 | 1 hour     | Stops a script that fills the database with visit events (SR-03). One address adds at most 600 events in each fixed one-hour window. A visitor makes some tens of clicks and shares in a visit, so 600 also covers many visitors behind one shared mobile address. The web route `/api/events` still gives 204 to the browser, so a refused event is lost and the visitor sees nothing. The B-72 e2e bots send 12 clicks. |
 
 ### The shelter editor (B-33 T3)
 
@@ -112,9 +112,8 @@ with `LIMIT` in the SQL, before the model scores them. Thus the queue stays fast
 many events, also between two runs of the purge. A session at the cut keeps only its newer events.
 
 The value: in a test on PostgreSQL 16, the check of 10,000 events took about 0.2 s, with 1, 10 or
-100 events in each session. With the `event` limit, 10,000 events are the events of at least 17
-addresses in one hour, so the check still sees the newest traffic. The flag only helps the
-moderator, and it never blocks, deletes or changes an event (#2731).
+100 events in each session. The flag only helps the moderator, and it never blocks, deletes or
+changes an event (#2731).
 
 ## Duplicate checks (B-33)
 

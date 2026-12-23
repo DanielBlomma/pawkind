@@ -18,12 +18,12 @@ def test_the_queue_scores_only_the_newest_events_and_postgresql_gets_the_limit(
     monkeypatch.setattr(sessions, "BOT_EVENTS", 30, raising=False)
     bot_session(engine)
     newer = bot_session(engine, start=600)
-    sent: list[str] = []
+    sent: list[tuple[str, Any]] = []
 
     def keep(*args: Any) -> None:
-        statement = args[2]
+        statement, parameters = args[2], args[3]
         if "FROM visit_events" in statement:
-            sent.append(statement)
+            sent.append((statement, parameters))
 
     event.listen(engine, "before_cursor_execute", keep)
     try:
@@ -32,4 +32,6 @@ def test_the_queue_scores_only_the_newest_events_and_postgresql_gets_the_limit(
         event.remove(engine, "before_cursor_execute", keep)
 
     assert [(item["session"], item["events"]) for item in items] == [(newer.hex[:8], 30)]
-    assert len(sent) == 1 and "LIMIT" in sent[0] and "DESC" in sent[0]
+    [(statement, parameters)] = sent
+    assert "DESC" in statement and "LIMIT" in statement
+    assert list(parameters.values()) == [30]
