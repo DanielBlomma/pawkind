@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Page } from "@pawkind/design-system";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { DashboardProvider } from "../../../../components/DashboardContext";
@@ -27,8 +28,10 @@ export default async function NewCampaign({ params, searchParams }: Props) {
   const dashboard = await dashboardOf(searchParams);
   if (!dashboard) return redirect({ href: "/shelters", locale });
   return (
-    <DashboardProvider value={dashboard}>
-      <NewCampaignForm />
-    </DashboardProvider>
+    <Page className="shelter-page">
+      <DashboardProvider value={dashboard}>
+        <NewCampaignForm />
+      </DashboardProvider>
+    </Page>
   );
 }

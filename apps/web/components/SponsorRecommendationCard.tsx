@@ -4,7 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import type { Locale } from "../i18n/routing";
 import { formatMoney } from "../lib/money";
 import { remainingNeed, type RankRule, type Recommendation } from "../lib/sponsorRanking";
-import { SponsorCardPhoto } from "./SponsorCardPhoto";
+import { CardPhoto } from "./CardPhoto";
 
 interface Props {
   item: Recommendation;
@@ -25,7 +25,7 @@ export function SponsorRecommendationCard({ item: { view, rules }, checked, onTo
   };
   return (
     <li className="pk-card browse-card sponsor-details">
-      <SponsorCardPhoto image={animal.image} />
+      <CardPhoto image={animal.image} />
       <h3>{campaign.name[locale]}</h3>
       <p>{t("Browse.animalAt", { animal: animal.name, shelter: shelter.name, location: t(`Locations.${shelter.location}`) })}</p>
       <p>

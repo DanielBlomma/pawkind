@@ -1,0 +1,17 @@
+/*
+ * The shelter pages and the campaign editor with the cream look of Discover (Page with the class shelter-page, B-78).
+ * sponsorPage.css and sponsorCards.css give the wide body, the narrow title, the footer and the card rules.
+ */
+
+/* No inline padding, so the native button and "No file chosen" fit at 320 CSS px with Larger text. */
+.shelter-page .pk-input.new-campaign-file {
+  padding-inline: 0;
+}
+
+/* A very narrow screen: less inline space around the file input, so its text is not clipped. */
+@media (width <= 22rem) {
+  .shelter-page:has(.new-campaign-file),
+  .shelter-page .pk-card:has(.new-campaign-file) {
+    padding-inline: var(--pk-space-2);
+  }
+}

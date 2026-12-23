@@ -1,3 +1,4 @@
+import { Page } from "@pawkind/design-system";
 import { setRequestLocale } from "next-intl/server";
 
 import { ShelterDashboard } from "../../../../components/ShelterDashboard";
@@ -19,5 +20,9 @@ export default async function DemoShelterPage({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
   const donations = await fetchDashboardDonations(demoShelterId);
-  return <ShelterDashboard dashboard={demoDashboard} shelter={demoShelter} donations={donations} />;
+  return (
+    <Page className="shelter-page shelter-page--wide">
+      <ShelterDashboard dashboard={demoDashboard} shelter={demoShelter} donations={donations} />
+    </Page>
+  );
 }

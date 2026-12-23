@@ -1,6 +1,5 @@
 import { Button } from "@pawkind/design-system";
 import { useTranslations } from "next-intl";
-import type { FormEvent } from "react";
 
 import { Link } from "../../i18n/navigation";
 import type { DraftPart } from "../../lib/campaignDraft";
@@ -24,12 +23,15 @@ interface Props {
 export function EditView({ campaign, draft, parts, setParts, errors, onPreview, disabled }: Props) {
   const t = useTranslations("DraftEditor");
   const { href, review } = useDashboard();
-  function onSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    onPreview();
-  }
   return (
-    <form onSubmit={onSubmit} noValidate>
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        onPreview();
+      }}
+      noValidate
+      className="pk-card"
+    >
       <p>{t("editIntro")}</p>
       {review?.shelter_status === "waiting_for_review" && <p>{t("publishAfterApproval")}</p>}
       <h2>

@@ -1,13 +1,14 @@
-/* The sponsor pages with the cream look of Discover (Page with the class sponsor-page, B-78). */
+/* The sponsor pages with the cream look of Discover (Page with the class sponsor-page, B-78). The shelter pages share
+ * the wide body, the narrow title and the footer rules (class shelter-page). */
 
 /* The discovery page and the dashboard have the width of the Discover list. */
-.sponsor-page--wide .pk-page__body {
+:is(.sponsor-page--wide, .shelter-page--wide) .pk-page__body {
   max-width: 80rem;
 }
 
 /* A narrow screen has the size of the Discover list title (.list-title). The rem minimum grows with Larger text. */
 @media (width < 40rem) {
-  .sponsor-page h1 {
+  :is(.sponsor-page, .shelter-page) h1 {
     font-size: clamp(2.25rem, 4.4vw, 4rem);
     line-height: 1.02;
   }
@@ -23,19 +24,19 @@
 }
 
 /* A short page: the cream fills the window, so the footer is at the bottom, as on Discover. */
-body:has(.shell-main > .sponsor-page) {
+body:has(.shell-main > :is(.sponsor-page, .shelter-page)) {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
 }
 
-.shell-main:has(> .sponsor-page) {
+.shell-main:has(> :is(.sponsor-page, .shelter-page)) {
   display: flex;
   flex: 1;
   flex-direction: column;
   width: 100%;
 }
 
-.shell-main > .sponsor-page {
+.shell-main > :is(.sponsor-page, .shelter-page) {
   flex: 1;
 }

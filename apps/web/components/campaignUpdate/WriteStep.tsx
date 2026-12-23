@@ -31,6 +31,7 @@ export function WriteStep({ text, setText, photo, errors, onPreview }: Props) {
         onPreview();
       }}
       noValidate
+      className="pk-card"
     >
       <UpdateTextField value={text} onChange={setText} error={errors.text} disabled={disabled} />
       {api ? null : (

@@ -5,7 +5,7 @@ import type { Locale } from "../i18n/routing";
 import { formatMoney } from "../lib/money";
 import type { PublicView } from "../lib/publicCampaign";
 import { CampaignProgress } from "./CampaignProgress";
-import { SponsorCardPhoto } from "./SponsorCardPhoto";
+import { CardPhoto } from "./CardPhoto";
 
 interface Props {
   view: PublicView;
@@ -21,7 +21,7 @@ export function SponsorOpportunityCard({ view: { campaign, animal, shelter }, ch
   const detailsId = `sponsor-${campaign.id}`;
   return (
     <li className="pk-card browse-card">
-      <SponsorCardPhoto image={animal.image} labelId={`${detailsId}-demo`} />
+      <CardPhoto image={animal.image} labelId={`${detailsId}-demo`} />
       <Checkbox
         name="campaigns"
         value={campaign.id}

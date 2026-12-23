@@ -1,3 +1,4 @@
+import { Page } from "@pawkind/design-system";
 import { setRequestLocale } from "next-intl/server";
 
 import { ShelterStart } from "../../../components/login/ShelterStart";
@@ -19,15 +20,20 @@ export function generateMetadata({ params }: Props) {
 }
 
 /**
- * "For shelters": the dashboard of the own shelter for a logged-in member (B-19). Without login it shows "Sign up",
- * "Log in" and "Try the demo shelter" (#2595). The moderator goes to the review queue (B-26). A shelter of a sign-up is
- * not in the demo data, so its name comes from the account (B-62).
+ * "For shelters": the own dashboard of a logged-in member (B-19). Without login: "Sign up", "Log in" and "Try the demo
+ * shelter" (#2595). The moderator goes to the review queue (B-26). A sign-up shelter has the name of the account (B-62).
  */
 export default async function SheltersPage({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
   const account = await currentAccount();
-  if (!account) return <ShelterStart />;
+  if (!account) {
+    return (
+      <Page className="shelter-page">
+        <ShelterStart />
+      </Page>
+    );
+  }
   const id = account.shelter_id;
   if (!id) return redirect({ href: "/moderation", locale });
   const shelter = shelters.find((item) => item.id === id) ?? { name: account.shelter_name ?? id };
@@ -35,5 +41,9 @@ export default async function SheltersPage({ params }: Props) {
   const dashboard = ownDashboard(id, account);
   const own = dashboard.api ? await fetchOwnCampaigns(id) : undefined;
   const props = { dashboard, shelter, donations, email: account.email, review: account, own };
-  return <ShelterDashboard {...props} />;
+  return (
+    <Page className="shelter-page shelter-page--wide">
+      <ShelterDashboard {...props} />
+    </Page>
+  );
 }

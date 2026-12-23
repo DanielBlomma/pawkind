@@ -4,7 +4,7 @@ import type { Locale } from "../i18n/routing";
 import { formatMoney } from "../lib/money";
 import type { SponsoredCampaign } from "../lib/sponsorDashboard";
 import { CampaignProgress } from "./CampaignProgress";
-import { SponsorCardPhoto } from "./SponsorCardPhoto";
+import { CardPhoto } from "./CardPhoto";
 
 /** One campaign on the sponsor dashboard: only the simulated amount and the public progress (memory #2329). */
 export function SponsoredCampaignCard({ sponsored }: { sponsored: SponsoredCampaign }) {
@@ -13,7 +13,7 @@ export function SponsoredCampaignCard({ sponsored }: { sponsored: SponsoredCampa
   const { campaign, animal, shelter } = sponsored.view;
   return (
     <li className="pk-card browse-card">
-      <SponsorCardPhoto image={animal.image} />
+      <CardPhoto image={animal.image} />
       <h2>{campaign.name[locale]}</h2>
       <p>{shelter.name}</p>
       <dl className="donate-summary">
