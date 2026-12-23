@@ -11,6 +11,7 @@ from dataclasses import asdict
 from datetime import timedelta
 from typing import Any
 
+from app.campaigns.schemas import Locale
 from app.db.models import Campaign
 from app.shelter_campaigns import translation_contract as contract
 from app.shelter_campaigns.schemas import Parts
@@ -31,20 +32,22 @@ class NotSaved(Exception):
     """The campaign of the job is not there, is not in review, or has an other language."""
 
 
-def outcome(source: Parts, reply: dict[str, Any]) -> tuple[Parts | None, str | None]:
+def outcome(
+    source: Parts, reply: dict[str, Any], target: Locale
+) -> tuple[Parts | None, str | None]:
     """The checked parts, or None and the error code."""
     if reply["error"] is not None:
         return None, reply["error"]
-    parts = checked(source, reply["text"])
+    parts = checked(source, reply["text"], target)
     return (parts, None) if parts is not None else (None, "rejected")
 
 
 def translate(job: Job, tools: Toolbox) -> Data:
     locale = job.data["locale"]
     source = Parts.model_validate(job.data["parts"])
-    request = prompt.request(locale, contract.OTHER[locale], source)
-    reply = tools.call("translation_model", asdict(request))
-    parts, error = outcome(source, reply)
+    target = contract.OTHER[locale]
+    reply = tools.call("translation_model", asdict(prompt.request(locale, target, source)))
+    parts, error = outcome(source, reply, target)
     record = {
         "parts": None if parts is None else parts.model_dump(),
         "error": error,

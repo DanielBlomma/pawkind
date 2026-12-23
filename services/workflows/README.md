@@ -122,14 +122,16 @@ moderator adds the job (`services/api/app/shelter_campaigns/translations.py`). I
 - The model translates the parts to the other language (#3242). The tool is `translation_model`,
   the same Gemini client as the draft (no redirects, the key only from `GEMINI_API_KEY`), with
   `MAX_OUTPUT_TOKENS` 4096 and a timeout of 20 seconds. The parts go to the model as JSON data.
-- `translations/check.py` is the fact check (#2132). It refuses a reply with the wrong structure
-  (not the JSON of title, story and need; an empty part; a part longer than 1,000 characters) and
-  a reply that repeats all three source parts. It splits the source and the translation into
-  claims, and refuses a translation with an other number of claims, or with a claim that adds a
-  fact to its source claim: a new number, a word with a capital letter that is not in the source
-  claim and not a common word (a new name), a known place of Malaysia in any letter case, an
-  other medical fact, or an other number of negations. A good translation that the check cannot
-  confirm is refused too.
+- `translations/check.py` is the fact check (#2132), with the word lists in
+  `translations/lists.py`. It refuses a reply with the wrong structure (not the JSON of title,
+  story and need; an empty part; a part longer than 1,000 characters), a reply that repeats all
+  three source parts, and a part that is not in the target language (a part with only names,
+  codes or amounts is permitted). It splits the source and the translation into claims, and
+  refuses a translation with an other number of claims, or with a claim that adds a fact to its
+  source claim: a new number, an other known place (in any letter case; a city is not its state),
+  a word with a capital letter that is not in the source claim and not a common word (a new
+  name), an other medical fact or a medical fact with an other negation before it, or an other
+  number of negations. A good translation that the check cannot confirm is refused too.
 - `data["translation"]` has `parts` (the checked parts, or null), `error` (null, `rejected`,
   `failed`, `timeout` or `unavailable`), `prompt_version`, `model` and `tokens`.
 - The `save` of the node adds the checked parts to `name`, `story` and `purpose` of a campaign in

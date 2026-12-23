@@ -16,6 +16,7 @@ from tests.drafts import Stub
 from tests.translations import (
     FAST,
     GOOD_MS,
+    SOURCE,
     add_campaign,
     only_original,
     run_translation,
@@ -54,7 +55,9 @@ def test_a_campaign_in_an_other_language_saves_nothing(engine: Engine, shelter: 
     """
     campaign = add_campaign(engine, shelter)
 
-    job = run_translation(engine, shelter, campaign, stub_tools(stub_of(GOOD_MS)), locale="ms")
+    # The job says that the original is Malay, but the campaign is English.
+    tools = stub_tools(stub_of(SOURCE))
+    job = run_translation(engine, shelter, campaign, tools, GOOD_MS, "ms")
 
     assert (job.state, job.error, job.attempts) == ("failed", "NotSaved", 3)
     assert "translation" not in job.data

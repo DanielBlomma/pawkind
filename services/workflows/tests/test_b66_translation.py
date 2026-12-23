@@ -129,6 +129,40 @@ def test_a_negation_must_stay_in_its_claim(engine: Engine, shelter: uuid.UUID) -
     }
 
 
+# Fixes of the buddy: (the English story, the Malay story of the stub, True when it is saved).
+STORIES = {
+    "negation of the other procedure": (
+        "Milo needs surgery without an injection.",
+        "Milo perlu suntikan tanpa pembedahan.",
+        False,
+    ),
+    "the same negation": (
+        "Milo needs surgery without an injection.",
+        "Milo perlu pembedahan tanpa suntikan.",
+        True,
+    ),
+    "a city for its state": ("Milo is in Selangor.", "Milo berada di klang.", False),
+    "the Malay name of the place": ("Milo is in Penang.", "Milo berada di Pulau Pinang.", True),
+    "a story in the source language": (SOURCE["story"], SOURCE["story"], False),
+}
+
+
+@pytest.mark.parametrize(("story", "reply", "saved"), STORIES.values(), ids=STORIES.keys())
+def test_each_claim_and_part_is_checked(
+    engine: Engine, shelter: uuid.UUID, story: str, reply: str, saved: bool
+) -> None:
+    source = {**SOURCE, "story": story}
+    campaign = add_campaign(engine, shelter, source)
+
+    tools = stub_tools(stub_of({**GOOD_MS, "story": reply}))
+    job = run_translation(engine, shelter, campaign, tools, source)
+
+    if saved:
+        assert texts(engine, campaign)["story"] == {"en": story, "ms": reply}
+    else:
+        assert_only_the_original(engine, campaign, job, "rejected", source)
+
+
 def test_a_reply_that_repeats_the_source_is_rejected(engine: Engine, shelter: uuid.UUID) -> None:
     campaign = add_campaign(engine, shelter)
 
