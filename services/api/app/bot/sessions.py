@@ -17,11 +17,19 @@ from app.bot.predict import class_features, flag, score
 from app.bot.reason import reason
 from app.db.models import VisitEvent
 
+# The bot check reads at most this number of the newest events, so that the queue stays fast
+# when the log has many events (SR-03). docs/abuse-controls.md gives the reason of the value.
+BOT_EVENTS = 10_000
+
 
 def session_events(session: Session) -> dict[uuid.UUID, list[VisitEvent]]:
-    """The events of each session, in time order. The purge keeps only 30 days."""
+    """The events of each session, in time order, from the newest BOT_EVENTS events only.
+
+    A session at the cut keeps only its newer events. The purge keeps only 30 days.
+    """
+    newest = select(VisitEvent).order_by(VisitEvent.created_at.desc(), VisitEvent.id.desc())
     groups: dict[uuid.UUID, list[VisitEvent]] = defaultdict(list)
-    for event in session.scalars(select(VisitEvent).order_by(VisitEvent.created_at, VisitEvent.id)):
+    for event in reversed(session.scalars(newest.limit(BOT_EVENTS)).all()):
         groups[event.session_id].append(event)
     return groups
 

@@ -8,7 +8,7 @@ import { donationKey } from "../lib/donationSteps";
 import { recordSponsorship, type ApiSponsorship } from "../lib/recordSponsorship";
 import { choiceQuery, saveSponsorship, type SponsorshipChoice } from "../lib/sponsorship";
 
-export type ConfirmError = "rejected" | "unavailable" | "storage";
+export type ConfirmError = "rejected" | "tooMany" | "unavailable" | "storage";
 
 function keep(choice: SponsorshipChoice, { reference, createdAt }: ApiSponsorship): boolean {
   try {
