@@ -13,7 +13,7 @@ from typing import Any
 
 from app.campaigns.schemas import Locale
 from app.shelter_campaigns import share_kit_contract as contract
-from app.shelter_campaigns.schemas import StoredFacts
+from app.shelter_campaigns.schemas import ShareFacts
 from pydantic import AnyHttpUrl, BaseModel, ConfigDict, Field
 
 from workflows.model import Data, Job, Node, Workflow
@@ -28,7 +28,7 @@ class ShareKitIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     locale: Locale
-    facts: StoredFacts
+    facts: ShareFacts
     # Both languages: the ms text links to the ms page (the web has a locale prefix).
     links: dict[Locale, AnyHttpUrl] = Field(min_length=2)
 
@@ -69,7 +69,7 @@ def share_kit(job: Job, tools: Toolbox) -> Data:
     return {**job.data, "share_kit": record}
 
 
-# The API adds the job (a later task), so both use one contract.
+# The API adds the job (app/shelter_campaigns/share_kit_job.py), so both use one contract.
 SHARE_KIT = Workflow(
     kind=contract.KIND,
     nodes=(Node(contract.NODE, share_kit, None),),

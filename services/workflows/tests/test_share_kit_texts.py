@@ -72,3 +72,14 @@ def test_the_worker_runs_share_kit_with_only_the_model_tool(
 
     calls = [call for entry in job.history for call in entry["tools"]]
     assert calls == [{"tool": "draft_model", "outcome": "called"}]
+
+
+def test_the_facts_of_a_demo_seed_campaign_give_6_texts(engine: Engine, shelter: uuid.UUID) -> None:
+    """The API gives a seed campaign the animal, the en purpose and the target (no revision)."""
+    care_need = "Pays for Milo's first two vaccines and a health check."
+    facts = {"animal_name": "Milo", "species": "cat", "care_need": care_need, "target": 500.0}
+    job = run_share_kit(engine, shelter, stub_tools(Stub(text=VALID)), facts=facts)
+
+    texts = job.data["share_kit"]["texts"]
+    assert (job.state, len(texts)) == ("succeeded", 6)
+    assert all(care_need in text["text"] and "RM 500" in text["text"] for text in texts)

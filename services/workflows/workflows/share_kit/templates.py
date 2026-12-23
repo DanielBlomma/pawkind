@@ -8,7 +8,7 @@ One pass puts the values in the template, so a "{...}" in a fact stays text (#21
 from typing import Literal
 
 from app.campaigns.schemas import Locale
-from app.shelter_campaigns.schemas import StoredFacts
+from app.shelter_campaigns.schemas import ShareFacts
 from app.shelter_campaigns.template import FIELD, SPECIES, money
 
 Network = Literal["facebook", "instagram", "tiktok"]
@@ -72,7 +72,7 @@ TEMPLATES: dict[Network, Texts] = {
 }
 
 
-def render(network: Network, template: str, locale: Locale, facts: StoredFacts, link: str) -> str:
+def render(network: Network, template: str, locale: Locale, facts: ShareFacts, link: str) -> str:
     """The post text. Each value is a plain value: the fill does not read it again."""
     values = {
         "animal_name": facts.animal_name,

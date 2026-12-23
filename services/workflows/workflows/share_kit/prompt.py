@@ -4,7 +4,7 @@ templates."""
 import json
 
 from app.campaigns.schemas import Locale
-from app.shelter_campaigns.schemas import StoredFacts
+from app.shelter_campaigns.schemas import ShareFacts
 
 from workflows.drafts.model import ModelRequest
 from workflows.share_kit.templates import NETWORKS, TEMPLATES
@@ -33,7 +33,7 @@ SCHEMA = {
 }
 
 
-def request(locale: Locale, facts: StoredFacts) -> ModelRequest:
+def request(locale: Locale, facts: ShareFacts) -> ModelRequest:
     """Only the facts of the templates go to the model, as JSON. The link does not go."""
     data = facts.model_dump(mode="json", include={"animal_name", "species", "care_need"})
     data |= {"target": str(facts.target), "locale": locale}

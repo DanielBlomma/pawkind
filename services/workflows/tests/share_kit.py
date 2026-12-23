@@ -7,7 +7,7 @@ from typing import Any
 
 from sqlalchemy import Engine, Row
 
-from tests.drafts import FACTS
+from tests.drafts import FACTS as DRAFT_FACTS
 from tests.jobs import row, run_all, worker
 from workflows.queue import enqueue
 from workflows.share_kit.workflow import SHARE_KIT
@@ -18,6 +18,8 @@ LINKS = {
     "en": "https://pawkind.example/en/campaigns/c-1",
     "ms": "https://pawkind.example/ms/campaigns/c-1",
 }
+# Only the facts of the templates (ShareFacts): the job never has the age or the evidence.
+FACTS = {name: DRAFT_FACTS[name] for name in ("animal_name", "species", "care_need", "target")}
 VALID = '{"facebook": "warm", "instagram": "short", "tiktok": "standard"}'
 
 

@@ -116,8 +116,8 @@ is `data["draft"]`.
 
 `workflows/share_kit/` has the workflow `share_kit` for one published campaign. Its input is
 `{"locale": "en" or "ms", "facts": {...}, "links": {"en": url, "ms": url}}`: the language of the
-shelter, the approved facts (`StoredFacts` of `services/api`) and the campaign page in each
-language. Its output is `data["share_kit"]`: 6 post texts that the shelter copies and posts.
+shelter, the approved facts (`ShareFacts` of `services/api`: the animal name, the species, the care
+need and the target, never the evidence) and the campaign page in each language. Its output is `data["share_kit"]`: 6 post texts that the shelter copies and posts.
 
 - It uses the method of the draft workflow. The model only selects one id of the fixed templates
   in `share_kit/templates.py` for each network (facebook, instagram, tiktok). Code fills the
@@ -135,6 +135,9 @@ language. Its output is `data["share_kit"]`: 6 post texts that the shelter copie
   first. The record also has `prompt_version`, `model` and `tokens`.
 - The kind, the node, the tries, the deadline (30 seconds) and the idempotency key are in
   `services/api/app/shelter_campaigns/share_kit_contract.py`.
+- The API starts the job and reads its texts (`GET /shelters/{shelter_id}/campaigns/{campaign_id}/share-kit`,
+  see docs/authz.md). `?retry=true` puts a failed job back in the queue, in the same row: it keeps
+  `attempts` (the ownership token) and gives `MAX_ATTEMPTS` new tries.
 
 ## Run the worker
 
