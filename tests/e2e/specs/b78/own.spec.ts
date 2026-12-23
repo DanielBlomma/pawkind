@@ -7,13 +7,13 @@ import { campaign } from "../b32/donor";
 import { test } from "../consoleErrors";
 import { expectLookOf, reference } from "./creamCheck";
 
-/** The open page has the Discover cream look (B-78 T5) and no horizontal scroll. */
+/** The Discover cream look (B-78 T5) and no horizontal scroll. */
 async function expectCream(page: Page, discover: Awaited<ReturnType<typeof reference>>) {
   await expectLookOf(page, discover, "primary");
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
 }
 
-// The pages of a logged-in shelter (?dashboard=own) have the cream look.
+// The pages of a logged-in shelter (?dashboard=own).
 for (const width of [1280, 390, 320]) {
   test.describe(`${width} CSS px`, () => {
     test.use({ viewport: { width, height: 900 } });
