@@ -1,15 +1,14 @@
 /**
- * In the browser: each font fault (B-78). Headings use Outfit. The Demo and campaign labels use the Inter of the Discover
- * cards on each page, and the other small labels (also in a heading) JetBrains Mono. The other text of main uses Inter;
- * Discover has its own artifact fonts. A checkbox and a radio show no text. Each font that a visible element uses is loaded.
+ * In the browser: each font fault (B-78). Headings use Outfit. The Demo and campaign labels use Inter on each page, as on
+ * Discover; the other small labels (also in a heading) use JetBrains Mono. The other text of main uses Inter; Discover
+ * has its own artifact fonts. A checkbox and a radio show no text. Each font that a visible element uses is loaded.
  */
 export function fontFaults() {
-  const interLabels = ".demo-label, .campaign-label";
   const labels = ".shelter-status, .moderation-type, .moderation-mark";
   const all = ["Inter", "Outfit", "JetBrains Mono"];
   const expected = (element: Element) => {
     const discover = element.closest(".discover");
-    if (element.closest(interLabels)) return ["Inter"];
+    if (element.closest(".demo-label, .campaign-label")) return ["Inter"];
     if (element.closest(labels)) return ["JetBrains Mono"];
     if (element.closest("h1, h2, h3, h4")) return ["Outfit"];
     return discover || !element.closest("main") ? all : ["Inter"];

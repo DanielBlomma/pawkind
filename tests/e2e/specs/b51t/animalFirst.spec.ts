@@ -5,7 +5,8 @@ import { test } from "../consoleErrors";
 
 /**
  * B-51 criterion 1, design principle 1 of docs/design.md: "Each card and each campaign page starts with the animal:
- * the drawing, the name and the need." Each campaign card (li.pk-card) starts with the picture of the animal.
+ * the drawing, the name and the need." Each campaign card (li.pk-card.browse-card) starts with the picture of the animal.
+ * The moderator review items (B-26) are cards too, but they are not campaign cards.
  */
 test.use({ document404: true });
 
