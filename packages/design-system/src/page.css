@@ -37,6 +37,11 @@
     font-size: clamp(2.25rem, 4.4vw, 4rem);
     line-height: 1.02;
   }
+
+  /* Larger text (20 px root) makes the title larger too: 4.4vw alone does not change with the root size. */
+  :root[data-text-size="large"] .pk-page h1 {
+    font-size: clamp(2.25rem, 5.5vw, 4rem);
+  }
 }
 
 /* Card: the Discover campaign card, white with a large radius and a soft green shadow. */
@@ -83,8 +88,11 @@
   padding-inline: 0;
 }
 
-/* Form fields: the pill shape and the thin border of the Discover chips. An error or a disabled field keeps its own border. */
-.pk-page .pk-input,
+/*
+ * Form fields: a one-line field has the pill shape of the Discover chips, and each field has the thin border.
+ * An error or a disabled field keeps its own border.
+ */
+.pk-page input.pk-input,
 .pk-page .pk-select {
   padding-inline: var(--pk-space-3);
   border-radius: var(--pk-radius-pill);
