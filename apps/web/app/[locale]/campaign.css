@@ -128,3 +128,8 @@
   margin-block: 0;
   font-weight: 700;
 }
+
+/* B-66: the note about an automatic translation or the original language of the text of the shelter. */
+.campaign-translation {
+  font-style: italic;
+}

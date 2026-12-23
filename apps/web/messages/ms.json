@@ -139,7 +139,10 @@
     "updatePhotoAlt": "Foto daripada pusat perlindungan",
     "loadErrorTitle": "Maaf, kami tidak dapat menunjukkan kempen ini sekarang",
     "loadErrorText": "Cuba lagi dalam beberapa minit.",
-    "tryAgain": "Cuba lagi"
+    "tryAgain": "Cuba lagi",
+    "translated": "Diterjemah secara automatik daripada {language}.",
+    "showOriginal": "Baca teks asal dalam {language}",
+    "originalOnly": "Teks ini dalam {language}, bahasa asalnya. Terjemahan automatik tidak tersedia."
   },
   "Donate": {
     "title": "Derma kepada {animal}",

@@ -139,7 +139,10 @@
     "updatePhotoAlt": "Photo from the shelter",
     "loadErrorTitle": "Sorry, we cannot show this campaign now",
     "loadErrorText": "Try again in a few minutes.",
-    "tryAgain": "Try again"
+    "tryAgain": "Try again",
+    "translated": "Translated automatically from {language}.",
+    "showOriginal": "Read the original text in {language}",
+    "originalOnly": "This text is in {language}, the original language. The automatic translation is not available."
   },
   "Donate": {
     "title": "Donate to {animal}",

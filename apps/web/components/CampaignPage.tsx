@@ -7,6 +7,7 @@ import { shownUpdates } from "../lib/updateList";
 import { CampaignHero } from "./CampaignHero";
 import { CampaignUpdates } from "./CampaignUpdates";
 import { ReportCampaign } from "./report/ReportCampaign";
+import { TranslationNote } from "./TranslationNote";
 
 /** Screen 2: one campaign with its purpose, money, verification source, story, shelter, updates and Report. */
 export function CampaignPage({ view }: { view: DetailView }) {
@@ -17,6 +18,7 @@ export function CampaignPage({ view }: { view: DetailView }) {
   return (
     <>
       <CampaignHero view={view} />
+      <TranslationNote campaign={campaign} />
 
       <h2>{t("Campaign.purposeTitle")}</h2>
       <p>{campaign.purpose[locale]}</p>
