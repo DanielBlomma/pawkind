@@ -1,38 +1,8 @@
 /* The sponsor pages with the cream look of Discover (Page with the class sponsor-page, B-78). */
 
-/* The discovery page and the dashboard have the width and the card grid of the Discover list. */
+/* The discovery page and the dashboard have the width of the Discover list. */
 .sponsor-page--wide .pk-page__body {
   max-width: 80rem;
-}
-
-.sponsor-page .browse-list {
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18.75rem), 1fr));
-  gap: 1.5rem;
-}
-
-.sponsor-page .browse-list > .pk-card {
-  margin-block: 0;
-}
-
-/* The drawing fills 80% of the photo area at the top of the card, as on a Discover card. */
-.sponsor-page .card-photo .browse-image {
-  width: 80%;
-  margin-block: auto;
-  border-radius: 0;
-}
-
-/* The card title and the progress text have the size of the Discover card title and amount line. */
-.sponsor-page .browse-card :is(h2, h3),
-.sponsor-page .sponsor-choice strong {
-  font-family: var(--pk-font-display);
-  font-size: 1.5rem;
-  font-weight: 700;
-  line-height: normal;
-}
-
-.sponsor-page .browse-card .campaign-progress-text {
-  font-size: 0.875rem;
-  font-weight: 400;
 }
 
 /* A narrow screen has the size of the Discover list title. */

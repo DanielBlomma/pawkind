@@ -1,0 +1,38 @@
+/* The campaign cards of the sponsor pages with the cream look: the cards of the Discover list (B-78). */
+
+.sponsor-page .browse-list {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18.75rem), 1fr));
+  gap: 1.5rem;
+}
+
+.sponsor-page .browse-list > .pk-card {
+  margin-block: 0;
+}
+
+/* The drawing fills 80% of the photo area at the top of the card, as on a Discover card. */
+.sponsor-page .card-photo .browse-image {
+  width: 80%;
+  margin-block: auto;
+  border-radius: 0;
+}
+
+/* The card titles, the texts and the progress text have the size of the Discover card title, summary and amount line. */
+.sponsor-page .pk-card :is(h2, h3),
+.sponsor-page .sponsor-choice strong {
+  font-family: var(--pk-font-display);
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: normal;
+}
+
+.sponsor-page .browse-card p:not(.demo-label, .campaign-progress-text) {
+  color: var(--pk-color-foreground-muted);
+  font-size: 0.9375rem;
+  line-height: 1.55;
+}
+
+.sponsor-page .browse-card .campaign-progress-text {
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: normal;
+}
