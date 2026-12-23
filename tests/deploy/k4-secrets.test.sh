@@ -23,7 +23,7 @@ echo 'GEMINI_API_KEY=gemini-api-key:latest' > .github/workflows/deploy.yml
 expect() {
   local name=$1 want=$2 got line
   shift 2
-  PATH="$work/bin:$PATH" bash "$check" > "$work/out" 2>&1
+  PATH="$work/bin:$PATH" bash "$check" ${logs:+"$logs"} > "$work/out" 2>&1
   got=$?
   [ "$got" = "$want" ] || { echo "FAIL $name: exit $got"; cat "$work/out"; status=1; return; }
   for line in "$@"; do
@@ -33,8 +33,16 @@ expect() {
 }
 commit() { git add -A && git commit -q -m "$1"; }
 
+# LOG_DIR of the check: empty for no logs.
+logs=""
 echo 'server="postgresql+psycopg://pawkind:dbcheck@127.0.0.1:$port"' > backup.sh && commit "the local backup URL"
 expect "the exact local backup URL" 0 "ok   database URLs in the history" "ok   database URLs in the tree"
+logs=$work/logs && mkdir "$logs"
+# The URL is an argument of printf, thus the escapes are not after the URL in this file.
+printf 'connect %s\tok\n' "postgresql+psycopg://pawkind:dbcheck@127.0.0.1:5432/source" > "$logs/tab.log"
+printf 'connect %s\r\n' "postgresql+psycopg://pawkind:dbcheck@127.0.0.1:5432/restored" > "$logs/crlf.log"
+expect "the local backup URL in logs with a tab and with CRLF" 0 "ok   database URLs in the logs"
+logs=""
 # The test source never has a full URL that the check must reject, because the check would reject this file.
 printf 'url="postgresql+psycopg%s"\n' "://pawkind:dbcheck@db.example.com:5432/x" > remote.sh && commit "another host"
 expect "the same password for another host" 1 "FAIL database URLs in the history: 1" "FAIL database URLs in the tree: 1"
@@ -42,4 +50,8 @@ git reset -q --hard HEAD~1
 printf 'url="postgresql+psycopg%s"\n' "://pawkind:dbcheck@127.0.0.1:5432/source?host=db.example.com" > remote.sh
 commit "a host option for another host"
 expect "a host option for another host" 1 "FAIL database URLs in the history: 1" "FAIL database URLs in the tree: 1"
+git reset -q --hard HEAD~1
+printf 'url="postgresql+psycopg%s"\n' "://pawkind:xpostgresql://y@db.example.com:5432/x" > remote.sh
+commit "a scheme in the password"
+expect "a scheme in the password" 1 "FAIL database URLs in the history: 1" "FAIL database URLs in the tree: 1"
 exit $status

@@ -40,14 +40,15 @@ for source in history tree; do
   done
 done
 
-# 3. Database URLs with a password, with all of the URL after the "@", also in the logs. Each scheme starts a new line,
-# thus one match holds one URL. Only the throwaway CI password and placeholders are allowed with any rest. The password of
-# tests/ci/db-backup-restore.sh is allowed only on its own PostgreSQL on 127.0.0.1, with no option that can change the host.
-scheme='postgres(ql)?(\+[a-z0-9]+)?://'
+# 3. Database URLs with a password, with all of the URL after the "@", also in the logs. Each URL starts a new line,
+# thus one match holds one URL, also when a password holds a scheme. Only the throwaway CI password and placeholders are
+# allowed with any rest. The password of tests/ci/db-backup-restore.sh is allowed only on its own PostgreSQL on
+# 127.0.0.1, with no option that can change the host.
+url_start='postgres(ql)?(\+[a-z0-9]+)?://[^:/@ "]+:[^@ "]+@'
 known='postgresql\+psycopg://(pawkind:pawkind-ci|USER:PASSWORD|\$\{POSTGRES_USER\}:\$\{POSTGRES_PASSWORD\})@.*'
 known+='|postgresql\+psycopg://pawkind:dbcheck@127\.0\.0\.1(:([0-9]+|\$port))?(/(source|restored))?'
 for source in "${sources[@]}"; do
-  bad=$($source | sed -E "s#$scheme#\\n&#g" | grep -aoE "$scheme"'[^:/@ "]+:[^@ "]+@[^ "]*' | sort -u | grep -vxEc "$known")
+  bad=$($source | sed -E "s#$url_start#\\n&#g" | grep -aoE "$url_start"'[^[:space:]"]*' | sort -u | grep -vxEc "$known")
   if [ "$bad" = 0 ]; then echo "ok   database URLs in the $source: only the CI, local backup and placeholder passwords"
   else fail "database URLs in the $source: $bad with an unknown password"; fi
 done
