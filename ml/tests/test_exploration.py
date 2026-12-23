@@ -152,3 +152,9 @@ def test_photo_facts_keeps_the_low_bits_of_large_hashes(tmp_path, monkeypatch):
 
     assert facts.loc[["x", "y"], "dhash"].tolist() == [2**63 + 0b11111111111, 2**63]
     assert close_pairs(facts["dhash"].dropna(), 6).empty
+
+
+def test_license_section_10_is_the_adoption_data_section():
+    text = license_section(ROOT / "docs/competition.md", 10)
+    assert text.startswith("## 10. The Adoption Prediction data")
+    assert "## 11." not in text

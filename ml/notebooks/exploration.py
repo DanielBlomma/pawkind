@@ -115,12 +115,12 @@ def duplicate_groups(ids: list[str], pairs: pd.DataFrame) -> pd.Series:
     return pd.Series(group, index=pd.Index(ids, name="Id"), name="group_id")
 
 
-def license_section(doc: Path) -> str:
-    """Return section 9 (license and allowed use of the data) of docs/competition.md."""
+def license_section(doc: Path, section: int = 9) -> str:
+    """Return a section of docs/competition.md: 9 is the Pawpularity data, 10 the adoption data."""
     text = doc.read_text(encoding="utf-8")
-    match = re.search(r"^## 9\. .*?(?=^## )", text, flags=re.MULTILINE | re.DOTALL)
+    match = re.search(rf"^## {section}\. .*?(?=^## )", text, flags=re.MULTILINE | re.DOTALL)
     if match is None:
-        raise ValueError(f"{doc} has no section 9.")
+        raise ValueError(f"{doc} has no section {section}.")
     return match.group(0).strip()
 
 
