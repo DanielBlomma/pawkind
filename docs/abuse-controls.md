@@ -18,6 +18,7 @@ Wait, and try again later." in the form, as an alert that a screen reader announ
 | `signup`      | `POST /auth/signup`, per address  | 10    | 1 hour     | Stops a script that makes many shelter accounts for the review queue. A shelter signs up one time. |
 | `donation`    | `POST /donations`, per address    | 60    | 10 minutes | Stops a script that adds false progress to a campaign (B-21). A donor gives one or two times. |
 | `report`      | `POST /campaigns/{id}/reports`, per address | 20 | 1 hour | Stops a flood of reports in the review queue. A user reports one or two campaigns. |
+| `sponsorship` | `POST /sponsorships`, per address | 30 | 1 hour | Stops a script that adds many simulated sponsorship records (SR-02). Each record can have up to 50 campaigns, so one address adds at most 1,500 campaign entries in one hour. A sponsor confirms one or two sponsorships in a visit. |
 
 ### The shelter editor (B-33 T3)
 
@@ -72,7 +73,7 @@ a body that is not valid (422) does not count.
 ### The address of the client
 
 The browser never calls the API. The web app calls the API from the server, with the server
-actions `logIn`, `signUp` (`lib/authPost.ts`), `recordDonation` and `reportCampaign`, and the
+actions `logIn`, `signUp` (`lib/authPost.ts`), `recordDonation`, `recordSponsorship` and `reportCampaign`, and the
 editor actions in `lib/ownPost.ts`, `lib/ownDraftActions.ts` and `lib/ownUpdateActions.ts`. Without help,
 the API sees the address of the web server for each user. Thus:
 
