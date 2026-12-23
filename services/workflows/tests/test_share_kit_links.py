@@ -33,6 +33,13 @@ def test_the_tag_keeps_the_query_and_the_fragment() -> None:
     )
 
 
+def test_the_tag_keeps_each_other_query_value_as_it_is() -> None:
+    link = "https://pawkind.example/en/campaigns/c-1?ref=%FF&s%72c=old&q=a+b#top"
+    assert tagged(link, "facebook") == (
+        "https://pawkind.example/en/campaigns/c-1?ref=%FF&q=a+b&src=facebook#top"
+    )
+
+
 def test_a_field_in_a_fact_stays_text(engine: Engine, shelter: uuid.UUID) -> None:
     facts = {**FACTS, "animal_name": "{link}", "care_need": "Food {target} {species}"}
     job = run_share_kit(engine, shelter, stub_tools(Stub(text=VALID)), facts=facts)

@@ -25,7 +25,7 @@ def template_ids(text: str) -> dict[Network, str] | None:
     """The selected template of each network, or None when the reply is not valid."""
     try:
         reply = json.loads(text, object_pairs_hook=_unique)
-    except ValueError:
+    except (ValueError, RecursionError):  # RecursionError: JSON that is too deep.
         return None
     if not isinstance(reply, dict) or set(reply) != set(NETWORKS):
         return None

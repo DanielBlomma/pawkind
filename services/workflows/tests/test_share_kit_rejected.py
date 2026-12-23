@@ -29,6 +29,8 @@ REJECTED = [
     '{"facebook": "Milo is blind", "facebook": "warm", "instagram": "short", "tiktok": "short"}',
     json.dumps(list(VALID_IDS.values())),
     "",
+    # JSON that is too deep for the parser.
+    "[" * 10_000 + "]" * 10_000,
 ]
 NEW_FACTS = ["vaccinated", "3 years", "blind", "car", "needs surgery", "funny"]
 
