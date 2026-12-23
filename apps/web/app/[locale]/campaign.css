@@ -163,8 +163,9 @@
   background: var(--pk-color-surface-raised);
 }
 
-/* The line height of the Discover list, so a label pill has the height of the Discover card labels. */
+/* A label pill has the height of the Discover card labels: there the Demo pill (1.5rem and its border) sets the row. */
 .pk-page .campaign-label {
+  min-block-size: calc(1.5rem + 2 * var(--pk-border-width));
   line-height: normal;
 }
 
