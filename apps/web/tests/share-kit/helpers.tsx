@@ -28,9 +28,9 @@ export async function toggle(open: boolean) {
   });
 }
 
-/** The live region of the wait and the error, and the live region of the copy. */
+/** The live region of the wait and the error, and the text of the live regions of the copy (one for each post). */
 export const kitStatus = () => details().querySelector(".share-kit-state")!;
-export const copyStatus = () => details().querySelector(".share-kit-note")!;
+export const copyNotes = () => [...details().querySelectorAll(".share-kit-note")].map((note) => note.textContent);
 export const copyButton = (name: string) => screen.getAllByRole<HTMLButtonElement>("button", { name });
 
 export function setClipboard(value: unknown) {

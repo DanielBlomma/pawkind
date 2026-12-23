@@ -3,10 +3,11 @@ import { vi } from "vitest";
 const { fetchKit, postText, readyKit } = await vi.hoisted(() => import("./mocks"));
 vi.mock("../../lib/shareKitActions", () => ({ fetchShareKit: fetchKit }));
 
-import { cleanup } from "@testing-library/react";
+import { cleanup, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test } from "vitest";
 
-import { click, copyButton, copyStatus, openKit, setClipboard } from "./helpers";
+import { click, copyButton, copyNotes, openKit, setClipboard } from "./helpers";
+import { only } from "./kits";
 
 beforeEach(() => fetchKit.mockReset().mockResolvedValue(readyKit()));
 afterEach(() => {
@@ -21,11 +22,11 @@ test.each([
   const writeText = vi.fn().mockResolvedValue(undefined);
   setClipboard({ writeText });
   await openKit(locale);
-  expect(copyStatus().getAttribute("role")).toBe("status");
-  expect(copyStatus().textContent).toBe("");
+  expect(screen.getAllByRole("status").filter((note) => note.matches(".share-kit-note"))).toHaveLength(6);
+  expect(copyNotes()).toEqual(only(0, ""));
   await click(copyButton(name)[1]);
   expect(writeText).toHaveBeenCalledWith(postText("instagram", "ms"));
-  expect(copyStatus().textContent).toBe(said);
+  expect(copyNotes()).toEqual(only(4, said));
 });
 
 test("a second copy gives the text of the second post", async () => {
@@ -33,5 +34,5 @@ test("a second copy gives the text of the second post", async () => {
   await openKit("en");
   await click(copyButton("Copy the Facebook post")[0]);
   await click(copyButton("Copy the TikTok post")[0]);
-  expect(copyStatus().textContent).toBe("TikTok post in English copied.");
+  expect(copyNotes()).toEqual(only(2, "TikTok post in English copied."));
 });

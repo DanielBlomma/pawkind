@@ -13,4 +13,6 @@ test("a Draft and a campaign in review have no Share kit", async ({ page }) => {
     await expect(item.getByText(texts.en.ShareKit.title)).toHaveCount(0);
   }
   await expect(page.locator("details.share-kit")).not.toHaveCount(0);
+  // The summary of a published card keeps the open/close marker of a native details element.
+  await expect(page.locator("details.share-kit > summary").first()).toHaveCSS("display", "list-item");
 });

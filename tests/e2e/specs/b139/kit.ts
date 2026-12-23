@@ -14,7 +14,8 @@ export const fill = (text: string, values: Record<string, string>) => text.repla
 
 export const card = (page: Page) => page.locator("li.shelter-card", { has: page.locator(`#card-${campaignId}`) });
 export const posts = (page: Page) => card(page).locator(".share-kit-post");
-export const copyNote = (page: Page) => card(page).locator(".share-kit-note");
+/** The live region of the copy of each post: right below its Copy button. */
+export const copyNotes = (page: Page) => card(page).locator(".share-kit-note");
 
 /** Opens the dashboard and the kit with the keyboard (also before hydration), and waits for the 6 posts. */
 export async function openKit(page: Page, locale: Locale) {

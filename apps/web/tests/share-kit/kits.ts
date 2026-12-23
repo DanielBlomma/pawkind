@@ -8,3 +8,6 @@ export const kits = () =>
     const summary = card.querySelector("details.share-kit summary")?.textContent;
     return [card.querySelector("h3")?.textContent, summary === en.ShareKit.title];
   });
+
+/** The notes of the 6 posts when only post index has the text: the note shows below its own post. */
+export const only = (index: number, text: string) => Array.from({ length: 6 }, (_, at) => (at === index ? text : ""));

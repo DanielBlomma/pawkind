@@ -8,12 +8,10 @@
   border-block-start: var(--pk-border-width) solid var(--pk-color-border);
 }
 
-/* The summary is a target of 44 CSS px height or more, and it looks like the other text actions of the card. */
+/* The summary keeps its open/close marker, and it is a target of 44 CSS px height or more. */
 .share-kit > summary {
-  display: flex;
-  align-items: center;
-  gap: var(--pk-space-1);
   min-height: var(--pk-min-target);
+  padding-block: var(--pk-space-2);
   font-weight: 700;
   cursor: pointer;
 }
@@ -31,6 +29,12 @@
 
 .share-kit-post {
   margin-block-end: var(--pk-space-3);
+}
+
+/* The note of a copy is right below its Copy button. */
+.share-kit-post .share-kit-note {
+  margin-block: var(--pk-space-1) 0;
+  font-weight: 700;
 }
 
 .share-kit-post h5 {

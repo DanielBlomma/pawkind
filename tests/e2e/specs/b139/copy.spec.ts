@@ -1,7 +1,7 @@
 import { expect } from "@playwright/test";
 
 import { test } from "../consoleErrors";
-import { card, copyNote, fill, locales, openKit, postParts, posts, texts } from "./kit";
+import { card, copyNotes, fill, locales, openKit, postParts, posts, texts } from "./kit";
 
 // K1 and K3: one post for each network in each language, the shelter language (en) first; one push copies a post.
 for (const locale of locales) {
@@ -13,14 +13,16 @@ for (const locale of locales) {
     const names = ["Facebook", "Instagram", "TikTok"];
     expect(parts.map(({ network, lang }) => `${network} ${lang}`)).toEqual([...names.map((n) => `${n} en`), ...names.map((n) => `${n} ms`)]);
     await expect(card(page).getByRole("heading", { level: 4 })).toHaveText([t.language.en, t.language.ms]);
-    await expect(copyNote(page)).toHaveAttribute("role", "status");
-    await expect(copyNote(page)).toHaveText("");
+    await expect(card(page).locator(".share-kit-post > [role=status].share-kit-note")).toHaveCount(6);
+    await expect(copyNotes(page)).toHaveText(Array(6).fill(""));
     for (const [index, part] of parts.entries()) {
       const button = posts(page).nth(index).getByRole("button", { name: fill(t.copy, { network: part.network }) });
       await button.focus();
       await page.keyboard.press("Enter");
       const language = t.languageName[part.lang as "en" | "ms"];
-      await expect(copyNote(page)).toHaveText(fill(t.copied, { network: part.network, language }));
+      const said = fill(t.copied, { network: part.network, language });
+      await expect(copyNotes(page)).toHaveText(Array.from({ length: 6 }, (_, at) => (at === index ? said : "")));
+      await expect(copyNotes(page).nth(index)).toBeInViewport();
       expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(part.text);
     }
   });

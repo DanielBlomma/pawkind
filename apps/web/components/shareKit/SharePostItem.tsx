@@ -5,8 +5,10 @@ import { useTranslations } from "next-intl";
 import type { Locale } from "../../i18n/routing";
 import type { SharePost } from "../../lib/shareKit";
 import { useCopyBusy } from "./copyLock";
+import { CopyNote } from "./CopyNote";
+import type { CopyNote as Note } from "./useCopyPost";
 
-type Props = { post: SharePost; facts: Locale; base: string; onCopy: (post: SharePost, textId: string) => void };
+type Props = { post: SharePost; facts: Locale; base: string; note: Note; onCopy: (post: SharePost, textId: string) => void };
 
 /** The text of a post. The care need has the language of the facts (facts), and the campaign link is a real link. */
 function PostText({ post, facts, id }: { post: SharePost; facts: Locale; id: string }) {
@@ -24,7 +26,7 @@ function PostText({ post, facts, id }: { post: SharePost; facts: Locale; id: str
  * One post: the network, the full text, and Copy. The language heading describes the button. While a copy runs, Copy is
  * unavailable (aria-disabled), so the focus stays on the button that the shelter pushed.
  */
-export function SharePostItem({ post, facts, base, onCopy }: Props) {
+export function SharePostItem({ post, facts, base, note, onCopy }: Props) {
   const t = useTranslations("ShareKit");
   const busy = useCopyBusy();
   const network = t(`network.${post.network}`);
@@ -42,6 +44,7 @@ export function SharePostItem({ post, facts, base, onCopy }: Props) {
       >
         {t("copy", { network })}
       </button>
+      <CopyNote note={note} post={post} />
     </li>
   );
 }

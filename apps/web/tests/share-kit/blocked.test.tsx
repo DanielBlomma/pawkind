@@ -6,7 +6,8 @@ vi.mock("../../lib/shareKitActions", () => ({ fetchShareKit: fetchKit }));
 import { cleanup } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test } from "vitest";
 
-import { click, copyButton, copyStatus, openKit, setClipboard } from "./helpers";
+import { click, copyButton, copyNotes, openKit, setClipboard } from "./helpers";
+import { only } from "./kits";
 
 beforeEach(() => fetchKit.mockReset().mockResolvedValue(readyKit()));
 afterEach(() => {
@@ -22,6 +23,6 @@ test.each([
   await openKit("en");
   await click(copyButton("Copy the Facebook post")[1]);
   const blocked = "Your browser did not let us copy. The Facebook post in Bahasa Melayu is selected now.";
-  expect(copyStatus().textContent).toBe(`${blocked} Copy it with the menu or the keyboard.`);
+  expect(copyNotes()).toEqual(only(3, `${blocked} Copy it with the menu or the keyboard.`));
   expect(window.getSelection()?.toString()).toBe(postText("facebook", "ms"));
 });

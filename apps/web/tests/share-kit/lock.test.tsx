@@ -6,7 +6,8 @@ vi.mock("../../lib/shareKitActions", () => ({ fetchShareKit: fetchKit }));
 import { act, cleanup, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test } from "vitest";
 
-import { click, copyButton, copyStatus, openKit, setClipboard } from "./helpers";
+import { click, copyButton, copyNotes, openKit, setClipboard } from "./helpers";
+import { only } from "./kits";
 
 beforeEach(() => fetchKit.mockReset().mockResolvedValue(readyKit()));
 afterEach(() => {
@@ -29,8 +30,8 @@ test.each([
   await click(copyButton("Copy the Instagram post")[0]);
   expect(writeText).toHaveBeenCalledTimes(1);
   await act(async () => answer(result === "success"));
-  expect(copyStatus().textContent).toBe(said);
+  expect(copyNotes()).toEqual(only(0, said));
   expect(buttons.map((button) => button.getAttribute("aria-disabled"))).toEqual(Array(6).fill(null));
   await click(copyButton("Copy the Instagram post")[0]);
-  expect(copyStatus().textContent).toBe("Instagram post in English copied.");
+  expect(copyNotes()).toEqual(only(1, "Instagram post in English copied."));
 });
