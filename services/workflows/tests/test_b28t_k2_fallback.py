@@ -39,7 +39,7 @@ def test_a_failed_model_gives_the_template_draft(
     locale: str,
 ) -> None:
     answer = make()
-    # The model timeout of the request is 0.5 s here, in place of 20 s.
+    # The model timeout of the request is 0.5 s here, in place of 5 s.
     monkeypatch.setattr(prompt, "ModelRequest", partial(ModelRequest, timeout=0.5))
     with real_model(monkeypatch, answer):
         job = run_draft(engine, shelter, dict(TOOLS), locale=locale)

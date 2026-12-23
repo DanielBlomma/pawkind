@@ -5,8 +5,9 @@ from typing import Any, Protocol
 
 # The cost limit of one request. The thought tokens of the model are in it.
 MAX_OUTPUT_TOKENS = 1024
-# Less than the lease of the worker (1 minute), so that the node ends in time.
-TIMEOUT_SECONDS = 20.0
+# The shelter must see the draft in less than 10 s: this timeout (aiohttp can round it up to about
+# 6 s), plus the worker poll (1 s), plus the web poll (2.25 s). It is also less than the lease.
+TIMEOUT_SECONDS = 5.0
 
 
 @dataclass(frozen=True)
