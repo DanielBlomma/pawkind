@@ -1,7 +1,7 @@
 import { expect, type Page } from "@playwright/test";
 
 // K4: no card data on the full page.
-const cardWords = /card|kad/i;
+const cardWords = /card|kad|cvv|cvc/i;
 // A cc- token in autocomplete, in any case, at the start or after a section name.
 const cardAutocomplete = /(?:^|\s)cc-/i;
 
