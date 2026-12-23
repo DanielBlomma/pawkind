@@ -66,8 +66,10 @@ def change_person(
 def remove_person(
     shelter: ShelterScope, writer: Writer, person_id: str, session: SessionDep, storage: StorageDep
 ) -> None:
-    """Remove a person and the photos of the person: the records, then the files."""
-    found = queries.by_slug(session, shelter)
+    """Remove a person and the photos of the person: the records, then the files. The shelter
+    lock is the same as for an upload, so a photo upload of the person does not leave a file.
+    """
+    found = queries.by_slug(session, shelter, lock=True)
     person = person_found(session, found, person_id)
     keys = [p.uri for p in queries.photos_of(session, found, person) if not p.is_demo]
     session.delete(person)  # The database deletes the photo records (ON DELETE CASCADE).
@@ -90,5 +92,7 @@ def set_person_photo(
     rate_limit.check(session, request, "photo_upload", member=writer.email)
     found = queries.by_slug(session, shelter, lock=True)
     person = person_found(session, found, person_id)
-    photo = replace_photo(session, storage, found, person, file.file)
-    return person_out(person, photo_base(found, public=False), photo)
+    base = photo_base(found, public=False)
+    return replace_photo(
+        session, storage, found, person, file.file, lambda p: person_out(person, base, p)
+    )

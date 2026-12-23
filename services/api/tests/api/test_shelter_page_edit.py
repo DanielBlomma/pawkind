@@ -37,7 +37,14 @@ def test_a_member_sets_and_removes_the_about_text(client: TestClient, engine: En
 
 
 @pytest.mark.parametrize(
-    "body", [{"about": "a" * 1001}, {}, {"about": None}, {"about": "ok", "place": "johor"}]
+    "body",
+    [
+        {"about": "a" * 1001},
+        {},
+        {"about": None},
+        {"about": "ok", "place": "johor"},
+        {"about": "Hello\x00world"},
+    ],
 )
 def test_a_wrong_about_text_gives_422_and_changes_nothing(
     client: TestClient, engine: Engine, body: dict[str, object]

@@ -1,5 +1,6 @@
 """The shelter page and its parts in the shape of the response models, and the photo upload."""
 
+from collections.abc import Callable
 from typing import BinaryIO
 
 from sqlalchemy.orm import Session
@@ -62,27 +63,31 @@ def page_of(session: Session, shelter: Shelter, public: bool) -> ShelterPage:
     )
 
 
-def replace_photo(
+def replace_photo[Answer](
     session: Session,
     storage: Storage,
     shelter: Shelter,
     person: TeamMember | None,
     file: BinaryIO,
-) -> MediaAsset:
+    answer: Callable[[MediaAsset], Answer],
+) -> Answer:
     """Store a new photo of the shelter (person None) or of the person, and delete the older ones.
 
     The checks and the storage are the same as for a campaign photo (B-23). The caller counts the
     rate limit first, because the count commits. Then it locks the shelter row until the commit
     here, so two uploads do not both stay. A demo photo has no file: its uri is a file of the web.
+    The answer is made before the commit, while the lock holds, because another request can change
+    the rows after the commit.
     """
     data, content_type, extension = cleaned(file)
     older = queries.photos_of(session, shelter, person)
+    keys = [old.uri for old in older if not old.is_demo]
     photo = queries.add_photo(session, shelter, person, content_type, extension)
     for old in older:
         session.delete(old)
     storage.save(photo.uri, data, content_type)
+    result = answer(photo)
     session.commit()
-    for old in older:
-        if not old.is_demo:
-            storage.delete(old.uri)
-    return photo
+    for key in keys:
+        storage.delete(key)
+    return result

@@ -172,3 +172,17 @@ def test_only_a_member_of_an_approved_shelter_changes_the_team(
         upload(owner, page(end=f"/team/{person}/photo")),
     ):
         assert (response.status_code, response.json()) == (403, {"detail": "Shelter rejected"})
+
+
+@pytest.mark.parametrize("field", ["name", "role", "text"])
+def test_a_nul_character_in_a_person_gives_422_and_changes_nothing(
+    client: TestClient, engine: Engine, field: str
+) -> None:
+    member = client_of(client, engine, SHELTER)
+    person = added(member)
+    before = member.get(page()).json()
+    bad = {**PERSON, field: "Nur\x00Aisyah"}
+
+    assert member.post(page(end="/team"), json=bad).status_code == 422
+    assert member.put(page(end=f"/team/{person}"), json=bad).status_code == 422
+    assert member.get(page()).json() == before

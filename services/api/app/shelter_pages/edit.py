@@ -64,5 +64,11 @@ def set_photo(
     """Upload the shelter photo (JPEG, PNG or WebP). It replaces the photo of before."""
     rate_limit.check(session, request, "photo_upload", member=writer.email)
     found = queries.by_slug(session, shelter, lock=True)
-    photo = replace_photo(session, storage, found, None, file.file)
-    return PhotoOut(id=str(photo.id), content_type=photo.content_type)
+    return replace_photo(
+        session,
+        storage,
+        found,
+        None,
+        file.file,
+        lambda p: PhotoOut(id=str(p.id), content_type=p.content_type),
+    )

@@ -5,10 +5,12 @@ from typing import Annotated
 from pydantic import StringConstraints
 
 from app.campaigns.schemas import CampaignCard, Strict
+from app.shelter_campaigns.schemas import NoNul
 
-Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=80)]
-Short = Annotated[str, StringConstraints(strip_whitespace=True, max_length=300)]
-About = Annotated[str, StringConstraints(strip_whitespace=True, max_length=1000)]
+# PostgreSQL text cannot have a NUL character, so NoNul gives 422 and not 500.
+Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=80), NoNul]
+Short = Annotated[str, StringConstraints(strip_whitespace=True, max_length=300), NoNul]
+About = Annotated[str, StringConstraints(strip_whitespace=True, max_length=1000), NoNul]
 
 
 class ShelterSummary(Strict):
