@@ -25,7 +25,8 @@ for (const locale of locales) {
     await page.goto(`/${locale}/help`);
     await expect(page.locator("html")).toHaveAttribute("data-text-size", "large");
     for (const part of await expectPart(page, locale)) {
-      await part.scrollIntoViewIfNeeded();
+      // In the centre: at the edge of the viewport, a sub-pixel top can leave 0.03 px out (B-78 T6).
+      await part.evaluate((element) => element.scrollIntoView({ block: "center", behavior: "instant" }));
       await expect(part).toBeInViewport({ ratio: 1 });
     }
   });
