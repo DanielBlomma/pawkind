@@ -21,7 +21,7 @@ export function PhotoStep({ photo, errors, showErrors, goTo }: StepProps & { pho
   }
 
   return (
-    <form onSubmit={onSubmit} noValidate>
+    <form onSubmit={onSubmit} noValidate className="pk-card">
       <FileField
         id="photo"
         accept="image/*"

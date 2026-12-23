@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Page } from "@pawkind/design-system";
 import { getLocale, getTranslations } from "next-intl/server";
 import { headers } from "next/headers";
 
@@ -27,7 +28,7 @@ export default async function NotFound() {
   const locale = await getLocale();
   return (
     <LocaleLayout params={Promise.resolve({ locale })}>
-      {(await isUnknownCampaign()) ? <CampaignNotFound /> : <NotFoundPage />}
+      <Page className="info-page">{(await isUnknownCampaign()) ? <CampaignNotFound /> : <NotFoundPage />}</Page>
     </LocaleLayout>
   );
 }

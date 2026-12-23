@@ -12,7 +12,7 @@ export function HistoryList({ entries }: { entries: HistoryEntry[] }) {
   return (
     <>
       <p>{t("historyIntro")}</p>
-      <ol className="moderation-history">
+      <ol className="pk-card moderation-history">
         {entries.map((entry, index) => (
           <li key={index}>
             <dl>

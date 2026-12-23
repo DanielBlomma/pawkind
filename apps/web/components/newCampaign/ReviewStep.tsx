@@ -23,7 +23,7 @@ export function ReviewStep({ photo, facts, goTo }: { photo: Photo; facts: FactsI
   }
 
   return (
-    <form onSubmit={onSave} noValidate>
+    <form onSubmit={onSave} noValidate className="pk-card">
       <p>{t("reviewIntro")}</p>
       <Image className="new-campaign-photo" src={photo.url} alt={t("photoAlt", { animal: draft.animalName })} width={640} height={480} unoptimized />
       <ReviewList draft={draft} />

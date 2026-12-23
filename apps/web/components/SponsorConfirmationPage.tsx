@@ -36,7 +36,7 @@ export function SponsorConfirmationPage({ reference }: { reference: string }) {
       <h1>{t("confirmationTitle")}</h1>
       <SimulationNotice flow="Sponsors" />
       <p>{t("confirmationIntro")}</p>
-      <dl className="donate-summary">
+      <dl className="pk-card donate-summary">
         <div>
           <dt>{t("reference")}</dt>
           <dd>{sponsorship.reference}</dd>

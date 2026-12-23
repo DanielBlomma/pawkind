@@ -73,6 +73,7 @@
   padding: 0.125rem 0.75rem;
   border: var(--pk-border-width) solid currentcolor;
   border-radius: 999px;
+  font-family: var(--pk-font-family);
   font-size: var(--pk-font-size-small);
   font-weight: 700;
 }

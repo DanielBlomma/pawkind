@@ -8,12 +8,14 @@ export function NotFoundPage() {
   return (
     <>
       <h1>{t("title")}</h1>
-      <p>{t("text")}</p>
-      <p>
-        <Link href="/" className="pk-link">
-          {t("link")}
-        </Link>
-      </p>
+      <div className="pk-card">
+        <p>{t("text")}</p>
+        <p>
+          <Link href="/" className="pk-link">
+            {t("link")}
+          </Link>
+        </p>
+      </div>
     </>
   );
 }

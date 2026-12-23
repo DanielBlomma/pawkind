@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Page } from "@pawkind/design-system";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { SponsorDashboardPage } from "../../../../components/SponsorDashboardPage";
@@ -20,5 +21,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function SponsorDashboard({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
-  return <SponsorDashboardPage initial={await fetchCampaigns(noFilters, locale as Locale)} />;
+  return (
+    <Page className="sponsor-page sponsor-page--wide">
+      <SponsorDashboardPage initial={await fetchCampaigns(noFilters, locale as Locale)} />
+    </Page>
+  );
 }

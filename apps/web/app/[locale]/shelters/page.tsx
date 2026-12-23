@@ -1,3 +1,4 @@
+import { Page } from "@pawkind/design-system";
 import { setRequestLocale } from "next-intl/server";
 
 import { ShelterStart } from "../../../components/login/ShelterStart";
@@ -27,7 +28,13 @@ export default async function SheltersPage({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
   const account = await currentAccount();
-  if (!account) return <ShelterStart />;
+  if (!account) {
+    return (
+      <Page className="shelter-page">
+        <ShelterStart />
+      </Page>
+    );
+  }
   const id = account.shelter_id;
   if (!id) return redirect({ href: account.role === "donor" ? "/my-animals" : "/moderation", locale });
   const shelter = shelters.find((item) => item.id === id) ?? { name: account.shelter_name ?? id };
@@ -35,5 +42,9 @@ export default async function SheltersPage({ params }: Props) {
   const dashboard = ownDashboard(id, account);
   const own = dashboard.api ? await fetchOwnCampaigns(id) : undefined;
   const props = { dashboard, shelter, donations, email: account.email, review: account, own };
-  return <ShelterDashboard {...props} />;
+  return (
+    <Page className="shelter-page shelter-page--wide">
+      <ShelterDashboard {...props} />
+    </Page>
+  );
 }

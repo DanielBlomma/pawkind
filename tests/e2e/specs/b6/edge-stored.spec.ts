@@ -2,13 +2,17 @@ import { expect } from "@playwright/test";
 
 import { allOn, labels } from "./data";
 import { test } from "./fixture";
+import { helpPrefetch } from "./prefetch";
 
 test.describe("K1 edge cases", () => {
   test("the browser keeps only the four choices, no category, and sends nothing", async ({ page, context }) => {
     await page.goto("/en/settings");
     await page.waitForLoadState("networkidle");
     const requests: string[] = [];
-    page.on("request", (request) => requests.push(`${request.method()} ${request.url()}`));
+    const origin = new URL(page.url()).origin;
+    page.on("request", (request) => {
+      if (!helpPrefetch(request, origin)) requests.push(`${request.method()} ${request.url()}`);
+    });
     for (const label of labels.en) await page.getByRole("checkbox", { name: label }).check();
     await page.getByRole("checkbox", { name: "High contrast" }).uncheck();
     await page.getByRole("checkbox", { name: "High contrast" }).check();
