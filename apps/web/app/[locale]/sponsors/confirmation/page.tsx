@@ -21,7 +21,7 @@ export default async function SponsorConfirmation({ params, searchParams }: Prop
   setRequestLocale(locale);
   const { ref } = await searchParams;
   return (
-    <Page>
+    <Page className="sponsor-page">
       <SponsorConfirmationPage reference={typeof ref === "string" ? ref : ""} />
     </Page>
   );

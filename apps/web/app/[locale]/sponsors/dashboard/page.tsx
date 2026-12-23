@@ -22,7 +22,7 @@ export default async function SponsorDashboard({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
   return (
-    <Page>
+    <Page className="sponsor-page sponsor-page--wide">
       <SponsorDashboardPage initial={await fetchCampaigns(noFilters, locale as Locale)} />
     </Page>
   );

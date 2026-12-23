@@ -31,15 +31,3 @@
 .sponsor-recommended > .browse-list {
   margin-block: var(--pk-space-3);
 }
-
-/* On a page with the cream look (Page, B-78): the grid gap of the list gives the space between the cards. */
-.pk-page .browse-list > .pk-card {
-  margin-block: 0;
-}
-
-/* The drawing fills 80% of the photo area at the top of the card, as on a Discover card (discoverCards.css). */
-.pk-page .card-photo .browse-image {
-  width: 80%;
-  margin-block: auto;
-  border-radius: 0;
-}

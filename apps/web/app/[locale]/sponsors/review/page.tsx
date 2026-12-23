@@ -27,7 +27,7 @@ export default async function SponsorReview({ params, searchParams }: Props) {
   const result = typeof amount === "string" ? parseAmount(amount, sponsorshipLimits) : undefined;
   if (campaignIds.length === 0 || !result || "error" in result) return redirect({ href: "/sponsors", locale });
   return (
-    <Page>
+    <Page className="sponsor-page">
       <SponsorReviewPage choice={{ campaignIds, amount: result.amount }} />
     </Page>
   );

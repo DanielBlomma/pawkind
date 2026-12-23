@@ -9,14 +9,12 @@ import { SponsorCardPhoto } from "./SponsorCardPhoto";
 /** One campaign on the sponsor dashboard: only the simulated amount and the public progress (memory #2329). */
 export function SponsoredCampaignCard({ sponsored }: { sponsored: SponsoredCampaign }) {
   const t = useTranslations("Sponsors");
-  const browse = useTranslations("Browse");
   const locale = useLocale() as Locale;
   const { campaign, animal, shelter } = sponsored.view;
   return (
     <li className="pk-card browse-card">
       <SponsorCardPhoto image={animal.image} />
       <h2>{campaign.name[locale]}</h2>
-      <p className="demo-label">{browse("demoLabel")}</p>
       <p>{shelter.name}</p>
       <dl className="donate-summary">
         <div>

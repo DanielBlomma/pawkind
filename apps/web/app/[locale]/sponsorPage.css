@@ -1,0 +1,71 @@
+/* The sponsor pages with the cream look of Discover (Page with the class sponsor-page, B-78). */
+
+/* The discovery page and the dashboard have the width and the card grid of the Discover list. */
+.sponsor-page--wide .pk-page__body {
+  max-width: 80rem;
+}
+
+.sponsor-page .browse-list {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18.75rem), 1fr));
+  gap: 1.5rem;
+}
+
+.sponsor-page .browse-list > .pk-card {
+  margin-block: 0;
+}
+
+/* The drawing fills 80% of the photo area at the top of the card, as on a Discover card. */
+.sponsor-page .card-photo .browse-image {
+  width: 80%;
+  margin-block: auto;
+  border-radius: 0;
+}
+
+/* The card title and the progress text have the size of the Discover card title and amount line. */
+.sponsor-page .browse-card :is(h2, h3),
+.sponsor-page .sponsor-choice strong {
+  font-family: var(--pk-font-display);
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: normal;
+}
+
+.sponsor-page .browse-card .campaign-progress-text {
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+/* A narrow screen has the size of the Discover list title. */
+@media (width < 40rem) {
+  .sponsor-page h1 {
+    font-size: 2.25rem;
+    line-height: 1.02;
+  }
+}
+
+/* The rows have the thin line of the Discover chips. The last row of a card needs no line. */
+.sponsor-page .donate-summary > div {
+  border-block-end-width: 1px;
+}
+
+.sponsor-page :is(.pk-card .donate-summary, .donate-summary.pk-card) > div:last-child {
+  border-block-end: 0;
+}
+
+/* A short page: the cream fills the window, so the footer is at the bottom, as on Discover. */
+body:has(.shell-main > .sponsor-page) {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.shell-main:has(> .sponsor-page) {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  width: 100%;
+}
+
+.shell-main > .sponsor-page {
+  flex: 1;
+}

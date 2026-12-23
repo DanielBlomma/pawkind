@@ -25,7 +25,7 @@ export default async function Sponsor({ params }: Props) {
   const view = findCampaignView(id);
   if (!view) notFound();
   return (
-    <Page>
+    <Page className="sponsor-page">
       <SponsorPage view={view} />
     </Page>
   );
