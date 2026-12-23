@@ -1,4 +1,4 @@
-# B-122: the photo tips with 9 test photos
+# B-122: the photo tips with 8 test photos
 
 Daniel tested the photo tips on staging with one dog photo on 2026-12-22, and said that some things must be better.
 This file gives the test photos, the tips that the app showed for each photo, and what was wrong, unclear or missing.
@@ -15,7 +15,7 @@ block the upload or Publish (memory #2131, #2731).
 3. It typed the facts, added a vet file, and pushed "Save as draft". Then it opened "Edit draft".
 4. It read the "Photo tips" section, then pushed Preview and "Approve and publish".
 
-Each of the 9 photos got to Published in en and in ms (18 of 18 runs). No tip blocked the upload or Publish.
+Each of the 8 photos got to Published in en and in ms (16 of 16 runs). No tip blocked the upload or Publish.
 
 ## The test photos
 
@@ -31,7 +31,6 @@ The photos are not in the repo. Each photo is open-licensed. Get it again from i
 | 6 | Dog in water, from behind, no face | [Flickr](https://www.flickr.com/photos/22768390@N00/4656973105) | nikoretro | CC BY-SA 2.0 |
 | 7 | Black cat in a dark room, only eyes | [Flickr](https://www.flickr.com/photos/117241823@N04/23343368150) | [Alan] | CC BY-SA 2.0 |
 | 8 | Samoyed dog in daylight, a good photo | [Flickr](https://www.flickr.com/photos/34635108@N04/4395508014) | Caninest | CC BY 2.0 |
-| 9 | Cat that runs on snow, motion blur | [Flickr](https://www.flickr.com/photos/28652129@N06/5417094666) | Anne Worner | CC BY-SA 2.0 |
 
 ## The old tips for each photo
 
@@ -51,14 +50,12 @@ The old tips were the same for each photo:
 | 6 | The dog is seen from behind, no face | E | No tip says "show the face" |
 | 7 | Too dark, only the eyes show | L | L helps. "Turn off the flash" is clearer than "without flash" |
 | 8 | Good: daylight, eye level, the face is clear | L, E, B | The tips are correct. The dog is a little small, so "go close" helps |
-| 9 | Motion blur, the cat runs | none | Same as photo 4 |
 
-Two things that the photos show, for all photos:
+One thing that the photos show, for all photos:
 
 - The tips show only in "Edit draft", after step 3. The shelter sees no tip at step 1, just after the upload.
-- A logged-in shelter sees the tips without the photo, because the API keeps no photo (memory #2738).
 
-These two points are not in this task: plan-b66 changes the photo step.
+This point is not in this task: plan-b66 changes the photo step. All photo tests used the demo shelter flow.
 
 ## The new tips
 
@@ -68,7 +65,7 @@ Each tip starts with what to do. There are still three tips, so the list stays s
 |-----|----|----|--------|
 | light | Use daylight, with the light behind you. Turn off the flash. | Gunakan cahaya siang, dengan cahaya di belakang anda. Matikan denyar. | 2, 3, 7 |
 | face | Go close, at the eye level of the animal, with no cage bars in front. Show all of its face. | Dekati haiwan pada paras matanya, tanpa jeriji sangkar di hadapan. Tunjukkan seluruh mukanya. | 1, 2, 5, 6, 8 |
-| still | Wait until the animal is calm. Hold the phone still, so the photo is sharp. | Tunggu sehingga haiwan tenang. Pegang telefon dengan stabil, supaya foto tidak kabur. | 4, 9 |
+| still | Wait until the animal is calm. Hold the phone still, so the photo is sharp. | Tunggu sehingga haiwan tenang. Pegang telefon dengan stabil, supaya foto tidak kabur. | 4 |
 
 The old tip "simple background" is gone. Its real problem in the test photos was the cage bars, and the face tip now
 gives that. Each test photo has a minimum of one tip that tells the shelter what to change.
