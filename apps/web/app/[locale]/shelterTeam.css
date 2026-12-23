@@ -1,0 +1,117 @@
+/* The team of the shelter page (B-75, Shelter.dc.html), and its edit mode (TeamEdit.dc.html). */
+.team-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16.25rem), 1fr));
+  gap: 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.team-photo {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: 0.875rem;
+  background: var(--shelter-photo-bg);
+}
+
+[data-theme="high-contrast"] .team-photo {
+  border: 1px solid var(--pk-color-border);
+}
+
+.team-card .team-role {
+  margin: 1.125rem 0 0.25rem;
+  color: var(--pk-color-accent);
+  font-family: var(--pk-font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.team-card .team-name {
+  margin: 0;
+  font-family: var(--pk-font-display);
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.team-card .team-text {
+  margin: 0.5rem 0 0;
+  color: var(--pk-color-foreground-muted);
+  font-size: 0.9375rem;
+  line-height: 1.55;
+}
+
+.team-card > .demo-tag {
+  display: inline-block;
+  margin-top: 0.5rem;
+}
+
+.team-remove {
+  position: absolute;
+  top: 0.625rem;
+  right: 0.625rem;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid var(--pk-color-border);
+  border-radius: 50%;
+  background: var(--pk-color-surface);
+  color: var(--pk-color-foreground);
+  cursor: pointer;
+}
+
+.team-photo .edit-photo {
+  position: absolute;
+  bottom: 0.75rem;
+  left: 0.75rem;
+  z-index: 1;
+}
+
+.team-add-item {
+  display: flex;
+}
+
+.team-add {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.875rem;
+  min-height: 20rem;
+  border: 2px dashed var(--pk-color-accent);
+  border-radius: 0.875rem;
+  background: transparent;
+  color: var(--pk-color-foreground);
+  font: inherit;
+  cursor: pointer;
+}
+
+.team-add-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 4rem;
+  height: 4rem;
+  border-radius: 50%;
+  background: var(--pk-color-primary-action);
+  color: var(--pk-color-on-primary-action);
+  font-size: 2rem;
+  font-weight: 700;
+}
+
+.team-add-label {
+  font-family: var(--pk-font-display);
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.team-add-help {
+  color: var(--pk-color-foreground-muted);
+  font-size: 0.875rem;
+}

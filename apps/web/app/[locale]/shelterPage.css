@@ -1,0 +1,144 @@
+/*
+ * The public shelter page (B-75), after Daniel's artifact (Shelter.dc.html): the hero with the photo, the counts, the
+ * links of the page, the campaigns and the team. Sizes in rem. The colours are the dark section (pk-dark) tokens;
+ * the colours that the tokens do not have are local properties, which the high-contrast theme maps.
+ */
+.shell-main:has(> .shelter-page) {
+  max-width: none;
+  padding: 0;
+}
+
+.shelter-page {
+  --shelter-shade: 7, 23, 15;
+  --shelter-photo-bg: #12392b;
+  --shelter-card: #0f3326;
+  line-height: normal;
+}
+
+[data-theme="high-contrast"] .shelter-page {
+  --shelter-shade: 255, 255, 255;
+  --shelter-photo-bg: #ffffff;
+  --shelter-card: #ffffff;
+}
+
+.shelter-hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 37.5rem;
+  background: var(--pk-color-surface);
+  color: var(--pk-color-foreground);
+}
+
+.shelter-hero-photo {
+  position: absolute;
+  inset: 0;
+  background: var(--shelter-photo-bg);
+}
+
+/* The veil keeps the text on the photo at 4.5:1 or more: the text is in the low part, where the veil is dense. */
+.shelter-hero-photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    0deg,
+    rgb(var(--shelter-shade)) 0%,
+    rgba(var(--shelter-shade), 0.85) 50%,
+    rgba(var(--shelter-shade), 0.35) 100%
+  );
+}
+
+.shelter-photo-image {
+  object-fit: cover;
+}
+
+.shelter-photo-demo {
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  z-index: 1;
+}
+
+.shelter-hero .shelter-photo-demo {
+  right: clamp(1.25rem, 4vw, 3.5rem);
+  left: auto;
+}
+
+.shelter-hero-text {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 80rem;
+  margin: 0 auto;
+  padding: 6rem clamp(1.25rem, 4vw, 3.5rem) 3.5rem;
+}
+
+.shelter-back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--pk-color-foreground);
+  font-family: var(--pk-font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.shelter-back::before {
+  content: "← " / "";
+}
+
+.shelter-eyebrow,
+.shelter-chapter {
+  margin: 1.75rem 0 0.875rem;
+  color: var(--pk-color-accent);
+  font-family: var(--pk-font-mono);
+  font-size: 0.8125rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.shelter-chapter {
+  margin-top: 0;
+}
+
+.shelter-title {
+  margin: 0;
+  font-family: var(--pk-font-display);
+  font-size: clamp(3.25rem, 7vw, 6.5rem);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 0.95;
+  overflow-wrap: anywhere;
+}
+
+.shelter-about {
+  max-width: 40rem;
+  margin: 1.375rem 0 0;
+  font-size: 1rem;
+  line-height: 1.6;
+  white-space: pre-line;
+}
+
+.shelter-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.875rem;
+  margin-top: 2rem;
+}
+
+.shelter-cta {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.5rem 1.625rem;
+  border-radius: 999px;
+  background: var(--pk-color-primary-action);
+  color: var(--pk-color-on-primary-action);
+  font-weight: 600;
+  text-decoration: none;
+}

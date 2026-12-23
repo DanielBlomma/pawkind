@@ -3,8 +3,7 @@ import path from "node:path";
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 
-import { routing } from "./i18n/routing";
-import { campaignNotFoundHeader } from "./lib/not-found";
+import { notFoundRewrites } from "./lib/notFoundRewrites";
 
 // Do not let "next dev" or "next build" write an AGENTS.md file into the app folder.
 const nextConfig: NextConfig = {
@@ -16,24 +15,9 @@ const nextConfig: NextConfig = {
   experimental: { agentUpgrade: false },
   // The design system is TypeScript source without a build step.
   transpilePackages: ["@pawkind/design-system"],
-  // A first segment that is not a locale and that the proxy does not redirect (for example /unknown.txt) goes to the
-  // 404 page. Without this, the locale layout throws notFound() and the server HTML has no lang and no text.
-  // afterFiles: files of the app come first.
+  // The 404 page for an unknown campaign, a shelter with no public page and an unknown first segment.
   async rewrites() {
-    return {
-      afterFiles: [
-        // An unknown campaign id (the proxy sets the header) goes to the 404 page, also for /donate and the other steps.
-        {
-          source: `/:locale(${routing.locales.join("|")})/campaigns/:path*`,
-          has: [{ type: "header", key: campaignNotFoundHeader, value: "1" }],
-          destination: "/_not-found",
-        },
-        {
-          source: `/:locale((?!(?:${routing.locales.join("|")})(?:/|$))[^/]+)/:path*`,
-          destination: "/_not-found",
-        },
-      ],
-    };
+    return { afterFiles: notFoundRewrites };
   },
 };
 

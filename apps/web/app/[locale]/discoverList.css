@@ -96,7 +96,7 @@
   margin: 0;
 }
 
-.discover-list .browse-list {
+:is(.discover-list, .shelter-campaigns) .browse-list {
   display: grid;
   /* min() keeps one column inside the page at 320 CSS px. */
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 18.75rem), 1fr));
