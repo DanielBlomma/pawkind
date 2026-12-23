@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import os
 import subprocess
 from pathlib import Path
 
@@ -187,13 +188,14 @@ def test_the_embedding_cache_is_used_only_for_the_same_photos(tmp_path, monkeypa
     assert [c for c in caches if "partial" in c.name] == []
 
 
-def test_an_invalid_cache_file_is_a_cache_miss(tmp_path, monkeypatch, capsys):
+@pytest.mark.parametrize("cut", [40, 0], ids=["start of the ZIP", "empty file"])
+def test_an_invalid_cache_file_is_a_cache_miss(tmp_path, monkeypatch, capsys, cut):
     fake = FakeEmbed()
     monkeypatch.setattr(species_model, "embed", fake)
     paths = photos(tmp_path)
     first = embed_cached(paths, tmp_path)
     (cache,) = tmp_path.glob("species-embeddings-*.npz")
-    cache.write_bytes(cache.read_bytes()[:40])  # A stopped write: only the start of the ZIP.
+    cache.write_bytes(cache.read_bytes()[:cut])
     assert np.array_equal(embed_cached(paths, tmp_path), first)
     assert fake.calls == [3, 3]
     assert "is not valid" in capsys.readouterr().out
@@ -208,10 +210,30 @@ def test_a_stopped_cache_write_leaves_no_cache_file(tmp_path, monkeypatch):
 
     monkeypatch.setattr(species_model, "embed", FakeEmbed())
     monkeypatch.setattr(species_model.np, "savez", stopped_savez)
+    paths = photos(tmp_path)
     with pytest.raises(KeyboardInterrupt):
-        embed_cached(photos(tmp_path), tmp_path)
-    names = [p.name for p in tmp_path.glob("species-embeddings-*.npz")]
-    assert len(names) == 1 and names[0].endswith(".partial.npz")
+        embed_cached(paths, tmp_path)
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["p0.jpg", "p1.jpg", "p2.jpg"]
+
+
+def test_two_runs_that_write_the_same_cache_both_succeed(tmp_path, monkeypatch):
+    fake = FakeEmbed()
+    monkeypatch.setattr(species_model, "embed", fake)
+    paths = photos(tmp_path)
+    real_replace = os.replace
+
+    def second_run_first(src, dst):
+        """The second run writes and replaces the cache before the first run replaces it."""
+        monkeypatch.setattr(species_model.os, "replace", real_replace)
+        embed_cached(paths, tmp_path)
+        real_replace(src, dst)
+
+    monkeypatch.setattr(species_model.os, "replace", second_run_first)
+    first = embed_cached(paths, tmp_path)
+    assert fake.calls == [3, 3]
+    assert np.array_equal(embed_cached(paths, tmp_path), first)
+    assert [p.name for p in tmp_path.glob("species-embeddings-*")] != []
+    assert [p for p in tmp_path.iterdir() if p.is_dir()] == []
 
 
 def test_one_row_for_each_photo_hash_with_the_smallest_pet_id(tmp_path):

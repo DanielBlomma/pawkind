@@ -7,6 +7,7 @@ synthetic numbers only.
 import hashlib
 import json
 import os
+import tempfile
 import zipfile
 from pathlib import Path
 
@@ -70,7 +71,7 @@ def _read_cache(cache: Path, ids: list) -> np.ndarray | None:
         with np.load(cache, allow_pickle=False) as saved:
             if saved["ids"].tolist() == ids:
                 return saved["x"]
-    except (OSError, ValueError, KeyError, zipfile.BadZipFile) as error:
+    except (OSError, EOFError, ValueError, KeyError, zipfile.BadZipFile) as error:
         print(f"The embedding cache {cache.name} is not valid ({type(error).__name__}).")
     return None
 
@@ -81,8 +82,9 @@ def cached_embeddings(
     """The embedding of each photo, in the order of paths, from a cache file in data_dir.
 
     hashes is the SHA-256 of each photo. The name of the cache file has the SHA-256 of the
-    pinned ONNX file and of the Ids and the photos. The cache is written to a temporary file
-    first, so a stopped run never leaves a cache file that looks complete.
+    pinned ONNX file and of the Ids and the photos. Each write goes to a new temporary folder in
+    data_dir first, so a stopped run or a second run never leaves a cache file that looks
+    complete.
     """
     lines = "".join(f"{i} {h}\n" for i, h in hashes.reindex(paths.index).items())
     key = f"{PRETRAINED['sha256'][:12]}-{hashlib.sha256(lines.encode()).hexdigest()[:12]}"
@@ -90,9 +92,10 @@ def cached_embeddings(
     x = _read_cache(cache, paths.index.tolist())
     if x is None:
         x = embed(list(paths), onnx_path)
-        partial = cache.with_suffix(".partial.npz")
-        np.savez(partial, ids=np.array(paths.index, dtype=str), x=x)
-        os.replace(partial, cache)
+        with tempfile.TemporaryDirectory(dir=data_dir) as folder:
+            partial = Path(folder) / cache.name
+            np.savez(partial, ids=np.array(paths.index, dtype=str), x=x)
+            os.replace(partial, cache)
     return x
 
 
