@@ -13,7 +13,9 @@ export function KitBody({ kit, tryAgain }: { kit: KitResult; tryAgain: () => voi
   // One live region for the wait and the error, so a screen reader says the change from one to the other.
   return (
     <>
-      <p role="status">{waiting ? t("wait") : failed ? t("error") : null}</p>
+      <p role="status" className="share-kit-state">
+        {waiting ? t("wait") : failed ? t("error") : null}
+      </p>
       {kit?.state === "ready" && <SharePosts texts={kit.texts} />}
       {failed && (
         <button type="button" className="pk-button pk-button--secondary" onClick={tryAgain}>

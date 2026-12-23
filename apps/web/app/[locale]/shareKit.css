@@ -48,6 +48,6 @@
   user-select: all;
 }
 
-.share-kit-note:empty {
+:is(.share-kit-state, .share-kit-note):empty {
   margin: 0;
 }

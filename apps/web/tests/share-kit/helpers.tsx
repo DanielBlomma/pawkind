@@ -28,8 +28,8 @@ export async function toggle(open: boolean) {
   });
 }
 
-/** The live region of the wait and the error (the first status), and the live region of the copy. */
-export const kitStatus = () => details().querySelector("[role=status]")!;
+/** The live region of the wait and the error, and the live region of the copy. */
+export const kitStatus = () => details().querySelector(".share-kit-state")!;
 export const copyStatus = () => details().querySelector(".share-kit-note")!;
 export const copyButton = (name: string) => screen.getAllByRole<HTMLButtonElement>("button", { name });
 
