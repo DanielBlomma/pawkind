@@ -2,7 +2,7 @@ import { useTranslations } from "next-intl";
 
 const steps = ["step1", "step2", "step3"] as const;
 
-/** Chapter 03 of Discover, ported from the artifact: the three steps from a need to a happy ending. */
+/** Chapter 04 of Discover, ported from the artifact: the three steps from a need to a happy ending. */
 export function HowItWorks() {
   const t = useTranslations("Discover");
   return (

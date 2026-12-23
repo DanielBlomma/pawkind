@@ -10,6 +10,7 @@ import { DashboardProvider } from "./DashboardContext";
 import { DashboardNewCampaigns } from "./DashboardNewCampaigns";
 import { DashboardHeader, type DashboardShelter } from "./DashboardHeader";
 import { DonationsError } from "./DonationsError";
+import { EditPageLink } from "./shelterPage/EditPageLink";
 
 type Props = {
   dashboard: Dashboard;
@@ -20,10 +21,7 @@ type Props = {
   own?: OwnCampaign[] | null;
 };
 
-/**
- * Screen 5: the dashboard of the demo, or of the shelter of a member (email) and its review status. own: the API
- * campaigns of an approved own shelter (B-22). donations and own are null without the API.
- */
+/** Screen 5: the demo dashboard, or the shelter of a member (email) and its review. own: API campaigns. */
 export function ShelterDashboard({ dashboard, shelter, donations, email, review, own }: Props) {
   const t = useTranslations();
   return (
@@ -34,6 +32,7 @@ export function ShelterDashboard({ dashboard, shelter, donations, email, review,
           {t("NewCampaign.title")}
         </Link>
       </p>
+      <EditPageLink dashboard={dashboard} />
       <h2>{t("Shelter.campaignsTitle")}</h2>
       {!donations && <DonationsError href={dashboard.href} />}
       {own === null && <DonationsError href={dashboard.href} message="Shelter.campaignsError" />}

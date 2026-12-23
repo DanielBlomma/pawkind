@@ -19,6 +19,7 @@ from app.db.models import (
     MediaAsset,
     ProgressUpdate,
     Shelter,
+    TeamMember,
 )
 from app.seed import demo_id, load_fixtures
 from tests.conftest import API_DIR
@@ -40,7 +41,8 @@ def shelter(key: str) -> uuid.UUID:
 def expected(fx: dict[str, Any]) -> dict[str, set[tuple[Any, ...]]]:
     return {
         "shelters": {
-            (shelter(s["slug"]), s["slug"], s["name"], s["location"]) for s in fx["shelters"]
+            (shelter(s["slug"]), s["slug"], s["name"], s["location"], s["about"])
+            for s in fx["shelters"]
         },
         "animals": {
             (demo_id("animal", a["key"]), shelter(a["shelter"]), a["name"], a["species"])
@@ -48,6 +50,14 @@ def expected(fx: dict[str, Any]) -> dict[str, set[tuple[Any, ...]]]:
         },
         "media": {
             (demo_id("animal", a["key"]), shelter(a["shelter"]), a["image"]) for a in fx["animals"]
+        }
+        # B-75: the photo of each shelter page.
+        | {(None, shelter(s["slug"]), s["photo"]) for s in fx["shelters"]},
+        # B-75: the invented team persons, each with consent and no photo.
+        "team": {
+            (shelter(s["slug"]), p["name"], p["role"], p["text"], True)
+            for s in fx["shelters"]
+            for p in s["team"]
         },
         "campaigns": {
             (
@@ -110,9 +120,10 @@ def actual(session: Session) -> dict[str, set[tuple[Any, ...]]]:
         for u in session.scalars(select(ProgressUpdate))
     }
     return {
-        "shelters": rows(session, Shelter, "id", "slug", "name", "location"),
+        "shelters": rows(session, Shelter, "id", "slug", "name", "location", "about"),
         "animals": rows(session, Animal, "id", "shelter_id", "name", "species"),
         "media": rows(session, MediaAsset, "animal_id", "shelter_id", "uri"),
+        "team": rows(session, TeamMember, "shelter_id", "name", "role", "text", "consent"),
         "campaigns": campaigns,
         "updates": updates,
         "donations": {
@@ -143,7 +154,9 @@ def test_each_row_is_a_demo_and_a_second_seed_adds_no_row(migrated_db: URL, engi
             assert set(session.scalars(select(table.c.id))) == first[name], name
             not_demo = select(func.count()).select_from(table).where(table.c.is_demo.is_not(True))
             assert session.scalar(not_demo) == 0, name
-    assert sum(len(ids) for ids in first.values()) == 66
+    assert (
+        sum(len(ids) for ids in first.values()) == 80
+    )  # B-75: 4 shelter photos and 10 team persons.
 
 
 def test_the_seed_without_migrations_gives_a_clear_error(empty_db: URL) -> None:

@@ -12,7 +12,7 @@ test("Try again shows the hero counts, Chapter 01 and the list when the API answ
   await expect(page.locator("#story .story-error")).toBeVisible();
   const server = await startApiAgain();
   try {
-    await page.getByRole("button", { name: "Try again" }).click();
+    await page.locator("#campaigns").getByRole("button", { name: "Try again" }).click();
     await expect(page.locator(".browse-list > li")).toHaveCount(4);
     await expect(page.locator("#story .story-error")).toHaveCount(0);
     await expect(page.locator("#story [data-pk-mask=featured-amount]")).toBeVisible();

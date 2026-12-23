@@ -1,5 +1,6 @@
 import type { ColorToken } from "./colorTokens";
 import type { ContrastKind } from "./contrastKinds";
+import { mapPairs } from "./mapPairs";
 import type { DiscoverColor } from "./themes/discover";
 
 type Colour = ColorToken | DiscoverColor;
@@ -34,4 +35,5 @@ export const discoverPairs: DiscoverPair[] = [
   ...pairs(["sponsorText", "sponsorLabel", "sponsorMuted"], ["sponsorCard"], "text"),
   // The Demo label border on the photo area of a campaign card.
   { foreground: "foreground", background: "cardPhoto", kind: "ui", cream: true },
+  ...mapPairs,
 ];

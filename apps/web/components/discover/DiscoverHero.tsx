@@ -1,11 +1,12 @@
 import { useTranslations } from "next-intl";
 
 import type { PublicView } from "../../lib/publicCampaign";
+import type { ShelterSummary } from "../../lib/shelterList";
 import { HeroBar } from "./HeroBar";
 import { Play } from "./icons";
 
 /** The top of Discover, ported from the artifact: a demo photo, the headline, two links and the bar of API counts. */
-export function DiscoverHero({ list }: { list: PublicView[] | null }) {
+export function DiscoverHero({ list, shelters }: { list: PublicView[] | null; shelters: ShelterSummary[] | null }) {
   const t = useTranslations();
   return (
     <section className="pk-dark discover-hero">
@@ -32,7 +33,7 @@ export function DiscoverHero({ list }: { list: PublicView[] | null }) {
           </div>
         </div>
       </div>
-      <HeroBar list={list} />
+      <HeroBar list={list} shelters={shelters} />
     </section>
   );
 }

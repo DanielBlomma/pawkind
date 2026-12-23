@@ -1,0 +1,152 @@
+/*
+ * Chapter 03 of Discover (B-75), ported from the artifact (docs/design/artifact/source/Main.dc.html #map): the map,
+ * the numbered list of the shelters and the "Now showing" card. Each transparent colour of the artifact is the opaque
+ * colour that it shows (#2808). The colours of a text and its background are Discover tokens of the design system.
+ * The thin lines are decoration: inset shadows (not borders) in the default theme, real borders in high contrast.
+ * The local colours are decoration, and discoverMapList.css maps them for the high-contrast theme.
+ */
+.discover-map {
+  --map-edge: #1c2f26;
+  /* The grid is decoration under the map, so it keeps the transparent colour of the artifact. */
+  --map-grid: rgba(245, 239, 227, 0.05);
+  --map-neighbour: #0e2a1f;
+  --map-land: #164a37;
+  --map-coast: #3b7a5c;
+  --map-row: #1f2c24;
+  --map-track: #2c4e3f;
+  --map-line: #19281f;
+  padding: 8.125rem clamp(1.25rem, 4vw, 3.5rem) calc(8.125rem + 1px);
+  box-shadow: inset 0 -1px 0 var(--map-line);
+  background: var(--pk-color-surface);
+  color: var(--pk-color-foreground);
+  line-height: normal;
+}
+
+.discover-map p,
+.discover-map h3 {
+  margin: 0;
+}
+
+.map-inner {
+  max-width: 80rem;
+  margin: 0 auto;
+}
+
+.map-intro {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1.5rem;
+  margin-bottom: 3.5rem;
+}
+
+.discover-map .map-chapter {
+  margin-bottom: 0.875rem;
+  color: var(--pk-color-accent);
+  font-family: var(--pk-font-mono);
+  font-size: 0.8125rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.map-title {
+  max-width: 47.5rem;
+  margin: 0;
+  font-size: clamp(2.25rem, 4.4vw, 4rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.02;
+}
+
+.map-text {
+  max-width: 25rem;
+  color: var(--pk-color-story-text);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+
+.map-body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 3rem;
+}
+
+/* As in the artifact, the basis and the maximum width are of the content box. */
+.map-box {
+  position: relative;
+  box-sizing: content-box;
+  flex: 1 1 30rem;
+  min-width: 0;
+  max-width: 38.75rem;
+  padding: calc(1.5rem + 1px);
+  border-radius: 0.5rem;
+  background: var(--pk-color-map-surface);
+  box-shadow: inset 0 0 0 1px var(--map-edge);
+}
+
+.discover-map .map-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+  color: var(--pk-color-map-muted);
+  font-family: var(--pk-font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.map-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 560 / 660;
+}
+
+.map-drawing {
+  position: absolute;
+  inset: 0;
+}
+
+.map-drawing svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.map-grid {
+  stroke: var(--map-grid);
+  stroke-width: 1;
+}
+
+.map-neighbour {
+  fill: var(--map-neighbour);
+}
+
+.map-land {
+  fill: var(--map-land);
+  stroke: var(--map-coast);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.map-island {
+  stroke: var(--map-coast);
+  stroke-width: 1;
+}
+
+.map-border {
+  fill: none;
+  stroke: var(--pk-color-map-muted);
+  stroke-width: 1;
+  stroke-dasharray: 4 5;
+}
+
+.map-names {
+  fill: var(--pk-color-map-muted);
+  font-family: var(--pk-font-mono);
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}

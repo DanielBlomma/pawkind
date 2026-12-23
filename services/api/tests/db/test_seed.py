@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 
 import app.db.models  # noqa: F401  (registers the tables)
 from app.db.base import Base
-from app.db.models import Animal, Campaign, MediaAsset, ProgressUpdate, Shelter
+from app.db.models import Animal, Campaign, MediaAsset, ProgressUpdate, Shelter, TeamMember
 from app.seed import demo_id, load_fixtures
 from tests.conftest import API_DIR
 
@@ -32,7 +32,8 @@ def test_the_seed_command_two_times_adds_each_demo_record_one_time(
         # The web prototype has 4 shelters, 10 animals, 10 campaigns and 10 progress updates.
         assert count(session, Shelter) == 4
         assert count(session, Animal) == 10
-        assert count(session, MediaAsset) == 10
+        assert count(session, MediaAsset) == 14  # 10 animal images and 4 shelter photos (B-75).
+        assert count(session, TeamMember) == 10  # B-75: 2 or 3 invented persons per shelter.
         assert count(session, Campaign) == 10
         assert count(session, ProgressUpdate) == 10
         for table in Base.metadata.tables.values():
