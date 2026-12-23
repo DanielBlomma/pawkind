@@ -18,7 +18,7 @@ export default defineConfig({
   globalTeardown: "./specs/donate/reset.ts",
   projects: [
     { name: "chromium", use, testIgnore: donations },
-    // B-66: the campaigns that the chromium specs approved leave Discover before the donations specs count it.
+    // B-66: the campaigns that the chromium specs sent or approved leave the queue and Discover before the donations specs.
     { name: "public-reset", use, testMatch: /specs\/donate\/public-reset\.setup\.ts$/, dependencies: ["chromium"] },
     { name: "donations", use, testMatch: donations, workers: 1, dependencies: ["public-reset"] },
   ],
