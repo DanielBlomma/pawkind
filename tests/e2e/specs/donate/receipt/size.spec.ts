@@ -13,9 +13,10 @@ for (const locale of ["en", "ms"] as const) {
     const confirmBox = await confirm.boundingBox();
     await confirm.click();
     const reference = await referenceOf(page);
-    // Follow, Sponsor, Copy link, the WhatsApp, Facebook and X links, Back to the campaign and Back to Discover.
+    // Follow, Sponsor, Copy link, the WhatsApp, Facebook and X links, Make an account (B-119), Back to the campaign
+    // and Back to Discover.
     const links = page.locator("main a, main button");
-    await expect(links).toHaveCount(8);
+    await expect(links).toHaveCount(9);
     expect(confirmBox?.width).toBeGreaterThanOrEqual(44);
     expect(confirmBox?.height).toBeGreaterThanOrEqual(44);
     for (const link of await links.all()) {

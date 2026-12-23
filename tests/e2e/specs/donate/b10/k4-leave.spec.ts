@@ -11,8 +11,8 @@ for (const locale of ["en", "ms"] as const) {
     await expect(page.getByRole("heading", { level: 2, name: t.nextTitle })).toBeVisible();
     await expect(page.getByRole("button", { name: t.follow })).toHaveAttribute("aria-pressed", "false");
     await expect(page.getByRole("main").getByRole("link", { name: t.sponsor, exact: true })).toHaveAttribute("href", `/${locale}/campaigns/milo-vaccines/sponsor`);
-    // No required field on the receipt.
-    await expect(page.locator("main").locator("input, select, textarea, [required]")).toHaveCount(0);
+    // No required field on the receipt. The donor account fields (B-119) are optional.
+    await expect(page.locator("main").locator("[required], [aria-required='true']")).toHaveCount(0);
 
     await page.getByRole("main").getByRole("link", { name: t.discover }).click();
     await expect(page).toHaveURL(`/${locale}`);

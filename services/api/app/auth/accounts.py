@@ -8,26 +8,37 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.auth.passwords import hash_password
-from app.db.models import Member, Moderator, Shelter
+from app.db.models import Donor, Member, Moderator, Shelter
 
 
 class AccountError(Exception):
     """The account cannot be made. The message is for the person who runs the command."""
 
 
-def make_account(session: Session, email: str, password: str, shelter_slug: str | None) -> None:
-    """A member of the shelter with this slug, or the moderator when the slug is None.
+def lock_free_email(session: Session, email: str) -> None:
+    """Raise AccountError when a member, the moderator or a donor has the email (lower case).
 
-    The email must be in lower case, and no member or moderator can have it.
     Call it in a transaction: the lock on the email stays until the commit.
     """
     # One email in two transactions at the same time: the second waits for the first to commit.
     session.execute(select(func.pg_advisory_xact_lock(func.hashtextextended(email, 0))))
-    taken = session.scalar(select(Member.id).where(Member.email == email)) or session.scalar(
-        select(Moderator.id).where(Moderator.email == email)
-    )
-    if taken:
-        raise AccountError(f"An account with the email {email} exists.")
+    for model in (Member, Moderator, Donor):
+        if session.scalar(select(model.id).where(model.email == email)):
+            raise AccountError(f"An account with the email {email} exists.")
+
+
+def make_donor(session: Session, email: str, password: str) -> None:
+    """A donor account (B-119). It is active at once: a donor needs no review."""
+    lock_free_email(session, email)
+    session.add(Donor(email=email, password_hash=hash_password(password)))
+
+
+def make_account(session: Session, email: str, password: str, shelter_slug: str | None) -> None:
+    """A member of the shelter with this slug, or the moderator when the slug is None.
+
+    The email must be in lower case, and no account can have it. Call it in a transaction.
+    """
+    lock_free_email(session, email)
     if shelter_slug is None:
         session.add(Moderator(email=email, password_hash=hash_password(password)))
         return

@@ -26,7 +26,8 @@ LOGIN_TABLES = {"moderators", "login_sessions"}  # B-19
 REVIEW_TABLES = {"decision_reasons", "campaign_reports"}  # B-26
 LIMIT_TABLES = {"rate_limit_counts"}  # B-33
 EVENT_TABLES = {"visit_events"}  # B-72
-APP_TABLES = P0_TABLES | LOGIN_TABLES | REVIEW_TABLES | LIMIT_TABLES | EVENT_TABLES
+DONOR_TABLES = {"donors", "donor_follows"}  # B-119
+APP_TABLES = P0_TABLES | LOGIN_TABLES | REVIEW_TABLES | LIMIT_TABLES | EVENT_TABLES | DONOR_TABLES
 
 
 def table_names(url: URL) -> set[str]:

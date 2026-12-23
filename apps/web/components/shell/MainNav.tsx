@@ -12,19 +12,21 @@ const mainPages = [
   { key: "shelters", href: "/shelters" },
   { key: "sponsors", href: "/sponsors" },
 ] as const;
+/** For a logged-in donor (B-119). */
+const donorPages = [...mainPages, { key: "myAnimals", href: "/my-animals" }] as const;
 
 /**
  * The navigation of the artifact header: the pages, How it works, EN / BM and the Donate pill, in one wrapping row.
  * All links are always visible, so no menu button hides them. The current page has aria-current and no underline.
  */
-export function MainNav() {
+export function MainNav({ donor }: { donor: boolean }) {
   const t = useTranslations();
   const locale = useLocale();
   const pathname = usePathname();
   return (
     <nav aria-label={t("Header.mainNav")} className="shell-nav">
       <ul className="shell-list">
-        {mainPages.map(({ key, href }) => (
+        {(donor ? donorPages : mainPages).map(({ key, href }) => (
           <li key={key}>
             <ShellLink href={href} className="shell-link" aria-current={pathname === href ? "page" : undefined}>
               {t(`Nav.${key}`)}
