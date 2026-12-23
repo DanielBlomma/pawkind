@@ -18,6 +18,7 @@ test.each([
   ["signup", { error: "tooMany" }],
   ["donation", { error: "tooMany" }],
   ["report", "tooMany"],
+  ["sponsorship", { error: "tooMany" }],
 ] as const)("429 to the %s gives tooMany", async (name, result) => {
   stubFetch(429, { detail: "Too many requests" });
   expect(await calls[name]()).toEqual(result);

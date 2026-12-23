@@ -231,6 +231,7 @@
     "confirming": "Sedang mengesahkan…",
     "confirmError": "Kami tidak dapat mengesahkan tajaan ini kerana pelayar ini tidak membenarkan demo menyimpannya. Cuba lagi.",
     "apiRejected": "Kami tidak dapat merekodkan tajaan ini. Tiada wang berpindah. Kembali ke kempen dan cuba lagi.",
+    "apiTooMany": "Terlalu banyak tajaan dalam masa yang singkat. Tiada wang berpindah. Tunggu, dan cuba lagi kemudian.",
     "apiUnavailable": "Kami tidak dapat menghubungi pelayan demo sekarang. Tiada wang berpindah. Cuba lagi, atau kembali ke kempen.",
     "confirmationPageTitle": "Tajaan simulasi",
     "confirmationTitle": "Terima kasih atas tajaan anda",
