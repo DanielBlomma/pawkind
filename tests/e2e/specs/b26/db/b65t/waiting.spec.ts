@@ -10,7 +10,9 @@ import { expectNoApprove, expectNoRejected, intro } from "./checks";
 /** The waiting status box, no button, no rejected status, then the B-64 intro (#3076). */
 async function expectWaiting(page: Page, locale: Loc) {
   const { Shelter: s, DraftEditor: d } = texts[locale];
-  await expect.soft(page.getByRole("main").getByRole("status").filter({ hasText: s.waiting })).toContainText(s.waitingText);
+  const status = page.getByRole("main").getByRole("status");
+  await expect.soft(status.getByText(s.waiting, { exact: true })).toBeVisible();
+  await expect.soft(status.getByText(s.waitingText, { exact: true })).toBeVisible();
   await expectNoApprove(page);
   await expectNoRejected(page);
   await expect.soft(intro(page)).toHaveText(d.previewIntroWaiting);
