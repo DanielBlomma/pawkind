@@ -1,4 +1,4 @@
-import places from "../../../services/api/app/places.json";
+import places from "../../../services/api/app/places.json" with { type: "json" };
 import type { Locale } from "../i18n/routing";
 
 /** The types of the demo fixture data: the filter values, the shelters and the animals. */
