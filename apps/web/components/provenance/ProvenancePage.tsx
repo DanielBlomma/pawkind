@@ -20,7 +20,7 @@ export async function ProvenancePage({ id }: { id: string }) {
   if (account === "unavailable") return <>{title}{error}</>;
   if (account === null) {
     const logIn = <Link href="/shelters/login" className="pk-button pk-button--primary">{t("logIn")}</Link>;
-    return <>{title}{noAccess}<p>{logIn}</p></>;
+    return <>{title}<div className="pk-card">{noAccess}<p>{logIn}</p></div></>;
   }
   const result = await fetchProvenance(account, id);
   const moderator = account.role === "moderator";

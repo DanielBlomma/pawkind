@@ -1,5 +1,6 @@
 /* The sponsor pages with the cream look of Discover (Page with the class sponsor-page, B-78). The shelter pages share
- * the wide body, the narrow title, the summary rows and the footer rules (class shelter-page). */
+ * the wide body, the narrow title, the summary rows and the footer rules (class shelter-page). The moderator pages
+ * (moderation-page) and Help, Settings and not-found (info-page) share the narrow title and the footer rules. */
 
 /* The discovery page and the dashboard have the width of the Discover list. */
 :is(.sponsor-page--wide, .shelter-page--wide) .pk-page__body {
@@ -18,7 +19,15 @@
 }
 
 @media (22.5rem <= width < 40rem) {
-  .shelter-page h1 {
+  :is(.shelter-page, .moderation-page) h1 {
+    font-size: clamp(2.25rem, 4.4vw, 4rem);
+    line-height: 1.02;
+  }
+}
+
+/* From 24rem, so the Malay Settings title ("kebolehcapaian") fits on one line at 360 CSS px with Larger text. */
+@media (24rem <= width < 40rem) {
+  .info-page h1 {
     font-size: clamp(2.25rem, 4.4vw, 4rem);
     line-height: 1.02;
   }
@@ -34,19 +43,19 @@
 }
 
 /* A short page: the cream fills the window, so the footer is at the bottom, as on Discover. */
-body:has(.shell-main > :is(.sponsor-page, .shelter-page)) {
+body:has(.shell-main > :is(.sponsor-page, .shelter-page, .moderation-page, .info-page)) {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
 }
 
-.shell-main:has(> :is(.sponsor-page, .shelter-page)) {
+.shell-main:has(> :is(.sponsor-page, .shelter-page, .moderation-page, .info-page)) {
   display: flex;
   flex: 1;
   flex-direction: column;
   width: 100%;
 }
 
-.shell-main > :is(.sponsor-page, .shelter-page) {
+.shell-main > :is(.sponsor-page, .shelter-page, .moderation-page, .info-page) {
   flex: 1;
 }

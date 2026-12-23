@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Page } from "@pawkind/design-system";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { DemoQueue } from "../../../../components/moderation/DemoQueue";
@@ -27,11 +28,11 @@ export default async function ModerationDemoPage({ params }: Props) {
   const t = await getTranslations();
   const demo = await getTranslations("ModerationDemo");
   return (
-    <>
+    <Page className="moderation-page">
       <h1>{t("Moderation.title")}</h1>
       <p className="demo-label">{t("Shelter.demoLabel")}</p>
       <p>{demo("intro")}</p>
       <DemoQueue initial={demoQueue(demo, locale as Locale)} />
-    </>
+    </Page>
   );
 }

@@ -8,12 +8,14 @@ export function CampaignNotFound() {
   return (
     <>
       <h1>{t("notFoundTitle")}</h1>
-      <p>{t("notFoundText")}</p>
-      <p>
-        <Link href="/" className="pk-link campaign-text-link">
-          {t("notFoundLink")}
-        </Link>
-      </p>
+      <div className="pk-card">
+        <p>{t("notFoundText")}</p>
+        <p>
+          <Link href="/" className="pk-link campaign-text-link">
+            {t("notFoundLink")}
+          </Link>
+        </p>
+      </div>
     </>
   );
 }

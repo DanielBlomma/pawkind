@@ -11,13 +11,15 @@ export function SettingsPage() {
     <>
       <h1>{t("title")}</h1>
       <p>{t("intro")}</p>
-      <ThemeSelect />
-      <fieldset className="pk-fieldset">
-        <legend className="pk-legend">{t("legend")}</legend>
-        {settingNames.map((name) => (
-          <SettingCheckbox key={name} name={name} />
-        ))}
-      </fieldset>
+      <div className="pk-card">
+        <ThemeSelect />
+        <fieldset className="pk-fieldset">
+          <legend className="pk-legend">{t("legend")}</legend>
+          {settingNames.map((name) => (
+            <SettingCheckbox key={name} name={name} />
+          ))}
+        </fieldset>
+      </div>
       <p>{t("note")}</p>
     </>
   );
