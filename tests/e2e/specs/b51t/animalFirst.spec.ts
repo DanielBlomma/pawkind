@@ -14,11 +14,13 @@ for (const path of prototypePages) {
     await prepare(page);
     await page.goto(`/en${path}`);
     await expect(page.locator("main h1")).toBeVisible();
-    const cards = await page.locator("main li.pk-card").evaluateAll((list) =>
-      list.map((card) => ({
-        card: card.querySelector("h2, h3, strong")?.textContent?.trim(),
-        first: card.firstElementChild?.tagName,
-      })),
+    const cards = await page.locator("main li.pk-card.browse-card").evaluateAll((list) =>
+      list.map((card) => {
+        // The picture is the first child, or it is first in the photo area (card-photo) of a Discover card.
+        const first = card.firstElementChild;
+        const photo = first?.classList.contains("card-photo") ? first.firstElementChild : first;
+        return { card: card.querySelector("h2, h3, strong")?.textContent?.trim(), first: photo?.tagName };
+      }),
     );
     expect(cards.filter((card) => card.first !== "IMG")).toEqual([]);
   });
