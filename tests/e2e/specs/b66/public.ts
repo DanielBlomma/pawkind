@@ -14,6 +14,8 @@ export async function discoverCard(page: Page, locale: Loc, id: string) {
 /** The image of the locator is the photo of the shelter: it loads through the forward route of the web (B-66). */
 export async function expectPhoto(image: ReturnType<Page["locator"]>, id: string) {
   await expect(image).toHaveAttribute("src", new RegExp(`^/api/campaigns/${id}/photos/[^/]+$`));
+  // A card low on Discover loads its photo only when a user scrolls to it.
+  await image.scrollIntoViewIfNeeded();
   await expect.poll(() => image.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth)).toBeGreaterThan(0);
 }
 
