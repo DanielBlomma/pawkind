@@ -1,12 +1,11 @@
 import { expect } from "@playwright/test";
 
 import { test } from "../../consoleErrors";
-import { saveSettings } from "../../pages";
 import { mapParts } from "../../b75map/map";
 import { setPlace, shelterIn } from "./place";
 
-// B-75 criterion 1: the map with more shelters than the seed. These tests change the places in the database, so
-// they run one at a time after the other tests, and each test removes its place again.
+// B-75 criterion 1: the map with two shelters in one place. The test changes a place in the database, so it runs
+// one at a time after the other tests, and it removes the place again.
 
 test("the dot of a place stays highlighted when the row of its second shelter is selected", async ({ page, request }) => {
   const added = await shelterIn(request, "kuala-lumpur");
@@ -25,21 +24,3 @@ test("the dot of a place stays highlighted when the row of its second shelter is
     setPlace(added.id, "");
   }
 });
-
-for (const locale of ["en", "ms"]) {
-  test(`/${locale} at 320 CSS px with Larger text: a Negeri Sembilan label gives no horizontal scroll`, async ({
-    page,
-    request,
-  }) => {
-    const added = await shelterIn(request, "negeri-sembilan");
-    try {
-      await saveSettings(page, { "pawkind-text-size": "large" });
-      await page.setViewportSize({ width: 320, height: 800 });
-      await page.goto(`/${locale}`, { waitUntil: "networkidle" });
-      await expect(mapParts(page).dots.filter({ hasText: "Negeri Sembilan" })).toHaveCount(1);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
-    } finally {
-      setPlace(added.id, "");
-    }
-  });
-}

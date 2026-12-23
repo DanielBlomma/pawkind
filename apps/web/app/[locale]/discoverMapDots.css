@@ -93,7 +93,7 @@
 }
 
 /* At the smallest phone widths a long label (Negeri Sembilan with Larger text) wraps, so the page gets no horizontal scroll. */
-@media (max-width: 352px) {
+@media (max-width: 360px) {
   .map-label {
     width: max-content;
     max-width: 100px;
