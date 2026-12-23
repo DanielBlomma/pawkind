@@ -70,9 +70,14 @@ one marigold accent, a big bold sans headline and large animal photos. Each sect
 - Fonts (B-92, from the artifact): Inter for the text, Outfit for the headings and the brand, JetBrains Mono for small
   labels (tokens `--pk-font-family`, `--pk-font-display`, `--pk-font-mono`). All are SIL Open Font License 1.1. The
   app hosts the latin and latin-ext subsets in `apps/web/app/fonts/`, with the licences. The system font is the
-  fallback. Each page uses them as Discover does (B-78): Outfit for the headings h1 to h4, JetBrains Mono for the
-  small labels (the Demo, campaign, shelter status and moderator labels) and Inter for the other text. The
-  labels of Discover keep the Inter of the artifact.
+  fallback. Each page uses them as Discover does (B-78): Outfit for the headings h1 to h4, Inter for the Demo and
+  campaign labels (as on the Discover cards), JetBrains Mono for the shelter status and moderator labels, and Inter
+  for the other text.
+- The page look of the Discover cream list (B-78): a page wraps its content in the `Page` component of the design
+  system (`packages/design-system/src/page.tsx` and `page.css`). It gives the full-width cream surface (`pk-cream`),
+  the page spacing, the Discover card (`pk-card`), the pill buttons, pill fields and status messages with the card
+  radius. All rules are under `.pk-page`, so a page without `Page` does not change. The campaign page and the
+  donation flow use it; the other page groups follow in plan-b87-b78 tasks 4 to 6.
 - The header and the footer of each page are a port of the artifact header and the bottom row of its footer. Each
   link has a 44x44 CSS px target with the look of the artifact (#2808). The footer links to Help, Settings and the
   other language.

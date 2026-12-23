@@ -7,15 +7,9 @@
   border-radius: var(--pk-radius-pill);
   background: var(--pk-color-surface-raised);
   color: var(--pk-color-foreground);
-  font-family: var(--pk-font-mono);
+  font-family: var(--pk-font-family);
   font-size: var(--pk-font-size-small);
   /* A rem line height keeps the box a whole number of pixels, so the content below does not move by part of a pixel. */
   line-height: 1.5rem;
   font-weight: 800;
-}
-
-/* A page with the cream look (Page, B-78) uses the Inter labels of the Discover cards. */
-.pk-page .demo-label,
-.pk-page .campaign-label {
-  font-family: var(--pk-font-family);
 }

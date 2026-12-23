@@ -78,6 +78,11 @@
   background: none;
 }
 
+/* A legend starts at the same place as the other rows. */
+.pk-page .pk-legend {
+  padding-inline: 0;
+}
+
 /* Form fields: the pill shape and the thin border of the Discover chips. An error or a disabled field keeps its own border. */
 .pk-page .pk-input,
 .pk-page .pk-select {

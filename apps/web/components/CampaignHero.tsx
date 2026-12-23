@@ -7,7 +7,7 @@ import type { DetailView } from "../lib/publicCampaign";
 import { CampaignProgress } from "./CampaignProgress";
 import { CampaignLabels } from "./CampaignLabels";
 
-/** The top of the campaign page: the name and the labels, then a card with the image, the progress and the donate button. */
+/** The top of the campaign page: the name, then a card with the image, the labels, the progress and the donate button. */
 export function CampaignHero({ view: { campaign, animal, shelter, labels } }: { view: DetailView }) {
   const t = useTranslations();
   const locale = useLocale() as Locale;
@@ -15,20 +15,21 @@ export function CampaignHero({ view: { campaign, animal, shelter, labels } }: { 
   return (
     <>
       <h1>{campaign.name[locale]}</h1>
-      <div className="card-labels">
-        <CampaignLabels labels={labels} />
-        <p className="demo-label">{t("Campaign.demoLabel")}</p>
-      </div>
+      {/* B-71: the labels are directly under the name. The image is in the photo area of a Discover card. */}
+      <CampaignLabels labels={labels} />
+      <p className="demo-label">{t("Campaign.demoLabel")}</p>
       <div className="pk-card">
-        <Image
-          className="campaign-image"
-          src={animal.image}
-          alt={t("Campaign.imageAlt", { species: animal.species, animal: animal.name })}
-          width={640}
-          height={360}
-          unoptimized
-          priority
-        />
+        <div className="card-photo">
+          <Image
+            className="campaign-image"
+            src={animal.image}
+            alt={t("Campaign.imageAlt", { species: animal.species, animal: animal.name })}
+            width={640}
+            height={360}
+            unoptimized
+            priority
+          />
+        </div>
         <p>{t("Browse.animalAt", { animal: animal.name, shelter: shelter.name, location })}</p>
         <div className="campaign-progress">
           <CampaignProgress campaign={campaign} />

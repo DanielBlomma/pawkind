@@ -140,16 +140,27 @@
   background: var(--pk-color-bar-fill);
 }
 
-/* The image fills the top of the hero card, as the photo area of a Discover card. */
-.pk-page .pk-card > .campaign-image:first-child {
-  width: calc(100% + 2 * var(--pk-space-4));
-  max-width: none;
-  margin: calc(-1 * var(--pk-space-4)) calc(-1 * var(--pk-space-4)) var(--pk-space-3);
-  border-radius: var(--pk-radius-xl) var(--pk-radius-xl) 0 0;
+/* The photo area (card-photo of discoverCards.css) fills the top of the hero card, as on a Discover card. */
+.pk-page .pk-card > .card-photo:first-child {
+  margin: calc(-1 * var(--pk-space-4)) calc(-1 * var(--pk-space-4)) var(--pk-space-4);
 }
 
-.pk-page .card-labels {
-  margin-block: var(--pk-space-3);
+.pk-page .card-photo .campaign-image {
+  width: 80%;
+  margin-block: auto;
+  border-radius: 0;
+}
+
+/* The labels and the Demo mark are in one row with white pills, as on a Discover card. */
+.pk-page h1 + .campaign-labels {
+  display: inline-flex;
+  margin-inline-end: var(--pk-space-2);
+  vertical-align: top;
+}
+
+.pk-page h1 ~ .campaign-labels .campaign-label,
+.pk-page h1 ~ .demo-label {
+  background: var(--pk-color-surface-raised);
 }
 
 /* The updates in a card have space between them and no lines, as the Discover cards. Report keeps a thin line. */
