@@ -1,14 +1,13 @@
 import { expect, type Page } from "@playwright/test";
 
-import { fill, texts, type Loc, type PageData } from "../b75/shelter";
+import { type Loc, type PageData } from "../b75/shelter";
+import { eyebrow } from "./eyebrow";
 
 /** The hero of the page: name, place, about text, and the shelter photo of the API that the browser can show. */
 export async function expectHero(page: Page, locale: Loc, data: PageData) {
-  const t = texts[locale];
   const main = page.getByRole("main");
   await expect(main.getByRole("heading", { level: 1 })).toHaveText(data.name);
-  const place = t.Locations[data.place as keyof typeof t.Locations];
-  await expect(main.locator(".shelter-eyebrow")).toHaveText(fill(t.ShelterPage.eyebrow, { place }));
+  await expect(main.locator(".shelter-eyebrow")).toHaveText(eyebrow(locale, data.place));
   await expect(main.locator(".shelter-about")).toHaveText(data.about ?? "");
   const photo = main.locator(".shelter-hero-photo");
   await expect(photo).toHaveCSS("background-image", `url("${new URL(data.photo ?? "", page.url()).href}")`);
