@@ -9,9 +9,10 @@ import { checked, tabTo } from "./steps";
 
 const made = campaigns("in_review", "in_review");
 
-/** B-26 in en and ms: a rejection with the keyboard only; the errors, the result and the history pass axe in each theme. */
+/** B-26 en, ms: a keyboard rejection; errors, result and history pass axe in each theme. 90 s: a full run fills the queue. */
 for (const [index, locale] of locales.entries()) {
   test(`${locale}: a keyboard rejection; the error states and the history pass axe`, async ({ page }) => {
+    test.setTimeout(90_000);
     const m = texts[locale].Moderation;
     const { slug, name: en } = made[index];
     const name = locale === "ms" ? `${en} (ms)` : en;
@@ -35,8 +36,7 @@ for (const [index, locale] of locales.entries()) {
     await tabTo(page, item.reject);
     await page.keyboard.press("Enter");
     await expect(item.item).toHaveCount(0);
-    const done = m.done.campaign.reject.replace("{name}", name);
-    await expect(page.getByRole("status").getByText(done)).toBeFocused();
+    await expect(page.getByRole("status").getByText(m.done.campaign.reject.replace("{name}", name))).toBeFocused();
     await page.keyboard.press("Tab");
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(`/${locale}/moderation/campaigns/${slug}`);
