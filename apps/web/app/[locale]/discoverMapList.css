@@ -1,0 +1,179 @@
+/* The numbered list of the shelters, the "Now showing" card and the error state of the map chapter (B-75). */
+.map-side {
+  display: flex;
+  flex: 1 1 25rem;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.map-rows,
+.map-entries {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.map-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+  min-height: 4rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--pk-color-how-line);
+  border-radius: 0.75rem;
+  background: transparent;
+  color: var(--pk-color-foreground);
+  font: inherit;
+  cursor: pointer;
+}
+
+.map-row[aria-pressed="true"] {
+  border-color: var(--pk-color-accent);
+  background: var(--map-row-on);
+}
+
+.map-row-number {
+  width: 1.75rem;
+  color: var(--pk-color-accent);
+  font-family: var(--pk-font-mono);
+  font-size: 0.75rem;
+}
+
+.map-row-text {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+}
+
+.map-row-name,
+.map-row-place {
+  display: block;
+}
+
+.map-row-name {
+  font-family: var(--pk-font-display);
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.map-row-place {
+  margin-top: 0.25rem;
+  color: var(--pk-color-dim);
+  font-family: var(--pk-font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.1em;
+}
+
+.map-row-count {
+  color: var(--pk-color-story-text);
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+
+.map-card {
+  flex: 1;
+  margin-top: 0.75rem;
+  padding: 1.75rem;
+  border-radius: 1rem;
+  background: var(--pk-color-shelter-card);
+}
+
+.discover-map .map-card-label {
+  margin-bottom: 0.375rem;
+  color: var(--pk-color-accent);
+  font-family: var(--pk-font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.discover-map .map-card-name {
+  margin-bottom: 1.25rem;
+  font-family: var(--pk-font-display);
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.map-entries {
+  gap: 1.125rem;
+}
+
+.discover-map .map-entry-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+  font-size: 0.9375rem;
+}
+
+.map-entry-title {
+  font-weight: 600;
+}
+
+.map-entry-percent {
+  color: var(--pk-color-accent);
+  font-family: var(--pk-font-mono);
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+
+.map-entry-bar {
+  height: 5px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: var(--map-track);
+}
+
+.map-entry-bar > div {
+  height: 100%;
+  border-radius: 99px;
+  background: var(--pk-color-accent);
+}
+
+.discover-map .map-entry-amount {
+  margin-top: 0.375rem;
+  color: var(--pk-color-foreground-muted);
+  font-size: 0.8125rem;
+}
+
+/* The link is a 44 px target, but its negative margin keeps the place of the artifact text. */
+.map-card-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  margin: calc(1.625rem - (2.75rem - 1lh) / 2) 0 calc((1lh - 2.75rem) / 2);
+  color: var(--pk-color-accent);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.map-error {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+[data-theme="high-contrast"] .discover-map {
+  --map-surface: #fff;
+  --map-edge: var(--pk-color-border);
+  --map-grid: #ccc;
+  --map-neighbour: #e0e0e0;
+  --map-land: #fff;
+  --map-coast: var(--pk-color-border);
+  --map-muted: var(--pk-color-foreground-muted);
+  --map-label: #fff;
+  --map-row-on: #fff;
+  --map-track: var(--pk-color-border);
+}
+
+[data-theme="high-contrast"] .map-label {
+  border: 1px solid var(--pk-color-border);
+}
