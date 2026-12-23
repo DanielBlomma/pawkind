@@ -21,10 +21,10 @@ for (const locale of locales) {
       await page.goto(`/${locale}${path}`);
       await expect(page.locator("main h1")).toBeVisible();
       await page.evaluate(() => document.fonts.ready);
-      expect(differences(await page.evaluate(looks, "main"), ref)).toEqual([]);
-      expect(await page.evaluate(oldFontUses)).toEqual([]);
       if (path === "/campaigns/milo-vaccines") await proof(page, locale === "en" ? "k2" : "k2-ms");
       if (path === "/help") await proof(page, locale === "en" ? "k1" : "k1-ms");
+      expect(differences(await page.evaluate(looks, "main"), ref)).toEqual([]);
+      expect(await page.evaluate(oldFontUses)).toEqual([]);
     });
   }
 }
