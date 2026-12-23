@@ -10,15 +10,16 @@ import { expectNoApprove, expectNoRejected, intro } from "./checks";
 /** The waiting status box, no button, no rejected status, then the B-64 intro (#3076). */
 async function expectWaiting(page: Page, locale: Loc) {
   const { Shelter: s, DraftEditor: d } = texts[locale];
-  await expect(page.getByRole("main").getByRole("status").filter({ hasText: s.waiting })).toContainText(s.waitingText);
+  await expect.soft(page.getByRole("main").getByRole("status").filter({ hasText: s.waiting })).toContainText(s.waitingText);
   await expectNoApprove(page);
   await expectNoRejected(page);
-  await expect(intro(page)).toHaveText(d.previewIntroWaiting);
+  await expect.soft(intro(page)).toHaveText(d.previewIntroWaiting);
 }
 
 /** B-65 K4: a shelter that waits for review keeps the waiting status in the preview, and has no button. */
 for (const width of widths) for (const locale of locales) {
   test(`b65t ${locale}, ${width}: the preview of a waiting shelter, also after Back to edit`, async ({ page }) => {
+    test.setTimeout(180_000); // Soft checks wait 5 s each when they fail; the test must reach all of them.
     await page.setViewportSize({ width, height: 900 });
     await signUpWith(page, newShelter(), locale);
     await expect(page).toHaveURL(`/${locale}/shelters`);

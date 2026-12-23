@@ -11,7 +11,7 @@ export async function expectNoWaiting(page: Page) {
   for (const loc of locales) {
     const { Shelter: s, DraftEditor: d } = texts[loc];
     for (const text of [s.waiting, s.waitingText, d.previewIntroWaiting, d.publishAfterApproval]) {
-      await expect(body).not.toContainText(text);
+      await expect.soft(body).not.toContainText(text);
     }
   }
 }
@@ -19,7 +19,7 @@ export async function expectNoWaiting(page: Page) {
 /** The page has no Approve and publish button, in en or in ms. */
 export async function expectNoApprove(page: Page) {
   for (const loc of locales) {
-    await expect(page.getByRole("button", { name: texts[loc].DraftEditor.approve })).toHaveCount(0);
+    await expect.soft(page.getByRole("button", { name: texts[loc].DraftEditor.approve })).toHaveCount(0);
   }
 }
 
@@ -27,7 +27,7 @@ export async function expectNoApprove(page: Page) {
 export async function expectNoRejected(page: Page) {
   const body = page.locator("body");
   for (const loc of locales) {
-    await expect(body).not.toContainText(texts[loc].Shelter.rejected);
-    await expect(body).not.toContainText(texts[loc].Shelter.rejectedText);
+    await expect.soft(body).not.toContainText(texts[loc].Shelter.rejected);
+    await expect.soft(body).not.toContainText(texts[loc].Shelter.rejectedText);
   }
 }

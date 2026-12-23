@@ -14,6 +14,7 @@ const reason = "The registration number is not valid.";
 for (const width of widths) for (const locale of locales) {
   test(`b65t ${locale}, ${width}: the preview of a rejected shelter, also after Back to edit and a language change`, async ({ page, request }) => {
     const other = locale === "en" ? "ms" : "en";
+    test.setTimeout(180_000); // Soft checks wait 5 s each when they fail; the test must reach all of them.
     await page.setViewportSize({ width, height: 900 });
     await rejectedShelter(page, request, locale, reason);
     await draftPreview(page, locale);

@@ -8,15 +8,15 @@ export async function expectRejected(page: Page, locale: Loc, reason: string | n
   const { Shelter: s, DraftEditor: d } = texts[locale];
   const main = page.getByRole("main");
   const alert = main.getByRole("alert");
-  await expect(main.getByRole("heading", { level: 1 })).toHaveText(d.previewTitle);
-  await expect(intro(page)).toHaveText(d.previewIntroOnly);
-  await expect(alert).toHaveCount(1);
-  await expect(alert).toContainText(s.rejected);
-  await expect(alert.getByText(s.rejectedText, { exact: true })).toBeVisible();
+  await expect.soft(main.getByRole("heading", { level: 1 })).toHaveText(d.previewTitle);
+  await expect.soft(intro(page)).toHaveText(d.previewIntroOnly);
+  await expect.soft(alert).toHaveCount(1);
+  await expect.soft(alert).toContainText(s.rejected);
+  await expect.soft(alert.getByText(s.rejectedText, { exact: true })).toBeVisible();
   const line = alert.locator(".moderation-text");
   const label = s.rejectedReason.replace("{reason}", "").trim();
-  if (reason) await expect(line).toHaveText(s.rejectedReason.replace("{reason}", reason));
-  else await expect(line).toHaveCount(0);
-  if (!reason) await expect(alert).not.toContainText(label);
-  for (const text of await alert.locator("p").allTextContents()) expect(text.trim()).not.toBe("");
+  if (reason) await expect.soft(line).toHaveText(s.rejectedReason.replace("{reason}", reason));
+  else await expect.soft(line).toHaveCount(0);
+  if (!reason) await expect.soft(alert).not.toContainText(label);
+  for (const text of await alert.locator("p").allTextContents()) expect.soft(text.trim()).not.toBe("");
 }
