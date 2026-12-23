@@ -231,6 +231,7 @@
     "confirming": "Confirming…",
     "confirmError": "We could not confirm the sponsorship, because this browser does not let the demo keep it. Try again.",
     "apiRejected": "We could not record this sponsorship. No money moved. Go back to the campaigns and try again.",
+    "apiTooMany": "Too many sponsorships in a short time. No money moved. Wait, and try again later.",
     "apiUnavailable": "We cannot reach the demo server now. No money moved. Try again, or go back to the campaigns.",
     "confirmationPageTitle": "Simulated sponsorship",
     "confirmationTitle": "Thank you for your sponsorship",
