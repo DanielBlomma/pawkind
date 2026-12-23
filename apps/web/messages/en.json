@@ -122,6 +122,7 @@
   "Campaign": {
     "demoLabel": "Demo",
     "imageAlt": "{species, select, cat {A demo drawing of a cat, not a photo of {animal}} dog {A demo drawing of a dog, not a photo of {animal}} other {A demo drawing, not a photo of {animal}}}",
+    "photoAlt": "A photo of {animal} from the shelter",
     "progress": "{raised} raised of {target} ({percent})",
     "donate": "Donate to {animal}",
     "purposeTitle": "What the money pays for",
@@ -375,6 +376,7 @@
   "DraftEditor": {
     "editTitle": "Edit the draft",
     "editIntro": "We wrote this draft from your facts. Check each part and change it. Nothing is public before you approve it.",
+    "editIntroOwn": "We wrote this draft from your facts. Check each part and change it. Nothing is public before the PawKind moderator approves it.",
     "suggestion": "Suggestion",
     "textTitle": "Campaign text",
     "parts": {

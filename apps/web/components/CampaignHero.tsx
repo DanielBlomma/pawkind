@@ -1,10 +1,10 @@
 import { useLocale, useTranslations } from "next-intl";
-import Image from "next/image";
 
 import { Link } from "../i18n/navigation";
 import type { Locale } from "../i18n/routing";
 import type { DetailView } from "../lib/publicCampaign";
 import { originalLang } from "../lib/translationState";
+import { CampaignImage } from "./CampaignImage";
 import { CampaignProgress } from "./CampaignProgress";
 import { CampaignLabels } from "./CampaignLabels";
 
@@ -21,15 +21,7 @@ export function CampaignHero({ view: { campaign, animal, shelter, labels } }: { 
       <p className="demo-label">{t("Campaign.demoLabel")}</p>
       <div className="pk-card">
         <div className="card-photo">
-          <Image
-            className="campaign-image"
-            src={animal.image}
-            alt={t("Campaign.imageAlt", { species: animal.species, animal: animal.name })}
-            width={640}
-            height={360}
-            unoptimized
-            priority
-          />
+          <CampaignImage animal={animal} />
         </div>
         <p>{t("Browse.animalAt", { animal: animal.name, shelter: shelter.name, location })}</p>
         <div className="campaign-progress">
