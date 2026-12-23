@@ -15,7 +15,9 @@ export function DonatePage({ view: { campaign, animal, shelter } }: { view: Camp
       <h1>{t("title", { animal: animal.name })}</h1>
       <p>{t("recipient", { campaign: campaign.name[locale], shelter: shelter.name })}</p>
       <SimulationNotice />
-      <DonationAmountForm campaignId={campaign.id} />
+      <div className="pk-card">
+        <DonationAmountForm campaignId={campaign.id} />
+      </div>
       <p>
         <Link href={`/campaigns/${campaign.id}`} className="pk-link campaign-text-link">
           {t("backToCampaign")}

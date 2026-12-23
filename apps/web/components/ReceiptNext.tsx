@@ -11,7 +11,7 @@ export function ReceiptNext({ view: { campaign, animal } }: { view: CampaignView
   const t = useTranslations("Donate");
   const locale = useLocale() as Locale;
   return (
-    <>
+    <div className="pk-card">
       <h2>{t("nextTitle")}</h2>
       <ul className="donate-next">
         <li>
@@ -27,6 +27,6 @@ export function ReceiptNext({ view: { campaign, animal } }: { view: CampaignView
           <ShareCampaign campaignId={campaign.id} campaignName={campaign.name[locale]} />
         </li>
       </ul>
-    </>
+    </div>
   );
 }

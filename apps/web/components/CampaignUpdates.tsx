@@ -17,7 +17,7 @@ export function CampaignUpdates({ campaignId, fixture }: { campaignId: string; f
   const stored = useSyncExternalStore(subscribe, readStoredUpdates, () => null);
   const updates = useMemo(() => updateList(fixture, parseUpdates(stored), campaignId), [fixture, stored, campaignId]);
   return (
-    <>
+    <div className="pk-card">
       <h2 id="updates">{t("updatesTitle")}</h2>
       {updates.length === 0 ? (
         <p>{t("noUpdates")}</p>
@@ -28,6 +28,6 @@ export function CampaignUpdates({ campaignId, fixture }: { campaignId: string; f
           ))}
         </ol>
       )}
-    </>
+    </div>
   );
 }

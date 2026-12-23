@@ -128,3 +128,19 @@
   margin-block: 0;
   font-weight: 700;
 }
+
+/* On a page with the cream look (Page, B-78), the bar is the thin bar of the Discover campaign cards. */
+.pk-page .campaign-bar {
+  height: 0.375rem;
+  border: 0;
+  background: var(--pk-color-bar-track);
+}
+
+.pk-page .campaign-bar-fill {
+  background: var(--pk-color-bar-fill);
+}
+
+/* Thin lines between the updates, as between the rows of a summary card. */
+.pk-page .campaign-updates > li {
+  border-block-start-width: 1px;
+}
