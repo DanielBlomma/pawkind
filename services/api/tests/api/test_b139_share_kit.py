@@ -40,7 +40,7 @@ def test_a_published_campaign_gets_its_6_texts(client: TestClient, engine: Engin
     assert (job.kind, job.node, job.state) == ("share_kit", "share_kit", "queued")
     assert job.max_attempts == 3
     assert job.idempotency_key == f"share_kit:{campaign_id}"
-    assert job.deadline_at - job.created_at == timedelta(seconds=30)
+    assert job.deadline_at - job.run_after == timedelta(seconds=30)
     facts = {"animal_name": "Milo", "species": "cat", "care_need": "an eye operation"}
     links = {locale: f"{WEB}/{locale}/campaigns/{campaign}" for locale in ("en", "ms")}
     assert job.data == {"locale": "en", "facts": {**facts, "target": 1200.0}, "links": links}

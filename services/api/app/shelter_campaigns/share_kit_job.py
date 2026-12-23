@@ -6,6 +6,7 @@ is one job for each campaign (share_kit_contract.idempotency_key), also after a 
 """
 
 import os
+from datetime import datetime
 from typing import Any
 from urllib.parse import quote
 
@@ -25,8 +26,10 @@ ENDED = ("failed", "timed_out")
 IN_PROGRESS = ("queued", "running")
 
 
-def failed() -> ColumnElement[bool]:
-    late = WorkflowRun.state.in_(IN_PROGRESS) & (WorkflowRun.deadline_at <= func.now())
+def failed(moment: Any) -> ColumnElement[bool]:
+    """moment: a fresh time of the database (clock_timestamp), not the start of the transaction,
+    because the request can wait for the lock of the campaign."""
+    late = WorkflowRun.state.in_(IN_PROGRESS) & (WorkflowRun.deadline_at <= moment)
     return or_(WorkflowRun.state.in_(ENDED), late)
 
 
@@ -78,6 +81,8 @@ def start(session: Session, campaign: Campaign, again: bool) -> None:
     that had the job before cannot change it any more. It gets MAX_ATTEMPTS new tries.
     """
     data = job_data(session, campaign)
+    # One time after the lock of the campaign, for the check of the deadline and the new deadline.
+    moment: datetime = session.execute(select(func.clock_timestamp())).scalar_one()
     new = insert(WorkflowRun).values(
         shelter_id=campaign.shelter_id,
         kind=contract.KIND,
@@ -86,23 +91,24 @@ def start(session: Session, campaign: Campaign, again: bool) -> None:
         node=contract.NODE,
         data=data,
         max_attempts=contract.MAX_ATTEMPTS,
-        deadline_at=func.now() + contract.DEADLINE,
+        run_after=moment,
+        deadline_at=moment + contract.DEADLINE,
     )
     session.execute(new.on_conflict_do_nothing(index_elements=["shelter_id", "idempotency_key"]))
     # Each job that did not fail: a job that ends during the wait must not give the old links.
-    old_links = ~failed() & (WorkflowRun.data["links"] != type_coerce(data["links"], JSONB))
+    old_links = ~failed(moment) & (WorkflowRun.data["links"] != type_coerce(data["links"], JSONB))
     queued = {
         "state": "queued",
         "node": contract.NODE,
         "data": data,
         "max_attempts": WorkflowRun.attempts + contract.MAX_ATTEMPTS,
-        "run_after": func.now(),
-        "deadline_at": func.now() + contract.DEADLINE,
+        "run_after": moment,
+        "deadline_at": moment + contract.DEADLINE,
         "locked_until": None,
         "finished_at": None,
         "error": None,
     }
-    rerun = or_(failed(), old_links) if again else old_links
+    rerun = or_(failed(moment), old_links) if again else old_links
     session.execute(update(WorkflowRun).where(same_job(campaign), rerun).values(queued))
     session.commit()
 
@@ -110,5 +116,6 @@ def start(session: Session, campaign: Campaign, again: bool) -> None:
 def job_of(session: Session, campaign: Campaign) -> tuple[WorkflowRun, bool, str]:
     """The job, True when it failed, and the status of the campaign, from one snapshot."""
     status = select(Campaign.status).where(Campaign.id == campaign.id).scalar_subquery()
-    row = session.execute(select(WorkflowRun, failed(), status).where(same_job(campaign))).one()
+    query = select(WorkflowRun, failed(func.clock_timestamp()), status).where(same_job(campaign))
+    row = session.execute(query).one()
     return row[0], bool(row[1]), str(row[2])

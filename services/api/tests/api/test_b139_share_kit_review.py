@@ -4,13 +4,17 @@ old links runs again with the new links."""
 
 import threading
 import time
+from collections.abc import Callable
+from datetime import timedelta
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import Engine, text
+from httpx2 import Response
+from sqlalchemy import Engine, func, text
 
 from app.auth.scope import DEMO_SHELTER
 from app.shelter_campaigns import drafts
+from app.shelter_campaigns import share_kit_contract as contract
 from tests.api.login import client_of
 from tests.api.share_kit import WEB, jobs, published, retry, set_job, set_status, share_kit, texts
 from tests.api.shelter_campaigns import create, publish
@@ -137,3 +141,46 @@ def test_a_failed_job_with_old_links_waits_for_the_try_again(
         "queued",
         f"https://new.example/en/campaigns/{campaign}",
     )
+
+
+def after_a_lock(engine: Engine, campaign: str, call: Callable[[], Response]) -> Response:
+    """The call, while the moderator holds the campaign row for 1.1 seconds."""
+    with engine.connect() as moderator:
+        lock = "SELECT id FROM campaigns WHERE slug = :slug FOR UPDATE"
+        moderator.execute(text(lock), {"slug": campaign})
+        result: list[Response] = []
+        request = threading.Thread(target=lambda: result.append(call()))
+        request.start()
+        time.sleep(1.1)
+        moderator.commit()
+        request.join()
+    return result[0]
+
+
+@pytest.mark.parametrize("again", [False, True])
+def test_a_new_job_after_a_wait_for_the_lock_gets_its_full_deadline(
+    client: TestClient, engine: Engine, monkeypatch: pytest.MonkeyPatch, again: bool
+) -> None:
+    staff, campaign = published(client, engine)
+    monkeypatch.setattr(contract, "DEADLINE", timedelta(seconds=1))
+    call = retry if again else share_kit
+
+    response = after_a_lock(engine, campaign, lambda: call(staff, campaign))
+    assert response.json() == {"state": "in_progress", "texts": None}
+    [job] = jobs(engine)
+    assert job.deadline_at - job.run_after == timedelta(seconds=1)
+
+
+def test_a_read_after_a_wait_for_the_lock_does_not_restart_a_late_job(
+    client: TestClient, engine: Engine, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    staff, campaign = published(client, engine)
+    share_kit(staff, campaign)
+    set_job(engine, deadline_at=func.now() + timedelta(seconds=1))
+    [before] = jobs(engine)
+    monkeypatch.setenv("WEB_URL", "https://new.example")
+
+    response = after_a_lock(engine, campaign, lambda: share_kit(staff, campaign))
+    assert response.json() == {"state": "failed", "texts": None}
+    [job] = jobs(engine)
+    assert (job.state, job.deadline_at, job.data) == ("queued", before.deadline_at, before.data)
