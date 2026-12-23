@@ -7,9 +7,9 @@ import { demoShelterId } from "./shelterDashboard";
  * goes back to href, its links keep query, and its new campaigns use draftsKey, so two shelters never share a draft.
  * canPublish is true only for an approved shelter (B-62). review is the review status of the own shelter, and null for
  * the demo (B-26). api is true only for an approved own shelter: it saves its campaigns in the API (B-22, #2715). The
- * demo and a shelter that is not approved keep the new campaigns in the browser tab.
+ * demo and a shelter that is not approved keep the new campaigns in the browser tab. review gives the place (B-66).
  */
-export type Review = Pick<Account, "shelter_status" | "shelter_reason">;
+export type Review = Pick<Account, "shelter_status" | "shelter_reason" | "shelter_place">;
 
 export interface Dashboard {
   href: "/shelters" | "/shelters/demo";

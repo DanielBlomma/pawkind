@@ -15,7 +15,7 @@ import { messages, renderIn } from "../new-campaign/helpers";
 beforeEach(() => sessionStorage.clear());
 afterEach(cleanup);
 
-const rejected = ownDashboard("happy-tails-3f9a1c", { shelter_status: "rejected", shelter_reason: "No number." });
+const rejected = ownDashboard("happy-tails-3f9a1c", { shelter_status: "rejected", shelter_reason: "No number.", shelter_place: null });
 
 /** B-65 (#2662): a rejected shelter sees its rejected status in the campaign preview, not the waiting text. */
 test.each(["en", "ms"] as const)("in %s, the preview of a rejected shelter shows the rejected status", (locale) => {

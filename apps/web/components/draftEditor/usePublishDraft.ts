@@ -5,14 +5,11 @@ import type { DraftParts } from "../../lib/draftParts";
 import { publishNewCampaign } from "../../lib/publishCampaign";
 import { useDashboard } from "../DashboardContext";
 
-/** A draft of the API: Approve and publish sends the revision of the preview (B-22, useOwnSync). */
-export type OwnPublish = { publish: () => Promise<boolean>; busy: boolean };
-
 /**
  * Approve and publish of a demo draft: keeps the text and the status in the tab, then opens the dashboard. A double
- * click publishes once. With own, the button uses the publish of the API, and the dashboard opens after it.
+ * click publishes once. A draft of the API uses "Send to the moderator" (OwnSend).
  */
-export function usePublishDraft(id: string, parts: DraftParts, own?: OwnPublish) {
+export function usePublishDraft(id: string, parts: DraftParts) {
   const router = useRouter();
   const dashboard = useDashboard();
   // A ref, because two fast clicks come before React renders again. It stays set until the dashboard opens.
@@ -20,7 +17,7 @@ export function usePublishDraft(id: string, parts: DraftParts, own?: OwnPublish)
   const [publishingNow, setPublishingNow] = useState(false);
   const [failed, setFailed] = useState(false);
 
-  function publishInTab() {
+  function publish() {
     if (publishing.current) return;
     publishing.current = true;
     setPublishingNow(true);
@@ -36,10 +33,5 @@ export function usePublishDraft(id: string, parts: DraftParts, own?: OwnPublish)
     router.push(dashboard.href);
   }
 
-  async function publishInApi(publish: () => Promise<boolean>) {
-    if (await publish()) router.push(dashboard.href);
-  }
-
-  if (own) return { publish: () => publishInApi(own.publish), publishingNow: own.busy, failed: false };
-  return { publish: publishInTab, publishingNow, failed };
+  return { publish, publishingNow, failed };
 }

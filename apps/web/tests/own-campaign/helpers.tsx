@@ -9,7 +9,7 @@ import { messages, renderIn } from "../new-campaign/helpers";
 export { messages };
 
 /** The dashboard of an approved own shelter: it saves in the API (B-22). */
-export const approved = ownDashboard("happy-tails-1a2b3c", { shelter_status: "approved", shelter_reason: null });
+export const approved = ownDashboard("happy-tails-1a2b3c", { shelter_status: "approved", shelter_reason: null, shelter_place: null });
 
 /** A draft of the API with revision 1 of the template (en). */
 export const bobbyDraft: OwnCampaign = {

@@ -15,7 +15,7 @@ test.each([
   ["en", "rejected", "No vet <b>x</b>", en.Shelter.rejected],
   ["ms", "rejected", "No vet <b>x</b>", ms.Shelter.rejected],
 ] as const)("in %s, the status %s shows as text", (locale, status, reason, title) => {
-  const { container } = renderIn(locale, <ReviewStatus review={{ shelter_status: status, shelter_reason: reason }} />);
+  const { container } = renderIn(locale, <ReviewStatus review={{ shelter_status: status, shelter_reason: reason, shelter_place: null }} />);
   expect(container.querySelector(".pk-status__title")?.textContent).toBe(title);
   expect(container.querySelector("svg[data-icon]")).not.toBeNull();
   if (reason) expect(screen.getByText(`${locale === "en" ? "Reason" : "Sebab"}: ${reason}`)).toBeTruthy();

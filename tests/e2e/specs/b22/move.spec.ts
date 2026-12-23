@@ -7,6 +7,7 @@ import { approve, waitingIdOf } from "../b62t/review";
 import { newShelter, signUpWith } from "../b62/signup";
 import { auditEvents } from "./db";
 import { cardOf, previewTitle } from "./editor";
+import { sendButton } from "./send";
 
 const t = texts.en;
 
@@ -26,7 +27,7 @@ test("a draft of the waiting time goes to the API on Preview after the approval,
   const id = new URL(page.url()).pathname.split("/").at(-1) as string;
   expect(await page.evaluate(() => Object.values(sessionStorage))).toEqual(["[]"]);
 
-  await main.getByRole("button", { name: t.DraftEditor.approve }).click();
+  await (await sendButton(page)).click();
   await expect(page).toHaveURL("/en/shelters");
   await expect(cardOf(page, "Help Luna: Eye surgery")).toContainText(t.Shelter.status.inReview);
   await expect(lunaCard(page)).toHaveCount(0);

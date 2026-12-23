@@ -28,6 +28,6 @@ for (const wait of [0, 7]) {
     await expect(main.getByLabel(t.DraftEditor.parts.title)).toHaveValue(/^Help /);
     await expect(main.getByText(luna.care).first()).toBeVisible();
     await main.getByRole("button", { name: t.DraftEditor.preview }).click();
-    await expect(main.getByRole("button", { name: t.DraftEditor.approve })).toBeVisible();
+    await expect(main.getByRole("button", { name: t.DraftEditor.send })).toBeVisible();
   });
 }

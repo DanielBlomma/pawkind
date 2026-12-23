@@ -6,6 +6,7 @@
 !pnpm-workspace.yaml
 !apps/web
 !packages/design-system
+!services/api/app/places.json
 **/node_modules
 **/.next
 **/.env*

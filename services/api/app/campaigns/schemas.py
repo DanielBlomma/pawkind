@@ -5,10 +5,12 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict
 
+from app.places import Place
+
 # The same values as apps/web/lib/demoTypes.ts.
 Locale = Literal["en", "ms"]
 Species = Literal["cat", "dog"]
-Location = Literal["kuala-lumpur", "selangor", "penang", "johor"]
+Location = Place  # One of app/places.json.
 Cause = Literal["medical", "food", "sterilisation", "rescue"]
 
 
@@ -53,6 +55,13 @@ class CampaignCard(Strict):
     published_at: datetime
     animal: AnimalOut
     shelter: ShelterOut
+    # The language of the original text of an editor campaign (B-66; the card
+    # and the page give the lang of the text), or null for a seed campaign
+    # with its text in each language.
+    original_locale: Locale | None
+    # True when the text in the other language is the automatic translation (#3242). False: the
+    # text in the other language is the original text, because the translation failed or waits.
+    translated: bool
 
 
 class UpdateOut(Strict):

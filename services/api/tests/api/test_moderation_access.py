@@ -61,4 +61,6 @@ def test_only_the_moderator_gets_access(
     assert state(engine) == before
     # The same request of the moderator works, so the refusals above are of the role.
     moderator = moderator_of(client, engine)
-    assert moderator.request(method, url, json={"reason": REASON}).status_code in (200, 204)
+    # A campaign approval takes the type of help (B-66), not a reason.
+    body = {"cause": "medical"} if path.endswith("{campaign_id}/approve") else {"reason": REASON}
+    assert moderator.request(method, url, json=body).status_code in (200, 204)

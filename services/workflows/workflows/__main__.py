@@ -5,9 +5,10 @@ from sqlalchemy import create_engine
 
 from workflows.demo import DEMO
 from workflows.drafts.workflow import DRAFT
+from workflows.translations.workflow import TRANSLATION
 from workflows.worker import Worker
 
-WORKFLOWS = {DEMO.kind: DEMO, DRAFT.kind: DRAFT}
+WORKFLOWS = {DEMO.kind: DEMO, DRAFT.kind: DRAFT, TRANSLATION.kind: TRANSLATION}
 
 if __name__ == "__main__":
     print("The worker runs. Push Ctrl+C to stop it.", flush=True)

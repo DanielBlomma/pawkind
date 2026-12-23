@@ -15,7 +15,7 @@ import { messages, renderIn } from "../new-campaign/helpers";
 beforeEach(() => sessionStorage.clear());
 afterEach(cleanup);
 
-const waiting = ownDashboard("happy-tails-3f9a1c", { shelter_status: "waiting_for_review", shelter_reason: null });
+const waiting = ownDashboard("happy-tails-3f9a1c", { shelter_status: "waiting_for_review", shelter_reason: null, shelter_place: null });
 
 test("the preview of a waiting shelter has no Approve and publish, and says why", () => {
   const t = messages.en.DraftEditor;
