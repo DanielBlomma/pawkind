@@ -71,3 +71,16 @@ def add_photo(client: TestClient, campaign: str, shelter: str = SHELTER) -> str:
     response = client.post(path(campaign, shelter, "/photos"), files=files)
     assert response.status_code == 201, response.text
     return str(response.json()["id"])
+
+
+def end_translation(engine: Engine, campaign: str, state: str = "succeeded", **data: Any) -> None:
+    """End the translation job of the campaign (B-66), as the worker does. No worker runs in the
+    API tests. Without data, the translation failed as with no model ("unavailable").
+    """
+    record = data or {"parts": None, "error": "unavailable"}
+    with Session(engine) as session, session.begin():
+        found = session.scalars(select(Campaign).where(Campaign.slug == campaign)).one()
+        key = f"campaign_translation:{found.id}"
+        job = session.scalars(select(WorkflowRun).where(WorkflowRun.idempotency_key == key)).one()
+        job.state = state
+        job.data = {**job.data, "translation": record}

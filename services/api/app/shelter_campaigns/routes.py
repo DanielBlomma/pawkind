@@ -16,7 +16,7 @@ from app.auth.scope import CurrentMe, ShelterScope
 from app.campaigns.schemas import ErrorOut
 from app.db.models import Campaign, CampaignRevision, Member
 from app.db.session import get_session
-from app.shelter_campaigns import queries
+from app.shelter_campaigns import queries, translations
 from app.shelter_campaigns.schemas import (
     EditIn,
     IncompleteOut,
@@ -179,9 +179,12 @@ def publish_campaign(
         return JSONResponse(status_code=422, content=refusal.model_dump())
     campaign.status = "in_review"
     queries.audit(session, member, "campaign.publish", last)
+    translations.start(session, campaign, last)
     session.flush()
     result = out(campaign, last)
     session.commit()
+    # The worker on Cloud Run gets CPU time for the translation during this wait (B-81).
+    translations.wait_for(session, campaign)
     return result
 
 

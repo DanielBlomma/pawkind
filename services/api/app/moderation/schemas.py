@@ -8,7 +8,8 @@ from typing import Annotated, Literal
 
 from pydantic import StringConstraints, field_validator
 
-from app.campaigns.schemas import Cause, Strict
+from app.campaigns.schemas import Cause, Locale, Strict
+from app.shelter_campaigns.translations import TranslationOut
 
 ReportReason = Literal["duplicate", "photo_not_own", "wrong_facts", "other"]
 Text500 = Annotated[str, StringConstraints(strip_whitespace=True, max_length=500)]
@@ -100,6 +101,11 @@ class QueueCampaign(Strict):
 
     id: str  # The slug of the campaign.
     status: str
+    # The language of the original text of an editor campaign (B-66), or null for a seed campaign.
+    locale: Locale | None
+    # The automatic translation to the other language (B-66): null when the campaign has no
+    # translation job. name, purpose and story have the translation when the state is ready.
+    translation: TranslationOut | None
     name: dict[str, str]
     shelter: ShelterRef
     animal: AnimalRef

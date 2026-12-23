@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session
 from app.campaigns import queries
 from app.campaigns.schemas import CampaignDetail
 from app.db.models import AuditEvent, Campaign, CampaignReport, DecisionReason, Shelter
+from app.shelter_campaigns import translations
 
 Action = Literal["approve", "reject"]
 
@@ -24,6 +25,12 @@ class NotInQueue(Exception):
 
 class NoCause(Exception):
     """A campaign in review has no type of help, and the approval gives none (B-66)."""
+
+
+class TranslationPending(Exception):
+    """The translation of the campaign is in progress (B-66). The moderator must see the
+    translation or its failure before the approval.
+    """
 
 
 class Incomplete(Exception):
@@ -112,6 +119,8 @@ def decide_campaign(
         campaign.cause = cause or campaign.cause
         if campaign.cause is None:
             raise NoCause(slug)
+        if translations.is_pending(translations.of(session, campaign)):
+            raise TranslationPending(slug)
         campaign.published_at = session.scalar(select(func.now()))
         if not _complete(session, campaign):
             raise Incomplete(slug)

@@ -18,7 +18,9 @@ AI_PARTS = {"title": "Milo needs you", "story": "Meet Milo, a cat.", "need": "Fo
 
 def jobs(engine: Engine) -> list[WorkflowRun]:
     with Session(engine) as session:
-        return list(session.scalars(select(WorkflowRun)))
+        return list(
+            session.scalars(select(WorkflowRun).where(WorkflowRun.kind == "campaign_draft"))
+        )
 
 
 def set_job(engine: Engine, **values: Any) -> None:

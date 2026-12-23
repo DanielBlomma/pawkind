@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 from app.adoption import needs_extra_help
 from app.campaigns.schemas import Cause, Location, Species
 from app.db.models import Animal, Campaign, MediaAsset, ProgressUpdate, Shelter
+from app.shelter_campaigns.translation_contract import OTHER
 
 CardRow = Row[Campaign, Animal, Shelter, str]
 
@@ -90,6 +91,12 @@ def public_text(text: dict[str, str] | None) -> dict[str, str] | None:
     return both(text) if text else None
 
 
+def is_translated(campaign: Campaign) -> bool:
+    """True when an editor campaign has the automatic translation in the other language (B-66)."""
+    other = OTHER.get(campaign.locale or "")
+    return other is not None and other in (campaign.story or {})
+
+
 def source(text: dict[str, str]) -> str | None:
     """The language of an update that a shelter wrote in one language, else None."""
     return next(iter(text)) if len(text) == 1 else None
@@ -143,4 +150,6 @@ def detail_fields(session: Session, row: CardRow) -> dict[str, Any]:
         "verification": campaign.verification or approval_note(campaign),
         "story": public_text(campaign.story),
         "updates": updates,
+        "original_locale": campaign.locale,
+        "translated": is_translated(campaign),
     }

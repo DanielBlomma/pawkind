@@ -13,6 +13,7 @@ from app.db.session import get_session
 from app.moderation import decisions, queries
 from app.moderation.schemas import ApproveIn, HistoryEntry, Queue, RejectIn
 from app.moderation.scope import ModeratorOnly
+from app.shelter_campaigns import translations
 from app.shelter_campaigns.schemas import InvalidOut
 
 router = APIRouter(prefix="/moderation", tags=["moderation"])
@@ -38,6 +39,8 @@ def _decide(session: Session, decide: Callable[[], None]) -> None:
         raise HTTPException(status_code=409, detail="Not in the review queue") from None
     except decisions.NoCause:
         raise HTTPException(status_code=422, detail="Type of help required") from None
+    except decisions.TranslationPending:
+        raise HTTPException(status_code=409, detail="The translation is in progress") from None
     except decisions.Incomplete:
         raise HTTPException(status_code=409, detail="The campaign is not complete") from None
     session.commit()
@@ -46,7 +49,9 @@ def _decide(session: Session, decide: Callable[[], None]) -> None:
 @router.get("/queue", responses=ACCESS)
 def queue(moderator: ModeratorOnly, session: SessionDep) -> Queue:
     """The new shelters, the campaigns in review, the reported campaigns and the flagged
-    sessions, oldest first."""
+    sessions, oldest first. It waits a short time while a translation is in progress (B-66).
+    """
+    translations.wait_while(session, lambda: queries.translation_pending(session))
     return Queue.model_validate(
         {
             "shelters": queries.waiting_shelters(session),
@@ -74,6 +79,10 @@ def reject_shelter(
 
 APPROVE = {
     **DECISION,
+    409: {
+        "model": ErrorOut,
+        "description": "Not in the queue, not complete, or the translation is in progress.",
+    },
     422: {
         "model": ErrorOut | InvalidOut,
         "description": "No type of help for a campaign in review (B-66), or an invalid body.",

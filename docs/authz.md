@@ -224,6 +224,12 @@ A donor account is optional (#3113): a donation without login works as before (#
   campaign in review.
 - An approval of a campaign in review that does not have all the fields of a public campaign page
   gives 409 `The campaign is not complete`.
+- The queue gives `locale` and `translation` of each campaign (B-66): null for a campaign without
+  a translation job, else `{"state": "pending" | "ready" | "failed", "error": code or null}`. A job
+  after its deadline failed (`deadline`). An approval while the state is `pending` gives 409
+  `The translation is in progress`. After `ready` or `failed` the moderator can approve; after a
+  failure the public page shows the original text. The queue waits a maximum of 3 seconds while a
+  translation is pending (B-81).
 - A rejection needs `{"reason": "..."}` with 1 to 500 characters, without the spaces at the ends.
   Without a reason, the answer is 422 and nothing changes.
 - A decision for a record that is not in the queue gives 409 `Not in the review queue`. An unknown
@@ -272,6 +278,12 @@ API (#2715). The demo shelter without login keeps its campaigns in the browser t
 - The campaign keeps the language of its story (`locale`, `en` or `ms`). The name, the purpose
   and the story keep the text of the shelter. Until a campaign has the text in the other
   language (the translation, #3242), the public pages give the original text in each language.
+- The send starts one translation job (`campaign_translation`, services/workflows) in the same
+  transaction, and waits a maximum of 3 seconds for it (B-81). The worker adds the translation to
+  the name, the purpose and the story only when the fact check accepts it. Else the campaign keeps
+  only the original text, and the job records the failure. The public campaign page gives
+  `original_locale` (null for a seed campaign) and `translated` (true when the other language is
+  the translation).
 - After the approval of the moderator (B-26), the public `verification` of an editor campaign
   without a verification source is the note "The PawKind moderator approved this campaign.", and
   `verified` stays false. The public `animal.image` is the path of its first photo,
