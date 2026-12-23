@@ -6,6 +6,8 @@ synthetic numbers only.
 
 import hashlib
 import json
+import os
+import tempfile
 import urllib.request
 from collections.abc import Sequence
 from pathlib import Path
@@ -47,13 +49,19 @@ def ensure_pretrained(folder: Path) -> Path:
     if path.exists() and sha256_of(path) == PRETRAINED["sha256"]:
         return path
     path.parent.mkdir(parents=True, exist_ok=True)
-    partial = path.with_suffix(".partial")
-    repo, revision, name = PRETRAINED["onnx_repo"], PRETRAINED["revision"], PRETRAINED["onnx_file"]
-    urllib.request.urlretrieve(f"https://huggingface.co/{repo}/resolve/{revision}/{name}", partial)
-    if sha256_of(partial) != PRETRAINED["sha256"]:
-        partial.unlink()
-        raise ValueError("The downloaded ONNX file does not have the pinned SHA-256")
-    partial.replace(path)
+    # Each call has its own temporary file in the same folder, so the replace stays atomic.
+    descriptor, name = tempfile.mkstemp(dir=path.parent, prefix="dinov2-small.", suffix=".partial")
+    os.close(descriptor)
+    partial = Path(name)
+    repo, revision, file = PRETRAINED["onnx_repo"], PRETRAINED["revision"], PRETRAINED["onnx_file"]
+    url = f"https://huggingface.co/{repo}/resolve/{revision}/{file}"
+    try:
+        urllib.request.urlretrieve(url, partial)
+        if sha256_of(partial) != PRETRAINED["sha256"]:
+            raise ValueError("The downloaded ONNX file does not have the pinned SHA-256")
+        partial.replace(path)
+    finally:
+        partial.unlink(missing_ok=True)  # After the replace, the file is not there.
     return path
 
 
