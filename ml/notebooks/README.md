@@ -86,8 +86,8 @@ validation, 15 % held-out test), with the seed 2024. The validation set selects 
 the accuracy for cats and for dogs and the confusion counts. The goal is a test accuracy of at least
 95 %. The notebook writes the model file `ml/models/species-logreg-<version>.weights.json` (not in
 git) and `ml/models/species-manifest.json` (in git). The helpers are in `species_model.py`. The
-embeddings go to a cache file `ml/data/species-embeddings-*.npz`, so a second run takes about one
-minute. The first run takes about 20 minutes on a CPU.
+embeddings go to a cache file `ml/data/species-embeddings-*.npz`, so a second run takes less than
+one minute. The first run takes about 20 minutes on a CPU.
 
 ## The data and its rules
 
