@@ -10,12 +10,13 @@ import { messages, renderIn } from "../new-campaign/helpers";
 
 beforeEach(() => sessionStorage.clear());
 afterEach(cleanup);
-const own = ownDashboard("h", { shelter_status: "approved", shelter_reason: null, shelter_place: null });
+const own = (status: "approved" | "waiting_for_review") =>
+  ownDashboard("h", { shelter_status: status, shelter_reason: null, shelter_place: null });
 
 for (const locale of ["en", "ms"] as const) {
-  test(`${locale}: the own editor says that the moderator approves; the demo editor keeps its text`, () => {
+  test(`${locale}: an approved and a waiting shelter read that the moderator approves; the demo editor keeps its text`, () => {
     const t = messages[locale].DraftEditor;
-    for (const [dashboard, shown, hidden] of [[own, t.editIntroOwn, t.editIntro], [demoDashboard, t.editIntro, t.editIntroOwn]] as const) {
+    for (const [dashboard, shown, hidden] of [[own("approved"), t.editIntroOwn, t.editIntro], [own("waiting_for_review"), t.editIntroOwn, t.editIntro], [demoDashboard, t.editIntro, t.editIntroOwn]] as const) {
       const saved = saveNewCampaign(bobby, dashboard.draftsKey);
       renderIn(locale, <DashboardProvider value={dashboard}><DraftEditorPage id={saved.id} /></DashboardProvider>);
       expect([screen.queryAllByText(shown).length, screen.queryAllByText(hidden).length]).toEqual([1, 0]);
