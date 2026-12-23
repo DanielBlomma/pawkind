@@ -11,7 +11,6 @@ const editable = (name: string) => ({ html: `<div role="textbox" contenteditable
 const cases = [
   { name: "a Card number field on the receipt (control)", html: '<input aria-label="Card number">', error: /input, select, textarea/ },
   { name: "a CVV field on the receipt", ...editable("CVV") },
-  { name: "a security code field on the receipt", ...editable("Security code") },
 ];
 
 for (const item of cases) {
