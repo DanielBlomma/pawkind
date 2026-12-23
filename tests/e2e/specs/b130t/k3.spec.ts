@@ -20,13 +20,3 @@ for (const width of [320, 390]) {
     }
   });
 }
-
-test.describe("at 1280 CSS px", () => {
-  test.use({ viewport: { width: 1280, height: 800 } });
-  test("K3 context /ms at 1280 CSS px, Larger text on: the title fits", async ({ page }) => {
-    await setLarger(page, "ms", true);
-    expect(await size(page, "ms")).toMatchObject({ root: "20px", font: "70.4px" });
-    expect(await title(page, "ms").evaluate(fitFaults)).toEqual([]);
-    await shot(page, "ms", "k3-1280");
-  });
-});

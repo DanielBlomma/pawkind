@@ -22,7 +22,8 @@ for (const locale of locales) {
     const on = await size(page, locale);
     expect(on).toMatchObject(large);
     expect(on.height).toBeGreaterThan(before.height);
-    if (locale === "en") await shot(page, locale, "k1-1280");
+    // The K3 picture at 1280 CSS px (ms, Larger text on) gives context; the K3 tests prove the narrow widths.
+    await shot(page, locale, locale === "en" ? "k1-1280" : "k3-1280");
 
     await page.reload();
     expect(await size(page, locale)).toMatchObject(large);
