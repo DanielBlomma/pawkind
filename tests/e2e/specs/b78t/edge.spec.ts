@@ -21,6 +21,6 @@ test("ms, Larger text, 320 CSS px: a title of 1,000 characters fits the preview 
     await page.evaluate(() => document.fonts.ready);
     expect(await page.evaluate(sideScroll, title), path).toEqual([0, 0]);
     expect(differences(await page.evaluate(looks, "main"), ref), path).toEqual([]);
-    await proof(page, path.endsWith("demo") ? "k4-long-dashboard" : "k4-long-preview", [320]);
+    if (path.endsWith("demo")) await proof(page, "k4", [1280, 390, 320]);
   }
 });
