@@ -23,18 +23,19 @@
   gap: 1rem;
   width: 100%;
   min-height: 4rem;
-  padding: 1rem 1.25rem;
-  border: 1px solid var(--map-row);
+  padding: calc(1rem + 1px) calc(1.25rem + 1px);
+  border: 0;
   border-radius: 0.75rem;
   background: transparent;
+  box-shadow: inset 0 0 0 1px var(--map-row);
   color: var(--pk-color-foreground);
   font: inherit;
   cursor: pointer;
 }
 
 .map-row[aria-pressed="true"] {
-  border-color: var(--pk-color-accent);
-  background: var(--map-row-on);
+  --map-row: var(--pk-color-accent);
+  background: var(--pk-color-map-row-on);
 }
 
 .map-row-number {
@@ -160,20 +161,33 @@
   gap: 1rem;
 }
 
+/* High contrast: white map shapes with black lines, and real black borders. A selected row has a 2 px border. */
 [data-theme="high-contrast"] .discover-map {
-  --map-surface: #fff;
   --map-edge: var(--pk-color-border);
   --map-grid: #ccc;
   --map-neighbour: #e0e0e0;
   --map-land: #fff;
   --map-coast: var(--pk-color-border);
-  --map-muted: var(--pk-color-foreground-muted);
-  --map-label: #fff;
-  --map-row: var(--pk-color-border);
-  --map-row-on: #fff;
   --map-track: var(--pk-color-border);
+  box-shadow: none;
+  border-bottom: 1px solid var(--pk-color-border);
+  padding-bottom: 8.125rem;
 }
 
-[data-theme="high-contrast"] .map-label {
+[data-theme="high-contrast"] :is(.map-box, .map-row, .map-label) {
   border: 1px solid var(--pk-color-border);
+  box-shadow: none;
+}
+
+[data-theme="high-contrast"] .map-box {
+  padding: 1.5rem;
+}
+
+[data-theme="high-contrast"] .map-row {
+  padding: 1rem 1.25rem;
+}
+
+[data-theme="high-contrast"] .map-row[aria-pressed="true"] {
+  border-color: var(--pk-color-accent);
+  box-shadow: inset 0 0 0 1px var(--pk-color-accent);
 }

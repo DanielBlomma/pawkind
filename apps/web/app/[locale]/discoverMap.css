@@ -1,23 +1,22 @@
 /*
  * Chapter 03 of Discover (B-75), ported from the artifact (docs/design/artifact/source/Main.dc.html #map): the map,
  * the numbered list of the shelters and the "Now showing" card. Each transparent colour of the artifact is the opaque
- * colour that it shows (#2808). The map colours are local, and the high-contrast theme maps them at the end.
+ * colour that it shows (#2808). The colours of a text and its background are Discover tokens of the design system.
+ * The thin lines are decoration: inset shadows (not borders) in the default theme, real borders in high contrast.
+ * The local colours are decoration, and discoverMapList.css maps them for the high-contrast theme.
  */
 .discover-map {
-  --map-surface: #0a1f16;
   --map-edge: #1c2f26;
   /* The grid is decoration under the map, so it keeps the transparent colour of the artifact. */
   --map-grid: rgba(245, 239, 227, 0.05);
   --map-neighbour: #0e2a1f;
   --map-land: #164a37;
   --map-coast: #3b7a5c;
-  --map-muted: #7e978a;
-  --map-label: #0a2117;
   --map-row: #1f2c24;
-  --map-row-on: #182212;
   --map-track: #2c4e3f;
-  padding: 8.125rem clamp(1.25rem, 4vw, 3.5rem);
-  border-bottom: 1px solid #19281f;
+  --map-line: #19281f;
+  padding: 8.125rem clamp(1.25rem, 4vw, 3.5rem) calc(8.125rem + 1px);
+  box-shadow: inset 0 -1px 0 var(--map-line);
   background: var(--pk-color-surface);
   color: var(--pk-color-foreground);
   line-height: normal;
@@ -81,10 +80,10 @@
   flex: 1 1 30rem;
   min-width: 0;
   max-width: 38.75rem;
-  padding: 1.5rem;
-  border: 1px solid var(--map-edge);
+  padding: calc(1.5rem + 1px);
   border-radius: 0.5rem;
-  background: var(--map-surface);
+  background: var(--pk-color-map-surface);
+  box-shadow: inset 0 0 0 1px var(--map-edge);
 }
 
 .discover-map .map-head {
@@ -92,7 +91,7 @@
   justify-content: space-between;
   gap: 0.75rem;
   margin-bottom: 0.75rem;
-  color: var(--map-muted);
+  color: var(--pk-color-map-muted);
   font-family: var(--pk-font-mono);
   font-size: 0.6875rem;
   letter-spacing: 0.14em;
@@ -108,6 +107,9 @@
 .map-drawing {
   position: absolute;
   inset: 0;
+}
+
+.map-drawing svg {
   display: block;
   width: 100%;
   height: 100%;
@@ -136,13 +138,13 @@
 
 .map-border {
   fill: none;
-  stroke: var(--map-muted);
+  stroke: var(--pk-color-map-muted);
   stroke-width: 1;
   stroke-dasharray: 4 5;
 }
 
 .map-names {
-  fill: var(--map-muted);
+  fill: var(--pk-color-map-muted);
   font-family: var(--pk-font-mono);
   font-size: 11px;
   letter-spacing: 2px;

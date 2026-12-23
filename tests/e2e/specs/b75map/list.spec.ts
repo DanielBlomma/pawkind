@@ -29,7 +29,7 @@ for (const [locale, t] of Object.entries(expected)) {
     const { map, rows } = mapParts(page);
     const hero = page.locator(".hero-bar").getByRole("link", { name: t.hero });
     await expect(map.getByRole("heading", { level: 2 })).toHaveText(t.heading);
-    await expect(map.getByRole("img")).toHaveAccessibleName(t.map);
+    await expect(map.getByRole("group", { name: t.map })).toBeVisible();
     await expect(rows).toHaveCount(4);
     await expect(rows.first()).toHaveText(t.row.join(""));
     await expect(map.locator(".map-card-label")).toHaveText(t.card);

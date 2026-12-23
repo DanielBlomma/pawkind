@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import type { PublicView } from "../../lib/publicCampaign";
@@ -21,12 +22,13 @@ export function MapExplorer({ shelters, list }: Props) {
   const [selected, setSelected] = useState(() => firstSelected(rows));
   const shelter = rows.find(({ id }) => id === selected);
   const parts = { rows, selected, onSelect: setSelected };
+  const t = useTranslations("DiscoverMap");
   return (
     <div className="map-body">
       <div className="map-box">
         <MapHead />
-        <div className="map-frame">
-          <MapDrawing count={mapDots(rows).length} />
+        <div className="map-frame" role="group" aria-label={t("label", { count: mapDots(rows).length })}>
+          <MapDrawing />
           <MapDots {...parts} />
         </div>
       </div>

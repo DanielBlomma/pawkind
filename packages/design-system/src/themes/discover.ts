@@ -23,6 +23,10 @@ export const discoverColors = {
   sponsorLabel: "#4A3208", // The label of the card for sponsors.
   sponsorMuted: "#2E2208", // The text of the card for sponsors.
   cardPhoto: "#DCE6DF", // The photo area of a campaign card, in the cream section.
+  mapSurface: "#0A1F16", // The box of the shelter map (B-75).
+  mapMuted: "#7E978A", // The line above the map.
+  mapLabel: "#0A2117", // The label of a dot on the map.
+  mapRowOn: "#182212", // The selected shelter row.
 };
 
 export type DiscoverColor = keyof typeof discoverColors;
