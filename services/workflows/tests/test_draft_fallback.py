@@ -43,7 +43,7 @@ def test_no_model_gives_the_template_draft(engine: Engine, shelter: uuid.UUID) -
 def test_no_api_key_gives_the_template_draft(
     engine: Engine, shelter: uuid.UUID, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
     job = run_draft(engine, shelter, dict(TOOLS))
 
     draft = job.data["draft"]

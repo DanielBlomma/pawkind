@@ -9,7 +9,8 @@ from datetime import timedelta
 KIND = "campaign_draft"
 NODE = "draft"
 MAX_ATTEMPTS = 3
-# The model timeout is 20 seconds, so one try fits. The shelter waits a maximum of this time.
+# The model timeout is 5 seconds (TIMEOUT_SECONDS of the worker), so the tries fit.
+# The shelter waits a maximum of this time.
 DEADLINE = timedelta(seconds=30)
 
 

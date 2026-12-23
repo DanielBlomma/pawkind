@@ -90,11 +90,17 @@ is `data["draft"]`.
 - The template draft is `standard`, the template of the prototype (`make_draft` in
   `services/api/app/shelter_campaigns/template.py`). It also applies when the model fails
   (`failed`), times out (`timeout`) or is not available (`unavailable`, for example without
-  `OPENAI_API_KEY`).
-- `drafts/model.py` is the model interface. `drafts/openai.py` is the real client. It reads the
-  key from `OPENAI_API_KEY` at each call, and `DRAFT_MODEL` selects the model (default
-  `gpt-5.4-mini`). The cost limit of one request is `MAX_OUTPUT_TOKENS` and `TIMEOUT_SECONDS` (for the full
-  request, also a slow body).
+  `GEMINI_API_KEY`).
+- `drafts/model.py` is the model interface. `drafts/gemini.py` is the real client: the
+  `generateContent` API of Google Gemini. It reads the key from `GEMINI_API_KEY` at each call
+  and sends it only in the header `x-goog-api-key`. `DRAFT_MODEL` selects the model (default
+  `gemini-3.8-flash`). The client does not follow a redirect: a redirect gives the template draft
+  (`failed`). The cost limit of one request is `MAX_OUTPUT_TOKENS` (with the thought tokens of
+  the model) and `TIMEOUT_SECONDS` (for the full request, also a slow body).
+- The tests use a model stub or a local HTTP stub of the Gemini API, never the paid model. The
+  optional live check `tests/gemini_live.py` makes one real request for each language. Pytest
+  does not find it alone. Run it by its path with `GEMINI_API_KEY` set (see step 11 of
+  docs/deploy.md); without the key it skips.
 - `drafts/prompt.py` has the prompt and `PROMPT_VERSION`. Change the version with each change of
   the prompt, of the schema or of the templates.
 - The only tool on the allowlist is `draft_model`. The facts go to the model only as JSON data,
