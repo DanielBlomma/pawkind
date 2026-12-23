@@ -21,6 +21,7 @@ for (const locale of locales) {
           await page.setViewportSize({ width, height: 900 });
           await page.goto(`/${locale}${path}`, { waitUntil: "networkidle" });
           if (path.includes("edit")) await editControls(page, locale).add.click();
+          if (!path) await expect(page.locator("#map .map-dot").first()).toBeVisible();
           for (const theme of themes) {
             await setTheme(page, theme);
             expect(await seriousAxeTargets(page), `${name} ${width} ${theme}`).toEqual([]);
