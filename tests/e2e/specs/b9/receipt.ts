@@ -11,7 +11,8 @@ export async function expectReceiptWithOptionalAccount(page: Page, locale: Local
   const t = text[locale];
   const main = page.getByRole("main");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(t.receipt);
-  await expect(main.getByRole("definition").filter({ hasText: rm(amount) })).toHaveCount(1);
+  // The value of the exact Amount row of the summary.
+  await expect(main.locator(`dt:text-is("${t.terms[0]}") + dd`)).toHaveText(rm(amount));
 
   const account = main.getByRole("region", { name: t.account.title });
   const fields = main.locator("input, select, textarea");
@@ -22,6 +23,6 @@ export async function expectReceiptWithOptionalAccount(page: Page, locale: Local
   }
   await expect(account.getByRole("button", { name: t.account.submit })).toBeVisible();
   // Optional: no field is required.
-  await expect(main.locator(":required, [aria-required='true']")).toHaveCount(0);
+  await expect(page.locator(":required, [aria-required='true']")).toHaveCount(0);
   await expectNoCard(page);
 }
