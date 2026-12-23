@@ -9,8 +9,8 @@ import { hideSvgContents, setStyle, showSvgContents } from "./svgStyle";
 export type SvgPaint = { id: number; part: "fill" | "stroke"; colour: string; where: string; css: string };
 
 /**
- * The backgrounds of the part (B-79), from 4 pictures of its clip: the part in black, in white and transparent, and
- * the svg with no contents. Each solid colour behind a painted pixel gives a measured background for the contrast.
+ * The backgrounds of the part (B-79), from 5 pictures of its clip: the page as it is, the part in black, in white and
+ * transparent, and the svg with no contents. Each solid colour behind a painted pixel gives a measured background.
  * The listed background is the CSS background where the HTML or the svg itself is behind, else the measured colour.
  */
 export async function paintBehind(page: Page, paint: SvgPaint) {
@@ -19,6 +19,8 @@ export async function paintBehind(page: Page, paint: SvgPaint) {
   if (clip.width < 1 || clip.height < 1) return [];
   const pictures: string[] = [];
   const shoot = async () => pictures.push((await page.screenshot({ clip, animations: "disabled" })).toString("base64"));
+  // The first picture is the page as it is: a filter can change the colour that the browser paints (B-127).
+  await shoot();
   const [value, priority] = await setStyle(shape, paint.part, "#000");
   let hidden: string[][] = [];
   try {
@@ -34,5 +36,5 @@ export async function paintBehind(page: Page, paint: SvgPaint) {
     await setStyle(shape, paint.part, value, priority);
   }
   await page.evaluate(decodePictures, pictures);
-  return page.evaluate(coveredBehind, { css: paint.css, colour: paint.colour });
+  return page.evaluate(coveredBehind, paint.css);
 }

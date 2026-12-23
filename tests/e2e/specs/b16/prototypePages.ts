@@ -6,7 +6,8 @@ import { pages, saveReceipt } from "../pages";
 /**
  * Each page of the prototype, without the locale prefix: the pages of the shared checks and the three states of the
  * draft editor (a draft, a published preview, not found). routes.spec.ts fails when a page route is not in this list.
- * The moderator pages (B-26) and the provenance page (B-32) show their page for a visitor without login.
+ * The moderator pages (B-26), the moderator demo queue (B-118) and the provenance page (B-32) show their page for a
+ * visitor without login.
  */
 export const prototypePages = [
   ...pages,
@@ -16,6 +17,7 @@ export const prototypePages = [
   "/moderation",
   "/moderation/shelters/paws-haven-kl",
   "/moderation/campaigns/milo-vaccines",
+  "/moderation/demo",
   "/provenance/milo-vaccines",
 ] as const;
 

@@ -1,6 +1,6 @@
 /**
  * In the page: decodes the base64 PNG pictures into window.pkPictures (RGBA ImageData), for coveredBehind. pkSolid
- * marks each pixel of the third picture whose neighbours in the picture have the same colour (a soft edge is not solid).
+ * marks each pixel of the fourth picture (transparent) whose neighbours have the same colour (a soft edge is not solid).
  */
 export async function decodePictures(pictures: string[]) {
   const decode = async (png: string) => {
@@ -13,7 +13,7 @@ export async function decodePictures(pictures: string[]) {
     return context.getImageData(0, 0, image.width, image.height);
   };
   const decoded = await Promise.all(pictures.map(decode));
-  const { data: clear, width } = decoded[2];
+  const { data: clear, width } = decoded[3];
   const solid = (i: number) => {
     const x = (i / 4) % width;
     const steps = [x > 0 ? -4 : 0, x < width - 1 ? 4 : 0, i >= 4 * width ? -4 * width : 0, i + 4 * width < clear.length ? 4 * width : 0];

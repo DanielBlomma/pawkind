@@ -4,16 +4,16 @@ import { test } from "../consoleErrors";
 import { locales, texts } from "../b19/login";
 import { checkPage, picture, widths } from "../b19t/steps";
 
-/** B-62 K5: For shelters shows Sign up, Log in and Try the demo shelter. The demo needs no login. */
+/** B-62 K5: For shelters shows Sign up, Log in, Try the demo shelter and Try as the moderator. The demo needs no login. */
 for (const width of widths) for (const locale of locales) {
-  test(`${locale}, ${width}: the three choices, and the demo without login`, async ({ page }) => {
+  test(`${locale}, ${width}: the four choices, and the demo without login`, async ({ page }) => {
     const t = texts[locale];
     const main = page.getByRole("main");
     const start = `/${locale}/shelters`;
-    const { signUp, logIn, tryDemo } = t.ShelterStart;
+    const { signUp, logIn, tryDemo, tryModerator } = t.ShelterStart;
     await page.setViewportSize({ width, height: 900 });
     await page.goto(start);
-    await expect(main.getByRole("link")).toHaveText([signUp, logIn, tryDemo]);
+    await expect(main.getByRole("link")).toHaveText([signUp, logIn, tryDemo, tryModerator]);
     await checkPage(page);
     if (locale === "en") await picture(page, `k5-${width}`);
 
