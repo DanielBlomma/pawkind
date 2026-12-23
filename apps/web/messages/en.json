@@ -616,7 +616,9 @@
       "incomplete": "The campaign is not complete, so you cannot approve it. You can reject it with a reason.",
       "notFound": "We cannot find this item. Load the page again.",
       "denied": "Your login has ended. Log in again as the moderator.",
-      "unavailable": "We cannot reach the server now. Try again later."
+      "unavailable": "We cannot reach the server now. Try again later.",
+      "cause": "Select the type of help, then approve the campaign.",
+      "translating": "The automatic translation is still in progress. Load the queue again, then approve the campaign."
     },
     "done": {
       "shelter": {
@@ -667,7 +669,23 @@
       "events": "Number of events",
       "reason": "Reason",
       "at": "{date}, {time} (Malaysia time)"
-    }
+    },
+    "causeHint": "Select the type of help of the campaign before you approve it.",
+    "causeEmpty": "Select the type of help",
+    "translationTitle": "Automatic translation",
+    "translation": {
+      "pending": "PawKind translates the text to {language} now. You can approve the campaign when the translation is ready or failed.",
+      "ready": "The text of the shelter in {original}, next to the automatic translation to {language}. Make sure that the translation adds no facts.",
+      "failed": "The automatic translation to {language} failed. Donors see the original text in {original}, with a note."
+    },
+    "reload": "Load the queue again",
+    "texts": {
+      "name": "Title",
+      "purpose": "Care purpose",
+      "story": "Story"
+    },
+    "original": "Original ({original})",
+    "translated": "Translation ({language})"
   },
   "ModerationDemo": {
     "intro": "This is a demo of the review queue. Approve or reject the demo items to see how PawKind checks new shelters and campaigns. Your decisions stay in this browser tab only and change no real data. A reload starts the demo again.",

@@ -616,7 +616,9 @@
       "incomplete": "Kempen ini tidak lengkap, jadi anda tidak boleh meluluskannya. Anda boleh menolaknya dengan sebab.",
       "notFound": "Kami tidak dapat mencari item ini. Muatkan halaman semula.",
       "denied": "Log masuk anda telah tamat. Log masuk semula sebagai moderator.",
-      "unavailable": "Kami tidak dapat menghubungi pelayan sekarang. Cuba lagi kemudian."
+      "unavailable": "Kami tidak dapat menghubungi pelayan sekarang. Cuba lagi kemudian.",
+      "cause": "Pilih jenis bantuan, kemudian luluskan kempen.",
+      "translating": "Terjemahan automatik masih berjalan. Muat semula senarai, kemudian luluskan kempen."
     },
     "done": {
       "shelter": {
@@ -667,7 +669,23 @@
       "events": "Bilangan peristiwa",
       "reason": "Sebab",
       "at": "{date}, {time} (waktu Malaysia)"
-    }
+    },
+    "causeHint": "Pilih jenis bantuan kempen sebelum anda meluluskannya.",
+    "causeEmpty": "Pilih jenis bantuan",
+    "translationTitle": "Terjemahan automatik",
+    "translation": {
+      "pending": "PawKind sedang menterjemah teks ke {language}. Anda boleh meluluskan kempen apabila terjemahan siap atau gagal.",
+      "ready": "Teks pusat perlindungan dalam {original}, di sebelah terjemahan automatik ke {language}. Pastikan terjemahan tidak menambah fakta.",
+      "failed": "Terjemahan automatik ke {language} gagal. Penderma melihat teks asal dalam {original}, dengan satu nota."
+    },
+    "reload": "Muat semula senarai",
+    "texts": {
+      "name": "Tajuk",
+      "purpose": "Tujuan penjagaan",
+      "story": "Kisah"
+    },
+    "original": "Asal ({original})",
+    "translated": "Terjemahan ({language})"
   },
   "ModerationDemo": {
     "intro": "Ini ialah demo barisan semakan. Luluskan atau tolak item demo untuk melihat cara PawKind menyemak pusat perlindungan dan kempen baharu. Keputusan anda kekal dalam tab pelayar ini sahaja dan tidak mengubah data sebenar. Muat semula halaman untuk memulakan demo semula.",
