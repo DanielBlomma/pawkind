@@ -163,6 +163,11 @@
   background: var(--pk-color-surface-raised);
 }
 
+/* The line height of the Discover list, so a label pill has the height of the Discover card labels. */
+.pk-page .campaign-label {
+  line-height: normal;
+}
+
 /* The updates in a card have space between them and no lines, as the Discover cards. Report keeps a thin line. */
 .pk-page .campaign-updates > li {
   border-block-start: 0;
