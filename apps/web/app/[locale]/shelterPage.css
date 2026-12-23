@@ -3,8 +3,12 @@
  * sponsorPage.css and sponsorCards.css give the wide body, the narrow title, the footer and the card rules.
  */
 
-/* "Step 1 of 3" in the h1 has the normal space between letters and lines, so its spaces show and no line overlaps. */
+/*
+ * "Step 1 of 3" in the h1 has the normal space between letters and lines, so its spaces show. The space below it keeps
+ * the large title letters (line height 1.02) from its text.
+ */
 .shelter-page .new-campaign-step {
+  margin-block-end: var(--pk-space-2);
   letter-spacing: normal;
   line-height: normal;
 }
@@ -34,7 +38,7 @@
 }
 
 /* A very narrow screen: less inline space around the file input, so its text is not clipped. */
-@media (width <= 22rem) {
+@media (width <= 24rem) {
   .shelter-page:has(.new-campaign-file),
   .shelter-page .pk-card:has(.new-campaign-file) {
     padding-inline: var(--pk-space-2);
