@@ -1,0 +1,104 @@
+"""B-139: the faults of the buddy review. The demo shelter is open only for its seed campaigns,
+the status of the campaign is checked under a lock and again after the wait, and a done job with
+old links runs again with the new links."""
+
+import threading
+import time
+
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy import Engine, text
+
+from app.auth.scope import DEMO_SHELTER
+from app.shelter_campaigns import drafts
+from tests.api.login import client_of
+from tests.api.share_kit import WEB, jobs, published, retry, set_job, set_status, share_kit, texts
+from tests.api.shelter_campaigns import create, publish
+
+LOGIN = (401, {"detail": "Login required"})
+NO_ACCESS = (403, {"detail": "No access to this shelter"})
+NOT_PUBLISHED = (409, {"detail": "Only a published campaign has a Share kit"})
+
+
+@pytest.fixture(autouse=True)
+def web_url(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("WEB_URL", WEB)
+
+
+def answer(response: object) -> tuple[int, object]:
+    return response.status_code, response.json()  # type: ignore[attr-defined]
+
+
+def test_a_member_campaign_of_the_demo_shelter_needs_its_login(
+    client: TestClient, engine: Engine
+) -> None:
+    demo = client_of(client, engine, DEMO_SHELTER)
+    campaign = create(demo, DEMO_SHELTER)["id"]
+    assert publish(demo, campaign, 1, DEMO_SHELTER).status_code == 200
+    set_status(engine, campaign, "published")
+    other = client_of(client, engine, "johor-furry-friends")
+    moderator = client_of(client, engine, None)
+
+    for call in (share_kit, retry):
+        assert answer(call(client, campaign, DEMO_SHELTER)) == LOGIN
+        assert answer(call(other, campaign, DEMO_SHELTER)) == NO_ACCESS
+        assert answer(call(moderator, campaign, DEMO_SHELTER)) == NO_ACCESS
+    assert jobs(engine) == []
+    assert share_kit(demo, campaign, DEMO_SHELTER).json()["state"] == "in_progress"
+
+
+def test_a_status_change_before_the_start_gives_409_and_no_job(
+    client: TestClient, engine: Engine
+) -> None:
+    """The moderator holds the campaign row and rejects it while the request starts."""
+    staff, campaign = published(client, engine)
+    with engine.connect() as moderator:
+        moderator.execute(
+            text("UPDATE campaigns SET status = 'rejected' WHERE slug = :slug"), {"slug": campaign}
+        )
+        result: list[object] = []
+        request = threading.Thread(target=lambda: result.append(share_kit(staff, campaign)))
+        request.start()
+        time.sleep(0.5)
+        moderator.commit()
+        request.join()
+
+    assert answer(result[0]) == NOT_PUBLISHED
+    assert jobs(engine) == []
+
+
+def test_a_status_change_during_the_wait_gives_409(
+    client: TestClient, engine: Engine, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    staff, campaign = published(client, engine)
+    monkeypatch.setattr(drafts, "WAIT_SECONDS", 3.0)
+
+    def moderator_and_worker() -> None:
+        time.sleep(0.5)
+        set_status(engine, campaign, "rejected")
+        set_job(engine, state="succeeded", data={"share_kit": {"texts": texts(campaign)}})
+
+    change = threading.Timer(0, moderator_and_worker)
+    change.start()
+    response = share_kit(staff, campaign)
+    change.join()
+
+    assert answer(response) == NOT_PUBLISHED
+
+
+def test_a_done_job_with_old_links_runs_again_with_the_new_links(
+    client: TestClient, engine: Engine, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    staff, campaign = published(client, engine)
+    share_kit(staff, campaign)
+    [before] = jobs(engine)
+    set_job(engine, state="succeeded", attempts=1, data={**before.data, "share_kit": {}})
+    monkeypatch.setenv("WEB_URL", "https://new.example")
+
+    assert share_kit(staff, campaign).json() == {"state": "in_progress", "texts": None}
+    [job] = jobs(engine)
+    links = {
+        locale: f"https://new.example/{locale}/campaigns/{campaign}" for locale in ("en", "ms")
+    }
+    assert (job.id, job.state, job.attempts, job.max_attempts) == (before.id, "queued", 1, 4)
+    assert job.data == {**before.data, "links": links}

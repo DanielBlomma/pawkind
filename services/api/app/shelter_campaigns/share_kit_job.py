@@ -10,8 +10,8 @@ from typing import Any
 from urllib.parse import quote
 
 from fastapi import HTTPException
-from sqlalchemy import ColumnElement, func, or_, select, update
-from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy import ColumnElement, func, or_, select, type_coerce, update
+from sqlalchemy.dialects.postgresql import JSONB, insert
 from sqlalchemy.orm import Session
 
 from app.db.models import Animal, Campaign, WorkflowRun
@@ -71,10 +71,11 @@ def same_job(campaign: Campaign) -> ColumnElement[bool]:
 
 
 def start(session: Session, campaign: Campaign, again: bool) -> None:
-    """Add the job once. again: a failed job goes back to the queue, in the same row.
+    """Add the job once. again: a failed job goes back to the queue, in the same row. A done job
+    with old links (WEB_URL changed) also goes back to the queue, with the new links.
 
-    The try again keeps attempts, because it is the ownership token of the worker: a worker that
-    had the job before cannot change it any more. It gives the job MAX_ATTEMPTS new tries.
+    A job that goes back keeps attempts, because it is the ownership token of the worker: a worker
+    that had the job before cannot change it any more. It gets MAX_ATTEMPTS new tries.
     """
     data = job_data(session, campaign)
     new = insert(WorkflowRun).values(
@@ -88,23 +89,27 @@ def start(session: Session, campaign: Campaign, again: bool) -> None:
         deadline_at=func.now() + contract.DEADLINE,
     )
     session.execute(new.on_conflict_do_nothing(index_elements=["shelter_id", "idempotency_key"]))
-    if again:
-        queued = {
-            "state": "queued",
-            "node": contract.NODE,
-            "data": data,
-            "max_attempts": WorkflowRun.attempts + contract.MAX_ATTEMPTS,
-            "run_after": func.now(),
-            "deadline_at": func.now() + contract.DEADLINE,
-            "locked_until": None,
-            "finished_at": None,
-            "error": None,
-        }
-        session.execute(update(WorkflowRun).where(same_job(campaign), failed()).values(queued))
+    old_links = (WorkflowRun.state == "succeeded") & (
+        WorkflowRun.data["links"] != type_coerce(data["links"], JSONB)
+    )
+    queued = {
+        "state": "queued",
+        "node": contract.NODE,
+        "data": data,
+        "max_attempts": WorkflowRun.attempts + contract.MAX_ATTEMPTS,
+        "run_after": func.now(),
+        "deadline_at": func.now() + contract.DEADLINE,
+        "locked_until": None,
+        "finished_at": None,
+        "error": None,
+    }
+    rerun = or_(failed(), old_links) if again else old_links
+    session.execute(update(WorkflowRun).where(same_job(campaign), rerun).values(queued))
     session.commit()
 
 
-def job_of(session: Session, campaign: Campaign) -> tuple[WorkflowRun, bool]:
-    """The job and True when it failed, from one snapshot of the database."""
-    row = session.execute(select(WorkflowRun, failed()).where(same_job(campaign))).one()
-    return row[0], bool(row[1])
+def job_of(session: Session, campaign: Campaign) -> tuple[WorkflowRun, bool, str]:
+    """The job, True when it failed, and the status of the campaign, from one snapshot."""
+    status = select(Campaign.status).where(Campaign.id == campaign.id).scalar_subquery()
+    row = session.execute(select(WorkflowRun, failed(), status).where(same_job(campaign))).one()
+    return row[0], bool(row[1]), str(row[2])

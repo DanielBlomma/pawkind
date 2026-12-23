@@ -1,5 +1,6 @@
 """The isolation check of the Share kit (B-139, #2129): a member gets only the Share kit of the
-published campaigns of its own shelter. Everyone gets the demo shelter. A refused call adds no job.
+published campaigns of its own shelter. Everyone gets only the seed campaigns of the demo shelter.
+A refused call adds no job.
 """
 
 import pytest
@@ -29,6 +30,9 @@ def share_kit_check(client: TestClient, engine: Engine) -> None:
                             assert answer(response) == NO_ACCESS
                         elif owner != shelter:
                             assert answer(response) == NOT_FOUND
+                        elif member_of != shelter:
+                            # The demo shelter is open only for its seed campaigns.
+                            assert answer(response) == NO_ACCESS
                         else:
                             assert response.json()["state"] == "in_progress"
         assert sorted(job.data["links"]["en"] for job in jobs(engine)) == sorted(
