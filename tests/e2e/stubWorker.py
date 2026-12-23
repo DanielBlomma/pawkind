@@ -16,14 +16,14 @@ import threading
 import time
 from pathlib import Path
 
-from app.db.settings import database_url
 from sqlalchemy import create_engine
-
 from workflows.__main__ import WORKFLOWS
 from workflows.drafts.model import ModelError, ModelReply, ModelRequest
 from workflows.drafts.tool import model_tool
 from workflows.tools import TOOLS
 from workflows.worker import Worker
+
+from app.db.settings import database_url
 
 HOLD_DIR = Path(f"/tmp/pawkind-e2e-{os.environ.get('E2E_PORT_BASE', '11000')}-hold")
 HOLD_SECONDS = 45
@@ -72,7 +72,7 @@ STUBBED = model_tool(lambda: Stub())
 
 
 def translation(args: dict[str, object]) -> dict[str, object]:
-    # The meaning check sends {"source": parts, "translation": parts}; the translation sends the parts.
+    # The meaning check sends {"source": parts, "translation": parts}; a translation sends parts.
     data = json.loads(str(args["user"]))
     title = data.get("source", data)["title"]
     if any(marker in title for marker in MARKERS):

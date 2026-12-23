@@ -54,7 +54,8 @@ def drop() -> None:
         f"DELETE FROM workflow_runs WHERE {JOB}",
     ):
         run(sql)
-    for table in ("progress_updates", "campaign_reports", "evidence", "campaign_revisions"):
+    tables = ("progress_updates", "campaign_reports", "evidence", "media_assets", "campaign_revisions")
+    for table in tables:
         run(f"DELETE FROM {table} WHERE campaign_id = {CAMPAIGN}")
     with engine.begin() as connection:
         sql = "DELETE FROM campaigns WHERE slug = :slug RETURNING animal_id"
