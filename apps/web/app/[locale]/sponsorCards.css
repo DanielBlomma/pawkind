@@ -27,7 +27,7 @@
   line-height: normal;
 }
 
-:is(.sponsor-page, .shelter-page) .browse-card p:not(.demo-label, .campaign-progress-text, .shelter-status) {
+:is(.sponsor-page, .shelter-page) .browse-card p:not(.demo-label, .campaign-progress-text, .shelter-status, :has(> .pk-button)) {
   color: var(--pk-color-foreground-muted);
   font-size: 0.9375rem;
   line-height: 1.55;

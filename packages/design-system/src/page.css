@@ -83,6 +83,11 @@
   background: none;
 }
 
+/* A link with the button look has no underline, as the pills of Discover. The pill shape shows that it is a control. */
+.pk-page a.pk-button {
+  text-decoration: none;
+}
+
 /* A legend starts at the same place as the other rows. */
 .pk-page .pk-legend {
   padding-inline: 0;
@@ -90,9 +95,10 @@
 
 /*
  * Form fields: a one-line field has the pill shape of the Discover chips, and each field has the thin border.
- * An error or a disabled field keeps its own border.
+ * An error or a disabled field keeps its own border. A file input is not a one-line text field: the pill would cut its
+ * native button.
  */
-.pk-page input.pk-input,
+.pk-page input.pk-input:not([type="file"]),
 .pk-page .pk-select {
   padding-inline: var(--pk-space-3);
   border-radius: var(--pk-radius-pill);

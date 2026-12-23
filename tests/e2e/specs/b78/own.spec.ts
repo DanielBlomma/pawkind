@@ -22,8 +22,9 @@ for (const width of [1280, 390, 320]) {
         test.setTimeout(90_000);
         const discover = await reference(page);
         await approvedShelter(page, locale);
-        await expectCream(page, discover);
         const id = await saveInApi(page, locale);
+        await expectCream(page, discover);
+        await page.goto(`/${locale}/shelters`);
         await expectCream(page, discover);
         await page.goto(`/${locale}/shelters/new?dashboard=own`);
         await expectCream(page, discover);

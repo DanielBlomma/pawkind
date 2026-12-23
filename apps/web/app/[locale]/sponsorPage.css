@@ -1,25 +1,35 @@
 /* The sponsor pages with the cream look of Discover (Page with the class sponsor-page, B-78). The shelter pages share
- * the wide body, the narrow title and the footer rules (class shelter-page). */
+ * the wide body, the narrow title, the summary rows and the footer rules (class shelter-page). */
 
 /* The discovery page and the dashboard have the width of the Discover list. */
 :is(.sponsor-page--wide, .shelter-page--wide) .pk-page__body {
   max-width: 80rem;
 }
 
-/* A narrow screen has the size of the Discover list title (.list-title). The rem minimum grows with Larger text. */
+/*
+ * A narrow screen has the size of the Discover list title (.list-title). The rem minimum grows with Larger text. Below
+ * 22.5rem, a shelter title keeps the narrow size of the app, so a long Malay word ("perlindungan") fits with Larger text.
+ */
 @media (width < 40rem) {
-  :is(.sponsor-page, .shelter-page) h1 {
+  .sponsor-page h1 {
+    font-size: clamp(2.25rem, 4.4vw, 4rem);
+    line-height: 1.02;
+  }
+}
+
+@media (22.5rem <= width < 40rem) {
+  .shelter-page h1 {
     font-size: clamp(2.25rem, 4.4vw, 4rem);
     line-height: 1.02;
   }
 }
 
 /* The rows have the thin line of the Discover chips. The last row of a card needs no line. */
-.sponsor-page .donate-summary > div {
+:is(.sponsor-page, .shelter-page) .donate-summary > div {
   border-block-end: 1px solid var(--pk-color-border);
 }
 
-.sponsor-page :is(.pk-card .donate-summary, .donate-summary.pk-card) > div:last-child {
+:is(.sponsor-page, .shelter-page) :is(.pk-card .donate-summary, .donate-summary.pk-card) > div:last-child {
   border-block-end: 0;
 }
 

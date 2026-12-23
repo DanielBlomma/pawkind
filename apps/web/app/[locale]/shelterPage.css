@@ -3,9 +3,34 @@
  * sponsorPage.css and sponsorCards.css give the wide body, the narrow title, the footer and the card rules.
  */
 
-/* No inline padding, so the native button and "No file chosen" fit at 320 CSS px with Larger text. */
-.shelter-page .pk-input.new-campaign-file {
-  padding-inline: 0;
+/* "Step 1 of 3" in the h1 has the normal space between letters and lines, so its spaces show and no line overlaps. */
+.shelter-page .new-campaign-step {
+  letter-spacing: normal;
+  line-height: normal;
+}
+
+/* The card title link has no underline, as the title of a Discover card (.card-title .browse-link). */
+.shelter-page .browse-name {
+  letter-spacing: normal;
+}
+
+.shelter-page .browse-name .browse-link {
+  text-decoration: none;
+}
+
+.shelter-page .browse-name .browse-link:hover {
+  text-decoration: underline;
+}
+
+/* A photo of the shelter (also a tall one) fits in the 4:3 photo area, so each card has the same photo height. */
+.shelter-page .card-photo {
+  overflow: hidden;
+}
+
+.shelter-page .card-photo .browse-image {
+  flex: 1 1 0;
+  min-height: 0;
+  object-fit: contain;
 }
 
 /* A very narrow screen: less inline space around the file input, so its text is not clipped. */
