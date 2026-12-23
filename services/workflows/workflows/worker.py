@@ -21,6 +21,10 @@ class SaveFailed(Exception):
         self.code = code
 
 
+class Discarded(Exception):
+    """The checkpoint did not keep the job here, so the save must roll back."""
+
+
 def name_of(error: Exception) -> str:
     """The class name of the error, never its message, because a message can have a secret."""
     return type(error).__name__[:200]
@@ -80,14 +84,26 @@ class Worker:
     def keep(self, job: Job, node: Node, entry: dict[str, Any]) -> str | None:
         """The checkpoint after the node, and the save of the node in the same transaction.
 
-        An error of the save rolls back the checkpoint too, and gives SaveFailed. An error of the
-        checkpoint itself (for example a lost database connection) stops the worker.
+        The save runs first, so that it locks its rows before the checkpoint checks the lease and
+        the deadline at the time of the check. When the job does not continue or succeed here (it
+        timed out, or another worker has it), the transaction rolls back with the save, and the
+        checkpoint runs again without the save. An error of the save rolls back the checkpoint too,
+        and gives SaveFailed. An error of the checkpoint itself (for example a lost database
+        connection) stops the worker.
         """
-        with self.engine.begin() as connection:
-            state = store.checkpoint(connection, job, node.next, self.lease, entry)
-            if node.save is not None and state in ("running", "succeeded"):
+        if node.save is None:
+            with self.engine.begin() as connection:
+                return store.checkpoint(connection, job, node.next, self.lease, entry)
+        try:
+            with self.engine.begin() as connection:
                 try:
                     node.save(connection, job)
                 except Exception as error:
                     raise SaveFailed(name_of(error)) from error
+                state = store.checkpoint(connection, job, node.next, self.lease, entry)
+                if state not in ("running", "succeeded"):
+                    raise Discarded
+        except Discarded:
+            with self.engine.begin() as connection:
+                return store.checkpoint(connection, job, node.next, self.lease, entry)
         return state

@@ -28,7 +28,7 @@ COLUMNS = {"title": "name", "story": "story", "need": "purpose"}
 
 
 class NotSaved(Exception):
-    """The campaign of the job is not there, or it has an other language now."""
+    """The campaign of the job is not there, is not in review, or has an other language."""
 
 
 def outcome(source: Parts, reply: dict[str, Any]) -> tuple[Parts | None, str | None]:
@@ -76,6 +76,8 @@ def save(connection: Connection, job: Job) -> None:
             CAMPAIGNS.c.id == job.data["campaign_id"],
             CAMPAIGNS.c.shelter_id == job.shelter_id,
             CAMPAIGNS.c.locale == locale,
+            # Only a campaign that waits for the moderator gets the translation.
+            CAMPAIGNS.c.status == "in_review",
         )
         .values(values)
     )

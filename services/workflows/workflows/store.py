@@ -17,7 +17,9 @@ def owned(job: Job) -> ColumnElement[bool]:
         & (RUNS.c.shelter_id == job.shelter_id)
         & (RUNS.c.state == "running")
         & (RUNS.c.attempts == job.attempt)
-        & (RUNS.c.locked_until > func.now())
+        # The time of the check, not the start of the transaction: a save of the node can wait
+        # for a row lock before the checkpoint (B-66).
+        & (RUNS.c.locked_until > func.clock_timestamp())
     )
 
 
@@ -33,7 +35,7 @@ def checkpoint(
     job continues here, "succeeded" after the last node, "timed_out" after the deadline, or None
     when another worker has the job now.
     """
-    late = RUNS.c.deadline_at <= func.now()
+    late = RUNS.c.deadline_at <= func.clock_timestamp()
     ended = or_(late, literal(node is None))
     values = {
         "node": node,

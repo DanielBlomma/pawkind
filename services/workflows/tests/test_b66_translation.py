@@ -33,7 +33,15 @@ NEW_FACTS = {
     "place": {**GOOD_MS, "story": GOOD_MS["story"] + " Milo tinggal di Penang."},
     "medical fact": {**GOOD_MS, "story": GOOD_MS["story"] + " Milo juga ada kanser."},
     "negation": {**GOOD_MS, "story": GOOD_MS["story"].replace("perlu", "tidak perlu")},
+    "place in lower case": {
+        **GOOD_MS,
+        "story": GOOD_MS["story"].replace("tahun", "tahun di selangor"),
+    },
 }
+# Fix of the buddy: a negation that moves to an other claim.
+TWO_CLAIMS = {**SOURCE, "story": "Milo needs surgery and does not need a vaccine."}
+MOVED_NEGATION = {**GOOD_MS, "story": "Milo tidak perlu pembedahan dan perlu vaksin."}
+RIGHT_NEGATION = {**GOOD_MS, "story": "Milo perlu pembedahan dan tidak perlu vaksin."}
 TOO_LONG = "a" * 1001
 WRONG_STRUCTURES = {
     "not JSON": "Bantu Milo berjalan semula",
@@ -83,10 +91,16 @@ def test_a_malay_story_gets_an_english_translation(engine: Engine, shelter: uuid
     assert texts(engine, campaign)["story"] == {"ms": GOOD_MS["story"], "en": SOURCE["story"]}
 
 
-def assert_only_the_original(engine: Engine, campaign: uuid.UUID, job: Row[Any], code: str) -> None:
+def assert_only_the_original(
+    engine: Engine,
+    campaign: uuid.UUID,
+    job: Row[Any],
+    code: str,
+    parts: dict[str, str] = SOURCE,
+) -> None:
     record = job.data["translation"]
     assert (job.state, record["error"], record["parts"]) == ("succeeded", code, None)
-    assert texts(engine, campaign) == only_original()
+    assert texts(engine, campaign) == only_original(parts)
 
 
 @pytest.mark.parametrize("reply", NEW_FACTS.values(), ids=NEW_FACTS.keys())
@@ -96,6 +110,29 @@ def test_a_translation_with_a_new_fact_is_rejected(
     campaign = add_campaign(engine, shelter)
 
     job = run_translation(engine, shelter, campaign, stub_tools(stub_of(reply)))
+
+    assert_only_the_original(engine, campaign, job, "rejected")
+
+
+def test_a_negation_must_stay_in_its_claim(engine: Engine, shelter: uuid.UUID) -> None:
+    moved = add_campaign(engine, shelter, TWO_CLAIMS)
+    right = add_campaign(engine, shelter, TWO_CLAIMS)
+
+    tools = stub_tools(stub_of(MOVED_NEGATION))
+    job = run_translation(engine, shelter, moved, tools, TWO_CLAIMS)
+    run_translation(engine, shelter, right, stub_tools(stub_of(RIGHT_NEGATION)), TWO_CLAIMS)
+
+    assert_only_the_original(engine, moved, job, "rejected", TWO_CLAIMS)
+    assert texts(engine, right)["story"] == {
+        "en": TWO_CLAIMS["story"],
+        "ms": RIGHT_NEGATION["story"],
+    }
+
+
+def test_a_reply_that_repeats_the_source_is_rejected(engine: Engine, shelter: uuid.UUID) -> None:
+    campaign = add_campaign(engine, shelter)
+
+    job = run_translation(engine, shelter, campaign, stub_tools(stub_of(SOURCE)))
 
     assert_only_the_original(engine, campaign, job, "rejected")
 
