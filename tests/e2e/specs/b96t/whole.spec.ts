@@ -28,7 +28,6 @@ for (const width of [1280, 390]) {
       const shot = await page.screenshot({ ...options, mask: [page.locator("[data-pk-mask]")] });
       const ratio = await diffRatio(page, readFileSync(reference(width)), shot);
       info.annotations.push({ type: "different pixels", description: `${(ratio * 100).toFixed(2)} %` });
-      console.log(`width ${width}: ${(ratio * 100).toFixed(2)} % different pixels`);
       expect(ratio).toBeLessThanOrEqual(0.02);
     });
   });

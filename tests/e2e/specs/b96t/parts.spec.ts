@@ -34,7 +34,6 @@ for (const width of [1280, 390]) {
       for (const [i, { name }] of parts.entries()) ratios[name] = await diffRatio(page, art[i], app[i]);
       const report = Object.entries(ratios).map(([name, ratio]) => `${name} ${(ratio * 100).toFixed(2)} %`);
       info.annotations.push({ type: "different pixels", description: report.join(", ") });
-      console.log(`width ${width}, different pixels: ${report.join(", ")}`);
       for (const [name, ratio] of Object.entries(ratios)) expect.soft(ratio, name).toBeLessThanOrEqual(limit);
     });
   });
