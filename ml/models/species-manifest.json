@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
   "file": "species-logreg-1.0.0.weights.json",
-  "sha256": "e40d4ec0874b1035abf5cb342c325e9072708dd7af5fde6998eb70d904a87aab",
+  "sha256": "c5c2029c06a5e6e642a6bedb59a71a9f0e3a74e839997663a3f1631a0276e32e",
   "pretrained": {
     "name": "facebook/dinov2-small",
     "license": "Apache-2.0",
@@ -19,14 +19,14 @@
   "goal_accuracy": 0.95,
   "meets_goal": true,
   "test_metrics": {
-    "n": 2196,
-    "accuracy": 0.9954,
-    "accuracy_low": 0.9919,
-    "accuracy_high": 0.9981,
-    "dog_n": 1139,
-    "dog_accuracy": 0.9974,
-    "cat_n": 1057,
-    "cat_accuracy": 0.9934
+    "n": 2186,
+    "accuracy": 0.9982,
+    "accuracy_low": 0.9958,
+    "accuracy_high": 0.9996,
+    "dog_n": 1277,
+    "dog_accuracy": 0.9992,
+    "cat_n": 909,
+    "cat_accuracy": 0.9967
   },
   "split": {
     "group": "RescuerID",
@@ -37,15 +37,15 @@
     }
   },
   "alpha": 316.2277660168379,
-  "validation_accuracy": 0.9982,
+  "validation_accuracy": 0.9986,
   "sizes": {
-    "train": 10257,
-    "validation": 2199,
-    "test": 2196
+    "train": 10205,
+    "validation": 2187,
+    "test": 2186
   },
   "rescuers": {
-    "train": 3649,
-    "validation": 880,
-    "test": 856
+    "train": 3728,
+    "validation": 843,
+    "test": 812
   }
 }

@@ -74,19 +74,20 @@ git, because all the training data is synthetic. The model only flags a session 
 moderator. It never blocks, deletes or changes a donation. The helpers are in `bot_data.py`,
 `bot_predict.py` and `bot_model.py`. The notebook runs in less than a minute.
 
-`06-species.ipynb` trains a small model that tells cat or dog from the photo of an animal
-(B-99, part 1). A later item uses it to suggest the species in the new campaign form. It uses the
-same adoption data and the same files as notebook 04: the first photo of each animal with a photo,
-and the `Type` column as the label (1 = dog, 2 = cat). It makes the embeddings with the same frozen
-DINOv2 small model as notebook 03 and fits a logistic regression on them. All animals of one
-rescuer (`RescuerID`) go to one set (70 % training, 15 % validation, 15 % held-out test), with
-the seed 2024. The validation set selects the L2 penalty (`alpha`). The notebook gives the test
-accuracy with a bootstrap 95 % interval over whole rescuers, the accuracy for cats and for dogs
-and the confusion counts. The goal is a test accuracy of at least 95 %. The notebook writes the
-model file `ml/models/species-logreg-<version>.weights.json` (not in git) and
-`ml/models/species-manifest.json` (in git). The helpers are in `species_model.py`. The embeddings
-go to a cache file `ml/data/species-embeddings-*.npz`, so a second run takes about one minute.
-The first run takes about 20 minutes on a CPU.
+`06-species.ipynb` trains a small model that tells cat or dog from the photo of an animal (B-99,
+part 1). A later item uses it to suggest the species in the new campaign form. It uses the same
+adoption data and the same files as notebook 04: the first photo of each animal with a photo, and
+the `Type` column as the label (1 = dog, 2 = cat). When animals have the same photo (the same
+SHA-256), it keeps only the row with the smallest `PetID`, so a photo cannot be in two sets. It
+makes the embeddings with the same frozen DINOv2 small model as notebook 03 and fits a logistic
+regression on them. All animals of one rescuer (`RescuerID`) go to one set (70 % training, 15 %
+validation, 15 % held-out test), with the seed 2024. The validation set selects the L2 penalty
+(`alpha`). The notebook gives the test accuracy with a bootstrap 95 % interval over whole rescuers,
+the accuracy for cats and for dogs and the confusion counts. The goal is a test accuracy of at least
+95 %. The notebook writes the model file `ml/models/species-logreg-<version>.weights.json` (not in
+git) and `ml/models/species-manifest.json` (in git). The helpers are in `species_model.py`. The
+embeddings go to a cache file `ml/data/species-embeddings-*.npz`, so a second run takes about one
+minute. The first run takes about 20 minutes on a CPU.
 
 ## The data and its rules
 
