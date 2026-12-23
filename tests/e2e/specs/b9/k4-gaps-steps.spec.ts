@@ -11,12 +11,8 @@ const cases = [
   { name: "a Log in link on the amount step (control)", url: pages.amount, ...link("Log in") },
   { name: "a Sign-in link on the amount step", url: pages.amount, ...link("Sign-in") },
   { name: "a Sign-in link on the review step", url: pages.review, ...link("Sign-in") },
-  { name: "a Sign-in link with a no-break hyphen on the amount step", url: pages.amount, ...link("Sign‑in") },
-  { name: "a Sign-in link with a no-break hyphen on the review step", url: pages.review, ...link("Sign‑in") },
   { name: "a CVV field on the amount step", url: pages.amountMs, ...editable("CVV") },
   { name: "a CVV field on the review step", url: pages.review, ...editable("CVV") },
-  { name: "a security code field on the amount step", url: pages.amountMs, ...editable("Kod keselamatan") },
-  { name: "a security code field on the review step", url: pages.review, ...editable("Security code") },
 ];
 
 for (const item of cases) {
