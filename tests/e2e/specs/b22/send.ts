@@ -15,3 +15,9 @@ export async function sendButton(page: Page, locale: Loc = "en") {
   if (await place.count()) await place.selectOption("selangor");
   return send;
 }
+
+/** The last button of a preview: "Send to the moderator" of an own campaign, else "Approve and publish" (demo). */
+export async function publishButton(page: Page, locale: Loc = "en") {
+  if (page.url().includes("dashboard=own")) return sendButton(page, locale);
+  return page.getByRole("main").getByRole("button", { name: texts[locale].DraftEditor.approve });
+}
