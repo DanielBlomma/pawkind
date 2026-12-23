@@ -26,8 +26,13 @@ sources=(history tree)
 [ -z "$LOG_DIR" ] || sources+=(logs)
 
 # 1. gitleaks (keys, tokens, private keys, passwords) on each commit of all branches and on the work tree.
-if gitleaks git /repo --log-opts=--all; then echo "ok   gitleaks: no secret in the commits of all branches"
-else fail "gitleaks found a secret in the history"; fi
+# gitleaks exits 0 also when git cannot read the history (for example in a linked worktree, where .git points outside
+# /repo). Thus a pass needs exit 0 and no output. The git error can hold private text, thus only fixed text is printed.
+out=$(gitleaks git /repo --log-opts=--all 2>&1); rc=$?
+if grep -q 'fatal: ' <<< "$out"; then fail "gitleaks cannot read the git history: git gave a fatal error"
+elif [ "$rc" = 0 ] && [ -z "$out" ]; then echo "ok   gitleaks: no secret in the commits of all branches"
+elif [ "$rc" = 1 ] && grep -q 'leaks found' <<< "$out"; then printf '%s\n' "$out"; fail "gitleaks found a secret in the history"
+else fail "gitleaks did not complete the scan of the history (exit $rc)"; fi
 if files | tar --null --ignore-failed-read -T - -cf - 2>/dev/null | gitleaks_tar; then echo "ok   gitleaks: no secret in the work tree"
 else fail "gitleaks found a secret in the work tree"; fi
 

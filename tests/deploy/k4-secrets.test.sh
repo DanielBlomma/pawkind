@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # B-89: step 3 of tests/deploy/k4-secrets.sh must accept the exact local URL of tests/ci/db-backup-restore.sh and
-# reject the same password on another host, in the history and in the work tree. It uses a temporary git repo and a
-# stub docker (no gitleaks). Run from the repo root:
+# reject the same password on another host, in the history and in the work tree. B-149: step 1 must fail when gitleaks
+# cannot read the git history. It uses a temporary git repo and a stub docker (no gitleaks). Run from the repo root:
 #   bash tests/deploy/k4-secrets.test.sh
 set -uo pipefail
 status=0
@@ -9,9 +9,17 @@ check=$PWD/tests/deploy/k4-secrets.sh
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 unset KAGGLE_API_TOKEN OPENAI_API_KEY GEMINI_API_KEY
-# The stub docker reads the tar stream to the end (else tar can fail on a closed pipe) and finds no secret.
+# The stub docker reads the tar stream to the end (else tar can fail on a closed pipe) and finds no secret. For the scan
+# of the git history, it writes $GIT_OUT to stderr and exits with $GIT_RC (default: no output and exit 0).
 mkdir "$work/bin"
-printf '#!/bin/sh\ncase " $* " in *" -i "*) cat > /dev/null;; esac\nexit 0\n' > "$work/bin/docker"
+cat > "$work/bin/docker" << 'EOF'
+#!/bin/sh
+case " $* " in
+  *" -i "*) cat > /dev/null;;
+  *" git /repo "*) [ -z "${GIT_OUT:-}" ] || echo "$GIT_OUT" >&2; exit "${GIT_RC:-0}";;
+esac
+exit 0
+EOF
 chmod +x "$work/bin/docker"
 cd "$work" || exit 1
 git init -q repo && cd repo || exit 1
@@ -54,6 +62,23 @@ printf 'connect %s\tok\n' "postgresql+psycopg://pawkind:dbcheck@127.0.0.1:5432/s
 printf 'connect %s\r\n' "postgresql+psycopg://pawkind:dbcheck@127.0.0.1:5432/restored" > "$logs/crlf.log"
 expect "the local backup URL in logs with a tab and with CRLF" 0 "ok   database URLs in the logs$ok"
 logs=""
+# B-149: step 1 of the check. A pass needs exit 0 and no output of gitleaks.
+step1="gitleaks: no secret in the commits of all branches"
+expect "a clean git history" 0 "ok   $step1"
+# git_case NAME OUT RC LINE: the stub gives OUT and RC for the scan of the history. The check must exit 1 with LINE, with
+# no ok line of step 1 and no private text of OUT.
+git_case() {
+  GIT_OUT=$2 GIT_RC=$3 expect "$1" 1 "$4"
+  if grep -qF -e "ok   $step1" -e "/private/path" "$work/out"; then echo "FAIL $1: a pass line or private text"; status=1; fi
+}
+git_case "gitleaks cannot read the git history (exit 0)" "ERR [git] fatal: not a git repository: /private/path" 0 \
+  "FAIL gitleaks cannot read the git history: git gave a fatal error"
+git_case "gitleaks cannot read the git history (exit 1)" "ERR [git] fatal: bad object: /private/path" 1 \
+  "FAIL gitleaks cannot read the git history: git gave a fatal error"
+git_case "gitleaks finds a secret" "WRN leaks found: 1" 1 "FAIL gitleaks found a secret in the history"
+git_case "docker cannot start gitleaks" "docker: error /private/path" 125 \
+  "FAIL gitleaks did not complete the scan of the history (exit 125)"
+git_case "an unknown output with exit 0" "ERR /private/path" 0 "FAIL gitleaks did not complete the scan of the history (exit 0)"
 case_ "the exact local backup URL" 0 '+psycopg://pawkind:dbcheck@127.0.0.1:$port'
 case_ "the exact local backup URL with database source" 0 "+psycopg://pawkind:dbcheck@127.0.0.1:55432/source"
 case_ "the local backup URL with another port (DB_CHECK_PORT)" 0 "+psycopg://pawkind:dbcheck@127.0.0.1:6543/restored"
