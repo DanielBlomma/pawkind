@@ -18,10 +18,13 @@ from species_model import (
     MODEL_FILE,
     cached_embeddings,
     cat_probability,
+    classes,
     held_out_metrics,
+    photo_hashes,
     pick_alpha,
     save_model,
     species_rows,
+    unique_photos,
     write_manifest,
 )
 from species_model import species_model as make_model
@@ -147,25 +150,89 @@ def test_the_manifest_has_the_hash_the_split_and_the_goal(tmp_path):
     assert manifest["meets_goal"] is False
 
 
-def test_the_embedding_cache_is_used_only_for_the_same_photos(tmp_path, monkeypatch):
-    calls = []
+class FakeEmbed:
+    """Count the calls of embed and give 2 numbers for each photo."""
 
-    def fake_embed(paths, onnx_path):
-        calls.append(len(paths))
+    def __init__(self):
+        self.calls = []
+
+    def __call__(self, paths, onnx_path):
+        self.calls.append(len(paths))
         return np.arange(len(paths) * 2, dtype=float).reshape(-1, 2)
 
-    monkeypatch.setattr(species_model, "embed", fake_embed)
-    paths = pd.Series({f"p{i}": tmp_path / f"p{i}.jpg" for i in range(3)})
+
+def photos(folder: Path) -> pd.Series:
+    paths = pd.Series({f"p{i}": folder / f"p{i}.jpg" for i in range(3)})
     for i, path in enumerate(paths):
         path.write_bytes(bytes([i]))
-    first = cached_embeddings(paths, tmp_path / "model.onnx", tmp_path)
-    assert np.array_equal(cached_embeddings(paths, tmp_path / "model.onnx", tmp_path), first)
-    assert calls == [3]
+    return paths
+
+
+def embed_cached(paths: pd.Series, folder: Path) -> np.ndarray:
+    return cached_embeddings(paths, photo_hashes(paths), folder / "model.onnx", folder)
+
+
+def test_the_embedding_cache_is_used_only_for_the_same_photos(tmp_path, monkeypatch):
+    fake = FakeEmbed()
+    monkeypatch.setattr(species_model, "embed", fake)
+    paths = photos(tmp_path)
+    first = embed_cached(paths, tmp_path)
+    assert np.array_equal(embed_cached(paths, tmp_path), first)
+    assert fake.calls == [3]
     paths.iloc[0].write_bytes(b"a new photo")
-    cached_embeddings(paths, tmp_path / "model.onnx", tmp_path)
-    assert calls == [3, 3]
-    caches = list(tmp_path.glob(f"species-embeddings-{PRETRAINED['sha256'][:12]}-*.npz"))
+    embed_cached(paths, tmp_path)
+    assert fake.calls == [3, 3]
+    caches = list(tmp_path.glob(f"species-embeddings-{PRETRAINED['sha256'][:12]}-*"))
     assert len(caches) == 2
+    assert [c for c in caches if "partial" in c.name] == []
+
+
+def test_an_invalid_cache_file_is_a_cache_miss(tmp_path, monkeypatch, capsys):
+    fake = FakeEmbed()
+    monkeypatch.setattr(species_model, "embed", fake)
+    paths = photos(tmp_path)
+    first = embed_cached(paths, tmp_path)
+    (cache,) = tmp_path.glob("species-embeddings-*.npz")
+    cache.write_bytes(cache.read_bytes()[:40])  # A stopped write: only the start of the ZIP.
+    assert np.array_equal(embed_cached(paths, tmp_path), first)
+    assert fake.calls == [3, 3]
+    assert "is not valid" in capsys.readouterr().out
+    assert np.array_equal(embed_cached(paths, tmp_path), first)
+    assert fake.calls == [3, 3]
+
+
+def test_a_stopped_cache_write_leaves_no_cache_file(tmp_path, monkeypatch):
+    def stopped_savez(path, **arrays):
+        Path(path).write_bytes(b"PK")
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(species_model, "embed", FakeEmbed())
+    monkeypatch.setattr(species_model.np, "savez", stopped_savez)
+    with pytest.raises(KeyboardInterrupt):
+        embed_cached(photos(tmp_path), tmp_path)
+    names = [p.name for p in tmp_path.glob("species-embeddings-*.npz")]
+    assert len(names) == 1 and names[0].endswith(".partial.npz")
+
+
+def test_one_row_for_each_photo_hash_with_the_smallest_pet_id(tmp_path):
+    rows = pd.DataFrame({"rescuer": ["a", "b", "c", "d"]}, index=["p3", "p1", "p2", "p4"])
+    hashes = pd.Series({"p3": "h1", "p1": "h1", "p2": "h2", "p4": "h1"})
+    assert unique_photos(rows, hashes).index.tolist() == ["p1", "p2"]
+    paths = photos(tmp_path)
+    paths.iloc[2].write_bytes(bytes([0]))  # p2 is a copy of p0.
+    assert photo_hashes(paths)["p2"] == photo_hashes(paths)["p0"]
+    kept = unique_photos(pd.DataFrame(index=paths.index), photo_hashes(paths))
+    assert kept.index.tolist() == ["p0", "p1"]
+
+
+def test_validation_and_the_model_file_give_cat_at_a_probability_of_one_half():
+    x, y = np.array([[-1.0], [1.0]]), np.array([0, 1])
+    model = make_model(1.0).fit(x, y)
+    middle = np.array([[0.0]])
+    assert model.predict_proba(middle)[0, 1] == 0.5
+    assert classes(model, middle).tolist() == [1]
+    _, table = pick_alpha(x, y, middle, np.array([1]), alphas=[1.0])
+    assert table["validation accuracy"].tolist() == [1.0]
 
 
 def test_the_committed_manifest_meets_the_goal_and_names_the_model_file():

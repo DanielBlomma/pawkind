@@ -6,6 +6,8 @@ synthetic numbers only.
 
 import hashlib
 import json
+import os
+import zipfile
 from pathlib import Path
 
 import numpy as np
@@ -46,25 +48,51 @@ def species_rows(raw: pd.DataFrame, folder: Path) -> pd.DataFrame:
     )
 
 
-def photos_digest(paths: pd.Series) -> str:
-    """The SHA-256 of the Ids and of each photo. A changed photo gives a new value."""
-    lines = "".join(f"{i} {sha256_of(path)}\n" for i, path in paths.items())
-    return hashlib.sha256(lines.encode()).hexdigest()
+def photo_hashes(paths: pd.Series) -> pd.Series:
+    """The SHA-256 of each photo, with the index of paths."""
+    return paths.map(sha256_of)
 
 
-def cached_embeddings(paths: pd.Series, onnx_path: Path, data_dir: Path) -> np.ndarray:
+def unique_photos(rows: pd.DataFrame, hashes: pd.Series) -> pd.DataFrame:
+    """Keep one row for each photo hash: the row with the smallest PetID.
+
+    Thus the same photo cannot be in two sets of the split.
+    """
+    keep = ~hashes.sort_index().duplicated()
+    return rows[keep.reindex(rows.index)]
+
+
+def _read_cache(cache: Path, ids: list) -> np.ndarray | None:
+    """The embeddings of the cache file, or None when it is missing, invalid or for other ids."""
+    if not cache.is_file():
+        return None
+    try:
+        with np.load(cache, allow_pickle=False) as saved:
+            if saved["ids"].tolist() == ids:
+                return saved["x"]
+    except (OSError, ValueError, KeyError, zipfile.BadZipFile) as error:
+        print(f"The embedding cache {cache.name} is not valid ({type(error).__name__}).")
+    return None
+
+
+def cached_embeddings(
+    paths: pd.Series, hashes: pd.Series, onnx_path: Path, data_dir: Path
+) -> np.ndarray:
     """The embedding of each photo, in the order of paths, from a cache file in data_dir.
 
-    The name of the cache file has the SHA-256 of the pinned ONNX file and of the photos.
+    hashes is the SHA-256 of each photo. The name of the cache file has the SHA-256 of the
+    pinned ONNX file and of the Ids and the photos. The cache is written to a temporary file
+    first, so a stopped run never leaves a cache file that looks complete.
     """
-    key = f"{PRETRAINED['sha256'][:12]}-{photos_digest(paths)[:12]}"
+    lines = "".join(f"{i} {h}\n" for i, h in hashes.reindex(paths.index).items())
+    key = f"{PRETRAINED['sha256'][:12]}-{hashlib.sha256(lines.encode()).hexdigest()[:12]}"
     cache = Path(data_dir) / f"species-embeddings-{key}.npz"
-    if cache.is_file():
-        saved = np.load(cache, allow_pickle=False)
-        if saved["ids"].tolist() == paths.index.tolist():
-            return saved["x"]
-    x = embed(list(paths), onnx_path)
-    np.savez(cache, ids=np.array(paths.index, dtype=str), x=x)
+    x = _read_cache(cache, paths.index.tolist())
+    if x is None:
+        x = embed(list(paths), onnx_path)
+        partial = cache.with_suffix(".partial.npz")
+        np.savez(partial, ids=np.array(paths.index, dtype=str), x=x)
+        os.replace(partial, cache)
     return x
 
 
@@ -79,11 +107,16 @@ def pick_alpha(x_train, y_train, x_val, y_val, alphas=ALPHAS) -> tuple[float, pd
     A tie takes the largest alpha, which is the strongest regularization.
     """
     scores = [
-        accuracy(y_val, species_model(a).fit(x_train, y_train).predict(x_val)) for a in alphas
+        accuracy(y_val, classes(species_model(a).fit(x_train, y_train), x_val)) for a in alphas
     ]
     table = pd.DataFrame({"alpha": alphas, "validation accuracy": scores})
     best = table["validation accuracy"] == table["validation accuracy"].max()
     return float(table.loc[best, "alpha"].max()), table
+
+
+def classes(model: Pipeline, x: np.ndarray) -> np.ndarray:
+    """1 (cat) when the probability of cat is 0.5 or more, else 0 (dog), as for the model file."""
+    return (model.predict_proba(x)[:, 1] >= 0.5).astype(int)
 
 
 def held_out_metrics(y_true, y_pred, groups) -> dict:
