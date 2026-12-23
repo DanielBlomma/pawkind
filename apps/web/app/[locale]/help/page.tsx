@@ -1,3 +1,4 @@
+import { Page } from "@pawkind/design-system";
 import { setRequestLocale } from "next-intl/server";
 
 import { LabelsHelp } from "../../../components/LabelsHelp";
@@ -16,9 +17,9 @@ export default async function Help({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
   return (
-    <>
+    <Page className="info-page">
       <HelpPage />
       <LabelsHelp />
-    </>
+    </Page>
   );
 }

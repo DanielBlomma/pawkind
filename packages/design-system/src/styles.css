@@ -3,6 +3,9 @@
  * Mobile first: the base rules work from 320 CSS px. No function needs hover or drag.
  */
 
+/* The page look of the Discover cream section (B-78). Its rules are under .pk-page, so they win over the base rules. */
+@import "./page.css";
+
 *,
 *::before,
 *::after {
@@ -20,7 +23,8 @@ body {
 
 h1,
 h2,
-h3 {
+h3,
+h4 {
   font-family: var(--pk-font-display);
   font-weight: 800;
   line-height: var(--pk-line-height-heading);

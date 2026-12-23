@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Page } from "@pawkind/design-system";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { CampaignLoadError } from "../../../../components/CampaignLoadError";
@@ -26,5 +27,9 @@ export default async function Campaign({ params }: Props) {
   const { locale, id } = await params;
   setRequestLocale(locale);
   const view = await labelledCampaign(id);
-  return typeof view === "object" && view !== null ? <CampaignPage view={view} /> : <CampaignLoadError id={id} />;
+  return (
+    <Page>
+      {typeof view === "object" && view !== null ? <CampaignPage view={view} /> : <CampaignLoadError id={id} />}
+    </Page>
+  );
 }

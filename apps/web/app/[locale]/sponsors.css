@@ -1,4 +1,9 @@
 /* Layout of the sponsor pages. The cards use the browse card classes. Colours come from the design system tokens. Mobile first. */
+
+/* The cream look of Discover on the sponsor pages (B-78). */
+@import "./sponsorPage.css";
+@import "./sponsorCards.css";
+
 .sponsor-list {
   margin-block: var(--pk-space-3);
 }

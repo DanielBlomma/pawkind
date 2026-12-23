@@ -1,8 +1,8 @@
 import { useTranslations } from "next-intl";
-import Image from "next/image";
 
 import { Link } from "../i18n/navigation";
 import type { NewCampaign } from "../lib/newCampaignStore";
+import { CardPhoto } from "./CardPhoto";
 import { useDashboard } from "./DashboardContext";
 
 /** A Draft with the button "Edit draft" (and, while waiting for review, when it can publish), or a published preview. */
@@ -15,7 +15,7 @@ export function NewCampaignCard({ campaign }: { campaign: NewCampaign }) {
   return (
     <li className="pk-card browse-card shelter-card">
       {/* The photo of the shelter. The text gives the animal name, so the photo has alt="" as on the other cards. */}
-      <Image className="browse-image" src={campaign.photo} alt="" width={160} height={90} unoptimized />
+      <CardPhoto image={campaign.photo} demo={false} />
       <h3 id={headingId} className="browse-name">
         {published ? campaign.parts?.title : t("NewCampaign.campaignName", { animal: campaign.animalName })}
       </h3>

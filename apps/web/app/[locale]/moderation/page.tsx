@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Page } from "@pawkind/design-system";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { LogOut } from "../../../components/login/LogOut";
@@ -31,20 +32,26 @@ export default async function ModerationPage({ params }: Props) {
   // Without an answer of the API, the page cannot know the role: an error state, not the login.
   if (account === "unavailable") {
     return (
-      <>
+      <Page className="moderation-page">
         <h1>{t("title")}</h1>
         {error}
-      </>
+      </Page>
     );
   }
-  if (account?.role !== "moderator") return <NoAccess email={account?.email} />;
+  if (account?.role !== "moderator") {
+    return (
+      <Page className="moderation-page">
+        <NoAccess email={account?.email} />
+      </Page>
+    );
+  }
   const queue = await fetchQueue();
   return (
-    <>
+    <Page className="moderation-page">
       <h1>{t("title")}</h1>
       <LogOut email={account.email} />
       <p>{t("intro")}</p>
       {queue ? <ReviewQueue initial={queue} /> : error}
-    </>
+    </Page>
   );
 }

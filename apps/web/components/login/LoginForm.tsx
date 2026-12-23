@@ -21,7 +21,7 @@ export function LoginForm() {
     <>
       <h1>{t("title")}</h1>
       <p>{t("intro")}</p>
-      <form onSubmit={onSubmit} noValidate className="login-form">
+      <form onSubmit={onSubmit} noValidate className="pk-card login-form">
         {error && <StatusMessage id={errorId} tone="danger" title={t(error)} />}
         <TextField {...field} label={t("email")} type="email" id="email" name="email" autoComplete="username" />
         <TextField {...field} label={t("password")} type="password" id="password" name="password" autoComplete="current-password" />

@@ -8,7 +8,7 @@ import { LabelIcon } from "./labelIcons";
 export function LabelsHelp() {
   const t = useTranslations();
   return (
-    <>
+    <div className="pk-card">
       <h2>{t("Help.labelsTitle")}</h2>
       <p>{t("Help.labelsIntro")}</p>
       {labelKeys.map((label) => (
@@ -20,6 +20,6 @@ export function LabelsHelp() {
           <p>{t(`Help.labelTexts.${label}`)}</p>
         </Fragment>
       ))}
-    </>
+    </div>
   );
 }
