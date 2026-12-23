@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 
 from app.db.models import Campaign, WorkflowRun
 from app.shelter_campaigns import draft_contract as contract
-from tests.api.shelter_campaigns import FACTS, PARTS, create, member, path, publish
+from tests.api.shelter_campaigns import FACTS, PARTS, add_photo, create, member, path, publish
 from tests.api.signup import new_shelter
 
 AI_PARTS = {"title": "Milo needs you", "story": "Meet Milo, a cat.", "need": "For the eye."}
@@ -100,6 +100,7 @@ def test_a_campaign_that_is_not_a_draft_gets_no_ai_draft(
 ) -> None:
     staff = member(client, engine)
     campaign = create(staff)["id"]
+    add_photo(staff, campaign)
     assert publish(staff, campaign, 1).status_code == 200
 
     response = staff.post(path(campaign, end="/draft"))
