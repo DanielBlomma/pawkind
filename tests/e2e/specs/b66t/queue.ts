@@ -11,6 +11,12 @@ export async function showsState(item: Locator, locale: Loc, state: "pending" | 
   await expect(item).toContainText(fill(t.Moderation.translation[state], names));
 }
 
+/** The item shows that the translation runs, and its Approve button is disabled. */
+export async function showsPending(item: Locator, locale: Loc) {
+  await showsState(item, locale, "pending");
+  await expect(item.getByRole("button", { name: texts[locale].Moderation.approve, exact: true })).toBeDisabled();
+}
+
 /** Selects the type of help and approves the item. */
 export async function approveItem(item: Locator, locale: Loc) {
   const t = texts[locale].Moderation;

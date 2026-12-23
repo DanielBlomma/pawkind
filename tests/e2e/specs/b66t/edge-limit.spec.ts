@@ -6,6 +6,9 @@ import { approveAsFood } from "../b66/moderator";
 import { test } from "../consoleErrors";
 import { sendWithoutStep } from "./send";
 import { source, writeParts } from "./stub";
+import { hiddenAfterEach } from "./hide";
+
+const hide = hiddenAfterEach();
 
 /** B-66 with #2366: a story of exactly 1,000 characters goes to the moderator, and donors see all of it. */
 test("a story at the limit of 1,000 characters goes to review and shows in full", async ({ page, browser }) => {
@@ -14,7 +17,7 @@ test("a story at the limit of 1,000 characters goes to review and shows in full"
   const story = "Kiki is a calm cat. ".repeat(50).trim().padEnd(1000, "!");
   expect(story.length).toBe(1000);
   await approvedShelter(page);
-  const id = await saveInApi(page);
+  const id = hide(await saveInApi(page));
   await writeParts(page, "en", title, { ...source.en, story });
   await sendWithoutStep(page, "en", id, "unavailable");
   expect(stored(id).revisions.at(-1)?.[1].parts.story).toBe(story);

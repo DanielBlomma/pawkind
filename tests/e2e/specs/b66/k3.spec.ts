@@ -8,6 +8,9 @@ import { approveAsFood } from "./moderator";
 import { expectOriginal } from "./original";
 import { fill } from "./public";
 import { send } from "./steps";
+import { hiddenAfterEach } from "../b66t/hide";
+
+const hide = hiddenAfterEach();
 
 /** B-66 criterion 3 with #3242: no translation step. A failed translation: the original text with a note. */
 for (const locale of locales) {
@@ -19,7 +22,7 @@ for (const locale of locales) {
     const main = page.getByRole("main");
     const title = `Bobo k3 ${locale} ${Date.now()}`;
     await approvedShelter(page, locale);
-    const id = await saveInApi(page, locale);
+    const id = hide(await saveInApi(page, locale));
     await expect(main.getByText(fill(t.DraftEditor.languageHint, names))).toBeVisible();
     await expect(main.getByRole("textbox")).toHaveCount(3);
     await editTitle(page, title, locale);

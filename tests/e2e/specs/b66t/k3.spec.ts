@@ -9,6 +9,9 @@ import { expectCardLang } from "./cardLang";
 import { sendWithoutStep } from "./send";
 import { source, stubDraft, titleOf, type Marker } from "./stub";
 import { onlyOriginal } from "./texts";
+import { hiddenAfterEach } from "./hide";
+
+const hide = hiddenAfterEach();
 
 /** B-66 criterion 3 (#3242): no translation step. A model that fails and a reply with a new fact give one failure. */
 const cases: [Marker, string][] = [["Stubfail", "failed"], ["Stubfact", "rejected"]];
@@ -19,7 +22,7 @@ for (const locale of locales) {
       const t = texts[locale];
       const other = locale === "en" ? "ms" : "en";
       const title = titleOf(marker, locale);
-      const id = await stubDraft(page, locale, title);
+      const id = hide(await stubDraft(page, locale, title));
       await sendWithoutStep(page, locale, id, error);
       onlyOriginal(id, locale);
 
