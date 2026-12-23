@@ -14,10 +14,10 @@ from app.auth.scope import DEMO_SHELTER
 from app.db.models import Campaign
 from tests.api.donors import donor_of
 from tests.api.login import client_of
-from tests.api.share_kit import WEB, jobs, published, retry, set_job, share_kit, shown, texts
+from tests.api.share_kit import WEB, jobs, published, ready, retry, set_job, share_kit, texts
 from tests.api.shelter_campaigns import create, member, publish
 
-IN_PROGRESS = (200, {"state": "in_progress", "texts": None})
+IN_PROGRESS = (200, {"state": "in_progress", "texts": None, "care_need": None})
 NOT_PUBLISHED = (409, {"detail": "Only a published campaign has a Share kit"})
 
 
@@ -47,7 +47,7 @@ def test_a_published_campaign_gets_its_6_texts(client: TestClient, engine: Engin
 
     set_job(engine, state="succeeded", data={**job.data, "share_kit": {"texts": texts(campaign)}})
     response = share_kit(staff, campaign)
-    assert answer(response) == (200, {"state": "ready", "texts": shown(campaign)})
+    assert answer(response) == (200, ready(campaign))
     pairs = {(text["network"], text["locale"]) for text in response.json()["texts"]}
     assert len(pairs) == 6
 
@@ -103,7 +103,7 @@ def test_a_demo_seed_campaign_gets_its_share_kit_without_login(
     assert job.data == {"locale": "en", "facts": facts, "links": links}
 
     set_job(engine, state="succeeded", data={**job.data, "share_kit": {"texts": texts(campaign)}})
-    expected = (200, {"state": "ready", "texts": shown(campaign)})
+    expected = (200, ready(campaign, {"text": care_need, "locale": "en"}))
     assert answer(share_kit(client, campaign, DEMO_SHELTER)) == expected
     assert answer(retry(client, campaign, DEMO_SHELTER)) == expected
 

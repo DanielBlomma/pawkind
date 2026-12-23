@@ -10,10 +10,10 @@ from sqlalchemy import Engine, func, text
 
 from app.auth.scope import DEMO_SHELTER
 from tests.api.limits import refused, set_limit
-from tests.api.share_kit import WEB, jobs, published, retry, set_job, share_kit, shown, texts
+from tests.api.share_kit import WEB, jobs, published, ready, retry, set_job, share_kit, texts
 
-FAILED = {"state": "failed", "texts": None}
-IN_PROGRESS = {"state": "in_progress", "texts": None}
+FAILED = {"state": "failed", "texts": None, "care_need": None}
+IN_PROGRESS = {"state": "in_progress", "texts": None, "care_need": None}
 LATE = func.now() - timedelta(seconds=1)
 
 
@@ -113,12 +113,13 @@ def test_a_try_again_does_not_change_a_job_that_did_not_fail(
 ) -> None:
     staff, campaign = published(client, engine)
     share_kit(staff, campaign)
-    data = {"share_kit": {"texts": texts(campaign)}}
+    [job] = jobs(engine)
+    data = {**job.data, "share_kit": {"texts": texts(campaign)}}
     set_job(engine, state=state, attempts=1, data=data)
     [before] = jobs(engine)
 
     response = retry(staff, campaign).json()
-    expected = {"state": "ready", "texts": shown(campaign)} if state == "succeeded" else IN_PROGRESS
+    expected = ready(campaign) if state == "succeeded" else IN_PROGRESS
     assert response == expected
     [after] = jobs(engine)
     assert (after.state, after.max_attempts, after.data) == (state, before.max_attempts, data)

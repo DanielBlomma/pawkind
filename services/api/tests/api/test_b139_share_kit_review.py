@@ -19,6 +19,8 @@ from tests.api.login import client_of
 from tests.api.share_kit import WEB, jobs, published, retry, set_job, set_status, share_kit, texts
 from tests.api.shelter_campaigns import create, publish
 
+IN_PROGRESS = {"state": "in_progress", "texts": None, "care_need": None}
+FAILED = {"state": "failed", "texts": None, "care_need": None}
 LOGIN = (401, {"detail": "Login required"})
 NO_ACCESS = (403, {"detail": "No access to this shelter"})
 NOT_PUBLISHED = (409, {"detail": "Only a published campaign has a Share kit"})
@@ -99,7 +101,7 @@ def test_a_done_job_with_old_links_runs_again_with_the_new_links(
     set_job(engine, state="succeeded", attempts=1, data={**before.data, "share_kit": {}})
     monkeypatch.setenv("WEB_URL", "https://new.example")
 
-    assert share_kit(staff, campaign).json() == {"state": "in_progress", "texts": None}
+    assert share_kit(staff, campaign).json() == IN_PROGRESS
     [job] = jobs(engine)
     links = {
         locale: f"https://new.example/{locale}/campaigns/{campaign}" for locale in ("en", "ms")
@@ -119,7 +121,7 @@ def test_a_job_in_progress_with_old_links_gets_the_new_links(
     [before] = jobs(engine)
     monkeypatch.setenv("WEB_URL", "https://new.example")
 
-    assert share_kit(staff, campaign).json() == {"state": "in_progress", "texts": None}
+    assert share_kit(staff, campaign).json() == IN_PROGRESS
     [job] = jobs(engine)
     assert (job.id, job.state, job.attempts, job.max_attempts) == (before.id, "queued", 1, 4)
     assert job.data["links"]["en"] == f"https://new.example/en/campaigns/{campaign}"
@@ -133,9 +135,9 @@ def test_a_failed_job_with_old_links_waits_for_the_try_again(
     set_job(engine, state="failed", attempts=3)
     monkeypatch.setenv("WEB_URL", "https://new.example")
 
-    assert share_kit(staff, campaign).json() == {"state": "failed", "texts": None}
+    assert share_kit(staff, campaign).json() == FAILED
     assert jobs(engine)[0].state == "failed"
-    assert retry(staff, campaign).json() == {"state": "in_progress", "texts": None}
+    assert retry(staff, campaign).json() == IN_PROGRESS
     [job] = jobs(engine)
     assert (job.state, job.data["links"]["en"]) == (
         "queued",
@@ -166,7 +168,7 @@ def test_a_new_job_after_a_wait_for_the_lock_gets_its_full_deadline(
     call = retry if again else share_kit
 
     response = after_a_lock(engine, campaign, lambda: call(staff, campaign))
-    assert response.json() == {"state": "in_progress", "texts": None}
+    assert response.json() == IN_PROGRESS
     [job] = jobs(engine)
     assert job.deadline_at - job.run_after == timedelta(seconds=1)
 
@@ -181,6 +183,6 @@ def test_a_read_after_a_wait_for_the_lock_does_not_restart_a_late_job(
     monkeypatch.setenv("WEB_URL", "https://new.example")
 
     response = after_a_lock(engine, campaign, lambda: share_kit(staff, campaign))
-    assert response.json() == {"state": "failed", "texts": None}
+    assert response.json() == FAILED
     [job] = jobs(engine)
     assert (job.state, job.deadline_at, job.data) == ("queued", before.deadline_at, before.data)

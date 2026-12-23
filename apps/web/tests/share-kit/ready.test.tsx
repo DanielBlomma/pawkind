@@ -22,4 +22,8 @@ test("a closed kit reads nothing; the open kit reads the Share kit of the campai
   expect(fetchKit).toHaveBeenCalledTimes(1);
   expect(fetchKit).toHaveBeenCalledWith("paws-haven-kl", "milo-vaccines", false);
   expect(description(details().querySelector("summary")!)).toBe("Milo");
+  // One Copy button for each post. The language heading describes it.
+  const buttons = screen.getAllByRole("button", { name: "Copy the TikTok post" });
+  expect(buttons.map(description)).toEqual(["In English", "In Bahasa Melayu"]);
+  expect(screen.getAllByRole("button")).toHaveLength(6);
 });

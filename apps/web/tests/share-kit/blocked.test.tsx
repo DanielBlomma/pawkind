@@ -1,6 +1,6 @@
 import { vi } from "vitest";
 
-const { fetchKit, readyKit } = await vi.hoisted(() => import("./mocks"));
+const { fetchKit, postText, readyKit } = await vi.hoisted(() => import("./mocks"));
 vi.mock("../../lib/shareKitActions", () => ({ fetchShareKit: fetchKit }));
 
 import { cleanup } from "@testing-library/react";
@@ -23,6 +23,5 @@ test.each([
   await click(copyButton("Copy the Facebook post")[1]);
   const blocked = "Your browser did not let us copy. The Facebook post in Bahasa Melayu is selected now.";
   expect(copyStatus().textContent).toBe(`${blocked} Copy it with the menu or the keyboard.`);
-  const link = "http://web.test/ms/campaigns/milo-vaccines?src=facebook";
-  expect(window.getSelection()?.toString()).toBe(`Help Milo (facebook, ms).\nTarget: RM 300\n${link}`);
+  expect(window.getSelection()?.toString()).toBe(postText("facebook", "ms"));
 });

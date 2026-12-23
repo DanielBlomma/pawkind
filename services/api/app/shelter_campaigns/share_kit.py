@@ -36,11 +36,20 @@ class ShareText(Strict):
     link: str
 
 
+class CareNeed(Strict):
+    """The approved care need in the language of the shelter. Each text has it as it is, also a
+    text in the other language, so the web marks its language for a screen reader."""
+
+    text: str
+    locale: Locale
+
+
 class ShareKitOut(Strict):
     """in_progress: wait. ready: texts has the 6 texts. failed: show an error and try again."""
 
     state: Literal["in_progress", "ready", "failed"]
     texts: list[ShareText] | None = None
+    care_need: CareNeed | None = None
 
 
 NOT_PUBLISHED = "Only a published campaign has a Share kit"
@@ -75,7 +84,8 @@ def state_of(job: WorkflowRun, failed: bool, status: str) -> ShareKitOut:
         ShareText.model_validate({name: text[name] for name in fields})
         for text in job.data["share_kit"]["texts"]
     ]
-    return ShareKitOut(state="ready", texts=texts)
+    care_need = CareNeed(text=job.data["facts"]["care_need"], locale=job.data["locale"])
+    return ShareKitOut(state="ready", texts=texts, care_need=care_need)
 
 
 def waited(session: Session, campaign: Campaign) -> ShareKitOut:

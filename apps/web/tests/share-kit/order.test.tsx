@@ -1,13 +1,14 @@
 import { vi } from "vitest";
 
-const { fetchKit, readyKit } = await vi.hoisted(() => import("./mocks"));
+const { care, fetchKit, link, postText, readyKit } = await vi.hoisted(() => import("./mocks"));
 vi.mock("../../lib/shareKitActions", () => ({ fetchShareKit: fetchKit }));
 
 import { cleanup, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test } from "vitest";
 
-import { messages, renderKit, toggle } from "./helpers";
+import { renderKit, toggle } from "./helpers";
 
+const other = { en: "ms", ms: "en" } as const;
 beforeEach(() => fetchKit.mockReset());
 afterEach(cleanup);
 
@@ -21,17 +22,18 @@ test.each([
   const groups = await screen.findAllByRole("region");
   expect(groups.map((group) => within(group).getByRole("heading", { level: 4 }).textContent)).toEqual(headings);
   groups.forEach((group, index) => {
-    const locale = index === 0 ? first : first === "en" ? "ms" : "en";
+    const locale = index === 0 ? first : other[first];
     const posts = within(group).getAllByRole("listitem");
     expect(posts.map((post) => within(post).getByRole("heading", { level: 5 }).textContent)).toEqual(["Facebook", "Instagram", "TikTok"]);
     posts.forEach((post, n) => {
       const network = ["facebook", "instagram", "tiktok"][n];
       const text = post.querySelector(".share-kit-text")!;
-      const link = `http://web.test/${locale}/campaigns/milo-vaccines?src=${network}`;
-      expect([text.getAttribute("lang"), text.textContent]).toEqual([locale, `Help Milo (${network}, ${locale}).\nTarget: RM 300\n${link}`]);
-      expect(within(post).getByRole("link", { name: link }).getAttribute("href")).toBe(link);
-      expect(within(post).getAllByRole("button")).toHaveLength(1);
+      expect([text.getAttribute("lang"), text.textContent]).toEqual([locale, postText(network, locale, first)]);
+      // The care need keeps the shelter language, also in a post of the other language.
+      const span = text.querySelector("span")!;
+      expect([span.getAttribute("lang"), span.textContent]).toEqual([first, care[first]]);
+      const url = link(locale, network);
+      expect(within(post).getByRole("link", { name: url }).getAttribute("href")).toBe(url);
     });
   });
-  expect(screen.getAllByRole("button", { name: messages[page].ShareKit.copy.replace("{network}", "TikTok") })).toHaveLength(2);
 });

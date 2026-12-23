@@ -1,6 +1,6 @@
 import { vi } from "vitest";
 
-const { fetchKit, readyKit } = await vi.hoisted(() => import("./mocks"));
+const { fetchKit, postText, readyKit } = await vi.hoisted(() => import("./mocks"));
 vi.mock("../../lib/shareKitActions", () => ({ fetchShareKit: fetchKit }));
 
 import { cleanup } from "@testing-library/react";
@@ -24,8 +24,7 @@ test.each([
   expect(copyStatus().getAttribute("role")).toBe("status");
   expect(copyStatus().textContent).toBe("");
   await click(copyButton(name)[1]);
-  const link = "http://web.test/ms/campaigns/milo-vaccines?src=instagram";
-  expect(writeText).toHaveBeenCalledWith(`Help Milo (instagram, ms).\nTarget: RM 300\n${link}`);
+  expect(writeText).toHaveBeenCalledWith(postText("instagram", "ms"));
   expect(copyStatus().textContent).toBe(said);
 });
 

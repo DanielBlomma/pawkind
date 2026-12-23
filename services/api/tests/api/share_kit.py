@@ -67,3 +67,12 @@ def shown(slug: str, name: str = "Milo") -> list[dict[str, Any]]:
     """The texts as the API gives them: network, locale, text and link."""
     keys = ("network", "locale", "text", "link")
     return [{key: text[key] for key in keys} for text in texts(slug, name)]
+
+
+# The care need of the campaign of create(), in the language of the shelter.
+CARE_NEED = {"text": "an eye operation", "locale": "en"}
+
+
+def ready(slug: str, care_need: dict[str, str] = CARE_NEED) -> dict[str, Any]:
+    """The answer of a ready Share kit: the texts and the care need with its language."""
+    return {"state": "ready", "texts": shown(slug), "care_need": care_need}
