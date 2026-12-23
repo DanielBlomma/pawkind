@@ -5,9 +5,6 @@ import { approveAsFood } from "../b66/moderator";
 import { test } from "../consoleErrors";
 import { sendWithoutStep } from "./send";
 import { stubDraft, titleOf } from "./stub";
-import { hiddenAfterEach } from "./hide";
-
-const hide = hiddenAfterEach();
 
 // The words of the alt text of the seed images: a demo drawing, not a photo.
 const drawing = { en: "demo drawing", ms: "Lukisan demo" };
@@ -16,7 +13,7 @@ const drawing = { en: "demo drawing", ms: "Lukisan demo" };
 test("the photo of the shelter on the campaign page has a true alt text in en and ms", async ({ page, browser }) => {
   test.setTimeout(120_000);
   const title = titleOf("Stubfail", "en");
-  const id = hide(await stubDraft(page, "en", title));
+  const id = await stubDraft(page, "en", title);
   await sendWithoutStep(page, "en", id, "failed");
   const mod = await approveAsFood(browser, "en", title, async () => {});
   expect(mod.errors()).toEqual([]);

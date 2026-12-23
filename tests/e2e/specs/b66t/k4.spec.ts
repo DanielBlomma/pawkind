@@ -7,9 +7,6 @@ import { donorSees } from "./donor";
 import { sendWithoutStep } from "./send";
 import { source, stubDraft, titleOf } from "./stub";
 import { storedLanguages } from "./texts";
-import { hiddenAfterEach } from "./hide";
-
-const hide = hiddenAfterEach();
 
 /** B-66 criterion 4: the worker translates (model stub), the moderator approves, donors see it in en and ms. */
 for (const locale of locales) {
@@ -17,7 +14,7 @@ for (const locale of locales) {
     test.setTimeout(180_000);
     const other = locale === "en" ? "ms" : "en";
     const title = titleOf("Stubok", locale);
-    const id = hide(await stubDraft(page, locale, title));
+    const id = await stubDraft(page, locale, title);
     await sendWithoutStep(page, locale, id, null);
     expect(storedLanguages(id)).toEqual([[["en", "ms"], ["en", "ms"], ["en", "ms"]]]);
     await approveReady(browser, locale, id, title, source[other].story);

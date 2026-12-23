@@ -11,18 +11,15 @@ import { release } from "./hold";
 import { approveItem, itemPictures, showsPending, showsState } from "./queue";
 import { axePages, sendSecond } from "./second";
 import { titleOf } from "./stub";
-import { hiddenAfterEach } from "./hide";
-
-const hide = hiddenAfterEach();
 
 /** B-66 criterion 5: axe in each theme (en, ms): the editor steps, the queue in each state, the pages. */
 for (const locale of locales) {
   test(`${locale}: the new steps pass axe in each theme`, async ({ page, browser }) => {
     test.setTimeout(400_000);
     const [held, failed] = [titleOf("Stubhold", locale), titleOf("Stubfail", locale)];
-    const id = hide(await sendWithAxe(page, locale, held));
+    const id = await sendWithAxe(page, locale, held);
     await expect.poll(() => translationJob(id)).toEqual([["running", null]]);
-    const second = hide(await sendSecond(page, locale, failed, "failed"));
+    const second = await sendSecond(page, locale, failed, "failed");
 
     const mod = await moderator(browser, locale);
     const [one, two] = [queueItem(mod.page, held), queueItem(mod.page, failed)];
