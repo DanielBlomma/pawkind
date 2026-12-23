@@ -55,6 +55,13 @@ class CampaignCard(Strict):
     published_at: datetime
     animal: AnimalOut
     shelter: ShelterOut
+    # The language of the original text of an editor campaign (B-66; the card
+    # and the page give the lang of the text), or null for a seed campaign
+    # with its text in each language.
+    original_locale: Locale | None
+    # True when the text in the other language is the automatic translation (#3242). False: the
+    # text in the other language is the original text, because the translation failed or waits.
+    translated: bool
 
 
 class UpdateOut(Strict):
@@ -70,12 +77,6 @@ class CampaignDetail(CampaignCard):
     verification: LocalText
     story: LocalText
     updates: list[UpdateOut]  # Newest first.
-    # The language of the original text of an editor campaign (B-66), or null for a seed campaign
-    # with its text in each language.
-    original_locale: Locale | None
-    # True when the text in the other language is the automatic translation (#3242). False: the
-    # text in the other language is the original text, because the translation failed or waits.
-    translated: bool
 
 
 class ErrorOut(Strict):
