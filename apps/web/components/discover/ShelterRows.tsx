@@ -1,20 +1,9 @@
 import { useTranslations } from "next-intl";
 
-import { placeOf } from "../../lib/places";
 import type { ShelterSummary } from "../../lib/shelterList";
+import { usePlaceLine } from "../usePlaceLine";
 
 type Props = { rows: ShelterSummary[]; selected: string | null; onSelect: (id: string) => void };
-
-/** The place line of a row: the place and its coordinates, or nothing for a shelter with no known place. */
-function usePlaceLine() {
-  const t = useTranslations();
-  return (id: string | null) => {
-    const place = placeOf(id);
-    if (!id || !place) return null;
-    const coords = t("DiscoverMap.coords", { lat: place.lat.toFixed(2), lon: place.lon.toFixed(2) });
-    return `${t(`Locations.${id}`)} · ${coords}`;
-  };
-}
 
 /** The numbered list (the ol gives the number to a screen reader): the text alternative of the map. */
 export function ShelterRows({ rows, selected, onSelect }: Props) {

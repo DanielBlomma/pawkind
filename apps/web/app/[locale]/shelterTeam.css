@@ -135,7 +135,9 @@
   background: transparent;
 }
 
+/* content-box: the padding is around the 1.5rem drawing of the camera, not inside it. */
 .team-photo:not(:has(.shelter-photo-image)) .edit-photo svg {
+  box-sizing: content-box;
   width: 1.5rem;
   height: 1.5rem;
   padding: 0.875rem;
