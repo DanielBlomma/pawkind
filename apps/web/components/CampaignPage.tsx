@@ -18,27 +18,29 @@ export function CampaignPage({ view }: { view: DetailView }) {
     <>
       <CampaignHero view={view} />
 
-      <h2>{t("Campaign.purposeTitle")}</h2>
-      <p>{campaign.purpose[locale]}</p>
-      <dl className="campaign-money">
-        <div>
-          <dt>{t("Campaign.target")}</dt>
-          <dd>{formatMoney(campaign.target, locale)}</dd>
-        </div>
-        <div>
-          <dt>{t("Campaign.raised")}</dt>
-          <dd>{formatMoney(campaign.raised, locale)}</dd>
-        </div>
-      </dl>
+      <div className="pk-card">
+        <h2>{t("Campaign.purposeTitle")}</h2>
+        <p>{campaign.purpose[locale]}</p>
+        <dl className="campaign-money">
+          <div>
+            <dt>{t("Campaign.target")}</dt>
+            <dd>{formatMoney(campaign.target, locale)}</dd>
+          </div>
+          <div>
+            <dt>{t("Campaign.raised")}</dt>
+            <dd>{formatMoney(campaign.raised, locale)}</dd>
+          </div>
+        </dl>
 
-      <h2>{t("Campaign.verificationTitle")}</h2>
-      <p>{campaign.verification[locale]}</p>
+        <h2>{t("Campaign.verificationTitle")}</h2>
+        <p>{campaign.verification[locale]}</p>
 
-      <h2>{t("Campaign.storyTitle", { animal: animal.name })}</h2>
-      <p>{campaign.story[locale]}</p>
+        <h2>{t("Campaign.storyTitle", { animal: animal.name })}</h2>
+        <p>{campaign.story[locale]}</p>
 
-      <h2>{t("Campaign.shelterTitle")}</h2>
-      <p>{t("Campaign.shelterText", { shelter: shelter.name, location })}</p>
+        <h2>{t("Campaign.shelterTitle")}</h2>
+        <p>{t("Campaign.shelterText", { shelter: shelter.name, location })}</p>
+      </div>
 
       <CampaignUpdates
         campaignId={campaign.id}

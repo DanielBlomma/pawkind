@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Page } from "@pawkind/design-system";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 
@@ -24,5 +25,9 @@ export default async function DonateReceipt({ params, searchParams }: Props) {
   const view = findCampaignView(id);
   if (!view) notFound();
   const { ref } = await searchParams;
-  return <DonateReceiptPage view={view} reference={typeof ref === "string" ? ref : ""} />;
+  return (
+    <Page>
+      <DonateReceiptPage view={view} reference={typeof ref === "string" ? ref : ""} />
+    </Page>
+  );
 }

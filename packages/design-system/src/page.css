@@ -1,0 +1,111 @@
+/*
+ * The page look of the Discover cream section (B-78): the page surface and spacing, the card, the buttons and the
+ * form fields. A page gets it with the Page component (class pk-cream pk-page), so each rule is under .pk-page and the
+ * other pages do not change. The colours come from the cream section tokens (pk-cream), also in high contrast.
+ */
+.pk-page {
+  padding: var(--pk-space-5) clamp(1.25rem, 4vw, 3.5rem) var(--pk-space-6);
+  background: var(--pk-color-surface);
+  color: var(--pk-color-foreground);
+}
+
+.pk-page__body {
+  max-width: 40rem;
+  margin-inline: auto;
+}
+
+@media (min-width: 40rem) {
+  .pk-page {
+    padding-block: var(--pk-space-6);
+  }
+}
+
+/* The headings of the Discover list and cards: bold, not extra bold, and a little tighter. */
+.pk-page h1,
+.pk-page h2,
+.pk-page h3 {
+  font-weight: 700;
+}
+
+.pk-page h1 {
+  letter-spacing: -0.03em;
+}
+
+/* A wide screen has the size of the Discover list title. A narrow screen keeps the smaller size of the app. */
+@media (min-width: 40rem) {
+  .pk-page h1 {
+    font-size: clamp(2.25rem, 4.4vw, 4rem);
+    line-height: 1.02;
+  }
+
+  /* Larger text (20 px root) makes the title larger too: 4.4vw alone does not change with the root size. */
+  :root[data-text-size="large"] .pk-page h1 {
+    font-size: clamp(2.25rem, 5.5vw, 4rem);
+  }
+}
+
+/* Card: the Discover campaign card, white with a large radius and a soft green shadow. */
+.pk-page .pk-card {
+  margin-block: var(--pk-space-4);
+  padding: var(--pk-space-4);
+  border: 0;
+  border-radius: var(--pk-radius-xl);
+  background: var(--pk-color-surface-raised);
+  box-shadow: var(--pk-shadow-card);
+}
+
+.pk-page .pk-card > :first-child {
+  margin-block-start: 0;
+}
+
+.pk-page .pk-card > :last-child {
+  margin-block-end: 0;
+}
+
+/* The high-contrast theme has white cards on white, so a border gives each card a visible edge. */
+[data-theme="high-contrast"] .pk-page .pk-card {
+  border: 1px solid var(--pk-color-border);
+  box-shadow: none;
+}
+
+/* Buttons: the pills of Discover (the chips and "See all campaigns"). */
+.pk-page .pk-button {
+  padding: 0.9375rem 1.75rem;
+  font-weight: 600;
+  line-height: normal;
+}
+
+.pk-page .pk-button:not(:disabled) {
+  border-width: 1.5px;
+}
+
+.pk-page .pk-button--secondary {
+  background: none;
+}
+
+/* A legend starts at the same place as the other rows. */
+.pk-page .pk-legend {
+  padding-inline: 0;
+}
+
+/*
+ * Form fields: a one-line field has the pill shape of the Discover chips, and each field has the thin border.
+ * An error or a disabled field keeps its own border.
+ */
+.pk-page input.pk-input,
+.pk-page .pk-select {
+  padding-inline: var(--pk-space-3);
+  border-radius: var(--pk-radius-pill);
+}
+
+.pk-page .pk-input:not(:disabled, [aria-invalid="true"]),
+.pk-page .pk-select:not(:disabled, [aria-invalid="true"]),
+.pk-page .pk-choice input:not(:disabled) {
+  border-width: 1.5px;
+}
+
+/* A status message has the large radius and the thin border of the cards. The icon and the title show the status. */
+.pk-page .pk-status {
+  border-width: 1.5px;
+  border-radius: var(--pk-radius-xl);
+}

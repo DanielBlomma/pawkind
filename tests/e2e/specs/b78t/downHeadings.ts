@@ -1,5 +1,6 @@
 import { expect, type Page } from "@playwright/test";
 
+import { creamSectionTheme } from "../../../../packages/design-system/src/themes/creamSection";
 import { defaultTheme } from "../../../../packages/design-system/src/themes/default";
 import type { messages } from "../b44-tester/steps";
 
@@ -18,7 +19,8 @@ export async function discoverHeading(page: Page, locale: string) {
 }
 
 const rgb = (hex: string) => `rgb(${[1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16)).join(", ")})`;
-export const allowed = Object.values(defaultTheme).map(rgb);
+// The token colours of colourFaults (b78/colours.ts): the cream section in a pk-cream part (the Page), else the page.
+export const allowed = { page: Object.values(defaultTheme).map(rgb), cream: Object.values(creamSectionTheme).map(rgb) };
 
 type Texts = (typeof messages)["en"];
 

@@ -1,0 +1,41 @@
+/* The sponsor pages with the cream look of Discover (Page with the class sponsor-page, B-78). */
+
+/* The discovery page and the dashboard have the width of the Discover list. */
+.sponsor-page--wide .pk-page__body {
+  max-width: 80rem;
+}
+
+/* A narrow screen has the size of the Discover list title (.list-title). The rem minimum grows with Larger text. */
+@media (width < 40rem) {
+  .sponsor-page h1 {
+    font-size: clamp(2.25rem, 4.4vw, 4rem);
+    line-height: 1.02;
+  }
+}
+
+/* The rows have the thin line of the Discover chips. The last row of a card needs no line. */
+.sponsor-page .donate-summary > div {
+  border-block-end: 1px solid var(--pk-color-border);
+}
+
+.sponsor-page :is(.pk-card .donate-summary, .donate-summary.pk-card) > div:last-child {
+  border-block-end: 0;
+}
+
+/* A short page: the cream fills the window, so the footer is at the bottom, as on Discover. */
+body:has(.shell-main > .sponsor-page) {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.shell-main:has(> .sponsor-page) {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  width: 100%;
+}
+
+.shell-main > .sponsor-page {
+  flex: 1;
+}

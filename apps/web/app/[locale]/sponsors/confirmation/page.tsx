@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Page } from "@pawkind/design-system";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { SponsorConfirmationPage } from "../../../../components/SponsorConfirmationPage";
@@ -19,5 +20,9 @@ export default async function SponsorConfirmation({ params, searchParams }: Prop
   const { locale } = await params;
   setRequestLocale(locale);
   const { ref } = await searchParams;
-  return <SponsorConfirmationPage reference={typeof ref === "string" ? ref : ""} />;
+  return (
+    <Page className="sponsor-page">
+      <SponsorConfirmationPage reference={typeof ref === "string" ? ref : ""} />
+    </Page>
+  );
 }
