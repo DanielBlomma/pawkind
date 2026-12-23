@@ -8,7 +8,7 @@ from typing import Annotated, Literal
 
 from pydantic import StringConstraints, field_validator
 
-from app.campaigns.schemas import Strict
+from app.campaigns.schemas import Cause, Strict
 
 ReportReason = Literal["duplicate", "photo_not_own", "wrong_facts", "other"]
 Text500 = Annotated[str, StringConstraints(strip_whitespace=True, max_length=500)]
@@ -27,6 +27,14 @@ class RejectIn(Strict):
     reason: Annotated[Text500, StringConstraints(min_length=1)]
 
     _no_nul = field_validator("reason")(no_nul)
+
+
+class ApproveIn(Strict):
+    """The type of help of a campaign in review (B-66, choice 1A of Daniel): the moderator selects
+    it at the approval. A campaign in review without a type of help needs it, else it is optional.
+    """
+
+    cause: Cause
 
 
 class ReportIn(Strict):

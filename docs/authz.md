@@ -216,6 +216,12 @@ A donor account is optional (#3113): a donation without login works as before (#
   review or a published campaign with open reports. Approve publishes a campaign in review, and
   a reported campaign stays published. Reject gives the status `rejected`: the campaign is not in
   the public list and its page gives 404. Each decision closes the open reports of the campaign.
+- The moderator selects the type of help of a campaign in review at the approval (B-66, choice 1A
+  of Daniel): `{"cause": "medical" | "food" | "sterilisation" | "rescue"}`. The values are `Cause`
+  of `services/api/app/campaigns/schemas.py`. A campaign in review without a type of help and an
+  approval without `cause` gives 422 `Type of help required`, and nothing changes. A campaign that
+  already has a type of help needs no body; a `cause` replaces it. The `cause` changes only a
+  campaign in review.
 - An approval of a campaign in review that does not have all the fields of a public campaign page
   gives 409 `The campaign is not complete`.
 - A rejection needs `{"reason": "..."}` with 1 to 500 characters, without the spaces at the ends.

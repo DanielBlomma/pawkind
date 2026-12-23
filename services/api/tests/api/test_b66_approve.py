@@ -5,7 +5,8 @@ original text until task 2 adds the translation (#3242).
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import Engine, update
+from httpx2 import Response
+from sqlalchemy import Engine, select
 from sqlalchemy.orm import Session
 
 from app import adoption
@@ -14,6 +15,8 @@ from tests.api.moderation import moderator_of, report
 from tests.api.shelter_campaigns import PARTS, add_photo, create, edit, member, path, publish
 from tests.api.test_adoption_model import TEST_MODEL
 from tests.api.test_contract import assert_agrees_with_the_schema
+
+CAUSE = {"cause": "medical"}
 
 
 def sent(client: TestClient, engine: Engine) -> tuple[TestClient, str, str]:
@@ -26,17 +29,44 @@ def sent(client: TestClient, engine: Engine) -> tuple[TestClient, str, str]:
     return staff, campaign, photo
 
 
-def with_cause(engine: Engine, campaign: str) -> None:
-    """The type of help is an open question to Daniel (B-66), so the test sets it."""
-    with Session(engine) as session, session.begin():
-        session.execute(update(Campaign).where(Campaign.slug == campaign).values(cause="medical"))
+def approve(moderator: TestClient, campaign: str, body: object = CAUSE) -> Response:
+    """The approval of the moderator, with the type of help that it selects (choice 1A)."""
+    return moderator.post(f"/moderation/campaigns/{campaign}/approve", json=body)
+
+
+def status_and_cause(engine: Engine, campaign: str) -> tuple[str, str | None]:
+    with Session(engine) as session:
+        found = session.scalars(select(Campaign).where(Campaign.slug == campaign)).one()
+        return found.status, found.cause
+
+
+def test_an_approval_without_a_type_of_help_is_refused(client: TestClient, engine: Engine) -> None:
+    _, campaign, _ = sent(client, engine)
+    moderator = moderator_of(client, engine)
+
+    refused = approve(moderator, campaign, None)
+
+    assert (refused.status_code, refused.json()) == (422, {"detail": "Type of help required"})
+    for body in ({}, {"cause": "toys"}):
+        assert approve(moderator, campaign, body).status_code == 422, body
+    assert status_and_cause(engine, campaign) == ("in_review", None)
+    assert client.get(f"/campaigns/{campaign}").status_code == 404
+
+
+def test_an_approval_with_a_type_of_help_publishes_it(client: TestClient, engine: Engine) -> None:
+    _, campaign, _ = sent(client, engine)
+
+    assert approve(moderator_of(client, engine), campaign, {"cause": "food"}).status_code == 204
+
+    assert status_and_cause(engine, campaign) == ("published", "food")
+    listed = client.get("/campaigns", params={"cause": "food"}).json()
+    assert campaign in [card["id"] for card in listed]
 
 
 def test_the_approval_gives_a_public_campaign(client: TestClient, engine: Engine) -> None:
     _, campaign, photo = sent(client, engine)
-    with_cause(engine, campaign)
 
-    approved = moderator_of(client, engine).post(f"/moderation/campaigns/{campaign}/approve")
+    approved = approve(moderator_of(client, engine), campaign)
 
     assert approved.status_code == 204, approved.text
     page = client.get(f"/campaigns/{campaign}")
@@ -48,6 +78,7 @@ def test_the_approval_gives_a_public_campaign(client: TestClient, engine: Engine
     assert found["name"] == {"en": PARTS["title"], "ms": PARTS["title"]}
     assert found["story"] == {"en": PARTS["story"], "ms": PARTS["story"]}
     assert found["purpose"] == {"en": PARTS["need"], "ms": PARTS["need"]}
+    assert found["cause"] == "medical"
     assert found["verified"] is False
     assert found["verification"] == {
         "en": "The PawKind moderator approved this campaign.",
@@ -57,9 +88,7 @@ def test_the_approval_gives_a_public_campaign(client: TestClient, engine: Engine
 
 def test_discover_finds_it_in_each_language(client: TestClient, engine: Engine) -> None:
     _, campaign, _ = sent(client, engine)
-    with_cause(engine, campaign)
-    moderator = moderator_of(client, engine)
-    assert moderator.post(f"/moderation/campaigns/{campaign}/approve").status_code == 204
+    assert approve(moderator_of(client, engine), campaign).status_code == 204
 
     for locale in ("en", "ms"):
         listed = client.get("/campaigns", params={"locale": locale, "q": "Milo see"})
@@ -88,10 +117,9 @@ def test_a_malay_story_has_the_same_label_in_the_queue_and_on_the_public_page(
     staff = member(client, engine)
     campaign = create(staff, locale="ms")["id"]
     add_photo(staff, campaign)
-    with_cause(engine, campaign)
     assert publish(staff, campaign, 1).status_code == 200
     moderator = moderator_of(client, engine)
-    assert moderator.post(f"/moderation/campaigns/{campaign}/approve").status_code == 204
+    assert approve(moderator, campaign).status_code == 204
     assert report(client, campaign) == 204
     queue = moderator.get("/moderation/queue").json()
     entry = next(item for item in queue["reported"] if item["id"] == campaign)
