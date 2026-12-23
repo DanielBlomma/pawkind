@@ -40,11 +40,13 @@ for source in history tree; do
   done
 done
 
-# 3. Database URLs with a password, also in the logs. Only the throwaway CI password and placeholders are allowed.
-known='postgresql\+psycopg://(pawkind:pawkind-ci|USER:PASSWORD|\$\{POSTGRES_USER\}:\$\{POSTGRES_PASSWORD\})@'
+# 3. Database URLs with a password and their host, also in the logs. Only the throwaway CI password and placeholders
+# are allowed on any host, and the password of tests/ci/db-backup-restore.sh only on its own PostgreSQL on 127.0.0.1.
+known='postgresql\+psycopg://(pawkind:pawkind-ci|USER:PASSWORD|\$\{POSTGRES_USER\}:\$\{POSTGRES_PASSWORD\})@[^:/@ "]*'
+known+='|postgresql\+psycopg://pawkind:dbcheck@127\.0\.0\.1'
 for source in "${sources[@]}"; do
-  bad=$($source | grep -aoE 'postgres(ql)?(\+[a-z0-9]+)?://[^:/@ "]+:[^@ "]+@' | sort -u | grep -vxEc "$known")
-  if [ "$bad" = 0 ]; then echo "ok   database URLs in the $source: only the CI and placeholder passwords"
+  bad=$($source | grep -aoE 'postgres(ql)?(\+[a-z0-9]+)?://[^:/@ "]+:[^@ "]+@[^:/@ "]*' | sort -u | grep -vxEc "$known")
+  if [ "$bad" = 0 ]; then echo "ok   database URLs in the $source: only the CI, local backup and placeholder passwords"
   else fail "database URLs in the $source: $bad with an unknown password"; fi
 done
 
