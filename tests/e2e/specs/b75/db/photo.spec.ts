@@ -20,7 +20,7 @@ test("a member uploads the photos, and removes a team card", async ({ page, brow
   await addPerson(page, "Driver", person);
   const card = await agree(page, person);
   await card.getByLabel(t.uploadPhoto).setInputFiles(file);
-  await expect(card.getByRole("status")).toHaveText(t.saved);
+  await expect(card.locator("[id$=-photo-status]")).toHaveText(t.saved);
   await loaded(card.getByRole("img", { name: `Photo of ${person}` }));
   await visitorSees(browser, shelter, `Photo of ${person}`, true);
 
