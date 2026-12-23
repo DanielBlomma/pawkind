@@ -1,4 +1,5 @@
 import { test } from "../consoleErrors";
+import { pictureURL } from "../../webServers";
 
 import { copyFields, maskedFields } from "../b92/fields";
 import { openReference } from "../b92/reference";
@@ -22,7 +23,7 @@ for (const width of [1280, 390]) {
     test("Discover below the header matches the artifact picture", async ({ page }) => {
       await openReference(page);
       const fields = await maskedFields(page);
-      await page.goto("/en", { waitUntil: "networkidle" });
+      await page.goto(`${pictureURL}/en`, { waitUntil: "networkidle" });
       await copyFields(page, fields);
       await belowMatchesReference(page, width);
     });

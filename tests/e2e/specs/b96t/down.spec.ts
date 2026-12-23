@@ -22,7 +22,7 @@ for (const locale of ["en", "ms"] as const) {
       await expect(page.locator("#story [data-pk-mask]")).toHaveCount(0);
       await expect(page.locator(".browse-count")).toHaveText(t.Browse.loadError);
       await expect(page.locator(".browse-list > li")).toHaveCount(0);
-      const box = await page.getByRole("button", { name: t.Browse.tryAgain }).boundingBox();
+      const box = await page.locator("#campaigns").getByRole("button", { name: t.Browse.tryAgain }).boundingBox();
       expect(Math.min(box?.width ?? 0, box?.height ?? 0)).toBeGreaterThanOrEqual(44);
       for (const theme of themes) {
         await setTheme(page, theme);

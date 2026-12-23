@@ -4,6 +4,7 @@ import { copyFields, maskedFields } from "../b92/fields";
 import { openReference } from "../b92/reference";
 import { fixArtifact } from "../b96/fixes390";
 import { test } from "../consoleErrors";
+import { pictureURL } from "../../webServers";
 import { decidedArtifact, howTexts } from "./decided";
 import { diffRatio } from "./diff";
 import { parts } from "./parts";
@@ -25,7 +26,7 @@ for (const width of [1280, 390]) {
       const fields = await maskedFields(page);
       await copyFields(page, fields);
       const art = await partShots(page, "art");
-      await page.goto("/en", { waitUntil: "networkidle" });
+      await page.goto(`${pictureURL}/en`, { waitUntil: "networkidle" });
       await expect(page.locator("#how p")).toHaveText(howTexts);
       await copyFields(page, fields);
       const app = await partShots(page, "app");

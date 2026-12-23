@@ -5,6 +5,7 @@ import { expect } from "@playwright/test";
 import { copyFields, maskedFields } from "../b92/fields";
 import { openReference } from "../b92/reference";
 import { test } from "../consoleErrors";
+import { pictureURL } from "../../webServers";
 import { diffRatio } from "./diff";
 
 // B-96 criterion 3: all of Discover below the header against the committed reference picture, with the API data
@@ -18,7 +19,7 @@ for (const width of [1280, 390]) {
     test("Discover below the header has at most 2 % different pixels", async ({ page }, info) => {
       await openReference(page);
       const fields = await maskedFields(page);
-      await page.goto("/en", { waitUntil: "networkidle" });
+      await page.goto(`${pictureURL}/en`, { waitUntil: "networkidle" });
       await copyFields(page, fields);
       await page.evaluate(() => document.fonts.ready);
       const top = await page.evaluate(() => Math.ceil(document.querySelector("header")!.getBoundingClientRect().bottom + window.scrollY));
