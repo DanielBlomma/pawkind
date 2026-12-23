@@ -35,7 +35,11 @@ commit() { git add -A && git commit -q -m "$1"; }
 
 echo 'server="postgresql+psycopg://pawkind:dbcheck@127.0.0.1:$port"' > backup.sh && commit "the local backup URL"
 expect "the exact local backup URL" 0 "ok   database URLs in the history" "ok   database URLs in the tree"
-# The test source never has the full URL for another host, because the check would reject this file.
+# The test source never has a full URL that the check must reject, because the check would reject this file.
 printf 'url="postgresql+psycopg%s"\n' "://pawkind:dbcheck@db.example.com:5432/x" > remote.sh && commit "another host"
 expect "the same password for another host" 1 "FAIL database URLs in the history: 1" "FAIL database URLs in the tree: 1"
+git reset -q --hard HEAD~1
+printf 'url="postgresql+psycopg%s"\n' "://pawkind:dbcheck@127.0.0.1:5432/source?host=db.example.com" > remote.sh
+commit "a host option for another host"
+expect "a host option for another host" 1 "FAIL database URLs in the history: 1" "FAIL database URLs in the tree: 1"
 exit $status
