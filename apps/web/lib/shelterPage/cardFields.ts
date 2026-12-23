@@ -17,3 +17,13 @@ export const typed = ({ id, name, role, text, consent }: Partial<Person>): Parti
   text,
   consent,
 });
+
+/**
+ * The fields to send, decided when the request starts: the typed fields when they are valid. Else only a change of
+ * the consent, with the last confirmed texts, so a saved person can always be hidden. Else null (no save).
+ */
+export function fieldsToSend(fields: PersonFields, confirmed: PersonFields | null): PersonFields | null {
+  if (validFields(fields)) return fieldsOf(fields);
+  if (confirmed && fields.consent !== confirmed.consent) return { ...confirmed, consent: fields.consent };
+  return null;
+}

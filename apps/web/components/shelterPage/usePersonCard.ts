@@ -14,18 +14,20 @@ export function usePersonCard(person: EditorPerson, store: PageStore, update: Up
   const [fields, setFields] = useState<PersonFields>(fieldsOf(person));
   const [status, setStatus] = useState<CardStatus | null>(person.id ? null : "needName");
   const [saver] = useState(() =>
-    cardSaver(store, person.id ? person : null, ({ status: next, person: saved }) => {
-      if (saved && !update(changedPerson(key, saved))) return setStatus("unavailable");
-      setStatus(next ?? clearHint);
-    }),
+    cardSaver(
+      store,
+      person.id ? person : null,
+      (next) => setStatus(next ?? clearHint),
+      (saved) => update(changedPerson(key, saved)),
+    ),
   );
   const change = (patch: Partial<PersonFields>) => setFields((old) => ({ ...old, ...patch }));
   /** On blur: the saver sends the fields only when they are not the saved fields. */
   const saveChanged = () => saver.save(fields);
-  /** A saved person can always be hidden, also when a typed field is not valid now. */
+  /** A saved person can always be hidden, also when a typed field is not valid now (fieldsToSend). */
   const setConsent = (consent: boolean) => {
     setFields({ ...fields, consent });
-    saver.consent(fields, consent);
+    saver.save({ ...fields, consent });
   };
   return { fields, status, setStatus, change, saveChanged, setConsent, saver };
 }

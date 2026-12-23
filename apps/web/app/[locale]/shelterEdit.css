@@ -49,6 +49,8 @@
 .pk-edit {
   box-sizing: border-box;
   width: 100%;
+  /* A 44 px target (#2125). */
+  min-height: 2.75rem;
   padding: 0.1875rem 0;
   border: 0;
   border-bottom: 1px dashed var(--pk-color-border);

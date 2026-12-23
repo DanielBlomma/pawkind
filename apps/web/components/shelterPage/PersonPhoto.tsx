@@ -21,8 +21,8 @@ type Props = {
 /** The photo area of a card: the photo, the upload and the remove button (artifact TeamEdit.dc.html). */
 export function PersonPhoto({ id, person, card, store, update, onRemoved }: Props) {
   const t = useTranslations("ShelterEdit");
-  const { upload, remove } = usePersonActions(person, card, store, update);
-  const busy = card.status === "saving";
+  const { upload, remove, uploading } = usePersonActions(person, card, store, update);
+  const busy = card.status === "saving" || uploading;
   const name = card.fields.name.trim();
   return (
     <div className="team-photo">

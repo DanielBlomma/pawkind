@@ -1,6 +1,6 @@
 import { expect, test, vi } from "vitest";
 
-import { cardSaver, type CardOutcome } from "../../lib/shelterPage/cardSaver";
+import { cardSaver, type CardStatus } from "../../lib/shelterPage/cardSaver";
 import type { PageStore, PersonFields } from "../../lib/shelterPage/store";
 
 const person = { id: "p1", name: "Aina", role: "Vet", text: "", photo: null, consent: false, demo: false };
@@ -11,8 +11,8 @@ test("a save during a slow POST waits, then goes as one PUT with the newest fiel
   const addPerson = vi.fn(() => new Promise<{ ok: typeof person }>((resolve) => (answer = resolve)));
   const savePerson = vi.fn(async (id: string, sent: PersonFields) => ({ ok: { ...person, id, ...sent } }));
   const store = { addPerson, savePerson } as unknown as PageStore;
-  const outcomes: CardOutcome[] = [];
-  const saver = cardSaver(store, null, (outcome) => outcomes.push(outcome));
+  const outcomes: (CardStatus | null)[] = [];
+  const saver = cardSaver(store, null, (outcome) => outcomes.push(outcome), () => true);
 
   saver.save(fields); // The blur of the name field.
   saver.save({ ...fields, consent: true }); // The click on the checkbox, before the POST answers.
@@ -20,7 +20,7 @@ test("a save during a slow POST waits, then goes as one PUT with the newest fiel
   expect(addPerson).toHaveBeenCalledTimes(1);
   expect(savePerson).not.toHaveBeenCalled();
   answer({ ok: person });
-  await vi.waitFor(() => expect(outcomes.at(-1)?.status).toBe("saved"));
+  await vi.waitFor(() => expect(outcomes.at(-1)).toBe("saved"));
   await vi.waitFor(() => expect(saver.busy()).toBe(false));
 
   expect(addPerson).toHaveBeenCalledTimes(1);
