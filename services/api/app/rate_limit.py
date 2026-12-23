@@ -35,6 +35,7 @@ LIMITS = {
     "donation": Limit(60, 10 * 60),
     "report": Limit(20, 60 * 60),
     "sponsorship": Limit(30, 60 * 60),  # Each record can have up to 50 campaigns (SR-02).
+    "event": Limit(600, 60 * 60),  # Each visit event adds one row (SR-03).
     # The shelter editor (T3). A "_member" limit counts per logged-in member, the other per address.
     "campaign_new": Limit(30, 60 * 60),
     "campaign_new_member": Limit(10, 60 * 60),
