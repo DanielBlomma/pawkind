@@ -51,6 +51,8 @@ WRONG_STRUCTURES = {
     "an empty part": json.dumps({**GOOD_MS, "need": "   "}),
     "a part longer than a story": json.dumps({**GOOD_MS, "story": TOO_LONG}),
     "a number as a part": json.dumps({**GOOD_MS, "title": 7}),
+    # The first "story" is a number; a parser that keeps only the last field would not see it.
+    "a field two times": json.dumps(GOOD_MS).replace('"story": ', '"story": 7, "story": '),
 }
 FAILURES = [
     (ModelError("failed"), "failed"),
@@ -144,6 +146,9 @@ STORIES = {
     "a city for its state": ("Milo is in Selangor.", "Milo berada di klang.", False),
     "the Malay name of the place": ("Milo is in Penang.", "Milo berada di Pulau Pinang.", True),
     "a story in the source language": (SOURCE["story"], SOURCE["story"], False),
+    "a number phrase": ("Milo is 2 years old.", "Milo berumur dua belas tahun.", False),
+    "an other medicine": ("Milo needs medicine.", "Milo perlu antibiotik.", False),
+    "the same medicine": ("Milo needs medicine.", "Milo perlu ubat.", True),
 }
 
 

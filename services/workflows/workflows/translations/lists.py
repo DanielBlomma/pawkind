@@ -39,6 +39,15 @@ NUMBER_WORDS = {
     **dict.fromkeys(["eleven", "sebelas"], "11"),
     "twelve": "12",
 }
+# The words of a number phrase that the check does not read, for example "dua belas" (12) or
+# "twenty". A claim with one of them is refused.
+NUMBER_PHRASE = frozenset(
+    """
+    thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty thirty forty fifty sixty
+    seventy eighty ninety hundred thousand million dozen half belas puluh ratus ribu juta seratus
+    seribu sejuta lusin setengah separuh
+    """.split()
+)
 # Common words that can start a sentence or a title in en and ms. They are no name and no place.
 COMMON = frozenset(
     """
@@ -54,27 +63,38 @@ COMMON = frozenset(
     adalah nama namanya kucing anjing makanan rumah penjagaan kasih sayang
     """.split()
 )
+# One group for each medical fact. Only words with the same meaning share a group.
 MEDICAL = {
     "surgery": r"\bsurg|\boperat|bedah|\boperasi",
-    "fracture": r"\bfractur|\bbroken\b|\bbroke\b|\bpatah|\bretak",
+    "fracture": r"\bfractur|\bbroken\b|\bbroke\b|\bpatah",
+    "crack": r"\bcrack|\bretak",
     "vaccine": r"\bvaccin|\bvaksin",
     "injection": r"\binject|suntik",
     "sterilisation": r"\bsteril|\bspay|\bneuter|\bcastrat|mandul|\bkembiri",
     "infection": r"\binfect|jangkit",
-    "cancer": r"\bcancer|\btumou?r|\bkanser|\bbarah",
+    "cancer": r"\bcancer|\bkanser|\bbarah",
+    "tumour": r"\btumou?r",
     "blind": r"\bblind|\bbuta\b",
     "deaf": r"\bdeaf|\bpekak",
     "amputation": r"\bamputa",
     "paralysis": r"\bparaly|\blumpuh",
     "fever": r"\bfever|\bdemam",
-    "wound": r"\bwound|\binjur|\bluka\b|cedera",
-    "parasite": r"\bworms?\b|\bcacing|\bfleas?\b|\bticks?\b|\bkutu|\bmange\b|\bkurap",
-    "virus": r"\bviru|\bviral\b|\bparvo|\bdistemper",
+    "wound": r"\bwound|\bluka\b",
+    "injury": r"\binjur|cedera",
+    "worms": r"\bworms?\b|\bcacing",
+    "fleas": r"\bfleas?\b|\bkutu",
+    "ticks": r"\bticks?\b|\bsengkenit",
+    "mange": r"\bmange\b|\bkurap",
+    "virus": r"\bviru|\bviral\b",
+    "parvovirus": r"\bparvo",
+    "distemper": r"\bdistemper",
     "diabetes": r"\bdiabet|kencing manis",
     "kidney": r"\bkidney|\brenal\b|buah pinggang|\bginjal",
     "heart": r"\bheart\b|\bjantung",
     "pregnancy": r"\bpregnan|\bhamil|\bbunting",
-    "medicine": r"\bmedic|\bdrugs?\b|\bubat|\bpills?\b|\bantibiot",
+    "medicine": r"\bmedicines?\b|\bmedications?\b|\bdrugs?\b|\bubat\b|\bpills?\b",
+    "antibiotic": r"\bantibiot",
+    "painkiller": r"\bpainkill|\bubat tahan sakit",
     "chemotherapy": r"\bchemo|\bkemo",
     "x-ray": r"\bx-?ray|\bsinar-?x",
     "vet": r"\bvets?\b|\bveterin|doktor haiwan",
