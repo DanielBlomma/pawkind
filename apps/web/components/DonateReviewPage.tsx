@@ -25,7 +25,7 @@ export function DonateReviewPage({ view: { campaign, shelter }, amount, method, 
       <h1>{t("reviewTitle")}</h1>
       <SimulationNotice />
       <p>{t("reviewIntro")}</p>
-      <dl className="donate-summary">
+      <dl className="pk-card donate-summary">
         <div>
           <dt>{t("reviewAmount")}</dt>
           <dd>{formatMoney(amount, locale)}</dd>
@@ -44,7 +44,9 @@ export function DonateReviewPage({ view: { campaign, shelter }, amount, method, 
           <dd>{shelter.name}</dd>
         </div>
       </dl>
-      <ConfirmDonation campaignId={campaign.id} campaign={campaign.name[locale]} amount={amount} method={method} locked={locked} />
+      <div className="pk-card">
+        <ConfirmDonation campaignId={campaign.id} campaign={campaign.name[locale]} amount={amount} method={method} locked={locked} />
+      </div>
     </>
   );
 }

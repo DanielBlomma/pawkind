@@ -14,7 +14,7 @@ import "./settings.css";
 import "./shelters.css";
 import "./moderation.css";
 import "./donor.css";
-import "./shelterPage.css";
+import "./shelterPublic.css";
 import "./shelterSections.css";
 import "./shelterTeam.css";
 import "./shelterEdit.css";

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Page } from "@pawkind/design-system";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { HistoryPage } from "../../../../../components/moderation/HistoryPage";
@@ -17,5 +18,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function CampaignHistoryPage({ params }: Props) {
   const { locale, id } = await params;
   setRequestLocale(locale);
-  return <HistoryPage kind="campaign" id={id} />;
+  return (
+    <Page className="moderation-page">
+      <HistoryPage kind="campaign" id={id} />
+    </Page>
+  );
 }

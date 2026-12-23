@@ -1,11 +1,11 @@
 import { Checkbox } from "@pawkind/design-system";
 import { useLocale, useTranslations } from "next-intl";
-import Image from "next/image";
 
 import type { Locale } from "../i18n/routing";
 import { formatMoney } from "../lib/money";
 import type { PublicView } from "../lib/publicCampaign";
 import { CampaignProgress } from "./CampaignProgress";
+import { CardPhoto } from "./CardPhoto";
 
 interface Props {
   view: PublicView;
@@ -21,8 +21,7 @@ export function SponsorOpportunityCard({ view: { campaign, animal, shelter }, ch
   const detailsId = `sponsor-${campaign.id}`;
   return (
     <li className="pk-card browse-card">
-      {/* The demo drawing of the species: decorative, because the text gives the animal (#2192). */}
-      <Image className="browse-image" src={animal.image} alt="" width={160} height={90} unoptimized />
+      <CardPhoto image={animal.image} labelId={`${detailsId}-demo`} />
       <Checkbox
         name="campaigns"
         value={campaign.id}
@@ -30,11 +29,10 @@ export function SponsorOpportunityCard({ view: { campaign, animal, shelter }, ch
         disabled={disabled}
         onChange={(event) => onToggle(campaign.id, event.target.checked)}
         label={<strong>{campaign.name[locale]}</strong>}
-        aria-describedby={detailsId}
+        aria-describedby={`${detailsId}-demo ${detailsId}`}
         className="sponsor-choice"
       />
       <div id={detailsId} className="sponsor-details">
-        <p className="demo-label">{t("Browse.demoLabel")}</p>
         <p>{t("Browse.animalAt", { animal: animal.name, shelter: shelter.name, location: t(`Locations.${shelter.location}`) })}</p>
         <p>
           {t("Sponsors.why", {

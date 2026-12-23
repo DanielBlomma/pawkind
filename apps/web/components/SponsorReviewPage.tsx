@@ -26,7 +26,9 @@ export function SponsorReviewPage({ choice }: { choice: SponsorshipChoice }) {
           {t("change")}
         </Link>
       </p>
-      <ConfirmSponsorship choice={choice} />
+      <div className="pk-card">
+        <ConfirmSponsorship choice={choice} />
+      </div>
     </>
   );
 }

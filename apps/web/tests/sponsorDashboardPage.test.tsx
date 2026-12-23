@@ -31,5 +31,5 @@ test.each([
   const items = within(list).getAllByRole("listitem");
   expect(items).toHaveLength(3);
   const [name, shelter, part, progress] = rows;
-  expect(text(items[0])).toBe(`${name}${demo}${shelter}${m.yourPart}${part}${m.campaignProgress}${progress}`);
+  expect(text(items[0])).toBe(`${demo}${name}${shelter}${m.yourPart}${part}${m.campaignProgress}${progress}`);
 });

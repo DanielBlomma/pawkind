@@ -15,7 +15,7 @@ export function PreviewStep({ update, onChange }: Props) {
   const t = useTranslations("Update");
   const { publish, publishingNow, failed } = usePublish();
   return (
-    <>
+    <div className="pk-card">
       <p>{t("previewIntro")}</p>
       <ol className="campaign-updates update-preview">
         <UpdateItem update={update} />
@@ -29,6 +29,6 @@ export function PreviewStep({ update, onChange }: Props) {
           {t("change")}
         </Button>
       </div>
-    </>
+    </div>
   );
 }

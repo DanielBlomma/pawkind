@@ -25,4 +25,6 @@ export const discoverHighContrast: Record<DiscoverColor, string> = {
   mapMuted: "#1A1A1A",
   mapLabel: "#FFFFFF",
   mapRowOn: "#FFFFFF",
+  barTrack: "#E0E0E0",
+  barFill: "#000000",
 };

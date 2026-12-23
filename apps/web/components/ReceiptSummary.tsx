@@ -19,7 +19,7 @@ export function ReceiptSummary({ receipt, view: { campaign, shelter } }: { recei
     ["receiptPayment", t("simulatedLabel")],
   ] as const;
   return (
-    <dl className="donate-summary">
+    <dl className="pk-card donate-summary">
       {rows.map(([term, value]) => (
         <div key={term}>
           <dt>{t(term)}</dt>

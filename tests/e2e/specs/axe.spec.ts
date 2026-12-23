@@ -9,8 +9,6 @@ import { setTheme, themes } from "./themes";
 // The not-found campaign page is a 404 document. consoleErrors removes only the native 404 message of that document.
 test.use({ document404: true });
 
-const wcagTags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
-
 for (const mode of settingModes) {
   for (const locale of locales) {
     for (const path of prototypePages) {
@@ -23,7 +21,8 @@ for (const mode of settingModes) {
         // The themes of the design system, so a new theme is tested without a change here.
         for (const theme of themes) {
           await setTheme(page, theme);
-          const results = await new AxeBuilder({ page }).withTags(wcagTags).analyze();
+          // The default scan has all rules: the WCAG 2.2 A and AA rules and the best practices (B-78).
+          const results = await new AxeBuilder({ page }).analyze();
           const issues = results.violations
             .filter((violation) => violation.impact === "critical" || violation.impact === "serious")
             .map((violation) => ({ id: violation.id, targets: violation.nodes.map((node) => node.target.join(" ")) }));

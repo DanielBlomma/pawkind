@@ -128,3 +128,52 @@
   margin-block: 0;
   font-weight: 700;
 }
+
+/* On a page with the cream look (Page, B-78), the bar is the thin bar of the Discover campaign cards. */
+.pk-page .campaign-bar {
+  height: 0.375rem;
+  border: 0;
+  background: var(--pk-color-bar-track);
+}
+
+.pk-page .campaign-bar-fill {
+  background: var(--pk-color-bar-fill);
+}
+
+/* The photo area (card-photo of discoverCards.css) fills the top of the hero card, as on a Discover card. */
+.pk-page .pk-card > .card-photo:first-child {
+  margin: calc(-1 * var(--pk-space-4)) calc(-1 * var(--pk-space-4)) var(--pk-space-4);
+}
+
+.pk-page .card-photo .campaign-image {
+  width: 80%;
+  margin-block: auto;
+  border-radius: 0;
+}
+
+/* The labels and the Demo mark are in one row with white pills, as on a Discover card. */
+.pk-page h1 + .campaign-labels {
+  display: inline-flex;
+  margin-inline-end: var(--pk-space-2);
+  vertical-align: top;
+}
+
+.pk-page h1 ~ .campaign-labels .campaign-label,
+.pk-page h1 ~ .demo-label {
+  background: var(--pk-color-surface-raised);
+}
+
+/* A label pill has the height of the Discover card labels: there the Demo pill (1.5rem and its border) sets the row. */
+.pk-page .campaign-label {
+  min-block-size: calc(1.5rem + 2 * var(--pk-border-width));
+  line-height: normal;
+}
+
+/* The updates in a card have space between them and no lines, as the Discover cards. Report keeps a thin line. */
+.pk-page .campaign-updates > li {
+  border-block-start: 0;
+}
+
+.pk-page .campaign-report {
+  border-block-start-width: 1px;
+}

@@ -1,4 +1,8 @@
 /* Layout of the shelter dashboard. The list and the cards use the browse classes. Mobile first. */
+
+/* The cream look of Discover on the shelter pages (B-78). */
+@import "./shelterPage.css";
+
 .shelter-name {
   font-weight: 700;
 }
@@ -10,6 +14,7 @@
   padding: 0 var(--pk-space-2);
   border: var(--pk-border-width) solid var(--pk-color-foreground);
   border-radius: var(--pk-radius);
+  font-family: var(--pk-font-mono);
   font-weight: 700;
 }
 

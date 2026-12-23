@@ -24,7 +24,7 @@ export function ReceiptNext({ view: { campaign, animal }, login = noLogin, recei
   const [followFailed, setFollowFailed] = useState(false);
   const saved = (ok: boolean) => setFollowFailed(!ok);
   return (
-    <>
+    <div className="pk-card">
       <h2>{t("nextTitle")}</h2>
       <ul className="donate-next">
         <li>
@@ -41,6 +41,6 @@ export function ReceiptNext({ view: { campaign, animal }, login = noLogin, recei
         </li>
       </ul>
       <ReceiptAccount role={login.role} receipt={receipt} animal={animal} onFollowSaved={saved} />
-    </>
+    </div>
   );
 }

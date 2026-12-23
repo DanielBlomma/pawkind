@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Page } from "@pawkind/design-system";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { LoginForm } from "../../../../components/login/LoginForm";
@@ -20,5 +21,9 @@ export default async function LoginPage({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
   if (await currentAccount()) return redirect({ href: "/shelters", locale });
-  return <LoginForm />;
+  return (
+    <Page className="shelter-page">
+      <LoginForm />
+    </Page>
+  );
 }

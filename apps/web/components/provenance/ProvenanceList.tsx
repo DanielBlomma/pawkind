@@ -15,7 +15,7 @@ export function ProvenanceList({ entries }: { entries: ProvenanceEntry[] }) {
   return (
     <>
       <p>{t("intro")}</p>
-      <ol className="moderation-history provenance-list">
+      <ol className="pk-card moderation-history provenance-list">
         {entries.map((entry, index) => {
           const moment = new Date(entry.at);
           const date = formatDate(malaysiaDate(moment), locale);

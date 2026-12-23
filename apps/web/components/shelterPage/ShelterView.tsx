@@ -11,7 +11,7 @@ type Props = { head: PageHead; views: PublicView[]; team: ReactNode; slots?: Her
 export function ShelterView({ head, views, team, slots }: Props) {
   const t = useTranslations("ShelterPage");
   return (
-    <div className="shelter-page">
+    <div className="shelter-public">
       <ShelterHero head={head} views={views} slots={slots} />
       <nav aria-label={t("onThisPage")} className="pk-dark shelter-tabs">
         <a href="#campaigns">{t("campaignsLink")}</a>

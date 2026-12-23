@@ -10,7 +10,7 @@ export function SponsorshipParts({ parts, amount }: { parts: SponsorshipPart[]; 
   const t = useTranslations("Sponsors");
   const locale = useLocale() as Locale;
   return (
-    <>
+    <div className="pk-card">
       <h2>{t("partsTitle")}</h2>
       <dl className="donate-summary">
         {parts.map((part) => {
@@ -27,6 +27,6 @@ export function SponsorshipParts({ parts, amount }: { parts: SponsorshipPart[]; 
           <dd>{formatMoney(amount, locale)}</dd>
         </div>
       </dl>
-    </>
+    </div>
   );
 }

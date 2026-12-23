@@ -1,6 +1,6 @@
 /**
- * In the browser: each image that is not loaded, has another ratio than its file, or is cut. A demo drawing or photo
- * must have a visible Demo label in its card, photo block or main content.
+ * In the browser: each image that is not loaded, has another ratio than its file, or is cut. demoLabels.ts checks the
+ * Demo label of each demo picture.
  */
 export function imageFaults() {
   const width = document.documentElement.clientWidth;
@@ -24,10 +24,6 @@ export function imageFaults() {
     if (Math.abs(ratio - 1) > 0.02 && !["contain", "scale-down"].includes(fit)) faults.push(`${name} has another ratio`);
     if (box.left < -0.5 || box.right > width + 0.5) faults.push(`${name} is outside the page`);
     if (cutBy(image)) faults.push(`${name} is cut by ${cutBy(image)?.className}`);
-    if (!/^\/(demo|photos)\//.test(name)) continue;
-    const label = image.closest(".pk-card, .discover-photo, main")?.querySelector(".demo-label");
-    const seen = label?.checkVisibility({ opacityProperty: true, visibilityProperty: true });
-    if (!label || !seen || label.getBoundingClientRect().height < 1 || cutBy(label)) faults.push(`${name} has no visible Demo label`);
   }
   return faults;
 }
