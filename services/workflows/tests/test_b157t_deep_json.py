@@ -28,7 +28,8 @@ def test_k1_deep_json_gives_none(text: str) -> None:
 
 
 @pytest.mark.parametrize(
-    ("text", "expected"), [('{"template": "warm"}', "warm"), (' { "template" : "short" } ', "short")]
+    ("text", "expected"),
+    [('{"template": "warm"}', "warm"), (' { "template" : "short" } ', "short")],
 )
 def test_k1_a_valid_reply_still_gives_the_template(text: str, expected: str) -> None:
     assert template_id(text) == expected
