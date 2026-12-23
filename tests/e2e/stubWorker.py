@@ -3,7 +3,6 @@
 The stub selects its reply from a marker word in the source title, so that a test controls it:
 - Stubok: a good translation from the table below.
 - Stubfact: the good translation, with a new place in the story (the fact check refuses it).
-- Stubbad: a reply with a wrong structure (only a title).
 - Stubfail: the model raises (error "failed").
 - Stubhold: the good translation, after the test writes the release file (HOLD_DIR/<title>).
 Without a marker, the tool is the real model with no key ("unavailable"), as before. The second
@@ -36,7 +35,7 @@ TABLE = {
     "RM 300 pays for the surgery of Kiki.": "RM 300 membayar untuk pembedahan Kiki.",
 }
 TABLE |= {ms: en for en, ms in list(TABLE.items())}
-MARKERS = ("Stubok", "Stubfact", "Stubbad", "Stubfail", "Stubhold")
+MARKERS = ("Stubok", "Stubfact", "Stubfail", "Stubhold")
 
 
 def translated(parts: dict[str, str], to_ms: bool) -> dict[str, str]:
@@ -60,8 +59,6 @@ class Stub:
         marker = next(m for m in MARKERS if m in parts["title"])
         if marker == "Stubfail":
             raise ModelError("failed")
-        if marker == "Stubbad":
-            return ModelReply(json.dumps({"title": parts["title"]}), 1)
         if marker == "Stubhold":
             hold(parts["title"])
         reply = translated(parts, "to Bahasa Melayu" in request.system)

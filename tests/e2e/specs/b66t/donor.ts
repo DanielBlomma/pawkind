@@ -2,7 +2,7 @@ import { expect, type Page } from "@playwright/test";
 
 import { texts, type Loc } from "../b19/login";
 import { pictures } from "../b22t/picture";
-import { openFromDiscover } from "../b66/public";
+import { discoverCard, openFromDiscover } from "../b66/public";
 import { translatedTitle } from "./stub";
 
 const APPROVED = { en: "The PawKind moderator approved this campaign.", ms: "Moderator PawKind telah meluluskan kempen ini." };
@@ -18,6 +18,7 @@ export async function donorSees(page: Page, original: Loc, id: string, title: st
     const t = texts[locale];
     const main = page.getByRole("main");
     const note = page.locator(".campaign-translation");
+    await expect((await discoverCard(page, locale, id)).getByText(t.Labels.verifiedNeed)).toHaveCount(0);
     await openFromDiscover(page, locale, id, locale === original ? title : translatedTitle(title, original));
     await expect(main).toContainText(stories[locale]);
     await expect(main).toContainText(APPROVED[locale]);

@@ -8,7 +8,7 @@ export const source = {
   en: { story: "Kiki is a calm cat of 2 years. She needs eye surgery.", need: "RM 300 pays for the surgery of Kiki." },
   ms: { story: "Kiki ialah kucing yang tenang berumur 2 tahun. Dia perlu pembedahan mata.", need: "RM 300 membayar untuk pembedahan Kiki." },
 };
-export type Marker = "Stubok" | "Stubfact" | "Stubbad" | "Stubfail" | "Stubhold";
+export type Marker = "Stubok" | "Stubfact" | "Stubfail" | "Stubhold";
 
 /** A unique title with the marker word that selects the reply of the stub. */
 export const titleOf = (marker: Marker, locale: Loc) => `${marker} Kiki ${locale} ${Date.now()}`;

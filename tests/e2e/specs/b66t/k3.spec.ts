@@ -29,7 +29,7 @@ for (const locale of locales) {
         await expect(item).not.toContainText("Penang");
       });
       expect(mod.errors()).toEqual([]);
-      await expectOriginal(page, locale, id, title);
+      await expectOriginal(page, locale, id, title, locale === "en" && marker === "Stubfail");
       await page.goto(`/${other}/campaigns/${id}`);
       await expect(page.getByRole("main")).toContainText(source[locale].story);
       await expect(page.getByRole("main")).not.toContainText("Penang");
