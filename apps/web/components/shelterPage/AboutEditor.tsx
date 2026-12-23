@@ -6,7 +6,7 @@ import { useState } from "react";
 import { withField, type Update } from "../../lib/shelterPage/editorPage";
 import type { PageStore } from "../../lib/shelterPage/store";
 import { textLimits } from "../../lib/shelterPage/types";
-import { useSaveStatus } from "../../lib/shelterPage/useSaveStatus";
+import { useFieldSaver } from "../../lib/shelterPage/useFieldSaver";
 import { EditStatus } from "./EditStatus";
 
 type Props = { about: string | null; store: PageStore; update: Update };
@@ -15,11 +15,12 @@ type Props = { about: string | null; store: PageStore; update: Update };
 export function AboutEditor({ about, store, update }: Props) {
   const t = useTranslations("ShelterEdit");
   const [text, setText] = useState(about ?? "");
-  const { status, run } = useSaveStatus();
-  const save = () => {
-    if (text.trim() === (about ?? "")) return;
-    void run(store.about(text), (value) => update(withField("about", value)));
-  };
+  const { status, save } = useFieldSaver(
+    about ?? "",
+    (a, b) => a.trim() === b.trim(),
+    (value) => store.about(value),
+    (value) => update(withField("about", value)),
+  );
   return (
     <div className="edit-about">
       <textarea
@@ -31,7 +32,7 @@ export function AboutEditor({ about, store, update }: Props) {
         maxLength={textLimits.about}
         value={text}
         onChange={(event) => setText(event.target.value)}
-        onBlur={save}
+        onBlur={() => save(text)}
       />
       <p id="edit-about-limit" className="edit-limit">
         {t("limit", { max: textLimits.about })}

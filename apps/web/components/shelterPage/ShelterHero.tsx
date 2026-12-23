@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { Link } from "../../i18n/navigation";
 import type { PublicView } from "../../lib/publicCampaign";
 import type { ShelterPageData } from "../../lib/shelterPage/types";
-import { PagePhoto } from "./PagePhoto";
+import { HeroPhoto } from "./HeroPhoto";
 import { ShelterStats } from "./ShelterStats";
 
 export type PageHead = Pick<ShelterPageData, "id" | "name" | "place" | "photo" | "about">;
@@ -18,7 +18,7 @@ export function ShelterHero({ head, views, slots = {} }: { head: PageHead; views
   const eyebrow = head.place ? t("eyebrow", { place: place(head.place) }) : t("eyebrowNoPlace");
   return (
     <section className="pk-dark shelter-hero">
-      <div className="shelter-hero-photo">{head.photo && <PagePhoto photo={head.photo} name={head.name} />}</div>
+      <HeroPhoto photo={head.photo} />
       <div className="shelter-hero-text">
         <Link href="/#map" className="shelter-back">
           {t("back")}

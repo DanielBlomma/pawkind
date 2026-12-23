@@ -36,7 +36,9 @@
 .shelter-hero-photo {
   position: absolute;
   inset: 0;
-  background: var(--shelter-photo-bg);
+  background-color: var(--shelter-photo-bg);
+  background-position: center;
+  background-size: cover;
 }
 
 /* The veil keeps the text on the photo at 4.5:1 or more: the text is in the low part, where the veil is dense. */
@@ -52,8 +54,9 @@
   );
 }
 
+/* A team photo shows in full (B-51 layout checks): the frame gives the room around it. */
 .shelter-photo-image {
-  object-fit: cover;
+  object-fit: contain;
 }
 
 .shelter-photo-demo {

@@ -4,7 +4,7 @@ import { useMessages, useTranslations } from "next-intl";
 
 import { withField, type Update } from "../../lib/shelterPage/editorPage";
 import type { PageStore } from "../../lib/shelterPage/store";
-import { useSaveStatus } from "../../lib/shelterPage/useSaveStatus";
+import { useFieldSaver } from "../../lib/shelterPage/useFieldSaver";
 import { EditStatus } from "./EditStatus";
 
 type Props = { place: string | null; store: PageStore; update: Update };
@@ -14,8 +14,12 @@ export function PlaceSelect({ place, store, update }: Props) {
   const t = useTranslations("ShelterEdit");
   const name = useTranslations("Locations");
   const places = Object.keys(useMessages().Locations);
-  const { status, run } = useSaveStatus();
-  const choose = (id: string) => void run(store.place(id), (value) => update(withField("place", value)));
+  const { status, save } = useFieldSaver(
+    place ?? "",
+    (a, b) => a === b,
+    (id) => store.place(id),
+    (value) => update(withField("place", value)),
+  );
   return (
     <div className="edit-place">
       <label htmlFor="edit-place" className="shelter-eyebrow">
@@ -26,7 +30,7 @@ export function PlaceSelect({ place, store, update }: Props) {
         className="pk-select edit-select"
         value={place ?? ""}
         aria-describedby="edit-place-status"
-        onChange={(event) => choose(event.target.value)}
+        onChange={(event) => save(event.target.value)}
       >
         {!place && <option value="">{t("noPlace")}</option>}
         {places.map((id) => (

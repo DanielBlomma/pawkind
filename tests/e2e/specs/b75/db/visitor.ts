@@ -1,4 +1,5 @@
-import { expect, type Browser } from "@playwright/test";
+import { expect, type Browser, type Locator } from "@playwright/test";
+import { randomUUID } from "node:crypto";
 
 /** A visitor with no login opens the public page: the text (or the photo with this name) shows or does not show. */
 export async function visitorSees(browser: Browser, shelter: string, text: string, shown: boolean) {
@@ -16,3 +17,10 @@ export async function visitorSees(browser: Browser, shelter: string, text: strin
   }
   await page.close();
 }
+
+/** A new name in each run: the database keeps the persons of the runs of before. */
+export const newName = (first: string) => `${first} ${randomUUID().slice(0, 8)}`;
+
+/** The image shows its file. */
+export const loaded = (image: Locator) =>
+  expect.poll(() => image.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);

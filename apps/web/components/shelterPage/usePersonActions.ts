@@ -12,7 +12,8 @@ export function usePersonActions(person: EditorPerson, card: Card, store: PageSt
     card.setStatus("saving");
     const result = await store.personPhoto(id, file);
     if (!("ok" in result)) return card.setStatus(result.error);
-    card.setStatus(update(changedPerson(person.key, result.ok)) ? "saved" : "unavailable");
+    // Only the photo: a text save of the same time keeps its fields.
+    card.setStatus(update(changedPerson(person.key, { photo: result.ok.photo })) ? "saved" : "unavailable");
   };
   const remove = async (onRemoved: () => void) => {
     const id = card.saver.id();

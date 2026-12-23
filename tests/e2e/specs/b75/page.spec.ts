@@ -18,9 +18,10 @@ for (const locale of locales) {
     const place = t.Locations[data.place as keyof typeof t.Locations];
     await expect(main.getByText(fill(t.ShelterPage.eyebrow, { place }), { exact: true })).toBeVisible();
     await expect(main.getByText(data.about ?? "", { exact: true })).toBeVisible();
-    const photo = main.getByRole("img", { name: fill(t.ShelterPage.photoAlt, { name: data.name }) });
-    await expect(photo).toBeVisible();
-    await expect.poll(() => photo.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+    // The shelter photo is the CSS image behind the hero, with the Demo label of a demo photo.
+    await expect(main.locator(".shelter-hero-photo")).toHaveCSS("background-image", new RegExp(data.photo ?? "none"));
+    expect((await request.get(data.photo ?? "")).headers()["content-type"]).toBe("image/jpeg");
+    await expect(main.locator(".shelter-hero .demo-tag")).toHaveText(t.ShelterPage.demoLabel);
     await expect(main.locator("#team .team-name")).toHaveText(data.team.map((person) => person.name));
     await expect(main.locator("#team .team-role")).toHaveText(data.team.map((person) => person.role));
     await expectCards(main, data, locale);

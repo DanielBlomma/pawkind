@@ -12,7 +12,7 @@ test("a save during a slow POST waits, then goes as one PUT with the newest fiel
   const savePerson = vi.fn(async (id: string, sent: PersonFields) => ({ ok: { ...person, id, ...sent } }));
   const store = { addPerson, savePerson } as unknown as PageStore;
   const outcomes: CardOutcome[] = [];
-  const saver = cardSaver(store, "", (outcome) => outcomes.push(outcome));
+  const saver = cardSaver(store, null, (outcome) => outcomes.push(outcome));
 
   saver.save(fields); // The blur of the name field.
   saver.save({ ...fields, consent: true }); // The click on the checkbox, before the POST answers.

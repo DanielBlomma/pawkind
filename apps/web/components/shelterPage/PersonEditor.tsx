@@ -24,7 +24,8 @@ export function PersonEditor({ person, store, update, onRemoved }: Props) {
         <input type="checkbox" checked={card.fields.consent} onChange={(e) => card.setConsent(e.target.checked)} />
         {t("consent")}
       </label>
-      {!card.fields.consent && <p className="edit-hidden">{t("hidden")}</p>}
+      {/* The saved consent: the person is hidden only when the API has no consent. */}
+      {!person.consent && <p className="edit-hidden">{t("hidden")}</p>}
       <EditStatus id={`${id}-status`} status={card.status} />
     </li>
   );
