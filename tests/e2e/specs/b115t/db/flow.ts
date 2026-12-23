@@ -15,7 +15,8 @@ export const extra = (name: string) => new URL(`../../../../../.orkestern/b115t/
 export async function sponsor(page: Page, locale: Locale, amount: number) {
   const t = messages[locale];
   await page.goto(`/${locale}/sponsors`);
-  for (const id of campaigns) await page.locator(`.sponsor-list input[type=checkbox][value="${id}"]`).check();
+  const list = page.locator(".sponsor-list");
+  for (const id of campaigns) await list.getByRole("checkbox").and(page.locator(`[value="${id}"]`)).check();
   await page.getByRole("textbox", { name: t.Sponsors.amountLabel }).fill(String(amount));
   await page.getByRole("button", { name: t.Donate.continue }).click();
   await expect(page).toHaveURL(new RegExp(`/${locale}/sponsors/review\\?`));
