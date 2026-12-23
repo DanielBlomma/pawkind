@@ -10,7 +10,8 @@ export async function expectHero(page: Page, locale: Loc, data: PageData) {
   await expect(main.locator(".shelter-eyebrow")).toHaveText(eyebrow(locale, data.place));
   await expect(main.locator(".shelter-about")).toHaveText(data.about ?? "");
   const photo = main.locator(".shelter-hero-photo");
-  await expect(photo).toHaveCSS("background-image", `url("${new URL(data.photo ?? "", page.url()).href}")`);
+  const src = data.photo?.startsWith("/shelter-pages/") ? `/api${data.photo}` : (data.photo ?? "");
+  await expect(photo).toHaveCSS("background-image", `url("${new URL(src, page.url()).href}")`);
   const width = await photo.evaluate(async (el) => {
     const image = new Image();
     image.src = getComputedStyle(el).backgroundImage.slice(5, -2);

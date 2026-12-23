@@ -17,9 +17,10 @@ export async function expectEntries(card: Locator, locale: Loc, campaigns: Card[
     await expect(entry.locator(".map-entry-percent")).toHaveText(percent);
     const money = { raised: formatMoney(c.raised, locale), target: formatMoney(c.target, locale) };
     await expect(entry.locator(".map-entry-amount")).toHaveText(fill(t.amount, money));
-    const bar = entry.locator(".map-entry-bar > div");
-    const width = await bar.evaluate((el: HTMLElement) => parseFloat(el.style.width));
-    expect(width).toBeCloseTo(Math.min(ratio, 1) * 100, 2);
-    if (ratio > 0) await expect(bar).toBeVisible();
+    const [drawn, track] = await entry.locator(".map-entry-bar").evaluate((el) => [
+      el.firstElementChild?.getBoundingClientRect().width ?? -1,
+      el.getBoundingClientRect().width,
+    ]);
+    expect(Math.abs(drawn - Math.min(ratio, 1) * track), `the drawn bar of ${c.id}`).toBeLessThanOrEqual(1);
   }
 }

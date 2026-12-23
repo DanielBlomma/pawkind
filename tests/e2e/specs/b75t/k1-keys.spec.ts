@@ -1,16 +1,9 @@
-import { expect, type Locator, type Page } from "@playwright/test";
+import { expect } from "@playwright/test";
 
 import { locales } from "../b75/shelter";
 import { mapParts, seed } from "../b75map/map";
 import { test } from "../consoleErrors";
-
-/** Presses Tab from the current focus until the control has the focus, at most 80 times. */
-async function tabTo(page: Page, control: Locator) {
-  for (let i = 0; i < 80 && !(await control.evaluate((el) => el === document.activeElement)); i++) await page.keyboard.press("Tab");
-  await expect(control).toBeFocused();
-  const ring = await control.evaluate((el) => getComputedStyle(el).outlineStyle !== "none" || getComputedStyle(el).boxShadow !== "none");
-  expect(ring, "a visible focus").toBe(true);
-}
+import { tabTo } from "./keys";
 
 // B-75 criterion 1, only the keyboard from the top of the page: a dot with Enter, a row with Space, the link with Enter.
 for (const locale of locales) {
