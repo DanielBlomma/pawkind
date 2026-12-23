@@ -19,5 +19,6 @@ TENANT_SCOPED_TABLES = frozenset(
         "workflow_runs",
         "audit_events",
         "campaign_reports",
+        "team_members",
     }
 )
