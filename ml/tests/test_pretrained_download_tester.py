@@ -154,37 +154,70 @@ def test_k2_a_valid_final_file_is_returned_unchanged_without_a_download(
     assert files(tmp_path) == [FINAL]
 
 
-@pytest.mark.parametrize("first", ["valid", "fail"])
-def test_k2_a_failed_call_beside_a_valid_call_keeps_the_valid_final_file(
-    tmp_path, pinned, monkeypatch, first
-):
+def two_downloads(monkeypatch, first: str) -> tuple[threading.Event, list[Path]]:
+    """A valid call and a failed call that both start a download on an empty folder.
+
+    The call that is not first waits for the returned event at its pause point:
+    the failed call before it writes, the valid call after it wrote its temporary file.
+    """
     both_started = threading.Barrier(2, timeout=10)
     valid_written = threading.Event()
-    first_done = threading.Event()
+    release = threading.Event()
+    valid_temporary = []
 
     def urlretrieve(url, filename):
         both_started.wait()  # Both calls found no final file and started a download.
         name = threading.current_thread().name
         if name == "fail":
-            # The failed call writes after the valid call ends, or while its download is there.
-            assert (first_done if first == "valid" else valid_written).wait(10)
-        Path(filename).write_bytes(PAYLOAD if name == "valid" else PAYLOAD[:5])
-        if name == "fail":
+            assert (release if first == "valid" else valid_written).wait(10)
+            Path(filename).write_bytes(PAYLOAD[:5])
             raise OSError("network error")
+        valid_temporary.append(Path(filename))
+        Path(filename).write_bytes(PAYLOAD)
         valid_written.set()
         if first == "fail":
-            assert first_done.wait(10)  # The valid call continues after the failed call ended.
+            assert release.wait(10)
 
     monkeypatch.setattr(photo_model.urllib.request, "urlretrieve", urlretrieve)
+    return release, valid_temporary
+
+
+def test_k2_a_failed_call_after_a_valid_call_does_not_change_the_valid_final_file(
+    tmp_path, pinned, monkeypatch
+):
+    release, _ = two_downloads(monkeypatch, "valid")
     outcome = {}
-    threads = {name: start(name, tmp_path, outcome) for name in ("valid", "fail")}
-    threads[first].join(10)
-    first_done.set()
-    for thread in threads.values():
-        thread.join(10)
+    threads = [start(name, tmp_path, outcome) for name in ("valid", "fail")]
+    final = tmp_path / FINAL
+    try:
+        threads[0].join(10)
+        assert outcome["valid"] == final
+        before = (final.read_bytes(), final.stat().st_mtime_ns)
+    finally:
+        release.set()
+        threads[1].join(10)
+
+    assert isinstance(outcome["fail"], OSError)
+    assert (final.read_bytes(), final.stat().st_mtime_ns) == before
+    assert is_pinned(final)
+    assert files(tmp_path) == [FINAL]
+
+
+def test_k2_a_failed_call_beside_a_paused_valid_call_leaves_only_the_valid_download(
+    tmp_path, pinned, monkeypatch
+):
+    release, valid_temporary = two_downloads(monkeypatch, "fail")
+    outcome = {}
+    threads = [start(name, tmp_path, outcome) for name in ("valid", "fail")]
+    try:
+        threads[1].join(10)
+        assert isinstance(outcome["fail"], OSError)
+        assert files(tmp_path) == [valid_temporary[0].name]  # No final file, no other file.
+    finally:
+        release.set()
+        threads[0].join(10)
 
     final = tmp_path / FINAL
-    assert isinstance(outcome["fail"], OSError)
     assert outcome["valid"] == final
     assert is_pinned(final)
     assert files(tmp_path) == [FINAL]
