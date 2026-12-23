@@ -18,3 +18,13 @@ export async function approveItem(item: Locator, locale: Loc) {
   await item.getByRole("button", { name: t.approve, exact: true }).click();
   await expect(item).toHaveCount(0);
 }
+
+/** Pictures of the screen at 1280 and 390 CSS px with the item at the top, in BEVIS_DIR, only when it is set. */
+export async function itemPictures(item: Locator, name: string) {
+  const dir = process.env.BEVIS_DIR;
+  for (const width of dir ? [1280, 390] : []) {
+    await item.page().setViewportSize({ width, height: 900 });
+    await item.evaluate((element) => element.scrollIntoView({ block: "start" }));
+    await item.page().screenshot({ path: `${dir}/${name}-${width}.png` });
+  }
+}

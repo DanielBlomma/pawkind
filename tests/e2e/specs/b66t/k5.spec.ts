@@ -1,7 +1,6 @@
 import { expect } from "@playwright/test";
 
 import { locales, texts } from "../b19/login";
-import { pictures } from "../b22t/picture";
 import { queueItem } from "../b26/moderator";
 import { axeInEachTheme } from "../b62/axe";
 import { translationJob } from "../b66/db";
@@ -9,7 +8,7 @@ import { moderator } from "../b83t/queue";
 import { test } from "../consoleErrors";
 import { sendWithAxe } from "./axeSend";
 import { release } from "./hold";
-import { approveItem, showsState } from "./queue";
+import { approveItem, itemPictures, showsState } from "./queue";
 import { axePages, sendSecond } from "./second";
 import { titleOf } from "./stub";
 
@@ -29,7 +28,7 @@ for (const locale of locales) {
     await expect(one.getByRole("button", { name: t.Moderation.approve, exact: true })).toBeDisabled();
     await showsState(two, locale, "failed");
     await axeInEachTheme(mod.page);
-    if (locale === "en") await pictures(mod.page, "k5");
+    if (locale === "en") await itemPictures(one, "k5");
     release(held);
     await expect.poll(() => translationJob(id), { timeout: 30_000 }).toEqual([["succeeded", null]]);
     await mod.page.reload();
