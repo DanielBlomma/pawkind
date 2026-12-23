@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Page } from "@pawkind/design-system";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 
@@ -23,5 +24,9 @@ export default async function Sponsor({ params }: Props) {
   setRequestLocale(locale);
   const view = findCampaignView(id);
   if (!view) notFound();
-  return <SponsorPage view={view} />;
+  return (
+    <Page>
+      <SponsorPage view={view} />
+    </Page>
+  );
 }

@@ -21,8 +21,10 @@ export function SponsorOpportunityCard({ view: { campaign, animal, shelter }, ch
   const detailsId = `sponsor-${campaign.id}`;
   return (
     <li className="pk-card browse-card">
-      {/* The demo drawing of the species: decorative, because the text gives the animal (#2192). */}
-      <Image className="browse-image" src={animal.image} alt="" width={160} height={90} unoptimized />
+      {/* The demo drawing of the species in the photo area of a Discover card: decorative, because the text gives the animal (#2192). */}
+      <div className="card-photo">
+        <Image className="browse-image" src={animal.image} alt="" width={160} height={90} unoptimized />
+      </div>
       <Checkbox
         name="campaigns"
         value={campaign.id}

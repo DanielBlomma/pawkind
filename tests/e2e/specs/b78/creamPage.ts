@@ -23,6 +23,6 @@ export function pageLook() {
     })),
     primary: all(".pk-button--primary").map(pill),
     secondary: all(".pk-button--secondary").map(pill),
-    fields: all(".pk-input, .pk-choice input").map((field) => ({ border: field.borderTopWidth, colour: field.borderTopColor })),
+    fields: all(".pk-input, .pk-select, .pk-choice input").map((field) => ({ border: field.borderTopWidth, colour: field.borderTopColor })),
   };
 }

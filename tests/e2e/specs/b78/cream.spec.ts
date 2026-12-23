@@ -6,13 +6,19 @@ import { discoverLook } from "./creamDiscover";
 import { expectCreamLook } from "./creamExpect";
 import { pageLook } from "./creamPage";
 
-// B-78 T3: the campaign page and the donation flow have the look of the Discover cream list.
-const flow = [
+// B-78: the campaign page and the donation flow (T3), and the sponsor pages (T4) have the look of the Discover cream
+// list. buttons: the kind of button that the page must show. A page without a button waits for its heading.
+const flow: { name: string; path: string; buttons?: "primary" | "secondary" }[] = [
   { name: "campaign", path: "/campaigns/milo-vaccines", buttons: "primary" },
   { name: "amount", path: "/campaigns/milo-vaccines/donate", buttons: "primary" },
   { name: "review", path: "/campaigns/milo-vaccines/donate/review?amount=20", buttons: "primary" },
   { name: "receipt", path: "/campaigns/milo-vaccines/donate/receipt?ref=SIM-PAGE-TEST", buttons: "secondary" },
-] as const;
+  { name: "sponsor discovery", path: "/sponsors", buttons: "primary" },
+  { name: "sponsor review", path: "/sponsors/review?campaigns=milo-vaccines,lucky-rescue&amount=500", buttons: "primary" },
+  { name: "sponsor confirmation", path: "/sponsors/confirmation?ref=SIM-PAGE-TEST" },
+  { name: "sponsor dashboard", path: "/sponsors/dashboard" },
+  { name: "sponsor info", path: "/campaigns/milo-vaccines/sponsor" },
+];
 
 async function reference(page: Page) {
   await page.goto("/en");
@@ -29,7 +35,8 @@ for (const width of [1280, 390]) {
           const discover = await reference(page);
           await saveReceipt(page);
           await page.goto(`/${locale}${path}`);
-          await expect(page.locator(`main .pk-button--${buttons}`).first()).toBeEnabled();
+          const ready = buttons ? page.locator(`main .pk-button--${buttons}`).first() : page.locator("main h1");
+          await expect(ready).toBeEnabled();
           if (name === "amount") {
             await page.locator('main input[value="other"]').check();
             await expect(page.locator("main .pk-input")).toHaveCSS("background-color", discover.card.background);

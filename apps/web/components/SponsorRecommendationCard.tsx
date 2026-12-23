@@ -25,7 +25,9 @@ export function SponsorRecommendationCard({ item: { view, rules }, checked, onTo
   };
   return (
     <li className="pk-card browse-card sponsor-details">
-      <Image className="browse-image" src={animal.image} alt="" width={160} height={90} unoptimized />
+      <div className="card-photo">
+        <Image className="browse-image" src={animal.image} alt="" width={160} height={90} unoptimized />
+      </div>
       <h3>{campaign.name[locale]}</h3>
       <p className="demo-label">{t("Browse.demoLabel")}</p>
       <p>{t("Browse.animalAt", { animal: animal.name, shelter: shelter.name, location: t(`Locations.${shelter.location}`) })}</p>

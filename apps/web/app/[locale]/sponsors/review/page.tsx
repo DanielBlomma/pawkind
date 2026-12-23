@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Page } from "@pawkind/design-system";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { SponsorReviewPage } from "../../../../components/SponsorReviewPage";
@@ -25,5 +26,9 @@ export default async function SponsorReview({ params, searchParams }: Props) {
   const campaignIds = parseCampaignIds(typeof campaigns === "string" ? campaigns : undefined);
   const result = typeof amount === "string" ? parseAmount(amount, sponsorshipLimits) : undefined;
   if (campaignIds.length === 0 || !result || "error" in result) return redirect({ href: "/sponsors", locale });
-  return <SponsorReviewPage choice={{ campaignIds, amount: result.amount }} />;
+  return (
+    <Page>
+      <SponsorReviewPage choice={{ campaignIds, amount: result.amount }} />
+    </Page>
+  );
 }

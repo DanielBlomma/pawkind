@@ -1,3 +1,4 @@
+import { Page } from "@pawkind/design-system";
 import { setRequestLocale } from "next-intl/server";
 
 import { SponsorDiscoveryPage } from "../../../components/SponsorDiscoveryPage";
@@ -17,5 +18,9 @@ export function generateMetadata({ params }: Props) {
 export default async function SponsorsPage({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
-  return <SponsorDiscoveryPage initial={await fetchCampaigns(noFilters, locale as Locale)} />;
+  return (
+    <Page>
+      <SponsorDiscoveryPage initial={await fetchCampaigns(noFilters, locale as Locale)} />
+    </Page>
+  );
 }
