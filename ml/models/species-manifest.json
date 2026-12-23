@@ -1,0 +1,51 @@
+{
+  "version": "1.0.0",
+  "file": "species-logreg-1.0.0.weights.json",
+  "sha256": "e40d4ec0874b1035abf5cb342c325e9072708dd7af5fde6998eb70d904a87aab",
+  "pretrained": {
+    "name": "facebook/dinov2-small",
+    "license": "Apache-2.0",
+    "license_source": "https://huggingface.co/facebook/dinov2-small",
+    "onnx_repo": "onnx-community/dinov2-small",
+    "onnx_file": "onnx/model.onnx",
+    "revision": "8b1f705a3a7f6f062f6bdd21986c1583d3ef105d",
+    "sha256": "f22797eabf810a75e41de68d378541ebea372122b25c4ce3ef25ff618250c20a"
+  },
+  "seed": 2024,
+  "classes": [
+    "dog",
+    "cat"
+  ],
+  "goal_accuracy": 0.95,
+  "meets_goal": true,
+  "test_metrics": {
+    "n": 2196,
+    "accuracy": 0.9954,
+    "accuracy_low": 0.9919,
+    "accuracy_high": 0.9981,
+    "dog_n": 1139,
+    "dog_accuracy": 0.9974,
+    "cat_n": 1057,
+    "cat_accuracy": 0.9934
+  },
+  "split": {
+    "group": "RescuerID",
+    "shares": {
+      "train": 0.7,
+      "validation": 0.15,
+      "test": 0.15
+    }
+  },
+  "alpha": 316.2277660168379,
+  "validation_accuracy": 0.9982,
+  "sizes": {
+    "train": 10257,
+    "validation": 2199,
+    "test": 2196
+  },
+  "rescuers": {
+    "train": 3649,
+    "validation": 880,
+    "test": 856
+  }
+}
