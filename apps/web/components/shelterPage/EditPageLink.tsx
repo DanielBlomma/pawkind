@@ -14,7 +14,7 @@ export function EditPageLink({ dashboard }: { dashboard: Dashboard }) {
   const href = `/shelter/${encodeURIComponent(dashboard.shelterId)}?edit=${demo ? "demo" : "1"}`;
   return (
     <p>
-      <Link href={href} className="pk-link">
+      <Link href={href} className="pk-link dashboard-edit-link">
         {t("editPage")}
       </Link>
     </p>

@@ -207,3 +207,10 @@
   flex-wrap: wrap;
   gap: var(--pk-space-3);
 }
+
+/* "Edit your public page" is alone in its line, so it is a primary target of 44 px (B-51). */
+.dashboard-edit-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+}
