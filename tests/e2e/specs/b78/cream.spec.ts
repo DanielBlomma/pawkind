@@ -1,17 +1,10 @@
-import { expect, type Page } from "@playwright/test";
+import { expect } from "@playwright/test";
 
+import { prepare } from "../b16/prototypePages";
 import { test } from "../consoleErrors";
-import { locales, saveReceipt } from "../pages";
-import { discoverLook } from "./creamDiscover";
-import { expectCreamLook } from "./creamExpect";
+import { locales } from "../pages";
+import { expectLookOf, reference } from "./creamCheck";
 import { flow } from "./creamFlow";
-import { pageLook } from "./creamPage";
-
-async function reference(page: Page) {
-  await page.goto("/en");
-  await expect(page.locator(".list-chip[aria-pressed=true]")).toBeEnabled();
-  return page.evaluate(discoverLook);
-}
 
 for (const width of [1280, 390]) {
   test.describe(`${width} CSS px`, () => {
@@ -20,15 +13,14 @@ for (const width of [1280, 390]) {
       for (const { name, path, buttons } of flow) {
         test(`/${locale} ${name} has the look of the Discover cream list`, async ({ page }) => {
           const discover = await reference(page);
-          await saveReceipt(page);
+          await prepare(page);
           await page.goto(`/${locale}${path}`);
-          const ready = buttons ? page.locator(`main .pk-button--${buttons}`).first() : page.locator("main h1");
-          await expect(ready).toBeEnabled();
           if (name === "amount") {
+            await expect(page.locator(`main .pk-button--${buttons}`).first()).toBeEnabled();
             await page.locator('main input[value="other"]').check();
             await expect(page.locator("main .pk-input")).toHaveCSS("background-color", discover.card.background);
           }
-          expectCreamLook(await page.evaluate(pageLook), discover, buttons);
+          await expectLookOf(page, discover, buttons);
         });
       }
     }
