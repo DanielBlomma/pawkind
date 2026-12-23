@@ -122,6 +122,7 @@
   "Campaign": {
     "demoLabel": "Demo",
     "imageAlt": "{species, select, cat {Lukisan demo seekor kucing, bukan foto {animal}} dog {Lukisan demo seekor anjing, bukan foto {animal}} other {Lukisan demo, bukan foto {animal}}}",
+    "photoAlt": "Foto {animal} daripada pusat perlindungan",
     "progress": "{raised} terkumpul daripada {target} ({percent})",
     "donate": "Derma kepada {animal}",
     "purposeTitle": "Untuk apa wang ini digunakan",
@@ -375,6 +376,7 @@
   "DraftEditor": {
     "editTitle": "Sunting draf",
     "editIntro": "Kami menulis draf ini daripada fakta anda. Semak setiap bahagian dan ubahnya. Tiada apa-apa yang awam sebelum anda meluluskannya.",
+    "editIntroOwn": "Kami menulis draf ini daripada fakta anda. Semak setiap bahagian dan ubahnya. Tiada apa-apa yang awam sebelum moderator PawKind meluluskannya.",
     "suggestion": "Cadangan",
     "textTitle": "Teks kempen",
     "parts": {
