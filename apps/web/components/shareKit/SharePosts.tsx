@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { useId } from "react";
 
 import type { Locale } from "../../i18n/routing";
-import type { CareNeed, SharePost } from "../../lib/shareKit";
+import type { SharePost } from "../../lib/shareKit";
 import { SharePostItem } from "./SharePostItem";
 import { useCopyPost, type CopyNote } from "./useCopyPost";
 
@@ -15,7 +15,7 @@ function byLanguage(texts: SharePost[]): [Locale, SharePost[]][] {
 }
 
 /** The 6 posts of a ready kit, and one live region that says the result of each copy in the language of the page. */
-export function SharePosts({ texts, care }: { texts: SharePost[]; care: CareNeed }) {
+export function SharePosts({ texts, facts }: { texts: SharePost[]; facts: Locale }) {
   const t = useTranslations("ShareKit");
   const { note, copy } = useCopyPost();
   const base = useId();
@@ -27,7 +27,7 @@ export function SharePosts({ texts, care }: { texts: SharePost[]; care: CareNeed
           <h4 id={`${base}-${locale}`}>{t(`language.${locale}`)}</h4>
           <ul className="share-kit-posts">
             {posts.map((post) => (
-              <SharePostItem key={post.network} post={post} care={care} base={base} onCopy={copy} />
+              <SharePostItem key={post.network} post={post} facts={facts} base={base} onCopy={copy} />
             ))}
           </ul>
         </section>

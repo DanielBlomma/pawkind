@@ -19,8 +19,8 @@ from tests.api.login import client_of
 from tests.api.share_kit import WEB, jobs, published, retry, set_job, set_status, share_kit, texts
 from tests.api.shelter_campaigns import create, publish
 
-IN_PROGRESS = {"state": "in_progress", "texts": None, "care_need": None}
-FAILED = {"state": "failed", "texts": None, "care_need": None}
+IN_PROGRESS = {"state": "in_progress", "texts": None, "facts_locale": None}
+FAILED = {"state": "failed", "texts": None, "facts_locale": None}
 LOGIN = (401, {"detail": "Login required"})
 NO_ACCESS = (403, {"detail": "No access to this shelter"})
 NOT_PUBLISHED = (409, {"detail": "Only a published campaign has a Share kit"})

@@ -72,8 +72,30 @@ TEMPLATES: dict[Network, Texts] = {
 }
 
 
-def render(network: Network, template: str, locale: Locale, facts: ShareFacts, link: str) -> str:
-    """The post text. Each value is a plain value: the fill does not read it again."""
+Kind = Literal["text", "care_need", "link"]
+# The fields that the web marks: the care need keeps the language of the shelter, and the link.
+MARKED: dict[str, Kind] = {"care_need": "care_need", "link": "link"}
+Part = dict[str, str]
+
+
+def joined(parts: list[Part]) -> list[Part]:
+    """The parts without empty text, with neighbouring plain text in one part."""
+    result: list[Part] = []
+    for part in parts:
+        if not part["text"]:
+            continue
+        if result and part["kind"] == "text" == result[-1]["kind"]:
+            result[-1] = {"kind": "text", "text": result[-1]["text"] + part["text"]}
+        else:
+            result.append(part)
+    return result
+
+
+def parts(
+    network: Network, template: str, locale: Locale, facts: ShareFacts, link: str
+) -> list[Part]:
+    """The post in ordered parts: the template text, the care need and the link as their own
+    parts, and the other values as text. One pass: a value is a plain value, never read again."""
     values = {
         "animal_name": facts.animal_name,
         "species": SPECIES[locale][facts.species],
@@ -81,4 +103,18 @@ def render(network: Network, template: str, locale: Locale, facts: ShareFacts, l
         "target": money(facts.target),
         "link": link,
     }
-    return FIELD.sub(lambda match: values[match.group(1)], TEMPLATES[network][template][locale])
+    source = TEMPLATES[network][template][locale]
+    result: list[Part] = []
+    at = 0
+    for match in FIELD.finditer(source):
+        name = match.group(1)
+        result.append({"kind": "text", "text": source[at : match.start()]})
+        result.append({"kind": MARKED.get(name, "text"), "text": values[name]})
+        at = match.end()
+    result.append({"kind": "text", "text": source[at:]})
+    return joined(result)
+
+
+def render(network: Network, template: str, locale: Locale, facts: ShareFacts, link: str) -> str:
+    """The post text: its parts in sequence."""
+    return "".join(part["text"] for part in parts(network, template, locale, facts, link))

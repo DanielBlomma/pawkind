@@ -19,7 +19,7 @@ from pydantic import AnyHttpUrl, BaseModel, ConfigDict, Field
 from workflows.model import Data, Job, Node, Workflow
 from workflows.share_kit import prompt
 from workflows.share_kit.links import tagged
-from workflows.share_kit.templates import NETWORKS, STANDARD, Network, render
+from workflows.share_kit.templates import NETWORKS, STANDARD, Network, parts
 from workflows.share_kit.validate import template_ids
 from workflows.tools import Toolbox
 
@@ -41,12 +41,20 @@ def outcome(reply: dict[str, Any]) -> tuple[dict[Network, str], str | None]:
     return {network: STANDARD for network in NETWORKS}, reply["error"] or "rejected"
 
 
-def post(
-    given: ShareKitIn, network: Network, locale: Locale, template: str
-) -> dict[str, str | None]:
+def post(given: ShareKitIn, network: Network, locale: Locale, template: str) -> dict[str, Any]:
+    """One post. parts: the text in order, with the care need and the link as their own parts,
+    so that the web gives the care need the language of the shelter (B-139)."""
     link = tagged(str(given.links[locale]), network)
-    text = render(network, template, locale, given.facts, link)
-    return {"network": network, "locale": locale, "text": text, "link": link, "template": template}
+    ordered = parts(network, template, locale, given.facts, link)
+    text = "".join(part["text"] for part in ordered)
+    return {
+        "network": network,
+        "locale": locale,
+        "text": text,
+        "parts": ordered,
+        "link": link,
+        "template": template,
+    }
 
 
 def share_kit(job: Job, tools: Toolbox) -> Data:

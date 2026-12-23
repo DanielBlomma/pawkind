@@ -12,8 +12,8 @@ from app.auth.scope import DEMO_SHELTER
 from tests.api.limits import refused, set_limit
 from tests.api.share_kit import WEB, jobs, published, ready, retry, set_job, share_kit, texts
 
-FAILED = {"state": "failed", "texts": None, "care_need": None}
-IN_PROGRESS = {"state": "in_progress", "texts": None, "care_need": None}
+FAILED = {"state": "failed", "texts": None, "facts_locale": None}
+IN_PROGRESS = {"state": "in_progress", "texts": None, "facts_locale": None}
 LATE = func.now() - timedelta(seconds=1)
 
 

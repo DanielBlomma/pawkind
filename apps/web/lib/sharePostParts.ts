@@ -1,24 +1,14 @@
-import type { CareNeed, SharePost } from "./shareKit";
-
-/** A part of a post: text in the post language, the care need in the shelter language, or the campaign link. */
-export type PostPart = { kind: "text" | "care" | "link"; text: string };
-
 /**
- * The parts of a post, in sequence: together they are the full text. The link is the last one in the text, and the
- * care need is the last one before the link, as in each template. A part that the text does not have is plain text.
+ * A part of a post, in sequence (services/workflows/workflows/share_kit/templates.py): text in the post language, the
+ * care need as the shelter wrote it (in the language of the facts), or the campaign link.
  */
-export function postParts({ text, link }: SharePost, care: CareNeed): PostPart[] {
-  const linkAt = text.lastIndexOf(link);
-  const head = linkAt < 0 ? text : text.slice(0, linkAt);
-  const careAt = care.text ? head.lastIndexOf(care.text) : -1;
-  const parts: PostPart[] =
-    careAt < 0
-      ? [{ kind: "text", text: head }]
-      : [
-          { kind: "text", text: head.slice(0, careAt) },
-          { kind: "care", text: care.text },
-          { kind: "text", text: head.slice(careAt + care.text.length) },
-        ];
-  if (linkAt >= 0) parts.push({ kind: "link", text: link }, { kind: "text", text: text.slice(linkAt + link.length) });
-  return parts.filter((part) => part.text);
+export type PostPart = { kind: "text" | "care_need" | "link"; text: string };
+
+const kinds: readonly unknown[] = ["text", "care_need", "link"];
+
+/** True only for parts that together are the full text of the post. */
+export function isPostParts(value: unknown, text: string): value is PostPart[] {
+  if (!Array.isArray(value)) return false;
+  const known = value.every((part: Partial<PostPart> | null) => kinds.includes(part?.kind) && typeof part?.text === "string");
+  return known && value.map((part: PostPart) => part.text).join("") === text;
 }

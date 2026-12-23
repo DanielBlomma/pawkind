@@ -17,7 +17,7 @@ from tests.api.login import client_of
 from tests.api.share_kit import WEB, jobs, published, ready, retry, set_job, share_kit, texts
 from tests.api.shelter_campaigns import create, member, publish
 
-IN_PROGRESS = (200, {"state": "in_progress", "texts": None, "care_need": None})
+IN_PROGRESS = (200, {"state": "in_progress", "texts": None, "facts_locale": None})
 NOT_PUBLISHED = (409, {"detail": "Only a published campaign has a Share kit"})
 
 
@@ -103,7 +103,7 @@ def test_a_demo_seed_campaign_gets_its_share_kit_without_login(
     assert job.data == {"locale": "en", "facts": facts, "links": links}
 
     set_job(engine, state="succeeded", data={**job.data, "share_kit": {"texts": texts(campaign)}})
-    expected = (200, ready(campaign, {"text": care_need, "locale": "en"}))
+    expected = (200, ready(campaign))
     assert answer(share_kit(client, campaign, DEMO_SHELTER)) == expected
     assert answer(retry(client, campaign, DEMO_SHELTER)) == expected
 

@@ -2,19 +2,19 @@
 
 import { useTranslations } from "next-intl";
 
-import type { CareNeed, SharePost } from "../../lib/shareKit";
-import { postParts } from "../../lib/sharePostParts";
+import type { Locale } from "../../i18n/routing";
+import type { SharePost } from "../../lib/shareKit";
 import { useCopyBusy } from "./copyLock";
 
-type Props = { post: SharePost; care: CareNeed; base: string; onCopy: (post: SharePost, textId: string) => void };
+type Props = { post: SharePost; facts: Locale; base: string; onCopy: (post: SharePost, textId: string) => void };
 
-/** The text of a post. The care need has the language of the shelter, and the campaign link is a real link. */
-function PostText({ post, care, id }: { post: SharePost; care: CareNeed; id: string }) {
+/** The text of a post. The care need has the language of the facts (facts), and the campaign link is a real link. */
+function PostText({ post, facts, id }: { post: SharePost; facts: Locale; id: string }) {
   return (
     <p id={id} lang={post.locale} className="share-kit-text">
-      {postParts(post, care).map((part, index) => {
+      {post.parts.map((part, index) => {
         if (part.kind === "link") return <a key={index} href={part.text} className="pk-link">{part.text}</a>;
-        return part.kind === "care" ? <span key={index} lang={care.locale}>{part.text}</span> : part.text;
+        return part.kind === "care_need" ? <span key={index} lang={facts}>{part.text}</span> : part.text;
       })}
     </p>
   );
@@ -24,7 +24,7 @@ function PostText({ post, care, id }: { post: SharePost; care: CareNeed; id: str
  * One post: the network, the full text, and Copy. The language heading describes the button. While a copy runs, Copy is
  * unavailable (aria-disabled), so the focus stays on the button that the shelter pushed.
  */
-export function SharePostItem({ post, care, base, onCopy }: Props) {
+export function SharePostItem({ post, facts, base, onCopy }: Props) {
   const t = useTranslations("ShareKit");
   const busy = useCopyBusy();
   const network = t(`network.${post.network}`);
@@ -32,7 +32,7 @@ export function SharePostItem({ post, care, base, onCopy }: Props) {
   return (
     <li className="share-kit-post">
       <h5>{network}</h5>
-      <PostText post={post} care={care} id={textId} />
+      <PostText post={post} facts={facts} id={textId} />
       <button
         type="button"
         className="pk-button pk-button--secondary"

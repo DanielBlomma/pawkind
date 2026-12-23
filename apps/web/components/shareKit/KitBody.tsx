@@ -16,7 +16,7 @@ export function KitBody({ kit, tryAgain }: { kit: KitResult; tryAgain: () => voi
       <p role="status" className="share-kit-state">
         {waiting ? t("wait") : failed ? t("error") : null}
       </p>
-      {kit?.state === "ready" && <SharePosts texts={kit.texts} care={kit.care_need} />}
+      {kit?.state === "ready" && <SharePosts texts={kit.texts} facts={kit.facts_locale} />}
       {failed && (
         <button type="button" className="pk-button pk-button--secondary" onClick={tryAgain}>
           {t("tryAgain")}

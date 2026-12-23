@@ -29,27 +29,29 @@ RESPONSES = {
 }
 
 
+class TextPart(Strict):
+    """A part of a text in sequence. The care need is a fact as the shelter wrote it, so it keeps
+    the language of the shelter (facts_locale), also in a text of the other language."""
+
+    kind: Literal["text", "care_need", "link"]
+    text: str
+
+
 class ShareText(Strict):
     network: Literal["facebook", "instagram", "tiktok"]
     locale: Locale
     text: str
+    parts: list[TextPart]
     link: str
 
 
-class CareNeed(Strict):
-    """The approved care need in the language of the shelter. Each text has it as it is, also a
-    text in the other language, so the web marks its language for a screen reader."""
-
-    text: str
-    locale: Locale
-
-
 class ShareKitOut(Strict):
-    """in_progress: wait. ready: texts has the 6 texts. failed: show an error and try again."""
+    """in_progress: wait. ready: texts has the 6 texts. failed: show an error and try again.
+    facts_locale: the language of the approved facts (only when ready)."""
 
     state: Literal["in_progress", "ready", "failed"]
     texts: list[ShareText] | None = None
-    care_need: CareNeed | None = None
+    facts_locale: Locale | None = None
 
 
 NOT_PUBLISHED = "Only a published campaign has a Share kit"
@@ -84,8 +86,7 @@ def state_of(job: WorkflowRun, failed: bool, status: str) -> ShareKitOut:
         ShareText.model_validate({name: text[name] for name in fields})
         for text in job.data["share_kit"]["texts"]
     ]
-    care_need = CareNeed(text=job.data["facts"]["care_need"], locale=job.data["locale"])
-    return ShareKitOut(state="ready", texts=texts, care_need=care_need)
+    return ShareKitOut(state="ready", texts=texts, facts_locale=job.data["locale"])
 
 
 def waited(session: Session, campaign: Campaign) -> ShareKitOut:
