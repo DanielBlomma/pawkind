@@ -1,8 +1,9 @@
 /**
  * In the browser: each colour fault (B-78). No element shows an old green of the default theme. Outside Discover,
- * the text colour of each visible element in main that can show text is a colour of the default theme (allowed, as rgb values).
+ * the text colour of each visible element in main that can show text is a token colour (as rgb values): of the cream
+ * section in a pk-cream part (the Page of the design system), else of the default theme.
  */
-export function colourFaults(allowed: string[]) {
+export function colourFaults(allowed: { page: string[]; cream: string[] }) {
   const oldGreens = ["rgb(22, 38, 30)", "rgb(74, 86, 79)", "rgb(31, 74, 54)"];
   const faults: string[] = [];
   for (const element of document.body.querySelectorAll("*")) {
@@ -13,7 +14,8 @@ export function colourFaults(allowed: string[]) {
     if (colours.some((colour) => oldGreens.includes(colour))) faults.push(`${name}: old green`);
     const noText = element.matches("img, input[type=checkbox], input[type=radio]");
     const checked = element.closest("main") && !element.closest(".discover") && !noText;
-    if (checked && !allowed.includes(style.color)) faults.push(`${name}: colour ${style.color}`);
+    const tokens = element.closest(".pk-cream") ? allowed.cream : allowed.page;
+    if (checked && !tokens.includes(style.color)) faults.push(`${name}: colour ${style.color}`);
   }
   return faults;
 }
