@@ -5,6 +5,7 @@ import { texts } from "../b19/login";
 import { auditEvents } from "./db";
 import { editTitle, previewTitle } from "./editor";
 import { approvedShelter, saveInApi } from "./steps";
+import { sendButton } from "./send";
 
 const t = texts.en;
 
@@ -16,7 +17,7 @@ test("an edit after the publish in another tab: the error, and the typed text st
   const second = await context.newPage();
   await second.goto(page.url());
   await second.getByRole("main").getByRole("button", { name: t.DraftEditor.preview }).click();
-  await second.getByRole("main").getByRole("button", { name: t.DraftEditor.approve }).click();
+  await (await sendButton(second)).click();
   await expect(second).toHaveURL("/en/shelters");
 
   await editTitle(page, "A text that I typed");

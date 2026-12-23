@@ -5,10 +5,11 @@ import { texts } from "../b19/login";
 import { auditEvents } from "./db";
 import { editTitle, previewTitle } from "./editor";
 import { approvedShelter, saveInApi } from "./steps";
+import { sendButton } from "./send";
 
 const t = texts.en;
 
-/** B-22: Approve and publish of an old revision tells the member and shows the newest revision (criterion 3). */
+/** B-22: the send of an old revision tells the member and shows the newest revision (criterion 3). */
 test("a newer revision of a second tab: a message, the newest text, then the publish of the newest", async ({ page, context }) => {
   const main = page.getByRole("main");
   await approvedShelter(page);
@@ -22,11 +23,11 @@ test("a newer revision of a second tab: a message, the newest text, then the pub
   await editTitle(second, "The title of the second tab");
   await expect(previewTitle(second)).toHaveText("The title of the second tab");
 
-  await main.getByRole("button", { name: t.DraftEditor.approve }).click();
+  await (await sendButton(page)).click();
   await expect(main.getByRole("status").filter({ hasText: t.OwnCampaign.stale })).toBeVisible();
   await expect(previewTitle(page)).toHaveText("The title of the second tab");
   await expect(page).toHaveURL(/\/drafts\//);
-  await main.getByRole("button", { name: t.DraftEditor.approve }).click();
+  await (await sendButton(page)).click();
   await expect(page).toHaveURL("/en/shelters");
   expect(auditEvents(id).map(([action, revision]) => [action, revision])).toEqual([
     ["campaign.create", 1],

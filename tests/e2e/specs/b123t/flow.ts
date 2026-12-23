@@ -4,8 +4,9 @@ import { texts, type Loc } from "../b19/login";
 import { expectButtonLook, noSideScroll } from "./look";
 import { shot } from "./shot";
 import { cards, pushWithKeys } from "./steps";
+import { sendButton } from "../b22/send";
 
-/** The Draft card: Status Draft, and "Edit draft" looks like a button, also after a reload. */
+/** The Draft card: Status Draft, and "Edit draft" looks like a button, also after reload. */
 export async function expectDraftCard(page: Page, locale: Loc, heading: string, k: string) {
   const t = texts[locale];
   for (const reload of [false, true]) {
@@ -18,7 +19,7 @@ export async function expectDraftCard(page: Page, locale: Loc, heading: string, 
   await shot(page, cards(page, heading), k, locale, "draft");
 }
 
-/** Keys on Edit draft, Preview, a reload, a title, Preview, then keys on "Approve and publish". */
+/** Keys on Edit draft, Preview, reload, a title, Preview, a place, Send. */
 export async function publishWithKeys(page: Page, locale: Loc, heading: string, title: string, k: string) {
   const t = texts[locale].DraftEditor;
   const main = page.getByRole("main");
@@ -33,7 +34,7 @@ export async function publishWithKeys(page: Page, locale: Loc, heading: string, 
   await main.getByLabel(t.parts.title).fill(title);
   await main.getByRole("button", { name: t.preview }).click();
   await expect(h1).toHaveText(t.previewTitle);
-  const approve = main.getByRole("button", { name: t.approve });
+  const approve = await sendButton(page, locale);
   await noSideScroll(page);
   await shot(page, approve, k, locale, "preview");
   await pushWithKeys(page, approve);
