@@ -1,11 +1,11 @@
 import type { Page } from "@playwright/test";
 
 /**
- * The texts of How it works where the app differs from the artifact on purpose: the chapter number (#2777, no map
- * yet) and the true step texts (#2827, a campaign does not close at its target). Fixed values, agreed with the buddy.
+ * The texts of How it works where the app differs from the artifact on purpose: the true step texts (#2827, a
+ * campaign does not close at its target). Since the map of B-75 the chapter number is the same. Agreed with the buddy.
  */
 export const howTexts = [
-  "Chapter 03 — How it works",
+  "Chapter 04 — How it works",
   "The shelter tells what one animal needs and what it costs.",
   "Pick an amount. Every gift moves the bar.",
   "The shelter posts updates as the money is used.",

@@ -1,5 +1,6 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Request
 
+from app import rate_limit
 from app.campaigns.schemas import ErrorOut
 from app.donations.routes import IdempotencyKey, SessionDep
 from app.sponsorships import queries
@@ -14,13 +15,18 @@ router = APIRouter(prefix="/sponsorships", tags=["sponsorships"])
     responses={
         404: {"model": ErrorOut, "description": "A campaign id is not a published campaign."},
         409: {"model": ErrorOut, "description": "The key has other campaigns or another amount."},
+        429: {"model": ErrorOut, "description": "Too many sponsorships. See Retry-After."},
     },
 )
-def sponsor(body: SponsorshipIn, key: IdempotencyKey, session: SessionDep) -> Sponsorship:
+def sponsor(
+    body: SponsorshipIn, key: IdempotencyKey, session: SessionDep, request: Request
+) -> Sponsorship:
     """Record one simulated sponsorship. No money moves, and the raised amounts do not change.
 
     A second request with the same Idempotency-Key adds no record and gives the same answer.
+    The rate limit "sponsorship" (B-33) counts each request of one client.
     """
+    rate_limit.check(session, request, "sponsorship")
     campaigns = queries.published_campaigns(session, body.campaign_ids)
     if campaigns is None:
         raise HTTPException(status_code=404, detail="Campaign not found")

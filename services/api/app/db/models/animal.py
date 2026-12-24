@@ -16,12 +16,16 @@ class Animal(TenantRecord):
 
 
 class MediaAsset(TenantRecord):
-    """An image or another file of an animal or a campaign."""
+    """An image or another file of an animal, a campaign, a shelter page or a team person."""
 
     __tablename__ = "media_assets"
 
     animal_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("animals.id"))
     campaign_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("campaigns.id"))
+    # A photo of a person of the team (B-75). The database deletes it with the person.
+    team_member_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("team_members.id", ondelete="CASCADE"), index=True
+    )
     uri: Mapped[str] = mapped_column(String(2048))
     content_type: Mapped[str] = mapped_column(String(100))
 

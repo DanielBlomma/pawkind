@@ -5,6 +5,8 @@ import { worker } from "./worker";
 const port = Number(process.env.E2E_PORT_BASE ?? 11000);
 export const baseURL = `http://127.0.0.1:${port}`;
 const apiURL = `http://127.0.0.1:${port + 1}`;
+/** The picture web app (B-96, B-75): the same build on the fixed data of pictureApi.ts. */
+export const pictureURL = `http://127.0.0.1:${port + 7}`;
 
 export const webServers = [
   {
@@ -26,4 +28,16 @@ export const webServers = [
     timeout: 300_000,
   },
   ...modelServers,
+  {
+    command: `node pictureApi.ts ${port + 8} ${apiURL}`,
+    url: `http://127.0.0.1:${port + 8}/health`,
+    reuseExistingServer: false,
+  },
+  {
+    command: `pnpm --filter @pawkind/web start --hostname 127.0.0.1 --port ${port + 7}`,
+    env: { API_URL: `http://127.0.0.1:${port + 8}`, ...limits },
+    url: `${pictureURL}/en`,
+    reuseExistingServer: false,
+    timeout: 120_000,
+  },
 ];

@@ -1,8 +1,9 @@
 /*
  * A campaign card of Discover, ported from the artifact: a 4:3 photo area, then the type of help, the name, the
- * purpose and the progress. The species drawing keeps its own ratio (B-42) and has the labels above it.
+ * purpose and the progress. The species drawing keeps its own ratio (B-42) and has the labels above it. The shelter
+ * page (B-75) uses the same cards.
  */
-.discover-list .browse-card {
+:is(.discover-list, .shelter-campaigns) .browse-card {
   display: flex;
   flex-direction: column;
   border-radius: 1.25rem;
@@ -11,11 +12,11 @@
 }
 
 /* The high-contrast theme has white cards on white, so a black border gives each card a visible edge. */
-[data-theme="high-contrast"] .discover-list .browse-card {
+[data-theme="high-contrast"] :is(.discover-list, .shelter-campaigns) .browse-card {
   border: 1px solid var(--pk-color-border);
 }
 
-.discover-list .browse-card > * {
+:is(.discover-list, .shelter-campaigns) .browse-card > * {
   margin: 0;
 }
 
@@ -45,7 +46,7 @@
   background: var(--pk-color-surface-raised);
 }
 
-.discover-list .browse-image {
+:is(.discover-list, .shelter-campaigns) .browse-image {
   width: 80%;
   height: auto;
   margin-block: auto;

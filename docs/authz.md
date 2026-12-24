@@ -62,6 +62,18 @@ the logged-in donor.
 | `POST /shelters/{shelter_id}/campaigns/{campaign_id}/photos`, `DELETE /shelters/{shelter_id}/campaigns/{campaign_id}/photos/{photo_id}`, shelter A | 401 | Yes, when shelter A is approved | 403 | 403 |
 | The photo endpoints above, another shelter B or the demo shelter | 401 | 403 | 403 | 403 |
 | `GET /campaigns/{campaign_id}/photos/{photo_id}` | Yes, only a published campaign (else 404) | Yes, the same | Yes, the same | Yes, the same |
+| `GET /shelter-pages` (the approved shelters, B-75) | Yes | Yes | Yes | Yes |
+| `GET /shelter-pages/{shelter}` (the public page, B-75) | Yes, only an approved shelter (else 404), only the team persons with consent | Yes, the same | Yes, the same | Yes, the same |
+| `GET /shelter-pages/{shelter}/photos/{photo_id}` | Yes, only the shelter photo or the photo of a person with consent, of an approved shelter (else 404) | Yes, the same | Yes, the same | Yes, the same |
+| `GET /shelters/{shelter_id}/page` (the page with each team person), shelter A | 401 | Yes, in each status | 403 | 403 |
+| `GET /shelters/{shelter_id}/page/photos/{photo_id}`, shelter A | 401 | Yes, in each status | 403 | 403 |
+| `PUT /shelters/{shelter_id}/page/about`, shelter A | 401 | Yes, when shelter A is approved | 403 | 403 |
+| `PUT /shelters/{shelter_id}/page/photo`, shelter A | 401 | Yes, when shelter A is approved | 403 | 403 |
+| `POST /shelters/{shelter_id}/page/team`, shelter A | 401 | Yes, when shelter A is approved | 403 | 403 |
+| `PUT /shelters/{shelter_id}/page/team/{person_id}`, shelter A | 401 | Yes, when shelter A is approved | 403 | 403 |
+| `DELETE /shelters/{shelter_id}/page/team/{person_id}`, shelter A | 401 | Yes, when shelter A is approved | 403 | 403 |
+| `PUT /shelters/{shelter_id}/page/team/{person_id}/photo`, shelter A | 401 | Yes, when shelter A is approved | 403 | 403 |
+| The shelter page endpoints of `/shelters/{shelter_id}/page` above, another shelter B or the demo shelter | 401 | 403 | 403 | 403 |
 | `POST /campaigns/{campaign_id}/reports` | Yes | Yes | Yes | Yes |
 | `GET /moderation/queue` | 401 | 403 | Yes | 403 |
 | `POST /moderation/shelters/{shelter_slug}/approve` | 401 | 403 | Yes | 403 |
@@ -85,6 +97,10 @@ the logged-in donor.
 - 403 `Moderator only`: the login is not of the moderator. Each endpoint of `/moderation` gives it
   to each shelter member, also of a shelter that waits for review.
 - 404 `Campaign not found`: the shelter has no such campaign. A campaign of another shelter in
+  the path of shelter A also gives this 404.
+- 404 `Shelter not found`: no approved shelter has this id (B-75). A shelter that waits for review
+  or that the moderator rejected gives the same 404 on its public page.
+- 404 `Person not found`: the shelter has no such team person. A person of another shelter in
   the path of shelter A also gives this 404.
 - 409 `Only a draft can be edited`, `Only a draft can be published` and
   `Not the newest revision`: see "Campaigns of a shelter (B-22)". 409

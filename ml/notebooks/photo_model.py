@@ -229,6 +229,8 @@ def load_model(path: Path) -> dict:
     if actual != manifest["sha256"]:
         raise ModelFileError(f"{path}: expected SHA-256 {manifest['sha256']}, actual {actual}")
     weights = json.loads(path.read_text(encoding="utf-8"))
+    if weights.get("version") is None:
+        raise ModelFileError(f"{path}: the weights have no version")
     if weights.get("version") != manifest["version"]:
         expected, found = manifest["version"], weights.get("version")
         raise ModelFileError(f"{path}: expected version {expected}, actual {found}")

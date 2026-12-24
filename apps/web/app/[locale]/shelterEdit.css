@@ -1,0 +1,165 @@
+/* The edit mode of the shelter page (B-75, artifact TeamEdit.dc.html): the bar and the controls in place. */
+.shell-main:has(> .edit-bar) {
+  max-width: none;
+  padding: 0;
+}
+
+.edit-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1.5rem;
+  padding: 0.75rem clamp(1.25rem, 4vw, 3.5rem);
+  background: var(--pk-color-primary-action);
+  color: var(--pk-color-on-primary-action);
+  font-size: 0.875rem;
+}
+
+.edit-bar p {
+  margin: 0;
+}
+
+.edit-bar-title {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  font-weight: 600;
+}
+
+.edit-bar-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+  margin-inline-start: auto;
+}
+
+.edit-bar a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: inherit;
+  font-weight: 600;
+}
+
+/* The marigold focus outline has no contrast on the marigold bar, so the outline there is dark. */
+.edit-bar a:focus-visible {
+  outline-color: var(--pk-color-on-primary-action);
+}
+
+.pk-edit {
+  box-sizing: border-box;
+  width: 100%;
+  /* A 44 px target (#2125). */
+  min-height: 2.75rem;
+  padding: 0.1875rem 0;
+  border: 0;
+  border-bottom: 1px dashed var(--pk-color-border);
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  /* The field grows with its text, so it shows all lines, as visitors see them. */
+  field-sizing: content;
+  resize: none;
+}
+
+.pk-edit:focus {
+  border-bottom: 2px solid var(--pk-color-accent);
+}
+
+.pk-edit::placeholder {
+  color: var(--pk-color-foreground-muted);
+  opacity: 1;
+}
+
+.edit-limit,
+.edit-status,
+.edit-hidden {
+  margin: 0.25rem 0 0;
+  font-size: 0.8125rem;
+}
+
+.edit-limit {
+  color: var(--pk-color-foreground-muted);
+}
+
+.edit-status:empty {
+  display: none;
+}
+
+.edit-status[data-error="true"] {
+  color: var(--pk-color-danger);
+  font-weight: 600;
+}
+
+.edit-hidden {
+  color: var(--pk-color-warning);
+  font-weight: 600;
+}
+
+.edit-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+  margin-top: 0.75rem;
+  font-size: 0.875rem;
+}
+
+.edit-consent input {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0.125rem 0 0;
+  accent-color: var(--pk-color-accent);
+}
+
+.edit-place .shelter-eyebrow {
+  display: block;
+  margin-bottom: 0.5rem;
+}
+
+.edit-place {
+  margin-bottom: 1.25rem;
+}
+
+.edit-select {
+  max-width: 20rem;
+}
+
+.edit-file {
+  font: inherit;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  opacity: 0;
+}
+
+.edit-photo span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  box-sizing: border-box;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--pk-color-border);
+  border-radius: 999px;
+  background: var(--pk-color-surface);
+  color: var(--pk-color-foreground);
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.edit-file:focus-visible + span {
+  outline: var(--pk-focus-width) solid var(--pk-color-focus);
+  outline-offset: 2px;
+}
+
+.edit-photo[data-disabled="true"] span {
+  border-color: var(--pk-color-disabled-border);
+  background: var(--pk-color-disabled-surface);
+  color: var(--pk-color-disabled-foreground);
+  cursor: not-allowed;
+}

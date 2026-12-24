@@ -7,7 +7,8 @@ export function fontFaults() {
   const labels = ".shelter-status, .moderation-type, .moderation-mark";
   const all = ["Inter", "Outfit", "JetBrains Mono"];
   const expected = (element: Element) => {
-    const discover = element.closest(".discover");
+    // The public shelter page (B-75) is an artifact port (#2748), the same as Discover, so it has the artifact fonts too.
+    const discover = element.closest(".discover, .shelter-public");
     if (element.closest(".demo-label, .campaign-label")) return ["Inter"];
     if (element.closest(labels)) return ["JetBrains Mono"];
     if (element.closest("h1, h2, h3, h4")) return ["Outfit"];
