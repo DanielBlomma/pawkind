@@ -8,7 +8,7 @@ import { form, open, photo } from "./form";
 import { hold, reply, sent } from "./hold";
 import { chooseWithSpace, fileDialogs, press, tabTo } from "./keys";
 import { expectAnnounced, keysToSave } from "./keys-save";
-import { pictures } from "./save";
+import { shots, writeShots } from "./shots";
 
 /** B-144 criterion 4: the live region announces the suggestion when it comes, and all steps work with the keyboard. */
 for (const locale of locales) {
@@ -37,7 +37,8 @@ for (const locale of locales) {
     await expect(f.radio("dog")).toBeChecked();
     await expect(f.hint).toHaveCount(0);
     await expect(f.live).toHaveText("");
-    if (locale === "en") await pictures(f, "k4", f.group);
+    const pictures = await shots(f, f.group);
     await keysToSave(f, dialogs, "Milo", "dog");
+    if (locale === "en") writeShots("k4", pictures);
   });
 }

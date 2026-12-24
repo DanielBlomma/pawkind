@@ -6,7 +6,8 @@ import { expectClear, fillRest } from "./checks";
 import { form, next, open, photo } from "./form";
 import { answers, settle } from "./hold";
 import { realModel } from "./model";
-import { pictures, saveAndCheck } from "./save";
+import { saveAndCheck } from "./save";
+import { shots, writeShots } from "./shots";
 
 /** B-144 criterion 3, low confidence with the real model: photos that are not an animal give no suggestion. */
 for (const file of ["apple.jpg", "bicycle.jpg", "flat.png"]) {
@@ -20,9 +21,10 @@ for (const file of ["apple.jpg", "bicycle.jpg", "flat.png"]) {
     await next(f, 2);
     await settle(page);
     await expectClear(f);
-    if (file === "apple.jpg") await pictures(f, "k3", f.group);
+    const pictures = await shots(f, f.group);
     await fillRest(f, "Pip");
     await f.radio("cat").check();
     await saveAndCheck(f, "Pip", "cat");
+    if (file === "apple.jpg") writeShots("k3", pictures);
   });
 }

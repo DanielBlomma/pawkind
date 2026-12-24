@@ -5,7 +5,8 @@ import { test } from "../consoleErrors";
 import { expectSuggested, fillRest } from "./checks";
 import { form, next, open, photo } from "./form";
 import { realModel } from "./model";
-import { pictures, saveAndCheck } from "./save";
+import { saveAndCheck } from "./save";
+import { shots, writeShots } from "./shots";
 
 /** B-144 criterion 2: one click changes the suggested type, and the saved Draft keeps the choice of the shelter. */
 for (const locale of locales) {
@@ -21,8 +22,9 @@ for (const locale of locales) {
     await expect(f.radio("cat")).not.toBeChecked();
     await expect(f.hint).toHaveCount(0);
     await expect(f.live).toHaveText("");
-    if (locale === "en") await pictures(f, "k2", f.group);
+    const pictures = await shots(f, f.group);
     await fillRest(f, "Tiger");
     await saveAndCheck(f, "Tiger", "dog");
+    if (locale === "en") writeShots("k2", pictures);
   });
 }

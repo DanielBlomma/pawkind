@@ -28,7 +28,6 @@ for (const [name, fail] of failures) {
     await next(f, 2);
     await settle(page);
     await expectClear(f);
-    await expect(f.main.getByRole("alert")).toHaveCount(0);
     await fillRest(f, "Pip");
     await f.radio("dog").check();
     await saveAndCheck(f, "Pip", "dog");

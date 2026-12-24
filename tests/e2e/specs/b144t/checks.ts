@@ -18,6 +18,7 @@ export async function expectClear(f: Form) {
   await expect(f.radio("dog")).not.toBeChecked();
   await expect(f.hint).toHaveCount(0);
   await expect(f.live).toHaveText("");
+  await expect(f.main.getByRole("alert")).toHaveCount(0);
 }
 
 /** Step 2 without the type: the name, the care need, the target and the evidence. */

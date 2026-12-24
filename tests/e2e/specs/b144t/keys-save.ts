@@ -5,11 +5,19 @@ import { pdf, stepText } from "../b12t";
 import type { Form, Kind } from "./form";
 import { chooseWithSpace, press, tabTo } from "./keys";
 
-/** The live region of the form gets the announcement of the type; the accessibility tree has the text. */
+/** True when the element or an element around it has aria-busy="true": a screen reader then waits. */
+const busy = (element: Element) => Boolean(element.closest('[aria-busy="true"]'));
+
+/**
+ * The live region of the form gets the announcement of the type; the accessibility tree has the text, and no element
+ * marks the region as busy. A real screen reader was not available.
+ */
 export async function expectAnnounced(f: Form, kind: Kind) {
+  expect(await f.live.evaluate(busy)).toBe(false);
   const announce = fill(f.t.speciesSuggestedAnnounce, { species: f.t.species[kind] });
   await expect(f.page.locator('p[aria-live="polite"][data-b144="same"]')).toHaveText(announce);
   await expect(f.live).toMatchAriaSnapshot(`- paragraph: ${JSON.stringify(announce)}`);
+  expect(await f.live.evaluate(busy)).toBe(false);
 }
 
 /** The other facts, Continue and Save with the keyboard only. The new Draft on the dashboard has the type. */
