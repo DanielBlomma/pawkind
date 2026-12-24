@@ -1,6 +1,6 @@
 import { expect, request } from "@playwright/test";
 
-import { makeMember } from "../../b19/accounts";
+import type { Account } from "../../b19/accounts";
 import { sql } from "../../b28/db";
 import { api } from "../../b26/db/campaigns";
 import { sessionOf } from "../../b26/db/tester/records";
@@ -22,10 +22,10 @@ export function complete(slug: string) {
     SELECT gen_random_uuid(), animal_id, shelter_id, '/demo/cat.svg', 'image/svg+xml' FROM campaigns WHERE slug = :slug`, { slug });
 }
 
-/** A new moderator approves the campaign in review with the API of the review queue: it is published. */
-export async function moderatorApproves(slug: string) {
+/** The moderator of the test approves the campaign in review with the API of the review queue: it is published. */
+export async function moderatorApproves(slug: string, moderator: Account) {
   const own = await request.newContext();
-  const answer = await own.post(`${api}/moderation/campaigns/${slug}/approve`, { headers: await sessionOf(makeMember(null)) });
+  const answer = await own.post(`${api}/moderation/campaigns/${slug}/approve`, { headers: await sessionOf(moderator) });
   expect(answer.status()).toBe(204);
   await own.dispose();
 }

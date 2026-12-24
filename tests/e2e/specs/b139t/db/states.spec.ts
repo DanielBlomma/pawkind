@@ -15,9 +15,9 @@ const ms = texts.ms.ShareKit;
 
 // B-139 states (tester), a member: the wait, the error with Try again after the deadline (also after a new normal read,
 // which keeps the job expired), no serious axe issue in the error state (K6), and Try again gives a new deadline.
-test("states: the wait, the error with Try again, then the posts", async ({ page, shelter, baseURL }) => {
+test("states: the wait, the error with Try again, then the posts", async ({ page, shelter, baseURL, moderator }) => {
   test.setTimeout(240_000);
-  const id = await published(page);
+  const id = await published(page, moderator);
   const kind = holdJobs(shelter.email);
   const kit = kitOf(page, `own-campaign-${id}`);
   const state = kit.locator(".share-kit-state");

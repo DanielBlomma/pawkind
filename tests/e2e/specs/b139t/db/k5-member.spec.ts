@@ -8,9 +8,9 @@ const t = texts.en.Shelter.status;
 
 // B-139 K5 (tester), a logged-in member: on the own dashboard, a Draft and a campaign in review have no Share kit. The
 // published campaign of the same shelter has one (the control).
-test("k5 member: an own Draft and an own campaign in review have no Share kit", async ({ page, shelter }) => {
+test("k5 member: an own Draft and an own campaign in review have no Share kit", async ({ page, shelter, moderator }) => {
   test.setTimeout(180_000);
-  const { live, review, draft } = await threeCampaigns(page);
+  const { live, review, draft } = await threeCampaigns(page, moderator);
   await page.goto("/en/shelters");
   await expect(page.getByRole("main")).toContainText(shelter.name);
   const cases = [

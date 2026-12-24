@@ -19,11 +19,11 @@ const record: Record<Mode, unknown[]> = {
 };
 
 // B-139 K2 (tester): the real worker runs the job with a model stub. A reply with a new fact, an extra field or an error
-// is rejected: the kit shows the 6 standard texts with only the approved facts. The control "valid" shows warm texts.
+// is rejected: the kit shows the 6 standard texts with only the approved facts. The control "valid" shows "warm".
 for (const mode of Object.keys(record) as Mode[]) {
-  test(`k2 ${mode}: the kit shows the ${mode === "valid" ? "selected" : "standard"} template texts`, async ({ page, shelter, baseURL }) => {
+  test(`k2 ${mode}: the kit shows the ${mode === "valid" ? "warm" : "standard"} texts`, async ({ page, shelter, baseURL, moderator }) => {
     test.setTimeout(150e3);
-    const id = await published(page);
+    const id = await published(page, moderator);
     const kind = holdJobs(shelter.email);
     const kit = kitOf(page, `own-campaign-${id}`);
     try {
