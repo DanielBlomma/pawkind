@@ -17,7 +17,7 @@ from app.shelter_campaigns import drafts
 from app.shelter_campaigns import share_kit_contract as contract
 from tests.api.login import client_of
 from tests.api.share_kit import WEB, jobs, published, retry, set_job, set_status, share_kit, texts
-from tests.api.shelter_campaigns import create, publish
+from tests.api.shelter_campaigns import add_photo, create, publish
 
 IN_PROGRESS = {"state": "in_progress", "texts": None, "facts_locale": None}
 FAILED = {"state": "failed", "texts": None, "facts_locale": None}
@@ -40,6 +40,7 @@ def test_a_member_campaign_of_the_demo_shelter_needs_its_login(
 ) -> None:
     demo = client_of(client, engine, DEMO_SHELTER)
     campaign = create(demo, DEMO_SHELTER)["id"]
+    add_photo(demo, campaign, DEMO_SHELTER)
     assert publish(demo, campaign, 1, DEMO_SHELTER).status_code == 200
     set_status(engine, campaign, "published")
     other = client_of(client, engine, "johor-furry-friends")
