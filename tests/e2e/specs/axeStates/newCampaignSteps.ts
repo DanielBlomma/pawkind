@@ -1,10 +1,17 @@
 import { expect, type Page } from "@playwright/test";
 
 import { pdf, pngPhoto } from "../b12-new-helpers";
+import { expectSeen } from "./seen";
 import type { Texts } from "./state";
 
 /** The error summary of the new campaign form. */
 export const summary = (page: Page, t: Texts) => page.getByRole("alert").filter({ hasText: t.NewCampaign.errorSummary });
+
+/** The user sees the error summary with this error. */
+export async function expectSummary(page: Page, t: Texts, error: string) {
+  await expect(summary(page, t)).toContainText(error);
+  await expectSeen(summary(page, t));
+}
 
 /** Continue of the current step. */
 export const next = (page: Page, t: Texts) => page.getByRole("main").getByRole("button", { name: t.NewCampaign.continue }).click();

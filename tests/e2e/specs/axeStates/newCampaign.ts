@@ -1,7 +1,7 @@
 import { expect } from "@playwright/test";
 
 import { pdf } from "../b12-new-helpers";
-import { next, summary, toFacts, toReview } from "./newCampaignSteps";
+import { next, toFacts, toReview, expectSummary } from "./newCampaignSteps";
 import type { State } from "./state";
 import { blockStorage } from "./steps";
 
@@ -14,7 +14,7 @@ export const newCampaignStates: State[] = [
     path,
     act: async (page, t) => {
       await next(page, t);
-      await expect(summary(page, t)).toContainText(t.NewCampaign.errors.photoRequired);
+      await expectSummary(page, t, t.NewCampaign.errors.photoRequired);
     },
   },
   {
@@ -23,7 +23,7 @@ export const newCampaignStates: State[] = [
     act: async (page, t) => {
       await page.getByLabel(t.NewCampaign.photoLabel).setInputFiles(pdf);
       await next(page, t);
-      await expect(summary(page, t)).toContainText(t.NewCampaign.errors.photoType);
+      await expectSummary(page, t, t.NewCampaign.errors.photoType);
     },
   },
   {
@@ -32,7 +32,7 @@ export const newCampaignStates: State[] = [
     act: async (page, t) => {
       await toFacts(page, t);
       await next(page, t);
-      await expect(summary(page, t)).toContainText(t.NewCampaign.errors.animalNameRequired);
+      await expectSummary(page, t, t.NewCampaign.errors.animalNameRequired);
     },
   },
   {
@@ -43,7 +43,7 @@ export const newCampaignStates: State[] = [
       await page.getByLabel(t.NewCampaign.targetLabel).fill("1,5");
       await page.getByLabel(t.NewCampaign.evidenceLabel).setInputFiles({ ...pdf, name: "a.txt", mimeType: "text/plain" });
       await next(page, t);
-      await expect(summary(page, t)).toContainText(t.NewCampaign.errors.evidence.type);
+      await expectSummary(page, t, t.NewCampaign.errors.evidence.type);
     },
   },
   { name: "step 3, the check of the campaign", path, act: toReview },
