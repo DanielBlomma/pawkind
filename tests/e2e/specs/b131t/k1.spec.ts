@@ -30,9 +30,10 @@ for (const locale of locales) {
 }
 
 for (const width of [1280, 390]) {
-  test(`the campaign photo and its Demo label at ${width} CSS px (proof picture)`, async ({ page }) => {
+  test(`the campaign photo and its Demo label at ${width} CSS px (proof picture)`, async ({ page }, testInfo) => {
     await openCampaign(page, "en", width);
     await page.locator("main h1").scrollIntoViewIfNeeded();
-    await page.screenshot({ path: `../../.orkestern/bevis/k1-${width}.png` });
+    // The picture stays in the output of the test; copy it to the proof folder only for the handoff of B-131.
+    await page.screenshot({ path: testInfo.outputPath(`k1-${width}.png`) });
   });
 }
