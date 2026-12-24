@@ -58,12 +58,16 @@ the logged-in donor.
 | The same, the demo shelter `paws-haven-kl` | Yes (read only) | Yes (read only) | Yes (read only) | 403 |
 | `POST /shelters/{shelter_id}/campaigns/{campaign_id}/draft` (start the AI draft), shelter A | 401 | Yes, when shelter A is approved | 403 | 403 |
 | The same, another shelter B or the demo shelter | 401 | 403 | 403 | 403 |
+| `GET /shelters/{shelter_id}/campaigns/{campaign_id}/share-kit` (the Share kit, B-139), shelter A | 401 | Yes, only a published campaign | 403 | 403 |
+| The same, another shelter B | 401 | 403 | 403 | 403 |
+| The same, the demo shelter `paws-haven-kl` | Yes, only a published seed campaign (a campaign that a member made: 401) | A member of `paws-haven-kl`: yes, each published campaign. A member of another shelter: only a published seed campaign (a campaign that a member made: 403) | Only a published seed campaign (a campaign that a member made: 403) | 403 |
 | `GET /shelters/{shelter_id}/campaigns/{campaign_id}/provenance`, shelter A | 401 | Yes | 403 | 403 |
 | The same, another shelter B or the demo shelter | 401 | 403 | 403 | 403 |
 | `GET /shelters/{shelter_id}/campaigns/{campaign_id}/photos`, `GET /shelters/{shelter_id}/campaigns/{campaign_id}/photos/{photo_id}`, shelter A | 401 | Yes, in each status | 403 | 403 |
 | `POST /shelters/{shelter_id}/campaigns/{campaign_id}/photos`, `DELETE /shelters/{shelter_id}/campaigns/{campaign_id}/photos/{photo_id}`, shelter A | 401 | Yes, when shelter A is approved | 403 | 403 |
 | The photo endpoints above, another shelter B or the demo shelter | 401 | 403 | 403 | 403 |
 | `GET /campaigns/{campaign_id}/photos/{photo_id}` | Yes, only a published campaign (else 404) | Yes, the same | Yes, the same | Yes, the same |
+| `POST /species/suggestion` (cat or dog for one photo, B-144) | Yes | Yes | Yes | Yes |
 | `GET /shelter-pages` (the approved shelters, B-75) | Yes | Yes | Yes | Yes |
 | `GET /shelter-pages/{shelter}` (the public page, B-75) | Yes, only an approved shelter (else 404), only the team persons with consent | Yes, the same | Yes, the same | Yes, the same |
 | `GET /shelter-pages/{shelter}/photos/{photo_id}` | Yes, only the shelter photo or the photo of a person with consent, of an approved shelter (else 404) | Yes, the same | Yes, the same | Yes, the same |
@@ -327,6 +331,29 @@ API (#2715). The demo shelter without login keeps its campaigns in the browser t
 - The workflow saves no revision and cannot publish. The editor shows the AI draft, and the
   member approves it with the preview and "Approve and publish", as each other text.
 
+## The Share kit of a campaign (B-139)
+
+- `GET /shelters/{shelter_id}/campaigns/{campaign_id}/share-kit` gives `{"state", "texts"}` for a
+  published campaign. Each other status gives 409 `Only a published campaign has a Share kit`.
+  The first call adds the one job of the campaign (`share_kit:{campaign id}`); later calls add no
+  job. The state is `in_progress`, `ready` (`texts` has the 6 post texts: `network`, `locale`,
+  `text`, `link`) or `failed` (the job failed, or its deadline passed). Like the draft, the call
+  waits max 3 s while the job is in progress.
+- The demo shelter is open to everyone only for its seed campaigns (no revision). A member of
+  `paws-haven-kl` gets each published campaign of it. For a campaign that a member made, a call
+  without login gets 401, and an account outside the shelter gets 403.
+- The API locks the campaign row while it checks the status and starts the job, and it checks
+  the status again with each read of the job: a campaign that the moderator rejects in that time
+  gives 409. A job that did not fail and has other links (a new `WEB_URL`) goes back to the
+  queue with the new links, also while it is in progress.
+- `?retry=true` is "try again": a failed job goes back to the queue, in the same row. A call
+  without it never changes a failed job. It is a GET, because the demo shelter is open only to
+  read, and the judges use the demo shelter (#2595).
+- The job gets the language and the facts of the newest revision. A seed campaign has no
+  revision: it gets `en`, the animal, the en purpose and the target. The links go to the
+  campaign page in en and ms on `WEB_URL` (the environment of the API, never the request).
+  Without `WEB_URL` the answer is 503 `Share kit not available`, with no job.
+
 ## Progress updates (B-32)
 
 - `POST /shelters/{shelter_id}/campaigns/{campaign_id}/updates` with
@@ -374,6 +401,13 @@ The photos of a campaign are files in the storage of the API. The database keeps
   40 million pixels. The errors are 413 `File too large: the maximum is 5 MB`, 413
   `Image too large: the maximum is 40 million pixels`, 415 `Wrong file type: use JPEG, PNG or
   WebP` and 422 `Not a valid image`. The answer is 201 with `id` and `content_type`.
+- One campaign has at most 10 photos (`MAX_CAMPAIGN_PHOTOS` in `app/photos/queries.py`, SR-12).
+  At the maximum, the upload gets 409 `Too many photos`, and the API stores no file and no
+  record. The web app does not use this endpoint now: the new campaign form keeps one photo in
+  the browser and sends only its hash. The API counts the photos after the rate limit and
+  before it reads the image, so a refused upload decodes nothing. It locks the campaign row
+  until the commit, so two uploads cannot both take the last free place. A delete of a photo
+  makes space for a new upload again.
 - Pillow decodes the photo and encodes only its pixels again, in the same type. The stored file
   has no EXIF, GPS, ICC, XMP or text metadata. A camera JPEG with MPF (a hidden second picture,
   for example an HDR gain map) is a JPEG: the API keeps only the first picture, upright, as a
@@ -392,6 +426,24 @@ The photos of a campaign are files in the storage of the API. The database keeps
   folder `MEDIA_DIR` (default `services/api/media`, which git ignores). `gcs` keeps them in the
   Google Cloud Storage bucket `MEDIA_BUCKET`. The deploy workflow uses `gcs` with the bucket
   `PROJECT_ID-media` of docs/deploy.md. The API never makes a bucket.
+
+## Species suggestion (B-144)
+
+`POST /species/suggestion` with a multipart field `file` gives cat or dog for one photo of the
+new campaign form. It needs no login, because the demo shelter has none. The web app sends it
+through its route `/api/species/suggestion` (`apps/web/lib/apiForward.ts`), as the photo upload.
+
+- The file rules and the errors are those of the photo upload above: JPEG, PNG or WebP, up to
+  5 MB and 40 million pixels, else 413, 415 or 422 with a text `detail`. A request with no file
+  gets the 422 of the request validation, with a list in `detail`.
+- The answer is 200 `{"suggestion": {"species": "cat", "confidence": 0.97}}` or 200
+  `{"suggestion": null}`. The confidence is the probability of the type, from 0.5 to 1.
+- No suggestion (`null`) when the confidence is below `MIN_CONFIDENCE` (0.90, in
+  `app/species/routes.py`), when the model is missing or fails, or when the photo data is broken
+  (also a PNG that Pillow `verify()` refuses or that does not end with its IEND chunk).
+  The model files and their settings are in `ml/models/README.md`.
+- The API keeps no photo and writes no row. Only the rate limit `species_suggestion` counts the
+  request, before the API reads the photo (docs/abuse-controls.md).
 
 ## Web app
 

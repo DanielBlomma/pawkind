@@ -14,12 +14,12 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from PIL import Image
 from sklearn.linear_model import Ridge
 from sklearn.pipeline import Pipeline, make_pipeline
 from sklearn.preprocessing import StandardScaler
 
 from baselines import SEED, scores
+from species_predict import cls_embedding, pixels
 
 MODEL_VERSION = "1.0.0"
 MODEL_FILE = f"photo-ridge-{MODEL_VERSION}.weights.json"
@@ -34,9 +34,6 @@ PRETRAINED = {
 }
 ALPHAS = np.logspace(-2, 5, 15)
 BOOTSTRAP_SAMPLES = 2000
-RESIZE, CROP = 256, 224  # As preprocessor_config.json of the ONNX repo.
-MEAN = np.array([0.485, 0.456, 0.406], dtype=np.float32)
-STD = np.array([0.229, 0.224, 0.225], dtype=np.float32)
 
 
 def sha256_of(path: Path) -> str:
@@ -65,20 +62,6 @@ def ensure_pretrained(folder: Path) -> Path:
     return path
 
 
-def pixels(path: Path) -> np.ndarray:
-    """RGB, shortest edge 256 (bicubic), center crop 224, scale to 0..1, ImageNet mean and std."""
-    with Image.open(path) as image:
-        image = image.convert("RGB")
-    width, height = image.size
-    long = int(RESIZE * max(width, height) / min(width, height))  # int, as transformers does.
-    size = (RESIZE, long) if width <= height else (long, RESIZE)
-    image = image.resize(size, Image.Resampling.BICUBIC)
-    left, top = (image.width - CROP) // 2, (image.height - CROP) // 2
-    image = image.crop((left, top, left + CROP, top + CROP))
-    x = np.asarray(image, dtype=np.float32) / 255
-    return ((x - MEAN) / STD).transpose(2, 0, 1)
-
-
 def embed(paths: Sequence[Path], model_path: Path, batch: int = 32) -> np.ndarray:
     """Return the CLS embedding (384 float64 values) of each photo, in the order of paths."""
     import onnxruntime as ort
@@ -88,8 +71,8 @@ def embed(paths: Sequence[Path], model_path: Path, batch: int = 32) -> np.ndarra
     rows = []
     for start in range(0, len(paths), batch):
         x = np.stack([pixels(path) for path in paths[start : start + batch]])
-        rows.append(session.run(None, {"pixel_values": x})[0][:, 0].copy())
-    return np.concatenate(rows).astype(np.float64)  # scikit-learn and the file agree in float64.
+        rows.append(cls_embedding(session, x))
+    return np.concatenate(rows)  # float64: scikit-learn and the file agree in float64.
 
 
 def photo_model(alpha: float) -> Pipeline:

@@ -37,7 +37,9 @@ esac""",
 case "$*" in
   "run jobs deploy"*) exit "$MIGRATE_EXIT" ;;
   "run services describe pawkind-api"*) echo "$MOCK_API" ;;
-  "run services describe pawkind-web"*) echo "$MOCK_WEB" ;;
+  # B-139: on the first deploy, the web app exists only after its deploy.
+  "run services describe pawkind-web"*) [ -z "$FIRST_DEPLOY" ] || grep -q "run deploy pawkind-web" "$CALLS" || exit 1
+    echo "$MOCK_WEB" ;;
 esac""",
 }
 EXPR = {
@@ -81,7 +83,7 @@ sys.stdout.buffer.write(tar({"layer.tar": tar({name: b"{}"})}))
 """
 
 
-def run_job(tmp, main_sha=SHA, gh_fail="", migrate_exit="0", web=WEB, gemini="", proxy="", bad_image=""):
+def run_job(tmp, main_sha=SHA, gh_fail="", migrate_exit="0", web=WEB, gemini="", proxy="", bad_image="", first=""):
     """Runs the deploy job. Gives (success, the logged commands, the step summary)."""
     EXPR["vars.GEMINI_SECRET_EXISTS"] = gemini
     EXPR["vars.WEB_SERVER_PROOF_EXISTS"] = proxy
@@ -102,6 +104,7 @@ def run_job(tmp, main_sha=SHA, gh_fail="", migrate_exit="0", web=WEB, gemini="",
     env |= {"GITHUB_REPOSITORY": "Danielblomma/pawkind", "MAIN_SHA": main_sha, "GH_FAIL": gh_fail}
     env |= {"MIGRATE_EXIT": migrate_exit, "MOCK_API": API, "MOCK_WEB": web}
     env |= {"SAVE": str(tmp / "save.py"), "MOCK_BAD_IMAGE": bad_image}
+    env |= {"FIRST_DEPLOY": first}
     env |= {k: expand(v) for k, v in {**flow["env"], **job["env"]}.items()}
     outputs, ok, printed = {}, True, []
     for step in job["steps"]:
@@ -195,6 +198,21 @@ def check_full(calls, summary, api_refs=DB_SECRET, web_flags="--clear-secrets"):
     return problems
 
 
+def web_url_of_the_api(calls, summary, first=False):
+    """B-139: the API gets WEB_URL of the web app (the Share kit links): with its deploy, or on the first deploy
+    with one update after the web deploy."""
+    problems = check_full(calls, summary)
+    api = next((c for c in calls if c.startswith("gcloud run deploy pawkind-api")), "")
+    updates = [c for c in calls if c.startswith("gcloud run services update pawkind-api")]
+    given = env_pairs(flags(api).get("--set-env-vars", "")).get("WEB_URL")
+    want = [f"gcloud run services update pawkind-api --region asia-southeast1 --update-env-vars WEB_URL={WEB}"]
+    if (given, updates) != ((None, want) if first else (WEB, [])):
+        problems.append(f"WEB_URL of the API: deploy {given}, updates {updates}")
+    if first and calls.index(want[0]) < index(calls, "gcloud run deploy pawkind-web"):
+        problems.append("the update of WEB_URL is before the web deploy")
+    return problems
+
+
 def case(name, want_ok, check, **kwargs):
     with tempfile.TemporaryDirectory() as tmp:
         ok, calls, summary, printed = run_job(tmp, **kwargs)
@@ -237,6 +255,9 @@ results = [
     case("both: the API gets the database password, the model key and the web server proof", True,
          lambda c, s: check_full(c, s, f"{DB_SECRET},{KEY_SECRET},{PROOF_REF}", f"--set-secrets {PROOF_REF}"),
          gemini="true", proxy="true"),
+    case("B-139: the API gets WEB_URL of the web app with its deploy", True, web_url_of_the_api),
+    case("B-139: the first deploy (no web app yet): the API gets WEB_URL after the web deploy", True,
+         lambda c, s: web_url_of_the_api(c, s, first=True), first="1"),
     case("old commit (main is newer): no build and no deploy", True, no_cloud, main_sha="2" * 40),
     case("gh cannot read main: the job fails with no deploy", False, no_cloud, gh_fail="1"),
     case("migration fails: the job fails, no service deploy", False, no_service_deploy, migrate_exit="1"),
