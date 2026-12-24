@@ -15,3 +15,9 @@ export async function blockStorage(page: Page) {
     };
   });
 }
+
+/** The server action of the page never gets its answer in this test, as on a very slow network. */
+export async function holdActions(page: Page, url: RegExp) {
+  // The handler does not continue the request, so the request stays open until the test ends.
+  await page.route(url, (route) => (route.request().method() === "POST" ? undefined : route.fallback()));
+}

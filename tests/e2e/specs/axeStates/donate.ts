@@ -1,12 +1,10 @@
 import { expect } from "@playwright/test";
 
 import type { State } from "./state";
-import { breakActions } from "./steps";
 
 const amount = "/campaigns/milo-vaccines/donate";
-const review = "/campaigns/milo-vaccines/donate/review?amount=20";
 
-/** The steps of the donation flow and the errors of the amount form. */
+/** The errors of the amount form and the simulated card on the review. confirm.ts has Confirm. */
 export const donateStates: State[] = [
   {
     name: "the amount form with no amount",
@@ -28,19 +26,10 @@ export const donateStates: State[] = [
   },
   {
     name: "the review with the simulated card",
-    path: review,
+    path: "/campaigns/milo-vaccines/donate/review?amount=20",
     act: async (page, t) => {
       await page.getByRole("radio", { name: t.Donate.methodCard }).check();
       await expect(page.getByRole("button", { name: t.Donate.confirm })).toBeVisible();
-    },
-  },
-  {
-    name: "the review when the server does not answer",
-    path: review,
-    act: async (page, t) => {
-      await breakActions(page, /\/donate\/review\?/);
-      await page.getByRole("button", { name: t.Donate.paid }).click();
-      await expect(page.getByText(t.Donate.apiUnavailable)).toBeVisible();
     },
   },
 ];

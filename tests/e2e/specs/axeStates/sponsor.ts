@@ -1,11 +1,9 @@
 import { expect } from "@playwright/test";
 
 import type { State } from "./state";
-import { breakActions } from "./steps";
 
-const review = "/sponsors/review?campaigns=milo-vaccines,lucky-rescue&amount=500";
 
-/** The sponsor flow from the selection to the confirmation, with its errors. The confirmation is in prototypePages. */
+/** The sponsor selection with its errors. confirm.ts has Confirm; the confirmation is in prototypePages. */
 export const sponsorStates: State[] = [
   {
     name: "the selection with no campaign and no amount",
@@ -28,15 +26,6 @@ export const sponsorStates: State[] = [
       await page.getByRole("button", { name: t.Donate.continue }).click();
       await expect(page.locator("[aria-pressed=true]").first()).toBeVisible();
       await expect(amount).toHaveAttribute("aria-invalid", "true");
-    },
-  },
-  {
-    name: "the review when the server does not answer",
-    path: review,
-    act: async (page, t) => {
-      await breakActions(page, /\/sponsors\/review\?/);
-      await page.getByRole("button", { name: t.Sponsors.confirm }).click();
-      await expect(page.getByText(t.Sponsors.apiUnavailable)).toBeVisible();
     },
   },
 ];

@@ -2,6 +2,7 @@ import { expect } from "@playwright/test";
 
 import { seeAllCards } from "../seeAll";
 import type { State } from "./state";
+import { holdActions } from "./steps";
 
 /** The actions of Discover: a type-of-help chip, a chip that waits for its answer, See all, and a map row. */
 export const discoverStates: State[] = [
@@ -18,8 +19,7 @@ export const discoverStates: State[] = [
     name: "a type of help that waits for the answer",
     path: "",
     act: async (page, t) => {
-      // The answer of the list never comes in this test, so the page stays in the wait state.
-      await page.route(/\/(en|ms)$/, (route) => (route.request().method() === "POST" ? undefined : route.fallback()));
+      await holdActions(page, /\/(en|ms)$/);
       const group = page.getByRole("group", { name: t.Browse.causeLabel });
       await group.getByRole("button", { name: new RegExp(t.Causes.food) }).click();
       await expect(page.locator(".list-see-all")).toBeDisabled();

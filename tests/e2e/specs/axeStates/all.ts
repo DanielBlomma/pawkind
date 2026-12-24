@@ -1,5 +1,6 @@
 import { accountStates } from "./accounts";
 import { campaignStates } from "./campaign";
+import { confirmStates } from "./confirm";
 import { discoverStates } from "./discover";
 import { donateStates } from "./donate";
 import { donorStates } from "./donor";
@@ -17,6 +18,7 @@ export const states = [
   ...discoverStates,
   ...campaignStates,
   ...donateStates,
+  ...confirmStates,
   ...receiptStates,
   ...accountStates,
   ...donorStates,
