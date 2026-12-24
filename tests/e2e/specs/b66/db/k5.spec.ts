@@ -1,11 +1,11 @@
 import { expect } from "@playwright/test";
 
-import { locales } from "../b19/login";
-import { axeInEachTheme } from "../b62/axe";
-import { test } from "../consoleErrors";
-import { sendWithAxe } from "./axeSteps";
-import { setTranslation } from "./db";
-import { approveAsFood } from "./moderator";
+import { locales } from "../../b19/login";
+import { axeInEachTheme } from "../../b62/axe";
+import { test } from "../../b66/restore";
+import { sendWithAxe } from "../axeSteps";
+import { setTranslation } from "../db";
+import { approveAsFood } from "../moderator";
 
 /**
  * B-66 criterion 5 (#2126): the new steps pass axe in each theme, in en and ms. en: the translation is ready; ms: it

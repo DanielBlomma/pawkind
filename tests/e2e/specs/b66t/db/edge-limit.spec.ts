@@ -1,11 +1,11 @@
 import { expect } from "@playwright/test";
 
-import { approvedShelter, saveInApi } from "../b22/steps";
-import { stored } from "../b22t/db";
-import { approveAsFood } from "../b66/moderator";
-import { test } from "../consoleErrors";
-import { sendWithoutStep } from "./send";
-import { source, writeParts } from "./stub";
+import { approvedShelter, saveInApi } from "../../b22/steps";
+import { stored } from "../../b22t/db";
+import { approveAsFood } from "../../b66/moderator";
+import { test } from "../../b66/restore";
+import { sendWithoutStep } from "../send";
+import { source, writeParts } from "../stub";
 
 /** B-66 with #2366: a story of exactly 1,000 characters goes to the moderator, and donors see all of it. */
 test("a story at the limit of 1,000 characters goes to review and shows in full", async ({ page, browser }) => {

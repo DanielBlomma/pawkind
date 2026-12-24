@@ -1,10 +1,10 @@
 import { expect } from "@playwright/test";
 
-import { locales, texts } from "../b19/login";
-import { saveInApi } from "../b22/steps";
-import { stored } from "../b22t/db";
-import { test } from "../consoleErrors";
-import { stubDraft, titleOf, writeParts } from "./stub";
+import { locales, texts } from "../../b19/login";
+import { saveInApi } from "../../b22/steps";
+import { stored } from "../../b22t/db";
+import { test } from "../../b66/restore";
+import { stubDraft, titleOf, writeParts } from "../stub";
 
 /** B-66 criterion 1: the shelter selects its place once. The next campaign has no place step. */
 for (const locale of locales) {

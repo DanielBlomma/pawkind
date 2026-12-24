@@ -1,10 +1,10 @@
 import { expect } from "@playwright/test";
 
-import { locales } from "../b19/login";
-import { approveAsFood } from "../b66/moderator";
-import { test } from "../consoleErrors";
-import { sendWithoutStep } from "./send";
-import { stubDraft, titleOf } from "./stub";
+import { locales } from "../../b19/login";
+import { approveAsFood } from "../../b66/moderator";
+import { test } from "../../b66/restore";
+import { sendWithoutStep } from "../send";
+import { stubDraft, titleOf } from "../stub";
 
 // The words of the alt text of the seed images: a demo drawing, not a photo.
 const drawing = { en: "demo drawing", ms: "Lukisan demo" };

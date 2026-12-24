@@ -1,12 +1,12 @@
 import { expect } from "@playwright/test";
 
-import { locales } from "../b19/login";
-import { test } from "../consoleErrors";
-import { approveReady } from "./approve";
-import { donorSees } from "./donor";
-import { sendWithoutStep } from "./send";
-import { source, stubDraft, titleOf } from "./stub";
-import { storedLanguages } from "./texts";
+import { locales } from "../../b19/login";
+import { test } from "../../b66/restore";
+import { approveReady } from "../approve";
+import { donorSees } from "../donor";
+import { sendWithoutStep } from "../send";
+import { source, stubDraft, titleOf } from "../stub";
+import { storedLanguages } from "../texts";
 
 /** B-66 criterion 4: the worker translates (model stub), the moderator approves, donors see it in en and ms. */
 for (const locale of locales) {

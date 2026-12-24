@@ -1,13 +1,13 @@
 import { expect } from "@playwright/test";
 
-import { photo } from "../b12t";
-import { locales, texts } from "../b19/login";
-import { cardOf } from "../b22/editor";
-import { stored } from "../b22t/db";
-import { pictures } from "../b22t/picture";
-import { test } from "../consoleErrors";
-import { removePhotos } from "./db";
-import { draftWithTitle } from "./steps";
+import { photo } from "../../b12t";
+import { locales, texts } from "../../b19/login";
+import { cardOf } from "../../b22/editor";
+import { stored } from "../../b22t/db";
+import { pictures } from "../../b22t/picture";
+import { test } from "../../b66/restore";
+import { removePhotos } from "../db";
+import { draftWithTitle } from "../steps";
 
 /** B-66 criterion 1: a campaign without the place or a photo stays a draft, and the shelter reads each missing part. */
 for (const locale of locales) {

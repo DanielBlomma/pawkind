@@ -1,13 +1,13 @@
 import { expect } from "@playwright/test";
 
-import { locales, texts } from "../b19/login";
-import { editTitle } from "../b22/editor";
-import { approvedShelter, saveInApi } from "../b22/steps";
-import { test } from "../consoleErrors";
-import { approveAsFood } from "./moderator";
-import { expectOriginal } from "./original";
-import { fill } from "./public";
-import { send } from "./steps";
+import { locales, texts } from "../../b19/login";
+import { editTitle } from "../../b22/editor";
+import { approvedShelter, saveInApi } from "../../b22/steps";
+import { test } from "../../b66/restore";
+import { approveAsFood } from "../moderator";
+import { expectOriginal } from "../original";
+import { fill } from "../public";
+import { send } from "../steps";
 
 /** B-66 criterion 3 with #3242: no translation step. A failed translation: the original text with a note. */
 for (const locale of locales) {

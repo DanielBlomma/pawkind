@@ -1,12 +1,12 @@
 import { expect } from "@playwright/test";
 
-import { locales, texts } from "../b19/login";
-import { pictures } from "../b22t/picture";
-import { test } from "../consoleErrors";
-import { setTranslation } from "./db";
-import { approveAsFood } from "./moderator";
-import { openFromDiscover } from "./public";
-import { draftWithTitle, send } from "./steps";
+import { locales, texts } from "../../b19/login";
+import { pictures } from "../../b22t/picture";
+import { test } from "../../b66/restore";
+import { setTranslation } from "../db";
+import { approveAsFood } from "../moderator";
+import { openFromDiscover } from "../public";
+import { draftWithTitle, send } from "../steps";
 
 /** B-66 criterion 4: after the approval, Discover and the campaign page show the campaign in en and ms. */
 test("the approved campaign shows on Discover and on its page in en and ms, with the place and the photo", async ({ page, browser }) => {

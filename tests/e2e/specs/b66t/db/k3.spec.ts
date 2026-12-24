@@ -1,14 +1,14 @@
 import { expect } from "@playwright/test";
 
-import { locales, texts } from "../b19/login";
-import { test } from "../consoleErrors";
-import { approveAsFood } from "../b66/moderator";
-import { expectOriginal } from "../b66/original";
-import { fill } from "../b66/public";
-import { expectCardLang } from "./cardLang";
-import { sendWithoutStep } from "./send";
-import { source, stubDraft, titleOf, type Marker } from "./stub";
-import { onlyOriginal } from "./texts";
+import { locales, texts } from "../../b19/login";
+import { test } from "../../b66/restore";
+import { approveAsFood } from "../../b66/moderator";
+import { expectOriginal } from "../../b66/original";
+import { fill } from "../../b66/public";
+import { expectCardLang } from "../cardLang";
+import { sendWithoutStep } from "../send";
+import { source, stubDraft, titleOf, type Marker } from "../stub";
+import { onlyOriginal } from "../texts";
 
 /** B-66 criterion 3 (#3242): no translation step. A model that fails and a reply with a new fact give one failure. */
 const cases: [Marker, string][] = [["Stubfail", "failed"], ["Stubfact", "rejected"]];

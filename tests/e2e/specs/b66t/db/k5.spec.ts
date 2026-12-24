@@ -1,16 +1,16 @@
 import { expect } from "@playwright/test";
 
-import { locales } from "../b19/login";
-import { queueItem } from "../b26/moderator";
-import { axeInEachTheme } from "../b62/axe";
-import { translationJob } from "../b66/db";
-import { moderator } from "../b83t/queue";
-import { test } from "../consoleErrors";
-import { sendWithAxe } from "./axeSend";
-import { release } from "./hold";
-import { approveItem, itemPictures, showsPending, showsState } from "./queue";
-import { axePages, sendSecond } from "./second";
-import { titleOf } from "./stub";
+import { locales } from "../../b19/login";
+import { queueItem } from "../../b26/moderator";
+import { axeInEachTheme } from "../../b62/axe";
+import { translationJob } from "../../b66/db";
+import { moderator } from "../../b83t/queue";
+import { test } from "../../b66/restore";
+import { sendWithAxe } from "../axeSend";
+import { release } from "../hold";
+import { approveItem, itemPictures, showsPending, showsState } from "../queue";
+import { axePages, sendSecond } from "../second";
+import { titleOf } from "../stub";
 
 /** B-66 criterion 5: axe in each theme (en, ms): the editor steps, the queue in each state, the pages. */
 for (const locale of locales) {

@@ -1,13 +1,13 @@
 import { expect } from "@playwright/test";
 
-import { locales, texts } from "../b19/login";
-import { approvedShelter, saveInApi } from "../b22/steps";
-import { pictures } from "../b22t/picture";
-import { removePhotos } from "../b66/db";
-import { test } from "../consoleErrors";
-import { sendAfterReload } from "./reload";
-import { notSent, queueIds } from "./sent";
-import { source, writeParts } from "./stub";
+import { locales, texts } from "../../b19/login";
+import { approvedShelter, saveInApi } from "../../b22/steps";
+import { pictures } from "../../b22t/picture";
+import { removePhotos } from "../../b66/db";
+import { test } from "../../b66/restore";
+import { sendAfterReload } from "../reload";
+import { notSent, queueIds } from "../sent";
+import { source, writeParts } from "../stub";
 
 /** B-66 criterion 1: no story, then no place, then no photo. Each time a text names it, and nothing is sent. */
 for (const locale of locales) {
