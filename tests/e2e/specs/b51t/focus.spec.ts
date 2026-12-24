@@ -1,11 +1,10 @@
 import { expect } from "@playwright/test";
 
-import { contrastRatio } from "../../../../packages/design-system/src/index";
 import { prepare, prototypePages } from "../b16/prototypePages";
 import { test } from "../consoleErrors";
 import { focusOf } from "../theme/focus";
-import { hex } from "../theme/themeSteps";
 import { setTheme } from "../themes";
+import { expectOutline, tabLimit } from "./tabStops";
 
 /**
  * B-51 edge case of criteria 3 and 4: each control that the keyboard reaches on each page has a focus outline of
@@ -21,9 +20,10 @@ for (const theme of ["default", "high-contrast"]) {
       await expect(page.locator("main h1")).toBeVisible();
       await setTheme(page, theme);
       await page.locator("body").click({ position: { x: 1, y: 1 } });
+      const limit = await tabLimit(page);
       const reached: string[] = [];
       let cycle = false;
-      for (let i = 0; i < 80; i++) {
+      for (let i = 0; i < limit; i++) {
         await page.keyboard.press("Tab");
         const focus = await focusOf(page);
         // The same element again: the Tab order went back to the start of the page.
@@ -33,9 +33,7 @@ for (const theme of ["default", "high-contrast"]) {
           break;
         }
         reached.push(focus.name);
-        expect.soft(focus.style, focus.name).not.toBe("none");
-        expect.soft(focus.width, focus.name).toBeGreaterThanOrEqual(2);
-        expect.soft(contrastRatio(hex(focus.colour), hex(focus.background)), focus.name).toBeGreaterThanOrEqual(3);
+        expectOutline(focus);
       }
       // The Tab order went through all of the page, and each control had an outline.
       expect(cycle).toBe(true);
