@@ -15,12 +15,13 @@ for (const locale of locales) {
     for (const part of ["title", "story", "need"] as const) await main.getByLabel(d.parts[part], { exact: true }).fill(" ");
     await main.getByRole("button", { name: d.preview }).click();
     await expect(main.getByRole("heading", { level: 1 })).toHaveText(d.editTitle);
-    await expectSummary(page, [d.errors.required.title, d.errors.required.story, d.errors.required.need]);
+    const required = d.errors.required;
+    await expectSummary(page, [[required.title, "nc-title"], [required.story, "nc-story"], [required.need, "nc-need"]]);
 
     await page.goto(`/${locale}${milo.update}`);
     await main.getByLabel(u.textLabel, { exact: true }).fill("");
     await main.getByRole("button", { name: u.preview }).click();
     await expect(main.getByRole("heading", { level: 1 })).toHaveText(u.title);
-    await expectSummary(page, [u.textRequired]);
+    await expectSummary(page, [[u.textRequired, "nc-text"]]);
   });
 }

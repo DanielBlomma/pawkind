@@ -17,7 +17,11 @@ for (const locale of locales) {
     }
     await main.getByRole("button", { name: t.continue }).click();
     await step(2);
-    await expectSummary(page, [t.errors.animalNameRequired, t.errors.careNeedRequired, t.errors.target.required]);
+    await expectSummary(page, [
+      [t.errors.animalNameRequired, "nc-animalName"],
+      [t.errors.careNeedRequired, "nc-careNeed"],
+      [t.errors.target.required, "nc-target"],
+    ]);
     await fillSteps(page, locale);
     await main.getByLabel(t.ageLabel, { exact: true }).fill("");
     await main.getByRole("button", { name: t.continue }).click();

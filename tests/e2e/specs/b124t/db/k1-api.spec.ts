@@ -26,6 +26,8 @@ for (const [text, other] of [["ms", "en"], ["en", "ms"]] as const) {
     await page.goto(`/${other}/shelters/drafts/${id}?dashboard=own`);
     await expect(page.getByRole("main").getByRole("heading", { level: 1 })).toHaveText(texts[other].DraftEditor.editTitle);
     await expectParts(page, other, text, facts);
+    await page.reload();
+    await expectParts(page, other, text, facts);
     if (text === "ms") await pictures(page, "k1");
   });
 }

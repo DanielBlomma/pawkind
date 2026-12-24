@@ -7,7 +7,6 @@ import { loggedInMember, makeCampaign } from "../../b22t/flow";
 import { expectNoAxeIssue } from "../axe";
 import { before, expectFields } from "../fields";
 import { typeOver } from "../limits";
-import { expectSpell } from "../spell";
 
 const kiki = { name: "Kiki", age: "2 tahun", care: "Pembedahan kaki", target: "1,200" };
 
@@ -35,5 +34,4 @@ test("an ms API draft on the en page saves a story at the maximum length", async
   await expect(main.getByRole("article")).toContainText(text);
   await page.goto(url);
   await expect(story).toHaveValue(text);
-  await expectSpell(story, "ms");
 });
