@@ -63,14 +63,16 @@ def file_classes(repo, x):
     return (1 / (1 + np.exp(-(z @ np.array(w["coef"]) + w["intercept"]))) >= 0.5).astype(int)
 
 
+def train_fit(r, alpha):
+    y, x = labels_and_inputs(r, "train")
+    model = make_pipeline(StandardScaler(), LogisticRegression(alpha=alpha, max_iter=5000))
+    return model.fit(x, y)
+
+
 def expected_alpha(r):
     """The alpha with the highest validation accuracy; a tie takes the largest alpha."""
-    (y_train, x_train), (y_val, x_val) = (labels_and_inputs(r, p) for p in ("train", "validation"))
-    scores = []
-    for alpha in ALPHAS:
-        model = make_pipeline(StandardScaler(), LogisticRegression(alpha=alpha, max_iter=5000))
-        p = model.fit(x_train, y_train).predict_proba(x_val)[:, 1]
-        scores.append(np.mean((p >= 0.5) == y_val))
+    y_val, x_val = labels_and_inputs(r, "validation")
+    scores = [np.mean((train_fit(r, a).predict_proba(x_val)[:, 1] >= 0.5) == y_val) for a in ALPHAS]
     return max(a for a, s in zip(ALPHAS, scores, strict=True) if s == max(scores))
 
 
@@ -124,6 +126,16 @@ def test_k1_the_validation_rows_select_alpha(runs):
         assert printed_alpha(runs[name]["nb"])[0] == pytest.approx(alpha, rel=1e-5), name
         assert w["alpha"] == pytest.approx(alpha), name
     assert expected_alpha(runs["main"]) != expected_alpha(runs["validation"])
+
+
+def test_k1_the_model_file_is_a_fit_on_the_train_rows_only(runs):
+    r = runs["main"]
+    w = json.loads((r["repo"] / WEIGHTS).read_text(encoding="utf-8"))
+    reference = train_fit(r, expected_alpha(r))
+    scaler, logreg = reference.named_steps.values()
+    assert np.allclose(w["mean"], scaler.mean_) and np.allclose(w["scale"], scaler.scale_)
+    assert np.allclose(w["coef"], logreg.coef_[0])
+    assert np.isclose(w["intercept"], logreg.intercept_[0])
 
 
 def test_k1_the_test_rows_change_no_fit_and_no_choice(runs):
