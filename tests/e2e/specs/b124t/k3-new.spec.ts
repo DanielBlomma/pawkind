@@ -2,6 +2,7 @@ import { expect } from "@playwright/test";
 
 import { locales, texts } from "../b12t";
 import { fillSteps } from "../b12t-flow";
+import { pictures } from "../b22t/picture";
 import { test } from "../consoleErrors";
 import { before, expectFields } from "./fields";
 import { typeOver } from "./limits";
@@ -21,6 +22,7 @@ for (const locale of locales) {
     const name = await typeOver(label(t.animalNameLabel), 100, "N");
     const age = await typeOver(label(t.ageLabel), 50, "A");
     const care = await typeOver(label(t.careNeedLabel), 300, "C");
+    if (locale === "en") await pictures(page, "k3");
     await main.getByRole("button", { name: t.continue }).click();
     for (const fact of [name, age, care]) await expect(main).toContainText(fact);
     await main.getByRole("button", { name: t.save }).click();
