@@ -1,6 +1,6 @@
 import { expect } from "@playwright/test";
 
-import { next, summary, toFacts, toReview } from "./newCampaignSteps";
+import { next, toFacts, toReview, expectSummary } from "./newCampaignSteps";
 import type { State } from "./state";
 import { memberOf } from "./users";
 
@@ -32,7 +32,7 @@ export const memberStates: State[] = [
     act: async (page, t) => {
       await toFacts(page, t);
       await next(page, t);
-      await expect(summary(page, t)).toContainText(t.NewCampaign.errors.animalNameRequired);
+      await expectSummary(page, t, t.NewCampaign.errors.animalNameRequired);
     },
   },
   { name: "the own new campaign, step 3", path: form, user, act: toReview },

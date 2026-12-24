@@ -1,5 +1,6 @@
 import { expect } from "@playwright/test";
 
+import { expectSeen } from "./seen";
 import type { State, Texts } from "./state";
 
 type Shown = [path: string, heading: (t: Texts) => string];
@@ -26,14 +27,17 @@ export const notFoundStates: State[] = [
   ...unknown.map(([path, heading]): State => ({
     name: "the not-found page",
     path,
-    act: (page, t) => expect(page.locator("main h1")).toHaveText(heading(t)),
+    act: async (page, t) => {
+      await expect(page.locator("main h1")).toHaveText(heading(t));
+      await expectSeen(page.locator("main h1"));
+    },
   })),
   ...wrong.map(([path, form]): State => ({
     name: "the form after a wrong query",
     path,
     act: async (page) => {
       await expect(page).toHaveURL(form);
-      await expect(page.getByRole("main").getByRole("button").first()).toBeVisible();
+      await expectSeen(page.getByRole("main").getByRole("button").first());
     },
   })),
 ];

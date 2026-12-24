@@ -1,10 +1,9 @@
-import { expect } from "@playwright/test";
-
 import { prepare } from "../b16/prototypePages";
 import { test } from "../consoleErrors";
 import { messages } from "../locale/texts";
 import { locales, saveSettings, settingModes } from "../pages";
 import { expectNoSeriousIssueInEachTheme, setWidth, widths } from "./scan";
+import { expectSeen } from "./seen";
 import type { State } from "./state";
 
 /** B-138: one test for each state, width, locale and settings mode, as axe.spec.ts does for each page. */
@@ -19,7 +18,7 @@ export function scanStates(states: State[]) {
             await saveSettings(page, mode.storage);
             if (!state.emptyTab) await prepare(page);
             await page.goto(`/${locale}${state.path}`);
-            await expect(page.locator("main h1")).toBeVisible();
+            await expectSeen(page.locator("main h1"));
             // The controls work only after the hydration.
             await page.waitForLoadState("networkidle");
             await state.act(page, messages[locale]);

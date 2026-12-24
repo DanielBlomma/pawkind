@@ -1,6 +1,4 @@
-import { expect } from "@playwright/test";
-
-import { toFacts, next, summary } from "../axeStates/newCampaignSteps";
+import { toFacts, next, expectSummary } from "../axeStates/newCampaignSteps";
 import { expectNoSeriousIssueInEachTheme, setWidth, widths } from "../axeStates/scan";
 import { test } from "../consoleErrors";
 import { messages } from "../locale/texts";
@@ -20,7 +18,7 @@ for (const width of widths) {
       await page.waitForLoadState("networkidle");
       await toFacts(page, t);
       await next(page, t);
-      await expect(summary(page, t)).toContainText(t.NewCampaign.errors.animalNameRequired);
+      await expectSummary(page, t, t.NewCampaign.errors.animalNameRequired);
       await expectNoSeriousIssueInEachTheme(page);
       for (const theme of themes) {
         await applyTheme(page, theme);

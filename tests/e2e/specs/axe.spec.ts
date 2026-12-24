@@ -1,6 +1,5 @@
-import { expect } from "@playwright/test";
-
 import { expectNoSeriousIssueInEachTheme, setWidth, widths } from "./axeStates/scan";
+import { expectSeen } from "./axeStates/seen";
 import { prepare, prototypePages } from "./b16/prototypePages";
 import { test } from "./consoleErrors";
 import { locales, saveSettings, settingModes } from "./pages";
@@ -18,7 +17,7 @@ for (const width of widths) {
           await prepare(page);
           await page.goto(`/${locale}${path}`);
           // The receipt page shows its content after the browser reads the storage.
-          await expect(page.locator("main h1")).toBeVisible();
+          await expectSeen(page.locator("main h1"));
           // A late render of a page that still loads can lose the theme attribute.
           await page.waitForLoadState("networkidle");
           await expectNoSeriousIssueInEachTheme(page);

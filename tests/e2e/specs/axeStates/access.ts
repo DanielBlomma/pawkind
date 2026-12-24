@@ -1,6 +1,7 @@
 import { expect } from "@playwright/test";
 
 import { newDonor } from "../donate/b138/donor";
+import { expectSeen } from "./seen";
 import type { State } from "./state";
 import { memberOf, moderator } from "./users";
 
@@ -13,26 +14,26 @@ export const accessStates: State[] = [
     name: "the review queue for a shelter member",
     path: "/moderation",
     user: member,
-    act: (page, t) => expect(page.getByText(t.Moderation.notModerator)).toBeVisible(),
+    act: (page, t) => expectSeen(page.getByText(t.Moderation.notModerator)),
   },
   {
     name: "the AI and approval history for a donor",
     path: "/provenance/milo-vaccines",
     user: newDonor,
-    act: (page, t) => expect(page.getByText(t.Provenance.noAccess)).toBeVisible(),
+    act: (page, t) => expectSeen(page.getByText(t.Provenance.noAccess)),
   },
   {
     name: "the AI and approval history of an unknown campaign for the moderator",
     path: "/provenance/no-such-campaign",
     user: moderator,
-    act: (page, t) => expect(page.getByText(t.Provenance.noAccess)).toBeVisible(),
+    act: (page, t) => expectSeen(page.getByText(t.Provenance.noAccess)),
   },
   ...["campaigns/no-such-campaign", "shelters/no-such-shelter"].map(
     (id): State => ({
       name: "the audit history of an unknown id for the moderator",
       path: `/moderation/${id}`,
       user: moderator,
-      act: (page, t) => expect(page.getByText(t.Moderation.historyNotFound)).toBeVisible(),
+      act: (page, t) => expectSeen(page.getByText(t.Moderation.historyNotFound)),
     }),
   ),
   {
@@ -40,6 +41,7 @@ export const accessStates: State[] = [
     path: `/campaigns/milo-vaccines/donate/review?amount=20&method=card&key=${key}`,
     act: async (page, t) => {
       await expect(page.getByRole("radio", { name: t.Donate.methodCard })).toBeChecked();
+      await expectSeen(page.getByRole("main").getByText(t.Donate.methodCard, { exact: true }));
       await expect(page.getByRole("radio", { name: t.Donate.methodQr })).toBeDisabled();
     },
   },

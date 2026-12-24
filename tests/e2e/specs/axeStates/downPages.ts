@@ -1,29 +1,36 @@
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 
 import { newDonor } from "../donate/b138/donor";
 import type { Texts } from "./state";
-import { memberOf, moderator } from "./users";
-
-type DownPage = { path: string; errors: (t: Texts) => string[]; user?: (page: Page) => Promise<void>; authOnly?: true };
-const member = memberOf("paws-haven-kl");
+import { moderator } from "./users";
 
 /**
- * The pages that read the API, and the error texts of each page when the API does not answer. user logs in with the
- * API of the run (B-138 T3). authOnly: the page opens on the web app of authOnlyApi.ts, with only the session check.
+ * One page that reads the API: seen gives the elements that show its error state. user logs in with the API of the run
+ * (B-138 T3). authOnly: the page opens on the web app of authOnlyApi.ts, where only the session check answers. act:
+ * the steps after the page opens.
  */
+export type DownPage = {
+  path: string;
+  seen: (page: Page, t: Texts) => Locator[];
+  user?: (page: Page) => Promise<void>;
+  authOnly?: true;
+  act?: (page: Page, t: Texts) => Promise<void>;
+};
+
+export const text = (page: Page, value: string) => page.getByText(value).first();
+const errors = (...keys: ((t: Texts) => string)[]) => (page: Page, t: Texts) => keys.map((key) => text(page, key(t)));
+
+/** The pages with the full API down: no session check and no data. */
 export const downPages: DownPage[] = [
-  { path: "", errors: (t) => [t.Browse.loadError, t.DiscoverMap.error] },
-  { path: "/shelters/demo", errors: (t) => [t.Shelter.donationsError] },
-  { path: "/sponsors", errors: (t) => [t.Browse.loadError] },
-  { path: "/sponsors/dashboard", errors: (t) => [t.Browse.loadError] },
-  { path: "/campaigns/milo-vaccines", errors: (t) => [t.Campaign.loadErrorTitle] },
-  { path: "/shelter/paws-haven-kl", errors: (t) => [t.ShelterPage.loadErrorTitle, t.Browse.loadError] },
-  { path: "/shelter/paws-haven-kl?edit=demo", errors: (t) => [t.ShelterPage.loadErrorTitle, t.Browse.loadError] },
-  { path: "/moderation", user: moderator, errors: (t) => [t.Moderation.loadError] },
-  { path: "/moderation/shelters/paws-haven-kl", user: moderator, errors: (t) => [t.Moderation.historyError] },
-  { path: "/provenance/milo-vaccines", user: moderator, errors: (t) => [t.Provenance.loadError] },
-  { path: "/shelters", user: member, authOnly: true, errors: (t) => [t.Shelter.donationsError, t.Shelter.campaignsError] },
-  { path: "/shelters/drafts/no-such-draft?dashboard=own", user: member, authOnly: true, errors: (t) => [t.OwnCampaign.loadError] },
-  { path: "/my-animals", user: newDonor, errors: (t) => [t.Donor.loadError] },
-  { path: "/campaigns/milo-vaccines/donate/receipt?ref=SIM-PAGE-TEST", user: newDonor, authOnly: true, errors: (t) => [t.Donor.followLoadError] },
+  { path: "", seen: errors((t) => t.Browse.loadError, (t) => t.DiscoverMap.error) },
+  { path: "/shelters/demo", seen: errors((t) => t.Shelter.donationsError) },
+  { path: "/sponsors", seen: errors((t) => t.Browse.loadError) },
+  { path: "/sponsors/dashboard", seen: errors((t) => t.Browse.loadError) },
+  { path: "/campaigns/milo-vaccines", seen: errors((t) => t.Campaign.loadErrorTitle) },
+  { path: "/shelter/paws-haven-kl", seen: errors((t) => t.ShelterPage.loadErrorTitle, (t) => t.Browse.loadError) },
+  { path: "/shelter/paws-haven-kl?edit=demo", seen: errors((t) => t.ShelterPage.loadErrorTitle, (t) => t.Browse.loadError) },
+  { path: "/moderation", user: moderator, seen: errors((t) => t.Moderation.loadError) },
+  { path: "/moderation/shelters/paws-haven-kl", user: moderator, seen: errors((t) => t.Moderation.historyError) },
+  { path: "/provenance/milo-vaccines", user: moderator, seen: errors((t) => t.Provenance.loadError) },
+  { path: "/my-animals", user: newDonor, seen: errors((t) => t.Donor.loadError) },
 ];
