@@ -16,7 +16,8 @@ for (const locale of ["en", "ms"] as const) {
       await page.setViewportSize({ width, height: 900 });
       await page.goto(`/${locale}`);
       await expect(page.locator(".browse-chips button").first()).toBeEnabled();
-      const expected = stops(page, locale, names.slice(0, 4));
+      const map = { dots: await page.locator(".map-dot").count(), rows: await page.locator(".map-row").count() };
+      const expected = stops(page, locale, names.slice(0, 4), map);
       const inMain = () => page.evaluate(() => Boolean(document.activeElement?.closest("main")));
       for (let i = 0; i < 40 && !(await inMain()); i++) await page.keyboard.press("Tab");
       for (const [i, stop] of expected.entries()) {
@@ -26,7 +27,8 @@ for (const locale of ["en", "ms"] as const) {
       }
       await page.keyboard.press("Tab");
       expect(await inMain(), "the focus leaves main after the last stop").toBe(false);
-      await expected[13].focus();
+      // Stop 15 is See all.
+      await expected[14].focus();
       await page.keyboard.press("Enter");
       await expect(page.locator(".browse-list > li").nth(4).getByRole("link")).toBeFocused();
       await expectGoodRing(page, "ring of card 5");

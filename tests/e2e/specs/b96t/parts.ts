@@ -10,6 +10,7 @@ export const parts: Part[] = [
   { name: "counts bar", art: ['div[data-dc-tpl="37"]'], app: [".hero-bar"] },
   { name: "story chapters", art: ["#story"], app: ["#story"] },
   { name: "campaign list chapter", art: ["#discover"], app: ["#campaigns"] },
+  { name: "map chapter", art: ["#map"], app: ["#map"] },
   { name: "how it works", art: ["#how"], app: ["#how"] },
   { name: "shelter and sponsor cards", art: ["#shelters"], app: [".discover-join"] },
   { name: "closing part", art: ['footer[data-dc-tpl="263"]', 'div[data-dc-tpl="267"]'], app: [".discover-closing", ".shell-footer-bar"] },

@@ -1,0 +1,115 @@
+/*
+ * The dots of the map (B-75), as in the artifact: a 44 x 44 px native button on the point of each place, with a ring,
+ * a dot and the label of the place. --map-shift moves only the button box, so two close places get their own 44 px
+ * areas, and the ring, the dot and the label stay on the point. The sizes are px, as in the artifact, so Larger text
+ * makes only the labels larger and two close buttons do not grow into each other.
+ */
+.map-dot {
+  position: absolute;
+  z-index: 2;
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 calc(-22px + var(--map-shift, 0px));
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--pk-color-light);
+  font: inherit;
+  cursor: pointer;
+}
+
+.map-dot--on {
+  z-index: 3;
+}
+
+.map-dot > span {
+  position: absolute;
+  top: 50%;
+}
+
+/* The ring is larger than the button. Only the button box and the label take a click, so a close dot keeps its own. */
+.map-ring,
+.map-point {
+  pointer-events: none;
+}
+
+.map-ring {
+  left: calc(50% - var(--map-shift, 0px));
+  width: 40px;
+  height: 40px;
+  margin: -20px 0 0 -20px;
+  border: 1.5px solid var(--pk-color-accent);
+  border-radius: 50%;
+  opacity: 0;
+}
+
+.map-point {
+  left: calc(50% - var(--map-shift, 0px));
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  border-radius: 50%;
+  background: var(--pk-color-accent);
+  box-shadow:
+    0 0 0 4px rgba(227, 169, 59, 0.2),
+    0 0 24px rgba(227, 169, 59, 0.7);
+}
+
+.map-label {
+  padding: 0.3125rem 0.5625rem;
+  border-radius: 0.25rem;
+  background: var(--pk-color-map-label);
+  font-family: var(--pk-font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.12em;
+  line-height: normal;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transform: translateY(-50%);
+}
+
+.map-dot--right .map-label {
+  left: calc(40px - var(--map-shift, 0px));
+}
+
+.map-dot--left .map-label {
+  right: calc(40px + var(--map-shift, 0px));
+}
+
+.map-dot--on .map-ring {
+  opacity: 0.9;
+  animation: pk-pulse 1.8s ease-out infinite;
+}
+
+.map-dot--on .map-point {
+  width: 18px;
+  height: 18px;
+  margin: -9px 0 0 -9px;
+}
+
+.map-dot--on .map-label {
+  background: var(--pk-color-accent);
+  color: var(--pk-color-surface);
+  font-weight: 600;
+}
+
+/* At the smallest phone widths a long label (Negeri Sembilan with Larger text) wraps, so the page gets no horizontal scroll. */
+@media (max-width: 360px) {
+  .map-label {
+    width: max-content;
+    max-width: 100px;
+    white-space: normal;
+  }
+}
+
+@keyframes pk-pulse {
+  0% {
+    transform: scale(0.5);
+    opacity: 0.9;
+  }
+
+  100% {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}

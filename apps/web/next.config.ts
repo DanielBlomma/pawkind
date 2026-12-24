@@ -15,7 +15,7 @@ const nextConfig: NextConfig = {
   experimental: { agentUpgrade: false },
   // The design system is TypeScript source without a build step.
   transpilePackages: ["@pawkind/design-system"],
-  // The 404 page for an unknown campaign and an unknown first segment (lib/notFoundRewrites.ts).
+  // The 404 page for an unknown campaign, a shelter with no public page and an unknown first segment.
   async rewrites() {
     return notFoundRewrites;
   },
