@@ -4,6 +4,7 @@ import { locales, texts } from "../../../b19/login";
 import { checkPage, picture, widths } from "../../../b19t/steps";
 import { approvedShelter, saveInApi } from "../../../b22/steps";
 import { openPreview } from "../../../b64t/flow";
+import { expectSeen } from "../../../b158t/seen";
 import { test } from "../../../consoleErrors";
 import { expectNoRejected, expectNoWaiting, intro } from "./checks";
 
@@ -16,7 +17,7 @@ for (const width of widths) for (const locale of locales) {
     await approvedShelter(page, locale);
     await saveInApi(page, locale);
     await openPreview(page, locale);
-    await expect(main.getByRole("button", { name: d.send })).toBeVisible();
+    await expectSeen(main.getByRole("button", { name: d.send }));
     // plan-b158: the old Approve and publish button of the shelter is not there, in en or in ms.
     for (const loc of locales) {
       await expect(page.getByRole("button", { name: texts[loc].DraftEditor.approve, includeHidden: true })).toHaveCount(0);
