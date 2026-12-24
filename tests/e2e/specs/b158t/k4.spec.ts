@@ -3,6 +3,7 @@ import { expect } from "@playwright/test";
 import { pictures } from "../b22t/picture";
 import { apiPage, locales } from "../b75/shelter";
 import { test } from "../consoleErrors";
+import { expectSeen } from "./seen";
 
 // plan-b158 criterion 4 (read only): the B-75 shelter page of main still shows its campaign cards with the labels of
 // Discover (lib/shelterPage/labelled.ts after the merge), in en and ms.
@@ -23,6 +24,7 @@ for (const locale of locales) {
     const cards = page.locator("#campaigns .browse-card");
     await expect(cards.locator(".card-title")).toHaveText(data.campaigns.map((c) => c.name[locale]));
     for (const [i, { id }] of data.campaigns.entries()) expect(await labelsOf(id), id).toBe(expected[i]);
+    await expectSeen(cards.locator(".campaign-label"));
     if (locale === "ms") await pictures(page, "k4");
   });
 }

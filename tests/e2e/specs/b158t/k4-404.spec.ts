@@ -18,12 +18,13 @@ for (const locale of locales) {
   ];
   for (const [path, title] of cases) {
     test(`${path.split("/").slice(0, 3).join("/")}: an unknown id gives the 404 page`, async ({ page, request }) => {
-      const answer = await request.get(path);
+      const answer = await request.get(path, { maxRedirects: 0 });
       expect(answer.status()).toBe(404);
       const html = await answer.text();
       expect(html).toMatch(new RegExp(`<html[^>]* lang="${locale}"`));
       expect(html).toMatch(new RegExp(`<h1[^>]*>${title}</h1>`));
       expect((await page.goto(path))?.status()).toBe(404);
+      await expect(page).toHaveURL(path);
       await expect(page.locator("html")).toHaveAttribute("lang", locale);
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
     });

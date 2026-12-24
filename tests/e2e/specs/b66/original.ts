@@ -2,6 +2,7 @@ import { expect, type Page } from "@playwright/test";
 
 import { type Loc, texts } from "../b19/login";
 import { pictures } from "../b22t/picture";
+import { expectSeen } from "../b158t/seen";
 import { fill } from "./public";
 
 /**
@@ -16,6 +17,7 @@ export async function expectOriginal(page: Page, original: Loc, id: string, titl
   await expect(heading).toHaveAttribute("lang", original);
   const note = fill(texts[other].Campaign.originalOnly, { language: texts[other].Languages[original] });
   await expect(page.locator(".campaign-translation")).toHaveText(note);
+  await expectSeen(page.locator(".campaign-translation"));
   if (picture) await pictures(page, "k3");
   await page.goto(`/${original}/campaigns/${id}`);
   await expect(heading).toHaveText(title);

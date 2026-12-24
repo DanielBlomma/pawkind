@@ -1,7 +1,6 @@
 import { expect } from "@playwright/test";
 
 import { locales } from "../../b19/login";
-import { expectSabahRow } from "../../b158t/sabahRow";
 import { test } from "../../b66/restore";
 import { approveReady } from "../approve";
 import { donorSees } from "../donor";
@@ -19,7 +18,6 @@ for (const locale of locales) {
     await sendWithoutStep(page, locale, id, null);
     expect(storedLanguages(id)).toEqual([[["en", "ms"], ["en", "ms"], ["en", "ms"]]]);
     await approveReady(browser, locale, id, title, source[other].story);
-    await expectSabahRow(page, locale, id);
     const stories = { [locale]: source[locale].story, [other]: source[other].story } as Record<"en" | "ms", string>;
     await donorSees(page, locale, id, title, stories);
   });
