@@ -1,5 +1,3 @@
-import { expect } from "@playwright/test";
-
 import { blockClipboard } from "../b43-tester/stub";
 import { test } from "../consoleErrors";
 import { noSeriousIssue } from "./axeThemes";
@@ -18,9 +16,10 @@ for (const locale of ["en", "ms"] as const) {
       const kit = kitOf(page, "card-milo-vaccines");
       await openKit(kit);
       const t = texts[locale].ShareKit;
-      await postsOf(kit).nth(5).getByRole("button", { name: fill(t.copy, { network: "TikTok" }), exact: true }).click();
-      await expect(postsOf(kit).nth(5).locator(".share-kit-note")).not.toBeEmpty();
-      await noSeriousIssue(page);
+      const network = "TikTok";
+      await postsOf(kit).nth(5).getByRole("button", { name: fill(t.copy, { network }), exact: true }).click();
+      const message = fill(blocked ? t.blocked : t.copied, { network, language: t.languageName.ms });
+      await noSeriousIssue(page, kit, postsOf(kit).nth(5).locator(".share-kit-note"), message);
       if (locale === "ms" && blocked) await shot(page, "k6", kit);
     });
   }

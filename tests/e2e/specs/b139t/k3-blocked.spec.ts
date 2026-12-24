@@ -21,10 +21,12 @@ test("k3 demo 390: a blocked copy gives a clear message and selects the post", a
   for (const box of await Promise.all((await postsOf(kit).getByRole("button").all()).map((b) => b.boundingBox()))) {
     expect(Math.min(box!.width, box!.height)).toBeGreaterThanOrEqual(44);
   }
+  const before = await liveNotes(page, heading);
+  expect(before[4]).toEqual({ node: expect.any(Number), role: "status", live: "polite", text: "" });
   const post = postsOf(kit).nth(4);
   await post.getByRole("button", { name: fill(t.copy, { network: "Instagram" }), exact: true }).click();
   const message = fill(t.blocked, { network: "Instagram", language: t.languageName.ms });
-  await expect.poll(async () => (await liveNotes(page, heading))[4]).toEqual({ role: "status", live: "polite", text: message });
+  await expect.poll(async () => (await liveNotes(page, heading))[4]).toEqual({ ...before[4], text: message });
   await expect(post.locator(".share-kit-note")).toBeInViewport();
   const want = standard(milo, linkTo(baseURL, "milo-vaccines")).ms[1];
   expect(await page.evaluate(() => window.getSelection()?.toString())).toBe(want);
