@@ -11,3 +11,7 @@ export async function openDecoded(page: Page, path: string, selector: string) {
 
 /** The fault of demoLabelFaults for the image with the src name. */
 export const noLabel = (name: string | null) => [`${name ?? ""} has no visible Demo label`];
+
+/** The word Demo above the top edge of a wrapper that cuts it. The box of the label stays visible. */
+export const cutText =
+  '<span style="display: inline-block; height: 1em; overflow: hidden; vertical-align: top"><span style="position: relative; top: -2em">Demo</span></span>';
