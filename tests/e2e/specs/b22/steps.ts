@@ -1,7 +1,7 @@
 import { expect, type Page } from "@playwright/test";
 
 import { photo } from "../b12t";
-import { fillFacts } from "../b12t-flow";
+import { fillFacts, luna } from "../b12t-flow";
 import { texts, type Loc } from "../b19/login";
 import { approve, waitingIdOf } from "../b62t/review";
 import { newShelter, signUpWith } from "../b62/signup";
@@ -17,14 +17,14 @@ export async function approvedShelter(page: Page, locale: Loc = "en") {
 }
 
 /** From the own dashboard: New campaign, the 3 steps and Save as draft. The editor of the new draft opens (B-22). */
-export async function saveInApi(page: Page, locale: Loc = "en") {
+export async function saveInApi(page: Page, locale: Loc = "en", facts = luna) {
   const t = texts[locale].NewCampaign;
   const main = page.getByRole("main");
   await main.getByRole("link", { name: t.title }).click();
   await main.getByLabel(t.photoLabel).setInputFiles(await photo(page));
   await expect(main.getByRole("img", { name: t.photoPreview })).toBeVisible();
   await main.getByRole("button", { name: t.continue }).click();
-  await fillFacts(page, locale);
+  await fillFacts(page, locale, facts);
   await main.getByRole("button", { name: t.continue }).click();
   await main.getByRole("button", { name: t.save }).click();
   await expect(page).toHaveURL(new RegExp(`/${locale}/shelters/drafts/[^/?]+\\?dashboard=own$`));
