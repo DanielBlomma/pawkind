@@ -1,4 +1,4 @@
-import { expect } from "@playwright/test";
+import { expect, type FileChooser } from "@playwright/test";
 
 import { fill } from "../b12-new-helpers";
 import { pdf, stepText } from "../b12t";
@@ -13,14 +13,14 @@ export async function expectAnnounced(f: Form, kind: Kind) {
 }
 
 /** The other facts, Continue and Save with the keyboard only. The new Draft on the dashboard has the type. */
-export async function keysToSave(f: Form, name: string, kind: Kind) {
+export async function keysToSave(f: Form, dialogs: FileChooser[], name: string, kind: Kind) {
   const { page, main, t } = f;
   await tabTo(page, main.getByLabel(t.careNeedLabel));
   await page.keyboard.type("Vet check");
   await tabTo(page, main.getByLabel(t.targetLabel));
   await page.keyboard.type("500");
   await tabTo(page, main.getByLabel(t.evidenceLabel));
-  await chooseWithSpace(page, pdf);
+  await chooseWithSpace(page, dialogs, pdf);
   await press(page, main.getByRole("button", { name: t.continue }), "Enter");
   await expect(main.locator("h1")).toContainText(stepText(f.locale, 3));
   await press(page, main.getByRole("button", { name: t.save }), "Enter");

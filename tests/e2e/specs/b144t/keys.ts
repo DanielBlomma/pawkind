@@ -1,4 +1,4 @@
-import { expect, type Locator, type Page } from "@playwright/test";
+import { expect, type FileChooser, type Locator, type Page } from "@playwright/test";
 
 const focused = (element: Element) => element === document.activeElement;
 
@@ -8,11 +8,21 @@ export async function tabTo(page: Page, target: Locator) {
   await expect(target).toBeFocused();
 }
 
-/** Space on the focused file input opens the file dialog; the dialog gets the file. */
-export async function chooseWithSpace(page: Page, file: { name: string; mimeType: string; buffer: Buffer }) {
-  const chooser = page.waitForEvent("filechooser");
+/** The file dialogs of the page, in their sequence. Call it at the start, so the capture is on before the first key. */
+export function fileDialogs(page: Page) {
+  const dialogs: FileChooser[] = [];
+  page.on("filechooser", (dialog) => {
+    dialogs.push(dialog);
+  });
+  return dialogs;
+}
+
+/** Space on the focused file input opens a new file dialog; the dialog gets the file. */
+export async function chooseWithSpace(page: Page, dialogs: FileChooser[], file: { name: string; mimeType: string; buffer: Buffer }) {
+  const count = dialogs.length;
   await page.keyboard.press("Space");
-  await (await chooser).setFiles(file);
+  await expect.poll(() => dialogs.length).toBe(count + 1);
+  await dialogs[count].setFiles(file);
 }
 
 /** Tab to the control, then the key. */

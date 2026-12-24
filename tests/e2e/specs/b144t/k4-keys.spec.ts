@@ -6,7 +6,7 @@ import { test } from "../consoleErrors";
 import { expectSuggested } from "./checks";
 import { form, open, photo } from "./form";
 import { hold, reply, sent } from "./hold";
-import { chooseWithSpace, press, tabTo } from "./keys";
+import { chooseWithSpace, fileDialogs, press, tabTo } from "./keys";
 import { expectAnnounced, keysToSave } from "./keys-save";
 import { pictures } from "./save";
 
@@ -15,9 +15,10 @@ for (const locale of locales) {
   test(`K4 ${locale}: the suggestion is announced, and the keyboard changes the type and saves`, async ({ page }) => {
     const f = form(page, locale);
     const routes = await hold(page);
+    const dialogs = fileDialogs(page);
     await open(f);
     await tabTo(page, f.photoInput);
-    await chooseWithSpace(page, photo("cat.jpg"));
+    await chooseWithSpace(page, dialogs, photo("cat.jpg"));
     await sent(routes, 1);
     await expect(f.live).toHaveCount(1);
     await expect(f.live).toHaveText("");
@@ -37,6 +38,6 @@ for (const locale of locales) {
     await expect(f.hint).toHaveCount(0);
     await expect(f.live).toHaveText("");
     if (locale === "en") await pictures(f, "k4", f.group);
-    await keysToSave(f, "Milo", "dog");
+    await keysToSave(f, dialogs, "Milo", "dog");
   });
 }
