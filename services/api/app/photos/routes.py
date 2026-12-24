@@ -23,7 +23,7 @@ router = APIRouter(tags=["photos"])
 OWN = "/shelters/{shelter_id}/campaigns/{campaign_id}/photos"
 StorageDep = Annotated[Storage, Depends(get_storage)]
 NOT_FOUND = "Photo not found"
-TOO_MANY = "Too many photos"  # A stable detail: the web form compares it.
+TOO_MANY = "Too many photos"  # Stable API error detail.
 ERRORS = {
     **WRITE,
     **LIMITED,
