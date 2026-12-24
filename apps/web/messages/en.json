@@ -398,9 +398,9 @@
     "tipsTitle": "Photo tips",
     "tipsIntro": "Tips only. You can publish with the photo that you have.",
     "tips": {
-      "light": "Take the photo in daylight, without flash.",
-      "eyes": "Hold the camera at the eye level of the animal.",
-      "background": "Use a simple background, so the animal is easy to see."
+      "light": "Use daylight, with the light behind you. Turn off the flash.",
+      "face": "Go close, at the eye level of the animal, with no cage bars in front. Show all of its face.",
+      "still": "Wait until the animal is calm. Hold the phone still, so the photo is sharp."
     },
     "preview": "Preview",
     "previewTitle": "Preview of the campaign",

@@ -1,5 +1,5 @@
 import { FieldError } from "@pawkind/design-system";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 
 import type { DraftFact } from "../../lib/campaignDraft";
 import { draftTextMax, type DraftPartName } from "../../lib/draftParts";
@@ -16,10 +16,12 @@ interface Props {
   disabled?: boolean;
 }
 
-/** One part of the draft in a native textarea, with its source facts next to it. The id matches the error summary. */
+/** One part of the draft in a native textarea, with its source facts next to it. The id matches the error summary.
+ * The spell check uses the language of the text: of an API campaign, else of the page (B-124). */
 export function DraftField({ name, value, onChange, error, sources, campaign, disabled }: Props) {
   const t = useTranslations("DraftEditor");
   const id = `nc-${name}`;
+  const pageLocale = useLocale();
   const described = [`${id}-sources`, `${id}-hint`, error ? `${id}-error` : ""].filter(Boolean).join(" ");
   return (
     <div className="draft-part">
@@ -36,6 +38,8 @@ export function DraftField({ name, value, onChange, error, sources, campaign, di
           className="pk-input draft-text"
           rows={name === "story" ? 6 : 3}
           maxLength={draftTextMax}
+          spellCheck
+          lang={campaign.locale ?? pageLocale}
           value={value}
           onChange={(event) => onChange(event.target.value)}
           aria-invalid={error ? true : undefined}
