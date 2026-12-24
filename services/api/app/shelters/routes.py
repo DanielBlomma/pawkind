@@ -2,13 +2,16 @@ from decimal import Decimal
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy import update
 from sqlalchemy.orm import Session
 
 from app.auth.scope import ShelterScope
 from app.campaigns.schemas import ErrorOut
+from app.db.models import Shelter
 from app.db.session import get_session
+from app.shelter_campaigns.routes import WRITE, Writer
 from app.shelters import queries
-from app.shelters.schemas import CampaignDonations, DonationOut
+from app.shelters.schemas import CampaignDonations, DonationOut, PlaceIn
 
 router = APIRouter(prefix="/shelters", tags=["shelters"])
 SessionDep = Annotated[Session, Depends(get_session)]
@@ -63,3 +66,13 @@ def publish(shelter: ShelterScope, session: SessionDep) -> None:
         raise HTTPException(status_code=403, detail="Shelter rejected")
     if status != "approved":
         raise HTTPException(status_code=403, detail="Waiting for review")
+
+
+@router.put("/{shelter_id}/place", responses={401: WRITE[401], 403: WRITE[403]})
+def set_place(shelter: ShelterScope, member: Writer, body: PlaceIn, session: SessionDep) -> PlaceIn:
+    """Set or change the place of the shelter (B-66). A campaign goes to the moderator only when
+    its shelter has a place. Only a member of an approved shelter sets it.
+    """
+    session.execute(update(Shelter).where(Shelter.slug == shelter).values(location=body.place))
+    session.commit()
+    return body

@@ -16,10 +16,13 @@ export async function expectNoWaiting(page: Page) {
   }
 }
 
-/** The page has no Approve and publish button, in en or in ms. */
+/** The page has no Approve and publish button and no Send to the moderator button (B-66), in en or in ms. */
 export async function expectNoApprove(page: Page) {
   for (const loc of locales) {
-    await expect.soft(page.getByRole("button", { name: texts[loc].DraftEditor.approve, includeHidden: true })).toHaveCount(0);
+    const { approve, send } = texts[loc].DraftEditor;
+    for (const name of [approve, send]) {
+      await expect.soft(page.getByRole("button", { name, includeHidden: true })).toHaveCount(0);
+    }
   }
 }
 

@@ -86,6 +86,25 @@
   font-weight: 700;
 }
 
+/* B-66: the original text of the shelter next to its automatic translation; one column on a small screen. */
+.moderation-pair p {
+  margin: 0 0 var(--pk-space-1);
+}
+
+.moderation-pair-label {
+  font-style: italic;
+}
+
+@media (min-width: 48em) {
+  .moderation-pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto auto;
+    grid-auto-flow: column;
+    column-gap: var(--pk-space-3);
+  }
+}
+
 /* The cream look of Discover (Page with the class moderation-page, B-78): the rows of a history card have the thin line
  * of the Discover chips, and the last row of the card needs no line. */
 .moderation-page .moderation-history > li {

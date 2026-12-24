@@ -1,7 +1,7 @@
 # ML notebooks
 
-Notebooks for the photo coaching model (01 to 03), the adoption-wait model (04) and the bot
-model (05).
+Notebooks for the photo coaching model (01 to 03), the adoption-wait model (04), the bot
+model (05) and the cat or dog model (06).
 
 | Notebook               | Content                                            |
 | ---------------------- | -------------------------------------------------- |
@@ -10,6 +10,7 @@ model (05).
 | `03-model.ipynb`       | Photo model against the baselines, with a verdict  |
 | `04-adoption.ipynb`    | Adoption-wait model against two baselines          |
 | `05-bots.ipynb`        | Bot model on a synthetic event log, against rules  |
+| `06-species.ipynb`     | Cat or dog model from the animal photo             |
 
 `01-exploration.ipynb` shows the score distribution, the missing values, the 12 photo flags,
 the photo properties, possible proxy bias and duplicate photos. It records the data source,
@@ -73,6 +74,21 @@ git, because all the training data is synthetic. The model only flags a session 
 moderator. It never blocks, deletes or changes a donation. The helpers are in `bot_data.py`,
 `bot_predict.py` and `bot_model.py`. The notebook runs in less than a minute.
 
+`06-species.ipynb` trains a small model that tells cat or dog from the photo of an animal (B-99,
+part 1). A later item uses it to suggest the species in the new campaign form. It uses the same
+adoption data and the same files as notebook 04: the first photo of each animal with a photo, and
+the `Type` column as the label (1 = dog, 2 = cat). When animals have the same photo (the same
+SHA-256), it keeps only the row with the smallest `PetID`, so a photo cannot be in two sets. It
+makes the embeddings with the same frozen DINOv2 small model as notebook 03 and fits a logistic
+regression on them. All animals of one rescuer (`RescuerID`) go to one set (70 % training, 15 %
+validation, 15 % held-out test), with the seed 2024. The validation set selects the L2 penalty
+(`alpha`). The notebook gives the test accuracy with a bootstrap 95 % interval over whole rescuers,
+the accuracy for cats and for dogs and the confusion counts. The goal is a test accuracy of at least
+95 %. The notebook writes the model file `ml/models/species-logreg-<version>.weights.json` (not in
+git) and `ml/models/species-manifest.json` (in git). The helpers are in `species_model.py`. The
+embeddings go to a cache file `ml/data/species-embeddings-*.npz`, so a second run takes less than
+one minute. The first run takes about 20 minutes on a CPU.
+
 ## The data and its rules
 
 The notebooks use the Pawpularity data from the Fur Good competition on Kaggle
@@ -83,6 +99,30 @@ Competition Rules" (`docs/competition.md`, section 9):
 - Never commit the data (photos, `train.csv`, `test.csv`). The repository is public.
 - Do not show the photos in the public demo, and do not publish trained model weights,
   until Daniel confirms that it is allowed.
+
+### The adoption data (notebooks 04 and 06)
+
+We checked the rules of the PetFinder.my Adoption Prediction data again for B-99 on
+2026-12-23, in the same way as for B-86 (`docs/competition.md`, section 10). We read the official
+[Fur Good rules](https://www.kaggle.com/competitions/petfinder-ai-fur-good/rules) and
+[Fur Good data](https://www.kaggle.com/competitions/petfinder-ai-fur-good/data) pages in a
+headless browser. The result:
+
+- PawKind downloads the data as the starter data of Fur Good (folder `petfinder-adoption-prediction`
+  of the competition archive). Thus the Fur Good rules apply. The license is "Subject to Competition
+  Rules".
+- Fur Good rules, section B.4.a: "You may access and use the Competition Data for non-commercial
+  purposes only, including participation in the Competition". The cat or dog model is a part of the
+  PawKind submission, and PawKind is non-commercial (no real money). Thus the rules permit the
+  model.
+- Section B.4.b: do not "transmit, duplicate, publish, redistribute" the data to a party that does
+  not participate. Thus the data, the embedding cache and the model file are never in git, in an
+  image or in a public bucket. Only the manifest, with the metrics, is in git.
+- A later item that uses the model file in the live demo keeps the file private, with the same rules
+  as the adoption model file (`docs/competition.md`, section 10).
+- No notebook cell shows a photo, a story, a name or an Id of an animal or a rescuer.
+
+### The download
 
 Kaggle allows only about 200 requests in a short time, so the notebook downloads the full
 archive of the competition (about 3.1 GB) in one request. It keeps only `train.csv` and the
@@ -109,8 +149,9 @@ Run this command from the repository root. It runs the notebook from start to en
 uv run --locked --project ml jupyter nbconvert --to notebook --execute ml/notebooks/01-exploration.ipynb --output-dir ml/notebooks/output
 ```
 
-For the baselines, the photo model, the adoption-wait model and the bot model, use the same
-command with `02-baselines.ipynb`, `03-model.ipynb`, `04-adoption.ipynb` and `05-bots.ipynb`.
+For the baselines, the photo model, the adoption-wait model, the bot model and the cat or dog
+model, use the same command with `02-baselines.ipynb`, `03-model.ipynb`, `04-adoption.ipynb`,
+`05-bots.ipynb` and `06-species.ipynb`.
 
 The executed notebook with its output is `ml/notebooks/output/01-exploration.ipynb`.
 The committed notebook has no output, because the output can show rows of the data.

@@ -10,7 +10,14 @@ from sqlalchemy import Engine, select
 from sqlalchemy.orm import Session
 
 from app.db.models import AuditEvent, Member, ProgressUpdate
-from tests.api.shelter_campaigns import SHELTER, create, member, publish, set_review_status
+from tests.api.shelter_campaigns import (
+    SHELTER,
+    add_photo,
+    create,
+    member,
+    publish,
+    set_review_status,
+)
 from tests.api.updates import CAMPAIGN, TEXT, post_update, public_updates, update_counts
 
 
@@ -85,6 +92,7 @@ def test_only_a_published_campaign_gets_updates(client: TestClient, engine: Engi
     writer = member(client, engine)
     draft = create(writer)["id"]
     in_review = create(writer)["id"]
+    add_photo(writer, in_review)
     assert publish(writer, in_review, 1).status_code == 200
     counts = update_counts(engine)
     for campaign in (draft, in_review):

@@ -8,7 +8,8 @@ from sqlalchemy import Engine, select, update
 from sqlalchemy.orm import Session
 
 from app.db.models import Campaign, WorkflowRun
-from tests.api.shelter_campaigns import SHELTER, create, member, path, publish
+from app.shelter_campaigns.share_kit_contract import KIND
+from tests.api.shelter_campaigns import SHELTER, add_photo, create, member, path, publish
 
 WEB = "https://web.example"
 NETWORKS = ("facebook", "instagram", "tiktok")
@@ -26,6 +27,7 @@ def published(client: TestClient, engine: Engine) -> tuple[TestClient, str]:
     """A member and a campaign of its shelter that the moderator published."""
     staff = member(client, engine)
     campaign = create(staff)["id"]
+    add_photo(staff, campaign)
     assert publish(staff, campaign, 1).status_code == 200
     set_status(engine, campaign, "published")
     return staff, campaign
@@ -37,13 +39,14 @@ def set_status(engine: Engine, campaign: str, status: str) -> None:
 
 
 def jobs(engine: Engine) -> list[WorkflowRun]:
+    """The Share kit jobs. A send also adds a translation job (B-66)."""
     with Session(engine) as session:
-        return list(session.scalars(select(WorkflowRun)))
+        return list(session.scalars(select(WorkflowRun).where(WorkflowRun.kind == KIND)))
 
 
 def set_job(engine: Engine, **values: Any) -> None:
     with Session(engine) as session, session.begin():
-        session.execute(update(WorkflowRun).values(**values))
+        session.execute(update(WorkflowRun).where(WorkflowRun.kind == KIND).values(**values))
 
 
 def texts(slug: str, name: str = "Milo") -> list[dict[str, Any]]:

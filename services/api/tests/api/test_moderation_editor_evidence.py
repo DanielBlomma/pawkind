@@ -7,7 +7,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import Engine
 
 from tests.api.moderation import moderator_of
-from tests.api.shelter_campaigns import create, edit, member, publish
+from tests.api.shelter_campaigns import add_photo, create, edit, member, publish
 from tests.api.test_contract import assert_agrees_with_the_schema
 
 OTHER = "paws-haven-kl"  # Another approved seed shelter.
@@ -18,6 +18,7 @@ def send_to_review(client: TestClient, engine: Engine, shelter: str, name: str, 
     staff = member(client, engine, shelter)
     campaign = create(staff, shelter, evidence={"name": name, "type": kind})["id"]
     assert edit(staff, campaign, shelter).status_code == 201
+    add_photo(staff, campaign, shelter)
     assert publish(staff, campaign, 2, shelter).status_code == 200
     return str(campaign)
 

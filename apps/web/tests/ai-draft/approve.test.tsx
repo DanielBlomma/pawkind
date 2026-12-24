@@ -16,7 +16,7 @@ const saved = { ...bobbyDraft, revision: { ...bobbyDraft.revision, number: 2, pa
 beforeEach(() => Object.values(mocks).forEach((mock) => mock.mockReset()));
 afterEach(cleanup);
 
-test("the AI draft is public only after the preview: Preview saves it, Approve and publish sends that revision", async () => {
+test("the AI draft is public only after the preview: Preview saves it, Send to the moderator sends that revision", async () => {
   mocks.start.mockResolvedValue({ state: "ai_ready", parts: aiParts });
   mocks.save.mockResolvedValue({ campaign: saved });
   mocks.publish.mockResolvedValue({ campaign: { ...saved, status: "in_review" } });
@@ -27,7 +27,7 @@ test("the AI draft is public only after the preview: Preview saves it, Approve a
   await waitFor(() => expect(previewTitle()).toBe(aiParts.title));
   expect(mocks.save).toHaveBeenCalledWith(approved.shelterId, bobbyDraft.id, aiParts);
   expect(mocks.publish).not.toHaveBeenCalled();
-  click(t.approve);
+  click(t.send);
   await waitFor(() => expect(mocks.push).toHaveBeenCalledWith("/en/shelters"));
   expect(mocks.publish).toHaveBeenCalledWith(approved.shelterId, bobbyDraft.id, 2);
 });

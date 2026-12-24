@@ -15,7 +15,7 @@ from app.db.models import Campaign
 from tests.api.donors import donor_of
 from tests.api.login import client_of
 from tests.api.share_kit import WEB, jobs, published, ready, retry, set_job, share_kit, texts
-from tests.api.shelter_campaigns import create, member, publish
+from tests.api.shelter_campaigns import add_photo, create, member, publish
 
 IN_PROGRESS = (200, {"state": "in_progress", "texts": None, "facts_locale": None})
 NOT_PUBLISHED = (409, {"detail": "Only a published campaign has a Share kit"})
@@ -59,6 +59,7 @@ def test_a_draft_and_a_campaign_in_review_get_409_and_no_job(
     staff = member(client, engine)
     campaign = create(staff)["id"]
     if status == "in_review":
+        add_photo(staff, campaign)
         assert publish(staff, campaign, 1).status_code == 200
 
     assert answer(share_kit(staff, campaign)) == NOT_PUBLISHED

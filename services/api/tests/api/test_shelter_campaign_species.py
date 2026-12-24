@@ -9,7 +9,17 @@ from sqlalchemy.orm import Session
 from sqlalchemy.orm.attributes import flag_modified
 
 from app.db.models import Campaign, CampaignRevision
-from tests.api.shelter_campaigns import FACTS, SHELTER, counts, create, edit, member, path, publish
+from tests.api.shelter_campaigns import (
+    FACTS,
+    SHELTER,
+    add_photo,
+    counts,
+    create,
+    edit,
+    member,
+    path,
+    publish,
+)
 
 
 @pytest.mark.parametrize("species", ["rabbit", "other", "bird"])
@@ -48,4 +58,5 @@ def test_an_old_campaign_with_other_can_be_read_edited_and_published(
     edited = edit(staff, campaign)
     assert edited.status_code == 201
     assert edited.json()["facts"]["species"] == "other"
+    add_photo(staff, campaign)
     assert publish(staff, campaign, 2).status_code == 200

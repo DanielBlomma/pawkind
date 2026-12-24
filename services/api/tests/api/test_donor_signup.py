@@ -26,6 +26,7 @@ def test_the_sign_up_makes_an_active_donor_account_and_logs_it_in(client: TestCl
         "role": "donor",
         "shelter_id": None,
         "shelter_name": None,
+        "shelter_place": None,
         "shelter_status": None,
         "shelter_reason": None,
     }

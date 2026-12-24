@@ -122,6 +122,7 @@
   "Campaign": {
     "demoLabel": "Demo",
     "imageAlt": "{species, select, cat {A demo drawing of a cat, not a photo of {animal}} dog {A demo drawing of a dog, not a photo of {animal}} other {A demo drawing, not a photo of {animal}}}",
+    "photoAlt": "A photo of {animal} from the shelter",
     "progress": "{raised} raised of {target} ({percent})",
     "donate": "Donate to {animal}",
     "purposeTitle": "What the money pays for",
@@ -139,7 +140,10 @@
     "updatePhotoAlt": "Photo from the shelter",
     "loadErrorTitle": "Sorry, we cannot show this campaign now",
     "loadErrorText": "Try again in a few minutes.",
-    "tryAgain": "Try again"
+    "tryAgain": "Try again",
+    "translated": "Translated automatically from {language}.",
+    "showOriginal": "Read the original text in {language}",
+    "originalOnly": "This text is in {language}, the original language. The automatic translation is not available."
   },
   "Donate": {
     "title": "Donate to {animal}",
@@ -374,6 +378,7 @@
   "DraftEditor": {
     "editTitle": "Edit the draft",
     "editIntro": "We wrote this draft from your facts. Check each part and change it. Nothing is public before you approve it.",
+    "editIntroOwn": "We wrote this draft from your facts. Check each part and change it. Nothing is public before the PawKind moderator approves it.",
     "suggestion": "Suggestion",
     "textTitle": "Campaign text",
     "parts": {
@@ -417,7 +422,15 @@
     "notFoundText": "The demo keeps new campaigns only in this browser tab.",
     "editLink": "Edit draft",
     "previewLink": "View preview",
-    "backToDashboard": "Back to the dashboard"
+    "backToDashboard": "Back to the dashboard",
+    "send": "Send to the moderator",
+    "previewIntroSend": "This is how the campaign page shows your text. Check it. Then send it to the moderator. Donors see the campaign only after the moderator approves it.",
+    "languageHint": "Write the text in {language}. After you send the campaign, PawKind translates it to {other} automatically.",
+    "placeLabel": "Place of your shelter",
+    "placeHint": "Select the state or federal territory. You select it one time for all your campaigns.",
+    "placeEmpty": "Select a place",
+    "photoHint": "Your campaign has no photo yet. Add one photo of the animal, for example a JPG or PNG file.",
+    "photoUploadError": "We could not save your photo. Select the photo again."
   },
   "AiDraft": {
     "waiting": {
@@ -633,7 +646,9 @@
       "incomplete": "The campaign is not complete, so you cannot approve it. You can reject it with a reason.",
       "notFound": "We cannot find this item. Load the page again.",
       "denied": "Your login has ended. Log in again as the moderator.",
-      "unavailable": "We cannot reach the server now. Try again later."
+      "unavailable": "We cannot reach the server now. Try again later.",
+      "cause": "Select the type of help, then approve the campaign.",
+      "translating": "The automatic translation is still in progress. Load the queue again, then approve the campaign."
     },
     "done": {
       "shelter": {
@@ -684,7 +699,23 @@
       "events": "Number of events",
       "reason": "Reason",
       "at": "{date}, {time} (Malaysia time)"
-    }
+    },
+    "causeHint": "Select the type of help of the campaign before you approve it.",
+    "causeEmpty": "Select the type of help",
+    "translationTitle": "Automatic translation",
+    "translation": {
+      "pending": "PawKind translates the text to {language} now. You can approve the campaign when the translation is ready or failed.",
+      "ready": "The text of the shelter in {original}, next to the automatic translation to {language}. Make sure that the translation adds no facts.",
+      "failed": "The automatic translation to {language} failed. Donors see the original text in {original}, with a note."
+    },
+    "reload": "Load the queue again",
+    "texts": {
+      "name": "Title",
+      "purpose": "Care purpose",
+      "story": "Story"
+    },
+    "original": "Original ({original})",
+    "translated": "Translation ({language})"
   },
   "ModerationDemo": {
     "intro": "This is a demo of the review queue. Approve or reject the demo items to see how PawKind checks new shelters and campaigns. Your decisions stay in this browser tab only and change no real data. A reload starts the demo again.",
@@ -722,7 +753,13 @@
     "stale": "A newer version of this campaign exists. The preview now shows the newest version. Check it, then approve and publish it.",
     "tooMany": "Too many changes in a short time, so we could not save your change. Your text is still here. Wait, and try again later.",
     "loadError": "Sorry, we cannot show the campaign now.",
-    "notFoundText": "Your shelter has no campaign with this address."
+    "notFoundText": "Your shelter has no campaign with this address.",
+    "incomplete": "The campaign cannot go to the moderator yet. It stays a draft. Add these parts:",
+    "missing": {
+      "story": "The story of the animal: go back to edit and write it.",
+      "place": "The place of your shelter: select it below.",
+      "photo": "A photo of the animal: add it below."
+    }
   },
   "Provenance": {
     "title": "AI and approval history",

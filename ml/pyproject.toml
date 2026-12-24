@@ -12,7 +12,7 @@ dependencies = [
     "onnxruntime>=1.32",
     "pandas>=3",
     "pillow>=13",
-    "scikit-learn>=1.8",
+    "scikit-learn>=1.10",
     # kaggle 2.2.5 imports six but does not declare it.
     "six>=1.17",
 ]
@@ -35,7 +35,7 @@ extend-include = ["*.ipynb"]
 select = ["E", "F", "W", "I", "B", "UP"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["adoption_model", "adoption_predict", "adoption_upload", "baselines", "bot_data", "bot_model", "bot_predict", "exploration", "kaggle_data", "photo_model"]
+known-first-party = ["adoption_model", "adoption_predict", "adoption_upload", "baselines", "bot_data", "bot_model", "bot_predict", "exploration", "kaggle_data", "photo_model", "species_model"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
