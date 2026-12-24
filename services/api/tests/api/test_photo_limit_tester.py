@@ -1,6 +1,7 @@
 """SR-12 (plan-b117 T3): the tester checks of the maximum of 10 photos for one campaign.
 
-The default constant applies (no monkeypatch), so the tests fail on the code before the limit.
+The default constant applies (no monkeypatch). On the code before the limit, the four tests at
+the maximum fail, and the test of ten uploads passes, because ten uploads worked before too.
 """
 
 from pathlib import Path
