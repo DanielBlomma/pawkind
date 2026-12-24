@@ -22,13 +22,13 @@ export async function expectPhoto(image: ReturnType<Page["locator"]>, id: string
 /** Opens the card of the campaign on Discover and its page: the name, the place and the photo (B-66). */
 export async function openFromDiscover(page: Page, locale: Loc, id: string, name: string) {
   const card = await discoverCard(page, locale, id);
-  await expect(card.locator(".card-meta")).toContainText(texts[locale].Locations.selangor);
+  await expect(card.locator(".card-meta")).toContainText(texts[locale].Locations.sabah);
   await expectPhoto(card.locator("img"), id);
   await card.getByRole("link", { name }).click();
   await expect(page).toHaveURL(`/${locale}/campaigns/${id}`);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(name);
   await expectPhoto(page.locator("img.campaign-image"), id);
-  await expect(page.getByRole("main")).toContainText(texts[locale].Locations.selangor);
+  await expect(page.getByRole("main")).toContainText(texts[locale].Locations.sabah);
 }
 
 /** Fills the {key} values of a message. */
