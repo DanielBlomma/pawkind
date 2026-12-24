@@ -1,6 +1,7 @@
 /**
- * In the browser: each demo drawing or photo without a visible Demo label. The label is in its card, photo block or
- * main content, or directly above its card, as in the campaign hero (B-131). A label that a parent cuts is not visible.
+ * In the browser: each demo drawing or photo without its own visible Demo label. A card photo has the label in its
+ * card-labels. The campaign hero image has the label directly above its card (B-131). A label of another photo, a
+ * hidden label and a label that a parent cuts do not count.
  */
 export function demoLabelFaults() {
   const cut = (element: Element) => {
@@ -12,14 +13,17 @@ export function demoLabelFaults() {
     }
     return false;
   };
+  const labelOf = (image: Element) => {
+    const above = image.closest(".pk-card")?.previousElementSibling;
+    if (image.matches(".campaign-image")) return above?.matches(".demo-label") ? above : null;
+    return image.closest(".card-photo")?.querySelector(":scope > .card-labels > .demo-label");
+  };
   const faults: string[] = [];
   for (const image of document.body.querySelectorAll("img")) {
     const box = image.getBoundingClientRect();
     const name = image.getAttribute("src")?.slice(0, 60) ?? "";
     if ((box.width <= 1 && box.height <= 1) || !/^\/(demo|photos)\//.test(name)) continue;
-    const block = image.closest(".pk-card, .discover-photo, main");
-    const above = block?.previousElementSibling;
-    const label = block?.querySelector(".demo-label") ?? (above?.matches(".demo-label") ? above : null);
+    const label = labelOf(image);
     const seen = label?.checkVisibility({ opacityProperty: true, visibilityProperty: true });
     if (!label || !seen || label.getBoundingClientRect().height < 1 || cut(label)) faults.push(`${name} has no visible Demo label`);
   }
