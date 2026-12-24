@@ -2,6 +2,7 @@ import { FieldError, Radio } from "@pawkind/design-system";
 import { useTranslations } from "next-intl";
 
 import { newCampaignSpecies } from "../../lib/campaignSpecies";
+import { withSpecies } from "./speciesChange";
 import type { FactsProps } from "./types";
 import type { SuggestionState } from "./useSpeciesSuggestion";
 
@@ -30,10 +31,9 @@ export function SpeciesField({ facts, setFacts, errors, suggestion }: FactsProps
           name="species"
           value={species}
           checked={facts.species === species}
-          onChange={() => {
-            suggestion.pick();
-            setFacts({ ...facts, species });
-          }}
+          // A click and a key on a radio both give a click, also on the radio that is selected.
+          onClick={suggestion.pick}
+          onChange={() => setFacts(withSpecies(species))}
           label={t(`species.${species}`)}
         />
       ))}

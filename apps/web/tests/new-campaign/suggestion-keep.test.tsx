@@ -27,9 +27,21 @@ test("the shelter continues while the form waits, and a later answer or a new ph
   await settle();
   fireEvent.click(button(t.back));
   await photoStep(t);
-  calls[1].resolve(answer("cat"));
-  await settle();
+  // After a choice, a new photo sends no request.
+  expect(calls).toHaveLength(1);
   expect(field(t.species.dog).checked).toBe(true);
   expect(screen.queryByText(t.speciesSuggested)).toBeNull();
+  expect(liveRegion()).toBe("");
+});
+
+test("a new photo removes the suggested type of the earlier photo while the form waits", async () => {
+  stubFetch();
+  renderIn("en", <NewCampaignForm />);
+  await photoStep(t);
+  calls[0].resolve(answer("cat"));
+  await screen.findByText(t.speciesSuggested);
+  fireEvent.click(button(t.back));
+  await photoStep(t);
+  expect(field(t.species.cat).checked || field(t.species.dog).checked).toBe(false);
   expect(liveRegion()).toBe("");
 });

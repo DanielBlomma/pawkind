@@ -8,6 +8,7 @@ import { ErrorSummary } from "./ErrorSummary";
 import { FactsStep } from "./FactsStep";
 import { PhotoStep } from "./PhotoStep";
 import { ReviewStep } from "./ReviewStep";
+import { SuggestionStatus } from "./SuggestionStatus";
 import { usePhoto } from "./usePhoto";
 import { useSpeciesSuggestion } from "./useSpeciesSuggestion";
 import { useSteps } from "./useSteps";
@@ -17,7 +18,7 @@ export function NewCampaignForm() {
   const t = useTranslations("NewCampaign");
   const { heading, summary, step, errors, setErrors, showErrors, goTo } = useSteps();
   const [facts, setFacts] = useState<FactsInput>(emptyFacts);
-  const suggestion = useSpeciesSuggestion(setFacts);
+  const suggestion = useSpeciesSuggestion(setFacts, setErrors);
   const photo = usePhoto(setErrors, suggestion.suggest);
 
   const steps = { errors, showErrors, goTo };
@@ -25,10 +26,7 @@ export function NewCampaignForm() {
   return (
     <div className="new-campaign">
       <ErrorSummary ref={summary} errors={errors} />
-      {/* Always in the page, so that a screen reader hears the suggestion in each step (B-144). */}
-      <p aria-live="polite" className="pk-visually-hidden">
-        {suggestion.announcement}
-      </p>
+      <SuggestionStatus suggested={suggestion.suggested} />
       <h1 ref={heading} tabIndex={-1}>
         <span className="new-campaign-step">{t("stepCount", { step })}</span> {titles[step - 1]}
       </h1>
