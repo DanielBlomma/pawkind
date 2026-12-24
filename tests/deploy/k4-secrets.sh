@@ -16,7 +16,7 @@ gitleaks_tar() { docker run -i --rm -v "$PWD:/repo:ro" --entrypoint sh zricethez
 # The work tree: the tracked files and the untracked files that git does not ignore.
 files() { git ls-files -co --exclude-standard -z; }
 # shellcheck disable=SC2329 # history, tree and logs are called as $source below.
-history() { cat "$history_file"; }
+history() { cat -- "$history_file"; }
 # unread SOURCE: SOURCE is the history and git log could not read it.
 unread() { [ "$1" = history ] && [ "$history_rc" != 0 ]; }
 # shellcheck disable=SC2329
@@ -67,13 +67,13 @@ urls() {
 # The "@@ " hunk headers are removed: git cuts their function context, which can cut a URL. history_rc is the status of
 # the full pipeline (pipefail), also of mktemp. No diagnostic is printed, because the git error can hold private text.
 history_file=""
-trap 'rm -f "$history_file"' EXIT
+trap 'rm -f -- "$history_file"' EXIT
 history_file=$(mktemp 2> /dev/null) &&
   git log --all -p --no-color --no-ext-diff 2> /dev/null | sed '/^@@ /d' 2> /dev/null > "$history_file"
 history_rc=$?
 secrets history
 urls history
-rm -f "$history_file"
+rm -f -- "$history_file"
 secrets tree
 urls tree
 [ -z "$LOG_DIR" ] || urls logs
