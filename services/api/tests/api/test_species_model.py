@@ -1,6 +1,7 @@
-"""B-144: the API suggests cat or dog only when both files agree with the manifest.
+"""B-144: the API suggests cat or dog only when the files agree with the manifest.
 
-The tests use a small test model (species/tiny-dinov2.onnx and TEST_WEIGHTS), not the real files.
+The tests use a small test model (species/tiny-dinov2.onnx, TEST_WEIGHTS and TEST_GATE), not the
+real files. B-173 added the gate file.
 """
 
 import hashlib
@@ -31,6 +32,17 @@ TEST_WEIGHTS: dict[str, Any] = {
     "coef": [1.0, 0.0, -1.0],
     "intercept": 0.0,
 }
+# The gate refuses a photo with much green: red and blue pass (p 0.88), yellow does not (p 0.08).
+TEST_GATE: dict[str, Any] = {
+    "version": "1.0.0",
+    "mean": [0.0, 0.0, 0.0],
+    "scale": [1.0, 1.0, 1.0],
+    "coef": [0.0, -1.0, 0.0],
+    "intercept": 0.0,
+    "threshold": 0.8,
+}
+GATE_FILE = "species-test-gate.json"
+RED, BLUE, YELLOW = (255, 0, 0), (0, 0, 255), (255, 255, 0)
 NO_RESULT = "No species suggestion for the photo"
 
 
@@ -38,16 +50,25 @@ def sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def write(folder: Path, weights: dict[str, Any], version: str = "1.0.0") -> Path:
-    """Write the weights, the tiny ONNX file and a manifest with their SHA-256 values."""
+def write(
+    folder: Path, weights: dict[str, Any], version: str = "1.0.0", gate: dict[str, Any] = TEST_GATE
+) -> Path:
+    """Write the weights, the gate, the tiny ONNX file and a manifest with their SHA-256 values."""
     path = folder / "species-test.weights.json"
     path.write_text(json.dumps(weights), encoding="utf-8")
+    (folder / GATE_FILE).write_text(json.dumps(gate), encoding="utf-8")
     shutil.copy(TINY_ONNX, folder / species.ONNX_FILE)
     manifest = {
         "version": version,
         "file": path.name,
         "sha256": sha256(path),
         "pretrained": {"sha256": sha256(TINY_ONNX)},
+        "gate": {
+            "version": "1.0.0",
+            "file": GATE_FILE,
+            "sha256": sha256(folder / GATE_FILE),
+            "threshold": 0.8,
+        },
     }
     (folder / species.MANIFEST).write_text(json.dumps(manifest), encoding="utf-8")
     return folder / species.MANIFEST
@@ -61,7 +82,7 @@ def photo(colour: tuple[int, int, int], size: tuple[int, int] = (320, 240)) -> b
 
 def use(monkeypatch: pytest.MonkeyPatch, model: species.Model, weights: dict[str, Any]) -> None:
     """Use the session of the model with other weights."""
-    monkeypatch.setattr(species, "MODEL", species.Model(weights, model.session))
+    monkeypatch.setattr(species, "MODEL", species.Model(weights, model.session, model.gate))
 
 
 @pytest.fixture
@@ -147,7 +168,7 @@ def test_files_in_other_folders_load(tmp_path: Path) -> None:
         (tmp_path / name).rename(other / name)
 
     loaded = species.load(manifest, other / "species-test.weights.json", other / species.ONNX_FILE)
-    assert loaded is not None and loaded.weights == TEST_WEIGHTS
+    assert loaded is not None and loaded.weights == TEST_WEIGHTS and loaded.gate == TEST_GATE
 
 
 def no_model(manifest: Path, caplog: pytest.LogCaptureFixture, words: str) -> None:
@@ -252,7 +273,7 @@ def test_a_nan_probability_gives_no_suggestion(
 ) -> None:
     use(monkeypatch, model, {**TEST_WEIGHTS, "scale": [0.0] * 3})
 
-    assert species.suggest(photo((128, 128, 128))) is None
+    assert species.suggest(photo(RED)) is None
     [record] = caplog.records
     assert NO_RESULT in record.getMessage() and "nan" in record.getMessage()
 
@@ -273,3 +294,76 @@ def test_a_photo_too_large_to_resize_gives_no_suggestion(
     assert NO_RESULT in record.getMessage() and "too large" in record.getMessage()
     monkeypatch.setattr(Image.Image, "resize", original)
     assert species.suggest(photo((255, 0, 0))) is not None
+
+
+def change_manifest(manifest: Path, **gate: Any) -> None:
+    data = json.loads(manifest.read_text(encoding="utf-8"))
+    data["gate"] = {**data["gate"], **gate}
+    manifest.write_text(json.dumps(data), encoding="utf-8")
+
+
+def test_a_manifest_with_no_gate_gives_no_model(
+    tmp_path: Path, caplog: pytest.LogCaptureFixture
+) -> None:
+    manifest = write(tmp_path, TEST_WEIGHTS)
+    data = json.loads(manifest.read_text(encoding="utf-8"))
+    del data["gate"]
+    manifest.write_text(json.dumps(data), encoding="utf-8")
+
+    no_model(manifest, caplog, "gate")
+
+
+def test_a_missing_gate_file_gives_no_model(
+    tmp_path: Path, caplog: pytest.LogCaptureFixture
+) -> None:
+    manifest = write(tmp_path, TEST_WEIGHTS)
+    (tmp_path / GATE_FILE).unlink()
+
+    no_model(manifest, caplog, GATE_FILE)
+
+
+def test_a_changed_gate_file_gives_no_model(
+    tmp_path: Path, caplog: pytest.LogCaptureFixture
+) -> None:
+    manifest = write(tmp_path, TEST_WEIGHTS)
+    changed = {**TEST_GATE, "intercept": 9.0}
+    (tmp_path / GATE_FILE).write_text(json.dumps(changed), encoding="utf-8")
+
+    no_model(manifest, caplog, "SHA-256")
+
+
+@pytest.mark.parametrize(("key", "value"), [("version", "2.0.0"), ("threshold", 0.5)])
+def test_a_gate_that_disagrees_with_the_manifest_gives_no_model(
+    tmp_path: Path, caplog: pytest.LogCaptureFixture, key: str, value: object
+) -> None:
+    manifest = write(tmp_path, TEST_WEIGHTS)
+    change_manifest(manifest, **{key: value})
+
+    no_model(manifest, caplog, f"{key} {TEST_GATE[key]!r} of the species gate file")
+
+
+def test_a_photo_that_the_gate_refuses_gives_no_suggestion(
+    model: species.Model, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    """Yellow is a clear cat for the weights (0.98), but the gate refuses it."""
+    no_gate = {**TEST_GATE, "threshold": 0.0}
+    monkeypatch.setattr(species, "MODEL", species.Model(model.weights, model.session, no_gate))
+    found = species.suggest(photo(YELLOW))
+    assert found is not None and found.species == "cat"
+    assert found.confidence == pytest.approx(0.98, abs=0.01)
+
+    monkeypatch.setattr(species, "MODEL", model)
+    assert species.suggest(photo(YELLOW)) is None
+    assert species.suggest(photo(RED)) is not None
+    assert caplog.records == []
+
+
+def test_a_gate_of_another_size_gives_no_suggestion(
+    model: species.Model, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    gate = {**TEST_GATE, "coef": [1.0] * 384}
+    monkeypatch.setattr(species, "MODEL", species.Model(model.weights, model.session, gate))
+
+    assert species.suggest(photo(RED)) is None
+    [record] = caplog.records
+    assert NO_RESULT in record.getMessage()
