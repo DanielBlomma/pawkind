@@ -26,7 +26,12 @@ def test_a_new_shelter_signs_up_and_waits_for_review(client: TestClient, engine:
     me = response.json()
     slug = me.pop("shelter_id")
     assert slug.startswith("happy-tails-ipoh-") and len(slug) == len("happy-tails-ipoh-") + 6
-    expected = {"email": EMAIL, "role": "shelter_member", "shelter_name": NAME}
+    expected = {
+        "email": EMAIL,
+        "role": "shelter_member",
+        "shelter_name": NAME,
+        "shelter_place": None,
+    }
     assert me == {**expected, "shelter_status": "waiting_for_review", "shelter_reason": None}
     cookie = response.headers["set-cookie"].lower()
     for flag in ("pawkind_session=", "httponly", "secure", "samesite=lax", "path=/"):

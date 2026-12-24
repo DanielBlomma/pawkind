@@ -1,9 +1,10 @@
 """The database queries of the review queue and of the audit history (B-26)."""
 
 import uuid
+from datetime import datetime
 from typing import Any
 
-from sqlalchemy import ColumnElement, exists, select
+from sqlalchemy import ColumnElement, exists, func, select
 from sqlalchemy.orm import Session
 
 from app.adoption import needs_extra_help
@@ -18,8 +19,10 @@ from app.db.models import (
     Member,
     Moderator,
     Shelter,
+    WorkflowRun,
 )
 from app.moderation import duplicates
+from app.shelter_campaigns import translations
 
 OPEN = CampaignReport.closed_at.is_(None)
 
@@ -69,12 +72,14 @@ def _reports(session: Session, campaign: Campaign) -> list[dict[str, Any]]:
 def _campaign_item(
     session: Session,
     found: dict[uuid.UUID, list[dict[str, Any]]],
-    row: tuple[Campaign, Animal, Shelter, str | None],
+    row: tuple[Campaign, Animal, Shelter, str | None, WorkflowRun | None, datetime],
 ) -> dict[str, Any]:
-    campaign, animal, shelter, image = row
+    campaign, animal, shelter, image, job, now = row
     return {
         "id": campaign.slug,
         "status": campaign.status,
+        "locale": campaign.locale,
+        "translation": translations.state_of(job, now),
         "name": campaign.name,
         "shelter": {"id": shelter.slug, "name": shelter.name},
         "animal": {"name": animal.name, "species": animal.species},
@@ -91,13 +96,15 @@ def _campaign_item(
 
 
 def campaigns(session: Session, where: ColumnElement[bool]) -> list[dict[str, Any]]:
-    """The campaigns of the condition, oldest first, with the evidence, the open reports and the
-    possible duplicates (B-33).
+    """The campaigns of the condition, oldest first, with the evidence, the open reports, the
+    possible duplicates (B-33) and the translation job (B-66). The text and the state of the job
+    come from one statement, thus from one snapshot of the database.
     """
     query = (
-        select(Campaign, Animal, Shelter, first_image())
+        select(Campaign, Animal, Shelter, first_image(), WorkflowRun, func.now())
         .join(Animal, Campaign.animal_id == Animal.id)
         .join(Shelter, Campaign.shelter_id == Shelter.id)
+        .outerjoin(WorkflowRun, translations.job_of_campaign())
         .where(where)
         .order_by(Campaign.created_at, Campaign.id)
     )
@@ -107,6 +114,15 @@ def campaigns(session: Session, where: ColumnElement[bool]) -> list[dict[str, An
 
 
 IN_REVIEW = Campaign.status == "in_review"
+
+
+def translation_pending(session: Session) -> bool:
+    """True while a campaign in review has a translation job that runs before its deadline."""
+    running = WorkflowRun.state.in_(translations.PENDING) & (WorkflowRun.deadline_at > func.now())
+    query = select(Campaign.id).join(WorkflowRun, translations.job_of_campaign())
+    return session.scalar(select(query.where(IN_REVIEW, running).exists())) is True
+
+
 REPORTED = (Campaign.status == "published") & exists().where(
     CampaignReport.campaign_id == Campaign.id, OPEN
 )

@@ -3,6 +3,7 @@
 from datetime import datetime
 
 from app.campaigns.schemas import Strict
+from app.places import Place
 
 
 class DonationOut(Strict):
@@ -18,3 +19,9 @@ class CampaignDonations(Strict):
     campaign_id: str  # The slug of the campaign.
     raised: float  # MYR, the same value as the public campaign data.
     donations: list[DonationOut]  # Newest first.
+
+
+class PlaceIn(Strict):
+    """The place of the shelter: one state or federal territory of Malaysia (#2749)."""
+
+    place: Place

@@ -22,4 +22,5 @@ export const ms = {
   noticeTitle: "Pembayaran simulasi – tiada wang sebenar berpindah",
   simulated: "Simulasi",
   noticeText: "Anda tidak perlu akaun. Demo ini tidak pernah meminta butiran kad.",
+  account: { title: "Ikuti perkembangan Milo", fields: ["E-mel", "Kata laluan"], submit: "Buat akaun" },
 } as const;

@@ -3,6 +3,7 @@ import { expect } from "@playwright/test";
 import { expectNoAccountOrCard, recurring } from "./account";
 import { amountStep, locales, review, rm, text } from "./data";
 import { test } from "./fixture";
+import { expectReceiptWithOptionalAccount } from "./receipt";
 import { field } from "./steps";
 
 // K4: the flow asks for no account and no card data, and no recurring option is selected.
@@ -31,8 +32,6 @@ for (const locale of locales) {
     await expectNoAccountOrCard(page);
     await page.getByRole("button", { name: t.confirm }).click();
 
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText(t.receipt);
-    await expect(fields).toHaveCount(0);
-    await expectNoAccountOrCard(page);
+    await expectReceiptWithOptionalAccount(page, locale, "25");
   });
 }

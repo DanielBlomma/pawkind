@@ -129,6 +129,11 @@
   font-weight: 700;
 }
 
+/* B-66: the note about an automatic translation or the original language of the text of the shelter. */
+.campaign-translation {
+  font-style: italic;
+}
+
 /* On a page with the cream look (Page, B-78), the bar is the thin bar of the Discover campaign cards. */
 .pk-page .campaign-bar {
   height: 0.375rem;

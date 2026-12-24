@@ -1,7 +1,7 @@
 import { expect } from "@playwright/test";
 
 import { test } from "../consoleErrors";
-import { call, campaignPath, cookieOf, shelterOf } from "./api";
+import { call, campaignPath, cookieOf, placedShelterOf } from "./api";
 import { stored } from "./db";
 import { editorId, previewStory } from "./editor";
 import { loggedInMember, makeCampaign } from "./flow";
@@ -14,7 +14,7 @@ test("a publish without the approved newest revision is refused, and nothing cha
   await previewStory(page, "Kiki needs help to walk.");
   await expect(page.getByRole("main").getByRole("article")).toContainText("Kiki needs help to walk.");
   const cookie = await cookieOf(context);
-  const publish = campaignPath(await shelterOf(cookie), id, "/publish");
+  const publish = campaignPath(await placedShelterOf(cookie), id, "/publish");
   const before = stored(id);
   expect([before.status, before.revisions.length]).toEqual(["draft", 2]);
 

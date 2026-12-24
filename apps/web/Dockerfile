@@ -12,6 +12,8 @@ COPY packages/design-system/package.json packages/design-system/
 RUN pnpm install --frozen-lockfile --filter @pawkind/web...
 COPY apps/web apps/web
 COPY packages/design-system packages/design-system
+# The places of a shelter: the one list of the API and the web (lib/demoTypes.ts, #3255).
+COPY services/api/app/places.json services/api/app/places.json
 RUN pnpm --filter @pawkind/web build
 
 FROM node:24-slim

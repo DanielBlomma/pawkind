@@ -6,14 +6,14 @@ import type { OwnCampaign, OwnFacts } from "./ownCampaign";
 export const ownStatusKey = { draft: "draft", in_review: "inReview", published: "published", rejected: "rejected" } as const;
 
 /**
- * A campaign for the editor parts. The API keeps no photo before B-23 (#2715), so it has none.
- * locale: the language of the saved facts of an API campaign. A tab draft has none.
+ * A campaign for the editor parts. photo: the address of its first photo in the API (B-23), when it has one. locale: the
+ * language of an API text (B-124).
  */
 export type EditorCampaign = Omit<NewCampaign, "photo"> & { photo?: string; locale?: Locale };
 
-export function editorCampaign({ id, locale, facts }: OwnCampaign): EditorCampaign {
+export function editorCampaign({ id, facts, locale }: OwnCampaign): EditorCampaign {
   const { animal_name, species, age, care_need, target, evidence } = facts;
-  return { id, locale, animalName: animal_name, species, age, careNeed: care_need, target, evidenceName: evidence.name };
+  return { id, animalName: animal_name, species, age, careNeed: care_need, target, evidenceName: evidence.name, locale };
 }
 
 /** The facts of step 3 for the API. Without the evidence type, the API refuses them. */

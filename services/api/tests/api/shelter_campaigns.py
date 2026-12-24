@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 
 from app.db.models import AuditEvent, Campaign, CampaignRevision, Shelter, WorkflowRun
 from tests.api.login import client_of
+from tests.api.photos import image_bytes
 
 SHELTER = "selangor-stray-care"  # An approved seed shelter.
 FACTS: dict[str, Any] = {
@@ -25,9 +26,9 @@ def member(client: TestClient, engine: Engine, shelter: str = SHELTER) -> TestCl
     return client_of(client, engine, shelter)
 
 
-def create(client: TestClient, shelter: str = SHELTER, **facts: Any) -> Any:
+def create(client: TestClient, shelter: str = SHELTER, locale: str = "en", **facts: Any) -> Any:
     response = client.post(
-        f"/shelters/{shelter}/campaigns", json={"locale": "en", "facts": {**FACTS, **facts}}
+        f"/shelters/{shelter}/campaigns", json={"locale": locale, "facts": {**FACTS, **facts}}
     )
     assert response.status_code == 201, response.text
     return response.json()
@@ -62,3 +63,24 @@ def status_of(engine: Engine, campaign: str) -> str | None:
 def set_review_status(engine: Engine, shelter: str, status: str) -> None:
     with Session(engine) as session, session.begin():
         session.execute(update(Shelter).where(Shelter.slug == shelter).values(review_status=status))
+
+
+def add_photo(client: TestClient, campaign: str, shelter: str = SHELTER) -> str:
+    """Upload one generated photo to the campaign (B-23), as a send needs it (B-66)."""
+    files = {"file": ("animal.png", image_bytes("PNG"), "image/png")}
+    response = client.post(path(campaign, shelter, "/photos"), files=files)
+    assert response.status_code == 201, response.text
+    return str(response.json()["id"])
+
+
+def end_translation(engine: Engine, campaign: str, state: str = "succeeded", **data: Any) -> None:
+    """End the translation job of the campaign (B-66), as the worker does. No worker runs in the
+    API tests. Without data, the translation failed as with no model ("unavailable").
+    """
+    record = data or {"parts": None, "error": "unavailable"}
+    with Session(engine) as session, session.begin():
+        found = session.scalars(select(Campaign).where(Campaign.slug == campaign)).one()
+        key = f"campaign_translation:{found.id}"
+        job = session.scalars(select(WorkflowRun).where(WorkflowRun.idempotency_key == key)).one()
+        job.state = state
+        job.data = {**job.data, "translation": record}

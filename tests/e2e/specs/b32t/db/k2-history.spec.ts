@@ -5,14 +5,15 @@ import { locales, logIn } from "../../b19/login";
 import { provenanceLines, provenancePath } from "../../b32/provenance";
 import { logInModerator } from "../../b26/moderator";
 import { test } from "../../consoleErrors";
-import { call, cookieOf, draftDone, newDraft, own } from "../api";
+import { call, cookieOf, newDraft, own } from "../api";
+import { draftDone } from "../draftDone";
 import { history } from "../expected";
 import { openFromDashboard, openFromQueue, rejectInQueue } from "../queue";
 import { drop, setModel } from "../records";
 import { shoot } from "../shot";
 import { watchedPage } from "../watched";
 
-// B-32 criterion 2: the member and the moderator see one history.
+// B-32 criterion 2: one history.
 for (const locale of locales) {
   test(`${locale}: both roles see it`, async ({ page, browser, request }) => {
     const model = `gpt-e2e-${Date.now()}`;
