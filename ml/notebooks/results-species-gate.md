@@ -1,9 +1,11 @@
 # Results of the cat or dog gate (B-173)
 
-Run of `ml/notebooks/06-species.ipynb` on 2026-12-24 at commit 0375a6ea, in Docker
-(`python:3.12-slim`, 4 CPU threads), with the locked dependencies of `ml/uv.lock`. The run took 26
-minutes. The species model file of this run has the same SHA-256 as before (`c5c2029c…`), so the
-species model did not change.
+Run of `ml/notebooks/06-species.ipynb` on 2026-12-24 at commit 23d74f83, in Docker
+(`python:3.12-slim`, 4 CPU threads), with the locked dependencies of `ml/uv.lock`. The first run
+(commit 0375a6ea) computed the embeddings and took 26 minutes; the run at 23d74f83 used the
+embedding cache and gave the same gate file and the same manifest, byte for byte. The species
+model file of the run has the same SHA-256 as before (`c5c2029c…`), so the species model did not
+change.
 
 ## The problem
 
