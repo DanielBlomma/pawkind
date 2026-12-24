@@ -384,9 +384,9 @@
     "tipsTitle": "Petua foto",
     "tipsIntro": "Petua sahaja. Anda boleh menerbitkan dengan foto yang anda ada.",
     "tips": {
-      "light": "Ambil foto pada waktu siang, tanpa denyar.",
-      "eyes": "Pegang kamera pada paras mata haiwan.",
-      "background": "Gunakan latar belakang yang ringkas, supaya haiwan mudah dilihat."
+      "light": "Gunakan cahaya siang, dengan cahaya di belakang anda. Matikan denyar.",
+      "face": "Dekati haiwan pada paras matanya, tanpa jeriji sangkar di hadapan. Tunjukkan seluruh mukanya.",
+      "still": "Tunggu sehingga haiwan tenang. Pegang telefon dengan stabil, supaya foto tidak kabur."
     },
     "preview": "Pratonton",
     "previewTitle": "Pratonton kempen",
