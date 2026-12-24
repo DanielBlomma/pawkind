@@ -23,7 +23,7 @@ Wait, and try again later." in the form, as an alert that a screen reader announ
 
 ### The shelter editor (B-33 T3)
 
-These endpoints need a login, except the draft read of the demo shelter. Each request counts
+These endpoints need a login, except the draft read and the Share kit of the demo shelter. Each request counts
 two times: per address in the limit `<name>`, and per logged-in member (the email) in the limit
 `<name>_member`. The address count is higher, because members of more than one shelter can share
 one address. The demo shelter reads without login, so it counts only per address. A request that
@@ -36,6 +36,8 @@ upload is different, see below.
 | `campaign_write` | `POST …/campaigns/{id}/revisions` and `POST …/campaigns/{id}/updates` (one count for both) | 180 | 60 | 1 hour | The editor saves a revision only at Preview with a changed text. A shelter writes some updates in a day. |
 | `draft_start`    | `POST …/campaigns/{id}/draft` | 30 | 10 | 1 hour | Each start can add one AI draft job, and each Gemini call costs money. |
 | `draft_read`     | `GET …/campaigns/{id}/draft` | 360 | 120 | 1 hour | One editor visit reads the draft max about 7 times (30 s deadline, a 3 s wait and a 2 s pause). Each read can hold an API thread for 3 s. |
+| `share_kit`      | `GET …/campaigns/{id}/share-kit` | 360 | 120 | 1 hour | The same reads as a draft. Only the first call of a campaign adds a job. |
+| `share_kit_retry` | `GET …/campaigns/{id}/share-kit?retry=true` | 30 | 10 | 1 hour | Each try again can run a failed job again, and each run can call Gemini. |
 | `photo_upload`   | `POST …/campaigns/{id}/photos` (B-23) | 60 | 20 | 1 hour | Each upload decodes an image of up to 40 million pixels and adds a file to the bucket. A shelter adds some photos to a few campaigns in a day. |
 
 The cost of the AI drafts: each member can start up to 10 draft jobs in each fixed one-hour
