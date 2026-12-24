@@ -1,7 +1,7 @@
 /**
  * In the browser: each demo drawing or photo without its own visible Demo label. A card photo has the label in its
  * card-labels. The campaign hero image has the label directly above its card (B-131). A label of another photo, a
- * hidden label and a label that a parent cuts do not count.
+ * hidden label, a label without the text Demo and a label that a parent cuts do not count.
  */
 export function demoLabelFaults() {
   const cut = (element: Element) => {
@@ -25,7 +25,8 @@ export function demoLabelFaults() {
     if ((box.width <= 1 && box.height <= 1) || !/^\/(demo|photos)\//.test(name)) continue;
     const label = labelOf(image);
     const seen = label?.checkVisibility({ opacityProperty: true, visibilityProperty: true });
-    if (!label || !seen || label.getBoundingClientRect().height < 1 || cut(label)) faults.push(`${name} has no visible Demo label`);
+    const demo = label instanceof HTMLElement && label.innerText.trim() === "Demo";
+    if (!label || !seen || !demo || label.getBoundingClientRect().height < 1 || cut(label)) faults.push(`${name} has no visible Demo label`);
   }
   return faults;
 }
