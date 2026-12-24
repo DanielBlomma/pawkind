@@ -896,5 +896,28 @@
     "tooMany": "Too many changes in a short time. Wait a moment, then try again.",
     "unavailable": "The change was not saved because PawKind does not answer. Try again.",
     "personLimits": "Name and role: up to 80 characters each. Short text: up to 300 characters."
+  },
+  "ShareKit": {
+    "title": "Share kit: posts for social media",
+    "intro": "Copy a post and paste it on Facebook, Instagram or TikTok.",
+    "wait": "We are making the posts. This takes a few seconds.",
+    "error": "Sorry, we cannot show the posts now.",
+    "tryAgain": "Try again",
+    "language": {
+      "en": "In English",
+      "ms": "In Bahasa Melayu"
+    },
+    "languageName": {
+      "en": "English",
+      "ms": "Bahasa Melayu"
+    },
+    "network": {
+      "facebook": "Facebook",
+      "instagram": "Instagram",
+      "tiktok": "TikTok"
+    },
+    "copy": "Copy the {network} post",
+    "copied": "{network} post in {language} copied.",
+    "blocked": "Your browser did not let us copy. The {network} post in {language} is selected now. Copy it with the menu or the keyboard."
   }
 }

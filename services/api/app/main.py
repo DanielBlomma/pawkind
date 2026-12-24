@@ -17,6 +17,7 @@ from app.photos.routes import router as photos_router
 from app.provenance.routes import router as provenance_router
 from app.shelter_campaigns.drafts import router as shelter_drafts_router
 from app.shelter_campaigns.routes import router as shelter_campaigns_router
+from app.shelter_campaigns.share_kit import router as share_kit_router
 from app.shelter_pages.edit import router as shelter_page_router
 from app.shelter_pages.public import router as shelter_pages_router
 from app.shelter_pages.team import router as shelter_team_router
@@ -36,6 +37,7 @@ app.include_router(reports_router)
 app.include_router(shelters_router)
 app.include_router(shelter_campaigns_router)
 app.include_router(shelter_drafts_router)
+app.include_router(share_kit_router)
 app.include_router(photos_router)
 app.include_router(shelter_pages_router)
 app.include_router(shelter_page_router)

@@ -18,6 +18,7 @@ from tests.api.isolation_campaigns import CAMPAIGN_CHECKS
 from tests.api.isolation_pages import PAGE_CHECKS
 from tests.api.isolation_photos import PHOTO_CHECKS
 from tests.api.isolation_provenance import provenance_check
+from tests.api.isolation_share_kit import share_kit_check
 from tests.api.isolation_updates import updates_check
 from tests.api.login import client_of
 from tests.api.signup import new_shelter
@@ -106,4 +107,5 @@ ISOLATION_CHECKS: dict[str, Check] = {
     **PAGE_CHECKS,
     "POST /shelters/{shelter_id}/campaigns/{campaign_id}/updates": updates_check,
     "GET /shelters/{shelter_id}/campaigns/{campaign_id}/provenance": provenance_check,
+    "GET /shelters/{shelter_id}/campaigns/{campaign_id}/share-kit": share_kit_check,
 }

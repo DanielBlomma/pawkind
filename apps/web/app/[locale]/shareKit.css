@@ -1,0 +1,58 @@
+/*
+ * The Share kit of a published campaign on the shelter dashboard (B-139): a native details element with a line above,
+ * the posts of one language under one heading, and one Copy button for each post. Mobile first, one column.
+ */
+.share-kit {
+  margin-block-start: var(--pk-space-3);
+  padding-block-start: var(--pk-space-2);
+  border-block-start: var(--pk-border-width) solid var(--pk-color-border);
+}
+
+/* The summary keeps its open/close marker, and it is a target of 44 CSS px height or more. */
+.share-kit > summary {
+  min-height: var(--pk-min-target);
+  padding-block: var(--pk-space-2);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.share-kit h4 {
+  margin-block: var(--pk-space-3) var(--pk-space-1);
+  font-size: 1.125rem;
+}
+
+.share-kit-posts {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.share-kit-post {
+  margin-block-end: var(--pk-space-3);
+}
+
+/* The note of a copy is right below its Copy button. A scroll to the note keeps a small space below it. */
+.share-kit-post .share-kit-note {
+  margin-block: var(--pk-space-1) 0;
+  font-weight: 700;
+  scroll-margin-block: var(--pk-space-2);
+}
+
+.share-kit-post h5 {
+  margin-block: var(--pk-space-2) var(--pk-space-1);
+  font-family: var(--pk-font-mono);
+  font-size: 0.875rem;
+}
+
+/* The full post with its line breaks. One click selects all of it, so it is easy to copy by hand. */
+.share-kit-text {
+  padding-inline-start: var(--pk-space-2);
+  border-inline-start: var(--pk-border-width) solid var(--pk-color-border);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+:is(.share-kit-state, .share-kit-note):empty {
+  margin: 0;
+}

@@ -896,5 +896,28 @@
     "tooMany": "Terlalu banyak perubahan dalam masa singkat. Tunggu sebentar, kemudian cuba lagi.",
     "unavailable": "Perubahan tidak disimpan kerana PawKind tidak menjawab. Cuba lagi.",
     "personLimits": "Nama dan peranan: sehingga 80 aksara setiap satu. Teks pendek: sehingga 300 aksara."
+  },
+  "ShareKit": {
+    "title": "Kit kongsi: hantaran untuk media sosial",
+    "intro": "Salin satu hantaran dan tampalkannya di Facebook, Instagram atau TikTok.",
+    "wait": "Kami sedang menyediakan hantaran. Ini mengambil masa beberapa saat.",
+    "error": "Maaf, kami tidak dapat menunjukkan hantaran sekarang.",
+    "tryAgain": "Cuba lagi",
+    "language": {
+      "en": "Dalam bahasa Inggeris",
+      "ms": "Dalam Bahasa Melayu"
+    },
+    "languageName": {
+      "en": "bahasa Inggeris",
+      "ms": "Bahasa Melayu"
+    },
+    "network": {
+      "facebook": "Facebook",
+      "instagram": "Instagram",
+      "tiktok": "TikTok"
+    },
+    "copy": "Salin hantaran {network}",
+    "copied": "Hantaran {network} dalam {language} disalin.",
+    "blocked": "Pelayar anda tidak membenarkan salinan. Hantaran {network} dalam {language} kini dipilih. Salin dengan menu atau papan kekunci."
   }
 }
