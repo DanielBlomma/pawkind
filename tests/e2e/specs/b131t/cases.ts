@@ -11,6 +11,8 @@ export const cases: Record<string, Change> = {
   "the label has display none": (label) => (label.style.display = "none"),
   "the label has visibility hidden": (label) => (label.style.visibility = "hidden"),
   "the label has opacity 0": (label) => (label.style.opacity = "0"),
+  "the label has no text": (label) => (label.textContent = ""),
+  "the label has another text": (label) => (label.textContent = "Verified need"),
   "a parent cuts the label": (label) => {
     // The label stays directly before the card, with a height, but above the top of the wrapper that cuts it.
     const card = label.nextElementSibling as HTMLElement;
