@@ -112,6 +112,33 @@ is `data["draft"]`.
   `template`), `fallback` (null or the code), `prompt_version`, `model` (null when no model was
   called) and `tokens`.
 
+## The Share kit workflow (B-139)
+
+`workflows/share_kit/` has the workflow `share_kit` for one published campaign. Its input is
+`{"locale": "en" or "ms", "facts": {...}, "links": {"en": url, "ms": url}}`: the language of the
+shelter, the approved facts (`ShareFacts` of `services/api`: the animal name, the species, the care
+need and the target, never the evidence) and the campaign page in each language. Its output is `data["share_kit"]`: 6 post texts that the shelter copies and posts.
+
+- It uses the method of the draft workflow. The model only selects one id of the fixed templates
+  in `share_kit/templates.py` for each network (facebook, instagram, tiktok). Code fills the
+  template in en and ms with the facts as values. Thus a text has only the approved facts (#2132).
+- `share_kit/validate.py` accepts only `{"facebook": id, "instagram": id, "tiktok": id}` with a
+  known id of each network. Each other reply (a new fact, an extra or duplicate key, an unknown
+  id) gives the `standard` template of each network (`rejected`). A model error gives `failed`,
+  `timeout` or `unavailable`, as in the draft workflow.
+- It calls the same tool `draft_model` (the same Gemini client); it is the only tool on its
+  allowlist. Only the facts go to the model, as JSON data; the links do not go.
+- Each text has its campaign link with the source tag of its network (`?src=facebook`,
+  `?src=instagram`, `?src=tiktok`). The other query values and the fragment of the link stay.
+- Each item of `texts` has `network`, `locale`, `text`, `link`, `template`, `source` (`model` or
+  `template`) and `fallback` (null or the code). The texts in the language of the shelter come
+  first. The record also has `prompt_version`, `model` and `tokens`.
+- The kind, the node, the tries, the deadline (30 seconds) and the idempotency key are in
+  `services/api/app/shelter_campaigns/share_kit_contract.py`.
+- The API starts the job and reads its texts (`GET /shelters/{shelter_id}/campaigns/{campaign_id}/share-kit`,
+  see docs/authz.md). `?retry=true` puts a failed job back in the queue, in the same row: it keeps
+  `attempts` (the ownership token) and gives `MAX_ATTEMPTS` new tries.
+
 ## The campaign translation workflow (B-66)
 
 `workflows/translations/` has the workflow `campaign_translation`. The send of a campaign to the

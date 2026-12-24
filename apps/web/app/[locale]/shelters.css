@@ -3,6 +3,9 @@
 /* The cream look of Discover on the shelter pages (B-78). */
 @import "./shelterPage.css";
 
+/* The Share kit of a published campaign (B-139). */
+@import "./shareKit.css";
+
 .shelter-name {
   font-weight: 700;
 }

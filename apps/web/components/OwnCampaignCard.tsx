@@ -4,10 +4,12 @@ import { Link } from "../i18n/navigation";
 import type { OwnCampaign } from "../lib/ownCampaign";
 import { ownStatusKey } from "../lib/ownCampaignMap";
 import { ProvenanceLink } from "./provenance/ProvenanceLink";
+import { ShareKit } from "./shareKit/ShareKit";
 
 /**
  * One campaign of an approved own shelter in the API (B-22), with the title of its newest revision and its status in
- * words (#2126). Only a draft has "Edit draft". The API keeps no photo before B-23 (#2715), so the card has none.
+ * words (#2126). Only a draft has "Edit draft", and only a published campaign has the Share kit (B-139). The API keeps
+ * no photo before B-23 (#2715), so the card has none.
  */
 export function OwnCampaignCard({ campaign }: { campaign: OwnCampaign }) {
   const t = useTranslations();
@@ -29,6 +31,7 @@ export function OwnCampaignCard({ campaign }: { campaign: OwnCampaign }) {
         </Link>
       </p>
       <ProvenanceLink id={id} heading={headingId} />
+      {status === "published" && <ShareKit id={id} heading={headingId} />}
     </li>
   );
 }

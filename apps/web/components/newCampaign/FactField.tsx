@@ -25,7 +25,10 @@ export function FactField({ name, facts, setFacts, errors, ...props }: Props) {
       autoComplete="off"
       maxLength={name === "target" ? undefined : factMaxLength[name]}
       value={facts[name]}
-      onChange={(event) => setFacts({ ...facts, [name]: event.target.value })}
+      onChange={(event) => {
+        const value = event.target.value;
+        setFacts((current) => ({ ...current, [name]: value }));
+      }}
       error={errors[name]}
       {...props}
     />

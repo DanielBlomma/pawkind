@@ -17,7 +17,7 @@ export function EvidenceField({ facts, setFacts, errors }: FactsProps) {
       hint={t("evidenceHint")}
       error={errors.evidence}
       selected={kept}
-      onFile={(file) => setFacts({ ...facts, evidence: file })}
+      onFile={(file) => setFacts((current) => ({ ...current, evidence: file }))}
     />
   );
 }

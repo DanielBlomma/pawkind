@@ -7,9 +7,12 @@ import { FactField } from "./FactField";
 import { SpeciesField } from "./SpeciesField";
 import type { FactsProps, StepProps } from "./types";
 import { useFactErrors, useTargetLimits } from "./useFactErrors";
+import type { SuggestionState } from "./useSpeciesSuggestion";
+
+type Props = StepProps & FactsProps & { suggestion: SuggestionState };
 
 /** Step 2: the verified facts. The age is optional. */
-export function FactsStep({ facts, setFacts, errors, showErrors, goTo }: StepProps & FactsProps) {
+export function FactsStep({ facts, setFacts, errors, showErrors, goTo, suggestion }: Props) {
   const t = useTranslations("NewCampaign");
   const limits = useTargetLimits();
   const factErrors = useFactErrors();
@@ -27,7 +30,7 @@ export function FactsStep({ facts, setFacts, errors, showErrors, goTo }: StepPro
   return (
     <form onSubmit={onSubmit} noValidate className="pk-card">
       <FactField name="animalName" {...fields} />
-      <SpeciesField {...fields} />
+      <SpeciesField {...fields} suggestion={suggestion} />
       <FactField name="age" hint={t("ageHint")} {...fields} {...freeText} />
       <FactField name="careNeed" hint={t("careNeedHint")} {...fields} {...freeText} />
       <FactField name="target" hint={t("targetHint", limits)} inputMode="decimal" className="new-campaign-target" {...fields} />

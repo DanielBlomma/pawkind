@@ -135,14 +135,20 @@ jobs:
       # The API and the AI draft worker of services/workflows (start.sh), with the same database. Max 1 instance: the
       # worker has CPU only during a request of its own instance, so the draft requests must go to that instance.
       # API_MODEL_FLAGS has more than one word, thus it has no quotes.
+      # B-139: the Share kit links go to the web app (WEB_URL). The URL of a Cloud Run service does not change, so the
+      # API gets the URL of the web app of the last deploy. The first deploy has no web app yet: the step after the web
+      # deploy then adds WEB_URL.
       - if: steps.newest.outputs.deploy == 'true'
         name: Deploy the API and the worker
-        run: >-
-          gcloud run deploy pawkind-api --region "$REGION" --image "$API_IMAGE"
-          --service-account "$RUN_ACCOUNT" --allow-unauthenticated --min-instances 0 --max-instances 1
-          --set-cloudsql-instances "$SQL_CONNECTION"
-          --set-env-vars "$DB_ENV,MEDIA_STORAGE=gcs,MEDIA_BUCKET=$PROJECT_ID-media$API_MODEL_ENV" $API_MODEL_FLAGS
-          --set-secrets "$API_SM_REFS${PROOF_REF:+,$PROOF_REF}"
+        run: |
+          api_web_url=$(gcloud run services describe pawkind-web --region "$REGION" --format 'value(status.url)' 2>/dev/null || true)
+          echo "API_WEB_URL=$api_web_url" >> "$GITHUB_ENV"
+          # shellcheck disable=SC2086 # API_MODEL_FLAGS has more than one word.
+          gcloud run deploy pawkind-api --region "$REGION" --image "$API_IMAGE" \
+            --service-account "$RUN_ACCOUNT" --allow-unauthenticated --min-instances 0 --max-instances 1 \
+            --set-cloudsql-instances "$SQL_CONNECTION" \
+            --set-env-vars "$DB_ENV,MEDIA_STORAGE=gcs,MEDIA_BUCKET=$PROJECT_ID-media$API_MODEL_ENV${api_web_url:+,WEB_URL=$api_web_url}" $API_MODEL_FLAGS \
+            --set-secrets "$API_SM_REFS${PROOF_REF:+,$PROOF_REF}"
       - if: steps.newest.outputs.deploy == 'true'
         name: Deploy the web app
         run: |
@@ -156,6 +162,10 @@ jobs:
           web_url=$(gcloud run services describe pawkind-web --region "$REGION" --format 'value(status.url)')
           echo "API_URL=$api_url" >> "$GITHUB_ENV"
           echo "WEB_URL=$web_url" >> "$GITHUB_ENV"
+          # B-139: only when the API did not get this URL (the first deploy, or a new URL of the web app).
+          if [ "$web_url" != "$API_WEB_URL" ]; then
+            gcloud run services update pawkind-api --region "$REGION" --update-env-vars "WEB_URL=$web_url"
+          fi
       - if: steps.newest.outputs.deploy == 'true'
         name: Smoke check
         run: |
