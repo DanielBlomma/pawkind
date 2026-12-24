@@ -3,6 +3,7 @@ import { expect, type Page } from "@playwright/test";
 import { photo } from "../../b12t";
 import { fillFacts } from "../../b12t-flow";
 import { texts } from "../../b19/login";
+import { sendButton } from "../../b22/send";
 import { editorId } from "../../b22t/editor";
 import type { Facts } from "../expected";
 
@@ -25,11 +26,9 @@ export async function newDraft(page: Page) {
   return editorId(page, "ms");
 }
 
-/** In the editor of the draft: Preview, then "Approve and publish". The campaign is in review. */
+/** In the editor of the draft: Preview, then "Send to the moderator" (B-66). The campaign is in review. */
 export async function toReview(page: Page) {
-  const t = texts.ms.DraftEditor;
-  const main = page.getByRole("main");
-  await main.getByRole("button", { name: t.preview }).click();
-  await main.getByRole("button", { name: t.approve }).click();
+  await page.getByRole("main").getByRole("button", { name: texts.ms.DraftEditor.preview }).click();
+  await (await sendButton(page, "ms")).click();
   await expect(page).toHaveURL("/ms/shelters");
 }
