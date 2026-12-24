@@ -21,17 +21,17 @@ const marked = (page: string, key: string) => ({
 });
 
 /**
- * The rewrites to the 404 page (next.config.ts), in afterFiles: an unknown campaign id, also for /donate and the
- * other steps, a shelter with no public page (B-75), a first segment that is not a locale (for example /unknown.txt)
- * and an /api path with no route handler. Without them, the locale layout throws notFound() and the server HTML has
- * no lang and no text. Next.js matches the dynamic pages and route handlers after afterFiles, so /api/help does not
- * become the page help of the locale "api", and the rules let the paths of the handlers through.
+ * The rewrites to the 404 page (next.config.ts), in afterFiles: an unknown campaign id (also /donate and the other
+ * steps), a shelter with no public page (B-75), a first segment that is not a locale (for example /unknown.txt), the
+ * bare /api and each /api path with no route handler. Without them, the locale layout throws notFound() and the HTML
+ * has no lang. Next.js matches app/[locale] after afterFiles, so /api and /api/help never get the locale "api".
  */
 export const notFoundRewrites = {
   afterFiles: [
     marked("campaigns", campaignNotFoundHeader),
     marked("shelter", shelterNotFoundHeader),
     { source: `/:locale((?!(?:${locales}|api)(?:/|$))[^/]+)/:path*`, destination: "/_not-found" },
+    { source: "/api", destination: "/_not-found" },
     { source: `/api/:path((?!(?:${apiHandlers})).+)`, destination: "/_not-found" },
   ],
 };
