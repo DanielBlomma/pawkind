@@ -70,3 +70,29 @@ adoption data"). The model gives the probability of cat from the DINOv2 small em
 photo (`cat_probability` in `ml/notebooks/species_model.py`). The SHA-256 in the manifest
 identifies the file of the run that gave the metrics. `meets_goal` in the manifest tells if the
 test accuracy is at least `goal_accuracy` (0.95).
+
+The API suggests cat or dog for a photo with this model (`services/api/app/species`). It needs two
+files that are not in git and not in the API image: the weights file of the manifest and the
+pretrained DINOv2 small ONNX file (`pretrained` in the manifest; notebook 06 downloads it to
+`ml/data/pretrained/dinov2-small.onnx`). When the API starts, it reads the manifest, checks the
+SHA-256 of the weights file against `sha256` and of the ONNX file against `pretrained.sha256`, and
+checks the `version` of the weights file. It uses the model only when all three agree. Else it
+logs one message and suggests no type. A photo that the API cannot read also gives no suggestion.
+The API has a copy of `ml/notebooks/species_predict.py` (the resize, the crop, the normalization,
+the embedding and `cat_probability`); an API test keeps the two files the same.
+
+A deploy gives the two files to the API with three settings:
+
+| Setting                 | Default                                          |
+| ----------------------- | ------------------------------------------------ |
+| `SPECIES_MANIFEST_PATH` | `species-manifest.json` in this folder           |
+| `SPECIES_MODEL_PATH`    | the `file` of the manifest, next to the manifest |
+| `SPECIES_ONNX_PATH`     | `dinov2-small.onnx`, next to the manifest        |
+
+Put the manifest, the weights file and the ONNX file in one read-only folder of the API, for
+example a private bucket that the API mounts, as for the adoption model (`docs/deploy.md`, step
+12). Then set the three settings to the paths in that folder. On a developer computer, copy the
+weights file into this folder, and set `SPECIES_ONNX_PATH` to the absolute path of
+`ml/data/pretrained/dinov2-small.onnx`.
+The staging deploy (`infra/adoption-model.sh`) gives only the adoption model now, thus staging
+suggests no type until a deploy step gives the two files.

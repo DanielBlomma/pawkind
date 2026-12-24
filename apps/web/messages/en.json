@@ -325,6 +325,8 @@
     "selectedFile": "We keep your file: {name}. Choose a file only to change it.",
     "animalNameLabel": "Name of the animal",
     "speciesLegend": "Type of animal",
+    "speciesSuggested": "Suggested from the photo, change it if it is wrong",
+    "speciesSuggestedAnnounce": "Type of animal: {species}. Suggested from the photo, change it if it is wrong.",
     "species": {
       "cat": "Cat",
       "dog": "Dog",

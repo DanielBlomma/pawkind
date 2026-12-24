@@ -20,6 +20,7 @@ from sklearn.preprocessing import StandardScaler
 from adoption_model import accuracy, bootstrap_draws
 from baselines import CUTS, SEED, SETS
 from photo_model import PRETRAINED, embed, sha256_of
+from species_predict import cat_probability  # noqa: F401 (notebook 06 imports it from here)
 
 MODEL_VERSION = "1.0.0"
 MODEL_FILE = f"species-logreg-{MODEL_VERSION}.weights.json"
@@ -156,12 +157,6 @@ def save_model(model: Pipeline, folder: Path) -> Path:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(weights, sort_keys=True) + "\n", encoding="utf-8")
     return path
-
-
-def cat_probability(weights: dict, x: np.ndarray) -> np.ndarray:
-    """The probability of cat for each embedding, from the weights of the model file."""
-    z = (np.asarray(x, dtype=float) - np.array(weights["mean"])) / np.array(weights["scale"])
-    return 1 / (1 + np.exp(-(z @ np.array(weights["coef"]) + weights["intercept"])))
 
 
 def write_manifest(folder: Path, model_path: Path, metrics: dict, facts: dict) -> Path:

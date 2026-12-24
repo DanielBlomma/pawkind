@@ -3,7 +3,8 @@
 #   docker build --build-context workflows=services/workflows -t pawkind-api services/api
 # Run time settings: DATABASE_URL and PORT (Cloud Run gives it; default 8080). The worker uses the
 # same database. It calls the model only when its model key is set. Optional:
-# ADOPTION_MANIFEST_PATH and ADOPTION_MODEL_PATH (ml/models/README.md). The image has no model.
+# ADOPTION_MANIFEST_PATH and ADOPTION_MODEL_PATH, and SPECIES_MANIFEST_PATH, SPECIES_MODEL_PATH and
+# SPECIES_ONNX_PATH (ml/models/README.md). The image has no model.
 # Migrations and demo fixtures: run ./migrate-and-seed.sh in the image (README, "Container images").
 
 FROM python:3.12-slim

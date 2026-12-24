@@ -1,3 +1,5 @@
+import type { Dispatch, SetStateAction } from "react";
+
 import type { FactsInput } from "../../lib/newCampaign";
 
 /** The errors of one step: the field id (without "nc-") and the text, in the sequence of the fields. */
@@ -21,6 +23,7 @@ export interface StepProps {
 /** What a field of step 2 gets from the form. */
 export interface FactsProps {
   facts: FactsInput;
-  setFacts: (facts: FactsInput) => void;
+  /** A field changes only its own fact in the latest facts, so that a suggestion at the same time stays (B-144). */
+  setFacts: Dispatch<SetStateAction<FactsInput>>;
   errors: Errors;
 }

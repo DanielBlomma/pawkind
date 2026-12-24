@@ -325,6 +325,8 @@
     "selectedFile": "Kami simpan fail anda: {name}. Pilih fail hanya untuk menukarnya.",
     "animalNameLabel": "Nama haiwan",
     "speciesLegend": "Jenis haiwan",
+    "speciesSuggested": "Dicadangkan daripada foto, tukar jika salah",
+    "speciesSuggestedAnnounce": "Jenis haiwan: {species}. Dicadangkan daripada foto, tukar jika salah.",
     "species": {
       "cat": "Kucing",
       "dog": "Anjing",
