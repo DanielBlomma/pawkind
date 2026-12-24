@@ -13,6 +13,7 @@ export function scanStates(states: State[]) {
     for (const locale of locales) {
       for (const state of states) {
         test(`/${locale}${state.path}, ${state.name}: no critical or serious axe issue (${mode.name})`, async ({ page }) => {
+          if (state.user) await state.user(page);
           await saveSettings(page, mode.storage);
           if (!state.emptyTab) await prepare(page);
           await page.goto(`/${locale}${state.path}`);
