@@ -6,7 +6,7 @@ ProgressUpdate (B-32), and adds one AuditEvent.
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
-from sqlalchemy import func, select
+from sqlalchemy import exists, func, select
 from sqlalchemy.orm import Session
 
 from app.auth.accounts import new_slug
@@ -16,11 +16,12 @@ from app.db.models import (
     Campaign,
     CampaignRevision,
     Evidence,
+    MediaAsset,
     Member,
     ProgressUpdate,
     Shelter,
 )
-from app.shelter_campaigns.schemas import NewCampaignIn, Parts, StoredFacts, UpdateIn
+from app.shelter_campaigns.schemas import Needed, NewCampaignIn, Parts, StoredFacts, UpdateIn
 from app.shelter_campaigns.template import make_draft
 
 
@@ -109,6 +110,7 @@ def create(session: Session, member: Member, body: NewCampaignIn) -> Campaign:
         name={},
         target_amount=facts.target,
         photo_sha256=body.photo_sha256,
+        locale=body.locale,
     )
     session.add(campaign)
     session.flush()
@@ -128,6 +130,21 @@ def create(session: Session, member: Member, body: NewCampaignIn) -> Campaign:
         edited = content(body.locale, facts, body.parts)
         add_revision(session, member, campaign, edited, "campaign.edit")
     return campaign
+
+
+def missing(session: Session, campaign: Campaign, revision: CampaignRevision) -> list[Needed]:
+    """The parts that a campaign needs before it goes to the moderator (B-66): the story, the place
+    of the shelter and one photo. Empty when the campaign is complete.
+    """
+    place = session.scalar(select(Shelter.location).where(Shelter.id == campaign.shelter_id))
+    photo = session.scalar(select(exists().where(MediaAsset.campaign_id == campaign.id)))
+    story = revision.content["parts"].get("story")
+    found: dict[Needed, bool] = {
+        "story": bool(story),
+        "place": place is not None,
+        "photo": bool(photo),
+    }
+    return [part for part, present in found.items() if not present]
 
 
 def content(locale: str, facts: StoredFacts, parts: Parts) -> dict[str, Any]:

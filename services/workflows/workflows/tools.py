@@ -21,7 +21,10 @@ def word_count(args: dict[str, Any]) -> dict[str, Any]:
 
 
 # All the tools of the worker. A workflow can call only the names on its allowlist.
-TOOLS: Mapping[str, Tool] = MappingProxyType({"word_count": word_count, "draft_model": draft_model})
+# The translation (B-66) uses the model client of the draft, with its own name.
+TOOLS: Mapping[str, Tool] = MappingProxyType(
+    {"word_count": word_count, "draft_model": draft_model, "translation_model": draft_model}
+)
 
 
 @dataclass

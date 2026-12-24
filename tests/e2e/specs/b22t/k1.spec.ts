@@ -7,8 +7,9 @@ import { expectEvents, expectNewest } from "./audit";
 import { editorId, newTitle, previewStory } from "./editor";
 import { loggedInMember, makeCampaign } from "./flow";
 import { pictures } from "./picture";
+import { sendButton } from "../b22/send";
 
-/** B-22 criteria 1 and 2: make, edit twice and publish, with an audit event each. */
+/** B-22 criteria 1 and 2: make, edit twice and send, with audit events. */
 for (const locale of locales) {
   test(`${locale}: make, edit, publish; In review after a reload`, async ({ page }) => {
     const t = texts[locale];
@@ -34,7 +35,7 @@ for (const locale of locales) {
     expectEvents(id, events, email, at);
 
     at = Date.now();
-    await main.getByRole("button", { name: t.DraftEditor.approve }).click();
+    await (await sendButton(page, locale)).click();
     await expect(page).toHaveURL(`/${locale}/shelters`);
     await expect(cardOf(page, title)).toContainText(t.Shelter.status.inReview);
     expectEvents(id, events.concat([["campaign.publish", 3]]), email, at);

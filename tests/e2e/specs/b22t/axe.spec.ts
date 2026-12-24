@@ -5,6 +5,7 @@ import { locales, texts } from "../b19/login";
 import { axeInEachTheme } from "../b62/axe";
 import { editorId, previewStory } from "./editor";
 import { facts, loggedInMember, makeCampaign } from "./flow";
+import { sendButton } from "../b22/send";
 
 /** B-22 with #2126: the pages of an approved own shelter pass axe in each theme, in en and ms. */
 for (const locale of locales) {
@@ -18,8 +19,9 @@ for (const locale of locales) {
     await axeInEachTheme(page);
     await previewStory(page, "Kiki needs help.", locale);
     await expect(main.getByRole("article")).toBeVisible();
+    await sendButton(page, locale);
     await axeInEachTheme(page);
-    await main.getByRole("button", { name: t.DraftEditor.approve }).click();
+    await main.getByRole("button", { name: t.DraftEditor.send }).click();
     await expect(page).toHaveURL(`/${locale}/shelters`);
     await expect(main.getByText(t.Shelter.status.inReview)).toBeVisible();
     await axeInEachTheme(page);

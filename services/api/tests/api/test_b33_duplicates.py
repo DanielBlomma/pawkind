@@ -10,7 +10,7 @@ from sqlalchemy import Engine, text
 
 from tests.api.malicious import diff, snapshot
 from tests.api.moderation import REASON, moderator_of
-from tests.api.shelter_campaigns import FACTS, PARTS, SHELTER, member, path, status_of
+from tests.api.shelter_campaigns import FACTS, PARTS, SHELTER, add_photo, member, path, status_of
 from tests.api.test_contract import assert_agrees_with_the_schema
 
 OTHER = "paws-haven-kl"  # Another approved seed shelter.
@@ -32,6 +32,7 @@ def to_review(staff: TestClient, shelter: str, story: str, photo: str | None = N
     made = staff.post(f"/shelters/{shelter}/campaigns", json=body)
     assert made.status_code == 201, made.text
     slug = made.json()["id"]
+    add_photo(staff, slug, shelter)
     published = staff.post(path(slug, shelter, "/publish"), json={"revision": 2})
     assert published.status_code == 200, published.text
     return str(slug)

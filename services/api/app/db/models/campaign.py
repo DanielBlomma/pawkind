@@ -15,6 +15,7 @@ from app.db.types import LocalText, Money
 CAMPAIGN_STATUSES = ("draft", "in_review", "published", "rejected")
 STATUS_CHECK = "status IN ('draft', 'in_review', 'published', 'rejected')"
 PHOTO_CHECK = "photo_sha256 ~ '^[0-9a-f]{64}$'"
+LOCALE_CHECK = "locale IN ('en', 'ms')"
 
 
 class Campaign(TenantRecord):
@@ -24,6 +25,7 @@ class Campaign(TenantRecord):
     __table_args__ = (
         CheckConstraint(STATUS_CHECK, name="status_is_known"),
         CheckConstraint(PHOTO_CHECK, name="photo_sha256_is_hex"),
+        CheckConstraint(LOCALE_CHECK, name="locale_is_known"),
     )
 
     animal_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("animals.id"))
@@ -40,6 +42,10 @@ class Campaign(TenantRecord):
     # The SHA-256 of the photo file of step 1, never the photo (#2715). The moderator sees a
     # campaign with the same hash as a possible duplicate (B-33).
     photo_sha256: Mapped[str | None] = mapped_column(String(64), index=True)
+    # The language of the story of an editor campaign (B-66): the shelter writes in en or ms, and
+    # name, purpose and story keep that text. The text in the other language is a translation
+    # (task 2). Null for a seed campaign, which has its text in each language.
+    locale: Mapped[str | None] = mapped_column(String(2))
 
     # The raised amount is always the sum of the simulated donations of the campaign (B-21).
     @declared_attr

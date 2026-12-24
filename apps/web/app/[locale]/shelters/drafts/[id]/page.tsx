@@ -7,7 +7,7 @@ import { DraftEditorPage } from "../../../../../components/draftEditor/DraftEdit
 import { OwnDraft } from "../../../../../components/draftEditor/OwnDraft";
 import { redirect } from "../../../../../i18n/navigation";
 import { dashboardOf, type SearchParams } from "../../../../../lib/dashboardOf";
-import { fetchOwnCampaign } from "../../../../../lib/ownCampaignApi";
+import { fetchOwnCampaign, fetchOwnPhoto } from "../../../../../lib/ownCampaignApi";
 
 interface Props {
   params: Promise<{ locale: string; id: string }>;
@@ -33,7 +33,11 @@ export default async function DraftEditorRoute({ params, searchParams }: Props) 
     <Page className="shelter-page">
       <DashboardProvider value={dashboard}>
         {dashboard.api ? (
-          <OwnDraft id={id} found={await fetchOwnCampaign(dashboard.shelterId, id)} />
+          <OwnDraft
+            id={id}
+            found={await fetchOwnCampaign(dashboard.shelterId, id)}
+            photo={await fetchOwnPhoto(dashboard.shelterId, id)}
+          />
         ) : (
           <DraftEditorPage id={id} />
         )}

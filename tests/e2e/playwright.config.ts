@@ -4,7 +4,7 @@ import { baseURL, webServers } from "./webServers";
 
 const use = { ...devices["Desktop Chrome"] };
 // The specs that add, delete or change the demo data. One at a time, also with --no-deps (README).
-const donations = /specs\/(donate\/.*\.spec\.ts|b9\/.*\.spec\.ts|b52t\/k2-seed\.spec\.ts|(b20t|b26|b31t|b32|b32t|b53t|b61t|b78|b83t|b84t|b72|b33|b118t|b124t|b75|b75t|b115t|b116t)\/db\/.*\.spec\.ts)$/;
+const donations = /specs\/(donate\/.*\.spec\.ts|b9\/.*\.spec\.ts|b52t\/k2-seed\.spec\.ts|(b20t|b26|b31t|b32|b32t|b53t|b61t|b78|b83t|b84t|b72|b33|b118t|b124t|b75|b75t|b115t|b116t|b66|b66t)\/db\/.*\.spec\.ts)$/;
 
 export default defineConfig({
   testDir: "./specs",
@@ -18,7 +18,9 @@ export default defineConfig({
   globalTeardown: "./specs/donate/reset.ts",
   projects: [
     { name: "chromium", use, testIgnore: donations },
-    { name: "donations", use, testMatch: donations, workers: 1, dependencies: ["chromium"] },
+    // B-66: the campaigns that the chromium specs sent or approved leave the queue and Discover before the donations specs.
+    { name: "public-reset", use, testMatch: /specs\/donate\/public-reset\.setup\.ts$/, dependencies: ["chromium"] },
+    { name: "donations", use, testMatch: donations, workers: 1, dependencies: ["public-reset"] },
   ],
   webServer: webServers,
 });

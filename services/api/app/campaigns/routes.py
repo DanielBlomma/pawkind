@@ -36,7 +36,10 @@ def list_campaigns(
     cards = []
     for row in queries.published_cards(session, species, location, cause):
         campaign, animal, shelter, _ = row
-        texts = [campaign.name[locale], (campaign.purpose or {})[locale], animal.name, shelter.name]
+        name, purpose = (
+            queries.both(text or {})[locale] for text in (campaign.name, campaign.purpose)
+        )
+        texts = [name, purpose, animal.name, shelter.name]
         if matches(q, texts):
             cards.append(CampaignCard.model_validate(queries.card_fields(row)))
     return cards

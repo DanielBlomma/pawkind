@@ -58,6 +58,7 @@ def member_me(session: Session, member: Member, shelter: Shelter) -> Me:
         role="shelter_member",
         shelter_id=shelter.slug,
         shelter_name=shelter.name,
+        shelter_place=shelter.location,
         shelter_status=shelter.review_status,  # type: ignore[arg-type]
         shelter_reason=rejection_reason(session, shelter),
     )
@@ -70,6 +71,7 @@ def other_me(account: Moderator | Donor) -> Me:
         role="moderator" if isinstance(account, Moderator) else "donor",
         shelter_id=None,
         shelter_name=None,
+        shelter_place=None,
         shelter_status=None,
         shelter_reason=None,
     )

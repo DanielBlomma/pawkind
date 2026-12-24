@@ -12,14 +12,17 @@ from app.events import record
 from app.main import app
 from app.photos.storage import LocalStorage, get_storage
 from app.seed import seed
-from app.shelter_campaigns import drafts
+from app.shelter_campaigns import drafts, translations
 from tests.api.visits import SALT
 
 
 @pytest.fixture(autouse=True)
-def no_draft_wait(monkeypatch: pytest.MonkeyPatch) -> None:
-    """No worker runs in the API tests, so a draft request does not wait (B-81)."""
+def no_job_wait(monkeypatch: pytest.MonkeyPatch) -> None:
+    """No worker runs in the API tests, so a draft request, a send and the queue do not wait for a
+    job (B-81).
+    """
     monkeypatch.setattr(drafts, "WAIT_SECONDS", 0.0)
+    monkeypatch.setattr(translations, "WAIT_SECONDS", 0.0)
 
 
 @pytest.fixture(autouse=True)

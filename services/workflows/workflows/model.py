@@ -6,6 +6,8 @@ from dataclasses import dataclass
 from datetime import timedelta
 from typing import Any
 
+from sqlalchemy import Connection
+
 from workflows.tools import Toolbox
 
 # The durable state of a job. It must be JSON, because it goes into workflow_runs.data.
@@ -34,6 +36,10 @@ class Node:
     name: str
     step: Callable[[Job, Toolbox], Data]
     next: str | None
+    # Optional: save the result of the step in another table. It runs in the transaction of the
+    # checkpoint, only while the worker has the lease and before the deadline. When it raises, the
+    # transaction rolls back (no checkpoint and no save), and the try fails.
+    save: Callable[[Connection, Job], None] | None = None
 
 
 @dataclass(frozen=True)

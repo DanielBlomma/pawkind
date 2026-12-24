@@ -2,6 +2,7 @@ import type { Locale } from "../i18n/routing";
 import { formatDate, malaysiaDate } from "./date";
 import type { Duplicate } from "./duplicate";
 import type { FlaggedSession } from "./flagged";
+import type { Translated } from "./translationState";
 
 /** The review queue of GET /moderation/queue (B-26). Each list is oldest first. Times are ISO strings. */
 export type LocalText = Record<string, string> | null;
@@ -10,7 +11,7 @@ export type QueueShelter = { id: string; name: string; email: string | null; sig
 export type Evidence = { uri: string; content_type: string; created_at: string };
 /** The text of a report is untrusted (#2135): show it only as plain text. */
 export type Report = { reason: ReportReason; note: string | null; created_at: string };
-export type QueueCampaign = {
+export type QueueCampaign = Translated & {
   id: string;
   status: string;
   name: Record<string, string>;

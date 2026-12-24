@@ -9,7 +9,7 @@ from sqlalchemy import Engine, select
 from sqlalchemy.orm import Session
 
 from app.db.models import AuditEvent, CampaignRevision, Member
-from tests.api.shelter_campaigns import PARTS, create, edit, member, path, publish
+from tests.api.shelter_campaigns import PARTS, add_photo, create, edit, member, path, publish
 
 
 def events(engine: Engine) -> list[tuple[str, str, int, datetime]]:
@@ -31,6 +31,7 @@ def test_each_edit_and_publish_has_an_audit_event(client: TestClient, engine: En
     campaign = create(staff)["id"]
     assert edit(staff, campaign).status_code == 201
     second = edit(staff, campaign).json()
+    add_photo(staff, campaign)
     published = publish(staff, campaign, 3)
 
     assert second["revision"] == {**second["revision"], "number": 3, "parts": PARTS}

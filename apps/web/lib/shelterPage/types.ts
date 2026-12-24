@@ -1,4 +1,5 @@
-import type { ApiCampaign, CardCampaign } from "../publicCampaign";
+import type { ApiCampaign } from "../apiCampaignView";
+import type { CardCampaign } from "../publicCampaign";
 
 /** A person of the team (services/api app/shelter_pages/schemas.py PersonOut). */
 export interface Person {

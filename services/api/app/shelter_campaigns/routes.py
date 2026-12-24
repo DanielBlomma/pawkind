@@ -8,6 +8,7 @@ a campaign (#2715). Each change is one transaction with its AuditEvent.
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
 
 from app import rate_limit
@@ -15,9 +16,11 @@ from app.auth.scope import CurrentMe, ShelterScope
 from app.campaigns.schemas import ErrorOut
 from app.db.models import Campaign, CampaignRevision, Member
 from app.db.session import get_session
-from app.shelter_campaigns import queries
+from app.shelter_campaigns import queries, translations
 from app.shelter_campaigns.schemas import (
     EditIn,
+    IncompleteOut,
+    InvalidOut,
     NewCampaignIn,
     Parts,
     PublishIn,
@@ -48,6 +51,15 @@ UPDATE: Responses = {
     **LIMITED,
     409: {"model": ErrorOut, "description": "The campaign is not published."},
     422: {"description": "No approval (approved is not true), or the text is not valid."},
+}
+
+
+SEND: Responses = {
+    **WRITE,
+    422: {
+        "model": IncompleteOut | InvalidOut,
+        "description": "The campaign is not complete (missing), or the body is not valid.",
+    },
 }
 
 
@@ -148,22 +160,31 @@ def edit_campaign(
     return result
 
 
-@router.post("/{campaign_id}/publish", responses=WRITE)
+@router.post("/{campaign_id}/publish", response_model=ShelterCampaign, responses=SEND)
 def publish_campaign(
     shelter: ShelterScope, member: Writer, campaign_id: str, body: PublishIn, session: SessionDep
-) -> ShelterCampaign:
-    """Approve and publish the newest revision: the campaign goes to the review of the moderator."""
+) -> ShelterCampaign | JSONResponse:
+    """Approve and publish the newest revision: the campaign goes to the review of the moderator.
+    A campaign without its story, the place of the shelter or a photo stays a draft (B-66).
+    """
     campaign = found(session, shelter, campaign_id, lock=True)
     last = queries.newest(session, campaign)
     if last is None or campaign.status != "draft":
         raise HTTPException(status_code=409, detail="Only a draft can be published")
     if body.revision != last.number:
         raise HTTPException(status_code=409, detail="Not the newest revision")
+    missing = queries.missing(session, campaign, last)
+    if missing:
+        refusal = IncompleteOut(detail="Campaign incomplete", missing=missing)
+        return JSONResponse(status_code=422, content=refusal.model_dump())
     campaign.status = "in_review"
     queries.audit(session, member, "campaign.publish", last)
+    translations.start(session, campaign, last)
     session.flush()
     result = out(campaign, last)
     session.commit()
+    # The worker on Cloud Run gets CPU time for the translation during this wait (B-81).
+    translations.wait_for(session, campaign)
     return result
 
 
