@@ -10,6 +10,7 @@ const member = (shelter: string, status: Account["shelter_status"] = "approved")
   shelter_name: shelter,
   shelter_status: status,
   shelter_reason: null,
+  shelter_place: null,
 });
 const donor: Account = { ...member("x"), role: "donor", shelter_id: null, shelter_status: null };
 
