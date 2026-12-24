@@ -94,13 +94,24 @@ def png(colour: tuple[int, int, int]) -> bytes:
     return data.getvalue()
 
 
-@pytest.mark.parametrize(
-    ("intact", "cut"),
-    [(photo(RED), len(photo(RED)) // 2), (png(RED), 1), (png(RED), 12), (png(RED), 100)],
-)
+RED_PNG = png(RED)
+END = RED_PNG[-12:]  # The IEND chunk.
+BAD_END = END[:-1] + b"\x00"  # An IEND chunk with a wrong CRC.
+BROKEN = {
+    "a JPEG cut in half": photo(RED)[: len(photo(RED)) // 2],
+    "a PNG without its last byte": RED_PNG[:-1],
+    "a PNG without its IEND": RED_PNG[:-12],
+    "a PNG without its last 100 bytes": RED_PNG[:-100],
+    "a PNG with a second IEND": RED_PNG + END,
+    "a PNG with a bad IEND and a second IEND": RED_PNG[:-12] + BAD_END + END,
+}
+
+
+@pytest.mark.parametrize("case", sorted(BROKEN))
 def test_a_broken_photo_gives_no_suggestion(
-    client: TestClient, model: species.Model, intact: bytes, cut: int
+    client: TestClient, model: species.Model, case: str
 ) -> None:
-    assert ask(client, intact).json()["suggestion"]["species"] == "cat"
-    response = ask(client, intact[:-cut])
+    assert ask(client, photo(RED)).json()["suggestion"]["species"] == "cat"
+    assert ask(client, RED_PNG).json()["suggestion"]["species"] == "cat"
+    response = ask(client, BROKEN[case])
     assert (response.status_code, response.json()) == (200, NONE)

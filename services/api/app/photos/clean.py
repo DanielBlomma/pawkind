@@ -32,13 +32,13 @@ def read_limited(file: BinaryIO) -> bytes:
     return data
 
 
-def header(data: bytes) -> Image.Image:
+def header(stream: BinaryIO) -> Image.Image:
     """The image with only its header read: a permitted type and size, but no decoded pixels.
 
     Each fault gives the error of its cause.
     """
     try:
-        image = Image.open(io.BytesIO(data))
+        image = Image.open(stream)
     except Image.DecompressionBombError:
         raise HTTPException(status_code=413, detail=TOO_MANY_PIXELS) from None
     except (UnidentifiedImageError, OSError, ValueError, SyntaxError):
@@ -52,7 +52,7 @@ def header(data: bytes) -> Image.Image:
 
 def opened(data: bytes) -> Image.Image:
     """The decoded image. Each fault gives the error of its cause."""
-    image = header(data)
+    image = header(io.BytesIO(data))
     try:
         image.load()
     except (OSError, ValueError, SyntaxError):

@@ -4,6 +4,7 @@ No login, because the demo shelter has none. The API keeps no photo and writes n
 rate limit (B-33) counts the request.
 """
 
+import io
 from typing import Any, Literal
 
 from fastapi import APIRouter, Request, UploadFile
@@ -35,18 +36,20 @@ class PhotoInvalidOut(BaseModel):
 
 
 def broken_png(data: bytes) -> bool:
-    """True for a PNG with a bad chunk or no IEND at the end: Pillow can decode a cut PNG.
+    """True for a PNG with a bad chunk, or when its first IEND is not the end: Pillow can decode a
+    cut PNG, and it stops at the first IEND.
 
     header() first gives 413, 415 or 422 for a file of the wrong size or type.
     """
-    image = header(data)
+    stream = io.BytesIO(data)
+    image = header(stream)
     if image.format != "PNG":
         return False
     try:
-        image.verify()
+        image.verify()  # It stops after the type of the first IEND, before its 4 CRC bytes.
     except (OSError, ValueError, SyntaxError):
         return True
-    return not data.endswith(PNG_END)
+    return stream.tell() + 4 != len(data) or not data.endswith(PNG_END)
 
 
 @router.post(
