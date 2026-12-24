@@ -22,7 +22,7 @@ test("K1 the photo tips table lists each test photo, its faults and its tips", (
   }
   const old = rows("The old tips for each photo");
   expect(old.map((row) => row[0])).toEqual(numbers);
-  for (const row of old) expect(row.slice(1, 4).every(Boolean)).toBe(true);
+  for (const row of old) expect([row.length, row.slice(1).every(Boolean)]).toEqual([4, true]);
   const tips = rows("The new tips");
   expect(tips.map((row) => row[0])).toEqual([...photoTips]);
   const covered = new Set<string>();

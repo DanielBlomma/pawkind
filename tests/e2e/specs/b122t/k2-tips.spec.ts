@@ -14,12 +14,13 @@ for (const locale of locales) {
       const t = texts[locale];
       await page.goto(`/${locale}/shelters/new`);
       await select(page, locale, tablePhoto(file));
-      await acceptPhoto(page, locale);
+      const src = await acceptPhoto(page, locale);
       await toEditor(page, locale, "Bobo", species);
       await expect(page.locator("html")).toHaveAttribute("lang", locale);
       const region = tipsRegion(page, locale);
       const photo = region.getByRole("img", { name: t.NewCampaign.photoAlt.replace("{animal}", "Bobo") });
       await expectSeen(photo);
+      await expect(photo).toHaveAttribute("src", src!);
       expect(await photo.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(640);
       await expectSeen(region.getByText(t.DraftEditor.suggestion, { exact: true }));
       const items = region.getByRole("listitem");

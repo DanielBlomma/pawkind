@@ -8,13 +8,17 @@ export async function select(page: Page, locale: Loc, file: Upload) {
   await page.getByRole("main").getByLabel(texts[locale].NewCampaign.photoLabel).setInputFiles(file);
 }
 
-/** Step 1 shows the preview of the photo and no error, and Continue opens step 2. */
+/** Step 1 shows the preview of the photo and no error, and Continue opens step 2. It gives the src of the preview. */
 export async function acceptPhoto(page: Page, locale: Loc) {
   const [t, main] = [texts[locale].NewCampaign, page.getByRole("main")];
-  await expectSeen(main.getByRole("img", { name: t.photoPreview }));
+  const preview = main.getByRole("img", { name: t.photoPreview });
+  await expectSeen(preview);
   await expect(main.getByText(t.errors.photoType)).toHaveCount(0);
+  const src = await preview.getAttribute("src");
+  expect(src).toMatch(/^data:image\/jpeg;base64,/);
   await main.getByRole("button", { name: t.continue }).click();
   await expect(main.locator("h1")).toContainText(stepText(locale, 2));
+  return src;
 }
 
 /** From step 2: the facts of the animal, Save as draft, then "Edit draft". */
