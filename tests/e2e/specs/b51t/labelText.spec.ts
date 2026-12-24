@@ -2,7 +2,7 @@ import { expect } from "@playwright/test";
 
 import { test } from "../consoleErrors";
 import { demoLabelFaults } from "./demoLabels";
-import { noLabel, openDecoded } from "./labelPage";
+import { cutText, noLabel, openDecoded } from "./labelPage";
 
 const label = "main h1 ~ .demo-label";
 const photo = "main .campaign-image";
@@ -19,5 +19,10 @@ for (const width of [320, 390]) {
 
     await page.locator(label).evaluate((element) => (element.innerHTML = 'Demo<span style="opacity: 0"> extra</span>'));
     expect(await page.evaluate(demoLabelFaults)).toEqual([]);
+
+    // The word Demo that a child wrapper cuts is not visible.
+    await page.locator(label).evaluate((element, html) => (element.innerHTML = html), cutText);
+    expect(await page.locator(label).evaluate((element) => element.getBoundingClientRect().height)).toBeGreaterThan(1);
+    expect(await page.evaluate(demoLabelFaults)).toEqual(noLabel(name));
   });
 }
