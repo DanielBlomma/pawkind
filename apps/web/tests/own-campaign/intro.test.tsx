@@ -15,7 +15,7 @@ import { approved, bobbyDraft, click, messages, renderOwn } from "./helpers";
 beforeEach(() => sessionStorage.clear());
 afterEach(cleanup);
 
-// B-64 with B-22: an approved shelter sees the old intro, after Preview moved the draft of the tab to the API.
+// B-64 with B-22 and B-66: an approved shelter sees the send intro, after Preview moved the draft of the tab to the API.
 for (const locale of ["en", "ms"] as const) {
   test(`${locale}: the preview intro of an approved shelter`, async () => {
     const t = messages[locale].DraftEditor;
@@ -23,7 +23,8 @@ for (const locale of ["en", "ms"] as const) {
     const saved = saveNewCampaign(bobby, approved.draftsKey);
     renderOwn(<DraftEditorPage id={saved.id} />, locale);
     click(t.preview);
-    expect(await screen.findByText(t.previewIntro)).toBeTruthy();
+    expect(await screen.findByText(t.previewIntroSend)).toBeTruthy();
+    expect(screen.queryByText(t.previewIntro)).toBeNull();
     expect(screen.queryByText(t.previewIntroWaiting)).toBeNull();
     expect(screen.queryByText(t.previewIntroOnly)).toBeNull();
   });

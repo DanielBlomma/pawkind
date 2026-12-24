@@ -113,7 +113,9 @@ CAMPAIGN_CHECKS = {
         lambda m, s, c: m.post(path(c, s, "/revisions"), json={"parts": PARTS}), 201
     ),
     "POST /shelters/{shelter_id}/campaigns/{campaign_id}/publish": write_check(
-        lambda m, s, c: m.post(path(c, s, "/publish"), json={"revision": 1}), 200
+        # The own campaign has no photo, so the scope lets it through to the 422 of B-66.
+        lambda m, s, c: m.post(path(c, s, "/publish"), json={"revision": 1}),
+        422,
     ),
     "GET /shelters/{shelter_id}/campaigns/{campaign_id}/draft": draft_read_check,
     "POST /shelters/{shelter_id}/campaigns/{campaign_id}/draft": write_check(

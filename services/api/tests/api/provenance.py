@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 
 from app.db.models import Campaign, Member, Moderator, WorkflowRun
 from tests.api.moderation import MODERATOR
-from tests.api.shelter_campaigns import SHELTER, create, path, publish
+from tests.api.shelter_campaigns import SHELTER, add_photo, create, path, publish
 
 # Made at run time, so that no secret-like value is in the repo (#2681).
 SECRET = "sk-" + secrets.token_hex(20)
@@ -47,6 +47,7 @@ def drafted_and_rejected(
     campaign: str = create(member)["id"]
     assert member.post(path(campaign, end="/draft")).status_code == 200
     finish_draft(engine, campaign, **job)
+    add_photo(member, campaign)
     assert publish(member, campaign, 1).status_code == 200
     rejected = moderator.post(f"/moderation/campaigns/{campaign}/reject", json={"reason": PRIVATE})
     assert rejected.status_code == 204, rejected.text

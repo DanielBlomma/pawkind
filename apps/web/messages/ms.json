@@ -122,6 +122,7 @@
   "Campaign": {
     "demoLabel": "Demo",
     "imageAlt": "{species, select, cat {Lukisan demo seekor kucing, bukan foto {animal}} dog {Lukisan demo seekor anjing, bukan foto {animal}} other {Lukisan demo, bukan foto {animal}}}",
+    "photoAlt": "Foto {animal} daripada pusat perlindungan",
     "progress": "{raised} terkumpul daripada {target} ({percent})",
     "donate": "Derma kepada {animal}",
     "purposeTitle": "Untuk apa wang ini digunakan",
@@ -139,7 +140,10 @@
     "updatePhotoAlt": "Foto daripada pusat perlindungan",
     "loadErrorTitle": "Maaf, kami tidak dapat menunjukkan kempen ini sekarang",
     "loadErrorText": "Cuba lagi dalam beberapa minit.",
-    "tryAgain": "Cuba lagi"
+    "tryAgain": "Cuba lagi",
+    "translated": "Diterjemah secara automatik daripada {language}.",
+    "showOriginal": "Baca teks asal dalam {language}",
+    "originalOnly": "Teks ini dalam {language}, bahasa asalnya. Terjemahan automatik tidak tersedia."
   },
   "Donate": {
     "title": "Derma kepada {animal}",
@@ -374,6 +378,7 @@
   "DraftEditor": {
     "editTitle": "Sunting draf",
     "editIntro": "Kami menulis draf ini daripada fakta anda. Semak setiap bahagian dan ubahnya. Tiada apa-apa yang awam sebelum anda meluluskannya.",
+    "editIntroOwn": "Kami menulis draf ini daripada fakta anda. Semak setiap bahagian dan ubahnya. Tiada apa-apa yang awam sebelum moderator PawKind meluluskannya.",
     "suggestion": "Cadangan",
     "textTitle": "Teks kempen",
     "parts": {
@@ -417,7 +422,15 @@
     "notFoundText": "Demo menyimpan kempen baharu hanya dalam tab pelayar ini.",
     "editLink": "Sunting draf",
     "previewLink": "Lihat pratonton",
-    "backToDashboard": "Kembali ke papan pemuka"
+    "backToDashboard": "Kembali ke papan pemuka",
+    "send": "Hantar kepada moderator",
+    "previewIntroSend": "Beginilah halaman kempen menunjukkan teks anda. Semak teks itu. Kemudian hantar kepada moderator. Penderma melihat kempen hanya selepas moderator meluluskannya.",
+    "languageHint": "Tulis teks dalam {language}. Selepas anda menghantar kempen, PawKind menterjemahkannya ke {other} secara automatik.",
+    "placeLabel": "Tempat pusat perlindungan anda",
+    "placeHint": "Pilih negeri atau wilayah persekutuan. Anda memilihnya sekali sahaja untuk semua kempen anda.",
+    "placeEmpty": "Pilih tempat",
+    "photoHint": "Kempen anda belum ada foto. Tambah satu foto haiwan itu, contohnya fail JPG atau PNG.",
+    "photoUploadError": "Kami tidak dapat menyimpan foto anda. Pilih foto itu sekali lagi."
   },
   "AiDraft": {
     "waiting": {
@@ -633,7 +646,9 @@
       "incomplete": "Kempen ini tidak lengkap, jadi anda tidak boleh meluluskannya. Anda boleh menolaknya dengan sebab.",
       "notFound": "Kami tidak dapat mencari item ini. Muatkan halaman semula.",
       "denied": "Log masuk anda telah tamat. Log masuk semula sebagai moderator.",
-      "unavailable": "Kami tidak dapat menghubungi pelayan sekarang. Cuba lagi kemudian."
+      "unavailable": "Kami tidak dapat menghubungi pelayan sekarang. Cuba lagi kemudian.",
+      "cause": "Pilih jenis bantuan, kemudian luluskan kempen.",
+      "translating": "Terjemahan automatik masih berjalan. Muat semula senarai, kemudian luluskan kempen."
     },
     "done": {
       "shelter": {
@@ -684,7 +699,23 @@
       "events": "Bilangan peristiwa",
       "reason": "Sebab",
       "at": "{date}, {time} (waktu Malaysia)"
-    }
+    },
+    "causeHint": "Pilih jenis bantuan kempen sebelum anda meluluskannya.",
+    "causeEmpty": "Pilih jenis bantuan",
+    "translationTitle": "Terjemahan automatik",
+    "translation": {
+      "pending": "PawKind sedang menterjemah teks ke {language}. Anda boleh meluluskan kempen apabila terjemahan siap atau gagal.",
+      "ready": "Teks pusat perlindungan dalam {original}, di sebelah terjemahan automatik ke {language}. Pastikan terjemahan tidak menambah fakta.",
+      "failed": "Terjemahan automatik ke {language} gagal. Penderma melihat teks asal dalam {original}, dengan satu nota."
+    },
+    "reload": "Muat semula senarai",
+    "texts": {
+      "name": "Tajuk",
+      "purpose": "Tujuan penjagaan",
+      "story": "Kisah"
+    },
+    "original": "Asal ({original})",
+    "translated": "Terjemahan ({language})"
   },
   "ModerationDemo": {
     "intro": "Ini ialah demo barisan semakan. Luluskan atau tolak item demo untuk melihat cara PawKind menyemak pusat perlindungan dan kempen baharu. Keputusan anda kekal dalam tab pelayar ini sahaja dan tidak mengubah data sebenar. Muat semula halaman untuk memulakan demo semula.",
@@ -722,7 +753,13 @@
     "stale": "Versi kempen ini yang lebih baharu wujud. Pratonton kini menunjukkan versi terbaharu. Semaknya, kemudian luluskan dan terbitkannya.",
     "tooMany": "Terlalu banyak perubahan dalam masa yang singkat, jadi kami tidak dapat menyimpan perubahan anda. Teks anda masih di sini. Tunggu, dan cuba lagi kemudian.",
     "loadError": "Maaf, kami tidak dapat menunjukkan kempen ini sekarang.",
-    "notFoundText": "Pusat perlindungan anda tiada kempen dengan alamat ini."
+    "notFoundText": "Pusat perlindungan anda tiada kempen dengan alamat ini.",
+    "incomplete": "Kempen belum boleh dihantar kepada moderator. Kempen kekal sebagai draf. Tambah bahagian ini:",
+    "missing": {
+      "story": "Kisah haiwan itu: kembali untuk menyunting dan tulis kisahnya.",
+      "place": "Tempat pusat perlindungan anda: pilih di bawah.",
+      "photo": "Foto haiwan itu: tambah di bawah."
+    }
   },
   "Provenance": {
     "title": "Sejarah AI dan kelulusan",

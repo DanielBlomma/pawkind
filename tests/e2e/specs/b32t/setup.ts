@@ -1,6 +1,7 @@
 import { expect, type APIRequestContext } from "@playwright/test";
 
-import { call, draftDone, moderation, own } from "./api";
+import { call, moderation, own } from "./api";
+import { draftDone } from "./draftDone";
 import type { privateData } from "./private";
 import { plant } from "./records";
 

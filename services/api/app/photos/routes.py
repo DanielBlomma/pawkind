@@ -13,6 +13,7 @@ from pydantic import BaseModel
 
 from app import rate_limit
 from app.auth.scope import CurrentMe, ShelterScope
+from app.campaigns.schemas import ErrorOut
 from app.db.models import Campaign, MediaAsset
 from app.photos import queries
 from app.photos.clean import cleaned
@@ -30,6 +31,10 @@ ERRORS = {
     415: {"description": "Wrong file type."},
 }
 ERRORS[422] = {"description": "Not a valid image."}
+PHOTO_DELETE = {
+    **WRITE,
+    409: {"model": ErrorOut, "description": "The last photo of a sent campaign."},
+}
 
 
 class PhotoOut(BaseModel):
@@ -100,7 +105,7 @@ def read_photo(
     return file_of(storage, photo, "private, no-store")
 
 
-@router.delete(OWN + "/{photo_id}", status_code=204, responses=WRITE)
+@router.delete(OWN + "/{photo_id}", status_code=204, responses=PHOTO_DELETE)
 def delete_photo(
     shelter: Member,
     writer: Writer,
@@ -109,10 +114,16 @@ def delete_photo(
     session: SessionDep,
     storage: StorageDep,
 ) -> None:
-    """Delete a photo of a campaign of the shelter: the record, then the file."""
-    photo = queries.photo_of(session, found(session, shelter, campaign_id), photo_id)
+    """Delete a photo of a campaign of the shelter: the record, then the file. An editor campaign
+    in review or published keeps its last photo, because the public page needs it (B-66).
+    """
+    campaign = found(session, shelter, campaign_id, lock=True)
+    photo = queries.photo_of(session, campaign, photo_id)
     if photo is None:
         raise HTTPException(status_code=404, detail=NOT_FOUND)
+    sent = campaign.locale is not None and campaign.status in ("in_review", "published")
+    if sent and len(queries.campaign_photos(session, campaign)) == 1:
+        raise HTTPException(status_code=409, detail="The campaign needs its last photo")
     key = photo.uri
     session.delete(photo)
     session.commit()
