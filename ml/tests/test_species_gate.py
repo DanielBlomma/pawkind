@@ -38,7 +38,7 @@ ROOT = Path(__file__).resolve().parents[2]
 GATE_DIR = ROOT / "ml/species-gate"
 MODELS = ROOT / "ml/models"
 ONNX = ROOT / "ml/data/pretrained/dinov2-small.onnx"
-COROLLA = "File:Toyota Corolla Hybrid (E210) IMG 4338.jpg"
+COROLLA = "File:2019 Toyota Corolla Icon Tech VVT-i Hybrid 1.8.jpg"
 SOFA = "File:Sofa.jpg"
 
 
@@ -215,7 +215,7 @@ def test_the_committed_gate_stops_the_car_and_the_sofa_and_passes_the_cat_and_th
     test, x, gate = held_out
     passes = pd.Series(cat_or_dog(gate, x), index=test["title"])
     assert not passes[COROLLA] and not passes[SOFA]
-    assert passes[test["label"] != "other"].all()
+    assert passes[(test["label"] != "other").to_numpy()].all()
     assert passes[(test["label"] == "other").to_numpy()].sum() <= 1
 
 
