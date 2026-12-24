@@ -67,8 +67,12 @@ def number(value: object) -> bool:
     return isinstance(value, int | float) and not isinstance(value, bool) and math.isfinite(value)
 
 
-def check_gate(gate: dict[str, Any]) -> None:
-    """Raise ValueError when a value of the gate file is missing or invalid."""
+def check_gate(gate: dict[str, Any], size: int) -> None:
+    """Raise ValueError when a value of the gate file is missing or invalid.
+
+    mean, scale and coef must each have size values (the size of the species model), and each
+    scale value must be above 0.
+    """
     vectors = [gate.get(key) for key in ("mean", "scale", "coef")]
     if not (
         isinstance(gate.get("version"), str)
@@ -76,26 +80,26 @@ def check_gate(gate: dict[str, Any]) -> None:
         and number(gate.get("threshold"))
         and 0 <= gate["threshold"] <= 1
         and number(gate.get("intercept"))
-        and all(isinstance(v, list) and v and all(map(number, v)) for v in vectors)
-        and len({len(v) for v in vectors if isinstance(v, list)}) == 1
+        and all(isinstance(v, list) and len(v) == size and all(map(number, v)) for v in vectors)
+        and all(value > 0 for value in gate["scale"])
     ):
         raise ValueError("The species gate file has a missing or invalid value")
 
 
-def load_gate(manifest_path: Path, manifest: dict[str, Any]) -> dict[str, Any]:
+def load_gate(manifest_path: Path, manifest: dict[str, Any], size: int) -> dict[str, Any]:
     """The gate file that the manifest names, in the folder of the manifest (B-173).
 
     Raise KeyError or ValueError when the manifest has no gate, when a value of the file is
     missing or invalid, or when the SHA-256, the version or the threshold of the file does not
-    agree with the manifest.
+    agree with the manifest. A bool in the manifest never agrees.
     """
     entry = manifest["gate"]
     gate: dict[str, Any] = json.loads(
         checked_bytes(manifest_path.parent / entry["file"], entry["sha256"])
     )
-    check_gate(gate)
+    check_gate(gate, size)
     for key in ("version", "threshold"):
-        if gate[key] != entry[key]:
+        if gate[key] != entry[key] or isinstance(entry[key], bool):
             raise ValueError(
                 f"The {key} {gate[key]!r} of the species gate file does not agree "
                 f"with the {key} {entry[key]!r} of the manifest"
@@ -112,7 +116,6 @@ def load(
     """
     try:
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-        gate = load_gate(manifest_path, manifest)
         weights = json.loads(
             checked_bytes(model_path or manifest_path.parent / manifest["file"], manifest["sha256"])
         )
@@ -121,6 +124,7 @@ def load(
                 f"The version {weights.get('version')!r} of the species model file does not agree "
                 f"with the version {manifest['version']!r} of the manifest"
             )
+        gate = load_gate(manifest_path, manifest, len(weights["coef"]))
         onnx = checked_bytes(
             onnx_path or manifest_path.parent / ONNX_FILE, manifest["pretrained"]["sha256"]
         )

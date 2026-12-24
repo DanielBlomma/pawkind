@@ -332,14 +332,17 @@ def test_a_changed_gate_file_gives_no_model(
     no_model(manifest, caplog, "SHA-256")
 
 
-@pytest.mark.parametrize(("key", "value"), [("version", "2.0.0"), ("threshold", 0.5)])
+@pytest.mark.parametrize(
+    ("key", "value"), [("version", "2.0.0"), ("threshold", 0.5), ("threshold", False)]
+)
 def test_a_gate_that_disagrees_with_the_manifest_gives_no_model(
     tmp_path: Path, caplog: pytest.LogCaptureFixture, key: str, value: object
 ) -> None:
-    manifest = write(tmp_path, TEST_WEIGHTS)
+    gate = {**TEST_GATE, "threshold": 0} if value is False else TEST_GATE
+    manifest = write(tmp_path, TEST_WEIGHTS, gate=gate)
     change_manifest(manifest, **{key: value})
 
-    no_model(manifest, caplog, f"{key} {TEST_GATE[key]!r} of the species gate file")
+    no_model(manifest, caplog, f"{key} {gate[key]!r} of the species gate file")
 
 
 def test_a_photo_that_the_gate_refuses_gives_no_suggestion(
@@ -383,6 +386,9 @@ BAD_GATES: dict[str, dict[str, Any]] = {
     "an empty coef": {"coef": []},
     "a text in the coef": {"coef": [0.0, "1", 0.0]},
     "a mean of another size": {"mean": [0.0, 0.0]},
+    "vectors of another size than the model": {k: [1.0] * 4 for k in ("mean", "scale", "coef")},
+    "a scale of 0": {"scale": [1.0, 1.0, 0.0]},
+    "a negative scale": {"scale": [-1e-8, 1.0, 1.0]},
 }
 
 
