@@ -375,7 +375,9 @@ The photos of a campaign are files in the storage of the API. The database keeps
   `Image too large: the maximum is 40 million pixels`, 415 `Wrong file type: use JPEG, PNG or
   WebP` and 422 `Not a valid image`. The answer is 201 with `id` and `content_type`.
 - Pillow decodes the photo and encodes only its pixels again, in the same type. The stored file
-  has no EXIF, GPS, ICC, XMP or text metadata. The storage key is
+  has no EXIF, GPS, ICC, XMP or text metadata. A camera JPEG with MPF (a hidden second picture,
+  for example an HDR gain map) is a JPEG: the API keeps only the first picture, upright, as a
+  plain JPEG with no MPF data. The shelter page photos use the same check. The storage key is
   `shelters/{shelter uuid}/campaigns/{campaign uuid}/{photo id}.{jpg|png|webp}`.
 - `GET .../photos` lists the photos (`id`, `content_type`), oldest first. `GET .../photos/{photo_id}`
   gives the file, in each status of the campaign, for the preview. `DELETE .../photos/{photo_id}`

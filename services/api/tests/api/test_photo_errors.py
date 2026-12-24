@@ -24,6 +24,7 @@ BAD_FILES = {
     "a JPEG start only": (b"\xff\xd8\xff\xe0" + b"\x00" * 64, NOT_AN_IMAGE),
     "a GIF": (image_bytes("GIF", mode="P"), WRONG_TYPE),
     "a BMP": (image_bytes("BMP"), WRONG_TYPE),
+    "a TIFF": (image_bytes("TIFF"), WRONG_TYPE),
     "more than 5 MB": (image_bytes("PNG") + b"\x00" * MAX_PHOTO_BYTES, TOO_LARGE),
     "49 million pixels": (png_header(7000, 7000), TOO_MANY_PIXELS),
     "a decompression bomb": (png_header(20000, 20000), TOO_MANY_PIXELS),
