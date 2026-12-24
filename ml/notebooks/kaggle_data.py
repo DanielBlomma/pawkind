@@ -57,9 +57,13 @@ def ensure_adoption_data(data_dir: Path) -> Path:
     animal with a photo. It gets them from the same archive as ensure_data.
     """
     folder = data_dir / ADOPTION
-    if not _adoption_complete(folder):
+    missing = _first_missing_adoption_file(folder)
+    if missing is not None:
         print("Downloading the competition archive from Kaggle (about 3.1 GB).")
-        archive = _download_archive(data_dir / ".partial")
+        try:
+            archive = _download_archive(data_dir / ".partial")
+        except KaggleDataError as error:
+            raise KaggleDataError(f"The file {folder / missing} is missing. {error}") from None
         _extract(archive, data_dir, _adoption_file)
         archive.unlink()
     return folder
@@ -74,14 +78,13 @@ def _complete(folder: Path) -> bool:
     return all((folder / f"train/{i}.jpg").is_file() for i in ids)
 
 
-def _adoption_complete(folder: Path) -> bool:
-    """True when train.csv and the first photo of each animal with a photo are on the disk."""
-    train_csv = folder / "train/train.csv"
-    if not train_csv.is_file():
-        return False
-    pets = pd.read_csv(train_csv, usecols=["PetID", "PhotoAmt"])
-    ids = pets.loc[pets["PhotoAmt"] > 0, "PetID"]
-    return all((folder / f"train_images/{i}-1.jpg").is_file() for i in ids)
+def _first_missing_adoption_file(folder: Path) -> str | None:
+    """The path in folder of the first missing file: train.csv or a first photo. None: complete."""
+    if not (folder / "train/train.csv").is_file():
+        return "train/train.csv"
+    pets = pd.read_csv(folder / "train/train.csv", usecols=["PetID", "PhotoAmt"])
+    photos = (f"train_images/{i}-1.jpg" for i in pets.loc[pets["PhotoAmt"] > 0, "PetID"])
+    return next((name for name in photos if not (folder / name).is_file()), None)
 
 
 def _pawpularity_file(name: str) -> bool:
