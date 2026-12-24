@@ -54,7 +54,7 @@ def test_a_file_at_the_limit_of_5_mb_is_read(
     client: TestClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     fake(monkeypatch, CAT)
-    data = image_bytes("PNG")
+    data = image_bytes("JPEG")
     response = ask(client, data + b"\x00" * (MAX_PHOTO_BYTES - len(data)))
     assert response.json()["suggestion"]["species"] == "cat"
 
@@ -68,6 +68,26 @@ def test_too_many_requests_get_429_before_the_photo_is_read(
     assert [ask(client, data).status_code for _ in range(2)] == [200, 200]
     assert refused(ask(client, data))
     assert found.call_count == 2
+
+
+def test_a_request_with_no_file_gets_422_and_adds_no_count(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    set_limit(monkeypatch, "species_suggestion", 1)
+    fake(monkeypatch, CAT)
+    response = client.post("/species/suggestion")
+    assert response.status_code == 422
+    assert isinstance(response.json()["detail"], list)
+    assert ask(client, image_bytes("JPEG")).status_code == 200
+
+
+def test_the_openapi_422_has_a_text_or_a_list_of_request_errors(client: TestClient) -> None:
+    answers = client.get("/openapi.json").json()["paths"]["/species/suggestion"]["post"]
+    schema = answers["responses"]["422"]["content"]["application/json"]["schema"]
+    assert schema == {"$ref": "#/components/schemas/PhotoInvalidOut"}
+    detail = client.get("/openapi.json").json()["components"]["schemas"]["PhotoInvalidOut"]
+    kinds = [option["type"] for option in detail["properties"]["detail"]["anyOf"]]
+    assert kinds == ["string", "array"]
 
 
 def test_the_real_limit_is_60_in_one_hour() -> None:

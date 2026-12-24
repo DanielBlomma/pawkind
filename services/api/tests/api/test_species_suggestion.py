@@ -3,12 +3,14 @@
 The tests use the small test model of test_species_model.py or a fake suggest(), not the real files.
 """
 
+import io
 from pathlib import Path
 from unittest.mock import Mock
 
 import pytest
 from fastapi.testclient import TestClient
 from httpx2 import Response
+from PIL import Image
 
 from app import species
 from app.species import Suggestion
@@ -86,8 +88,19 @@ def test_a_model_that_fails_gives_no_suggestion(
     session.run.assert_called_once()
 
 
-def test_a_broken_photo_gives_no_suggestion(client: TestClient, model: species.Model) -> None:
-    intact = photo(RED)
+def png(colour: tuple[int, int, int]) -> bytes:
+    data = io.BytesIO()
+    Image.new("RGB", (320, 240), colour).save(data, format="PNG")
+    return data.getvalue()
+
+
+@pytest.mark.parametrize(
+    ("intact", "cut"),
+    [(photo(RED), len(photo(RED)) // 2), (png(RED), 1), (png(RED), 12), (png(RED), 100)],
+)
+def test_a_broken_photo_gives_no_suggestion(
+    client: TestClient, model: species.Model, intact: bytes, cut: int
+) -> None:
     assert ask(client, intact).json()["suggestion"]["species"] == "cat"
-    response = ask(client, intact[: len(intact) // 2])
+    response = ask(client, intact[:-cut])
     assert (response.status_code, response.json()) == (200, NONE)

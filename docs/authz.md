@@ -399,11 +399,13 @@ new campaign form. It needs no login, because the demo shelter has none. The web
 through its route `/api/species/suggestion` (`apps/web/lib/apiForward.ts`), as the photo upload.
 
 - The file rules and the errors are those of the photo upload above: JPEG, PNG or WebP, up to
-  5 MB and 40 million pixels, else 413, 415 or 422.
+  5 MB and 40 million pixels, else 413, 415 or 422 with a text `detail`. A request with no file
+  gets the 422 of the request validation, with a list in `detail`.
 - The answer is 200 `{"suggestion": {"species": "cat", "confidence": 0.97}}` or 200
   `{"suggestion": null}`. The confidence is the probability of the type, from 0.5 to 1.
 - No suggestion (`null`) when the confidence is below `MIN_CONFIDENCE` (0.90, in
-  `app/species/routes.py`), when the model is missing or fails, or when the photo data is broken.
+  `app/species/routes.py`), when the model is missing or fails, or when the photo data is broken
+  (also a PNG that Pillow `verify()` refuses or that does not end with its IEND chunk).
   The model files and their settings are in `ml/models/README.md`.
 - The API keeps no photo and writes no row. Only the rate limit `species_suggestion` counts the
   request, before the API reads the photo (docs/abuse-controls.md).
