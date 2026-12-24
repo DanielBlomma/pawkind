@@ -30,7 +30,10 @@ export const memberPageStates: State[] = [
     name: "the receipt for a logged-in member",
     path: "/campaigns/milo-vaccines/donate/receipt?ref=SIM-PAGE-TEST",
     user,
-    act: (page) => expect(page.locator(".donor-account")).toHaveCount(0),
+    act: async (page, t) => {
+      await expect(page.locator("main h1")).toHaveText(t.Donate.receiptTitle);
+      await expect(page.locator(".donor-account")).toHaveCount(0);
+    },
   },
   {
     name: "the AI and approval history of a member with no row",

@@ -1,25 +1,24 @@
-import { expect } from "@playwright/test";
+import { expect, type APIRequestContext } from "@playwright/test";
 
 import { api } from "../../axeStates/users";
+import type { Account } from "../../b19/accounts";
 import { makeDraft, sentDraft } from "./drafts";
-import { moderatorSession, newShelter, post } from "./shelters";
+import { asModerator, post } from "./shelters";
 
 /**
- * A new shelter that the moderator approved, with its place, a draft, a campaign in review and a campaign that the
- * moderator rejected. Give its id to dropShelter at the end.
+ * The moderator approves the new shelter. Then the shelter sets its place, and makes a draft, a campaign in review and
+ * a campaign that the moderator rejects.
  */
-export async function shelterWithCampaigns() {
-  const { session, ...shelter } = await newShelter();
-  const moderator = await moderatorSession();
-  await post(moderator, `/moderation/shelters/${shelter.id}/approve`);
-  const place = await session.put(`${api}/shelters/${shelter.id}/place`, { data: { place: "sabah" } });
+export async function addCampaigns(session: APIRequestContext, shelter: string) {
+  await asModerator((moderator) => post(moderator, `/moderation/shelters/${shelter}/approve`));
+  const place = await session.put(`${api}/shelters/${shelter}/place`, { data: { place: "sabah" } });
   expect(place.ok()).toBe(true);
-  const draft = await makeDraft(session, shelter.id);
-  const review = await sentDraft(session, shelter.id);
-  const rejected = await sentDraft(session, shelter.id);
-  await post(moderator, `/moderation/campaigns/${rejected.id}/reject`, { reason: "No vet quote." });
-  await Promise.all([session.dispose(), moderator.dispose()]);
-  return { ...shelter, draft, review, rejected };
+  const draft = await makeDraft(session, shelter);
+  const review = await sentDraft(session, shelter);
+  const rejected = await sentDraft(session, shelter);
+  const reason = { reason: "No vet quote." };
+  await asModerator((moderator) => post(moderator, `/moderation/campaigns/${rejected.id}/reject`, reason));
+  return { draft, review, rejected };
 }
 
-export type Made = Awaited<ReturnType<typeof shelterWithCampaigns>>;
+export type Made = Account & { id: string; name: string } & Awaited<ReturnType<typeof addCampaigns>>;

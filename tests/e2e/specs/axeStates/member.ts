@@ -16,6 +16,16 @@ export const memberStates: State[] = [
     act: (page, t) => expect(page.getByText(t.Shelter.approvedText)).toBeVisible(),
   },
   {
+    name: "the own new campaign, step 1",
+    path: form,
+    user,
+    act: async (page, t) => {
+      const main = page.getByRole("main");
+      await expect(main.getByLabel(t.NewCampaign.photoLabel)).toBeVisible();
+      await expect(main.getByRole("link", { name: t.NewCampaign.cancel })).toHaveAttribute("href", /^\/(en|ms)\/shelters$/);
+    },
+  },
+  {
     name: "the own new campaign, step 2 with no facts",
     path: form,
     user,

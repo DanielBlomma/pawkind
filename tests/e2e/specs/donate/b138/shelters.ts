@@ -3,7 +3,7 @@ import { execFileSync } from "node:child_process";
 import { expect, request, type APIRequestContext, type Page } from "@playwright/test";
 
 import { makeMember } from "../../b19/accounts";
-import { api, logInAs, signUpShelter } from "../../axeStates/users";
+import { api, logInAs } from "../../axeStates/users";
 
 const apiDir = new URL("../../../../../services/api", import.meta.url).pathname;
 const script = new URL("./shelters.py", import.meta.url).pathname;
@@ -13,18 +13,22 @@ export function dropShelter(slug: string) {
   execFileSync("uv", ["run", "python", script, slug], { cwd: apiDir, stdio: "pipe" });
 }
 
-/** A new shelter that waits for review. Its request context stays logged in for the setup of the test. */
-export async function newShelter() {
+/** Runs the setup steps with a new request context of their own, and closes it also when a step fails. */
+export async function withSession<T>(steps: (session: APIRequestContext) => Promise<T>) {
   const session = await request.newContext();
-  return { session, ...(await signUpShelter(session)) };
+  try {
+    return await steps(session);
+  } finally {
+    await session.dispose();
+  }
 }
 
-/** A request context of a new moderator account. */
-export async function moderatorSession() {
-  const session = await request.newContext();
-  await logInAs(session, makeMember(null), "moderator");
-  return session;
-}
+/** Runs the setup steps as a new moderator account. */
+export const asModerator = <T>(steps: (session: APIRequestContext) => Promise<T>) =>
+  withSession(async (session) => {
+    await logInAs(session, makeMember(null), "moderator");
+    return steps(session);
+  });
 
 /** A POST to the API that must succeed. It gives the JSON of the answer, or null without a body. */
 export async function post(session: APIRequestContext, path: string, data?: object) {
