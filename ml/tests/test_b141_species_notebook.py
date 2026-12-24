@@ -2,7 +2,7 @@
 
 Case "main": the class moves one embedding number, so the model makes some errors. Copies of
 "main" change the label (Type) of only the validation rows or only the test rows. Case "good"
-is easy and case "noise" has no signal. No token is set, so no run can download.
+is easy. Case "main" is below the goal. No token is set, so no run can download.
 """
 
 import hashlib
@@ -49,7 +49,6 @@ def runs(tmp_path_factory):
         for part in ("validation", "test"):
             out[part] = run(tmp_path_factory, part, 1.0, part, out["main"]["split"])
         out["good"] = run(tmp_path_factory, "good", 4.0)
-        out["noise"] = run(tmp_path_factory, "noise", 0.0)
     return out
 
 
@@ -136,13 +135,13 @@ def test_k1_the_test_rows_change_no_fit_and_no_choice(runs):
 
 
 def test_k2_the_goal_is_met_only_at_95_percent_or_more(runs):
-    good, noise = runs["good"], runs["noise"]
+    good, weak = runs["good"], runs["main"]
     assert printed_test(good["nb"])["accuracy"] >= 0.95
     assert "The model meets the goal" in cell_text(good["nb"], "meets = metrics")
     assert manifest(good["repo"])["meets_goal"] is True
-    assert printed_test(noise["nb"])["accuracy"] < 0.95
-    assert "The model does NOT meet the goal" in cell_text(noise["nb"], "meets = metrics")
-    assert manifest(noise["repo"])["meets_goal"] is False
+    assert 0.6 < printed_test(weak["nb"])["accuracy"] < 0.95
+    assert "The model does NOT meet the goal" in cell_text(weak["nb"], "meets = metrics")
+    assert manifest(weak["repo"])["meets_goal"] is False
 
 
 def test_k2_the_committed_manifest_gives_a_test_accuracy_of_95_percent_or_more():
