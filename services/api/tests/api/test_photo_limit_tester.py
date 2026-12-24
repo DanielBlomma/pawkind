@@ -3,34 +3,26 @@
 The default constant applies (no monkeypatch), so the tests fail on the code before the limit.
 """
 
-import io
 from pathlib import Path
 from typing import NoReturn
 
 import pytest
 from fastapi.testclient import TestClient
-from PIL import Image
 from sqlalchemy import Engine
 
 from app.photos import routes
 from app.photos.clean import MAX_PHOTO_BYTES
-from tests.api.photos import image_bytes, upload, uploaded
+from tests.api.photos import image_bytes, own, upload, uploaded
 from tests.api.shelter_campaigns import member
 from tests.api.test_rate_limit_photo import stored
 
 TOO_MANY = (409, {"detail": "Too many photos"})
 
 
-def gif() -> bytes:
-    out = io.BytesIO()
-    Image.new("RGB", (8, 8), "orange").save(out, format="GIF")
-    return out.getvalue()
-
-
 BAD_FILES = {
     "not an image": (b"This is not an image.", 422),
     "too large": (b"\0" * (MAX_PHOTO_BYTES + 1), 413),
-    "wrong type": (gif(), 415),
+    "wrong type": (image_bytes("GIF", mode="P"), 415),
 }
 
 
@@ -42,6 +34,12 @@ def answer(client: TestClient, data: bytes) -> tuple[int, object]:
 def fill(staff: TestClient) -> None:
     for _ in range(10):
         uploaded(staff)
+
+
+def test_ten_uploads_work_and_the_list_shows_ten(client: TestClient, engine: Engine) -> None:
+    staff = member(client, engine)
+    assert [upload(staff, image_bytes("JPEG")).status_code for _ in range(10)] == [201] * 10
+    assert len(staff.get(own()).json()) == 10
 
 
 def test_at_the_maximum_401_and_403_stay_and_the_owner_gets_409(
