@@ -6,6 +6,8 @@ Commons photos fit and tune it (ml/species-gate/photos.csv). The tests in
 ml/tests/test_species_gate.py use synthetic numbers and the committed files.
 """
 
+import email.utils
+import hashlib
 import json
 import os
 import re
@@ -13,6 +15,7 @@ import tempfile
 import time
 import urllib.error
 import urllib.request
+from datetime import UTC, datetime
 from pathlib import Path
 
 import numpy as np
@@ -64,8 +67,26 @@ def photo_paths(catalog: pd.DataFrame, gate_dir: Path, data_dir: Path) -> pd.Ser
     return pd.Series(paths, catalog.index)
 
 
-def download(url: str, target: Path, tries: int = 5) -> None:
-    """Write the bytes of url to target. Wait and try again after HTTP 429."""
+def retry_delay(header: str | None, attempt: int) -> float:
+    """The seconds to wait after HTTP 429: Retry-After in seconds or as an HTTP date.
+
+    A missing or invalid header gives 30 seconds for each attempt.
+    """
+    if header and header.strip().isdigit():
+        return float(header)
+    try:
+        when = email.utils.parsedate_to_datetime(header or "")
+    except (TypeError, ValueError):
+        return 30.0 * (attempt + 1)
+    when = when if when.tzinfo else when.replace(tzinfo=UTC)
+    return max(0.0, (when - datetime.now(UTC)).total_seconds())
+
+
+def download(url: str, target: Path, sha256: str, tries: int = 5) -> None:
+    """Write the bytes of url to target. Wait and try again after HTTP 429.
+
+    Raise ValueError when the bytes do not have the SHA-256 sha256, before the write.
+    """
     for attempt in range(tries):
         try:
             request = urllib.request.Request(url, headers=USER_AGENT)
@@ -75,7 +96,9 @@ def download(url: str, target: Path, tries: int = 5) -> None:
         except urllib.error.HTTPError as error:
             if error.code != 429 or attempt == tries - 1:
                 raise
-            time.sleep(int(error.headers.get("Retry-After") or 0) or 30 * (attempt + 1))
+            time.sleep(retry_delay(error.headers.get("Retry-After"), attempt))
+    if hashlib.sha256(data).hexdigest() != sha256:
+        raise ValueError(f"The SHA-256 of the download of {target.name} does not agree")
     with tempfile.NamedTemporaryFile(dir=target.parent, delete=False) as partial:
         partial.write(data)
     os.replace(partial.name, target)
@@ -89,7 +112,7 @@ def ensure_photos(catalog: pd.DataFrame, paths: pd.Series) -> None:
     for name, path in paths.items():
         if not path.is_file() and catalog.at[name, "set"] == "fit":
             path.parent.mkdir(parents=True, exist_ok=True)
-            download(catalog.at[name, "url"], path)
+            download(catalog.at[name, "url"], path, catalog.at[name, "sha256"])
             time.sleep(PAUSE)
         if not path.is_file():
             raise ValueError(f"The gate photo {name} is missing")

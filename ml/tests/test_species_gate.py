@@ -4,10 +4,15 @@ The real-photo tests need the pinned DINOv2 ONNX file in ml/data/pretrained, and
 also the species model file in ml/models. Without them, the tests skip (as in CI).
 """
 
+import email.message
+import email.utils
 import hashlib
+import io
 import json
 import re
 import subprocess
+import urllib.error
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import numpy as np
@@ -28,6 +33,7 @@ from species_gate import (
     photo_paths,
     pick_threshold,
     read_catalog,
+    retry_delay,
     save_gate,
     suggested,
 )
@@ -40,10 +46,11 @@ MODELS = ROOT / "ml/models"
 ONNX = ROOT / "ml/data/pretrained/dinov2-small.onnx"
 COROLLA = "File:2019 Toyota Corolla Icon Tech VVT-i Hybrid 1.8.jpg"
 SOFA = "File:Sofa.jpg"
+URL = "https://example.org/photo.jpg"
 
 
 def row(name, part="fit", label="cat", licence="CC BY-SA 4.0", author="A", sha="0" * 64):
-    values = [part, label, "c", f"File:{name}", "s", "u", sha, author, licence, ""]
+    values = [part, label, "c", f"File:{name}", "s", URL, sha, author, licence, ""]
     return dict(zip(["file", *COLUMNS], [name, *values], strict=True))
 
 
@@ -91,25 +98,72 @@ def test_the_catalog_needs_the_columns(tmp_path):
         read_catalog(tmp_path / "c.csv")
 
 
-def test_a_fit_photo_downloads_with_a_hash_check_and_a_test_photo_never(tmp_path, monkeypatch):
-    data = b"photo bytes"
+class FakeWeb:
+    """Answers of urlopen in sequence: bytes, or an HTTP 429 with the Retry-After header."""
+
+    def __init__(self, monkeypatch, *answers):
+        self.answers, self.urls, self.sleeps = list(answers), [], []
+        monkeypatch.setattr(species_gate.urllib.request, "urlopen", self.urlopen)
+        monkeypatch.setattr(species_gate.time, "sleep", self.sleeps.append)
+        monkeypatch.setattr(species_gate, "PAUSE", 0)
+
+    def urlopen(self, request, timeout):
+        self.urls.append(request.full_url)
+        answer = self.answers.pop(0)
+        if isinstance(answer, bytes):
+            return io.BytesIO(answer)
+        headers = email.message.Message()
+        headers["Retry-After"] = answer
+        raise urllib.error.HTTPError(request.full_url, 429, "Too Many Requests", headers, None)
+
+
+def fit_catalog(tmp_path, data):
     sha = hashlib.sha256(data).hexdigest()
     catalog = read_catalog(write_catalog(tmp_path / "c.csv", [row("f.jpg", sha=sha)]))
-    paths = photo_paths(catalog, tmp_path / "gate", tmp_path / "data")
-    calls = []
-    monkeypatch.setattr(species_gate, "PAUSE", 0)
-    fake = lambda url, path: (calls.append(url), path.write_bytes(data))  # noqa: E731
-    monkeypatch.setattr(species_gate, "download", fake)
+    return catalog, photo_paths(catalog, tmp_path / "gate", tmp_path / "data")
+
+
+def test_a_fit_photo_downloads_with_a_hash_check_and_a_test_photo_never(tmp_path, monkeypatch):
+    data = b"photo bytes"
+    catalog, paths = fit_catalog(tmp_path, data)
+    web = FakeWeb(monkeypatch, data)
     ensure_photos(catalog, paths)
     ensure_photos(catalog, paths)
-    assert calls == ["u"] and paths["f.jpg"] == tmp_path / "data/f.jpg"
+    assert web.urls == [URL] and paths["f.jpg"].read_bytes() == data
+    assert paths["f.jpg"] == tmp_path / "data/f.jpg"
     paths["f.jpg"].write_bytes(b"changed")
     with pytest.raises(ValueError, match="SHA-256 of the gate photo f.jpg"):
         ensure_photos(catalog, paths)
-    test = read_catalog(write_catalog(tmp_path / "t.csv", [row("t.jpg", part="test", sha=sha)]))
+    test = read_catalog(write_catalog(tmp_path / "t.csv", [row("t.jpg", part="test")]))
     with pytest.raises(ValueError, match="gate photo t.jpg is missing"):
         ensure_photos(test, photo_paths(test, tmp_path / "gate", tmp_path / "data"))
-    assert calls == ["u"]
+    assert web.urls == [URL]
+
+
+def test_a_download_with_wrong_bytes_is_not_kept_and_the_next_run_downloads_again(
+    tmp_path, monkeypatch
+):
+    data = b"photo bytes"
+    catalog, paths = fit_catalog(tmp_path, data)
+    web = FakeWeb(monkeypatch, b"wrong bytes", data)
+    with pytest.raises(ValueError, match="download of f.jpg does not agree"):
+        ensure_photos(catalog, paths)
+    assert list((tmp_path / "data").iterdir()) == []
+    ensure_photos(catalog, paths)
+    assert web.urls == [URL, URL] and paths["f.jpg"].read_bytes() == data
+
+
+def test_http_429_waits_retry_after_in_seconds_or_as_an_http_date(tmp_path, monkeypatch):
+    data = b"photo bytes"
+    catalog, paths = fit_catalog(tmp_path, data)
+    later = email.utils.format_datetime(datetime.now(UTC) + timedelta(seconds=40), usegmt=True)
+    web = FakeWeb(monkeypatch, "7", later, "soon", data)
+    ensure_photos(catalog, paths)
+    assert paths["f.jpg"].read_bytes() == data and len(web.urls) == 4
+    seven, date, invalid, pause = web.sleeps
+    assert (seven, invalid, pause) == (7.0, 90.0, 0) and 30 < date <= 40
+    assert retry_delay("Wed, 21 Oct 2015 07:28:00 GMT", 0) == 0.0
+    assert retry_delay(None, 1) == 60.0
 
 
 def test_the_split_keeps_a_quarter_of_each_label_for_validation_and_repeats():
@@ -177,7 +231,12 @@ def test_the_committed_catalog_has_at_least_20_held_out_other_photos_and_a_cat_a
 def test_each_held_out_photo_is_in_git_with_its_hash_and_never_in_the_fit_set():
     catalog = committed()
     test, fit = catalog[catalog["set"] == "test"], catalog[catalog["set"] == "fit"]
-    assert {sha256(GATE_DIR / "test" / name) for name in test.index} == set(test["sha256"])
+    for name in test.index:
+        assert sha256(GATE_DIR / "test" / name) == test.at[name, "sha256"], name
+    listed = subprocess.run(
+        ["git", "ls-files", "ml/species-gate/test"], cwd=ROOT, capture_output=True, text=True
+    ).stdout.split()
+    assert sorted(Path(f).name for f in listed) == sorted(test.index)
     assert sorted(p.name for p in (GATE_DIR / "test").iterdir()) == sorted(test.index)
     assert set(test["title"]).isdisjoint(fit["title"])
     assert set(test["sha256"]).isdisjoint(fit["sha256"])
