@@ -1,3 +1,5 @@
+import path from "node:path";
+
 import { expect } from "@playwright/test";
 
 import { test } from "../consoleErrors";
@@ -18,7 +20,9 @@ for (const width of [1280, 390]) {
       const settings = new URL(`/${locale}/settings`, page.url()).href;
       expect(urls.map((url) => new URL(new URL(url).pathname, url).href)).not.toContain(settings);
       await expect(banner.getByRole("button")).toHaveCount(0);
-      await page.screenshot({ path: `../../.orkestern/bevis/k1-${locale}-${width}.png`, fullPage: true });
+      // The proof picture goes only to BEVIS_DIR, only when it is set.
+      const dir = process.env.BEVIS_DIR;
+      if (dir) await page.screenshot({ path: path.join(dir, `k1-${locale}-${width}.png`), fullPage: true });
       const link = page.getByRole("contentinfo").getByRole("link", { name: words[locale].link, exact: true });
       await link.scrollIntoViewIfNeeded();
       await expect(link).toBeInViewport();
