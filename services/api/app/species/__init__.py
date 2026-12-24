@@ -1,0 +1,108 @@
+"""The cat or dog model of notebook 06 (B-141). It only suggests the type of a new campaign.
+
+The shelter can always change the suggestion. predict.py is a copy of
+ml/notebooks/species_predict.py; a test keeps the two files the same.
+"""
+
+import hashlib
+import io
+import json
+import logging
+import math
+import os
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any, Literal
+
+import numpy as np
+
+from app.species.predict import cat_probability, cls_embedding, pixels
+
+MANIFEST = "species-manifest.json"
+ONNX_FILE = "dinov2-small.onnx"
+# The manifest in ml/models, which notebook 06 writes. In the API image this path is
+# /ml/models/species-manifest.json, which does not exist, thus the image has no model.
+DEFAULT_MANIFEST = (Path(__file__).parent / "../../../../ml/models" / MANIFEST).resolve()
+
+log = logging.getLogger(__name__)
+
+
+@dataclass(frozen=True)
+class Model:
+    weights: dict[str, Any]
+    session: Any  # An onnxruntime InferenceSession.
+
+
+@dataclass(frozen=True)
+class Suggestion:
+    species: Literal["cat", "dog"]
+    confidence: float  # The probability of the species: 0.5 to 1.
+
+
+def paths() -> tuple[Path, Path | None, Path | None]:
+    """The manifest, the weights file and the ONNX file from the settings.
+
+    SPECIES_MANIFEST_PATH (default: the manifest of ml/models), SPECIES_MODEL_PATH (default: the
+    file that the manifest names) and SPECIES_ONNX_PATH (default: dinov2-small.onnx). Each default
+    file is in the folder of the manifest.
+    """
+    manifest = os.environ.get("SPECIES_MANIFEST_PATH") or DEFAULT_MANIFEST
+    model = os.environ.get("SPECIES_MODEL_PATH")
+    onnx = os.environ.get("SPECIES_ONNX_PATH")
+    return Path(manifest), Path(model) if model else None, Path(onnx) if onnx else None
+
+
+def checked_bytes(path: Path, sha256: str) -> bytes:
+    """The bytes of the file. Raise ValueError when its SHA-256 is not the manifest value."""
+    data = path.read_bytes()
+    if hashlib.sha256(data).hexdigest() != sha256:
+        raise ValueError(f"The SHA-256 of {path} does not agree with the manifest")
+    return data
+
+
+def load(
+    manifest_path: Path, model_path: Path | None = None, onnx_path: Path | None = None
+) -> Model | None:
+    """The model of the manifest, or None with one log message when a file does not agree."""
+    try:
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        weights = json.loads(
+            checked_bytes(model_path or manifest_path.parent / manifest["file"], manifest["sha256"])
+        )
+        if weights.get("version") != manifest["version"]:
+            raise ValueError(
+                f"The version {weights.get('version')!r} of the species model file does not agree "
+                f"with the version {manifest['version']!r} of the manifest"
+            )
+        onnx = checked_bytes(
+            onnx_path or manifest_path.parent / ONNX_FILE, manifest["pretrained"]["sha256"]
+        )
+        import onnxruntime as ort
+
+        ort.set_default_logger_severity(3)
+        session = ort.InferenceSession(onnx, providers=["CPUExecutionProvider"])
+    except Exception as error:  # Also the errors of onnxruntime. The API starts without a model.
+        log.warning("No species model, so no type is suggested: %s", error)
+        return None
+    return Model(weights, session)
+
+
+MODEL = load(*paths())
+
+
+def suggest(photo: bytes) -> Suggestion | None:
+    """Cat or dog with its probability for one photo. None with no model or an unclear result.
+
+    It never raises: an error gives None and one log message.
+    """
+    if MODEL is None:
+        return None
+    try:
+        x = cls_embedding(MODEL.session, pixels(io.BytesIO(photo))[np.newaxis])
+        p = float(cat_probability(MODEL.weights, x)[0])
+        if not math.isfinite(p):
+            raise ValueError(f"The probability of cat is {p}")
+    except Exception as error:  # A photo that Pillow cannot read, or a wrong model file.
+        log.warning("No species suggestion for the photo: %s", error)
+        return None
+    return Suggestion("cat", p) if p >= 0.5 else Suggestion("dog", 1 - p)

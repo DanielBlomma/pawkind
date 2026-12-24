@@ -20,8 +20,8 @@ def pixels(source: str | os.PathLike[str] | IO[bytes]) -> np.ndarray:
 
     source is a path or a binary file object.
     """
-    with Image.open(source) as image:
-        image = image.convert("RGB")
+    with Image.open(source) as opened:
+        image = opened.convert("RGB")
     width, height = image.size
     long = int(RESIZE * max(width, height) / min(width, height))  # int, as transformers does.
     size = (RESIZE, long) if width <= height else (long, RESIZE)
