@@ -11,8 +11,9 @@ export function heroPhoto(hero: Locator) {
     canvas.width = image.naturalWidth;
     canvas.height = image.naturalHeight;
     const context = canvas.getContext("2d");
-    context?.drawImage(image, 0, 0);
-    const at = (x: number, y: number) => Array.from(context?.getImageData(x, y, 1, 1).data.slice(0, 3) ?? []);
+    if (!context) throw new Error("The browser gives no 2D canvas context");
+    context.drawImage(image, 0, 0);
+    const at = (x: number, y: number) => Array.from(context.getImageData(x, y, 1, 1).data.slice(0, 3));
     const box = el.getBoundingClientRect();
     return {
       url,
@@ -26,7 +27,8 @@ export function heroPhoto(hero: Locator) {
 }
 
 /** The colour is near the expected colour (the JPEG encode changes some values a little). */
-const near = (got: number[], want: number[]) => got.every((value, i) => Math.abs(value - want[i]) < 24);
+const near = (got: number[], want: number[]) =>
+  got.length === 3 && got.every((value, i) => Math.abs(value - want[i]) < 24);
 
 /** The upright first picture of files/camera-mpf.jpg: marigold at the top, a navy mark, cream at the bottom. */
 export const uprightColours = (shown: { top: number[]; mark: number[]; bottom: number[] }) =>

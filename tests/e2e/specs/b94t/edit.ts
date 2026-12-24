@@ -1,25 +1,24 @@
-import { expect, type Page } from "@playwright/test";
+import { expect, type APIRequestContext, type Page } from "@playwright/test";
 
-import { makeMember } from "../b19/accounts";
 import { logIn } from "../b19/login";
 import { openEdit } from "../b75/edit";
+import { shelterIn } from "../b75/db/place";
 import { texts } from "../b75/shelter";
 
 export const t = texts.en.ShelterEdit;
-export const shelter = "selangor-stray-care";
 export const file = (name: string) => new URL(`files/${name}`, import.meta.url).pathname;
 
-/** A member of the approved shelter opens the edit mode of the own shelter page. */
-export async function openOwnPage(page: Page) {
-  await logIn(page, makeMember(shelter));
-  await openEdit(page, `/en/shelter/${shelter}?edit=1`);
+/** A new approved shelter (Sabah: no map dot) with no photo: its member opens the edit mode of the own page. */
+export async function openNewOwnPage(page: Page, request: APIRequestContext) {
+  const shelter = await shelterIn(request, "sabah");
+  await logIn(page, shelter);
+  await openEdit(page, `/en/shelter/${shelter.id}?edit=1`);
+  return shelter.id;
 }
 
 /** Uploads a file as the shelter photo, and gives the answer of the API through the web. */
 export async function uploadShelterPhoto(page: Page, upload: string | { name: string; mimeType: string; buffer: Buffer }) {
-  const answer = page.waitForResponse(
-    (r) => r.request().method() === "PUT" && r.url().endsWith(`/api/shelters/${shelter}/page/photo`),
-  );
+  const answer = page.waitForResponse((r) => r.request().method() === "PUT" && r.url().endsWith("/page/photo"));
   await page.getByLabel(t.shelterPhoto).setInputFiles(upload);
   return answer;
 }

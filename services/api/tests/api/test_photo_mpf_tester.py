@@ -12,7 +12,6 @@ from fastapi.testclient import TestClient
 from PIL import Image
 from sqlalchemy import Engine
 
-from app.photos.clean import MAX_PHOTO_BYTES
 from tests.api.isolation_photos import files
 from tests.api.login import client_of
 from tests.api.pages import SHELTER, added, page
@@ -130,8 +129,7 @@ def test_an_mpf_photo_has_the_size_and_pixel_limits(
 ) -> None:
     data = mpf()
     if case == "more than 5 MB":
-        data += b"\x00" * (MAX_PHOTO_BYTES + 1 - len(data))
-        assert len(data) == MAX_PHOTO_BYTES + 1
+        data += b"\x00" * (5 * 1024 * 1024 + 1 - len(data))  # One byte above 5 MB.
     else:
         data = huge(data)
         image = Image.open(io.BytesIO(data))
