@@ -72,7 +72,7 @@ def retry_delay(header: str | None, attempt: int) -> float:
 
     A missing or invalid header gives 30 seconds for each attempt.
     """
-    if header and header.strip().isdigit():
+    if header and re.fullmatch(r"[0-9]+", header.strip()):
         return float(header)
     try:
         when = email.utils.parsedate_to_datetime(header or "")

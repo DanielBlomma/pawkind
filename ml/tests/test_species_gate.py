@@ -157,11 +157,11 @@ def test_http_429_waits_retry_after_in_seconds_or_as_an_http_date(tmp_path, monk
     data = b"photo bytes"
     catalog, paths = fit_catalog(tmp_path, data)
     later = email.utils.format_datetime(datetime.now(UTC) + timedelta(seconds=40), usegmt=True)
-    web = FakeWeb(monkeypatch, "7", later, "soon", data)
+    web = FakeWeb(monkeypatch, "7", later, "soon", "\u00b2", data)
     ensure_photos(catalog, paths)
-    assert paths["f.jpg"].read_bytes() == data and len(web.urls) == 4
-    seven, date, invalid, pause = web.sleeps
-    assert (seven, invalid, pause) == (7.0, 90.0, 0) and 30 < date <= 40
+    assert paths["f.jpg"].read_bytes() == data and len(web.urls) == 5
+    seven, date, invalid, superscript, pause = web.sleeps
+    assert (seven, invalid, superscript, pause) == (7.0, 90.0, 120.0, 0) and 30 < date <= 40
     assert retry_delay("Wed, 21 Oct 2015 07:28:00 GMT", 0) == 0.0
     assert retry_delay(None, 1) == 60.0
 
