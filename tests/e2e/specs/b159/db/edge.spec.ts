@@ -3,7 +3,7 @@ import { expect } from "@playwright/test";
 import { test } from "../../consoleErrors";
 import { expectedGroups } from "../proofExpect";
 import { openSaved } from "../proofOpen";
-import { only, savedAttrs } from "../proofPick";
+import { only, savedAttrs, wrongAttrs } from "../proofPick";
 
 // plan-b159 T2, the edge cases of the draft editor sources. A db spec, because it adds an approved shelter (#3385).
 // Edge case: a draft on the page in its own language. No value and no label gets a wrong lang.
@@ -13,6 +13,7 @@ for (const locale of ["ms", "en"] as const) {
     const { html, groups } = await openSaved(page, locale, locale);
     expect(html).toBe(locale);
     expect(only(groups)).toEqual(expectedGroups(locale, locale));
+    expect(wrongAttrs(groups, locale)).toEqual([]);
   });
 }
 
@@ -25,4 +26,5 @@ test("a draft saved in ms with no age, on the en page: no age row, the care need
   expect(expected[1].items.map(({ tag }) => tag)).toEqual(["DT", "DD", "DT", "DD"]);
   expect(only(groups)).toEqual(expected);
   expect(savedAttrs(groups, facts)).toEqual(["ms", "ms"]);
+  expect(wrongAttrs(groups, "en", facts)).toEqual([]);
 });

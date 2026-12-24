@@ -3,7 +3,7 @@ import { expect } from "@playwright/test";
 import { test } from "../../consoleErrors";
 import { expectedGroups } from "../proofExpect";
 import { openSaved, shot } from "../proofOpen";
-import { only, savedAttrs } from "../proofPick";
+import { only, savedAttrs, wrongAttrs } from "../proofPick";
 import { savedFacts } from "../sourceLang";
 
 // plan-b159 T2: k1 the saved age and care need keep the saved language, k2 the labels keep the page language,
@@ -20,6 +20,7 @@ for (const width of [1280, 390]) {
       expect.soft(only(groups, "DD"), "k1: the values").toEqual(only(expected, "DD"));
       expect.soft(savedAttrs(groups, savedFacts[saved]), "k1: own lang").toEqual([saved, saved, saved]);
       expect.soft(only(groups, "DT"), "k2: the labels").toEqual(only(expected, "DT"));
+      expect.soft(wrongAttrs(groups, other, savedFacts[saved]), "k1 k2: own lang of the others").toEqual([]);
       await shot(page, `${k}-${width}`);
     });
   }
