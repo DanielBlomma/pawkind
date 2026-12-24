@@ -367,3 +367,35 @@ def test_a_gate_of_another_size_gives_no_suggestion(
     assert species.suggest(photo(RED)) is None
     [record] = caplog.records
     assert NO_RESULT in record.getMessage()
+
+
+BAD_GATES: dict[str, dict[str, Any]] = {
+    "no version": {"version": None},
+    "an empty version": {"version": ""},
+    "a number version": {"version": 1},
+    "no threshold": {"threshold": None},
+    "a false threshold": {"threshold": False},
+    "a text threshold": {"threshold": "0.8"},
+    "a threshold above 1": {"threshold": 1.5},
+    "no intercept": {"intercept": None},
+    "a true intercept": {"intercept": True},
+    "no coef": {"coef": None},
+    "an empty coef": {"coef": []},
+    "a text in the coef": {"coef": [0.0, "1", 0.0]},
+    "a mean of another size": {"mean": [0.0, 0.0]},
+}
+
+
+@pytest.mark.parametrize("case", sorted(BAD_GATES))
+def test_a_gate_file_with_a_missing_or_invalid_value_gives_no_model(
+    tmp_path: Path, caplog: pytest.LogCaptureFixture, case: str
+) -> None:
+    gate = {**TEST_GATE, **BAD_GATES[case]}
+    no_model(write(tmp_path, TEST_WEIGHTS, gate=gate), caplog, "missing or invalid value")
+
+
+def test_a_gate_file_with_no_key_gives_no_model(
+    tmp_path: Path, caplog: pytest.LogCaptureFixture
+) -> None:
+    gate = {key: value for key, value in TEST_GATE.items() if key != "scale"}
+    no_model(write(tmp_path, TEST_WEIGHTS, gate=gate), caplog, "missing or invalid value")

@@ -4,7 +4,7 @@ import { locales } from "../b12t";
 import { test } from "../consoleErrors";
 import { expectClear, fillRest } from "./checks";
 import { form, next, open, photo, type Kind } from "./form";
-import { answers, settle } from "./hold";
+import { answers, noSuggestion, settle } from "./hold";
 import { realModel } from "./model";
 import { saveAndCheck } from "./save";
 import { shots, writeShots } from "./shots";
@@ -26,7 +26,7 @@ for (const locale of locales) {
       const bodies = answers(page);
       await open(f);
       await f.photoInput.setInputFiles(photo(file));
-      await expect.poll(() => bodies).toEqual([{ suggestion: null }]);
+      await expect.poll(() => bodies).toEqual(noSuggestion);
       await next(f, 2);
       await settle(page);
       await expectClear(f);
@@ -36,9 +36,9 @@ for (const locale of locales) {
       await expect(f.hint).toHaveCount(0);
       await fillRest(f, "Bumper");
       await saveAndCheck(f, "Bumper", kind);
-      // k1-1280: the English car. k1-390: the Malay sofa.
-      if (locale === "en" && file === "car.jpg") writeShots("k1", pictures, 1280);
-      if (locale === "ms" && file === "sofa.jpg") writeShots("k1", pictures, 390);
+      // none-1280: the English car. none-390: the Malay sofa.
+      if (locale === "en" && file === "car.jpg") writeShots("none", pictures, 1280);
+      if (locale === "ms" && file === "sofa.jpg") writeShots("none", pictures, 390);
     });
   }
 }

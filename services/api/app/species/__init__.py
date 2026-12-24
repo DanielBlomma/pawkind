@@ -62,20 +62,42 @@ def checked_bytes(path: Path, sha256: str) -> bytes:
     return data
 
 
+def number(value: object) -> bool:
+    """True for a JSON number (int or float, not bool) that is finite."""
+    return isinstance(value, int | float) and not isinstance(value, bool) and math.isfinite(value)
+
+
+def check_gate(gate: dict[str, Any]) -> None:
+    """Raise ValueError when a value of the gate file is missing or invalid."""
+    vectors = [gate.get(key) for key in ("mean", "scale", "coef")]
+    if not (
+        isinstance(gate.get("version"), str)
+        and gate["version"]
+        and number(gate.get("threshold"))
+        and 0 <= gate["threshold"] <= 1
+        and number(gate.get("intercept"))
+        and all(isinstance(v, list) and v and all(map(number, v)) for v in vectors)
+        and len({len(v) for v in vectors if isinstance(v, list)}) == 1
+    ):
+        raise ValueError("The species gate file has a missing or invalid value")
+
+
 def load_gate(manifest_path: Path, manifest: dict[str, Any]) -> dict[str, Any]:
     """The gate file that the manifest names, in the folder of the manifest (B-173).
 
-    Raise KeyError or ValueError when the manifest has no gate, or when the SHA-256, the version
-    or the threshold of the file does not agree with the manifest.
+    Raise KeyError or ValueError when the manifest has no gate, when a value of the file is
+    missing or invalid, or when the SHA-256, the version or the threshold of the file does not
+    agree with the manifest.
     """
     entry = manifest["gate"]
     gate: dict[str, Any] = json.loads(
         checked_bytes(manifest_path.parent / entry["file"], entry["sha256"])
     )
+    check_gate(gate)
     for key in ("version", "threshold"):
-        if gate.get(key) != entry[key]:
+        if gate[key] != entry[key]:
             raise ValueError(
-                f"The {key} {gate.get(key)!r} of the species gate file does not agree "
+                f"The {key} {gate[key]!r} of the species gate file does not agree "
                 f"with the {key} {entry[key]!r} of the manifest"
             )
     return gate

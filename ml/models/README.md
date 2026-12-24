@@ -74,9 +74,11 @@ test accuracy is at least `goal_accuracy` (0.95).
 The API suggests cat or dog for a photo with this model (`services/api/app/species`). It needs two
 files that are not in git and not in the API image: the weights file of the manifest and the
 pretrained DINOv2 small ONNX file (`pretrained` in the manifest; notebook 06 downloads it to
-`ml/data/pretrained/dinov2-small.onnx`). When the API starts, it reads the manifest, checks the
-SHA-256 of the weights file against `sha256` and of the ONNX file against `pretrained.sha256`, and
-checks the `version` of the weights file. It uses the model only when all three agree. Else it
+`ml/data/pretrained/dinov2-small.onnx`). It also needs the gate file (`gate.file` in the manifest,
+in git, see below), next to the manifest. When the API starts, it reads the manifest, checks the
+SHA-256 of the weights file against `sha256`, of the ONNX file against `pretrained.sha256` and of
+the gate file against `gate.sha256`. It checks the `version` of the weights file, and the values,
+the `version` and the `threshold` of the gate file. It uses the model only when all agree. Else it
 logs one message and suggests no type. A photo that the API cannot read also gives no suggestion.
 The API has a copy of `ml/notebooks/species_predict.py` (the resize, the crop, the normalization,
 the embedding and `cat_probability`); an API test keeps the two files the same.
@@ -89,13 +91,15 @@ A deploy gives the two files to the API with three settings:
 | `SPECIES_MODEL_PATH`    | the `file` of the manifest, next to the manifest |
 | `SPECIES_ONNX_PATH`     | `dinov2-small.onnx`, next to the manifest        |
 
-Put the manifest, the weights file and the ONNX file in one read-only folder of the API, for
+Put the manifest, the gate file, the weights file and the ONNX file in one read-only folder of
+the API, for
 example a private bucket that the API mounts, as for the adoption model (`docs/deploy.md`, step
 12). Then set the three settings to the paths in that folder. On a developer computer, copy the
 weights file into this folder, and set `SPECIES_ONNX_PATH` to the absolute path of
 `ml/data/pretrained/dinov2-small.onnx`.
-The staging deploy (`infra/adoption-model.sh`) gives only the adoption model now, thus staging
-suggests no type until a deploy step gives the two files.
+The gate file has no setting: the API reads it from the folder of the manifest. The staging
+deploy (`infra/adoption-model.sh`) gives only the adoption model now, thus staging suggests no
+type until a deploy step gives the files.
 
 ### The gate: a cat or a dog, or not (B-173)
 
@@ -116,4 +120,5 @@ Notebook 06 writes the gate file. The key `gate` of `species-manifest.json` give
 `held_out_other` (the held-out photos that are not cats or dogs, and how many got a suggestion),
 `held_out_cat_dog`, and `kaggle_test` (the effect on the Kaggle test photos of notebook 06).
 A reader must check the SHA-256 of the gate file against `gate.sha256` before it uses the file.
+The API does this (B-173): a photo that does not pass the gate gets no suggestion.
 The method and the results are in `ml/notebooks/results-species-gate.md`.
