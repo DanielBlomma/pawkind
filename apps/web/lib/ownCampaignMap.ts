@@ -5,7 +5,10 @@ import type { OwnCampaign, OwnFacts } from "./ownCampaign";
 /** The message key of each status (Shelter.status and Shelter.statusHint). */
 export const ownStatusKey = { draft: "draft", in_review: "inReview", published: "published", rejected: "rejected" } as const;
 
-/** A campaign for the editor parts. The API keeps no photo before B-23 (#2715), so it has none. locale: the language of an API text (B-124). */
+/**
+ * A campaign for the editor parts. photo: the address of its first photo in the API (B-23), when it has one. locale: the
+ * language of an API text (B-124).
+ */
 export type EditorCampaign = Omit<NewCampaign, "photo"> & { photo?: string; locale?: Locale };
 
 export function editorCampaign({ id, facts, locale }: OwnCampaign): EditorCampaign {

@@ -3,7 +3,8 @@ import { cache } from "react";
 import type { Locale } from "../i18n/routing";
 import type { CampaignFilters } from "./campaignFilter";
 import { apiGet } from "./apiGet";
-import { toView, type ApiCampaign, type CardCampaign, type DetailCampaign } from "./publicCampaign";
+import { toView, type ApiCampaign } from "./apiCampaignView";
+import type { CardCampaign, DetailCampaign } from "./publicCampaign";
 
 /** The public campaign endpoints of services/api. */
 

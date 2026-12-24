@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 import kaggle_data
-from kaggle_data import ADOPTION, ensure_adoption_data
+from kaggle_data import ADOPTION, KaggleDataError, ensure_adoption_data
 
 CSV = f"{ADOPTION}/train/train.csv"
 ARCHIVE = {
@@ -71,3 +71,26 @@ def test_a_missing_first_photo_downloads_the_archive(tmp_path, api):
 
     assert api.calls == 1
     assert (tmp_path / ADOPTION / "train_images/p1-1.jpg").read_text() == "jpg p1-1"
+
+
+def test_a_missing_first_photo_with_no_token_names_the_photo(tmp_path, monkeypatch):
+    (tmp_path / CSV).parent.mkdir(parents=True)
+    (tmp_path / CSV).write_text(ARCHIVE[CSV])
+    monkeypatch.delenv("KAGGLE_API_TOKEN", raising=False)
+
+    with pytest.raises(KaggleDataError) as info:
+        ensure_adoption_data(tmp_path)
+
+    photo = tmp_path / ADOPTION / "train_images/p1-1.jpg"
+    assert str(info.value).startswith(f"The file {photo} is missing. ")
+    assert "KAGGLE_API_TOKEN is not set" in str(info.value)
+
+
+def test_no_data_and_no_token_names_train_csv(tmp_path, monkeypatch):
+    monkeypatch.delenv("KAGGLE_API_TOKEN", raising=False)
+
+    with pytest.raises(KaggleDataError) as info:
+        ensure_adoption_data(tmp_path)
+
+    assert str(info.value).startswith(f"The file {tmp_path / CSV} is missing. ")
+    assert "KAGGLE_API_TOKEN is not set" in str(info.value)

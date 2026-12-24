@@ -11,6 +11,7 @@ WRONG = (401, {"detail": "Wrong email or password"})
 MEMBER = {"email": "staff@selangor-stray-care.example", "role": "shelter_member"}
 SELANGOR = {
     "shelter_name": "Selangor Stray Care",
+    "shelter_place": "selangor",
     "shelter_status": "approved",
     "shelter_reason": None,
 }
@@ -36,7 +37,8 @@ def test_a_member_logs_in_and_out(client: TestClient, engine: Engine) -> None:
 def test_the_moderator_has_no_shelter(client: TestClient, engine: Engine) -> None:
     response = log_in(client, account(engine, None))
     me = {"email": "staff@moderator.example", "role": "moderator", "shelter_id": None}
-    me |= {"shelter_name": None, "shelter_status": None, "shelter_reason": None}
+    me |= {"shelter_name": None, "shelter_place": None, "shelter_status": None}
+    me |= {"shelter_reason": None}
 
     assert (response.status_code, response.json()) == (200, me)
     assert client.get("/auth/me").json() == me

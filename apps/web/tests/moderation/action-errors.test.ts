@@ -15,6 +15,8 @@ test.each([
   [422, undefined, "invalid"],
   [409, { detail: "Not in the review queue" }, "notInQueue"],
   [409, { detail: "The campaign is not complete" }, "incomplete"],
+  [409, { detail: "The translation is in progress" }, "translating"],
+  [422, { detail: "Type of help required" }, "cause"],
   [409, { detail: "Other" }, "unavailable"],
   [404, undefined, "notFound"],
   [401, undefined, "denied"],

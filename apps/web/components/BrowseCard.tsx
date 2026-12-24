@@ -2,11 +2,11 @@ import { useTranslations } from "next-intl";
 import Image from "next/image";
 import type { Ref } from "react";
 
-import { Link } from "../i18n/navigation";
 import type { Locale } from "../i18n/routing";
 import type { PublicView } from "../lib/publicCampaign";
 import { cardLabelMax } from "../lib/campaignLabels";
 import { CardProgress } from "./discover/CardProgress";
+import { CardText } from "./discover/CardText";
 import { CampaignLabels } from "./CampaignLabels";
 
 interface Props {
@@ -37,14 +37,7 @@ export function BrowseCard({ view: { campaign, animal, shelter, labels }, locale
         <p className="card-meta" data-pk-mask="card-meta">
           {t("Browse.meta", meta)}
         </p>
-        <h3 className="card-title" data-pk-mask="card-title">
-          <Link href={`/campaigns/${campaign.id}`} className="browse-link" ref={linkRef} data-visit="click">
-            {campaign.name[locale]}
-          </Link>
-        </h3>
-        <p className="card-summary" data-pk-mask="card-summary">
-          {campaign.purpose[locale]}
-        </p>
+        <CardText campaign={campaign} locale={locale} linkRef={linkRef} />
         <CardProgress campaign={campaign} />
       </div>
     </li>

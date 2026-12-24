@@ -124,6 +124,13 @@ def test_license_section_is_section_9_of_the_competition_document():
     assert "## 10." not in text
 
 
+def test_license_section_10_is_the_adoption_data_section():
+    text = license_section(ROOT / "docs/competition.md", 10)
+    assert text.startswith("## 10. The Adoption Prediction data")
+    assert "section B.4.a" in text
+    assert "## 9." not in text and "## 11." not in text
+
+
 def test_dependency_versions_are_read_from_the_environment():
     versions = dependency_versions(ROOT / "ml/pyproject.toml").set_index("package")["version"]
     assert versions["python"].startswith("3.12.")

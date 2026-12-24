@@ -99,4 +99,7 @@ def test_a_card_has_the_data_of_the_browse_card(client: TestClient) -> None:
             "image": "/demo/cat.svg",
         },
         "shelter": {"id": "paws-haven-kl", "name": "Paws Haven KL", "location": "kuala-lumpur"},
+        # A seed campaign has its text in each language (B-66).
+        "original_locale": None,
+        "translated": False,
     }
