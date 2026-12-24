@@ -11,7 +11,11 @@ export function shownText(label: Element, part: typeof visiblePart, edges: typeo
   const range = new Range();
   let text = "";
   for (let node = nodes.nextNode() as Text | null; node; node = nodes.nextNode() as Text | null) {
-    if (!node.parentElement?.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+    // A display: contents box has no box of its own, so the opacity check uses the nearest ancestor with a box.
+    let boxed = node.parentElement;
+    while (boxed && getComputedStyle(boxed).display === "contents") boxed = boxed.parentElement;
+    const hidden = !node.parentElement || getComputedStyle(node.parentElement).visibility !== "visible";
+    if (hidden || !boxed?.checkVisibility({ opacityProperty: true })) continue;
     for (let index = 0; index < node.length; index++) {
       range.setStart(node, index);
       range.setEnd(node, index + 1);
