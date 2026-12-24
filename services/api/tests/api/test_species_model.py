@@ -254,3 +254,26 @@ def test_a_nan_probability_gives_no_suggestion(
     assert species.suggest(photo((128, 128, 128))) is None
     [record] = caplog.records
     assert NO_RESULT in record.getMessage() and "nan" in record.getMessage()
+
+
+def test_a_photo_too_large_to_resize_gives_no_suggestion(
+    model: species.Model, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    """A 16,384 x 1 photo is small, but its resize would have 4,194,304 x 256 pixels."""
+    sizes: list[tuple[int, int]] = []
+    resize = Image.Image.resize
+
+    def spy(image: Image.Image, size: tuple[int, int], *args: Any) -> Image.Image:
+        sizes.append(size)
+        return resize(image, size, *args)
+
+    monkeypatch.setattr(Image.Image, "resize", spy)
+    data = io.BytesIO()
+    Image.new("RGB", (16_384, 1), (255, 0, 0)).save(data, format="PNG")
+
+    assert species.suggest(data.getvalue()) is None
+    assert sizes == []
+    [record] = caplog.records
+    assert NO_RESULT in record.getMessage() and "too large" in record.getMessage()
+    assert species.suggest(photo((255, 0, 0))) is not None
+    assert sizes == [(341, 256)]

@@ -15,15 +15,18 @@ MEAN = np.array([0.485, 0.456, 0.406], dtype=np.float32)
 STD = np.array([0.229, 0.224, 0.225], dtype=np.float32)
 
 
-def pixels(source: str | os.PathLike[str] | IO[bytes]) -> np.ndarray:
+def pixels(source: str | os.PathLike[str] | IO[bytes], max_pixels: int | None = None) -> np.ndarray:
     """RGB, shortest edge 256 (bicubic), center crop 224, scale to 0..1, ImageNet mean and std.
 
-    source is a path or a binary file object.
+    source is a path or a binary file object. With max_pixels, raise ValueError before the
+    decode when the photo or the resized photo has more pixels.
     """
     with Image.open(source) as opened:
+        width, height = opened.size
+        long = int(RESIZE * max(width, height) / min(width, height))  # int, as transformers does.
+        if max_pixels is not None and max(width * height, RESIZE * long) > max_pixels:
+            raise ValueError(f"The photo of {width} x {height} pixels is too large")
         image = opened.convert("RGB")
-    width, height = image.size
-    long = int(RESIZE * max(width, height) / min(width, height))  # int, as transformers does.
     size = (RESIZE, long) if width <= height else (long, RESIZE)
     image = image.resize(size, Image.Resampling.BICUBIC)
     left, top = (image.width - CROP) // 2, (image.height - CROP) // 2

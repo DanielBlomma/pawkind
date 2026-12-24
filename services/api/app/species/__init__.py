@@ -16,6 +16,7 @@ from typing import Any, Literal
 
 import numpy as np
 
+from app.photos.clean import MAX_PHOTO_PIXELS
 from app.species.predict import cat_probability, cls_embedding, pixels
 
 MANIFEST = "species-manifest.json"
@@ -98,7 +99,7 @@ def suggest(photo: bytes) -> Suggestion | None:
     if MODEL is None:
         return None
     try:
-        x = cls_embedding(MODEL.session, pixels(io.BytesIO(photo))[np.newaxis])
+        x = cls_embedding(MODEL.session, pixels(io.BytesIO(photo), MAX_PHOTO_PIXELS)[np.newaxis])
         p = float(cat_probability(MODEL.weights, x)[0])
         if not math.isfinite(p):
             raise ValueError(f"The probability of cat is {p}")
