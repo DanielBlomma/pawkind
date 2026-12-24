@@ -19,5 +19,6 @@ export async function expectSabahRow(page: Page, locale: Loc, slug: string) {
   await expect(row.locator(".map-row-place")).toContainText(texts[locale].Locations.sabah);
   await expectSeen(row.locator(".map-row-place"));
   await expect(dots).toHaveCount(4);
+  await expectSeen(dots.locator(".map-point"));
   await expect(map.locator(`.map-dot[aria-label*="${name}"]`)).toHaveCount(0);
 }

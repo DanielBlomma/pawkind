@@ -18,7 +18,7 @@ for (const locale of locales) {
     const expected = [];
     for (const { id } of data.campaigns) expected.push(await labelsOf(id));
     const own = data.campaigns.map(({ id }) => `li.browse-card[data-campaign="${id}"] .campaign-label`).join(", ");
-    expect(await page.locator(own).count()).toBeGreaterThan(0);
+    await expectSeen(page.locator(own));
     expect((await page.goto(`/${locale}/shelter/paws-haven-kl`))?.status()).toBe(200);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(data.name);
     const cards = page.locator("#campaigns .browse-card");
