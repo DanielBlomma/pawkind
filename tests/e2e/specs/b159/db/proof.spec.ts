@@ -1,8 +1,10 @@
 import { expect } from "@playwright/test";
 
 import { test } from "../../consoleErrors";
-import { expectedGroups, only } from "../proofExpect";
+import { expectedGroups } from "../proofExpect";
 import { openSaved, shot } from "../proofOpen";
+import { only, savedAttrs } from "../proofPick";
+import { savedFacts } from "../sourceLang";
 
 // plan-b159 T2: k1 the saved age and care need keep the saved language, k2 the labels keep the page language,
 // on the page in the other language, at 1280 and 390. A db spec, because it adds an approved shelter (#3385).
@@ -16,6 +18,7 @@ for (const width of [1280, 390]) {
       const expected = expectedGroups(saved, other);
       expect(html).toBe(other);
       expect.soft(only(groups, "DD"), "k1: the values").toEqual(only(expected, "DD"));
+      expect.soft(savedAttrs(groups, savedFacts[saved]), "k1: own lang").toEqual([saved, saved, saved]);
       expect.soft(only(groups, "DT"), "k2: the labels").toEqual(only(expected, "DT"));
       await shot(page, `${k}-${width}`);
     });

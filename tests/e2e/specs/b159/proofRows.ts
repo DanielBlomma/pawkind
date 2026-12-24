@@ -1,19 +1,22 @@
 /**
  * In the browser: each dt and dd of each source group of the draft editor, read directly. lang: the effective
  * language of each text node of the item (a span with a wrong lang shows). attr: the own lang attribute. seen: the
- * #3382 rules, with a width and a height of at least 1 px and no cut by a parent.
+ * #3382 rules on the text itself (a DOM Range): a width and a height of at least 1 px, and no cut by the item or a
+ * parent that clips.
  */
 export function sourceGroups() {
   const seen = (item: Element) => {
-    const box = item.getBoundingClientRect();
-    for (let parent = item.parentElement; parent; parent = parent.parentElement) {
-      if (getComputedStyle(parent).overflow === "visible") continue;
-      const clip = parent.getBoundingClientRect();
+    const range = document.createRange();
+    range.selectNodeContents(item);
+    const box = range.getBoundingClientRect();
+    if (box.width < 1 || box.height < 1) return false;
+    for (let clipper: Element | null = item; clipper; clipper = clipper.parentElement) {
+      if (getComputedStyle(clipper).overflow === "visible") continue;
+      const clip = clipper.getBoundingClientRect();
       const out = box.left < clip.left - 0.5 || box.right > clip.right + 0.5;
       if (out || box.top < clip.top - 0.5 || box.bottom > clip.bottom + 0.5) return false;
     }
-    const visible = item.checkVisibility({ opacityProperty: true, visibilityProperty: true });
-    return visible && box.width >= 1 && box.height >= 1;
+    return item.checkVisibility({ opacityProperty: true, visibilityProperty: true });
   };
   const langOf = (item: Element) => {
     const langs = new Set<string | null | undefined>();
