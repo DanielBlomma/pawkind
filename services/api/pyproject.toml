@@ -8,6 +8,8 @@ dependencies = [
     "argon2-cffi>=25.1.0",
     "fastapi>=0.168",
     "google-cloud-storage>=3.18.2",
+    "numpy>=2.5",
+    "onnxruntime>=1.32",
     "pillow>=13.0.0",
     "psycopg[binary]>=3.3.10",
     "python-multipart>=0.0.37",
@@ -43,6 +45,11 @@ files = ["app", "tests"]
 [[tool.mypy.overrides]]
 # google-cloud-storage has no type information.
 module = ["google.cloud", "google.cloud.*"]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+# onnxruntime and onnx (only for tests/api/species/make_test_onnx.py) have no type information.
+module = ["onnx", "onnx.*", "onnxruntime", "onnxruntime.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

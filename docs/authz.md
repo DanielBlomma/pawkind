@@ -67,6 +67,7 @@ the logged-in donor.
 | `POST /shelters/{shelter_id}/campaigns/{campaign_id}/photos`, `DELETE /shelters/{shelter_id}/campaigns/{campaign_id}/photos/{photo_id}`, shelter A | 401 | Yes, when shelter A is approved | 403 | 403 |
 | The photo endpoints above, another shelter B or the demo shelter | 401 | 403 | 403 | 403 |
 | `GET /campaigns/{campaign_id}/photos/{photo_id}` | Yes, only a published campaign (else 404) | Yes, the same | Yes, the same | Yes, the same |
+| `POST /species/suggestion` (cat or dog for one photo, B-144) | Yes | Yes | Yes | Yes |
 | `GET /shelter-pages` (the approved shelters, B-75) | Yes | Yes | Yes | Yes |
 | `GET /shelter-pages/{shelter}` (the public page, B-75) | Yes, only an approved shelter (else 404), only the team persons with consent | Yes, the same | Yes, the same | Yes, the same |
 | `GET /shelter-pages/{shelter}/photos/{photo_id}` | Yes, only the shelter photo or the photo of a person with consent, of an approved shelter (else 404) | Yes, the same | Yes, the same | Yes, the same |
@@ -423,6 +424,24 @@ The photos of a campaign are files in the storage of the API. The database keeps
   folder `MEDIA_DIR` (default `services/api/media`, which git ignores). `gcs` keeps them in the
   Google Cloud Storage bucket `MEDIA_BUCKET`. The deploy workflow uses `gcs` with the bucket
   `PROJECT_ID-media` of docs/deploy.md. The API never makes a bucket.
+
+## Species suggestion (B-144)
+
+`POST /species/suggestion` with a multipart field `file` gives cat or dog for one photo of the
+new campaign form. It needs no login, because the demo shelter has none. The web app sends it
+through its route `/api/species/suggestion` (`apps/web/lib/apiForward.ts`), as the photo upload.
+
+- The file rules and the errors are those of the photo upload above: JPEG, PNG or WebP, up to
+  5 MB and 40 million pixels, else 413, 415 or 422 with a text `detail`. A request with no file
+  gets the 422 of the request validation, with a list in `detail`.
+- The answer is 200 `{"suggestion": {"species": "cat", "confidence": 0.97}}` or 200
+  `{"suggestion": null}`. The confidence is the probability of the type, from 0.5 to 1.
+- No suggestion (`null`) when the confidence is below `MIN_CONFIDENCE` (0.90, in
+  `app/species/routes.py`), when the model is missing or fails, or when the photo data is broken
+  (also a PNG that Pillow `verify()` refuses or that does not end with its IEND chunk).
+  The model files and their settings are in `ml/models/README.md`.
+- The API keeps no photo and writes no row. Only the rate limit `species_suggestion` counts the
+  request, before the API reads the photo (docs/abuse-controls.md).
 
 ## Web app
 

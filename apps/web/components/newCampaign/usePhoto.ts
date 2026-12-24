@@ -6,8 +6,11 @@ import { photoDataUrl } from "../../lib/photoDataUrl";
 import { photoSha256 } from "../../lib/photoHash";
 import type { Errors, Photo } from "./types";
 
-/** The photo of step 1. Only the last selection counts: a slow read of an earlier photo does not replace it. */
-export function usePhoto(setErrors: (errors: Errors) => void) {
+/**
+ * The photo of step 1. Only the last selection counts: a slow read of an earlier photo does not replace it. onRead gets
+ * the JPEG copy at each selection (the B-144 suggestion).
+ */
+export function usePhoto(setErrors: (errors: Errors) => void, onRead?: (url: Promise<string>) => void) {
   const t = useTranslations("NewCampaign");
   const [photo, setPhoto] = useState<Photo | null>(null);
   /** True while the browser reads the selected photo. Continue waits for it. */
@@ -18,9 +21,10 @@ export function usePhoto(setErrors: (errors: Errors) => void) {
     const current = ++request.current;
     setPhoto(null);
     setReading(true);
+    const read = isPhotoFile(file) ? Promise.all([photoDataUrl(file), photoSha256(file)]) : Promise.reject(new Error("Not a photo"));
+    onRead?.(read.then(([url]) => url));
     try {
-      if (!isPhotoFile(file)) throw new Error("Not a photo");
-      const [url, sha256] = await Promise.all([photoDataUrl(file), photoSha256(file)]);
+      const [url, sha256] = await read;
       if (current !== request.current) return;
       setPhoto({ file, url, sha256 });
       setErrors({});
