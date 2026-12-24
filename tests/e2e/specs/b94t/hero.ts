@@ -26,4 +26,8 @@ export function heroPhoto(hero: Locator) {
 }
 
 /** The colour is near the expected colour (the JPEG encode changes some values a little). */
-export const near = (got: number[], want: number[]) => got.every((value, i) => Math.abs(value - want[i]) < 24);
+const near = (got: number[], want: number[]) => got.every((value, i) => Math.abs(value - want[i]) < 24);
+
+/** The upright first picture of files/camera-mpf.jpg: marigold at the top, a navy mark, cream at the bottom. */
+export const uprightColours = (shown: { top: number[]; mark: number[]; bottom: number[] }) =>
+  near(shown.top, [245, 165, 36]) && near(shown.mark, [20, 30, 80]) && near(shown.bottom, [250, 240, 220]);
