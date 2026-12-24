@@ -1,5 +1,5 @@
 import { Button } from "@pawkind/design-system";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import type { FormEvent } from "react";
 
 import { EvidenceField } from "./EvidenceField";
@@ -14,6 +14,8 @@ export function FactsStep({ facts, setFacts, errors, showErrors, goTo }: StepPro
   const limits = useTargetLimits();
   const factErrors = useFactErrors();
   const fields = { facts, setFacts, errors };
+  // The API keeps the page language as the language of the text (B-124).
+  const freeText = { spellCheck: true, lang: useLocale() };
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -26,8 +28,8 @@ export function FactsStep({ facts, setFacts, errors, showErrors, goTo }: StepPro
     <form onSubmit={onSubmit} noValidate className="pk-card">
       <FactField name="animalName" {...fields} />
       <SpeciesField {...fields} />
-      <FactField name="age" hint={t("ageHint")} {...fields} />
-      <FactField name="careNeed" hint={t("careNeedHint")} {...fields} />
+      <FactField name="age" hint={t("ageHint")} {...fields} {...freeText} />
+      <FactField name="careNeed" hint={t("careNeedHint")} {...fields} {...freeText} />
       <FactField name="target" hint={t("targetHint", limits)} inputMode="decimal" className="new-campaign-target" {...fields} />
       <EvidenceField {...fields} />
       <div className="new-campaign-actions">
