@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # B-89: step 3 of tests/deploy/k4-secrets.sh must accept the exact local URL of tests/ci/db-backup-restore.sh and
 # reject the same password on another host, in the history and in the work tree. B-149: step 1 must fail when gitleaks
-# cannot read the git history. It uses a temporary git repo and a stub docker (no gitleaks). Run from the repo root:
+# cannot read the git history. B-155: steps 2 and 3 must fail when git log cannot read the history. It uses a temporary
+# git repo and a stub docker (no gitleaks). Run from the repo root:
 #   bash tests/deploy/k4-secrets.test.sh
 set -uo pipefail
 status=0
@@ -79,6 +80,18 @@ git_case "gitleaks finds a secret" "WRN leaks found: 1" 1 "FAIL gitleaks found a
 git_case "docker cannot start gitleaks" "docker: error /private/path" 125 \
   "FAIL gitleaks did not complete the scan of the history (exit 125)"
 git_case "an unknown output with exit 0" "ERR /private/path" 0 "FAIL gitleaks did not complete the scan of the history (exit 0)"
+# B-155: steps 2 and 3 of the check must fail with fixed text when git log cannot read the history (a broken ref).
+token=review-marker
+hist_ok=("ok   KAGGLE_API_TOKEN: 0 hits in the history" "ok   database URLs in the history$ok")
+KAGGLE_API_TOKEN=$token expect "a normal history with a token in the environment" 0 "${hist_ok[@]}"
+mkdir -p .git/refs/heads/private && echo "missing object" > .git/refs/heads/private/path
+KAGGLE_API_TOKEN=$token expect "git log cannot read the history (a broken ref)" 1 \
+  "FAIL secrets in the history: git log cannot read the git history" \
+  "FAIL database URLs in the history: git log cannot read the git history"
+if grep -qF -e "${hist_ok[0]}" -e "${hist_ok[1]}" -e "private/path" -e "$token" "$work/out"; then
+  echo "FAIL a broken ref: a pass line of the history, git text or the token"; status=1
+fi
+rm -r .git/refs/heads/private
 case_ "the exact local backup URL" 0 '+psycopg://pawkind:dbcheck@127.0.0.1:$port'
 case_ "the exact local backup URL with database source" 0 "+psycopg://pawkind:dbcheck@127.0.0.1:55432/source"
 case_ "the local backup URL with another port (DB_CHECK_PORT)" 0 "+psycopg://pawkind:dbcheck@127.0.0.1:6543/restored"

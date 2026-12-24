@@ -15,9 +15,14 @@ gitleaks_tar() { docker run -i --rm -v "$PWD:/repo:ro" --entrypoint sh zricethez
 
 # The work tree: the tracked files and the untracked files that git does not ignore.
 files() { git ls-files -co --exclude-standard -z; }
-# The "@@ " hunk headers are removed: git cuts their function context, which can cut a URL. The patch lines keep each line.
+# The git history of all branches, read one time. The "@@ " hunk headers are removed: git cuts their function context,
+# which can cut a URL. The patch lines keep each line. history_rc is the status of the full pipeline (pipefail). The
+# stderr of git is not printed, because it can hold private text. Steps 2 and 3 then print only fixed text.
+history_text=$(git log --all -p --no-color --no-ext-diff 2> /dev/null | sed '/^@@ /d' 2> /dev/null); history_rc=$?
 # shellcheck disable=SC2329 # history and tree are called as $source below.
-history() { git log --all -p --no-color --no-ext-diff | grep -av '^@@ '; }
+history() { printf '%s\n' "$history_text"; }
+# unread SOURCE: SOURCE is the history and git log could not read it.
+unread() { [ "$1" = history ] && [ "$history_rc" != 0 ]; }
 # shellcheck disable=SC2329
 tree() { files | xargs -0 cat 2>/dev/null; }
 # shellcheck disable=SC2329
@@ -39,6 +44,7 @@ else fail "gitleaks found a secret in the work tree"; fi
 
 # 2. The real secrets of the environment, compared as fixed strings. A SOURCE is history or tree.
 for source in history tree; do
+  if unread "$source"; then fail "secrets in the history: git log cannot read the git history"; continue; fi
   for name in KAGGLE_API_TOKEN OPENAI_API_KEY GEMINI_API_KEY; do
     [ -n "${!name:-}" ] || { echo "skip $name: not in the environment"; continue; }
     hits=$(grep -acFf <(printf '%s\n' "${!name}") < <($source))
@@ -54,6 +60,7 @@ url_start='postgres(ql)?(\+[a-z0-9]+)?://[^:/@ "]+:[^@ "]+@'
 known='postgresql\+psycopg://(pawkind:pawkind-ci|USER:PASSWORD|\$\{POSTGRES_USER\}:\$\{POSTGRES_PASSWORD\})@.*'
 known+='|postgresql\+psycopg://pawkind:dbcheck@127\.0\.0\.1(:([0-9]+|\$port))?(/(source|restored))?'
 for source in "${sources[@]}"; do
+  if unread "$source"; then fail "database URLs in the history: git log cannot read the git history"; continue; fi
   bad=$($source | sed -E "s#$url_start#\\n&#g" | grep -aoE "$url_start"'[^[:space:]"]*' | sort -u | grep -vxEc "$known")
   if [ "$bad" = 0 ]; then echo "ok   database URLs in the $source: only the CI, local backup and placeholder passwords"
   else fail "database URLs in the $source: $bad with an unknown password"; fi
