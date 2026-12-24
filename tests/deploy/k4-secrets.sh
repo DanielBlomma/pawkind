@@ -6,8 +6,8 @@
 set -uo pipefail
 status=0
 fail() { echo "FAIL $1"; status=1; }
-# gitleaks ARGS...: the repo is /repo (the history and the config).
-gitleaks() { docker run --rm -v "$PWD:/repo:ro" zricethezav/gitleaks:latest \
+# gitleaks ARGS...: the repo is /repo (the history and the config). --quiet: no download messages of the image.
+gitleaks() { docker run --rm --quiet -v "$PWD:/repo:ro" zricethezav/gitleaks:latest \
   "$@" --config /repo/tests/deploy/gitleaks.toml --redact --no-banner --log-level warn; }
 # gitleaks on a tar stream from stdin. The Docker daemon cannot see each folder of the host (for example /tmp).
 gitleaks_tar() { docker run -i --rm -v "$PWD:/repo:ro" --entrypoint sh zricethezav/gitleaks:latest -c \
@@ -15,8 +15,9 @@ gitleaks_tar() { docker run -i --rm -v "$PWD:/repo:ro" --entrypoint sh zricethez
 
 # The work tree: the tracked files and the untracked files that git does not ignore.
 files() { git ls-files -co --exclude-standard -z; }
+# The "@@ " hunk headers are removed: git cuts their function context, which can cut a URL. The patch lines keep each line.
 # shellcheck disable=SC2329 # history and tree are called as $source below.
-history() { git log --all -p --no-color --no-ext-diff; }
+history() { git log --all -p --no-color --no-ext-diff | grep -av '^@@ '; }
 # shellcheck disable=SC2329
 tree() { files | xargs -0 cat 2>/dev/null; }
 # shellcheck disable=SC2329
@@ -26,8 +27,13 @@ sources=(history tree)
 [ -z "$LOG_DIR" ] || sources+=(logs)
 
 # 1. gitleaks (keys, tokens, private keys, passwords) on each commit of all branches and on the work tree.
-if gitleaks git /repo --log-opts=--all; then echo "ok   gitleaks: no secret in the commits of all branches"
-else fail "gitleaks found a secret in the history"; fi
+# gitleaks exits 0 also when git cannot read the history (for example in a linked worktree, where .git points outside
+# /repo). Thus a pass needs exit 0 and no output. The git error can hold private text, thus only fixed text is printed.
+out=$(gitleaks git /repo --log-opts=--all 2>&1); rc=$?
+if grep -q 'fatal: ' <<< "$out"; then fail "gitleaks cannot read the git history: git gave a fatal error"
+elif [ "$rc" = 0 ] && [ -z "$out" ]; then echo "ok   gitleaks: no secret in the commits of all branches"
+elif [ "$rc" = 1 ] && grep -q 'leaks found' <<< "$out"; then printf '%s\n' "$out"; fail "gitleaks found a secret in the history"
+else fail "gitleaks did not complete the scan of the history (exit $rc)"; fi
 if files | tar --null --ignore-failed-read -T - -cf - 2>/dev/null | gitleaks_tar; then echo "ok   gitleaks: no secret in the work tree"
 else fail "gitleaks found a secret in the work tree"; fi
 

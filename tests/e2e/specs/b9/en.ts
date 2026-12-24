@@ -23,4 +23,6 @@ export const en = {
   noticeTitle: "Simulated payment – no real money moves",
   simulated: "Simulated",
   noticeText: "You do not need an account. This demo never asks for card details.",
+  // The optional donor account on the receipt (#3113).
+  account: { title: "Keep track of Milo", fields: ["Email", "Password"], submit: "Make an account" },
 } as const;
