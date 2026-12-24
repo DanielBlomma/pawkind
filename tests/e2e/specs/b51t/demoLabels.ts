@@ -1,7 +1,7 @@
 /**
- * In the browser: each demo drawing or photo without its own visible Demo label. A card photo has the label in its
- * card-labels. The campaign hero image has the label directly above its card (B-131). A label of another photo, a
- * hidden label and a label that a parent cuts do not count.
+ * In the browser: each demo picture without its own visible Demo label. A card photo has the label in its card-labels,
+ * the campaign hero image directly above its card (B-131). The visible text of the label must be Demo. A label of
+ * another photo or that a parent cuts does not count.
  */
 export function demoLabelFaults() {
   const cut = (element: Element) => {
@@ -18,14 +18,21 @@ export function demoLabelFaults() {
     if (image.matches(".campaign-image")) return above?.matches(".demo-label") ? above : null;
     return image.closest(".card-photo")?.querySelector(":scope > .card-labels > .demo-label");
   };
+  const shownText = (label: Element) => {
+    const nodes = document.createTreeWalker(label, NodeFilter.SHOW_TEXT);
+    let text = "";
+    for (let node = nodes.nextNode(); node; node = nodes.nextNode()) {
+      if (node.parentElement?.checkVisibility({ opacityProperty: true, visibilityProperty: true })) text += node.textContent;
+    }
+    return text.trim();
+  };
   const faults: string[] = [];
   for (const image of document.body.querySelectorAll("img")) {
     const box = image.getBoundingClientRect();
     const name = image.getAttribute("src")?.slice(0, 60) ?? "";
     if ((box.width <= 1 && box.height <= 1) || !/^\/(demo|photos)\//.test(name)) continue;
     const label = labelOf(image);
-    const seen = label?.checkVisibility({ opacityProperty: true, visibilityProperty: true });
-    if (!label || !seen || label.getBoundingClientRect().height < 1 || cut(label)) faults.push(`${name} has no visible Demo label`);
+    if (!label || shownText(label) !== "Demo" || label.getBoundingClientRect().height < 1 || cut(label)) faults.push(`${name} has no visible Demo label`);
   }
   return faults;
 }
