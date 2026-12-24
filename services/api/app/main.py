@@ -21,6 +21,7 @@ from app.shelter_pages.edit import router as shelter_page_router
 from app.shelter_pages.public import router as shelter_pages_router
 from app.shelter_pages.team import router as shelter_team_router
 from app.shelters.routes import router as shelters_router
+from app.species.routes import router as species_router
 from app.sponsorships.routes import router as sponsorships_router
 
 app = FastAPI(title="PawKind API")
@@ -40,6 +41,7 @@ app.include_router(photos_router)
 app.include_router(shelter_pages_router)
 app.include_router(shelter_page_router)
 app.include_router(shelter_team_router)
+app.include_router(species_router)
 app.include_router(sponsorships_router)
 
 
