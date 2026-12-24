@@ -41,6 +41,11 @@
   line-height: 1.02;
 }
 
+/* Larger text (125 %) also scales the vw part, so the title grows on a wide screen. */
+:root[data-text-size="large"] .list-title {
+  font-size: clamp(2.25rem, 5.5vw, 4rem);
+}
+
 .discover-list .browse-chips {
   display: flex;
   flex-wrap: wrap;
