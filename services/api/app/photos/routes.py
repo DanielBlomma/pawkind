@@ -23,9 +23,11 @@ router = APIRouter(tags=["photos"])
 OWN = "/shelters/{shelter_id}/campaigns/{campaign_id}/photos"
 StorageDep = Annotated[Storage, Depends(get_storage)]
 NOT_FOUND = "Photo not found"
+TOO_MANY = "Too many photos"  # A stable detail: the web form compares it.
 ERRORS = {
     **WRITE,
     **LIMITED,
+    409: {"description": "The campaign has the maximum number of photos."},
     413: {"description": "Too large."},
     415: {"description": "Wrong file type."},
 }
@@ -73,10 +75,16 @@ def upload_photo(
 ) -> PhotoOut:
     """Upload a JPEG, PNG or WebP photo. The API stores it encoded again, without metadata.
 
-    The rate limit counts before the API reads the image, so a refused upload decodes nothing.
+    The rate limit and the maximum number of photos apply before the API reads the image, so a
+    refused upload decodes nothing. The lock of the campaign row comes after the rate limit,
+    because the rate limit commits. It stays until the commit, so two uploads cannot both take
+    the last free place.
     """
-    campaign: Campaign = found(session, shelter, campaign_id)
+    found(session, shelter, campaign_id)
     rate_limit.check(session, request, "photo_upload", member=writer.email)
+    campaign: Campaign = found(session, shelter, campaign_id, lock=True)
+    if queries.photo_count(session, campaign) >= queries.MAX_CAMPAIGN_PHOTOS:
+        raise HTTPException(status_code=409, detail=TOO_MANY)
     data, content_type, extension = cleaned(file.file)
     photo = queries.add_photo(session, campaign, content_type, extension)
     storage.save(photo.uri, data, content_type)

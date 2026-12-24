@@ -340,6 +340,12 @@ The photos of a campaign are files in the storage of the API. The database keeps
   40 million pixels. The errors are 413 `File too large: the maximum is 5 MB`, 413
   `Image too large: the maximum is 40 million pixels`, 415 `Wrong file type: use JPEG, PNG or
   WebP` and 422 `Not a valid image`. The answer is 201 with `id` and `content_type`.
+- One campaign has at most 10 photos (`MAX_CAMPAIGN_PHOTOS` in `app/photos/queries.py`, SR-12).
+  At the maximum, the upload gets 409 `Too many photos`, and the API stores no file and no
+  record. The web form compares this detail. The API counts the photos after the rate limit and
+  before it reads the image, so a refused upload decodes nothing. It locks the campaign row
+  until the commit, so two uploads cannot both take the last free place. A delete of a photo
+  makes space for a new upload again.
 - Pillow decodes the photo and encodes only its pixels again, in the same type. The stored file
   has no EXIF, GPS, ICC, XMP or text metadata. The storage key is
   `shelters/{shelter uuid}/campaigns/{campaign uuid}/{photo id}.{jpg|png|webp}`.
