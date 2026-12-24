@@ -17,6 +17,10 @@ for (const width of widths) for (const locale of locales) {
     await saveInApi(page, locale);
     await openPreview(page, locale);
     await expect(main.getByRole("button", { name: d.send })).toBeVisible();
+    // plan-b158: the old Approve and publish button of the shelter is not there, in en or in ms.
+    for (const loc of locales) {
+      await expect(page.getByRole("button", { name: texts[loc].DraftEditor.approve, includeHidden: true })).toHaveCount(0);
+    }
     await expect(main.getByRole("status")).toHaveCount(0);
     await expectNoWaiting(page);
     await expectNoRejected(page);
