@@ -18,6 +18,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 from species_notebook_data import FOLDER, execute06, make_case, printed_alpha, printed_test
+from test_repo_hygiene import gate_test_photos
 
 EMB = [f"e{i}" for i in range(8)]
 ALPHAS = np.logspace(-2, 4, 13)
@@ -183,7 +184,9 @@ def test_k3_git_tracks_the_manifest_and_no_data_and_no_model_file():
     assert git("check-ignore", "-q", "ml/data/species-embeddings-abc-def.npz").returncode == 0
     tracked = git("ls-files", "ml").stdout.split()
     assert [f for f in tracked if f.startswith("ml/data/") or f.endswith(".weights.json")] == []
-    assert [f for f in tracked if f.endswith((".jpg", ".csv", ".npz", ".onnx"))] == []
+    gate = {"ml/species-gate/photos.csv"} | {str(p) for p in gate_test_photos()}  # B-173
+    suffixes = (".jpg", ".csv", ".npz", ".onnx")
+    assert [f for f in tracked if f.endswith(suffixes) and f not in gate] == []
 
 
 def break_data(data_dir, kind, pet):

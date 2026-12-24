@@ -96,3 +96,24 @@ weights file into this folder, and set `SPECIES_ONNX_PATH` to the absolute path 
 `ml/data/pretrained/dinov2-small.onnx`.
 The staging deploy (`infra/adoption-model.sh`) gives only the adoption model now, thus staging
 suggests no type until a deploy step gives the two files.
+
+### The gate: a cat or a dog, or not (B-173)
+
+| File                          | In git | Content                                                          |
+| ----------------------------- | ------ | ---------------------------------------------------------------- |
+| `species-gate-<version>.json` | yes    | The scaler, the logistic regression and the `threshold`, as JSON |
+
+The species model knows only cat and dog, so a photo of a car or a sofa can get "dog". The gate
+gives the probability that a photo shows a cat or a dog at all, from the same DINOv2 small
+embedding. A photo passes the gate when this probability is at least `threshold`
+(`cat_or_dog` in `ml/notebooks/species_predict.py`). A suggestion needs the gate to pass and a
+species confidence of at least 0.90 (`MIN_CONFIDENCE` of the API). The gate file is in git,
+because only open-licensed Wikimedia Commons photos fit and tune it
+(`ml/species-gate/photos.csv`). No Kaggle data fits or tunes it.
+
+Notebook 06 writes the gate file. The key `gate` of `species-manifest.json` gives its `file`,
+`sha256`, `version`, `threshold` and `alpha`, the count of photos in each set, and the results:
+`held_out_other` (the held-out photos that are not cats or dogs, and how many got a suggestion),
+`held_out_cat_dog`, and `kaggle_test` (the effect on the Kaggle test photos of notebook 06).
+A reader must check the SHA-256 of the gate file against `gate.sha256` before it uses the file.
+The method and the results are in `ml/notebooks/results-species-gate.md`.
