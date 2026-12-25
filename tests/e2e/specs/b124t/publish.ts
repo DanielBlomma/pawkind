@@ -21,8 +21,8 @@ export async function publishAtMax(page: Page, locale: Loc, care: string) {
   await main.getByRole("button", { name: d.preview }).click();
   await expect(main.getByRole("article").getByRole("heading", { level: 2 })).toHaveText(title);
   for (const text of [story, need]) await expect(main.getByRole("article")).toContainText(text);
-  await main.getByRole("button", { name: d.approve }).click();
+  await main.getByRole("button", { name: d.send }).click();
   await expect(page).toHaveURL(`/${locale}/shelters/demo`);
   const card = main.getByRole("listitem").filter({ hasText: title });
-  await expect(card).toContainText(texts[locale].Shelter.status.published);
+  await expect(card).toContainText(texts[locale].Shelter.status.waiting);
 }

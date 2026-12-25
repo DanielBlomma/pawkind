@@ -2,8 +2,8 @@ import { cleanup, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test } from "vitest";
 
 import { ShelterDashboard } from "../../components/ShelterDashboard";
-import { saveNewCampaign } from "../../lib/newCampaignStore";
 import { bobby } from "../draft-editor/helpers";
+import { saveDraftFor } from "../helpers/demoStore";
 import { renderIn } from "../new-campaign/helpers";
 import { approved, bobbyDraft, messages, revised } from "./helpers";
 
@@ -17,7 +17,7 @@ function dashboard(own: (typeof bobbyDraft)[] | null) {
 }
 
 test("the dashboard lists the API campaigns with the status in words, then the tab drafts", () => {
-  saveNewCampaign(bobby, approved.draftsKey);
+  saveDraftFor(approved, bobby);
   dashboard([{ ...revised(2, "A new leg for Bobby"), id: "bobby-2", status: "in_review" }, bobbyDraft]);
   const cards = screen.getAllByRole("listitem");
   expect(cards.map((card) => card.querySelector("h3")?.textContent)).toEqual(["A new leg for Bobby", bobbyDraft.revision.parts.title, "Campaign for Bobby"]);

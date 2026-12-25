@@ -15,7 +15,7 @@ test("the moderator approves a new shelter, and the shelter sees Approved", asyn
   await expect(approve).toBeEnabled();
   await approve.click();
   await expect(item).toHaveCount(0);
-  await expect(page.getByRole("status")).toContainText(t.done.shelter.approve.replace("{name}", shelter.name));
+  await expect(page.getByRole("status")).toContainText(t.done.shelter.approve.replace("<n>{name}</n>", shelter.name));
   await member.reload();
   await expect(member.getByRole("status").filter({ hasText: s.approved })).toContainText(s.approvedText);
 });

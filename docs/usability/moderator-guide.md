@@ -201,25 +201,24 @@ verification.
    it with "Status: Draft" [screen 5].
 5. Edit the draft. Compare the text with the facts.
    Add one sentence that thanks the donors. Do not change the facts [screen 6].
-6. Open the preview, then push "Approve and publish". The status changes to
-   Published [screen 6].
+6. Open the preview, then push "Send to the moderator". The dashboard shows
+   the campaign with "Status: Waiting for review" [screen 6].
 7. Go back to the dashboard. Push "Write update" for "Vaccines for Milo". Write
-   the news from card 2, look at the preview and push "Approve and publish"
-   [screen 7].
+   the news from card 2, look at the preview and push "Send to the moderator".
+   The dashboard shows the update with "Status: Waiting for review" [screen 7].
 
 **Success condition**
 
-- The new campaign has the status Published. Its preview shows the funding
-  target RM 1,500, only the facts from card 1 (memory #2132) and the sentence
-  of the test person.
-- The update shows on the campaign page of Milo after the approval of the test
-  person.
+- The new campaign has the status "Waiting for review". Its preview shows the
+  funding target RM 1,500, only the facts from card 1 (memory #2132) and the
+  sentence of the test person.
+- The update for Milo has the status "Waiting for review" on the dashboard.
 - The test person completes the task without help.
 
-**Note:** a published new campaign is a preview only. Donors do not see it in
-Discover, and it has no update link (memory #2366). Thus the update goes to a
-demo campaign that is already published. Tell the test person this only if
-they ask.
+**Note:** the demo moderator decides on the sent campaign and the sent update
+in the same browser (memory #3517). A new campaign has no update link, so the
+update goes to a demo campaign that is already published. Tell the test person
+this only if they ask.
 
 **The observer records:** if the test person compared the draft with the fact
 card, if the test person could edit the draft, if the test person understood
@@ -409,19 +408,21 @@ After each session, do this step on the computer of the prototype server:
 
 Then do these steps on the test device:
 
-1. Close each browser tab of the prototype. This removes the simulated
-   receipts, the sponsorships, the new campaigns, the updates and the anonymous
-   session id (the sessionStorage keys `pawkind-receipts`, `pawkind-sponsorships`,
-   `pawkind-new-campaigns`, `pawkind-campaign-updates` and `pawkind-visit`). The
+1. Open the demo shelter dashboard and push "Reset demo". This removes the demo
+   campaigns and the demo updates of the browser (the localStorage key
+   `pawkind-demo`). They do not go away when the tab closes.
+2. Close each browser tab of the prototype. This removes the simulated
+   receipts, the sponsorships and the anonymous session id (the sessionStorage
+   keys `pawkind-receipts`, `pawkind-sponsorships` and `pawkind-visit`). The
    API deletes the anonymous events of the session after 30 days
    ([event-log.md](../event-log.md)).
-2. Ask the test person if you can remove the preferences and the follows of the
+3. Ask the test person if you can remove the preferences and the follows of the
    prototype from the device. If the test person agrees, remove the
    `pawkind-*` keys with the
    [removal steps](../task-scripts.md#remove-the-browser-preferences). Do not
    clear the other browser data of the test person.
-3. Close the browser. This removes the language cookie `NEXT_LOCALE`.
-4. Before the next session, open the prototype in a new tab. The dashboard of
+4. Close the browser. This removes the language cookie `NEXT_LOCALE`.
+5. Before the next session, open the prototype in a new tab. The dashboard of
    the shelter must show no new campaign, and the sponsor dashboard must show
    no sponsorship. On Discover, the raised amount of each campaign must be the
    same as before the first session.

@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 
 import type { Queue } from "../../lib/moderation";
 import { CampaignItem } from "./CampaignItem";
@@ -13,9 +13,9 @@ import { ShelterItem } from "./ShelterItem";
 
 /**
  * The review queue in three groups, then the sessions that the bot model flags (B-72). After a decision, the item
- * leaves the list and a status line tells the result.
+ * leaves the list and a status line tells the result. sent: the items of the demo store, first in the demo queue.
  */
-export function ReviewQueue({ initial }: { initial: Queue }) {
+export function ReviewQueue({ initial, sent }: { initial: Queue; sent?: (onDone: (done: Done) => void) => ReactNode }) {
   const t = useTranslations("Moderation");
   const [queue, setQueue] = useState(initial);
   const [done, setDone] = useState<Done | null>(null);
@@ -29,6 +29,7 @@ export function ReviewQueue({ initial }: { initial: Queue }) {
     <>
       <DecisionResult done={done} />
       {empty && <p className="browse-count">{t("empty")}</p>}
+      {sent?.(finish)}
       <QueueGroup group="shelters" count={shelters.length}>
         {shelters.map((item) => (
           <ShelterItem key={item.id} shelter={item} onDone={finish} />

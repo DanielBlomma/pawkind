@@ -35,7 +35,7 @@ for (const locale of locales) {
       await tabTo(page, t.Moderation.approve);
       await shot(page, "k5", locale, false);
       await page.keyboard.press("Enter");
-      const done = t.Moderation.done.shelter.approve.replace("{name}", t.ModerationDemo.newShelter);
+      const done = t.Moderation.done.shelter.approve.replace("<n>{name}</n>", t.ModerationDemo.newShelter);
       await expect(page.getByRole("main").getByRole("status")).toHaveText(done);
       await expect(page.locator("main li.moderation-item")).toHaveCount(2);
     });

@@ -4,7 +4,7 @@ import { afterEach, beforeEach, expect, test } from "vitest";
 import { description } from "../new-campaign/helpers";
 import { area, messages, openEditor } from "./helpers";
 
-beforeEach(() => sessionStorage.clear());
+beforeEach(() => localStorage.clear());
 afterEach(cleanup);
 
 test.each(["en", "ms"] as const)("in %s, each part shows the template text and its source facts", (locale) => {
@@ -22,5 +22,5 @@ test.each(["en", "ms"] as const)("in %s, the draft has the label Suggestion, and
   openEditor(locale);
   const headings = screen.getAllByRole("heading", { level: 2 }).map((heading) => heading.textContent);
   expect(headings).toEqual([`${t.textTitle} ${t.suggestion}`]);
-  expect(screen.queryByRole("button", { name: t.approve })).toBeNull();
+  expect(screen.queryByRole("button", { name: t.send })).toBeNull();
 });

@@ -1,6 +1,7 @@
 import { useTranslations } from "next-intl";
 
 import type { Location } from "../lib/campaigns";
+import { DemoReset } from "./demo/DemoReset";
 import { LogOut } from "./login/LogOut";
 import type { Review } from "../lib/dashboardScope";
 import { ReviewStatus } from "./login/ReviewStatus";
@@ -11,7 +12,7 @@ export type DashboardShelter = { name: string; location?: Location };
 /** review is only for the own shelter of a member. The demo shelter has no review status. */
 type Props = { shelter: DashboardShelter; email?: string; review?: Review };
 
-/** The heading of the dashboard: the shelter, the login or the demo note, and the review status of the own shelter. */
+/** The heading of the dashboard: the shelter, the login or the demo note and Reset demo, and the own review status. */
 export function DashboardHeader({ shelter, email, review }: Props) {
   const t = useTranslations();
   const { name, location } = shelter;
@@ -23,6 +24,7 @@ export function DashboardHeader({ shelter, email, review }: Props) {
         {!email && <span className="demo-label">{t("Shelter.demoLabel")}</span>}
       </p>
       {email ? <LogOut email={email} /> : <p>{t("Shelter.noLogin")}</p>}
+      {!email && <DemoReset />}
       {review && <ReviewStatus review={review} />}
     </>
   );

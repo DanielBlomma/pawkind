@@ -13,6 +13,6 @@ export async function saveAndCheck(f: Form, name: string, kind: Kind) {
   await expect(card).toContainText(line);
   await f.page.reload();
   await expect(f.main.locator("li").first()).toContainText(line);
-  const stored = await f.page.evaluate(() => JSON.parse(sessionStorage.getItem("pawkind-new-campaigns") ?? "[]"));
+  const stored = await f.page.evaluate(() => JSON.parse(localStorage.getItem("pawkind-demo") ?? "{}").campaigns);
   expect([stored[0].animalName, stored[0].species]).toEqual([name, kind]);
 }

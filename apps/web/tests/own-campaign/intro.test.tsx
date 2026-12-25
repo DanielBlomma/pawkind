@@ -10,7 +10,8 @@ import { afterEach, beforeEach, expect, test } from "vitest";
 import { DraftEditorPage } from "../../components/draftEditor/DraftEditorPage";
 import { saveNewCampaign } from "../../lib/newCampaignStore";
 import { bobby } from "../draft-editor/helpers";
-import { approved, bobbyDraft, click, messages, renderOwn } from "./helpers";
+import { bobbyDraft, click, messages, renderOwn } from "./helpers";
+import { tabKey } from "./tabDraft";
 
 beforeEach(() => sessionStorage.clear());
 afterEach(cleanup);
@@ -20,11 +21,10 @@ for (const locale of ["en", "ms"] as const) {
   test(`${locale}: the preview intro of an approved shelter`, async () => {
     const t = messages[locale].DraftEditor;
     mocks.create.mockResolvedValue({ campaign: bobbyDraft });
-    const saved = saveNewCampaign(bobby, approved.draftsKey);
+    const saved = saveNewCampaign(bobby, tabKey);
     renderOwn(<DraftEditorPage id={saved.id} />, locale);
     click(t.preview);
     expect(await screen.findByText(t.previewIntroSend)).toBeTruthy();
-    expect(screen.queryByText(t.previewIntro)).toBeNull();
     expect(screen.queryByText(t.previewIntroWaiting)).toBeNull();
     expect(screen.queryByText(t.previewIntroOnly)).toBeNull();
   });

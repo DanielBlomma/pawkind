@@ -1,32 +1,35 @@
 import { useTranslations } from "next-intl";
 
 import { Link } from "../i18n/navigation";
-import type { NewCampaign } from "../lib/newCampaignStore";
+import type { DemoCampaign } from "../lib/demo/demoTypes";
 import { CardPhoto } from "./CardPhoto";
 import { useDashboard } from "./DashboardContext";
+import { DemoStatusText } from "./demo/DemoStatusText";
+import { NewCardTitle } from "./demo/NewCardTitle";
 
-/** A Draft with the button "Edit draft" (and, while waiting for review, when it can publish), or a published preview. */
-export function NewCampaignCard({ campaign }: { campaign: NewCampaign }) {
+/** A tab draft of an own shelter has no status: it is a Draft. */
+type Props = { campaign: Omit<DemoCampaign, "status" | "createdAt"> & Partial<DemoCampaign> };
+
+/** A new campaign with its status. A Draft or a Rejected one has "Edit draft"; a sent one has its preview. */
+export function NewCampaignCard({ campaign }: Props) {
   const t = useTranslations();
   const { query, review } = useDashboard();
-  const published = campaign.status === "published" && campaign.parts;
-  const waiting = !published && review?.shelter_status === "waiting_for_review";
+  const status = campaign.status ?? "draft";
+  const edit = status === "draft" || status === "rejected";
+  const waiting = review?.shelter_status === "waiting_for_review";
   const headingId = `new-campaign-${campaign.id}`;
   return (
     <li className="pk-card browse-card shelter-card">
       {/* The photo of the shelter. The text gives the animal name, so the photo has alt="" as on the other cards. */}
       <CardPhoto image={campaign.photo} demo={false} />
-      <h3 id={headingId} className="browse-name">
-        {published ? campaign.parts?.title : t("NewCampaign.campaignName", { animal: campaign.animalName })}
-      </h3>
+      <NewCardTitle id={headingId} campaign={campaign} />
       <p>{t("Shelter.animal", { animal: campaign.animalName, species: t(`NewCampaign.species.${campaign.species}`) })}</p>
-      <p className="shelter-status">{t(published ? "Shelter.status.published" : "Shelter.status.draft")}</p>
-      <p>{t(published ? "DraftEditor.publishedText" : "Shelter.statusHint.draft")}</p>
+      <DemoStatusText status={status} item={campaign} />
       {waiting && <p>{t("DraftEditor.publishAfterApproval")}</p>}
       <p>
         {/* The link name stays short. The card heading is its description (#2363). */}
-        <Link href={`/shelters/drafts/${campaign.id}${query}`} className={published ? "pk-link draft-link" : "pk-button pk-button--secondary"} aria-describedby={headingId}>
-          {t(published ? "DraftEditor.previewLink" : "DraftEditor.editLink")}
+        <Link href={`/shelters/drafts/${campaign.id}${query}`} className={edit ? "pk-button pk-button--secondary" : "pk-link draft-link"} aria-describedby={headingId}>
+          {t(edit ? "DraftEditor.editLink" : "DraftEditor.previewLink")}
         </Link>
       </p>
     </li>

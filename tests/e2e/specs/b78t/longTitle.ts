@@ -3,7 +3,7 @@ export const title = "Pembedahan mata yang sangat penting untuk Luna, kucing jal
 
 const photo = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==";
 const parts = { title, story: "Luna tidur di bawah matahari.", need: "Bil pembedahan mata." };
-const facts = { animalName: "Luna", species: "cat", age: "3", careNeed: "Mata", target: 1500, evidenceName: "vet.pdf", photo };
+const facts = { animalName: "Luna", species: "cat", age: "3", careNeed: "Mata", target: 1500, evidenceName: "vet.pdf", photo, createdAt: "2026-12-17T08:00:00.000Z" };
 
 /** A published new campaign of the demo shelter in the tab, with the long title. */
 export const longTitleCampaign = { id: "long-title", ...facts, parts, status: "published" };

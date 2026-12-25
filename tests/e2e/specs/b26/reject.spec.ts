@@ -24,7 +24,7 @@ test("the moderator rejects a new shelter with a reason", async ({ page, browser
   await reason.fill(why);
   await reject.click();
   await expect(item).toHaveCount(0);
-  await expect(page.getByRole("status")).toContainText(t.done.shelter.reject.replace("{name}", shelter.name));
+  await expect(page.getByRole("status")).toContainText(t.done.shelter.reject.replace("<n>{name}</n>", shelter.name));
   await page.getByRole("link", { name: t.historyLink.replace("{name}", shelter.name) }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(t.historyTitle);
   await expect(page.locator("ol.moderation-history > li")).toHaveCount(1);
