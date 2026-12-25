@@ -6,6 +6,7 @@ import { expect } from "@playwright/test";
 import { pdf, photo } from "../../b12t";
 import { texts } from "../../b19/login";
 import { test } from "../../consoleErrors";
+import { expectPhotoSaved } from "../../b180/saved";
 import { editorId } from "../../b22t/editor";
 import { loggedInMember } from "../../b22t/flow";
 
@@ -34,6 +35,7 @@ test("a new campaign of an approved shelter keeps the SHA-256 of its photo file"
   await main.getByLabel(t.evidenceLabel).setInputFiles(pdf);
   await main.getByRole("button", { name: t.continue }).click();
   const id = await editorId(page);
+  await expectPhotoSaved(page);
   const kept = execFileSync("uv", ["run", "python", "-c", read, id], { cwd: api, encoding: "utf8" }).trim();
   expect(kept).toBe(createHash("sha256").update(file.buffer).digest("hex"));
 });

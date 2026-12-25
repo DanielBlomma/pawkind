@@ -2,6 +2,7 @@ import { expect, type Page } from "@playwright/test";
 
 import { photo } from "../b12t";
 import { fillFacts, luna } from "../b12t-flow";
+import { expectPhotoSaved } from "../b180/saved";
 import { texts, type Loc } from "../b19/login";
 import { approve, waitingIdOf } from "../b62t/review";
 import { newShelter, signUpWith } from "../b62/signup";
@@ -28,5 +29,6 @@ export async function saveInApi(page: Page, locale: Loc = "en", facts = luna) {
   await main.getByRole("button", { name: t.continue }).click();
   await expect(page).toHaveURL(new RegExp(`/${locale}/shelters/drafts/[^/?]+\\?dashboard=own$`));
   await expect(main.getByLabel(texts[locale].DraftEditor.parts.title)).toBeEnabled();
+  await expectPhotoSaved(page);
   return new URL(page.url()).pathname.split("/").at(-1) as string;
 }
