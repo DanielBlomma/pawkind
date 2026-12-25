@@ -21,14 +21,18 @@ export async function sent(routes: Route[], count: number) {
   await expect.poll(() => routes.length).toBe(count);
 }
 
-/** The real API answers, and the test gets the body. */
+/** The real API answers, and the test gets the HTTP status and the body. */
 export function answers(page: Page) {
   const bodies: unknown[] = [];
   page.on("response", async (response) => {
-    if (response.url().endsWith("/api/species/suggestion")) bodies.push(await response.json());
+    if (!response.url().endsWith("/api/species/suggestion")) return;
+    bodies.push({ status: response.status(), body: await response.json() });
   });
   return bodies;
 }
+
+/** The one answer of the API for a photo with no suggestion. */
+export const noSuggestion = [{ status: 200, body: { suggestion: null } }];
 
 /** Two frames of the browser, so that React applies an answer that came. */
 export const settle = (page: Page) => page.evaluate("new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))");

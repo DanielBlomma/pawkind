@@ -17,7 +17,7 @@ from typing import Any, Literal
 import numpy as np
 
 from app.photos.clean import MAX_PHOTO_PIXELS
-from app.species.predict import cat_probability, cls_embedding, pixels
+from app.species.predict import cat_or_dog, cat_probability, cls_embedding, pixels
 
 MANIFEST = "species-manifest.json"
 ONNX_FILE = "dinov2-small.onnx"
@@ -32,6 +32,7 @@ log = logging.getLogger(__name__)
 class Model:
     weights: dict[str, Any]
     session: Any  # An onnxruntime InferenceSession.
+    gate: dict[str, Any]  # The cat or dog gate (B-173): a photo that it refuses gets no suggestion.
 
 
 @dataclass(frozen=True)
@@ -61,10 +62,58 @@ def checked_bytes(path: Path, sha256: str) -> bytes:
     return data
 
 
+def number(value: object) -> bool:
+    """True for a JSON number (int or float, not bool) that is finite."""
+    return isinstance(value, int | float) and not isinstance(value, bool) and math.isfinite(value)
+
+
+def check_gate(gate: dict[str, Any], size: int) -> None:
+    """Raise ValueError when a value of the gate file is missing or invalid.
+
+    mean, scale and coef must each have size values (the size of the species model), and each
+    scale value must be above 0.
+    """
+    vectors = [gate.get(key) for key in ("mean", "scale", "coef")]
+    if not (
+        isinstance(gate.get("version"), str)
+        and gate["version"]
+        and number(gate.get("threshold"))
+        and 0 <= gate["threshold"] <= 1
+        and number(gate.get("intercept"))
+        and all(isinstance(v, list) and len(v) == size and all(map(number, v)) for v in vectors)
+        and all(value > 0 for value in gate["scale"])
+    ):
+        raise ValueError("The species gate file has a missing or invalid value")
+
+
+def load_gate(manifest_path: Path, manifest: dict[str, Any], size: int) -> dict[str, Any]:
+    """The gate file that the manifest names, in the folder of the manifest (B-173).
+
+    Raise KeyError or ValueError when the manifest has no gate, when a value of the file is
+    missing or invalid, or when the SHA-256, the version or the threshold of the file does not
+    agree with the manifest. A bool in the manifest never agrees.
+    """
+    entry = manifest["gate"]
+    gate: dict[str, Any] = json.loads(
+        checked_bytes(manifest_path.parent / entry["file"], entry["sha256"])
+    )
+    check_gate(gate, size)
+    for key in ("version", "threshold"):
+        if gate[key] != entry[key] or isinstance(entry[key], bool):
+            raise ValueError(
+                f"The {key} {gate[key]!r} of the species gate file does not agree "
+                f"with the {key} {entry[key]!r} of the manifest"
+            )
+    return gate
+
+
 def load(
     manifest_path: Path, model_path: Path | None = None, onnx_path: Path | None = None
 ) -> Model | None:
-    """The model of the manifest, or None with one log message when a file does not agree."""
+    """The model of the manifest, or None with one log message when a file does not agree.
+
+    The gate is part of the model, thus a manifest with no valid gate gives no model.
+    """
     try:
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
         weights = json.loads(
@@ -75,6 +124,7 @@ def load(
                 f"The version {weights.get('version')!r} of the species model file does not agree "
                 f"with the version {manifest['version']!r} of the manifest"
             )
+        gate = load_gate(manifest_path, manifest, len(weights["coef"]))
         onnx = checked_bytes(
             onnx_path or manifest_path.parent / ONNX_FILE, manifest["pretrained"]["sha256"]
         )
@@ -85,7 +135,7 @@ def load(
     except Exception as error:  # Also the errors of onnxruntime. The API starts without a model.
         log.warning("No species model, so no type is suggested: %s", error)
         return None
-    return Model(weights, session)
+    return Model(weights, session, gate)
 
 
 MODEL = load(*paths())
@@ -94,12 +144,15 @@ MODEL = load(*paths())
 def suggest(photo: bytes) -> Suggestion | None:
     """Cat or dog with its probability for one photo. None with no model or an unclear result.
 
-    It never raises: an error gives None and one log message.
+    None with no log when the gate says that the photo shows no cat or dog (B-173). It never
+    raises: an error gives None and one log message.
     """
     if MODEL is None:
         return None
     try:
         x = cls_embedding(MODEL.session, pixels(io.BytesIO(photo), MAX_PHOTO_PIXELS)[np.newaxis])
+        if not cat_or_dog(MODEL.gate, x)[0]:
+            return None
         p = float(cat_probability(MODEL.weights, x)[0])
         if not math.isfinite(p):
             raise ValueError(f"The probability of cat is {p}")

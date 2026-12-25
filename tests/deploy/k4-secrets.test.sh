@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # B-89: step 3 of tests/deploy/k4-secrets.sh must accept the exact local URL of tests/ci/db-backup-restore.sh and
 # reject the same password on another host, in the history and in the work tree. B-149: step 1 must fail when gitleaks
-# cannot read the git history. It uses a temporary git repo and a stub docker (no gitleaks). Run from the repo root:
+# cannot read the git history. B-155: steps 2 and 3 must fail when git log cannot read the history. It uses a temporary
+# git repo and a stub docker (no gitleaks). Run from the repo root:
 #   bash tests/deploy/k4-secrets.test.sh
 set -uo pipefail
 status=0
@@ -79,6 +80,42 @@ git_case "gitleaks finds a secret" "WRN leaks found: 1" 1 "FAIL gitleaks found a
 git_case "docker cannot start gitleaks" "docker: error /private/path" 125 \
   "FAIL gitleaks did not complete the scan of the history (exit 125)"
 git_case "an unknown output with exit 0" "ERR /private/path" 0 "FAIL gitleaks did not complete the scan of the history (exit 0)"
+# B-155: steps 2 and 3 of the check must fail with fixed text when git log cannot read the history (a broken ref).
+token=review-marker
+hist_ok=("ok   KAGGLE_API_TOKEN: 0 hits in the history" "ok   database URLs in the history$ok")
+KAGGLE_API_TOKEN=$token expect "a normal history with a token in the environment" 0 "${hist_ok[@]}"
+# B-155 T2: hist_case NAME TREE: run the check with stdout and stderr apart, and TMPDIR=$tmp (default: an empty folder).
+# The check must exit 1, print exactly the lines of want (TREE is the KAGGLE_API_TOKEN line of the tree), print nothing
+# on stderr, and leave the folder empty. Thus no pass line of the history, no git text and no token can be in the output.
+hist_case() {
+  local name=$1 got list want
+  want=("ok   $step1" "ok   gitleaks: no secret in the work tree"
+    "FAIL secrets in the history: git log cannot read the git history"
+    "FAIL database URLs in the history: git log cannot read the git history" "$2"
+    "skip OPENAI_API_KEY: not in the environment" "skip GEMINI_API_KEY: not in the environment"
+    "ok   database URLs in the tree$ok" "ok   workflows: no secrets.*, no printenv, no set -x"
+    "ok   deploy: GEMINI_API_KEY comes only from the secret gemini-api-key")
+  rm -rf "$work/tmp" && mkdir "$work/tmp"
+  PATH="$work/bin:$PATH" TMPDIR=${tmp:-$work/tmp} bash "$check" > "$work/out" 2> "$work/err"
+  got=$?
+  if [ "$got" = 1 ] && printf '%s\n' "${want[@]}" | cmp -s - "$work/out" && [ ! -s "$work/err" ] \
+    && list=$(ls -A "$work/tmp") && [ -z "$list" ]; then
+    echo "ok   $name (exit $got)"
+  else echo "FAIL $name: exit $got"; cat "$work/out" "$work/err"; status=1; fi
+}
+tree_ok="ok   KAGGLE_API_TOKEN: 0 hits in the tree"
+mkdir -p .git/refs/heads/private && echo "missing object" > .git/refs/heads/private/path
+KAGGLE_API_TOKEN=$token hist_case "git log cannot read the history (a broken ref)" "$tree_ok"
+hist_case "a broken ref with no secret in the environment" "skip KAGGLE_API_TOKEN: not in the environment"
+rm -r .git/refs/heads/private
+oid=$(git rev-parse HEAD:.github/workflows/deploy.yml)
+rm "$(git rev-parse --git-path "objects/${oid:0:2}/${oid:2}")"
+KAGGLE_API_TOKEN=$token hist_case "a missing object (git log exit 128)" "$tree_ok"
+git hash-object -w .github/workflows/deploy.yml > /dev/null
+tmp=/nonexistent KAGGLE_API_TOKEN=$token hist_case "mktemp cannot make the history file" "$tree_ok"
+rm -rf "$work/tmp" && mkdir "$work/tmp"
+KAGGLE_API_TOKEN=$token TMPDIR=$work/tmp expect "a normal history leaves no history file" 0 "${hist_ok[@]}"
+{ list=$(ls -A "$work/tmp") && [ -z "$list" ]; } || { echo "FAIL a normal history: TMPDIR is not an empty folder"; status=1; }
 case_ "the exact local backup URL" 0 '+psycopg://pawkind:dbcheck@127.0.0.1:$port'
 case_ "the exact local backup URL with database source" 0 "+psycopg://pawkind:dbcheck@127.0.0.1:55432/source"
 case_ "the local backup URL with another port (DB_CHECK_PORT)" 0 "+psycopg://pawkind:dbcheck@127.0.0.1:6543/restored"
