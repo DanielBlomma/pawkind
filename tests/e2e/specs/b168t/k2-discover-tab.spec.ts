@@ -3,7 +3,8 @@ import { expect } from "@playwright/test";
 import { test } from "../consoleErrors";
 import { focusOf } from "../theme/focus";
 import { save } from "./save";
-import { check, type Tile } from "./tiles";
+import { check } from "./check";
+import type { Tile } from "./tiles";
 import { seeAll } from "./seeAll";
 import { open, walk } from "./walk";
 

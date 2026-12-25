@@ -1,7 +1,8 @@
 import { expect, type Page } from "@playwright/test";
 
 import { focusOf } from "../theme/focus";
-import { check, type Tile } from "./tiles";
+import { check } from "./check";
+import type { Tile } from "./tiles";
 
 /** The links of the campaign cards on Discover, in their order. */
 const links = (page: Page) => page.locator("ul.browse-list a[href]").evaluateAll((all) => all.map((a) => a.getAttribute("href")));

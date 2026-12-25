@@ -2,7 +2,8 @@ import { expect, type Page } from "@playwright/test";
 
 import { prepare } from "../b16/prototypePages";
 import { setTheme } from "../themes";
-import { check, type Tile } from "./tiles";
+import { check } from "./check";
+import type { Tile } from "./tiles";
 
 /** B-168 K2: Tab and a check of each Tab stop until the body has the focus (max presses). Returns the names. */
 export async function walk(page: Page, decoder: Page, max: number, tiles: Tile[], theme: string) {

@@ -14,8 +14,9 @@ export function ratio(on: Picture, off: Picture, x: number, y: number) {
   return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
 }
 
-/** True when the clean black outline of the mask covers all of the pixel (no edge smoothing). */
+/** True when the black outline of the mask covers all of the pixel (no edge smoothing). */
 export function solid(mask: Picture, x: number, y: number) {
   if (x < 0 || y < 0 || x >= mask.width || y >= mask.height) return false;
-  return mask.data[(y * mask.width + x) * 4] <= 2;
+  const i = (y * mask.width + x) * 4;
+  return Math.max(mask.data[i], mask.data[i + 1], mask.data[i + 2]) <= 2;
 }

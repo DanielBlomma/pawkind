@@ -1,19 +1,23 @@
 import type { Page } from "@playwright/test";
 
 import { decode } from "./decode";
-import type { Shape } from "./geometry";
+
+/** Shows only the black outline of the control with the focus, on white: no text, no images, no other layer. */
+const style = `html{visibility:hidden!important;background:#fff!important}
+[data-b168-mask]{visibility:visible!important;color:transparent!important;background:none!important;
+border-color:transparent!important;box-shadow:none!important;text-shadow:none!important;outline-color:#000!important}
+[data-b168-mask] *,[data-b168-mask]::before,[data-b168-mask]::after{visibility:hidden!important}`;
 
 /**
- * B-168 K2: Chromium renders a clean black outline of the same shape, at the same fractional position, on a white
- * blank page with no other layer. The area starts at (left, top) of the viewport of the app. Its pixels show where the
- * outline must be: fully covered or only partly covered by edge smoothing.
+ * B-168 K2: for a link on 2 or more lines, the mask is the outline that Chromium draws around the lines, in the same
+ * layout, with all else hidden. Its black pixels show where the outline must be. An ancestor clip also clips it.
  */
-export async function mask(decoder: Page, s: Shape, left: number, top: number, width: number, height: number) {
-  await decoder.setViewportSize({ width: width + 8, height: height + 8 });
-  await decoder.setContent(
-    `<body style="margin:0;background:#fff"><div style="position:absolute;left:${s.x - left}px;top:${s.y - top}px;` +
-      `width:${s.w}px;height:${s.h}px;border-radius:${s.r}px;outline:${s.width}px solid #000;outline-offset:${s.offset}px"></div>`,
-  );
-  const png = await decoder.screenshot({ clip: { x: 0, y: 0, width, height } });
+export async function mask(page: Page, decoder: Page, clip: { x: number; y: number; width: number; height: number }) {
+  // First the attribute: a control that the style hides loses the focus.
+  await page.evaluate(() => document.activeElement?.setAttribute("data-b168-mask", ""));
+  const handle = await page.addStyleTag({ content: style });
+  const png = await page.screenshot({ clip, animations: "disabled" });
+  await handle.evaluate((node) => (node as Element).remove());
+  await page.evaluate(() => document.querySelector("[data-b168-mask]")?.removeAttribute("data-b168-mask"));
   return decode(decoder, png.toString("base64"));
 }
