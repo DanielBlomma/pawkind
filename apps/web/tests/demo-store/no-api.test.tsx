@@ -19,8 +19,8 @@ import { resetMocks } from "../new-campaign/mocks";
 
 resetMocks(mocks);
 
-// #3112, #3517: the one request is the photo suggestion (B-144).
-test("a demo campaign and update never go to the API or a server action", async () => {
+// #3112, #3517: one request only: the photo suggestion (B-144).
+test("a demo campaign and update never go to the API or server actions", async () => {
   const fetch = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response("", { status: 503 }));
   renderIn("en", <NewCampaignForm />);
   const t = messages.en;
