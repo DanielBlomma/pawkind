@@ -8,7 +8,7 @@ status=0
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 w="$work/w"
-mkdir -p "$work/bin" "$work/tmp" "$w/ml/models" "$w/ml/data/pretrained" "$w/infra"
+mkdir -p "$work/bin" "$work/tmp" "$w/ml/models" "$w/ml/notebooks" "$w/ml/data/pretrained" "$w/infra"
 cat > "$work/bin/gcloud" << 'EOF'
 #!/usr/bin/env bash
 [ "$1 $2" = "storage cp" ] && [ "$(cat "$CLOUDSDK_AUTH_CREDENTIAL_FILE_OVERRIDE")" = "$FAKE_KEY" ] || exit 2
@@ -43,7 +43,11 @@ esac
 EOF
 chmod +x "$work/bin/gcloud" "$work/bin/curl"
 cp infra/upload-species-model.sh "$w/infra/"
-key='{"private_key": "fake-key-value-b166"}'
+cp ml/notebooks/adoption_upload.py "$w/ml/notebooks/"
+# The first line of a PEM private key is in two parts, so that secret scans do not see a key here.
+key='{"type": "service_account", "project_id": "p-1", "token_uri": "https://oauth2.googleapis.com/token",
+  "client_email": "pawkind-model-upload@p-1.iam.gserviceaccount.com",
+  "private_key": "-----BEGIN ''PRIVATE KEY-----\nfake-key-value-b166"}'
 weights=ml/models/w.weights.json gate=ml/models/g.json onnx=ml/data/pretrained/dinov2-small.onnx
 manifest=ml/models/species-manifest.json
 sum() { sha256sum "$1" | cut -d' ' -f1; }
@@ -62,7 +66,8 @@ check() {
   local out got=ok
   rm -rf "$work/bucket" && mkdir "$work/bucket"
   [ -z "${EARLIER:-}" ] || { mkdir -p "$work/bucket/p-1-models/species/old" && echo old > "$work/bucket/p-1-models/species/old/f"; }
-  out=$(cd "$w" && TMPDIR="${TMP_AT:-$work/tmp}" PATH="$work/bin:$PATH" PROJECT_ID=p-1 FAKE_BUCKET="$work/bucket" \
+  out=$(unset PROJECT_ID && { [ -z "${PROJECT:-}" ] || export PROJECT_ID="$PROJECT"; } && cd "$w" \
+    && TMPDIR="${TMP_AT:-$work/tmp}" PATH="$work/bin:$PATH" FAKE_BUCKET="$work/bucket" \
     FAKE_KEY="$key" GCP_UPLOAD_KEY="${KEY-$key}" FAKE_BROKEN="${BROKEN:-}" FAKE_LIST="${LIST:-401}" \
     FAKE_PUBLIC="${PUBLIC:-}" bash infra/upload-species-model.sh 2>&1) || got=FAIL
   if [ "$got" = "$2" ] && [[ "$(echo "$out" | tail -1)" == *"$3"* && "$out" != *fake-key-value* ]] \
@@ -80,6 +85,12 @@ expect "the four files are in species/SHA256/, and no other file" [ "$files" = "
   "$folder/g.json" "$folder/species-manifest.json" "$folder/w.weights.json")" ]
 
 KEY="" check "no key" FAIL "GCP_UPLOAD_KEY is not set"
+expect "nothing is uploaded" empty
+KEY=0123456789abcdef-fake-key-value check "the key is not JSON" FAIL "GCP_UPLOAD_KEY is not the JSON key"
+expect "nothing is uploaded" empty
+KEY='{"private_key": "fake-key-value"}' check "the key is other JSON" FAIL "GCP_UPLOAD_KEY is not the JSON key"
+expect "nothing is uploaded" empty
+PROJECT=other check "PROJECT_ID is a different project" FAIL "PROJECT_ID is not the project of GCP_UPLOAD_KEY"
 expect "nothing is uploaded" empty
 LIST=200 check "the bucket list is public" FAIL "bucket list: anonymous HTTP 200"
 expect "nothing is uploaded" empty

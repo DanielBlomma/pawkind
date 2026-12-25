@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
-# B-166: upload the four files of the cat-or-dog model to gs://$PROJECT_ID-models/species/SHA256/ (docs/deploy.md, 12f).
+# B-166: upload the four files of the cat-or-dog model to gs://PROJECT_ID-models/species/SHA256/ (docs/deploy.md, 12f).
 # SHA256 is the SHA-256 of species-manifest.json in HEAD. Thus each manifest has its own folder, and a failed upload
 # never changes an earlier model. The script uses the manifest of HEAD, not a local change of it.
 # GCP_UPLOAD_KEY is the JSON key of pawkind-model-upload (objectAdmin on that bucket only). The script never prints it.
+# PROJECT_ID is the project of the key.
 # Do it only after check 12b gave "12b OK". Run it from the repo root, in the image of ml/Dockerfile, which has git,
 # python3, gcloud and curl. Notebook 06 puts the weights file and the ONNX file in the two folders below.
 # Before the upload: each local SHA-256, and an anonymous list and read must get 401 or 403.
 # After the upload: each file read back must agree, and an anonymous read of each must get 401 or 403.
 set -uo pipefail
-bucket="${PROJECT_ID:?}-models"
 url="https://storage.googleapis.com"
 
 fail() { echo "FAIL $1"; exit 1; }
@@ -24,6 +24,13 @@ private() {
 sha() { sha256sum "$1" | cut -d' ' -f1; }
 
 [ -n "${GCP_UPLOAD_KEY:-}" ] || fail "GCP_UPLOAD_KEY is not set"
+project=$(PYTHONPATH=ml/notebooks python3 -B -c 'import os, sys
+from adoption_upload import project_id
+try:
+    print(project_id(os.environ["GCP_UPLOAD_KEY"]))
+except ValueError as error:
+    sys.exit(str(error))' 2>&1) || fail "$project"
+bucket="$project-models"
 umask 077
 work=$(mktemp -d) && [ -d "$work" ] || fail "no temporary folder"
 trap 'rm -rf "$work"' EXIT

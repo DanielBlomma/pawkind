@@ -345,11 +345,12 @@ the same bucket, with the same account and key. No new access is necessary. Do t
 12b gives "12b OK".
 
 Notebook 06 makes the weights file and downloads the ONNX file. Then run the script from the repo
-root, in the image of `ml/Dockerfile`. `PROJECT_ID` and `GCP_UPLOAD_KEY` come from the environment:
+root, in the image of `ml/Dockerfile`. `GCP_UPLOAD_KEY` comes from the environment.
+The script reads the project ID from the key, and stops when the value is not the JSON key of 12c:
 
 ```sh
 docker build -t pawkind-ml ml
-docker run --rm -v "$PWD":/w -w /w -e PROJECT_ID -e GCP_UPLOAD_KEY pawkind-ml \
+docker run --rm -v "$PWD":/w -w /w -e GCP_UPLOAD_KEY pawkind-ml \
   bash -c 'git config --global --add safe.directory /w && exec bash infra/upload-species-model.sh'
 ```
 
