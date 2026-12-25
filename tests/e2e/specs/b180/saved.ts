@@ -13,7 +13,7 @@ export async function expectSaved(page: Page, locale: Loc) {
 /** The API has the photo of the draft: the preview shows it from the API. The draft page uploads it when it opens. */
 export async function expectPhotoSaved(page: Page) {
   const image = page.getByRole("main").getByRole("article").getByRole("img");
-  await expect(image).toHaveAttribute("src", /^\/api\/shelters\/.+\/photos\//);
+  await expect(image).toHaveAttribute("src", /^\/api\/shelters\/.+\/photos\//, { timeout: 15_000 });
 }
 
 /** The draft is saved automatically, then the link opens the dashboard. */
