@@ -22,6 +22,7 @@ export async function openImages(page: Page, heading: string, locale: Loc) {
   for (const [size, height] of [["square", 1080], ["vertical", 1920]] as const) {
     const { button, preview } = imageOf(kit, size, locale);
     await expect(button).toHaveCount(1);
+    await expect(preview).toBeVisible();
     await expectSeen(preview);
     await expect(preview).toHaveJSProperty("naturalWidth", 1080);
     await expect(preview).toHaveJSProperty("naturalHeight", height);
