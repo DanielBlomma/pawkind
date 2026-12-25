@@ -32,5 +32,7 @@ export function useNewestCampaign(own: OwnCampaign | undefined) {
     const saved = newest.current?.revision.parts;
     return !!saved && sameParts(parts, saved) && (!shown.current || sameParts(trimParts(shown.current), saved));
   };
-  return { newest, answer, current, know, show, has };
+  /** The error of the last answer, or none. */
+  const lastError = () => ("error" in answer.current ? answer.current : null);
+  return { newest, lastError, current, know, show, has };
 }

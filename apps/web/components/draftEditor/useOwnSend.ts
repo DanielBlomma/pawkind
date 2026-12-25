@@ -13,20 +13,20 @@ type Failure = { error: OwnError; missing?: Needed[] };
 
 /**
  * Send of an API campaign (B-22, B-66). saveNow first keeps the text of the screen. A failed save sends nothing.
- * A newer revision shows its text (show).
+ * A newer revision shows its text.
  */
 export function useOwnSend(api: KeepText, saveNow: () => Promise<boolean>, show: (parts: DraftParts) => void, place: string) {
   const router = useRouter();
   const { shelterId, href } = useDashboard();
   const { busy, once } = useOnce();
   const [failure, setFailure] = useState<Failure | null>(null);
-  // The API has the place.
+
   const [placed, setPlaced] = useState(false);
 
   async function sendText(): Promise<OwnResult> {
     const kept = await saveNow();
     const campaign = api.newest.current;
-    if (!kept || !campaign) return api.answer.current;
+    if (!kept || !campaign) return { error: "unavailable", ...api.lastError() };
     if (place && !placed) {
       if (!(await saveOwnPlace(shelterId, place))) return { error: "unavailable" };
       setPlaced(true);
