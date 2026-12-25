@@ -22,8 +22,26 @@
   z-index: 3;
 }
 
+/*
+ * B-168: the focused dot is above the other dots and the labels. Its ring, dot and label are below its outline, and a
+ * band of the map colour separates the outline from the label.
+ */
+.map-dot:focus-visible {
+  z-index: 4;
+}
+
+.map-dot:focus-visible::after {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  z-index: -1;
+  border: 7px solid var(--pk-color-map-surface);
+  pointer-events: none;
+}
+
 .map-dot > span {
   position: absolute;
+  z-index: -2;
   top: 50%;
 }
 

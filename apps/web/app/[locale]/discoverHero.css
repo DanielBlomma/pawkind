@@ -21,8 +21,6 @@
   color: var(--pk-color-foreground);
   line-height: normal;
   overflow-wrap: normal;
-  /* Clips the photo layer, which starts above the hero. overflow: hidden would make the layout checks fail. */
-  contain: paint;
 }
 
 @media (min-width: 50.5rem) {
@@ -42,6 +40,11 @@
   inset: calc(-1 * var(--hero-header)) 0 0 auto;
   width: 62%;
   contain: paint;
+  /*
+   * The photo layer starts above the hero, so its top part is clipped here, not by the hero. A clip of the hero would
+   * also cut the focus outline of the shelter link at the bottom of the hero (B-168).
+   */
+  clip-path: inset(var(--hero-header) 0 0);
 }
 
 /*
@@ -200,6 +203,12 @@
   margin-block: min(0px, (1lh - 2.75rem) / 2);
   color: inherit;
   text-underline-offset: 0.25em;
+}
+
+/* B-168: a full outline with no offset, so the outline also covers the edge of the bar below the link. */
+.hero-bar .hero-shelters:focus-visible {
+  outline-width: 5px;
+  outline-offset: 0;
 }
 
 /* The scroll text is at the end of the bar, also when the API gives no counts. */
