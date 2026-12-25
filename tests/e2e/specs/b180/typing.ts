@@ -1,4 +1,4 @@
-import { expect, type Page } from "@playwright/test";
+import { expect, type Page, type Request } from "@playwright/test";
 
 import type { Loc } from "../b12t";
 import { expectSeen } from "../b158t/seen";
@@ -24,12 +24,22 @@ export async function typeEachPart(page: Page, locale: Loc) {
   }
 }
 
+/** Next.js can load the page of a link in the background at each time. This is not a request of the editor. */
+function isPrefetch(request: Request, origin: string) {
+  const headers = request.headers();
+  const inBackground = headers.rsc === "1" && headers["next-router-prefetch"] === "1";
+  return request.method() === "GET" && new URL(request.url()).origin === origin && inBackground;
+}
+
 /** The typed text shows with no request, no new page and no save. */
 export async function typesLive(page: Page, locale: Loc) {
   const before = JSON.stringify(await readDemo(page));
   const url = page.url();
   const requests: string[] = [];
-  page.on("request", (request) => requests.push(request.url()));
+  const origin = new URL(url).origin;
+  page.on("request", (request) => {
+    if (!isPrefetch(request, origin)) requests.push(request.url());
+  });
   await typeEachPart(page, locale);
   expect([page.url(), requests]).toEqual([url, []]);
   expect(JSON.stringify(await readDemo(page))).toBe(before);
