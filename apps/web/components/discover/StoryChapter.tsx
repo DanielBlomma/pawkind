@@ -4,7 +4,7 @@ import type { PublicView } from "../../lib/publicCampaign";
 import { Shield } from "./icons";
 import { StoryPanel } from "./StoryPanel";
 
-/** Chapter 01 of Discover, ported from the artifact: the demo story of Milo as a film panel with four scenes. */
+/** Chapter 02 of Discover, ported from the artifact: the demo story of Milo as a film panel with four scenes. */
 export function StoryChapter({ list }: { list: PublicView[] | null }) {
   const t = useTranslations("Discover");
   return (

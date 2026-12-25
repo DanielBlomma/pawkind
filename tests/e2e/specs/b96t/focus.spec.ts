@@ -27,8 +27,7 @@ for (const locale of ["en", "ms"] as const) {
       }
       await page.keyboard.press("Tab");
       expect(await inMain(), "the focus leaves main after the last stop").toBe(false);
-      // Stop 15 is See all.
-      await expected[14].focus();
+      await page.locator("#campaigns .list-see-all").focus();
       await page.keyboard.press("Enter");
       await expect(page.locator(".browse-list > li").nth(4).getByRole("link")).toBeFocused();
       await expectGoodRing(page, "ring of card 5");

@@ -85,7 +85,7 @@
     "loadError": "Sorry, we cannot show the campaigns now.",
     "tryAgain": "Try again",
     "listTitle": "Find an animal to help",
-    "chapter": "Chapter 02 — Discover",
+    "chapter": "Chapter 03 — Discover",
     "resultsFor": "{count, plural, =0 {No campaigns found} one {# campaign found} other {# campaigns found}} for {cause}",
     "meta": "{cause} · {species} · {location}",
     "amount": "<b>{raised}</b> of {target}",
@@ -477,7 +477,7 @@
   "Discover": {
     "heroText": "Each campaign pays for one verified need of one animal — a vaccine, a surgery, a safe ride to a shelter. You see exactly where every ringgit goes.",
     "demoLabel": "Demo",
-    "storyChapter": "Chapter 01 — Now showing",
+    "storyChapter": "Chapter 02 — Now showing",
     "storyTitle": "One need. One animal. <br></br>One story you can follow.",
     "storyText": "Every campaign plays out scene by scene. The shelter posts each update, and your gift moves the story forward.",
     "storyPhotoAlt": "Demo photo: a tabby kitten and a smiling dog, cheek to cheek.",
@@ -529,7 +529,7 @@
     "sponsorsTitle": "Fund whole chapters, not just scenes."
   },
   "DiscoverMap": {
-    "chapter": "Chapter 03 — On location",
+    "chapter": "Chapter 01 — On location",
     "title": "{count, plural, =0 {No shelters yet.} =1 {One shelter.} =2 {Two shelters.} =3 {Three shelters.} =4 {Four shelters.} =5 {Five shelters.} =6 {Six shelters.} =7 {Seven shelters.} =8 {Eight shelters.} =9 {Nine shelters.} other {# shelters.}}",
     "titleEnd": "One peninsula.",
     "titleNone": "Our shelters.",

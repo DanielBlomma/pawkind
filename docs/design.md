@@ -81,16 +81,17 @@ one marigold accent, a big bold sans headline and large animal photos. Each sect
 - The header and the footer of each page are a port of the artifact header and the bottom row of its footer. Each
   link has a 44x44 CSS px target with the look of the artifact (#2808). The footer links to Help, Settings and the
   other language.
-- Discover (#2551, #2776): the hero with the counts of the API, Chapter 01 (Milo's demo story as a film panel with
-  four scenes and the API amount of Milo, #2777), Chapter 02 (the type-of-help chips and the campaign cards: the
-  first 4 cards and a "See all N campaigns" button), Chapter 03 (how it works), the cards for shelters and sponsors,
-  and the closing part. All of it is a port of the artifact (B-96). The footer is on each page.
+- Discover (#2551, #2776): the hero with the counts of the API, Chapter 01 (the shelter map, B-75), Chapter 02 (Milo's
+  demo story as a film panel with four scenes and the API amount of Milo, #2777), Chapter 03 (the type-of-help chips
+  and the campaign cards: the first 4 cards and a "See all N campaigns" button), Chapter 04 (how it works), the cards
+  for shelters and sponsors, and the closing part. All of it is a port of the artifact (B-96), but the map comes
+  before the story (Daniel, #3527). The footer is on each page.
 
 ### Demo photos
 
-The hero photo and the Chapter 01 photo of Discover are the AI-made photos of Daniel's artifact
+The hero photo and the Chapter 02 photo of Discover are the AI-made photos of Daniel's artifact
 (`docs/design/artifact/images/`, #2828). Daniel confirms that they are legal to publish. The app hosts them in
-`apps/web/public/photos/` (`hero.jpg` and `story.jpg`). Each photo shows a visible Demo label, and the Chapter 01 photo
+`apps/web/public/photos/` (`hero.jpg` and `story.jpg`). Each photo shows a visible Demo label, and the Chapter 02 photo
 has an alt text that says that it is a demo photo. No photo comes from the Kaggle data.
 
 The four demo shelters (B-75) use crops of the same two AI-made photos as their page photos

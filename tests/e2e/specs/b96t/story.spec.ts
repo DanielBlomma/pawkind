@@ -4,7 +4,7 @@ import { messages } from "../campaignText";
 import { test } from "../consoleErrors";
 import { tabTo } from "../donate/journey/steps";
 
-// B-96 criterion 1, Chapter 01: the links of the story panel open Milo's campaign and its donation page, with the
+// B-96 criterion 1, Chapter 02: the links of the story panel open Milo's campaign and its donation page, with the
 // keyboard only (finding of the buddy: a wrong link target gives no pixel difference).
 for (const locale of ["en", "ms"] as const) {
   for (const width of [1280, 390]) {

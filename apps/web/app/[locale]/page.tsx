@@ -21,8 +21,8 @@ export function generateMetadata({ params }: Props) {
 }
 
 /**
- * Discover (Daniel's artifact, #2776): the hero, Chapter 01 to 04 (03 is the shelter map, B-75), the cards for
- * shelters and sponsors, and the closing part. Counts and amounts: the API.
+ * Discover (Daniel's artifact, #2776): the hero, Chapter 01 to 04 (01 is the shelter map, before Milo's story,
+ * #3527), the cards for shelters and sponsors, and the closing part. Counts and amounts: the API.
  */
 export default async function LocalePage({ params }: Props) {
   const { locale } = await params;
@@ -31,9 +31,9 @@ export default async function LocalePage({ params }: Props) {
   return (
     <div className="discover">
       <DiscoverHero list={list} shelters={shelters} />
+      <MapChapter shelters={shelters} list={list} />
       <StoryChapter list={list} />
       <CampaignsChapter list={list} />
-      <MapChapter shelters={shelters} list={list} />
       <HowItWorks />
       <JoinCards />
       <ClosingChapter />
