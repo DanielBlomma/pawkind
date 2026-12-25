@@ -91,7 +91,32 @@ KAGGLE_API_TOKEN=$token expect "git log cannot read the history (a broken ref)" 
 if grep -qF -e "${hist_ok[0]}" -e "${hist_ok[1]}" -e "private/path" -e "$token" "$work/out"; then
   echo "FAIL a broken ref: a pass line of the history, git text or the token"; status=1
 fi
+# B-155 T2: hist_case NAME: run the check with stdout and stderr apart, and TMPDIR=$tmp (default: an empty folder).
+# The check must exit 1, print exactly the two fixed history lines and no other history line, print nothing on stderr,
+# print no token and no git text, and leave no file in the folder.
+fixed=$(printf '%s\n' "FAIL secrets in the history: git log cannot read the git history" \
+  "FAIL database URLs in the history: git log cannot read the git history")
+hist_case() {
+  local name=$1 got
+  rm -rf "$work/tmp" && mkdir "$work/tmp"
+  PATH="$work/bin:$PATH" TMPDIR=${tmp:-$work/tmp} bash "$check" > "$work/out" 2> "$work/err"
+  got=$?
+  if [ "$got" = 1 ] && [ "$(grep -a history "$work/out")" = "$fixed" ] && [ ! -s "$work/err" ] && [ -z "$(ls -A "$work/tmp")" ] \
+    && ! grep -qaiF -e "$token" -e fatal -e "bad object" -e private/path -e "${oid:-private/path}" "$work/out"; then
+    echo "ok   $name (exit $got)"
+  else echo "FAIL $name: exit $got"; cat "$work/out" "$work/err"; status=1; fi
+}
+KAGGLE_API_TOKEN=$token hist_case "a broken ref: only the fixed history lines, no stderr, no file"
+hist_case "a broken ref with no secret in the environment"
 rm -r .git/refs/heads/private
+oid=$(git rev-parse HEAD:.github/workflows/deploy.yml)
+rm "$(git rev-parse --git-path "objects/${oid:0:2}/${oid:2}")"
+KAGGLE_API_TOKEN=$token hist_case "a missing object (git log exit 128)"
+git hash-object -w .github/workflows/deploy.yml > /dev/null
+tmp=/nonexistent KAGGLE_API_TOKEN=$token hist_case "mktemp cannot make the history file"
+rm -rf "$work/tmp" && mkdir "$work/tmp"
+KAGGLE_API_TOKEN=$token TMPDIR=$work/tmp expect "a normal history leaves no history file" 0 "${hist_ok[@]}"
+[ -z "$(ls -A "$work/tmp")" ] || { echo "FAIL a normal history: a file is left in TMPDIR"; status=1; }
 case_ "the exact local backup URL" 0 '+psycopg://pawkind:dbcheck@127.0.0.1:$port'
 case_ "the exact local backup URL with database source" 0 "+psycopg://pawkind:dbcheck@127.0.0.1:55432/source"
 case_ "the local backup URL with another port (DB_CHECK_PORT)" 0 "+psycopg://pawkind:dbcheck@127.0.0.1:6543/restored"
