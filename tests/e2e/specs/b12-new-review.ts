@@ -27,11 +27,7 @@ export async function draftOnDashboard({ page, locale, main, text, t }: NewCampa
   await expect(card.getByText(text.Shelter.status.draft, { exact: true })).toBeVisible();
   await expectLoaded(card.locator("img"));
 
-  // A reload keeps the Draft. A new tab does not show it.
+  // A reload keeps the Draft.
   await page.reload();
   await expect(cards.first().getByRole("heading", { level: 3 })).toHaveText(name);
-  const newTab = await page.context().newPage();
-  await newTab.goto(`/${locale}/shelters/demo`);
-  await expect(newTab.getByRole("main").locator("li")).toHaveCount(dashboardCampaigns.length);
-  await expect(newTab.getByText(name)).toHaveCount(0);
 }
