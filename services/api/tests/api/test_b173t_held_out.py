@@ -51,7 +51,8 @@ def species_of(body: dict[str, object]) -> str | None:
     suggestion = body["suggestion"]
     assert isinstance(suggestion, dict) and sorted(suggestion) == ["confidence", "species"]
     confidence = suggestion["confidence"]
-    assert isinstance(confidence, float) and 0.9 <= confidence <= 1
+    assert isinstance(confidence, int | float) and not isinstance(confidence, bool)
+    assert 0.9 <= confidence <= 1
     assert suggestion["species"] in ("cat", "dog")
     return str(suggestion["species"])
 
