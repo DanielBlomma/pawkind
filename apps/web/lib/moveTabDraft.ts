@@ -18,14 +18,18 @@ function removeFromTab(id: string, key: string) {
 
 /**
  * Makes the campaign in the API (B-22) from a new campaign, or from a draft that a shelter made in the tab while it waited
- * for review. The API gets the facts and the edited text (parts) in one transaction. Only then the draft leaves the tab,
- * and the address of the page is the address of the API draft, so a reload opens it. On an error, the tab keeps the draft.
+ * for review. The API gets the facts and the edited text (parts) in one transaction. Only then the draft leaves the tab. On
+ * an error, the tab keeps the draft.
  */
 export async function moveTabDraft(draft: EditorCampaign, parts: DraftParts | undefined, shelterId: string, locale: Locale): Promise<OwnResult> {
   const created = await createOwnCampaign(shelterId, locale, ownFacts({ ...draft, photo: "" }), parts, draft.photoSha256);
   if ("error" in created) return created;
   if (draft.id) removeFromTab(draft.id, ownDraftsKey(shelterId));
-  const path = location.pathname.replace(/\/shelters\/.*$/, `/shelters/drafts/${encodeURIComponent(created.campaign.id)}`);
-  history.replaceState(null, "", path + location.search);
   return created;
+}
+
+/** Gives the page the address of the API draft, when the editor stays on the page after the first save. A reload opens it. */
+export function showDraftAddress(id: string) {
+  const path = location.pathname.replace(/\/shelters\/.*$/, `/shelters/drafts/${encodeURIComponent(id)}`);
+  history.replaceState(null, "", path + location.search);
 }

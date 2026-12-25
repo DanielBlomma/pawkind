@@ -29,5 +29,4 @@ test("after the approval, Save as draft moves a tab draft to the API with its fa
   const parts = expect.objectContaining({ title: "Edited", story: "Bobby is a dog. Age: 3 years." });
   expect(mocks.create).toHaveBeenCalledWith(approved.shelterId, "en", bobbyDraft.facts, parts, tabPhotoSha256);
   expect(sessionStorage.getItem(tabKey)).toBe("[]");
-  expect(location.pathname + location.search).toBe(`/en/shelters/drafts/${bobbyDraft.id}?dashboard=own`);
 });

@@ -2,7 +2,7 @@ import { useLocale } from "next-intl";
 
 import type { Locale } from "../../i18n/routing";
 import { sameParts } from "../../lib/draftParts";
-import { moveTabDraft } from "../../lib/moveTabDraft";
+import { moveTabDraft, showDraftAddress } from "../../lib/moveTabDraft";
 import type { OwnCampaign, OwnResult } from "../../lib/ownCampaign";
 import { saveOwnRevision } from "../../lib/ownCampaignActions";
 import type { EditorCampaign } from "../../lib/ownCampaignMap";
@@ -29,6 +29,8 @@ export function useKeepText(campaign: EditorCampaign, text: DraftText, photo: Ow
     const kept = await keep(current);
     if ("error" in kept || !campaign.photo) return kept;
     const hasPhoto = current ? photo.path : await photo.upload(kept.campaign.id, campaign.photo);
-    return hasPhoto ? kept : { error: "incomplete", missing: ["photo"], campaign: kept.campaign };
+    if (hasPhoto) return kept;
+    showDraftAddress(kept.campaign.id);
+    return { error: "incomplete", missing: ["photo"], campaign: kept.campaign };
   };
 }
