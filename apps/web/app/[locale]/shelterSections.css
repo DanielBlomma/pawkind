@@ -94,19 +94,19 @@
   color: var(--pk-color-foreground-muted);
 }
 
-/* The Discover cards (discoverCards.css) on the dark section, with the colours of the artifact shelter cards. */
-.shelter-campaigns {
-  --list-track: rgba(245, 239, 227, 0.12);
-  --list-fill: var(--pk-color-accent);
-}
-
-[data-theme="high-contrast"] .shelter-campaigns {
-  --list-track: #e0e0e0;
-  --list-fill: #000000;
-}
-
+/*
+ * The Discover cards (discoverCards.css) on the dark section, with the colours of the artifact shelter cards. The bar
+ * tokens have the colours of the cream section, so the dark card gives them its own values (B-190).
+ */
 .shelter-campaigns .browse-card {
+  --pk-color-bar-track: rgba(245, 239, 227, 0.12);
+  --pk-color-bar-fill: var(--pk-color-accent);
   background: var(--shelter-card);
+}
+
+[data-theme="high-contrast"] .shelter-campaigns .browse-card {
+  --pk-color-bar-track: #e0e0e0;
+  --pk-color-bar-fill: #000000;
 }
 
 .shelter-campaigns .browse-list {
