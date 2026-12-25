@@ -95,13 +95,30 @@
   right: calc(40px + var(--map-shift, 0px));
 }
 
-/* B-168: the label of the focused dot moves out of its outline and band, so they hide no letter. */
+/* B-168: the label of the focused dot moves out of its outline, and its padding keeps the letters clear of the band. */
 .map-dot--right:focus-visible .map-label {
-  left: 49px;
+  left: 44px;
 }
 
 .map-dot--left:focus-visible .map-label {
-  right: 49px;
+  right: 44px;
+}
+
+/* B-168: on a narrow map the dots are close, so the outline and the band go around the focused point, not the box. */
+@container (max-width: 290px) {
+  .map-dot:focus-visible {
+    outline: none;
+  }
+
+  .map-dot:focus-visible::after {
+    content: none;
+  }
+
+  .map-dot:focus-visible .map-point {
+    outline: 2px solid var(--pk-color-focus);
+    outline-offset: 1px;
+    box-shadow: 0 0 0 3px var(--pk-color-map-surface);
+  }
 }
 
 .map-dot--on .map-ring {
