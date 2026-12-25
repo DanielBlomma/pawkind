@@ -43,14 +43,26 @@ def results_table() -> dict[str, list[str]]:
     return {name: [cell.strip() for cell in rest.split("|")] for name, rest in rows}
 
 
+def species_of(body: dict[str, object]) -> str | None:
+    """None for exactly {"suggestion": None}, else the species of a valid suggestion."""
+    if body == {"suggestion": None}:
+        return None
+    assert list(body) == ["suggestion"]
+    suggestion = body["suggestion"]
+    assert isinstance(suggestion, dict) and sorted(suggestion) == ["confidence", "species"]
+    confidence = suggestion["confidence"]
+    assert isinstance(confidence, float) and 0.9 <= confidence <= 1
+    assert suggestion["species"] in ("cat", "dog")
+    return str(suggestion["species"])
+
+
 def answers(client: TestClient, rows: list[dict[str, str]]) -> dict[str, str | None]:
     """The species that the API suggests for each photo, or None."""
     found: dict[str, str | None] = {}
     for row in rows:
         response = ask(client, (GATE / "test" / row["file"]).read_bytes())
         assert response.status_code == 200, row["file"]
-        suggestion = response.json()["suggestion"]
-        found[row["file"]] = suggestion and suggestion["species"]
+        found[row["file"]] = species_of(response.json())
     return found
 
 
@@ -76,6 +88,8 @@ def test_the_held_out_photos_and_their_licences() -> None:
         assert row["licence"] in LICENCES and row["author"] and row["source"], row["file"]
         has_url = row["licence_url"].startswith("http")
         assert row["licence"] == "Public domain" or has_url, row["file"]
+    # Each held-out photo is a different photo: no copy under a new file name.
+    assert len({r["title"] for r in test}) == len({r["sha256"] for r in test}) == len(test)
     assert not {r["title"] for r in test} & {r["title"] for r in fit}
     assert not {r["sha256"] for r in test} & {r["sha256"] for r in fit}
 

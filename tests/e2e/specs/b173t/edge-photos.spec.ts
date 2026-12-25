@@ -7,8 +7,7 @@ import { expectClear, expectSuggested } from "../b144t/checks";
 import { form, next, open } from "../b144t/form";
 import { answers, settle } from "../b144t/hold";
 import { realModel } from "../b144t/model";
-
-type Answer = { status: number; body: { suggestion: { species: string } | null } };
+import { kindOf } from "./answer";
 
 const local = (name: string) => ({
   name,
@@ -28,10 +27,9 @@ for (const file of ["small-cat.jpg", "hidden-cat.jpg"]) {
     await open(f);
     await f.photoInput.setInputFiles(local(file));
     await expect.poll(() => bodies.length).toBe(1);
-    const { status, body } = bodies[0] as Answer;
-    const kind = body.suggestion?.species ?? null;
-    test.info().annotations.push({ type: "answer", description: `${file}: ${status} ${kind}` });
-    expect([status, ["cat", null].includes(kind)]).toEqual([200, true]);
+    const kind = kindOf(bodies[0]);
+    test.info().annotations.push({ type: "answer", description: `${file}: ${kind}` });
+    expect(["cat", null]).toContain(kind);
     await next(f, 2);
     await settle(page);
     await (kind ? expectSuggested(f, "cat") : expectClear(f));
