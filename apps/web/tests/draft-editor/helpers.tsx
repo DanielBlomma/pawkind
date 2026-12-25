@@ -1,7 +1,8 @@
 import { screen } from "@testing-library/react";
 
 import { DraftEditorPage } from "../../components/draftEditor/DraftEditorPage";
-import { newCampaignsKey, saveNewCampaign, type NewCampaign } from "../../lib/newCampaignStore";
+import { addDemoCampaign } from "../../lib/demo/demoCampaigns";
+import type { NewCampaign } from "../../lib/newCampaignStore";
 import { messages, renderIn } from "../new-campaign/helpers";
 
 export { messages };
@@ -18,9 +19,9 @@ export const bobby: Omit<NewCampaign, "id"> = {
   photo: photoUrl,
 };
 
-/** Saves a campaign in the tab and opens its editor. */
+/** Saves a Draft in the demo store and opens its editor. */
 export function openEditor(locale: "en" | "ms", facts: Omit<NewCampaign, "id"> = bobby) {
-  const saved = saveNewCampaign(facts, newCampaignsKey);
+  const saved = addDemoCampaign(facts);
   renderIn(locale, <DraftEditorPage id={saved.id} />);
   return saved;
 }

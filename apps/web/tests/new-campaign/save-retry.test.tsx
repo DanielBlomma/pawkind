@@ -9,14 +9,14 @@ import { fireEvent, screen } from "@testing-library/react";
 import { expect, test } from "vitest";
 
 import { NewCampaignForm } from "../../components/newCampaign/NewCampaignForm";
-import { newCampaignsKey, parseNewCampaigns } from "../../lib/newCampaignStore";
+import { demoCampaigns } from "../helpers/demoStore";
 import { fillToReview } from "./flow";
 import { button, messages, renderIn } from "./helpers";
 import { resetMocks } from "./mocks";
 
 resetMocks(mocks);
 const t = messages.en.NewCampaign;
-const stored = () => parseNewCampaigns(sessionStorage.getItem(newCampaignsKey)).length;
+const stored = () => demoCampaigns().length;
 
 test("a second Save after a failed save works and makes one Draft", async () => {
   renderIn("en", <NewCampaignForm />);

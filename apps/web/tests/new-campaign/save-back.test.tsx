@@ -9,7 +9,7 @@ import { fireEvent } from "@testing-library/react";
 import { expect, test } from "vitest";
 
 import { NewCampaignForm } from "../../components/newCampaign/NewCampaignForm";
-import { newCampaignsKey, parseNewCampaigns } from "../../lib/newCampaignStore";
+import { demoCampaigns } from "../helpers/demoStore";
 import { fillToReview } from "./flow";
 import { button, heading, messages, renderIn, stepText } from "./helpers";
 import { resetMocks } from "./mocks";
@@ -26,6 +26,6 @@ test("Back is closed while the dashboard opens, so Save, Back, Continue and Save
   fireEvent.click(button(t.back));
   expect(heading()).toContain(stepText(t, 3));
   fireEvent.click(button(t.save));
-  expect(parseNewCampaigns(sessionStorage.getItem(newCampaignsKey))).toHaveLength(1);
+  expect(demoCampaigns()).toHaveLength(1);
   expect(mocks.push).toHaveBeenCalledTimes(1);
 });

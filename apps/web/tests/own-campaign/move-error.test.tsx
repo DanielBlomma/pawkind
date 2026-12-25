@@ -8,8 +8,8 @@ import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test } from "vitest";
 
 import { area } from "../draft-editor/helpers";
-import { approved, click, messages, previewTitle, revised } from "./helpers";
-import { openTabDraft } from "./tabDraft";
+import { click, messages, previewTitle, revised } from "./helpers";
+import { openTabDraft, tabKey } from "./tabDraft";
 
 const t = messages.en.DraftEditor;
 beforeEach(() => {
@@ -25,9 +25,9 @@ test("without an answer of the API, the draft stays in the tab with the typed te
   click(t.preview);
   await waitFor(() => expect(screen.getByRole("alert").textContent).toBe(messages.en.OwnCampaign.unavailable));
   expect(area(t.parts.title).value).toBe("Edited");
-  expect(JSON.parse(String(sessionStorage.getItem(approved.draftsKey)))).toHaveLength(1);
+  expect(JSON.parse(String(sessionStorage.getItem(tabKey)))).toHaveLength(1);
   click(t.preview);
   await waitFor(() => expect(previewTitle()).toBe("Edited"));
   expect(mocks.create).toHaveBeenCalledTimes(2);
-  expect(sessionStorage.getItem(approved.draftsKey)).toBe("[]");
+  expect(sessionStorage.getItem(tabKey)).toBe("[]");
 });

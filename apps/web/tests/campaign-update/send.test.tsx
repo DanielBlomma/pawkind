@@ -15,32 +15,32 @@ import { renderForm, stored, texts, toPreview } from "./form";
 
 resetMocks(mocks);
 
-test("Approve and publish saves one update and opens the campaign page, also after a double click", async () => {
+test("Send to the moderator keeps one waiting update and opens the dashboard, also after a double click", async () => {
   const t = texts("en");
   renderForm("en");
   await toPreview("en", "Milo is well.");
   act(() => {
-    button(t.publish).click();
-    button(t.publish).click();
+    button(t.send).click();
+    button(t.send).click();
   });
   expect(stored()).toHaveLength(1);
-  expect(stored()[0]).toMatchObject({ campaignId: "milo-vaccines", text: "Milo is well.", date: localDate(new Date()) });
+  expect(stored()[0]).toMatchObject({ campaignId: "milo-vaccines", text: "Milo is well.", date: localDate(new Date()), status: "waiting" });
   expect(stored()[0].photo).toBeUndefined();
   expect(mocks.push).toHaveBeenCalledTimes(1);
-  expect(mocks.push).toHaveBeenCalledWith("/en/campaigns/milo-vaccines#updates");
+  expect(mocks.push).toHaveBeenCalledWith("/en/shelters/demo");
 });
 
-test("a failed save shows an alert, and a second click publishes", async () => {
+test("a failed save shows an alert, and a second click sends", async () => {
   const t = texts("en");
   renderForm("en");
   await toPreview("en", "Milo is well.");
   const setItem = vi.spyOn(Storage.prototype, "setItem").mockImplementationOnce(() => {
     throw new DOMException("full", "QuotaExceededError");
   });
-  fireEvent.click(button(t.publish));
+  fireEvent.click(button(t.send));
   expect(screen.getByRole("alert").textContent).toContain(t.publishError);
   expect(mocks.push).not.toHaveBeenCalled();
-  fireEvent.click(button(t.publish));
+  fireEvent.click(button(t.send));
   setItem.mockRestore();
   expect(stored()).toHaveLength(1);
 });

@@ -9,7 +9,7 @@ import { afterEach, beforeEach, expect, test } from "vitest";
 
 import { area } from "../draft-editor/helpers";
 import { approved, bobbyDraft, click, messages, previewTitle, revised } from "./helpers";
-import { openTabDraft, tabPhotoSha256 } from "./tabDraft";
+import { openTabDraft, tabKey, tabPhotoSha256 } from "./tabDraft";
 
 const t = messages.en.DraftEditor;
 beforeEach(() => {
@@ -27,6 +27,6 @@ test("after the approval, Preview moves a tab draft to the API with its facts, t
   // One API call: the facts and the text of the tab (the web template) with the edited title.
   const parts = expect.objectContaining({ title: "Edited", story: "Bobby is a dog. Age: 3 years." });
   expect(mocks.create).toHaveBeenCalledWith(approved.shelterId, "en", bobbyDraft.facts, parts, tabPhotoSha256);
-  expect(sessionStorage.getItem(approved.draftsKey)).toBe("[]");
+  expect(sessionStorage.getItem(tabKey)).toBe("[]");
   expect(location.pathname + location.search).toBe(`/en/shelters/drafts/${bobbyDraft.id}?dashboard=own`);
 });

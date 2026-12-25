@@ -1,12 +1,13 @@
 import { fireEvent, screen } from "@testing-library/react";
 
 import { UpdateForm } from "../../components/campaignUpdate/UpdateForm";
-import { campaignUpdatesKey, parseUpdates } from "../../lib/campaignUpdates";
+import { demoUpdates } from "../helpers/demoStore";
 import { button, field, messages, renderIn, selectFile } from "../new-campaign/helpers";
 
 /** Shared helpers of the update form tests. */
 export const texts = (locale: "en" | "ms") => messages[locale].Update;
-export const stored = () => parseUpdates(sessionStorage.getItem(campaignUpdatesKey));
+/** The updates of the demo store. */
+export const stored = demoUpdates;
 
 export function renderForm(locale: "en" | "ms") {
   return renderIn(locale, <UpdateForm campaignId="milo-vaccines" campaignName="Vaccines for Milo" />);

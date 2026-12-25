@@ -1,19 +1,21 @@
 import type { Locale } from "../../i18n/routing";
-import type { Dashboard } from "../../lib/dashboardScope";
-import { saveNewCampaign, type NewCampaign } from "../../lib/newCampaignStore";
+import { isDemo, type Dashboard } from "../../lib/dashboardScope";
+import { addDemoCampaign } from "../../lib/demo/demoCampaigns";
+import { ownDraftsKey, saveNewCampaign, type NewCampaign } from "../../lib/newCampaignStore";
 import type { OwnError, OwnResult } from "../../lib/ownCampaign";
 import { createOwnCampaign } from "../../lib/ownCampaignActions";
 import { ownFacts } from "../../lib/ownCampaignMap";
 import { uploadOwnPhoto } from "../../lib/ownPhoto";
 
 export type Draft = Omit<NewCampaign, "id">;
-/** "storage": the browser tab does not keep the draft. The other errors come from the API. */
+/** "storage": the browser does not keep the draft. The other errors come from the API. */
 export type SaveError = "storage" | OwnError;
 
-/** The demo and a shelter that is not approved keep the draft in the tab, then the dashboard opens. */
+/** The demo keeps the draft in the demo store, a shelter that is not approved in the tab. Then the dashboard opens. */
 export function keepInTab(draft: Draft, dashboard: Dashboard): { href: string } | { error: SaveError } {
   try {
-    saveNewCampaign(draft, dashboard.draftsKey);
+    if (isDemo(dashboard)) addDemoCampaign(draft);
+    else saveNewCampaign(draft, ownDraftsKey(dashboard.shelterId));
     return { href: dashboard.href };
   } catch {
     return { error: "storage" };

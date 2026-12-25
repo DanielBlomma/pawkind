@@ -282,12 +282,14 @@
     "animal": "{animal} · {species}",
     "status": {
       "draft": "Status: Draf",
+      "waiting": "Status: Menunggu semakan",
       "inReview": "Status: Dalam semakan",
       "published": "Status: Diterbitkan",
       "rejected": "Status: Ditolak"
     },
     "statusHint": {
       "draft": "Hanya pusat perlindungan anda boleh melihatnya.",
+      "waiting": "Moderator demo menyemaknya sebelum penderma boleh melihatnya.",
       "inReview": "Pasukan PawKind menyemaknya sebelum penderma boleh melihatnya.",
       "published": "Penderma boleh melihatnya dan menderma.",
       "rejected": "Pasukan PawKind tidak menerimanya. Penderma tidak dapat melihatnya."
@@ -301,6 +303,7 @@
     "donationsError": "Maaf, kami tidak dapat menunjukkan derma sekarang.",
     "raisedHint": "Jumlah terkumpul ialah jumlah semua derma yang direkodkan. Anda tidak boleh mengubahnya.",
     "writeUpdate": "Tulis berita",
+    "updatesTitle": "Berita anda",
     "loggedInAs": "Anda log masuk sebagai {email}.",
     "logOut": "Log keluar",
     "waiting": "Status: Menunggu semakan",
@@ -311,7 +314,11 @@
     "rejectedText": "Pasukan PawKind telah menolak pusat perlindungan anda. Anda tidak boleh menerbitkan kempen.",
     "rejectedReason": "Sebab: {reason}",
     "campaignsError": "Maaf, kami tidak dapat menunjukkan kempen anda sekarang.",
-    "editPage": "Sunting halaman awam anda"
+    "editPage": "Sunting halaman awam anda",
+    "reset": "Set semula demo",
+    "resetHint": "Set semula demo memadamkan semua kempen dan berita demo anda dalam pelayar ini. Kemudian demo bermula semula.",
+    "resetDone": "Demo telah ditetapkan semula.",
+    "resetError": "Kami tidak dapat menetapkan semula demo, kerana pelayar ini tidak membenarkan demo mengubah datanya."
   },
   "NewCampaign": {
     "title": "Kempen baharu",
@@ -379,7 +386,7 @@
   },
   "DraftEditor": {
     "editTitle": "Sunting draf",
-    "editIntro": "Kami menulis draf ini daripada fakta anda. Semak setiap bahagian dan ubahnya. Tiada apa-apa yang awam sebelum anda meluluskannya.",
+    "editIntro": "Kami menulis draf ini daripada fakta anda. Semak setiap bahagian dan ubahnya. Tiada apa-apa yang awam sebelum moderator demo meluluskannya.",
     "editIntroOwn": "Kami menulis draf ini daripada fakta anda. Semak setiap bahagian dan ubahnya. Tiada apa-apa yang awam sebelum moderator PawKind meluluskannya.",
     "suggestion": "Cadangan",
     "textTitle": "Teks kempen",
@@ -411,17 +418,13 @@
     },
     "preview": "Pratonton",
     "previewTitle": "Pratonton kempen",
-    "previewIntro": "Beginilah halaman kempen menunjukkan teks anda. Semaknya. Kemudian luluskan dan terbitkannya.",
     "previewIntroWaiting": "Beginilah halaman kempen akan menunjukkan teks anda. Anda boleh menerbitkannya selepas pusat perlindungan anda diluluskan.",
     "previewIntroOnly": "Beginilah halaman kempen akan menunjukkan teks anda.",
     "publishAfterApproval": "Anda boleh menerbitkannya selepas pusat perlindungan anda diluluskan.",
-    "approve": "Luluskan dan terbitkan",
     "backToEdit": "Kembali untuk menyunting",
-    "publishError": "Kami tidak dapat menerbitkan kempen, kerana pelayar ini tidak membenarkan demo menyimpannya. Cuba lagi.",
-    "publishedTitle": "Status: Diterbitkan",
-    "publishedText": "Demo: kempen ini hanya pratonton. Penderma tidak melihatnya dalam Teroka.",
+    "sendError": "Kami tidak dapat menghantar kempen, kerana pelayar ini tidak membenarkan demo menyimpannya. Cuba lagi.",
     "notFoundTitle": "Kami tidak dapat mencari draf ini",
-    "notFoundText": "Demo menyimpan kempen baharu hanya dalam tab pelayar ini.",
+    "notFoundText": "Demo menyimpan kempen baharu hanya dalam pelayar ini.",
     "editLink": "Sunting draf",
     "previewLink": "Lihat pratonton",
     "backToDashboard": "Kembali ke papan pemuka",
@@ -468,9 +471,11 @@
     "preview": "Pratonton",
     "cancel": "Kembali ke papan pemuka",
     "previewIntro": "Penderma akan melihat berita ini seperti ini di halaman kempen. Tiada sesiapa melihatnya sebelum anda meluluskan dan menerbitkannya.",
+    "previewIntroSend": "Penderma akan melihat berita ini seperti ini di halaman kempen. Tiada sesiapa melihatnya sebelum moderator demo meluluskannya.",
     "publish": "Luluskan dan terbitkan",
+    "send": "Hantar kepada moderator",
     "change": "Ubah berita",
-    "publishError": "Kami tidak dapat menerbitkan berita, kerana pelayar ini tidak membenarkan demo menyimpannya. Cuba lagi.",
+    "publishError": "Kami tidak dapat menghantar berita, kerana pelayar ini tidak membenarkan demo menyimpannya. Cuba lagi.",
     "publishApiError": "Kami tidak dapat menerbitkan berita ini, jadi tiada sesiapa melihatnya. Cuba lagi nanti.",
     "publishTooMany": "Terlalu banyak berita dalam masa yang singkat, jadi tiada sesiapa melihat berita ini. Teks anda masih di sini. Tunggu, dan cuba lagi kemudian."
   },

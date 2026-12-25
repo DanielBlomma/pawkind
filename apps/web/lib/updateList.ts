@@ -16,8 +16,8 @@ export interface ShownUpdate {
 export const langOf = (update: CampaignUpdate, page: Locale) => (update.locale && update.locale !== page ? update.locale : undefined);
 
 /**
- * The updates of one campaign, the newest date first: the published updates of this tab and the fixture updates.
- * On the same date, the updates of this tab come first, because the shelter published them last.
+ * The updates of one campaign, the newest date first: the published demo updates (stored) and the fixture updates.
+ * On the same date, the demo updates come first, because the shelter sent them last.
  */
 export function updateList(fixture: readonly ShownUpdate[], stored: readonly StoredUpdate[], campaignId: string) {
   const published: ShownUpdate[] = stored

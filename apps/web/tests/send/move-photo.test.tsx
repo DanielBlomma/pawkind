@@ -8,7 +8,7 @@ import { cleanup, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test } from "vitest";
 
 import { approved, bobbyDraft, click, messages, revised } from "../own-campaign/helpers";
-import { openTabDraft } from "../own-campaign/tabDraft";
+import { openTabDraft, tabKey } from "../own-campaign/tabDraft";
 import { browserFetch } from "./browserFetch";
 
 const t = messages.en;
@@ -38,5 +38,5 @@ test("a failed upload keeps the API draft and shows the photo field and an error
   expect(field.getAttribute("aria-invalid")).toBe("true");
   expect(screen.getByText(t.DraftEditor.photoUploadError)).toBeTruthy();
   expect(screen.queryByRole("img")).toBeNull();
-  expect(sessionStorage.getItem(approved.draftsKey)).toBe("[]");
+  expect(sessionStorage.getItem(tabKey)).toBe("[]");
 });

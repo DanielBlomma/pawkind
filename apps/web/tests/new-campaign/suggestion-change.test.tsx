@@ -8,7 +8,7 @@ import { fireEvent, screen } from "@testing-library/react";
 import { expect, test } from "vitest";
 
 import { NewCampaignForm } from "../../components/newCampaign/NewCampaignForm";
-import { newCampaignsKey, parseNewCampaigns } from "../../lib/newCampaignStore";
+import { demoCampaigns } from "../helpers/demoStore";
 import { fillFacts, photoStep } from "./flow";
 import { button, field, messages, renderIn } from "./helpers";
 import { resetMocks } from "./mocks";
@@ -29,5 +29,5 @@ test.each(["en", "ms"] as const)("in %s, one click changes the suggested type, a
   await fillFacts(t);
   fireEvent.click(button(t.continue));
   fireEvent.click(button(t.save));
-  expect(parseNewCampaigns(sessionStorage.getItem(newCampaignsKey))[0].species).toBe("dog");
+  expect(demoCampaigns()[0].species).toBe("dog");
 });

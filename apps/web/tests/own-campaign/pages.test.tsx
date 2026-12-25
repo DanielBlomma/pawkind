@@ -12,7 +12,7 @@ test("a campaign in review shows its preview and the status in words, with no te
   expect(screen.getByRole("status").textContent).toContain(t.Shelter.status.inReview);
   expect(screen.getByRole("article").textContent).toContain(bobbyDraft.revision.parts.story);
   expect(screen.queryByRole("textbox")).toBeNull();
-  expect(screen.queryByRole("button", { name: t.DraftEditor.approve })).toBeNull();
+  expect(screen.queryByRole("button", { name: t.DraftEditor.send })).toBeNull();
 });
 
 test("an unknown campaign shows the not-found text of the own shelter", () => {

@@ -282,12 +282,14 @@
     "animal": "{animal} · {species}",
     "status": {
       "draft": "Status: Draft",
+      "waiting": "Status: Waiting for review",
       "inReview": "Status: In review",
       "published": "Status: Published",
       "rejected": "Status: Rejected"
     },
     "statusHint": {
       "draft": "Only your shelter can see it.",
+      "waiting": "The demo moderator checks it before donors can see it.",
       "inReview": "The PawKind team checks it before donors can see it.",
       "published": "Donors can see it and give.",
       "rejected": "The PawKind team did not accept it. Donors cannot see it."
@@ -301,6 +303,7 @@
     "donationsError": "Sorry, we cannot show the donations now.",
     "raisedHint": "The raised amount is the sum of the recorded donations. You cannot change it.",
     "writeUpdate": "Write update",
+    "updatesTitle": "Your updates",
     "loggedInAs": "You are logged in as {email}.",
     "logOut": "Log out",
     "waiting": "Status: Waiting for review",
@@ -311,7 +314,11 @@
     "rejectedText": "The PawKind team rejected your shelter. You cannot publish campaigns.",
     "rejectedReason": "Reason: {reason}",
     "campaignsError": "Sorry, we cannot show your campaigns now.",
-    "editPage": "Edit your public page"
+    "editPage": "Edit your public page",
+    "reset": "Reset demo",
+    "resetHint": "Reset demo removes all your demo campaigns and updates in this browser. Then the demo starts again.",
+    "resetDone": "The demo is reset.",
+    "resetError": "We could not reset the demo, because this browser does not let the demo change its data."
   },
   "NewCampaign": {
     "title": "New campaign",
@@ -379,7 +386,7 @@
   },
   "DraftEditor": {
     "editTitle": "Edit the draft",
-    "editIntro": "We wrote this draft from your facts. Check each part and change it. Nothing is public before you approve it.",
+    "editIntro": "We wrote this draft from your facts. Check each part and change it. Nothing is public before the demo moderator approves it.",
     "editIntroOwn": "We wrote this draft from your facts. Check each part and change it. Nothing is public before the PawKind moderator approves it.",
     "suggestion": "Suggestion",
     "textTitle": "Campaign text",
@@ -411,17 +418,13 @@
     },
     "preview": "Preview",
     "previewTitle": "Preview of the campaign",
-    "previewIntro": "This is how the campaign page shows your text. Check it. Then approve and publish it.",
     "previewIntroWaiting": "This is how the campaign page will show your text. You can publish it when your shelter is approved.",
     "previewIntroOnly": "This is how the campaign page will show your text.",
     "publishAfterApproval": "You can publish it when your shelter is approved.",
-    "approve": "Approve and publish",
     "backToEdit": "Back to edit",
-    "publishError": "We could not publish the campaign, because this browser does not let the demo keep it. Try again.",
-    "publishedTitle": "Status: Published",
-    "publishedText": "Demo: this campaign is a preview only. Donors do not see it in Discover.",
+    "sendError": "We could not send the campaign, because this browser does not let the demo keep it. Try again.",
     "notFoundTitle": "We cannot find this draft",
-    "notFoundText": "The demo keeps new campaigns only in this browser tab.",
+    "notFoundText": "The demo keeps new campaigns only in this browser.",
     "editLink": "Edit draft",
     "previewLink": "View preview",
     "backToDashboard": "Back to the dashboard",
@@ -468,9 +471,11 @@
     "preview": "Preview",
     "cancel": "Back to the dashboard",
     "previewIntro": "Donors will see the update like this on the campaign page. Nobody sees it before you approve and publish it.",
+    "previewIntroSend": "Donors will see the update like this on the campaign page. Nobody sees it before the demo moderator approves it.",
     "publish": "Approve and publish",
+    "send": "Send to the moderator",
     "change": "Change the update",
-    "publishError": "We could not publish the update, because this browser does not let the demo keep it. Try again.",
+    "publishError": "We could not send the update, because this browser does not let the demo keep it. Try again.",
     "publishApiError": "We could not publish the update, so nobody sees it. Try again later.",
     "publishTooMany": "Too many updates in a short time, so nobody sees this update. Your text is still here. Wait, and try again later."
   },
