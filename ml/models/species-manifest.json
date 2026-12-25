@@ -47,5 +47,33 @@
     "train": 3728,
     "validation": 843,
     "test": 812
+  },
+  "gate": {
+    "version": "1.0.0",
+    "file": "species-gate-1.0.0.json",
+    "sha256": "9a96db2a0cb55a9a47c9f89da8058fa33f27cc3314c11d9b12cde5dc39513697",
+    "threshold": 0.8,
+    "alpha": 1.0,
+    "photos": {
+      "train": 687,
+      "validation": 229,
+      "test": 26
+    },
+    "held_out_other": {
+      "n": 24,
+      "suggested": 0
+    },
+    "held_out_cat_dog": {
+      "n": 2,
+      "suggested": 2
+    },
+    "kaggle_test": {
+      "n": 2186,
+      "gate_pass": 0.9561,
+      "suggested_before": 2146,
+      "suggested_after": 2054,
+      "kept": 0.9571,
+      "accuracy_of_suggestions": 0.9995
+    }
   }
 }
