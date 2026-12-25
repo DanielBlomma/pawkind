@@ -24,11 +24,15 @@ export function watch(names: Names) {
     if (image?.complete && image.naturalWidth > 0 && tips.length === 3 && [image, ...tips].every(seen)) return "tips";
     return seen(all("#nc-photo-error")[0]) ? "note" : "";
   }
+  function available(button: HTMLElement) {
+    const off = button.matches(":disabled") || button.closest('[aria-disabled="true"]');
+    return button.textContent === names.next && seen(button) && !off;
+  }
   function frame() {
     clock.shows = shows();
     if (clock.shows === "busy") clock.busyFrames += 1;
     if (clock.shows === "" || clock.shows === "busy") return requestAnimationFrame(frame);
-    clock.next = all<HTMLButtonElement>("button").some((button) => button.textContent === names.next && !button.disabled);
+    clock.next = all('form button[type="submit"]').some(available);
     clock.end = performance.now();
   }
   function start() {
