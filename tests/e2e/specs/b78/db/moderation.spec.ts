@@ -8,9 +8,9 @@ import { test } from "../../consoleErrors";
 import { setTheme, themes } from "../../themes";
 import { expectLookOf, reference } from "../creamCheck";
 
-/** The queue items, or the 3 rows of the B-84 records in the history card. */
+/** The hydrated queue items (#2413), or the 3 B-84 rows of the history card. */
 async function expectContent(page: Page, path: string) {
-  if (path.endsWith("/moderation")) await expect(page.locator("li.pk-card.moderation-item").first()).toBeVisible();
+  if (path.endsWith("/moderation")) await expect(page.locator(".moderation-item .pk-button--primary").first()).toBeEnabled();
   else await expect(page.locator("ol.pk-card.moderation-history > li")).toHaveCount(3);
 }
 
