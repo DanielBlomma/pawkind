@@ -10,5 +10,5 @@ export async function expectSendIntro(page: Page, locale: Loc) {
   await expect(main.locator(".draft-editor > p").first()).toHaveText(d.previewIntroSend);
   await expect(main.getByRole("status").filter({ hasText: texts[locale].Shelter.waiting })).toHaveCount(0);
   await expectSeen(main.getByRole("button", { name: d.send }));
-  await expect(main.getByRole("button", { name: d.approve })).toHaveCount(0);
+  await expect(main.getByRole("button", { name: d.send })).toHaveCount(0);
 }

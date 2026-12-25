@@ -24,7 +24,7 @@ for (const locale of locales) {
       await axeEachTheme(page, [error, main(page).getByLabel(t.Update.textLabel)]);
       if (mode.name === "standard") await proof(page, locale === "en" ? "k5" : "k5-ms");
       await toPreview(page, locale, text);
-      await axeEachTheme(page, [updateWith(page, text), main(page).getByRole("button", { name: t.Update.publish })]);
+      await axeEachTheme(page, [updateWith(page, text), main(page).getByRole("button", { name: t.Update.send })]);
       await publish(page, locale);
       await axeEachTheme(page, [updateWith(page, text).locator("time")]);
       await expect(updateWith(page, text).locator("img")).toHaveCount(0);

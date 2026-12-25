@@ -1,5 +1,7 @@
 import type { Page } from "@playwright/test";
 
+import { seedDemo } from "./demoStore";
+
 /** A 1×1 PNG photo as a data URL, as the form keeps it. */
 const photo =
   "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==";
@@ -11,13 +13,11 @@ const facts = { animalName: "Luna", species: "cat", age: "3 years", careNeed: "E
 export const lunaParts = { title: "A clear eye for Luna", story: "Luna sleeps in the sun.", need: "The eye surgery bill." };
 
 /**
- * A Draft and a published new campaign in the sessionStorage of the tab before each page load. The key of a logged-in
- * shelter is "pawkind-new-campaigns-" with its id (draftsKey in lib/dashboardScope).
+ * A Draft and a published new campaign in the demo store before each page load. With a key, a Draft in the tab of a
+ * logged-in shelter that waits for review: "pawkind-new-campaigns-" with its id (ownDraftsKey).
  */
-export async function saveNewCampaigns(page: Page, key = "pawkind-new-campaigns") {
-  const list = [
-    { id: draftId, ...facts },
-    { id: publishedId, ...facts, parts: lunaParts, status: "published" },
-  ];
-  await page.addInitScript(([key, value]) => sessionStorage.setItem(key, value), [key, JSON.stringify(list)] as const);
+export async function saveNewCampaigns(page: Page, key?: string) {
+  if (!key) return seedDemo(page, [{ id: draftId, ...facts, status: "draft" }, { id: publishedId, ...facts, parts: lunaParts, status: "published" }]);
+  const list = JSON.stringify([{ id: draftId, ...facts }]);
+  await page.addInitScript(([key, value]) => sessionStorage.setItem(key, value), [key, list] as const);
 }
