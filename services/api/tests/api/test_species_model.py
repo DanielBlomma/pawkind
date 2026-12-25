@@ -10,7 +10,6 @@ import io
 import json
 import shutil
 import threading
-import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
@@ -299,28 +298,35 @@ def test_a_photo_too_large_to_resize_gives_no_suggestion(
     assert species.suggest(photo((255, 0, 0))) is not None
 
 
-def test_only_one_photo_at_a_time_is_in_memory(
-    model: species.Model, monkeypatch: pytest.MonkeyPatch
+def test_a_second_photo_at_the_same_time_gives_no_suggestion(
+    model: species.Model, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
 ) -> None:
-    """B-166: the decode and the model of one photo end before the decode of the next photo."""
-    steps: list[tuple[str, int]] = []
+    """B-166: only one photo at a time is in memory, and the second request does not wait."""
+    decode_started, decode_can_end = threading.Event(), threading.Event()
 
-    def slow(name: str, step: Any) -> Any:
-        def run(*args: Any) -> Any:
-            steps.append((name, threading.get_ident()))
-            time.sleep(0.05)
-            return step(*args)
+    def paused(*args: Any) -> np.ndarray:
+        decode_started.set()
+        assert decode_can_end.wait(10)
+        return predict.pixels(*args)
 
-        return run
+    monkeypatch.setattr(species, "pixels", paused)
+    with ThreadPoolExecutor(1) as pool:
+        first = pool.submit(species.suggest, photo(RED))
+        try:
+            assert decode_started.wait(10)
+            assert species.suggest(photo(RED)) is None
+        finally:
+            decode_can_end.set()
+        found = first.result(10)
 
-    monkeypatch.setattr(species, "pixels", slow("decode", predict.pixels))
-    monkeypatch.setattr(species, "cls_embedding", slow("model", predict.cls_embedding))
-    with ThreadPoolExecutor(3) as pool:
-        found = list(pool.map(species.suggest, [photo(RED)] * 3))
+    assert found is not None and found.species == "cat"
+    [record] = caplog.records
+    assert NO_RESULT in record.getMessage() and "another photo" in record.getMessage()
 
-    assert [item and item.species for item in found] == ["cat"] * 3
-    assert [name for name, _ in steps] == ["decode", "model"] * 3
-    assert all(steps[i][1] == steps[i + 1][1] for i in (0, 2, 4))
+
+def test_a_broken_photo_does_not_stop_the_next_photo(model: species.Model) -> None:
+    assert species.suggest(b"not a photo") is None
+    assert species.suggest(photo(RED)) is not None
 
 
 def change_manifest(manifest: Path, **gate: Any) -> None:

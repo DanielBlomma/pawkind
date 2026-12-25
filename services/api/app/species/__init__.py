@@ -158,14 +158,16 @@ def suggest(photo: bytes) -> Suggestion | None:
     """Cat or dog with its probability for one photo. None with no model or an unclear result.
 
     None with no log when the gate says that the photo shows no cat or dog (B-173). It never
-    raises: an error gives None and one log message.
+    raises: an error gives None and one log message. It does not wait for another photo, because a
+    request that waits stops the other routes: then it also gives None and one log message.
     """
     if MODEL is None:
         return None
+    if not ONE_PHOTO.acquire(blocking=False):
+        log.warning("No species suggestion for the photo: the API reads another photo now")
+        return None
     try:
-        with ONE_PHOTO:
-            image = pixels(io.BytesIO(photo), MAX_PHOTO_PIXELS)
-            x = cls_embedding(MODEL.session, image[np.newaxis])
+        x = cls_embedding(MODEL.session, pixels(io.BytesIO(photo), MAX_PHOTO_PIXELS)[np.newaxis])
         if not cat_or_dog(MODEL.gate, x)[0]:
             return None
         p = float(cat_probability(MODEL.weights, x)[0])
@@ -174,4 +176,6 @@ def suggest(photo: bytes) -> Suggestion | None:
     except Exception as error:  # A photo that Pillow cannot read, or a wrong model file.
         log.warning("No species suggestion for the photo: %s", error)
         return None
+    finally:
+        ONE_PHOTO.release()
     return Suggestion("cat", p) if p >= 0.5 else Suggestion("dog", 1 - p)
