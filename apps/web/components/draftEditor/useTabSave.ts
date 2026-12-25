@@ -1,41 +1,51 @@
 import { useLocale } from "next-intl";
-import { useRef, useState } from "react";
+import { useState } from "react";
 
 import { useRouter } from "../../i18n/navigation";
 import type { Locale } from "../../i18n/routing";
+import { confirmCopy } from "../../lib/draftCopy";
 import type { EditorCampaign } from "../../lib/ownCampaignMap";
 import { useDashboard } from "../DashboardContext";
 import { tabStore } from "./tabStore";
+import type { TextQueue } from "./textQueue";
+import { useAutoSave } from "./useAutoSave";
+import { useDraftAddress } from "./useDraftAddress";
 import type { DraftText } from "./useDraftText";
+import { useOnce } from "./useOnce";
 
 /**
- * Save and send of a campaign in the browser, each in one change of the store. Then the dashboard opens. A double click
- * counts once. On an error the store and the text do not change: the shelter can try again.
+ * The automatic save and the send of a campaign in the browser. isNew: step 3 of a new campaign; its first save gives the
+ * page the address of the draft.
  */
-export function useTabSave(campaign: EditorCampaign, text: DraftText) {
+export function useTabSave(campaign: EditorCampaign, text: DraftText, queue: TextQueue, isNew: boolean) {
   const router = useRouter();
   const dashboard = useDashboard();
-  // A ref, because two fast clicks come before React renders again. It stays set until the dashboard opens.
-  const running = useRef(false);
-  const [busy, setBusy] = useState(false);
-  const [failed, setFailed] = useState<"save" | "send" | null>(null);
-  const browser = tabStore(campaign, text, dashboard, useLocale() as Locale);
+  const browser = tabStore(campaign, isNew, dashboard, useLocale() as Locale);
+  const { busy, once } = useOnce();
+  const [failed, setFailed] = useState(false);
+  const showAddress = useDraftAddress();
 
-  async function run(action: "save" | "send", change: () => Promise<unknown>) {
-    if (running.current) return;
-    running.current = true;
-    setBusy(true);
-    // A new alert for each failure, so that a screen reader announces a second failure too.
-    setFailed(null);
+  async function save(value: DraftText) {
     try {
-      await change();
-      router.push(dashboard.href);
+      await browser.save(value);
     } catch {
-      running.current = false;
-      setBusy(false);
-      setFailed(action);
+      return false; // The storage is blocked or full: the status shows the error, and the text stays.
     }
+    confirmCopy(campaign.id, value.saved);
+    if (isNew) showAddress(campaign.id);
+    return true;
+  }
+  const auto = useAutoSave(text, isNew ? null : text.opened, save, queue);
+
+  /** A failed save sends nothing. */
+  async function sendText() {
+    // A new alert for each failure, so that a screen reader announces a second failure too.
+    setFailed(false);
+    const sent = (await auto.saveNow()) && (await browser.send(text).then(() => true, () => false));
+    if (sent) router.push(dashboard.href);
+    else setFailed(true);
+    return sent;
   }
 
-  return { busy, failed, save: () => void run("save", browser.save), send: () => void run("send", browser.send) };
+  return { auto, busy, failed, send: () => void once(sendText) };
 }

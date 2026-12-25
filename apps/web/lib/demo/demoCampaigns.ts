@@ -4,11 +4,11 @@ import type { KeptCampaign } from "../saveNewCampaign";
 import { keepDemoCampaign } from "./keepDemoCampaign";
 
 /**
- * Keeps a demo campaign with the text of the shelter, or as it is in the store when parts is undefined. locale: the
+ * Keeps a demo campaign with the text of the shelter. parts is undefined while the text is only the template. locale: the
  * language of the text, and of the facts of a new campaign.
  */
 export const saveDemoCampaign = (draft: KeptCampaign, parts: DraftParts | undefined, locale: Locale) =>
-  keepDemoCampaign(draft, locale, (found) => (parts ? { ...found, parts: trimParts(parts), locale } : found));
+  keepDemoCampaign(draft, locale, (found) => ({ ...found, parts: parts && trimParts(parts), locale: parts && locale }));
 
 /** Sends a new, a Draft or a Rejected campaign with its text to the demo moderator: Waiting for review. */
 export const sendDemoCampaign = (draft: KeptCampaign, parts: DraftParts, locale: Locale) =>

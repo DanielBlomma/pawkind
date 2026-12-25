@@ -3,7 +3,7 @@ import { expect, test, vi } from "vitest";
 import { cardSaver, type CardStatus } from "../../lib/shelterPage/cardSaver";
 import type { PageStore, PersonFields } from "../../lib/shelterPage/store";
 
-const person = { id: "p1", name: "Aina", role: "Nurse", text: "", photo: "/a.jpg", consent: true, demo: false };
+const person = { id: "p1", name: "Aina", role: "Nurse", text: "", photo: "/a.jpg", consent: true, demo: false, locale: null, translation: null };
 
 test("a demo save that the tab refuses is not confirmed, so the same edit tries again", async () => {
   const savePerson = vi.fn(async (id: string, fields: PersonFields) => ({ ok: { ...person, ...fields } }));

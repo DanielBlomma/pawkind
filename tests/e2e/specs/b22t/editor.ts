@@ -17,7 +17,7 @@ export async function previewStory(page: Page, story: string, locale: Loc = "en"
   await expect(page.getByRole("main").getByRole("article")).toContainText(story);
 }
 
-/** Save as draft, then the draft with this title opens again from the dashboard. */
+/** The changed text is saved, then the draft with this title opens again from the dashboard. */
 export async function saveAndOpen(page: Page, title: string, locale: Loc = "en") {
   await saveText(page, locale);
   await cardOf(page, title).getByRole("link", { name: texts[locale].DraftEditor.editLink }).click();

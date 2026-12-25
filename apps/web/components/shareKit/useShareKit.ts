@@ -11,10 +11,12 @@ export type KitResult = ShareKit | null | undefined;
 /**
  * The Share kit of one campaign. The reads run only while the kit is open (wanted), and one loop at a time (active),
  * so an older answer never replaces a newer one. A kit that is ready, failed or not loaded stays as it is.
+ * opened: true from the first open, also when the kit is closed again.
  */
 export function useShareKit(shelterId: string, id: string) {
   const [kit, setKit] = useState<KitResult>(undefined);
   const [shown, setShown] = useState(false);
+  const [opened, setOpened] = useState(false);
   const latest = useRef<KitResult>(undefined);
   const wanted = useRef(false);
   const active = useRef(false);
@@ -36,6 +38,7 @@ export function useShareKit(shelterId: string, id: string) {
   function open() {
     wanted.current = true;
     setShown(true);
+    setOpened(true);
     const now = latest.current;
     if (now === undefined || now?.state === "in_progress") void load(false);
   }
@@ -50,5 +53,5 @@ export function useShareKit(shelterId: string, id: string) {
     void load(true);
   }
 
-  return { kit, shown, open, close, tryAgain };
+  return { kit, shown, opened, open, close, tryAgain };
 }

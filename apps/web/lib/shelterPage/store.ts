@@ -1,3 +1,4 @@
+import type { SavedAbout } from "./savedTexts";
 import type { Person } from "./types";
 
 /** The message key (ShelterEdit) of a change that did not save. */
@@ -12,10 +13,10 @@ export type PersonFields = Pick<Person, "name" | "role" | "text" | "consent">;
  * because the demo keeps them in the browser tab (#2749). A photo result is the new photo path.
  */
 export interface PageStore {
-  about(text: string): Promise<Result<string | null>>;
+  about(text: string): Promise<Result<SavedAbout>>;
   place(id: string): Promise<Result<string>>;
   photo(file: File): Promise<Result<string>>;
-  addPerson(fields: PersonFields): Promise<Result<Person>>;
+  addPerson(fields: PersonFields): Promise<Result<Partial<Person>>>;
   savePerson(id: string, fields: PersonFields): Promise<Result<Partial<Person>>>;
   removePerson(id: string): Promise<Result<null>>;
   personPhoto(id: string, file: File): Promise<Result<Partial<Person>>>;

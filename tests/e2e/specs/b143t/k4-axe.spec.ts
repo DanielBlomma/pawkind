@@ -1,0 +1,39 @@
+import { expect, test } from "@playwright/test";
+
+import { openKit } from "../b139t/kit";
+import { expectSeen } from "../b158t/seen";
+import { locales, texts } from "../b19/login";
+import { campaignUrl, hold } from "./change";
+import { imageOf, openDemo, sizes } from "./kit";
+import { push } from "./push";
+import { scan } from "./scan";
+
+// B-143 K4 (tester): the open Share kit in each state of the images: ready, the wait, downloaded, and the error with and
+// without a preview. The failed answer logs a console error, so this spec has no console check.
+for (const locale of locales) {
+  test(`k4 /${locale}: no serious axe issue in each state of the images`, async ({ page }) => {
+    test.setTimeout(240_000);
+    const t = texts[locale].ShareKit;
+    const kit = await openDemo(page, locale);
+    const [square, vertical] = sizes.map((size) => imageOf(kit, size, locale));
+    const notes = [square.note, vertical.note];
+    await scan(page, notes, ["", ""]);
+    const release = await hold(page, campaignUrl);
+    for (const { button } of [square, vertical]) await button.click();
+    await scan(page, notes, [t.making, t.making]);
+    release();
+    await scan(page, notes, sizes.map((size) => t.image[size].done));
+    await push(page, kit, "square", locale);
+
+    await page.unroute(campaignUrl);
+    await page.route(campaignUrl, (route) => route.fulfill({ status: 502, json: {} }));
+    for (const { button } of [square, vertical]) await button.click();
+    await expectSeen(square.preview);
+    await scan(page, notes, [t.notMade, t.notMade]);
+    await page.reload();
+    await openKit(kit);
+    await expect(kit.locator(".share-image-preview")).toHaveText([t.noPreview, t.noPreview]);
+    for (const { button } of [square, vertical]) await button.click();
+    await scan(page, notes, [t.notMade, t.notMade]);
+  });
+}

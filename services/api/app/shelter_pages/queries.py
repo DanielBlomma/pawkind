@@ -62,12 +62,14 @@ def team(session: Session, shelter: Shelter, consent_only: bool) -> list[TeamMem
     return list(session.scalars(query.order_by(TeamMember.created_at, TeamMember.id)))
 
 
-def person_of(session: Session, shelter: Shelter, person_id: str) -> TeamMember | None:
+def person_of(
+    session: Session, shelter: Shelter, person_id: str, lock: bool = False
+) -> TeamMember | None:
     found = as_uuid(person_id)
     if found is None:
         return None
     query = select(TeamMember).where(TeamMember.id == found, TeamMember.shelter_id == shelter.id)
-    return session.scalar(query)
+    return session.scalar(query.with_for_update() if lock else query)
 
 
 def _page_assets(shelter: Shelter) -> Select[MediaAsset]:

@@ -21,12 +21,13 @@ for (const theme of ["default", "high-contrast"]) {
       await expect(page.locator("main h1")).toBeVisible();
       await setTheme(page, theme);
       await page.locator("body").click({ position: { x: 1, y: 1 } });
+      // B-168: a Tab for each control, and one to the body.
+      const limit = (await page.locator("a[href], button, input, select, textarea, summary, [tabindex]").count()) + 1;
       const reached: string[] = [];
       let cycle = false;
-      for (let i = 0; i < 80; i++) {
+      for (let i = 0; i < limit; i++) {
         await page.keyboard.press("Tab");
         const focus = await focusOf(page);
-        // The same element again: the Tab order went back to the start of the page.
         const again = await page.evaluate(() => document.activeElement?.toggleAttribute("data-b51-seen") === false);
         if (!focus || again) {
           cycle = true;
@@ -37,7 +38,6 @@ for (const theme of ["default", "high-contrast"]) {
         expect.soft(focus.width, focus.name).toBeGreaterThanOrEqual(2);
         expect.soft(contrastRatio(hex(focus.colour), hex(focus.background)), focus.name).toBeGreaterThanOrEqual(3);
       }
-      // The Tab order went through all of the page, and each control had an outline.
       expect(cycle).toBe(true);
       expect(reached.length).toBeGreaterThan(0);
     });

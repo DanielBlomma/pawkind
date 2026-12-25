@@ -22,8 +22,27 @@
   z-index: 3;
 }
 
+/*
+ * B-168: the focused dot is above the other dots and the labels. Its ring, dot and label are below its outline, and a
+ * band of the map colour separates the outline from the labels of the other dots.
+ */
+.map-dot:focus-visible {
+  z-index: 4;
+  outline-offset: 0;
+}
+
+.map-dot:focus-visible::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  z-index: -1;
+  border: 5px solid var(--pk-color-map-surface);
+  pointer-events: none;
+}
+
 .map-dot > span {
   position: absolute;
+  z-index: -2;
   top: 50%;
 }
 
@@ -74,6 +93,32 @@
 
 .map-dot--left .map-label {
   right: calc(40px + var(--map-shift, 0px));
+}
+
+/* B-168: the label of the focused dot moves out of its outline, and its padding keeps the letters clear of the band. */
+.map-dot--right:focus-visible .map-label {
+  left: 44px;
+}
+
+.map-dot--left:focus-visible .map-label {
+  right: 44px;
+}
+
+/* B-168: on a narrow map the dots are close, so the outline and the band go around the focused point, not the box. */
+@container (max-width: 290px) {
+  .map-dot:focus-visible {
+    outline: none;
+  }
+
+  .map-dot:focus-visible::after {
+    content: none;
+  }
+
+  .map-dot:focus-visible .map-point {
+    outline: 2px solid var(--pk-color-focus);
+    outline-offset: 1px;
+    box-shadow: 0 0 0 3px var(--pk-color-map-surface);
+  }
 }
 
 .map-dot--on .map-ring {

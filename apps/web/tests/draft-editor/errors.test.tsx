@@ -9,12 +9,12 @@ beforeEach(() => localStorage.clear());
 afterEach(cleanup);
 
 for (const locale of ["en", "ms"] as const) {
-  const { DraftEditor: t, NewCampaign } = messages[locale];
+  const { DraftEditor: t } = messages[locale];
 
-  test.each([t.send, NewCampaign.save])(`in ${locale}, an empty part gives an error, and "%s" keeps nothing`, (name) => {
+  test(`in ${locale}, an empty part gives an error, and Send keeps nothing`, () => {
     const saved = openEditor(locale);
     fireEvent.change(area(t.parts.story), { target: { value: "  " } });
-    fireEvent.click(button(name));
+    fireEvent.click(button(t.send));
     expect(screen.getByRole("alert").textContent).toContain(t.errors.required.story);
     expect(description(area(t.parts.story))).toContain(t.errors.required.story);
     expect(area(t.parts.story).getAttribute("aria-invalid")).toBe("true");

@@ -5,13 +5,13 @@ vi.mock("next/navigation", async (original) => ({ ...(await original<object>()),
 vi.mock("../../lib/photoDataUrl", () => ({ photoDataUrl: mocks.read }));
 vi.mock("../../lib/photoHash", () => ({ photoSha256: async () => "hash" }));
 
-import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import { expect, test } from "vitest";
 
 import { NewCampaignForm } from "../../components/newCampaign/NewCampaignForm";
 import { demoCampaigns } from "../helpers/demoStore";
 import { fillToReview } from "./flow";
-import { button, heading, messages, photoUrl, renderIn, stepText } from "./helpers";
+import { heading, messages, photoUrl, renderIn, stepText } from "./helpers";
 import { resetMocks } from "./mocks";
 
 resetMocks(mocks);
@@ -20,15 +20,14 @@ const facts = { animalName: "Bobby", species: "dog", age: "", target: 1500, evid
 for (const locale of ["en", "ms"] as const) {
   const { NewCampaign: t } = messages[locale];
 
-  test(`in ${locale}, step 3 shows the photo and the template text, and Save keeps one Draft with no text`, async () => {
+  test(`in ${locale}, step 3 shows the photo and the template text, and the Draft is saved with no text`, async () => {
     renderIn(locale, <NewCampaignForm />);
     await fillToReview(t);
     expect(heading()).toContain(stepText(t, 3));
     const preview = within(screen.getByRole("article"));
     expect(preview.getByRole("img", { name: t.photoAlt.replace("{animal}", "Bobby") }).getAttribute("src")).toBe(photoUrl);
-    fireEvent.click(button(t.save));
-    await waitFor(() => expect(mocks.push).toHaveBeenCalledWith(`/${locale}/shelters/demo`));
-    expect(demoCampaigns()).toMatchObject([{ ...facts, status: "draft" }]);
+    await waitFor(() => expect(demoCampaigns()).toMatchObject([{ ...facts, status: "draft" }]));
+    expect(mocks.push).not.toHaveBeenCalled();
     expect(demoCampaigns()[0].parts).toBeUndefined();
     expect(JSON.stringify(demoCampaigns())).not.toContain("%PDF");
   });

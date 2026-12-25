@@ -15,10 +15,10 @@ test("the API refuses each text over its limit and takes the most characters", a
   await logIn(page, makeMember(shelter));
   const headers = { Origin: baseURL ?? "" };
   const base = `/api/shelters/${shelter}/page`;
-  const about = await page.request.put(`${base}/about`, { headers, data: { about: "b".repeat(1001) } });
+  const about = await page.request.put(`${base}/about`, { headers, data: { about: "b".repeat(1001), locale: "en" } });
   expect(about.status()).toBe(422);
   const person = (name: string, role: string, text: string) =>
-    page.request.post(`${base}/team`, { headers, data: { name, role, text } });
+    page.request.post(`${base}/team`, { headers, data: { name, role, text, locale: "en" } });
   for (const [name, role, text] of over) {
     expect((await person(name, role, text)).status(), `${name.length} ${role.length} ${text.length}`).toBe(422);
   }

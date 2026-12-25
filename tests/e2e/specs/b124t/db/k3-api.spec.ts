@@ -13,7 +13,7 @@ const kiki = { name: "Kiki", age: "2 tahun", care: "Pembedahan kaki", target: "1
 
 /**
  * B-124 criterion 3: the editor of an API draft keeps its fields and limit, and axe finds no issue, also for an ms
- * draft on the en page. A story at 1,000 characters is saved by Save as draft and comes back exactly after a new load.
+ * draft on the en page. A story at 1,000 characters is saved automatically and comes back exactly after a new load.
  */
 test("an ms API draft on the en page saves a story at the maximum length", async ({ page }) => {
   const t = texts.en.DraftEditor;

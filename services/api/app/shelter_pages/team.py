@@ -3,6 +3,8 @@ person. Only a member of an approved shelter (Writer). A person of another shelt
 The page shows a person only with consent, which the member sets when the person agrees.
 """
 
+import uuid
+
 from fastapi import APIRouter, HTTPException, Request, UploadFile
 
 from app import rate_limit
@@ -10,7 +12,7 @@ from app.auth.scope import ShelterScope
 from app.db.models import Shelter, TeamMember
 from app.photos.routes import ERRORS, StorageDep
 from app.shelter_campaigns.routes import WRITE, Responses, SessionDep, Writer
-from app.shelter_pages import queries
+from app.shelter_pages import queries, translations
 from app.shelter_pages.pages import person_out, photo_base, replace_photo
 from app.shelter_pages.schemas import PersonIn, PersonOut
 
@@ -21,11 +23,24 @@ CHANGE: Responses = {**ADD, 404: NOT_FOUND}
 PHOTO: Responses = {**{k: v for k, v in ERRORS.items() if k != 409}, 404: NOT_FOUND}
 
 
-def person_found(session: SessionDep, shelter: Shelter, person_id: str) -> TeamMember:
-    person = queries.person_of(session, shelter, person_id)
+def person_found(
+    session: SessionDep, shelter: Shelter, person_id: str, lock: bool = False
+) -> TeamMember:
+    person = queries.person_of(session, shelter, person_id, lock)
     if person is None:
         raise HTTPException(status_code=404, detail="Person not found")
     return person
+
+
+def new_texts(session: SessionDep, person: TeamMember, body: PersonIn) -> uuid.UUID:
+    """Keep the new role and text, and start their translation. The card keeps its language: the
+    page language applies only to a card without one, the same as a campaign edit (B-66).
+    """
+    person.role, person.text, person.locale = body.role, body.text, person.locale or body.locale
+    parts = translations.card_parts(body.role, body.text)
+    job = translations.start(session, person.shelter_id, person.id, person.locale, parts)
+    person.translation, person.translation_job = None, job
+    return job
 
 
 def out(session: SessionDep, shelter: Shelter, person: TeamMember) -> PersonOut:
@@ -37,13 +52,15 @@ def out(session: SessionDep, shelter: Shelter, person: TeamMember) -> PersonOut:
 def add_person(
     shelter: ShelterScope, writer: Writer, body: PersonIn, session: SessionDep
 ) -> PersonOut:
-    """Add a person at the end of the team."""
+    """Add a person at the end of the team, and start the translation of the card (B-148)."""
     found = queries.by_slug(session, shelter)
     person = TeamMember(shelter_id=found.id, **body.model_dump())
     session.add(person)
     session.flush()
+    job = new_texts(session, person, body)
     result = out(session, found, person)
     session.commit()
+    translations.wait_for(session, job)
     return result
 
 
@@ -51,14 +68,21 @@ def add_person(
 def change_person(
     shelter: ShelterScope, writer: Writer, person_id: str, body: PersonIn, session: SessionDep
 ) -> PersonOut:
-    """Change the name, the role, the text and the consent of a person."""
-    found = queries.by_slug(session, shelter)
-    person = person_found(session, found, person_id)
-    person.name, person.role, person.text = body.name, body.role, body.text
-    person.consent = body.consent
+    """Change the name, the role, the text and the consent of a person. Only a change of the role
+    or the text starts a new translation (B-148). The locks keep the texts, their language and their
+    job together when two saves come at the same time. The shelter lock comes first, the same
+    sequence as a photo upload and a removal, so that no deadlock occurs.
+    """
+    found = queries.by_slug(session, shelter, lock=True)
+    person = person_found(session, found, person_id, lock=True)
+    job = None
+    if (body.role, body.text) != (person.role, person.text):
+        job = new_texts(session, person, body)
+    person.name, person.consent = body.name, body.consent
     session.flush()
     result = out(session, found, person)
     session.commit()
+    translations.wait_for(session, job)
     return result
 
 

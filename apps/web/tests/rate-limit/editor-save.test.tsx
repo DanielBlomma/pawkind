@@ -13,7 +13,7 @@ import { area } from "../draft-editor/helpers";
 import { bobbyDraft, click, messages, renderOwn } from "../own-campaign/helpers";
 import { ready } from "../own-campaign/ready";
 
-afterEach(cleanup);
+afterEach(() => (cleanup(), sessionStorage.clear()));
 
 /** B-33 T3: a save above the rate limit shows an alert, and the typed text stays in the editor. */
 test.each(["en", "ms"] as const)("in %s, a 429 save shows the too-many alert and keeps the text", async (locale) => {

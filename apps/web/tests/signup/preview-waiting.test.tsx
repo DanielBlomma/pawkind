@@ -17,5 +17,6 @@ test.each(["en", "ms"] as const)("in %s, the editor of a waiting shelter shows t
   expect(screen.queryByRole("button", { name: t.send })).toBeNull();
   expect(screen.getAllByRole("status").map((status) => status.textContent).join()).toContain(s.waiting);
   expect(screen.getByText(t.previewIntroWaiting)).toBeTruthy();
-  expect(screen.getByRole("button", { name: messages[locale].NewCampaign.save })).toBeTruthy();
+  expect(screen.queryAllByRole("button").map((button) => button.textContent)).toEqual([messages[locale].TextSuggestions.use]);
+  expect(screen.getByRole("link", { name: t.backToDashboard })).toBeTruthy();
 });

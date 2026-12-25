@@ -1,6 +1,7 @@
 import { expect, type Page } from "@playwright/test";
 
 import { pdf, photo, stepText, texts, type Loc } from "./b12t";
+import { leaveSaved } from "./b180/saved";
 
 /** The facts of Luna that the flow types in step 2. */
 export const luna = { name: "Luna", age: "3 years", care: "Eye surgery", target: "1,500" };
@@ -29,10 +30,10 @@ export async function fillFacts(page: Page, locale: Loc, facts = luna) {
   await main.getByLabel(t.evidenceLabel).setInputFiles(pdf);
 }
 
-/** Goes to step 3 and saves the Draft. */
+/** Goes to step 3, which saves the Draft, then to the dashboard. */
 export async function saveDraft(page: Page, locale: Loc) {
   const t = texts[locale].NewCampaign;
   await page.getByRole("button", { name: t.continue }).click();
-  await page.getByRole("button", { name: t.save }).click();
+  await leaveSaved(page, locale);
   await expect(page).toHaveURL(`/${locale}/shelters/demo`);
 }

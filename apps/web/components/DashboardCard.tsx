@@ -33,7 +33,7 @@ export function DashboardCard({ campaign, donations, query }: Props) {
       {/* The status is a word in a bordered label, never a colour alone (#2126). */}
       <p className="shelter-status">{t(`Shelter.status.${campaign.status}`)}</p>
       <p>{t(`Shelter.statusHint.${campaign.status}`)}</p>
-      {published && <PublishedCardParts id={campaign.id} donations={donations} query={query} />}
+      {published && <PublishedCardParts id={campaign.id} animal={campaign.animal} donations={donations} query={query} />}
     </li>
   );
 }

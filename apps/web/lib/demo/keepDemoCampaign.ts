@@ -1,14 +1,14 @@
 import type { Locale } from "../../i18n/routing";
 import type { KeptCampaign } from "../saveNewCampaign";
 import { changeDemo, readDemo, writeDemo } from "./demoStore";
-import type { DemoCampaign, DemoData } from "./demoTypes";
+import type { DemoCampaign } from "./demoTypes";
 
-/** The Draft or the Rejected campaign with this id in the store. Without an id, a new Draft. */
-function toEdit({ campaigns }: DemoData, { id, ...draft }: KeptCampaign, factsLocale: Locale): DemoCampaign {
-  if (!id) return { ...draft, id: crypto.randomUUID(), status: "draft", createdAt: new Date().toISOString(), factsLocale };
-  const found = campaigns.find((item) => item.id === id);
+/** The Draft or the Rejected campaign of the store, with the facts of the form when step 3 has it (isNew), or a new Draft. */
+function toEdit(found: DemoCampaign | undefined, id: string, draft: KeptCampaign, factsLocale: Locale): DemoCampaign {
+  const { isNew = !draft.id, ...facts } = draft;
+  if (!found && isNew) return { ...facts, id, status: "draft", createdAt: new Date().toISOString(), factsLocale };
   if (found?.status !== "draft" && found?.status !== "rejected") throw new Error("No campaign to edit");
-  return found;
+  return isNew ? { ...found, ...facts, id } : found;
 }
 
 /**
@@ -18,8 +18,10 @@ function toEdit({ campaigns }: DemoData, { id, ...draft }: KeptCampaign, factsLo
 export function keepDemoCampaign(draft: KeptCampaign, factsLocale: Locale, change: (campaign: DemoCampaign) => DemoCampaign) {
   return changeDemo(() => {
     const data = readDemo();
-    const saved = change(toEdit(data, draft, factsLocale));
-    const campaigns = draft.id ? data.campaigns.map((item) => (item.id === draft.id ? saved : item)) : [saved, ...data.campaigns];
+    const { id = crypto.randomUUID() } = draft;
+    const found = data.campaigns.find((item) => item.id === id);
+    const saved = change(toEdit(found, id, draft, factsLocale));
+    const campaigns = found ? data.campaigns.map((item) => (item === found ? saved : item)) : [saved, ...data.campaigns];
     writeDemo({ ...data, campaigns });
     return saved;
   });

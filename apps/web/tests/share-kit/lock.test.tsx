@@ -25,7 +25,7 @@ test.each([
   setClipboard({ writeText });
   await openKit("en");
   await click(copyButton("Copy the Facebook post")[0]);
-  const buttons = screen.getAllByRole("button");
+  const buttons = screen.getAllByRole("button", { name: /^Copy/ });
   expect(buttons.map((button) => button.getAttribute("aria-disabled"))).toEqual(Array(6).fill("true"));
   await click(copyButton("Copy the Instagram post")[0]);
   expect(writeText).toHaveBeenCalledTimes(1);

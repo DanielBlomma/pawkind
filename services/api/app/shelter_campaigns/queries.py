@@ -5,8 +5,10 @@ ProgressUpdate (B-32), and adds one AuditEvent.
 
 from datetime import datetime, timedelta, timezone
 from typing import Any
+from uuid import uuid4
 
 from sqlalchemy import exists, func, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.auth.accounts import new_slug
@@ -94,6 +96,32 @@ def add_revision(
     audit(session, member, action, revision)
 
 
+def made(session: Session, member: Member, body: NewCampaignIn) -> Campaign | None:
+    """The campaign of an earlier request with this key. The key is its id."""
+    if body.key is None:
+        return None
+    query = select(Campaign).where(
+        Campaign.id == body.key, Campaign.shelter_id == member.shelter_id
+    )
+    return session.scalar(query)
+
+
+def create_once(session: Session, member: Member, body: NewCampaignIn) -> Campaign | None:
+    """The campaign of this key: of a request before or at the same time, or a new one. None when a
+    campaign of another shelter has the key.
+    """
+    campaign = made(session, member, body)
+    if campaign is not None:
+        return campaign
+    try:
+        with session.begin_nested():
+            return create(session, member, body)
+    except IntegrityError as error:
+        if "pk_campaigns" not in str(error.orig):
+            raise
+    return made(session, member, body)
+
+
 def create(session: Session, member: Member, body: NewCampaignIn) -> Campaign:
     """A new draft from the facts and its evidence row, with revision 1 from the template of the
     prototype. Edited parts that are not the template become revision 2, with its own audit event.
@@ -103,6 +131,7 @@ def create(session: Session, member: Member, body: NewCampaignIn) -> Campaign:
     session.add(animal)
     session.flush()
     campaign = Campaign(
+        id=body.key or uuid4(),
         shelter_id=member.shelter_id,
         animal_id=animal.id,
         slug=new_slug(facts.animal_name, "campaign"),

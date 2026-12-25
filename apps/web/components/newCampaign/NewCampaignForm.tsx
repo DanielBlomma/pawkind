@@ -1,40 +1,42 @@
-"use client";
-
-import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { emptyFacts, type FactsInput } from "../../lib/newCampaign";
-import type { Edits } from "../draftEditor/useDraftText";
+import type { PendingDraft } from "../../lib/pendingRecord";
+import { factsOf, photoOf } from "../../lib/pendingForm";
 import { ErrorSummary } from "./ErrorSummary";
 import { FactsStep } from "./FactsStep";
 import { PhotoStep } from "./PhotoStep";
+import { StepHeading } from "./StepHeading";
 import { SuggestionStatus } from "./SuggestionStatus";
 import { TextStep } from "./TextStep";
+import { useBrowserDraft } from "./useBrowserDraft";
+import { useCreateDraft } from "./useCreateDraft";
 import { usePhoto } from "./usePhoto";
 import { useSpeciesSuggestion } from "./useSpeciesSuggestion";
 import { useSteps } from "./useSteps";
 
-/** Screen 5: 1 photo, 2 facts, 3 text. The data is state of this page, so Back keeps it, also the files and the edits. */
-export function NewCampaignForm() {
-  const t = useTranslations("NewCampaign");
-  const { heading, summary, step, errors, setErrors, showErrors, goTo } = useSteps();
-  const [facts, setFacts] = useState<FactsInput>(emptyFacts);
-  const [edits, setEdits] = useState<Edits>({});
+/**
+ * Screen 5: 1 photo, 2 facts, 3 text. The data is state of this page, so Back keeps it.
+ * found: a create request before a reload. Step 2 opens with it.
+ */
+export function NewCampaignForm({ found }: { found?: PendingDraft }) {
+  const { heading, summary, step, errors, setErrors, showErrors, goTo } = useSteps(found ? 2 : 1);
+  const [facts, setFacts] = useState<FactsInput>(found ? factsOf(found.draft) : emptyFacts);
+  const browser = useBrowserDraft();
+  const draft = useCreateDraft(found);
   const suggestion = useSpeciesSuggestion(setFacts, setErrors);
-  const photo = usePhoto(setErrors, suggestion.suggest);
+  const state = usePhoto(setErrors, draft.locked ? undefined : suggestion.suggest, found && photoOf(found.draft));
 
   const steps = { errors, showErrors, goTo };
-  const titles = [t("photoTitle"), t("factsTitle"), t("textTitle")];
+  const { photo } = state;
   return (
     <div className="new-campaign">
       <ErrorSummary ref={summary} errors={errors} />
       <SuggestionStatus suggested={suggestion.suggested} />
-      <h1 ref={heading} tabIndex={-1}>
-        <span className="new-campaign-step">{t("stepCount", { step })}</span> {titles[step - 1]}
-      </h1>
-      {step === 1 ? <PhotoStep photo={photo} {...steps} /> : null}
-      {step === 2 ? <FactsStep facts={facts} setFacts={setFacts} suggestion={suggestion} {...steps} /> : null}
-      {step === 3 && photo.photo ? <TextStep photo={photo.photo} facts={facts} edits={edits} setEdits={setEdits} {...steps} /> : null}
+      <StepHeading ref={heading} step={step} />
+      {step === 1 && <PhotoStep photo={state} {...steps} />}
+      {step === 2 && photo && <FactsStep {...{ facts, setFacts, suggestion, photo, draft }} {...steps} />}
+      {step === 3 && photo && <TextStep photo={photo} facts={facts} {...browser} {...steps} />}
     </div>
   );
 }

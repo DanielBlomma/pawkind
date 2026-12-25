@@ -30,7 +30,7 @@ export default async function ShelterPage({ params, searchParams }: Props) {
   if (page === "not-found") return <NotFoundPage />;
   const views = labelled(page.campaigns);
   const mode = edit ? editMode(edit, shelter, await currentAccount()) : null;
-  if (!mode) return <ShelterView head={page} views={views} team={<ShelterTeam team={page.team} />} />;
+  if (!mode) return <ShelterView head={page} views={views} team={<ShelterTeam shelter={page.id} team={page.team} />} />;
   const own = mode === "api" ? await fetchOwnShelterPage(shelter, await sessionHeaders()) : page;
   if (own === null || own === "not-found") return <ShelterPageError />;
   return <ShelterEditor initial={own} views={views} demo={mode === "demo"} />;

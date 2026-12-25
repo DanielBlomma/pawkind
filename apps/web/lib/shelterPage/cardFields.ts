@@ -9,13 +9,17 @@ export const sameFields = (a: PersonFields, b: PersonFields) =>
 
 export const validFields = (fields: PersonFields) => fields.name.trim() !== "" && fields.role.trim() !== "";
 
-/** Only the id and the typed fields of a saved person: a photo upload of the same time keeps its photo. */
-export const typed = ({ id, name, role, text, consent }: Partial<Person>): Partial<Person> => ({
+/**
+ * Only the id, the typed fields and their language (the demo store gives none, B-148) of a saved person: a photo
+ * upload of the same time keeps its photo.
+ */
+export const typed = ({ id, name, role, text, consent, locale }: Partial<Person>): Partial<Person> => ({
   id,
   name,
   role,
   text,
   consent,
+  locale,
 });
 
 /**

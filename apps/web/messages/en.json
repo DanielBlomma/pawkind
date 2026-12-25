@@ -375,8 +375,8 @@
     "back": "Back",
     "cancel": "Back to the dashboard",
     "photoAlt": "Your photo of {animal}",
-    "save": "Save as draft",
-    "saveError": "We could not save the campaign, because this browser does not let the demo keep it. Try again.",
+    "storageError": "We could not make the draft, because this browser does not let PawKind keep it. Your facts are still here. Try again.",
+    "factsLock": "Check the facts. You cannot change them after this step.",
     "campaignName": "Campaign for {animal}"
   },
   "PhotoTips": {
@@ -395,6 +395,8 @@
     "title": "Help {animalName}: {careNeed}",
     "story": "{animalName} is {species, select, cat {a cat} dog {a dog} other {an animal}}.",
     "storyAge": "{animalName} is {species, select, cat {a cat} dog {a dog} other {an animal}}. Age: {age}.",
+    "storyWarm": "Meet {animalName}, {species, select, cat {a cat} dog {a dog} other {an animal}}.",
+    "storyWarmAge": "Meet {animalName}, {species, select, cat {a cat} dog {a dog} other {an animal}}. Age: {age}.",
     "need": "The funding target is {target}. The money pays for: {careNeed}"
   },
   "DraftEditor": {
@@ -433,13 +435,31 @@
     "editLink": "Edit draft",
     "previewLink": "View preview",
     "backToDashboard": "Back to the dashboard",
+    "saveStatus": {
+      "saving": "Saving…",
+      "saved": "Saved.",
+      "failed": "We could not save your text. It stays here. We try again when you change it.",
+      "invalid": "Not saved yet. Each part needs a text of up to {max, number} characters."
+    },
     "send": "Send to the moderator",
     "languageHint": "Write the text in {language}. After you send the campaign, PawKind translates it to {other} automatically.",
     "placeLabel": "Place of your shelter",
     "placeHint": "Select the state or federal territory. You select it one time for all your campaigns.",
     "placeEmpty": "Select a place",
     "photoHint": "Your campaign has no photo yet. Add one photo of the animal, for example a JPG or PNG file.",
-    "photoUploadError": "We could not save your photo. Select the photo again."
+    "photoUploadError": "We could not save your photo. Select the photo again.",
+    "photoUnknown": "We could not save your photo.",
+    "photoRetry": "Try again"
+  },
+  "TextSuggestions": {
+    "title": "Text suggestions",
+    "use": "Use this text",
+    "back": "Get my earlier text back",
+    "ai": "The AI chose this text",
+    "template": "Template text",
+    "waiting": "We are looking for text suggestions…",
+    "failed": "We cannot get all the suggestions now. You can go on with your text.",
+    "announce": "Text suggestions for the story:"
   },
   "AiDraft": {
     "waiting": {
@@ -917,7 +937,27 @@
     "personLimits": "Name and role: up to 80 characters each. Short text: up to 300 characters."
   },
   "ShareKit": {
-    "title": "Share kit: posts for social media",
+    "title": "Share kit: posts and images for social media",
+    "images": "Images for social media",
+    "noPreview": "No preview",
+    "making": "We are making the image.",
+    "notMade": "Sorry, we could not make the image. Push the button again.",
+    "image": {
+      "square": {
+        "title": "Square: for a post",
+        "alt": "Preview of the square image with the title and the progress. {picture}.",
+        "download": "Download square image",
+        "done": "Square image downloaded.",
+        "file": "{animal}-square.jpg"
+      },
+      "vertical": {
+        "title": "Vertical: for a story or TikTok",
+        "alt": "Preview of the vertical image with the title and the progress. {picture}.",
+        "download": "Download vertical image",
+        "done": "Vertical image downloaded.",
+        "file": "{animal}-vertical.jpg"
+      }
+    },
     "intro": "Copy a post and paste it on Facebook, Instagram or TikTok.",
     "wait": "We are making the posts. This takes a few seconds.",
     "error": "Sorry, we cannot show the posts now.",

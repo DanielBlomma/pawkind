@@ -29,7 +29,40 @@
   overflow-wrap: anywhere;
 }
 
+/* The text suggestions (B-180): under the story field, and next to it from 48rem. */
+.text-suggestions {
+  margin-block: var(--pk-space-3);
+}
+
+/* The title has the size of a field label, because the panel is a part of the story field. */
+.shelter-page .pk-card .text-suggestions h3 {
+  margin-block: 0 var(--pk-space-2);
+  font-size: 1em;
+}
+
+.text-suggestions ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.text-suggestions li {
+  margin-block-end: var(--pk-space-3);
+  padding: var(--pk-space-3);
+  border: var(--pk-border-width) solid var(--pk-color-border);
+  border-radius: var(--pk-radius-medium);
+}
+
+.text-suggestions p {
+  margin-block: 0 var(--pk-space-2);
+  overflow-wrap: anywhere;
+}
+
 @media (min-width: 48rem) {
+  .text-suggestions {
+    margin-block-start: 0;
+  }
+
   .draft-part {
     display: grid;
     grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
@@ -99,6 +132,22 @@
   .shelter-page .draft-preview .pk-card h3 {
     font-size: 1.2em;
   }
+}
+
+/* The hint of a field, and the status of the automatic save at the end of the same line (B-180). */
+.draft-hints {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  column-gap: var(--pk-space-3);
+}
+
+.draft-save-status {
+  font-weight: 700;
+}
+
+.draft-save-status:is([data-status="failed"], [data-status="invalid"]) {
+  color: var(--pk-color-danger);
 }
 
 /* Donate is a text in the preview, not a control. */

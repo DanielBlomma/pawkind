@@ -7,7 +7,7 @@ vi.mock("../../lib/ownCampaignActions", () => ({ createOwnCampaign: mocks.create
 import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test } from "vitest";
 
-import { approved, bobbyDraft, click, messages, revised } from "../own-campaign/helpers";
+import { approved, bobbyDraft, click, messages } from "../own-campaign/helpers";
 import { openTabDraft } from "../own-campaign/tabDraft";
 import { browserFetch } from "./browserFetch";
 
@@ -16,8 +16,8 @@ const photos = `/api/shelters/${approved.shelterId}/campaigns/${bobbyDraft.id}/p
 beforeEach(() => {
   sessionStorage.clear();
   Object.values(mocks).forEach((mock) => mock.mockReset());
-  mocks.create.mockResolvedValue({ campaign: revised(2, "Edited") });
-  mocks.publish.mockResolvedValue({ campaign: revised(2, "Edited") });
+  mocks.create.mockResolvedValue({ campaign: bobbyDraft });
+  mocks.publish.mockResolvedValue({ campaign: bobbyDraft });
 });
 afterEach(() => (cleanup(), vi.unstubAllGlobals()));
 

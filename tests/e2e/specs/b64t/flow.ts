@@ -3,8 +3,9 @@ import { expect, type Page } from "@playwright/test";
 import { photo } from "../b12t";
 import { fillFacts } from "../b12t-flow";
 import { texts, type Loc } from "../b19/login";
+import { leaveSaved } from "../b180/saved";
 
-/** From the dashboard on the screen: New campaign, the 3 steps, Save as draft, then Edit draft with its live preview. */
+/** From the dashboard on the screen: New campaign, the 3 steps, the saved draft, then Edit draft with its live preview. */
 export async function draftPreview(page: Page, locale: Loc) {
   const t = texts[locale];
   const main = page.getByRole("main");
@@ -14,7 +15,7 @@ export async function draftPreview(page: Page, locale: Loc) {
   await main.getByRole("button", { name: t.NewCampaign.continue }).click();
   await fillFacts(page, locale);
   await main.getByRole("button", { name: t.NewCampaign.continue }).click();
-  await main.getByRole("button", { name: t.NewCampaign.save }).click();
+  await leaveSaved(page, locale);
   await main.getByRole("link", { name: t.DraftEditor.editLink }).first().click();
   await openPreview(page, locale);
 }

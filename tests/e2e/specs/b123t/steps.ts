@@ -4,6 +4,7 @@ import { photo } from "../b12t";
 import { fillFacts } from "../b12t-flow";
 import { texts, type Loc } from "../b19/login";
 import { tabTo } from "../b19t/steps";
+import { leaveSaved } from "../b180/saved";
 
 /** For shelters, then the link "Try the demo shelter". */
 export async function openDemo(page: Page, locale: Loc) {
@@ -12,7 +13,7 @@ export async function openDemo(page: Page, locale: Loc) {
   await expect(page).toHaveURL(`/${locale}/shelters/demo`);
 }
 
-/** From the dashboard on the screen: New campaign, the 3 steps (cat Luna), and Save as draft. */
+/** From the dashboard on the screen: New campaign, the 3 steps (cat Luna), and back to the dashboard with the saved draft. */
 export async function saveNew(page: Page, locale: Loc) {
   const t = texts[locale].NewCampaign;
   const main = page.getByRole("main");
@@ -22,7 +23,7 @@ export async function saveNew(page: Page, locale: Loc) {
   await main.getByRole("button", { name: t.continue }).click();
   await fillFacts(page, locale);
   await main.getByRole("button", { name: t.continue }).click();
-  await main.getByRole("button", { name: t.save }).click();
+  await leaveSaved(page, locale);
 }
 
 /** The cards of the dashboard with this heading. */

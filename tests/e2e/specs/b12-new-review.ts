@@ -3,9 +3,10 @@ import { expect } from "@playwright/test";
 import { dashboardCampaigns } from "../../../apps/web/lib/shelterDashboard";
 import { expectLoaded, fill } from "./b12-new-helpers";
 import type { NewCampaign } from "./b12-new-page";
+import { leaveSaved } from "./b180/saved";
 
-/** Step 3: the photo, and the facts at the fields. Back and forward keeps them. Then Save. */
-export async function reviewAndSave({ main, heading, t, step }: NewCampaign) {
+/** Step 3: the photo, and the facts at the fields. Back and forward keeps them. Then the draft is saved, and the dashboard opens. */
+export async function reviewAndSave({ page, locale, main, heading, t, step }: NewCampaign) {
   await expect(heading).toContainText(step(3));
   await main.getByRole("button", { name: t.back }).click();
   await expect(heading).toContainText(step(2));
@@ -14,7 +15,7 @@ export async function reviewAndSave({ main, heading, t, step }: NewCampaign) {
   await expectLoaded(main.getByRole("img", { name: fill(t.photoAlt, { animal: "Bobby" }) }));
   const care = "Surgery on a broken leg";
   await expect(main.locator(".draft-sources dd")).toHaveText(["Bobby", care, "Bobby", t.species.dog, "RM 1,500", care]);
-  await main.getByRole("button", { name: t.save }).click();
+  await leaveSaved(page, locale);
 }
 
 /** The dashboard shows the new campaign first, with its photo and status Draft. */

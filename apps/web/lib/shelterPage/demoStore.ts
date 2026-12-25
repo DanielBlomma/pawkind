@@ -20,7 +20,7 @@ const trimmed = ({ name, role, text, consent }: PersonFields) => ({
 
 /** The store of the demo shelter: it calls no API, so each change stays in the browser tab (#2749). */
 export const demoStore: PageStore = {
-  about: async (text) => ({ ok: text.trim() || null }),
+  about: async (text) => ({ ok: { about: text.trim() || null } }),
   place: async (place) => ({ ok: place }),
   photo: tabPhoto,
   addPerson: async (fields) => ({ ok: { id: crypto.randomUUID(), ...trimmed(fields), photo: null, demo: false } }),
