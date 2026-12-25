@@ -1,5 +1,6 @@
 import { expect } from "@playwright/test";
 
+import { expectSeen } from "../b158t/seen";
 import { test } from "../consoleErrors";
 import { locales } from "../pages";
 
@@ -13,10 +14,12 @@ for (const locale of locales) {
       await page.locator(".hero-shelters").click();
       await expect(page).toHaveURL(`/${locale}#map`);
       await expect(page.locator(".map-title")).toBeInViewport();
+      await expectSeen(page.locator(".map-title"));
       await page.goto(`/${locale}/shelter/paws-haven-kl`);
       await page.locator(".shelter-back").click();
       await expect(page).toHaveURL(`/${locale}#map`);
       await expect(page.locator(".map-title")).toBeInViewport();
+      await expectSeen(page.locator(".map-title"));
     });
   }
 }

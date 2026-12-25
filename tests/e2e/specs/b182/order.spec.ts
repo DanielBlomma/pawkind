@@ -1,5 +1,6 @@
 import { expect } from "@playwright/test";
 
+import { expectSeen } from "../b158t/seen";
 import { test } from "../consoleErrors";
 import { locales } from "../pages";
 
@@ -23,9 +24,10 @@ for (const locale of locales) {
 
       test("the map comes directly before the story, and the chapters are in sequence", async ({ page }) => {
         await page.goto(`/${locale}`);
-        await expect(page.locator("#map + #story + #campaigns + #how")).toBeVisible();
+        await expect(page.locator("#map + #story + #campaigns + #how")).toHaveCount(1);
         const chapters = page.locator(".map-chapter, .story-chapter, .list-chapter, .how-chapter");
         await expect(chapters).toHaveText(labels[locale]);
+        await expectSeen(chapters);
         expect(await chapters.evaluateAll(fromTheTop), "the labels go down the page").toBe(true);
       });
     });
