@@ -35,16 +35,15 @@
   }
 }
 
+/*
+ * The photo box is the hero, and the image and its veil start --hero-header above it, so the box clips their top. The
+ * hero itself does not clip: a clip of the hero cuts the focus outline of the shelter link at its bottom (B-168).
+ */
 .hero-photo {
   position: absolute;
-  inset: calc(-1 * var(--hero-header)) 0 0 auto;
+  inset: 0 0 0 auto;
   width: 62%;
   contain: paint;
-  /*
-   * The photo layer starts above the hero, so its top part is clipped here, not by the hero. A clip of the hero would
-   * also cut the focus outline of the shelter link at the bottom of the hero (B-168).
-   */
-  clip-path: inset(var(--hero-header) 0 0);
 }
 
 /*
@@ -52,8 +51,10 @@
  * background gives other pixels), and the layout checks do not count the decoration as an image under the text.
  */
 .hero-photo-image {
+  position: absolute;
+  top: calc(-1 * var(--hero-header));
   width: 100%;
-  height: 100%;
+  height: calc(100% + var(--hero-header));
   object-fit: cover;
   object-position: 30% 40%;
   content: url("/photos/hero.jpg");
@@ -64,6 +65,7 @@
   content: "";
   position: absolute;
   inset: 0;
+  top: calc(-1 * var(--hero-header));
   background:
     linear-gradient(rgba(var(--hero-shade), var(--hero-veil)), rgba(var(--hero-shade), var(--hero-veil))),
     linear-gradient(90deg, rgb(var(--hero-shade)) 0%, rgba(var(--hero-shade), 0.85) 18%, rgba(var(--hero-shade), 0) 55%),

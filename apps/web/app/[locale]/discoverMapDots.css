@@ -24,18 +24,19 @@
 
 /*
  * B-168: the focused dot is above the other dots and the labels. Its ring, dot and label are below its outline, and a
- * band of the map colour separates the outline from the label.
+ * band of the map colour separates the outline from the labels of the other dots.
  */
 .map-dot:focus-visible {
   z-index: 4;
+  outline-offset: 0;
 }
 
 .map-dot:focus-visible::after {
   content: "";
   position: absolute;
-  inset: -7px;
+  inset: -4px;
   z-index: -1;
-  border: 7px solid var(--pk-color-map-surface);
+  border: 5px solid var(--pk-color-map-surface);
   pointer-events: none;
 }
 
@@ -92,6 +93,15 @@
 
 .map-dot--left .map-label {
   right: calc(40px + var(--map-shift, 0px));
+}
+
+/* B-168: the label of the focused dot moves out of its outline and band, so they hide no letter. */
+.map-dot--right:focus-visible .map-label {
+  left: 49px;
+}
+
+.map-dot--left:focus-visible .map-label {
+  right: 49px;
 }
 
 .map-dot--on .map-ring {
