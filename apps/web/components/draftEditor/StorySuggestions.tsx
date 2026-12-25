@@ -4,11 +4,12 @@ import { useLocale, useTranslations } from "next-intl";
 import type { Locale } from "../../i18n/routing";
 import { otherLang } from "../../lib/otherLang";
 import { SuggestionItem } from "./SuggestionItem";
+import { SuggestionsAnnounce } from "./SuggestionsAnnounce";
 import { useStorySuggestions, type SuggestionsProps } from "./useStorySuggestions";
 
 /**
- * The text suggestions next to the story field (B-180). A push puts a text into the field with the focus, so
- * that a screen reader reads it. The polite region is always here, with the texts as one text.
+ * The text suggestions next to the story field (B-180). A push puts a text into the field, and the focus goes there, so
+ * that a screen reader reads it.
  */
 export function StorySuggestions(props: SuggestionsProps) {
   const t = useTranslations("TextSuggestions");
@@ -26,9 +27,7 @@ export function StorySuggestions(props: SuggestionsProps) {
       <h3 id="text-suggestions-title">
         {t("title")} <span className="demo-label">{label}</span>
       </h3>
-      <p aria-live="polite" aria-atomic="true" className="pk-visually-hidden">
-        {list.length > 0 && t("announce")} <span lang={lang}>{list.join(" ")}</span>
-      </p>
+      <SuggestionsAnnounce list={list} lang={lang} />
       {waiting && <p>{t("waiting")}</p>}
       {failed && <p>{t("failed")}</p>}
       <ul>

@@ -13,7 +13,7 @@ export async function checkPage(page: Page, width: number) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   const faults = await page.evaluate((w) => {
     const found: string[] = [];
-    for (const element of document.querySelectorAll("main :not(.pk-visually-hidden, .pk-visually-hidden *)")) {
+    for (const element of document.querySelectorAll("main :not(.pk-visually-hidden)")) {
       const box = element.getBoundingClientRect();
       if (box.width === 0 && box.height === 0) continue;
       const name = element.outerHTML.slice(0, 70);
