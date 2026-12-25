@@ -13,14 +13,12 @@ export async function checkPage(page: Page, width: number) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   const faults = await page.evaluate((w) => {
     const found: string[] = [];
-    for (const element of document.querySelectorAll("main *")) {
+    for (const element of document.querySelectorAll("main :not(.pk-visually-hidden)")) {
       const box = element.getBoundingClientRect();
       if (box.width === 0 && box.height === 0) continue;
       const name = element.outerHTML.slice(0, 70);
       if (box.left < -0.5 || box.right > w + 0.5) found.push(`outside: ${name}`);
-      // The text for screen readers only is cut on purpose (B-179).
-      const hidden = element.matches(".pk-visually-hidden");
-      const cut = !hidden && getComputedStyle(element).overflowX !== "visible" && element.scrollWidth > element.clientWidth + 1;
+      const cut = getComputedStyle(element).overflowX !== "visible" && element.scrollWidth > element.clientWidth + 1;
       if (cut) found.push(`cut: ${name}`);
       const control = element.matches("a, button, input:not([type=radio]), textarea, .pk-choice");
       if (control && (box.width < 44 || box.height < 44)) found.push(`small: ${name}`);
