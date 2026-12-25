@@ -4,7 +4,7 @@ import type { KeptCampaign } from "../saveNewCampaign";
 import { keepDemoCampaign } from "./keepDemoCampaign";
 
 /**
- * Keeps a demo campaign with the text of the shelter, or with no parts while the text is the template. locale: the
+ * Keeps a demo campaign with the text of the shelter, or as it is in the store when parts is undefined. locale: the
  * language of the text, and of the facts of a new campaign.
  */
 export const saveDemoCampaign = (draft: KeptCampaign, parts: DraftParts | undefined, locale: Locale) =>

@@ -18,14 +18,14 @@ import type { Edits } from "./useDraftText";
 export function DraftEditor({ campaign, own }: { campaign: EditorCampaign; own?: OwnCampaign }) {
   const t = useTranslations("DraftEditor");
   const page = useLocale() as Locale;
-  const [locale] = useState(campaign.locale ?? page);
+  const [opened] = useState({ parts: campaign.parts, locale: campaign.locale ?? page });
   const { summary, errors, showErrors } = useSteps();
   const [edits, setEdits] = useState<Edits>(campaign.parts ?? {});
   return (
     <>
       <ErrorSummary ref={summary} errors={errors} />
       <h1>{t("editTitle")}</h1>
-      <CampaignEditor campaign={{ ...campaign, locale }} own={own} edits={edits} setEdits={setEdits} errors={errors} showErrors={showErrors} />
+      <CampaignEditor campaign={{ ...campaign, ...opened }} own={own} edits={edits} setEdits={setEdits} errors={errors} showErrors={showErrors} />
     </>
   );
 }
