@@ -3,7 +3,7 @@ export type Measure = { name: string; style: string; css: number; worst: number;
 export type Tile = Measure & { label: string };
 
 /** The Tab stops in the proof pictures: the header, the dark hero, the light sections, the map and the footer. */
-const shown = [/^a "Donate"$/, /^a "Find an animal/, /shelters · /, /^button "Medical care"$/, /^a "Vaccines/, /^button "Penang"$/, /Bahasa Melayu"$/];
+const shown = [/^a "Donate"$/, /^a "Find an animal/, /shelters · /, /^button "Medical care"$/, /^a "Vaccines/, /^button "(Penang|Selangor|Kuala Lumpur|Johor)"$/, /Bahasa Melayu"$/];
 
 /** The same rules as the checks of check(). Less than 4 px below 3:1: the line of text over an outline is not a fault. */
 export const passes = (m: Measure) => m.style !== "none" && m.css >= 2 && m.failed < 4;
