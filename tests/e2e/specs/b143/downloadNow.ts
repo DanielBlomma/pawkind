@@ -17,7 +17,7 @@ type Now = { id: string; animal: string; title: string; raised: number };
  */
 export async function expectDownload(page: Page, kit: Locator, size: Size, locale: Loc, now: Now, info: TestInfo) {
   const { name, bytes } = await download(page, kit, size, locale);
-  writeFileSync(info.outputPath(name), bytes);
+  writeFileSync(info.outputPath(`${locale}-${page.viewportSize()?.width}-${name}`), bytes);
   expect(name).toBe(fileNames(now.animal)[locale][size]);
   const made = await make(page, now.id, size, locale);
   expect(titleLines(made).join(" ")).toBe(now.title);
