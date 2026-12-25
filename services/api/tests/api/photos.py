@@ -38,6 +38,14 @@ def image_bytes(form: str, size: tuple[int, int] = (32, 24), mode: str = "RGB") 
     return out.getvalue()
 
 
+def mpo_bytes(exif: Image.Exif) -> bytes:
+    """A camera JPEG with MPF: an orange first picture and a blue second picture (a gain map)."""
+    out = io.BytesIO()
+    frames = [Image.new("RGB", (32, 24), c) for c in ("orange", "blue")]
+    frames[0].save(out, format="MPO", save_all=True, append_images=frames[1:], exif=exif)
+    return out.getvalue()
+
+
 def broken_exif_png() -> bytes:
     """A PNG with EXIF text that is not hexadecimal: Pillow cannot read its EXIF."""
     out = io.BytesIO()
