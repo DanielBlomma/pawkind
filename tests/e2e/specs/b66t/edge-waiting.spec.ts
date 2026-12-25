@@ -4,6 +4,7 @@ import { photo } from "../b12t";
 import { texts } from "../b19/login";
 import { cookieOf, shelterOf } from "../b22t/api";
 import { makeCampaign } from "../b22t/flow";
+import { leaveSaved } from "../b180/saved";
 import { newShelter, signUpWith } from "../b62/signup";
 import { test } from "../consoleErrors";
 import { refusesEachWrite } from "./access";
@@ -16,6 +17,7 @@ test("a waiting shelter cannot send a campaign", async ({ page, context }) => {
   const main = page.getByRole("main");
   await signUpWith(page, newShelter());
   await makeCampaign(page);
+  await leaveSaved(page, "en");
   await main.getByRole("link", { name: t.editLink }).click();
   await expect(main.getByText(t.previewIntroWaiting)).toBeVisible();
   await expect(main).not.toContainText("before you approve it");

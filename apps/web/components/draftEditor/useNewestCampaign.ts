@@ -1,16 +1,18 @@
-import { useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 
-import { confirmCopy } from "../../lib/draftCopy";
+import { confirmCopy, keepCopy } from "../../lib/draftCopy";
+import { sameParts, trimParts, type DraftParts } from "../../lib/draftParts";
 import type { OwnCampaign, OwnResult } from "../../lib/ownCampaign";
 
 /**
  * The newest campaign that the page knows from the answers of the API, and the last answer. The refs are for the next
  * request, which can start before React renders again. current is for the page.
- * The API has the text of each answer, so the copy of the tab is confirmed too.
+ * The API has the text of each answer, so the copy of the tab is confirmed too. A sent campaign needs no copy.
  */
 export function useNewestCampaign(own: OwnCampaign | undefined) {
   const newest = useRef(own);
   const answer = useRef<OwnResult>({ error: "unavailable" });
+  const shown = useRef<DraftParts | null>(null);
   const [current, setCurrent] = useState(own);
 
   function know(result: OwnResult) {
@@ -18,8 +20,17 @@ export function useNewestCampaign(own: OwnCampaign | undefined) {
     if (!result.campaign) return;
     newest.current = result.campaign;
     setCurrent(result.campaign);
-    const { id, revision } = result.campaign;
-    confirmCopy(id, revision.parts, revision.number);
+    shown.current = null;
+    const { id, status, revision } = result.campaign;
+    if (status === "draft") confirmCopy(id, revision.parts, revision.number);
+    else keepCopy(id, null);
   }
-  return { newest, answer, current, know };
+  /** The fields show these parts in place of the text of the newest campaign: the AI draft. */
+  const show = useCallback((parts: DraftParts) => void (shown.current = parts), []);
+  /** True when the API has this text, and the shelter did not get another text in the fields after it. */
+  const has = (parts: DraftParts) => {
+    const saved = newest.current?.revision.parts;
+    return !!saved && sameParts(parts, saved) && (!shown.current || sameParts(trimParts(shown.current), saved));
+  };
+  return { newest, answer, current, know, show, has };
 }

@@ -133,7 +133,9 @@ def create_campaign(
     A retry after a lost answer has the same key, and gives the same campaign (B-180).
     """
     rate_limit.check(session, request, "campaign_new", member=member.email)
-    campaign = queries.made(session, member, body) or queries.create(session, member, body)
+    campaign = queries.create_once(session, member, body)
+    if campaign is None:
+        raise HTTPException(status_code=409, detail="The key is in use")
     result = answer(session, campaign)
     session.commit()
     return result

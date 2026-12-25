@@ -8,6 +8,7 @@ import { showDraftAddress } from "../../lib/moveTabDraft";
 import type { EditorCampaign } from "../../lib/ownCampaignMap";
 import { useDashboard } from "../DashboardContext";
 import { tabStore } from "./tabStore";
+import type { TextQueue } from "./textQueue";
 import { useAutoSave } from "./useAutoSave";
 import type { DraftText } from "./useDraftText";
 import { useOnce } from "./useOnce";
@@ -16,7 +17,7 @@ import { useOnce } from "./useOnce";
  * The automatic save and the send of a campaign in the browser. isNew: step 3 of a new campaign; its first save gives the
  * page the address of the draft.
  */
-export function useTabSave(campaign: EditorCampaign, text: DraftText, isNew: boolean) {
+export function useTabSave(campaign: EditorCampaign, text: DraftText, queue: TextQueue, isNew: boolean) {
   const router = useRouter();
   const dashboard = useDashboard();
   const browser = tabStore(campaign, isNew, dashboard, useLocale() as Locale);
@@ -33,7 +34,7 @@ export function useTabSave(campaign: EditorCampaign, text: DraftText, isNew: boo
     if (isNew) showDraftAddress(campaign.id);
     return true;
   }
-  const auto = useAutoSave(text, isNew ? null : text.opened, save);
+  const auto = useAutoSave(text, isNew ? null : text.opened, save, queue);
 
   /** Saves the text of the screen, then sends it. A failed save sends nothing. */
   async function sendText() {

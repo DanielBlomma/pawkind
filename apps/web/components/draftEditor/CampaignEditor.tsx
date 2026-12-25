@@ -4,6 +4,7 @@ import { useDashboard } from "../DashboardContext";
 import type { Errors } from "../newCampaign/types";
 import { OwnEditor } from "./OwnEditor";
 import { TabEditor } from "./TabEditor";
+import type { TextQueue } from "./textQueue";
 import type { Edits, SetEdits } from "./useDraftText";
 
 export interface EditorProps {
@@ -11,6 +12,8 @@ export interface EditorProps {
   campaign: EditorCampaign;
   /** The campaign of the API (B-22). */
   own?: OwnCampaign;
+  /** The saves of this draft. */
+  queue: TextQueue;
   edits: Edits;
   setEdits: SetEdits;
   errors: Errors;

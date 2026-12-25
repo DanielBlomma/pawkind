@@ -1,8 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { usePathname } from "../../i18n/navigation";
+import { readPending, type PendingDraft } from "../../lib/pendingDraft";
+import { useDashboard } from "../DashboardContext";
 import { DraftEditorPage } from "../draftEditor/DraftEditorPage";
 import { NewCampaignForm } from "./NewCampaignForm";
 
@@ -10,10 +12,18 @@ const draftAddress = /^\/shelters\/drafts\/([^/]+)$/;
 
 /**
  * The form of a new campaign. Step 3 gives this page the address of its draft (showDraftAddress). When Back of the browser
- * opens the page again with that address, it shows the draft and not an empty form.
+ * opens the page again with that address, it shows the draft and not an empty form. A create request that got no sure
+ * answer opens step 2 again (useCreateDraft).
  */
 export function NewCampaignPage() {
+  const { api, shelterId } = useDashboard();
   const id = draftAddress.exec(usePathname())?.[1];
   const [opened] = useState(id);
-  return opened ? <DraftEditorPage id={decodeURIComponent(opened)} /> : <NewCampaignForm />;
+  const [found, setFound] = useState<PendingDraft | null>(null);
+  // After the hydration, because the server has no sessionStorage.
+  useEffect(() => {
+    if (api) void Promise.resolve(readPending(shelterId)).then(setFound);
+  }, [api, shelterId]);
+  if (opened) return <DraftEditorPage id={decodeURIComponent(opened)} />;
+  return <NewCampaignForm key={found?.key} found={found} />;
 }

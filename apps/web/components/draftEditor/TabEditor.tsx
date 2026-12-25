@@ -16,11 +16,11 @@ import { useTabSave } from "./useTabSave";
  * The editor of a campaign in the browser: of the demo store, or of the tab of a shelter that is not approved. Only the
  * demo can send (#3517). The other shelter sees its review status in place of the button (B-62, B-65).
  */
-export function TabEditor({ campaign, edits, setEdits, errors, showErrors, onBack }: EditorProps) {
+export function TabEditor({ campaign, queue, edits, setEdits, errors, showErrors, onBack }: EditorProps) {
   const t = useTranslations("DraftEditor");
   const { canPublish, review } = useDashboard();
   const text = useDraftText(campaign, edits, setEdits);
-  const { auto, send, busy, failed } = useTabSave(campaign, text, Boolean(onBack));
+  const { auto, send, busy, failed } = useTabSave(campaign, text, queue, Boolean(onBack));
   useDraftCopy({ id: campaign.id, status: auto.status, text, setEdits, isNew: Boolean(onBack) });
   const disabled = !useHydrated() || busy;
   return (

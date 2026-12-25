@@ -9,6 +9,7 @@ import type { EditorCampaign } from "../../lib/ownCampaignMap";
 import { ErrorSummary } from "../newCampaign/ErrorSummary";
 import { useSteps } from "../newCampaign/useSteps";
 import { CampaignEditor } from "./CampaignEditor";
+import { textQueue } from "./textQueue";
 import type { Edits } from "./useDraftText";
 
 /**
@@ -20,12 +21,13 @@ export function DraftEditor({ campaign, own }: { campaign: EditorCampaign; own?:
   const page = useLocale() as Locale;
   const [opened] = useState({ parts: campaign.parts, locale: campaign.locale ?? page });
   const { summary, errors, showErrors } = useSteps();
+  const [queue] = useState(textQueue);
   const [edits, setEdits] = useState<Edits>(campaign.parts ?? {});
   return (
     <>
       <ErrorSummary ref={summary} errors={errors} />
       <h1>{t("editTitle")}</h1>
-      <CampaignEditor campaign={{ ...campaign, ...opened }} own={own} edits={edits} setEdits={setEdits} errors={errors} showErrors={showErrors} />
+      <CampaignEditor campaign={{ ...campaign, ...opened }} own={own} queue={queue} edits={edits} setEdits={setEdits} errors={errors} showErrors={showErrors} />
     </>
   );
 }

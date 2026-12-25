@@ -10,8 +10,8 @@ import type { SaveStatus } from "./saveStatus";
 export function StatusText({ status }: { status: SaveStatus | null }) {
   const t = useTranslations("DraftEditor.saveStatus");
   return (
-    <p role="status" className="draft-save-status" data-status={status ?? undefined}>
+    <div role="status" className="draft-save-status" data-status={status ?? undefined}>
       {status && t(status, { max: draftTextMax })}
-    </p>
+    </div>
   );
 }

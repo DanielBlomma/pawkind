@@ -1,7 +1,6 @@
 import { useLocale } from "next-intl";
 
 import type { Locale } from "../../i18n/routing";
-import { sameParts } from "../../lib/draftParts";
 import { moveTabDraft, showDraftAddress } from "../../lib/moveTabDraft";
 import type { OwnCampaign } from "../../lib/ownCampaign";
 import { saveOwnRevision } from "../../lib/ownCampaignActions";
@@ -35,8 +34,7 @@ export function useKeepText(campaign: EditorCampaign, own: OwnCampaign | undefin
     if (!api.newest.current) await move(text);
     const known = api.newest.current;
     if (!known) return false;
-    const same = sameParts(text.saved, known.revision.parts);
-    const kept = same ? { campaign: known } : await saveOwnRevision(shelterId, known.id, text.saved).catch(() => unavailable);
+    const kept = api.has(text.saved) ? { campaign: known } : await saveOwnRevision(shelterId, known.id, text.saved).catch(() => unavailable);
     api.know(kept);
     return !("error" in kept);
   }

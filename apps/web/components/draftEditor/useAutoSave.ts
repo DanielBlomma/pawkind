@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { trimParts, type DraftParts } from "../../lib/draftParts";
 import { statusOf, type Known, type Save } from "./saveStatus";
-import { textSaver } from "./textSaver";
+import type { TextQueue } from "./textQueue";
 import type { DraftText } from "./useDraftText";
 
 const pauseMs = 1000;
@@ -12,15 +12,14 @@ const pauseMs = 1000;
  * until the store confirms this text, so "saved" is always true. It is null while the text is as it opened. opened null:
  * a new draft, which it saves at once.
  */
-export function useAutoSave(text: DraftText, opened: DraftParts | null, save: Save) {
+export function useAutoSave(text: DraftText, opened: DraftParts | null, save: Save, queue: TextQueue) {
   const [known, setKnown] = useState<Known | null>(opened && { parts: opened, status: null });
-  const [saver] = useState(() => textSaver(setKnown));
   const status = statusOf(text, known);
 
   const newest = useRef({ text, save, status });
   useEffect(() => void (newest.current = { text, save, status }));
   /** True when the store has the text of the screen. */
-  const saveNow = useCallback(() => saver.save(newest.current), [saver]);
+  const saveNow = useCallback(() => queue.save({ ...newest.current, report: setKnown }), [queue]);
 
   const pause = known ? pauseMs : 0;
   const { title, story, need } = text.saved;

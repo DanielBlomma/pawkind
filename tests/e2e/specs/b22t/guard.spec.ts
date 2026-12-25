@@ -1,5 +1,6 @@
 import { expect } from "@playwright/test";
 
+import { leaveSaved } from "../b180/saved";
 import { test } from "../consoleErrors";
 import { texts } from "../b19/login";
 import { newShelter, signUpWith } from "../b62/signup";
@@ -16,6 +17,7 @@ test("a waiting shelter and no login: no save and no publish", async ({ page, co
   await signUpWith(page, newShelter());
   await expect(page).toHaveURL("/en/shelters");
   await makeCampaign(page);
+  await leaveSaved(page, "en");
   await expect(page).toHaveURL("/en/shelters");
   await main.getByRole("link", { name: t.DraftEditor.editLink }).click();
   await expect(main.getByText(t.DraftEditor.previewIntroWaiting)).toBeVisible();

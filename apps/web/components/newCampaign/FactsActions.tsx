@@ -1,4 +1,4 @@
-import { Button } from "@pawkind/design-system";
+import { Button, StatusMessage } from "@pawkind/design-system";
 import { useTranslations } from "next-intl";
 
 import { OwnErrorMessage } from "../draftEditor/OwnErrorMessage";
@@ -9,7 +9,8 @@ export function FactsActions({ draft, onBack }: { draft: CreateDraft; onBack: ()
   const t = useTranslations("NewCampaign");
   return (
     <>
-      {draft.error && <OwnErrorMessage error={draft.error} />}
+      {draft.error === "photo" && <StatusMessage tone="danger" title={t("photoError")} className="donate-error" />}
+      {draft.error && draft.error !== "photo" && <OwnErrorMessage error={draft.error} />}
       {draft.create && <p>{t("factsLock")}</p>}
       <div className="new-campaign-actions">
         <Button type="submit" disabled={draft.busy}>

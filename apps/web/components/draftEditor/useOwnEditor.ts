@@ -12,18 +12,19 @@ import { useOwnPhoto } from "./useOwnPhoto";
 import { useOwnSend } from "./useOwnSend";
 
 /** The state of the editor of an approved own shelter: the text with its automatic save, the AI draft, the photo, the place and Send. */
-export function useOwnEditor({ campaign, own, edits, setEdits }: EditorProps) {
+export function useOwnEditor({ campaign, own, queue, edits, setEdits }: EditorProps) {
   const [place, setPlace] = useState("");
   const text = useDraftText(campaign, edits, setEdits);
   const photo = useOwnPhoto(campaign.photo);
   const api = useKeepText(campaign, own, photo);
-  const auto = useAutoSave(text, text.opened, api.keep);
+  const auto = useAutoSave(text, text.opened, api.keep, queue);
   /** Shows a text that the shelter did not write: it is not saved until the shelter changes or sends it. */
-  const showSaved = auto.show;
+  const [showSaved, showApi] = [auto.show, api.show];
   const show = useCallback((parts: DraftParts) => {
     setEdits(parts);
     showSaved(parts);
-  }, [setEdits, showSaved]);
+    showApi(parts);
+  }, [setEdits, showSaved, showApi]);
   const id = api.current?.id;
   useDraftCopy({ id: id ?? campaign.id, status: auto.status, text, setEdits, show, opened: own?.revision.number });
   const source = useAiDraft(own, show);

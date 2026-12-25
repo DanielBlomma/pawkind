@@ -1,38 +1,46 @@
 import { useLocale } from "next-intl";
-import { useRef, useState } from "react";
+import { useState } from "react";
 
 import { useRouter } from "../../i18n/navigation";
 import type { Locale } from "../../i18n/routing";
-import { createDraft, type NewDraft } from "../../lib/createDraft";
-import type { OwnError } from "../../lib/ownCampaign";
+import { createDraft, isSure, type CreateError } from "../../lib/createDraft";
+import { keepPending, type NewDraft, type PendingDraft } from "../../lib/pendingDraft";
 import { useDashboard } from "../DashboardContext";
 import { useOnce } from "../draftEditor/useOnce";
 
 /**
- * Continue of step 2 for an approved own shelter (B-180): the API makes the draft, and the draft page opens in place of the
- * form, where the AI draft starts (B-28). Its facts never change after that (B-83), so no way leads back to the form. The
- * same facts always have the same key: a second push after a lost answer gives the same draft.
+ * Continue of step 2 for an approved own shelter (B-180): the API makes the draft, and its page opens. Until the API gives
+ * a sure answer, the facts are locked and Continue tries again.
  */
-export function useCreateDraft(draft: NewDraft | null) {
+export function useCreateDraft(found: PendingDraft | null) {
   const router = useRouter();
-  const locale = useLocale() as Locale;
+  const page = useLocale() as Locale;
   const { api, shelterId, query } = useDashboard();
-  const keys = useRef<Record<string, string>>({});
   const { busy, once } = useOnce();
-  const [error, setError] = useState<OwnError | null>(null);
+  const [pending, setPending] = useState(found);
+  const [error, setError] = useState<CreateError | null>(found && "unavailable");
+  const keep = (next: PendingDraft | null) => (setPending(next), keepPending(shelterId, next));
 
-  async function create() {
-    if (!draft) return false;
+  /** The photo can still change in step 1. */
+  async function create({ photo, photoSha256, ...facts }: NewDraft) {
+    const { key = crypto.randomUUID(), draft = { ...facts, locale: page } } = pending ?? {};
+    const request = { key, draft: { ...draft, photo, photoSha256 } };
+    keep(request);
     setError(null);
-    const key = (keys.current[JSON.stringify(draft)] ??= crypto.randomUUID());
-    const made = await createDraft(shelterId, key, locale, draft);
-    if (!("error" in made)) return router.replace(`/shelters/drafts/${made.campaign.id}${query}`), true;
+    const made = await createDraft(shelterId, page, request);
+    if ("id" in made) {
+      keepPending(shelterId, null);
+      router.replace(`/shelters/drafts/${made.id}${query}`);
+      return true;
+    }
     setError(made.error);
+    if (isSure(made.error, !pending)) keep(null);
     return false;
   }
 
-  /** create undefined: the browser keeps the draft, and step 3 is in the form. */
-  return { busy, error, create: api ? () => void once(create) : undefined };
+  /** create undefined: the browser keeps the draft. */
+  const send = (draft: NewDraft) => void once(() => create(draft));
+  return { busy, locked: busy || pending !== null, error, create: api ? send : undefined };
 }
 
 export type CreateDraft = ReturnType<typeof useCreateDraft>;

@@ -375,6 +375,7 @@
     "back": "Back",
     "cancel": "Back to the dashboard",
     "photoAlt": "Your photo of {animal}",
+    "photoError": "We could not save your photo. Your facts are saved. Push Continue to try again, or go back to select another photo.",
     "factsLock": "Check the facts. You cannot change them after this step.",
     "campaignName": "Campaign for {animal}"
   },

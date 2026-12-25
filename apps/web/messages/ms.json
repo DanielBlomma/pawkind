@@ -375,6 +375,7 @@
     "back": "Kembali",
     "cancel": "Kembali ke papan pemuka",
     "photoAlt": "Foto {animal} anda",
+    "photoError": "Kami tidak dapat menyimpan foto anda. Fakta anda sudah disimpan. Tekan Teruskan untuk mencuba lagi, atau kembali untuk memilih foto lain.",
     "factsLock": "Semak fakta anda. Anda tidak boleh mengubahnya selepas langkah ini.",
     "campaignName": "Kempen untuk {animal}"
   },

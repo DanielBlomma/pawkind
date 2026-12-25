@@ -8,6 +8,7 @@ from typing import Any
 from uuid import uuid4
 
 from sqlalchemy import exists, func, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.auth.accounts import new_slug
@@ -103,6 +104,22 @@ def made(session: Session, member: Member, body: NewCampaignIn) -> Campaign | No
         Campaign.id == body.key, Campaign.shelter_id == member.shelter_id
     )
     return session.scalar(query)
+
+
+def create_once(session: Session, member: Member, body: NewCampaignIn) -> Campaign | None:
+    """The campaign of this key: of a request before or at the same time, or a new one. None when a
+    campaign of another shelter has the key.
+    """
+    campaign = made(session, member, body)
+    if campaign is not None:
+        return campaign
+    try:
+        with session.begin_nested():
+            return create(session, member, body)
+    except IntegrityError as error:
+        if "pk_campaigns" not in str(error.orig):
+            raise
+    return made(session, member, body)
 
 
 def create(session: Session, member: Member, body: NewCampaignIn) -> Campaign:
