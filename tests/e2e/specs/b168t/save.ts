@@ -2,11 +2,11 @@ import { mkdirSync, writeFileSync } from "node:fs";
 
 import type { Page } from "@playwright/test";
 
-import type { Tile } from "./tiles";
+import { passes, type Tile } from "./tiles";
 
 /**
  * Saves the tiles in one picture in BEVIS_DIR (proof, not in git), only when it is set. Each tile has its label, the
- * picture with the outline (red: the pixels of the outline below 3:1) and the picture without the outline.
+ * picture with the outline (red: the outline pixels below 3:1 or hidden) and the picture without the outline.
  */
 export async function save(decoder: Page, tiles: Tile[], name: string) {
   const dir = process.env.BEVIS_DIR;
@@ -22,7 +22,7 @@ export async function save(decoder: Page, tiles: Tile[], name: string) {
     context.font = "15px sans-serif";
     let top = 8;
     tiles.forEach((tile, i) => {
-      context.fillStyle = tile.gap >= 4 ? "#c00000" : "#000000";
+      context.fillStyle = tile.fail ? "#c00000" : "#000000";
       context.fillText(tile.label, 8, top + 16);
       context.drawImage(images[i * 2], 8, top + 24);
       context.drawImage(images[i * 2 + 1], 16 + images[i * 2].width, top + 24);
@@ -31,7 +31,7 @@ export async function save(decoder: Page, tiles: Tile[], name: string) {
       top += images[i * 2].height + 32;
     });
     return [...new Uint8Array(await (await canvas.convertToBlob()).arrayBuffer())];
-  }, tiles);
+  }, tiles.map((tile) => ({ ...tile, fail: !passes(tile) })));
   mkdirSync(dir, { recursive: true });
   writeFileSync(`${dir}/${name}`, Buffer.from(bytes));
 }

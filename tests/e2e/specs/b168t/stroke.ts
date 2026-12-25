@@ -1,6 +1,6 @@
 import type { Picture } from "./decode";
 import { contour, covered, type Shape } from "./geometry";
-import { ratio, smoothed } from "./pixel";
+import { cover, ratio } from "./pixel";
 
 /** The fully covered pixels across the outline at one point of the contour, from the inner edge to the outer edge. */
 function across(s: Shape, [px, py, nx, ny]: number[]) {
@@ -14,23 +14,25 @@ function across(s: Shape, [px, py, nx, ny]: number[]) {
 }
 
 /**
- * B-168 K2: at each point of the contour, the best run of 2 adjacent pixels of the outline (1 when only 1 is there),
- * scored by the lower raw contrast of the run. Edge-smoothed pixels do not count. Returns the worst point, the longest
- * gap (points in a row below 3:1, in px) and the pixels of the points below 3:1. The picture starts at (left, top).
+ * B-168 K2: the reference outline sorts the pixels across each point of the contour: hidden (the point fails),
+ * smoothed (ignored) or solid. Score: the best run of 2 adjacent solid pixels (1 if only 1), by the lower raw contrast;
+ * no solid pixel fails. Returns the worst score, the points below 3:1 and their bad pixels. Pictures start at left, top.
  */
-export function stroke(on: Picture, off: Picture, s: Shape, colour: number[], left: number, top: number) {
-  let [worst, gap, run] = [Infinity, 0, 0];
+export function stroke(on: Picture, ref: Picture, off: Picture, s: Shape, left: number, top: number) {
+  let [worst, failed] = [Infinity, 0];
   const bad: number[][] = [];
   for (const point of contour(s)) {
     const pixels = across(s, point).map(([x, y]) => [x - left, y - top]);
-    const solid = pixels.filter(([x, y]) => !smoothed(on, off, x, y, colour));
+    if (!pixels.length) continue;
+    const parts = pixels.map(([x, y]) => cover(ref, off, x, y));
+    const solid = pixels.filter((_, i) => parts[i] >= 0.95);
     const values = solid.map(([x, y]) => ratio(on, off, x, y));
     const runs = values.length > 1 ? values.slice(1).map((v, i) => Math.min(v, values[i])) : values;
-    const score = runs.length ? Math.max(...runs) : Infinity;
-    run = score < 3 ? run + 1 : 0;
-    gap = Math.max(gap, run);
+    const score = parts.some((part) => part < 0.05) || !runs.length ? 1 : Math.max(...runs);
     worst = Math.min(worst, score);
-    if (score < 3) bad.push(...solid);
+    if (score >= 3) continue;
+    failed++;
+    bad.push(...pixels.filter(([x, y], i) => parts[i] < 0.05 || (parts[i] >= 0.95 && ratio(on, off, x, y) < 3)));
   }
-  return { worst, gap, bad };
+  return { worst, failed, bad };
 }

@@ -13,19 +13,26 @@ export function decode(decoder: Page, png: string): Promise<Picture> {
   }, png);
 }
 
-/** Sets or removes outline-style none on the control with the focus, for the picture without the outline. */
-const hide = (page: Page, on: boolean) =>
-  page.evaluate((on) => {
+/** Sets a style on the control with the focus (!important), or removes it when value is empty. */
+const paint = (page: Page, property: string, value: string) =>
+  page.evaluate(([property, value]) => {
     const style = (document.activeElement as HTMLElement).style;
-    if (on) style.setProperty("outline-style", "none", "important");
-    else style.removeProperty("outline-style");
-  }, on);
+    if (value) style.setProperty(property, value, "important");
+    else style.removeProperty(property);
+  }, [property, value]);
 
-/** PNG pictures (base64) of the area clip, with the focus outline and without it, at the same scroll position. */
+/**
+ * PNG pictures (base64) of the area clip at the same scroll position: with the focus outline, with the outline in an
+ * opaque reference colour (magenta, to find the pixels that edge smoothing only partly covers), and with no outline.
+ */
 export async function pictures(page: Page, clip: { x: number; y: number; width: number; height: number }) {
-  const on = (await page.screenshot({ clip, animations: "disabled" })).toString("base64");
-  await hide(page, true);
-  const off = (await page.screenshot({ clip, animations: "disabled" })).toString("base64");
-  await hide(page, false);
-  return { on, off };
+  const shot = async () => (await page.screenshot({ clip, animations: "disabled" })).toString("base64");
+  const on = await shot();
+  await paint(page, "outline-color", "rgb(255, 0, 255)");
+  const ref = await shot();
+  await paint(page, "outline-color", "");
+  await paint(page, "outline-style", "none");
+  const off = await shot();
+  await paint(page, "outline-style", "");
+  return { on, ref, off };
 }

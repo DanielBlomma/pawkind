@@ -27,8 +27,8 @@ export async function measure(page: Page, decoder: Page) {
   const [x, y] = [Math.max(0, Math.floor(s.x - 24)), Math.max(0, Math.floor(s.y - 24))];
   const width = Math.min(view.width, Math.ceil(s.x + s.w + 24)) - x;
   const clip = { x, y, width, height: Math.min(view.height, Math.ceil(s.y + s.h + 24)) - y };
-  const { on, off } = await pictures(page, clip);
-  const colour = (focus.colour.match(/[\d.]+/g) ?? []).map(Number);
-  const { worst, gap, bad } = stroke(await decode(decoder, on), await decode(decoder, off), s, colour, x, y);
-  return { name: focus.name, style: focus.style, css: focus.width, worst, gap, on, off, bad };
+  const { on, ref, off } = await pictures(page, clip);
+  const [a, b, c] = [await decode(decoder, on), await decode(decoder, ref), await decode(decoder, off)];
+  const { worst, failed, bad } = stroke(a, b, c, s, x, y);
+  return { name: focus.name, style: focus.style, css: focus.width, worst, failed, on, off, bad };
 }
