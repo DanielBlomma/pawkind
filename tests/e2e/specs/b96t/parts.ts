@@ -8,9 +8,9 @@ export type Part = { name: string; art: Edges; app: Edges };
 export const parts: Part[] = [
   { name: "hero", art: ['section[data-dc-tpl="5"]', 'div[data-dc-tpl="37"]'], app: [".discover-hero", ".hero-bar"] },
   { name: "counts bar", art: ['div[data-dc-tpl="37"]'], app: [".hero-bar"] },
+  { name: "map chapter", art: ["#map"], app: ["#map"] },
   { name: "story chapters", art: ["#story"], app: ["#story"] },
   { name: "campaign list chapter", art: ["#discover"], app: ["#campaigns"] },
-  { name: "map chapter", art: ["#map"], app: ["#map"] },
   { name: "how it works", art: ["#how"], app: ["#how"] },
   { name: "shelter and sponsor cards", art: ["#shelters"], app: [".discover-join"] },
   { name: "closing part", art: ['footer[data-dc-tpl="263"]', 'div[data-dc-tpl="267"]'], app: [".discover-closing", ".shell-footer-bar"] },

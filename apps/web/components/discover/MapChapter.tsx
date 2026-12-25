@@ -8,7 +8,7 @@ import { MapExplorer } from "./MapExplorer";
 type Props = { shelters: ShelterSummary[] | null; list: PublicView[] | null };
 
 /**
- * Chapter 03 of Discover (B-75), ported from the artifact: where each approved shelter is. The count of the heading
+ * Chapter 01 of Discover (B-75), ported from the artifact: where each approved shelter is. The count of the heading
  * is the public list, the same list as the hero bar. When the API does not answer, the chapter shows the error.
  */
 export function MapChapter({ shelters, list }: Props) {

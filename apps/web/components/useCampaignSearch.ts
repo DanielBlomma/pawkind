@@ -19,7 +19,7 @@ export interface SearchResult {
  * The type of help of the Discover list, the last list of the API with its type of help, and busy while a request of
  * the list has no answer (B-96: also when the person selects All again before an older answer comes). Each change asks
  * the API again. React runs the server actions one after the other, so the last answer is for the last change. When the
- * API answers after a failure of the first read, the page reads the API again, so the hero and Chapter 01 also update.
+ * API answers after a failure of the first read, the page reads the API again, so the hero and Chapter 02 also update.
  */
 export function useCampaignSearch(initial: PublicView[] | null) {
   const locale = useLocale() as Locale;

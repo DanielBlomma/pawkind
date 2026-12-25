@@ -10,7 +10,7 @@ afterEach(cleanup);
 const milo = { ...apiView, campaign: { ...apiView.campaign, id: "milo-vaccines", raised: 120, target: 500 } };
 const story = () => within(document.querySelector<HTMLElement>("#story")!);
 
-test("Chapter 01 is Milo's demo story with the amount of the API and four scenes", async () => {
+test("Chapter 02 is Milo's demo story with the amount of the API and four scenes", async () => {
   api.list.mockResolvedValue([apiView, milo]);
   await renderDiscover("en");
   expect(story().getByRole("heading", { level: 3 }).textContent).toBe("Vaccines for Milo");
@@ -23,7 +23,7 @@ test("Chapter 01 is Milo's demo story with the amount of the API and four scenes
   expect(scenes).toEqual(["Arrived", "Health check done", "First vaccine", "Second vaccine"]);
 });
 
-test("when the API does not answer, Chapter 01 shows the error of the list", async () => {
+test("when the API does not answer, Chapter 02 shows the error of the list", async () => {
   api.list.mockResolvedValue(null);
   await renderDiscover("ms");
   expect(story().getByText("Maaf, kami tidak dapat menunjukkan kempen sekarang.")).toBeDefined();

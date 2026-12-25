@@ -15,7 +15,7 @@ CSS, and an automatic picture test compares the app with it.
 | --- | --- |
 | `discover.html` | The rendered Discover markup and CSS of the artifact, with no scripts. |
 | `source/Main.dc.html` | The source file of the artifact, with its logic. Use it for the port. |
-| `images/` | The hero photo and the Chapter 01 photo. |
+| `images/` | The hero photo and the Milo story photo. |
 | `fonts/` | `fonts.css` and the woff2 files, only the latin and latin-ext subsets. |
 | `discover-1280.png`, `discover-390.png` | The reference pictures of B-96: the page below the header at 1280 and 390 CSS px. |
 
@@ -30,6 +30,11 @@ The snapshot changes the artifact in these ways only:
 Until B-75 the snapshot removed the map section. Since B-75 the map is in the app, so the snapshot and the reference
 pictures have it again (the same artifact, made again on 2026-12-23 with no other change).
 
+The snapshot keeps the section order of the artifact, with the map as Chapter 03. Daniel decided another order
+(#3527, B-182): the map is Chapter 01, directly before the Milo story. The picture tests move the map in the opened
+snapshot and write the new chapter numbers (`tests/e2e/specs/b92/order.ts`), so the reference pictures show the new
+order.
+
 ## The masked fields
 
 The test covers these fields with a mask, because the API gives their contents. The port must put the same
@@ -39,7 +44,7 @@ The test covers these fields with a mask, because the API gives their contents. 
 | --- | --- |
 | `hero-campaigns` | The hero bar text "Live · 6 open campaigns". |
 | `hero-shelters` | The hero bar text "4 shelters · Kuala Lumpur · …". |
-| `featured-amount` | The amount block of Chapter 01 ("RM 120 raised of RM 500", "24% funded"). |
+| `featured-amount` | The amount block of the Milo story ("RM 120 raised of RM 500", "24% funded"). |
 | `card-photo` | The photo area of each campaign card. |
 | `card-meta` | The line "MEDICAL · DOG · SELANGOR" of each card. |
 | `card-title` | The title of each card. |

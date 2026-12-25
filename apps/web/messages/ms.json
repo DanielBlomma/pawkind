@@ -85,7 +85,7 @@
     "loadError": "Maaf, kami tidak dapat menunjukkan kempen sekarang.",
     "tryAgain": "Cuba lagi",
     "listTitle": "Cari haiwan untuk dibantu",
-    "chapter": "Bab 02 — Teroka",
+    "chapter": "Bab 03 — Teroka",
     "resultsFor": "{count, plural, =0 {Tiada kempen dijumpai} other {# kempen dijumpai}} untuk {cause}",
     "meta": "{cause} · {species} · {location}",
     "amount": "<b>{raised}</b> daripada {target}",
@@ -477,7 +477,7 @@
   "Discover": {
     "heroText": "Setiap kempen membayar satu keperluan yang disahkan untuk seekor haiwan — vaksin, pembedahan, perjalanan selamat ke pusat perlindungan. Anda lihat dengan tepat ke mana setiap ringgit pergi.",
     "demoLabel": "Demo",
-    "storyChapter": "Bab 01 — Sedang ditayangkan",
+    "storyChapter": "Bab 02 — Sedang ditayangkan",
     "storyTitle": "Satu keperluan. Seekor haiwan. <br></br>Satu kisah yang anda boleh ikuti.",
     "storyText": "Setiap kempen berlaku babak demi babak. Pusat perlindungan menghantar setiap berita, dan pemberian anda menggerakkan kisah ke hadapan.",
     "storyPhotoAlt": "Foto demo: seekor anak kucing belang dan seekor anjing yang tersenyum, pipi ke pipi.",
@@ -529,7 +529,7 @@
     "sponsorsTitle": "Biayai seluruh bab, bukan hanya babak."
   },
   "DiscoverMap": {
-    "chapter": "Bab 03 — Di lokasi",
+    "chapter": "Bab 01 — Di lokasi",
     "title": "{count, plural, =0 {Belum ada pusat perlindungan.} =1 {Satu pusat perlindungan.} =2 {Dua pusat perlindungan.} =3 {Tiga pusat perlindungan.} =4 {Empat pusat perlindungan.} =5 {Lima pusat perlindungan.} =6 {Enam pusat perlindungan.} =7 {Tujuh pusat perlindungan.} =8 {Lapan pusat perlindungan.} =9 {Sembilan pusat perlindungan.} other {# pusat perlindungan.}}",
     "titleEnd": "Satu semenanjung.",
     "titleNone": "Pusat perlindungan kami.",
