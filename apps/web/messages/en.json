@@ -147,7 +147,7 @@
   },
   "Donate": {
     "title": "Donate to {animal}",
-    "recipient": "{campaign}, by {shelter}",
+    "recipient": "<n>{campaign}</n>, by {shelter}",
     "simulatedLabel": "Simulated",
     "noticeTitle": "Simulated payment – no real money moves",
     "noticeText": "You do not need an account. This demo never asks for card details.",
@@ -198,7 +198,7 @@
     "following": "Following this animal",
     "followingText": "You follow {animal} in this browser. Push the button again to stop.",
     "followError": "We could not save the follow, because this browser does not let the demo keep it. Try again.",
-    "shareHint": "Ask your friends to support {campaign}.",
+    "shareHint": "Ask your friends to support <n>{campaign}</n>.",
     "share": "Share",
     "copyLink": "Copy link",
     "linkCopied": "Link copied.",

@@ -9,7 +9,7 @@ export async function expectFlowOf(page: Page, locale: Locale, { campaign, anima
   const t = messages(locale).Donate;
   await expect(page).toHaveURL(`/${locale}/campaigns/${campaign.id}/donate`);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(fill(t.title, { animal: animal.name }));
-  await expect(page.getByText(fill(t.recipient, { campaign: campaign.name[locale], shelter: shelter.name }), { exact: true })).toBeVisible();
+  await expect(page.getByText(fill(t.recipient.replace(/<\/?n>/g, ""), { campaign: campaign.name[locale], shelter: shelter.name }), { exact: true })).toBeVisible();
 }
 
 export async function expectReviewOf(page: Page, locale: Locale, { campaign, shelter }: CampaignView) {

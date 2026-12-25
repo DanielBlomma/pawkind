@@ -1,10 +1,10 @@
 import { useTranslations } from "next-intl";
 
 import { Link } from "../i18n/navigation";
-import type { CampaignView } from "../lib/campaigns";
+import type { StepView } from "../lib/campaignStep";
 
 /** The sponsor page of one animal. Monthly sponsorship is P1, so the page only explains it: no form, no amount, no payment. */
-export function SponsorPage({ view: { campaign, animal } }: { view: CampaignView }) {
+export function SponsorPage({ view: { campaign, animal } }: { view: StepView }) {
   const t = useTranslations("Sponsor");
   return (
     <>
