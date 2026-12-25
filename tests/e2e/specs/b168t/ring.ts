@@ -23,8 +23,7 @@ export async function measure(page: Page, decoder: Page) {
   const { on, off } = await pictures(page, clip);
   const [a, b] = [await decode(decoder, on), await decode(decoder, off)];
   const lines = await page.evaluate(() => document.activeElement?.getClientRects().length ?? 0);
-  const ref = lines > 1 ? await mask(page, decoder, clip) : await clean(decoder, s, area);
-  const o = lines > 1 ? { mx: x, my: y, px: x, py: y } : { mx, my, px: x, py: y };
-  const { worst, failed, bad } = stroke(a, b, ref, Math.ceil(s.width) + 1, o);
+  const ref = lines > 1 ? await mask(page, decoder, area) : { picture: await clean(decoder, s, area), mx, my };
+  const { worst, failed, bad } = stroke(a, b, ref.picture, Math.ceil(s.width) + 1, { mx: ref.mx, my: ref.my, px: x, py: y });
   return { name: focus.name, style: focus.style, css: focus.width, worst, failed, on, off, bad };
 }

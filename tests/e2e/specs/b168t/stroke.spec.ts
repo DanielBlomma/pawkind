@@ -2,12 +2,13 @@ import { expect } from "@playwright/test";
 
 import { test } from "../consoleErrors";
 import { cases } from "./cases";
+import { edges } from "./edges";
 import { markup } from "./markup";
 import { measure } from "./ring";
 import { passes } from "./tiles";
 
 /** B-168 K2: the outline measure itself, on known outlines (cases.ts), with the rules of check(). */
-for (const c of [...cases, ...markup]) {
+for (const c of [...cases, ...edges, ...markup]) {
   test(`the K2 measure: ${c.name} ${c.pass ? "passes" : "fails"}`, async ({ page, context }) => {
     const layers = c.layers.map(([x, y, w, h, a = 1]) => `<div style="position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${h}px;background:rgba(255,255,255,${a})"></div>`);
     await page.setContent(

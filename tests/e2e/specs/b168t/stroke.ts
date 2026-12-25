@@ -6,8 +6,8 @@ export type Origin = { mx: number; my: number; px: number; py: number };
 
 /**
  * B-168 K2: each solid mask pixel is on a cross-section of the stroke: a short run across a line of the outline
- * (max pixels). In the app, each cross-section needs 2 adjacent pixels at 3:1 or more (1 if the run has 1), by the raw
- * contrast. Returns the worst score, the count of failed cross-sections and their pixels below 3:1 (app picture).
+ * (max pixels), or in a corner block its longer diagonal run. In the app, each cross-section needs 2 adjacent
+ * pixels at 3:1 or more (1 if it has 1), by the raw contrast. Returns the worst score, the failed cross-sections and their bad pixels.
  */
 export function stroke(on: Picture, off: Picture, mask: Picture, max: number, o: Origin) {
   let [worst, failed] = [Infinity, 0];
@@ -16,9 +16,10 @@ export function stroke(on: Picture, off: Picture, mask: Picture, max: number, o:
     const [x, y] = [i % mask.width, Math.floor(i / mask.width)];
     if (!solid(mask, x, y)) continue;
     const [down, side] = [run(mask, x, y, 0, 1), run(mask, x, y, 1, 0)];
-    const cross = down.length <= max ? down : side.length <= max ? side : null;
-    const key = `${cross === down}:${cross?.[0]}`;
-    if (!cross || seen.has(key)) continue;
+    const [d1, d2] = [run(mask, x, y, 1, 1), run(mask, x, y, 1, -1)];
+    const cross = down.length <= max ? down : side.length <= max ? side : d1.length >= d2.length ? d1 : d2;
+    const key = `${[down, side, d1, d2].indexOf(cross)}:${cross[0]}`;
+    if (seen.has(key)) continue;
     seen.add(key);
     const app = cross.map(([cx, cy]) => [cx + o.mx - o.px, cy + o.my - o.py]);
     const values = app.map(([ax, ay]) => ratio(on, off, ax, ay));

@@ -1,18 +1,23 @@
 const black = "3px solid #000";
 
-/** A link on 2 lines in a monospace font (12 px for each letter): the short line "Milo" ends near x 148. */
-const two = (css: string) =>
-  `<p style="position:absolute;left:100px;top:100px;margin:0;font:20px/32px monospace;${css}"><a href="#">Vaccines for<br>Milo</a></p>`;
+/**
+ * A link on 2 lines ("Milo" is short). With top, the script scrolls the long page until the first line is at y top.
+ * With cover, a white box covers 12 px of the right edge of the short line. Thus no font size matters.
+ */
+const two = ({ css = "", link = "", top = 0, cover = false }) =>
+  `<p style="position:absolute;left:100px;top:100px;margin:0;font:20px/32px monospace;${css}"><a href="#" style="${link}">` +
+  `Vaccines for<br>Milo</a></p><script>const r = [...document.querySelector("a").getClientRects()]; const l = r.at(-1);` +
+  `if (${top}) { document.body.style.height = "3000px"; scrollTo(0, r[0].top - ${top}); }` +
+  `if (${cover}) document.body.insertAdjacentHTML("beforeend", \`<div style="position:absolute;left:\${l.right + 1}px;` +
+  `top:\${l.top + 4}px;width:8px;height:12px;background:#fff"></div>\`);</script>`;
 
-/** B-168 K2: known outlines in other markup and at the top edge of the window. */
+/** B-168 K2: known outlines of a 2-line link, and of a button that contain: paint clips. */
 export const markup = [
-  { name: "a link on 2 lines", outline: black, radius: "0", layers: [], pass: true, html: '<p style="position:absolute;left:100px;top:100px;width:90px;font:20px/28px sans-serif"><a href="#">Vaccines for Milo</a></p>' },
-  { name: "a 3 px outline with its outer row outside the window", outline: `${black};top:4px`, radius: "0", layers: [], pass: true },
-  { name: "a 2 px outline at y 3.75 px", outline: "2px solid #000;top:3.75px", radius: "0", layers: [], pass: true },
-  { name: "a 2 px outline with one row outside the window", outline: "2px solid #000;top:3px", radius: "0", layers: [], pass: false },
-  { name: "a 2-line link", outline: black, radius: "0", layers: [], pass: true, html: two("") },
-  { name: "a 2-line link with 12 px of its short line covered", outline: black, radius: "0", layers: [[150, 132, 8, 12]], pass: false, html: two("") },
-  { name: "a 2-line link that contain: paint clips", outline: black, radius: "0", layers: [], pass: false, html: two("contain:paint;height:50px") },
+  { name: "a 2-line link", outline: black, radius: "0", layers: [], pass: true, html: two({}) },
+  { name: "a 2-line link with 12 px of its short line covered", outline: black, radius: "0", layers: [], pass: false, html: two({ cover: true }) },
+  { name: "a 2-line link that contain: paint clips", outline: black, radius: "0", layers: [], pass: false, html: two({ css: "contain:paint;height:50px" }) },
+  { name: "a 2-line link with a clip on itself", outline: black, radius: "0", layers: [], pass: false, html: two({ link: "clip-path:inset(0)" }) },
+  { name: "a 2-line 2 px link with one row above the window", outline: "2px solid #000", radius: "0", layers: [], pass: false, html: two({ top: 3 }) },
   {
     name: "an outline that contain: paint clips at the bottom",
     outline: black,
