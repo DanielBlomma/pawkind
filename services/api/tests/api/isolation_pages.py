@@ -79,13 +79,14 @@ def page_check(
     return check
 
 
+CHANGED_ABOUT = {"about": "Changed", "locale": "en"}
 PAGE_CHECKS = {
     "GET /shelters/{shelter_id}/page": page_check(lambda m, s, p, f: m.get(page(s)), 200, None),
     "GET /shelters/{shelter_id}/page/photos/{photo_id}": page_check(
         lambda m, s, p, f: m.get(page(s, f"/photos/{f}")), 200, "photo"
     ),
     "PUT /shelters/{shelter_id}/page/about": page_check(
-        lambda m, s, p, f: m.put(page(s, "/about"), json={"about": "Changed"}), 200, None
+        lambda m, s, p, f: m.put(page(s, "/about"), json=CHANGED_ABOUT), 200, None
     ),
     "PUT /shelters/{shelter_id}/page/photo": page_check(
         lambda m, s, p, f: upload(m, page(s, "/photo")), 200, None

@@ -132,6 +132,7 @@ def _shelter_records(item: dict[str, Any]) -> Iterator[Record]:
         location=item["location"],
         review_status="approved",
         about=item["about"],
+        about_locale="en",  # The demo texts are in English and have no translation (B-148).
         is_demo=True,
     )
     yield MediaAsset(
@@ -149,6 +150,7 @@ def _shelter_records(item: dict[str, Any]) -> Iterator[Record]:
             name=person["name"],
             role=person["role"],
             text=person["text"],
+            locale="en",
             consent=True,
             created_at=CAMPAIGNS_CREATED_AT + timedelta(seconds=index),
             is_demo=True,

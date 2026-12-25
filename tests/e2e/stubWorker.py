@@ -73,8 +73,9 @@ STUBBED = model_tool(lambda: Stub())
 
 def translation(args: dict[str, object]) -> dict[str, object]:
     # The meaning check sends {"source": parts, "translation": parts}; a translation sends parts.
+    # A shelter text (B-148) has no title: it goes to the real model with no key.
     data = json.loads(str(args["user"]))
-    title = data.get("source", data)["title"]
+    title = data.get("source", data).get("title", "")
     if any(marker in title for marker in MARKERS):
         return STUBBED(args)
     return TOOLS["translation_model"](args)

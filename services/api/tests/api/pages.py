@@ -15,7 +15,13 @@ from tests.api.signup import new_shelter
 
 SHELTER = "selangor-stray-care"
 OTHER = "island-animal-rescue"
-PERSON = {"name": "Nur Aisyah", "role": "Volunteer", "text": "She feeds the cats.", "consent": True}
+PERSON = {
+    "name": "Nur Aisyah",
+    "role": "Volunteer",
+    "text": "She feeds the cats.",
+    "consent": True,
+    "locale": "en",
+}
 
 
 def page(shelter: str = SHELTER, end: str = "") -> str:

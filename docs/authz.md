@@ -304,6 +304,14 @@ API (#2715). The demo shelter without login keeps its campaigns in the browser t
   only the original text, and the job records the failure. The public campaign page gives
   `original_locale` (null for a seed campaign) and `translated` (true when the other language is
   the translation).
+- The about text and each team card keep their language (`about_locale`, `locale`): the page
+  language of the save (`locale` in the body of `PUT .../page/about`, `POST .../page/team` and
+  `PUT .../page/team/{person_id}`, B-148). A change of the about text, or of the role or the text
+  of a card, starts one `shelter_text_translation` job and waits a maximum of 3 seconds for it.
+  The name of a person never goes to the model. A change of only the name or the consent keeps
+  the language and the translation. The worker writes the translation only for the job of the
+  newest save, and only when the fact check accepts it. The page gives `about_translation` and
+  `translation` (`{role, text}`) only for such a translation, else null. The seed texts are `en`.
 - After the approval of the moderator (B-26), the public `verification` of an editor campaign
   without a verification source is the note "The PawKind moderator approved this campaign.", and
   `verified` stays false. The public `animal.image` is the path of its first photo,

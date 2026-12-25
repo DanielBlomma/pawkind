@@ -27,12 +27,13 @@ def test_a_member_sets_and_removes_the_about_text(client: TestClient, engine: En
     member = client_of(client, engine, SHELTER)
     text = "  " + "a" * 1000 + "  "
 
-    assert result(member.put(page(end="/about"), json={"about": text})) == (
+    assert result(member.put(page(end="/about"), json={"about": text, "locale": "en"})) == (
         200,
         {"about": "a" * 1000},
     )
     assert client.get(f"/shelter-pages/{SHELTER}").json()["about"] == "a" * 1000
-    assert result(member.put(page(end="/about"), json={"about": " "})) == (200, {"about": None})
+    empty = {"about": " ", "locale": "en"}
+    assert result(member.put(page(end="/about"), json=empty)) == (200, {"about": None})
     assert client.get(f"/shelter-pages/{SHELTER}").json()["about"] is None
 
 
@@ -125,7 +126,7 @@ def test_a_waiting_shelter_reads_its_page_and_cannot_change_it(client: TestClien
     waiting = (403, {"detail": "Waiting for review"})
 
     assert member.get(page(slug)).json()["team"] == []
-    assert result(member.put(page(slug, "/about"), json={"about": "Hi"})) == waiting
+    assert result(member.put(page(slug, "/about"), json={"about": "Hi", "locale": "en"})) == waiting
     assert result(upload(member, page(slug, "/photo"))) == waiting
     assert member.get(page(slug)).json()["about"] is None
 
@@ -135,11 +136,12 @@ def test_a_rejected_shelter_cannot_change_its_page(client: TestClient, engine: E
     set_status(engine, SHELTER, "rejected")
     rejected = (403, {"detail": "Shelter rejected"})
 
-    assert result(member.put(page(end="/about"), json={"about": "Hi"})) == rejected
+    assert result(member.put(page(end="/about"), json={"about": "Hi", "locale": "en"})) == rejected
     assert result(upload(member, page(end="/photo"))) == rejected
 
 
 def test_a_change_without_login_gives_401(client: TestClient) -> None:
     for shelter in (SHELTER, "paws-haven-kl"):
-        assert result(client.put(page(shelter, "/about"), json={"about": "Hi"})) == LOGIN
+        hi = {"about": "Hi", "locale": "en"}
+        assert result(client.put(page(shelter, "/about"), json=hi)) == LOGIN
         assert result(upload(client, page(shelter, "/photo"))) == LOGIN

@@ -1,0 +1,76 @@
+"""The fact check of a translation of shelter texts (B-148). It uses the rules of the campaign
+check (translations/check.py) and accepts only a reply that it can confirm:
+
+- The reply is a JSON object with the parts of the source, each field name one time, and each
+  part 1 to LIMITS characters after the strip. It must not repeat all the source parts.
+- Each part is in the target language, as in the campaign check. A role often has no common word
+  of either language (for example "Founder", "Pengasas"). Such a role passes here, and the
+  meaning check of the model confirms its language.
+- The translation adds no fact (adds_a_fact). A role is a label that starts with a capital
+  letter, so the check reads its first letter in lower case: "Pengasas" is no new name.
+"""
+
+import json
+from typing import Any
+
+from app.campaigns.schemas import Locale
+from app.shelter_pages.translation_contract import LIMITS
+
+from workflows.translations.check import adds_a_fact, in_language, unique
+from workflows.translations.lists import LANGUAGE_WORDS, LETTERS
+
+Parts = dict[str, str]
+
+
+def parsed(source: Parts, reply: str) -> Parts | None:
+    """The parts of the reply, or None when the structure is not the structure of the source."""
+    try:
+        found: Any = json.loads(reply, object_pairs_hook=unique)
+    except ValueError:
+        return None
+    if not isinstance(found, dict) or set(found) != set(source):
+        return None
+    parts = {key: value.strip() for key, value in found.items() if isinstance(value, str)}
+    fits = all(0 < len(parts.get(key, "")) <= LIMITS[key] for key in source)
+    return parts if fits else None
+
+
+def same_text(source: Parts, parts: Parts) -> bool:
+    """True when the reply repeats all the source parts: that is no translation."""
+
+    def plain(text: str) -> str:
+        return " ".join(text.lower().split())
+
+    return all(plain(source[key]) == plain(parts[key]) for key in source)
+
+
+def no_common_word(source: str, text: str) -> bool:
+    """True when the text has no common word of en or ms (the words of the source names apart)."""
+    kept = {word for word in LETTERS.findall(source) if not word.islower()}
+    words = {word.lower() for word in LETTERS.findall(text) if word not in kept}
+    return not any(words & found for found in LANGUAGE_WORDS.values())
+
+
+def in_target(source: str, key: str, text: str, target: Locale) -> bool:
+    if key == "role" and no_common_word(source, text):
+        return True
+    return in_language(source, text, target)
+
+
+def as_label(parts: Parts) -> str:
+    """The text of the parts for the fact check, with the role as a label in lower case."""
+    texts = [v[:1].lower() + v[1:] if k == "role" else v for k, v in parts.items()]
+    return "\n".join(texts)
+
+
+def checked(source: Parts, reply: str, target: Locale) -> Parts | None:
+    """The translated parts, or None when the reply has the wrong structure, repeats the source,
+    is not in the target language or adds a fact.
+    """
+    parts = parsed(source, reply)
+    if parts is None or same_text(source, parts):
+        return None
+    whole = "\n".join(source.values())
+    if not all(in_target(whole, key, text, target) for key, text in parts.items()):
+        return None
+    return None if adds_a_fact(as_label(source), as_label({k: parts[k] for k in source})) else parts

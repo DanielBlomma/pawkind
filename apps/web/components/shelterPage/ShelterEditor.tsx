@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale } from "next-intl";
 import { useMemo } from "react";
 
 import type { PublicView } from "../../lib/publicCampaign";
@@ -25,7 +26,8 @@ type Props = { initial: ShelterPageData; views: PublicView[]; demo: boolean };
 export function ShelterEditor({ initial, views, demo }: Props) {
   const hydrated = useHydrated();
   const { page, update } = useEditablePage(initial, demo);
-  const store = useMemo(() => (demo ? demoStore : apiStore(initial.id)), [demo, initial.id]);
+  const locale = useLocale();
+  const store = useMemo(() => (demo ? demoStore : apiStore(initial.id, locale)), [demo, initial.id, locale]);
   const bar = <EditBar id={initial.id} name={initial.name} demo={demo} />;
   if (!hydrated) {
     const team = <ShelterTeam team={initial.team.filter((person) => person.consent)} />;

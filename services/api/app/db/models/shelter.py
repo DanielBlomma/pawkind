@@ -1,4 +1,7 @@
-from sqlalchemy import CheckConstraint, String
+import uuid
+from typing import Literal
+
+from sqlalchemy import CheckConstraint, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Record, TenantRecord
@@ -18,6 +21,7 @@ class Shelter(Record):
             "review_status IN ('waiting_for_review', 'approved', 'rejected')",
             name="review_status_is_known",
         ),
+        CheckConstraint("about_locale IN ('en', 'ms')", name="about_locale_is_known"),
     )
 
     slug: Mapped[str] = mapped_column(String(100), unique=True)
@@ -27,6 +31,12 @@ class Shelter(Record):
     # The about text of the public page (B-75). The photo is a MediaAsset of the shelter with no
     # animal, no campaign and no team member.
     about: Mapped[str | None] = mapped_column(String(1000))
+    # The language in which the member wrote the about text, and its automatic translation to the
+    # other language (B-148). The worker writes the translation only for the job of about_job, the
+    # job of the newest save. A text without a good translation has none.
+    about_locale: Mapped[Literal["en", "ms"] | None] = mapped_column(String(2))
+    about_translation: Mapped[str | None] = mapped_column(Text)
+    about_job: Mapped[uuid.UUID | None]
 
 
 class Member(TenantRecord):
