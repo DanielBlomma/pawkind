@@ -10,7 +10,7 @@ export function editorPage(page: ShelterPageData): EditorPage {
 
 /** A new empty card. Its id is empty until the first save. */
 export function newPerson(): EditorPerson {
-  const empty = { id: "", name: "", role: "", text: "", photo: null, consent: false, demo: false };
+  const empty = { id: "", name: "", role: "", text: "", photo: null, consent: false, demo: false, locale: null, translation: null };
   return { ...empty, key: crypto.randomUUID() };
 }
 
@@ -24,7 +24,7 @@ export type Update = (change: (page: EditorPage) => EditorPage) => boolean;
 
 /** The changes for update (lib/shelterPage/useEditablePage.ts): one field, and a person added, changed or removed. */
 export const withField =
-  <K extends "about" | "place" | "photo">(field: K, value: EditorPage[K]) =>
+  <K extends "place" | "photo">(field: K, value: EditorPage[K]) =>
   (page: EditorPage): EditorPage => ({ ...page, [field]: value });
 export const changedPerson = (key: string, change: Partial<Person>) => (page: EditorPage) =>
   withPerson(page, key, change);

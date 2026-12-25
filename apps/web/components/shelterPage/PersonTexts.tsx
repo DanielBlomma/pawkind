@@ -5,13 +5,17 @@ import { textLimits } from "../../lib/shelterPage/types";
 
 type Props = {
   id: string;
+  lang: string;
   fields: PersonFields;
   change: (patch: Partial<PersonFields>) => void;
   onBlur: () => void;
 };
 
-/** The role, the name and the short text of a card, typed in place, with their limits (task 1 of B-75). */
-export function PersonTexts({ id, fields, change, onBlur }: Props) {
+/**
+ * The role, the name and the short text of a card, typed in place, with their limits (task 1 of B-75). The role and
+ * the text have the spell check in their language (lang, B-148). A name is not free text (#3296).
+ */
+export function PersonTexts({ id, lang, fields, change, onBlur }: Props) {
   const t = useTranslations("ShelterEdit");
   const shared = { onBlur, "aria-describedby": `${id}-limits ${id}-status` };
   return (
@@ -19,6 +23,8 @@ export function PersonTexts({ id, fields, change, onBlur }: Props) {
       <input
         {...shared}
         className="pk-edit team-role"
+        spellCheck
+        lang={lang}
         aria-label={t("role")}
         placeholder={t("role")}
         maxLength={textLimits.role}
@@ -38,6 +44,8 @@ export function PersonTexts({ id, fields, change, onBlur }: Props) {
       <textarea
         {...shared}
         className="pk-edit team-text"
+        spellCheck
+        lang={lang}
         rows={3}
         aria-label={t("text")}
         placeholder={t("textPlaceholder")}
