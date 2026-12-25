@@ -8,8 +8,7 @@ import { approve, waitingIdOf } from "../b62t/review";
 import { newShelter, signUpWith } from "../b62/signup";
 
 /** A new shelter that signs up in the page, then the moderator approves it (B-26). Its own dashboard is open. */
-export async function approvedShelter(page: Page, locale: Loc = "en") {
-  const shelter = newShelter();
+export async function approvedShelter(page: Page, locale: Loc = "en", shelter = newShelter()) {
   await signUpWith(page, shelter, locale);
   await expect(page).toHaveURL(`/${locale}/shelters`);
   approve(waitingIdOf(shelter.email));

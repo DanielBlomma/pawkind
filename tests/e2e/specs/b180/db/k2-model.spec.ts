@@ -2,14 +2,13 @@ import { expect } from "@playwright/test";
 
 import { proof } from "../../b12t-proof";
 import { locales, texts } from "../../b19/login";
-import { approvedShelter } from "../../b22/steps";
 import { stored } from "../../b22t/db";
 import { draftJob } from "../../b28/db";
 import { expectLabel, saveDraft } from "../../b28/steps";
 import { holdJobs, release, runStub } from "../../b28t/hold";
-import { test } from "../../b66/restore";
 import { expectSaved } from "../saved";
 import { panelOf, typesAndAccepts } from "../suggestions";
+import { test } from "./member";
 
 // The model stub of the real worker. invented: the reply also has a fact that the shelter did not give.
 const cases = [["warm", "ai", null], ["invented", "template", "rejected"]] as const;
@@ -17,10 +16,11 @@ const cases = [["warm", "ai", null], ["invented", "template", "rejected"]] as co
 /** B-180 criteria 2 and 4: the panel has the AI text, with only the facts of the shelter. */
 for (const locale of locales) {
   for (const [mode, source, fallback] of cases) {
-    test(`${locale}: K2 the suggestions after the model reply "${mode}", and one push saves one`, async ({ page }) => {
+    test(`${locale}: K2 the suggestions after the model reply "${mode}", and one push saves one`, async ({ page, member }) => {
       test.setTimeout(120_000);
       const { t, items } = panelOf(page, locale);
-      const kind = holdJobs((await approvedShelter(page, locale)).email);
+      await member.open(locale);
+      const kind = holdJobs(member.email);
       let id = "";
       try {
         id = await saveDraft(page, locale);
