@@ -1,31 +1,14 @@
 import { expect } from "@playwright/test";
 
 import { pdf } from "../b12-new-helpers";
-import { next, toFacts, toReview, expectSummary } from "./newCampaignSteps";
+import { expectSummary, next, toFacts, toReview } from "./newCampaignSteps";
 import type { State } from "./state";
 import { blockStorage } from "./steps";
 
 const path = "/shelters/new";
 
-/** The three steps of the new campaign form, with their errors. */
+/** Steps 2 and 3 of the new campaign form, with their errors. newCampaignPhoto.ts has step 1. */
 export const newCampaignStates: State[] = [
-  {
-    name: "step 1 with no photo",
-    path,
-    act: async (page, t) => {
-      await next(page, t);
-      await expectSummary(page, t, t.NewCampaign.errors.photoRequired);
-    },
-  },
-  {
-    name: "step 1 with a file that is not a photo",
-    path,
-    act: async (page, t) => {
-      await page.getByLabel(t.NewCampaign.photoLabel).setInputFiles(pdf);
-      await next(page, t);
-      await expectSummary(page, t, t.NewCampaign.errors.photoType);
-    },
-  },
   {
     name: "step 2 with no facts",
     path,

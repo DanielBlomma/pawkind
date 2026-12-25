@@ -16,13 +16,18 @@ export async function expectSummary(page: Page, t: Texts, error: string) {
 /** Continue of the current step. */
 export const next = (page: Page, t: Texts) => page.getByRole("main").getByRole("button", { name: t.NewCampaign.continue }).click();
 
-/** Step 1 with a photo, then Continue to step 2. */
-export async function toFacts(page: Page, t: Texts) {
+/** Step 1 with a photo and its preview. */
+export async function selectPhoto(page: Page, t: Texts) {
   const main = page.getByRole("main");
   await main.getByLabel(t.NewCampaign.photoLabel).setInputFiles(await pngPhoto(page));
   await expect(main.getByRole("img", { name: t.NewCampaign.photoPreview })).toBeVisible();
+}
+
+/** Step 1 with a photo, then Continue to step 2. */
+export async function toFacts(page: Page, t: Texts) {
+  await selectPhoto(page, t);
   await next(page, t);
-  await expect(main.getByLabel(t.NewCampaign.animalNameLabel)).toBeVisible();
+  await expect(page.getByRole("main").getByLabel(t.NewCampaign.animalNameLabel)).toBeVisible();
 }
 
 /** Step 2 with all facts, then Continue to step 3. */

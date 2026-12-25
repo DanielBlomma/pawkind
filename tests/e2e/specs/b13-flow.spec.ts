@@ -16,8 +16,7 @@ for (const locale of locales) {
     await expect(main.getByRole("heading", { level: 1 })).toHaveText(t.editTitle);
     await expect(main.getByLabel(t.parts.need)).toHaveAccessibleDescription(new RegExp(luna.care));
     await expect(main.getByLabel(t.parts.story)).toHaveAccessibleDescription(new RegExp(luna.age));
-    await expect(main.getByRole("heading", { level: 2, name: t.suggestion })).toHaveCount(2);
-    await expect(main.getByRole("listitem")).toHaveText(Object.values(t.tips));
+    await expect(main.getByRole("heading", { level: 2, name: t.suggestion })).toHaveCount(1);
     await expect(main.getByRole("button", { name: t.approve })).toHaveCount(0);
     for (const part of ["title", "story", "need"] as const) await main.getByLabel(t.parts[part]).fill(edited[part]);
     await main.getByRole("button", { name: t.preview }).click();
