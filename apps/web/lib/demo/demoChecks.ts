@@ -9,7 +9,7 @@ type Fields = Record<string, unknown>;
 const isLocale = (value: unknown) => value === undefined || routing.locales.some((locale) => locale === value);
 const isText = (value: unknown) => value === undefined || typeof value === "string";
 
-/** A real calendar date as YYYY-MM-DD, so that formatDate never throws. */
+/** A real date as YYYY-MM-DD, so formatDate never throws. */
 export function isDate(value: unknown) {
   const time = typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) ? Date.parse(value) : NaN;
   return !Number.isNaN(time) && new Date(time).toISOString().slice(0, 10) === value;
@@ -17,14 +17,15 @@ export function isDate(value: unknown) {
 
 function isReview(item: Fields): boolean {
   const known = demoStatuses.some((status) => status === item.status);
-  return known && isLocale(item.locale) && isText(item.reason) && isLocale(item.reasonLocale);
+  const locales = [item.locale, item.reasonLocale, item.factsLocale].every(isLocale);
+  return known && locales && isText(item.reason);
 }
 
 /** All three text parts. A sent campaign must have them. */
 function hasParts(item: Fields): boolean {
   const parts = item.parts as Fields | undefined;
   if (parts === undefined) return item.status === "draft";
-  return typeof parts === "object" && parts !== null && draftPartNames.every((name) => typeof parts[name] === "string");
+  return typeof parts === "object" && parts !== null && draftPartNames.every((n) => typeof parts[n] === "string");
 }
 
 function hasFacts(item: Fields): boolean {
@@ -37,5 +38,7 @@ export function isDemoCampaign(value: unknown): value is DemoCampaign {
   return isNewCampaign(value) && isReview(item) && hasFacts(item) && hasParts(item);
 }
 
-export const isDemoUpdate = (value: unknown): value is DemoUpdate =>
-  isStoredUpdate(value) && isReview(value as unknown as Fields) && isDate((value as unknown as Fields).date);
+export function isDemoUpdate(value: unknown): value is DemoUpdate {
+  const item = value as Fields;
+  return isStoredUpdate(value) && isReview(item) && isDate(item.date);
+}

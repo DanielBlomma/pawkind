@@ -12,7 +12,7 @@ const parts = { title: "Help Bobby", story: "Bobby is a dog.", need: "Surgery" }
 const update = { campaignId: "milo-vaccines", date: "2026-12-17", text: "Milo is well." };
 
 test("a storage that is full or blocked rejects and keeps the data as it was", async () => {
-  const saved = await addDemoCampaign(bobby);
+  const saved = await addDemoCampaign(bobby, "en");
   vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
     throw new DOMException("full", "QuotaExceededError");
   });
@@ -22,7 +22,7 @@ test("a storage that is full or blocked rejects and keeps the data as it was", a
 
 test("the demo store never calls the API or the network", async () => {
   const fetch = vi.spyOn(globalThis, "fetch");
-  const campaign = await addDemoCampaign(bobby);
+  const campaign = await addDemoCampaign(bobby, "en");
   await sendDemoCampaign(campaign.id, parts, "en");
   await decideDemo("campaigns", campaign.id, { status: "published" });
   const sent = await addDemoUpdate(update, "en");

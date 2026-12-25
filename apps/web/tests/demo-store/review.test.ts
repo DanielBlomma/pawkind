@@ -11,7 +11,7 @@ const parts = { title: "Help Bobby", story: "Bobby is a dog.", need: "Surgery" }
 const rejected = { status: "rejected", reason: "The photo is not clear.", reasonLocale: "en" } as const;
 
 test("a rejected campaign keeps the reason, its language and the text; a new send keeps the text language", async () => {
-  const saved = await addDemoCampaign(bobby);
+  const saved = await addDemoCampaign(bobby, "en");
   await sendDemoCampaign(saved.id, parts, "ms");
   await decideDemo("campaigns", saved.id, rejected);
   expect(demoCampaigns()[0]).toEqual({ ...saved, parts, locale: "ms", ...rejected });
@@ -20,7 +20,7 @@ test("a rejected campaign keeps the reason, its language and the text; a new sen
 });
 
 test("only a campaign that waits for review can get a decision", async () => {
-  const saved = await addDemoCampaign(bobby);
+  const saved = await addDemoCampaign(bobby, "en");
   await expect(decideDemo("campaigns", saved.id, { status: "published" })).rejects.toThrow();
   await sendDemoCampaign(saved.id, parts, "en");
   await decideDemo("campaigns", saved.id, { status: "published" });

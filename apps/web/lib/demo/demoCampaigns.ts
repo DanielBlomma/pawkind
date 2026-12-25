@@ -4,11 +4,14 @@ import type { NewCampaign } from "../newCampaignStore";
 import { changeDemo, readDemo, writeDemo } from "./demoStore";
 import type { DemoCampaign } from "./demoTypes";
 
-/** Keeps a new demo campaign as a Draft, the first of the list. Each action rejects when the storage fails. */
-export const addDemoCampaign = (draft: Omit<NewCampaign, "id">) =>
+/**
+ * Keeps a new demo campaign as a Draft, the first of the list. factsLocale: the page language of the facts. Each action
+ * rejects when the storage fails.
+ */
+export const addDemoCampaign = (draft: Omit<NewCampaign, "id">, factsLocale: Locale) =>
   changeDemo(() => {
     const data = readDemo();
-    const saved: DemoCampaign = { ...draft, id: crypto.randomUUID(), status: "draft" };
+    const saved: DemoCampaign = { ...draft, id: crypto.randomUUID(), status: "draft", factsLocale };
     writeDemo({ ...data, campaigns: [saved, ...data.campaigns] });
     return saved;
   });

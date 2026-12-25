@@ -15,10 +15,10 @@ beforeEach(() => localStorage.clear());
 afterEach(cleanup);
 
 test("on the demo dashboard, only a published seed campaign has the Share kit: not a Draft, In review or a demo campaign", async () => {
-  const published = await addDemoCampaign(bobby);
+  const published = await addDemoCampaign(bobby, "en");
   await sendDemoCampaign(published.id, parts, "en");
   await decideDemo("campaigns", published.id, { status: "published" });
-  await addDemoCampaign(bobby);
+  await addDemoCampaign(bobby, "en");
   renderIn("en", <ShelterDashboard {...demo} donations={{}} />);
   const seed = dashboardCampaigns.map((campaign) => [campaign.name.en, campaign.status === "published"]);
   expect(kits()).toEqual([["Campaign for Bobby", false], ["Help Bobby", false], ...seed]);

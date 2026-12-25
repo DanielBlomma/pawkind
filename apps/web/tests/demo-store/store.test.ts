@@ -14,7 +14,7 @@ const update = { campaignId: "milo-vaccines", date: "2026-12-17", text: "Milo is
 test("Reset demo removes all demo data and tells the listeners", async () => {
   const listener = vi.fn();
   const stop = subscribeDemo(listener);
-  await addDemoCampaign(bobby);
+  await addDemoCampaign(bobby, "en");
   await addDemoUpdate(update, "en");
   expect(listener).toHaveBeenCalledTimes(2);
   await resetDemo();

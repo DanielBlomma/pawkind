@@ -21,7 +21,7 @@ test("each change holds the one Web Lock of the demo store from the read to the 
     return run;
   };
   vi.stubGlobal("navigator", { ...navigator, locks: { request } });
-  const campaign = await addDemoCampaign(bobby);
+  const campaign = await addDemoCampaign(bobby, "en");
   await sendDemoCampaign(campaign.id, parts, "en");
   await decideDemo("campaigns", campaign.id, { status: "published" });
   const updates = await Promise.all([addDemoUpdate({ campaignId: "milo-vaccines", date: "2026-12-17", text: "A" }, "en"), addDemoUpdate({ campaignId: "milo-vaccines", date: "2026-12-17", text: "B" }, "en")]);

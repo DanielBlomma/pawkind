@@ -15,8 +15,8 @@ export interface Review {
   reasonLocale?: Locale;
 }
 
-/** parts: the text that the shelter sent. */
-export type DemoCampaign = NewCampaign & Review & { parts?: DraftParts };
+/** parts: the text that the shelter sent. factsLocale: the page language when the shelter saved the facts. */
+export type DemoCampaign = NewCampaign & Review & { parts?: DraftParts; factsLocale?: Locale };
 export type DemoUpdate = StoredUpdate & Review;
 
 /** All demo data of this browser (#3517). It never goes to the API. */

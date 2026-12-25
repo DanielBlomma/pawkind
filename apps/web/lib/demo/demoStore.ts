@@ -29,11 +29,13 @@ export function writeDemo(data: DemoData | null) {
 
 /**
  * Runs one change of the demo store from the read to the write under one Web Lock of all tabs, so that two tabs never
- * lose a change and a reset never comes back. A browser without Web Locks runs the change at once.
+ * lose a change and a reset never comes back. Without Web Locks, it rejects and changes nothing: the page shows its
+ * storage error.
  */
 export function changeDemo<T>(change: () => T): Promise<T> {
   const locks = typeof navigator === "undefined" ? undefined : navigator.locks;
-  return locks ? locks.request(demoKey, async () => change()) : Promise.resolve().then(change);
+  if (!locks) return Promise.reject(new Error("The browser has no Web Locks"));
+  return locks.request(demoKey, async () => change());
 }
 
 /** Removes all demo data, so the demo shows its start state. It rejects when the storage is not allowed. */

@@ -7,14 +7,14 @@ import { ownFacts, type EditorCampaign } from "./ownCampaignMap";
 
 export const sameParts = (a: DraftParts, b: DraftParts) => draftPartNames.every((name) => a[name] === b[name]);
 
-/** Removes the draft from the tab. It is false when the storage is blocked: the tab keeps the draft, the API has it. */
+/** Removes the draft from the tab. */
 function removeFromTab(id: string, key: string) {
   try {
     const list = parseNewCampaigns(sessionStorage.getItem(key)).filter((campaign) => campaign.id !== id);
     sessionStorage.setItem(key, JSON.stringify(list));
-    return true;
   } catch {
-    return false;
+    // The browser blocks the storage: the tab keeps the draft, and the API has it too. The page uses the API draft.
+    return;
   }
 }
 

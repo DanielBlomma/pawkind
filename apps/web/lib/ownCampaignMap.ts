@@ -8,9 +8,10 @@ export const ownStatusKey = { draft: "draft", in_review: "inReview", published: 
 
 /**
  * A campaign for the editor parts. photo: the address of its first photo in the API (B-23), when it has one. locale: the
- * language of an API text (B-124). DemoParts: the sent text of a demo campaign, and why the moderator rejected it.
+ * language of an API text (B-124). DemoParts: the sent text of a demo campaign, why the moderator rejected it, and the
+ * language of its facts.
  */
-type DemoParts = Pick<DemoCampaign, "parts" | "reason" | "reasonLocale">;
+type DemoParts = Pick<DemoCampaign, "parts" | "reason" | "reasonLocale" | "factsLocale">;
 export type EditorCampaign = Omit<NewCampaign, "photo"> & { photo?: string; locale?: Locale } & DemoParts;
 
 export function editorCampaign({ id, facts, locale }: OwnCampaign): EditorCampaign {

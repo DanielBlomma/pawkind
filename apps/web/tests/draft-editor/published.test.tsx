@@ -14,7 +14,7 @@ const parts = { title: "A new leg for Bobby", story: "Bobby likes walks.", need:
 
 test.each(["en", "ms"] as const)("in %s, a sent campaign shows Waiting for review, then Published, and a preview only", async (locale) => {
   const t = messages[locale];
-  const saved = await addDemoCampaign(bobby);
+  const saved = await addDemoCampaign(bobby, "en");
   await sendDemoCampaign(saved.id, parts, "ms");
   renderIn(locale, <ul><NewCampaignCards /></ul>);
   const card = screen.getByRole("listitem");

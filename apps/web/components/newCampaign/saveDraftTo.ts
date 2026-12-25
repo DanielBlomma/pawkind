@@ -12,9 +12,9 @@ export type Draft = Omit<NewCampaign, "id">;
 export type SaveError = "storage" | OwnError;
 
 /** The demo keeps the draft in the demo store, a shelter that is not approved in the tab. Then the dashboard opens. */
-export async function keepInTab(draft: Draft, dashboard: Dashboard): Promise<{ href: string } | { error: SaveError }> {
+export async function keepInTab(draft: Draft, dashboard: Dashboard, locale: Locale): Promise<{ href: string } | { error: SaveError }> {
   try {
-    if (isDemo(dashboard)) await addDemoCampaign(draft);
+    if (isDemo(dashboard)) await addDemoCampaign(draft, locale);
     else saveNewCampaign(draft, ownDraftsKey(dashboard.shelterId));
     return { href: dashboard.href };
   } catch {
