@@ -2,6 +2,7 @@ import type { Page } from "@playwright/test";
 
 import { focusOf } from "../theme/focus";
 import { decode, pictures } from "./decode";
+import { mask } from "./mask";
 import type { Shape } from "./geometry";
 import { stroke } from "./stroke";
 
@@ -24,11 +25,12 @@ export async function measure(page: Page, decoder: Page) {
   if (!focus) return null;
   const s = await shapeOf(page);
   const view = page.viewportSize() ?? { width: 0, height: 0 };
-  const [x, y] = [Math.max(0, Math.floor(s.x - 24)), Math.max(0, Math.floor(s.y - 24))];
-  const width = Math.min(view.width, Math.ceil(s.x + s.w + 24)) - x;
-  const clip = { x, y, width, height: Math.min(view.height, Math.ceil(s.y + s.h + 24)) - y };
-  const { on, ref, off } = await pictures(page, clip);
-  const [a, b, c] = [await decode(decoder, on), await decode(decoder, ref), await decode(decoder, off)];
-  const { worst, failed, bad } = stroke(a, b, c, s, x, y);
+  const [mx, my] = [Math.floor(s.x - 24), Math.floor(s.y - 24)];
+  const [mw, mh] = [Math.ceil(s.x + s.w + 24) - mx, Math.ceil(s.y + s.h + 24) - my];
+  const [x, y] = [Math.max(0, mx), Math.max(0, my)];
+  const clip = { x, y, width: Math.min(view.width, mx + mw) - x, height: Math.min(view.height, my + mh) - y };
+  const { on, off } = await pictures(page, clip);
+  const [a, b] = [await decode(decoder, on), await decode(decoder, off)];
+  const { worst, failed, bad } = stroke(a, b, await mask(decoder, s, mx, my, mw, mh), s, { mx, my, px: x, py: y });
   return { name: focus.name, style: focus.style, css: focus.width, worst, failed, on, off, bad };
 }

@@ -14,11 +14,8 @@ export function ratio(on: Picture, off: Picture, x: number, y: number) {
   return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
 }
 
-/** How much of the pixel the reference outline (magenta) covers: 0 to 1. 0 outside the picture: the window hides it. */
-export function cover(ref: Picture, off: Picture, x: number, y: number) {
-  if (x < 0 || y < 0 || x >= ref.width || y >= ref.height) return 0;
-  const i = (y * ref.width + x) * 4;
-  const parts = [0, 1, 2].filter((k) => Math.abs([255, 0, 255][k] - off.data[i + k]) > 24);
-  const alphas = parts.map((k) => (ref.data[i + k] - off.data[i + k]) / ([255, 0, 255][k] - off.data[i + k]));
-  return alphas.length ? alphas.reduce((sum, a) => sum + a, 0) / alphas.length : 1;
+/** True when the clean black outline of the mask covers all of the pixel (no edge smoothing). */
+export function solid(mask: Picture, x: number, y: number) {
+  if (x < 0 || y < 0 || x >= mask.width || y >= mask.height) return false;
+  return mask.data[(y * mask.width + x) * 4] <= 2;
 }
