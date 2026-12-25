@@ -15,7 +15,7 @@ import { renderForm, stored, texts, toPreview } from "./form";
 
 resetMocks(mocks);
 
-test("Send to the moderator keeps one waiting update and opens the dashboard, also after a double click", async () => {
+test("Send keeps one waiting update and opens the dashboard, also after a double click", async () => {
   const t = texts("en");
   renderForm("en");
   await toPreview("en", "Milo is well.");
@@ -27,8 +27,7 @@ test("Send to the moderator keeps one waiting update and opens the dashboard, al
   expect(stored()).toHaveLength(1);
   expect(stored()[0]).toMatchObject({ campaignId: "milo-vaccines", text: "Milo is well.", date: localDate(new Date()), status: "waiting" });
   expect(stored()[0].photo).toBeUndefined();
-  expect(mocks.push).toHaveBeenCalledTimes(1);
-  expect(mocks.push).toHaveBeenCalledWith("/en/shelters/demo");
+  expect(mocks.push.mock.calls).toEqual([["/en/shelters/demo"]]);
 });
 
 test("a failed save shows an alert, and a second click sends", async () => {

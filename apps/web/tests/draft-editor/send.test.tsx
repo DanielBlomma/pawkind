@@ -32,9 +32,8 @@ test.each(["en", "ms"] as const)("in %s, the shelter edits each part, sees the p
   fireEvent.click(send);
   fireEvent.click(send);
   const parts = { title: "A new leg for Bobby", story: "Bobby likes walks.", need: "The vet bill." };
-  await waitFor(() => expect(mocks.push).toHaveBeenCalledTimes(1));
+  await waitFor(() => expect(mocks.push.mock.calls).toEqual([[`/${locale}/shelters/demo`]]));
   expect(demoCampaigns()).toEqual([{ ...saved, status: "waiting", locale, parts }]);
-  expect(mocks.push).toHaveBeenCalledWith(`/${locale}/shelters/demo`);
   // The page shows the sent campaign with its status until the dashboard opens.
   expect(screen.getByRole("status").textContent).toContain(messages[locale].Shelter.status.waiting);
 });
