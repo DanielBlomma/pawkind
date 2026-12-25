@@ -19,10 +19,10 @@ resetMocks(mocks);
 afterEach(() => (vi.unstubAllGlobals(), vi.restoreAllMocks()));
 const t = messages.en.NewCampaign;
 
-test.each(["sent", "done"])("when the tab cannot keep %s, the page stays with an error, and Continue opens the draft", async (state) => {
+test.each(["sent", "done"])("when the tab cannot keep %s, the page stays with an error, and Continue goes on", async (state) => {
   mocks.create.mockReset();
   mocks.replace.mockReset();
-  mocks.create.mockResolvedValueOnce({ campaign: bobbyDraft }); // Only one create.
+  mocks.create.mockResolvedValueOnce({ campaign: bobbyDraft });
   const calls = browserFetch();
   const original = Storage.prototype.setItem;
   const setItem = vi.spyOn(Storage.prototype, "setItem").mockImplementation(function (this: Storage, key, value) {
