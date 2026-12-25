@@ -298,6 +298,17 @@ def test_a_photo_too_large_to_resize_gives_no_suggestion(
     assert species.suggest(photo((255, 0, 0))) is not None
 
 
+def test_a_photo_above_the_limit_of_the_suggestion_is_not_decoded(
+    model: species.Model, caplog: pytest.LogCaptureFixture
+) -> None:
+    """B-166: the form sends 640 px. The largest photo gives a type, and a larger one does not."""
+    assert species.suggest(photo(RED, size=(2000, species.MAX_PIXELS // 2000))) is not None
+    assert caplog.records == []
+    assert species.suggest(photo(RED, size=(2000, species.MAX_PIXELS // 2000 + 1))) is None
+    [record] = caplog.records
+    assert "too large" in record.getMessage()
+
+
 def test_a_second_photo_at_the_same_time_gives_no_suggestion(
     model: species.Model, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
 ) -> None:

@@ -80,8 +80,9 @@ SHA-256 of the weights file against `sha256`, of the ONNX file against `pretrain
 the gate file against `gate.sha256`. It checks the `version` of the weights file, and the values,
 the `version` and the `threshold` of the gate file. It uses the model only when all agree. Else it
 logs one message and suggests no type. A photo that the API cannot read also gives no suggestion.
-The API reads one photo at a time, to limit its memory. A photo that comes at the same time gets no
-suggestion, and the shelter selects the type.
+The API reads one photo at a time, to limit its memory. A photo that comes at the same time, or a
+photo above 4 million pixels, gets no suggestion, and the shelter selects the type. The form sends a
+copy of 640 px.
 The API has a copy of `ml/notebooks/species_predict.py` (the resize, the crop, the normalization,
 the embedding and `cat_probability`); an API test keeps the two files the same.
 

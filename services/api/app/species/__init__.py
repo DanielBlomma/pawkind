@@ -17,11 +17,13 @@ from typing import Any, Literal
 
 import numpy as np
 
-from app.photos.clean import MAX_PHOTO_PIXELS
 from app.species.predict import cat_or_dog, cat_probability, cls_embedding, pixels
 
 MANIFEST = "species-manifest.json"
 ONNX_FILE = "dinov2-small.onnx"
+# The form sends a copy of 640 px. A larger photo gives no suggestion, to limit the memory: a decode
+# of 40 million pixels needs up to 620 MB (B-166).
+MAX_PIXELS = 4_000_000
 # The manifest in ml/models, which notebook 06 writes. In the API image this path is
 # /ml/models/species-manifest.json, which does not exist, thus the image has no model.
 DEFAULT_MANIFEST = (Path(__file__).parent / "../../../../ml/models" / MANIFEST).resolve()
@@ -149,8 +151,7 @@ def load(
 
 
 MODEL = load(*paths(), os.environ.get("SPECIES_MANIFEST_SHA256"))
-# One photo at a time: a photo of MAX_PHOTO_PIXELS needs more than 300 MB, and Cloud Run stops an
-# API that uses more than its memory limit (B-166).
+# One photo at a time, because Cloud Run stops an API that uses more than its memory limit (B-166).
 ONE_PHOTO = threading.Lock()
 
 
@@ -167,7 +168,7 @@ def suggest(photo: bytes) -> Suggestion | None:
         log.warning("No species suggestion for the photo: the API reads another photo now")
         return None
     try:
-        x = cls_embedding(MODEL.session, pixels(io.BytesIO(photo), MAX_PHOTO_PIXELS)[np.newaxis])
+        x = cls_embedding(MODEL.session, pixels(io.BytesIO(photo), MAX_PIXELS)[np.newaxis])
         if not cat_or_dog(MODEL.gate, x)[0]:
             return None
         p = float(cat_probability(MODEL.weights, x)[0])

@@ -344,6 +344,9 @@ dog model"). The weights file and the ONNX file are not in git. The factory uplo
 the same bucket, with the same account and key. No new access is necessary. Do this step only when
 12b gives "12b OK".
 
+**Do not upload the model before Daniel approves 1 GiB for the API.** The upload is what turns on the
+model and the memory in the next deploy (step 12g).
+
 Notebook 06 makes the weights file and downloads the ONNX file. Then run the script from the repo
 root, in the image of `ml/Dockerfile`. `GCP_UPLOAD_KEY` comes from the environment.
 The script reads the project ID from the key, and stops when the value is not the JSON key of 12c:
@@ -384,6 +387,26 @@ is necessary. The script reads the bucket with the account of the deploy, and do
 When the checks pass, the API gets the paths of the files on the read-only mount `/models`, and the
 SHA-256 of the committed manifest. The adoption model uses the same mount. Each of the two models
 also works alone.
+
+With the model, the API also gets 1 GiB of memory (`API_MEMORY`). Without it, the API gets 512 MiB,
+also after an earlier deploy with the model. The reason for 1 GiB: Cloud Run stops an API that uses
+more memory than its limit. These are the measured values of the API image with the model and the AI
+draft worker:
+
+| State                                                                | Memory  |
+| -------------------------------------------------------------------- | ------- |
+| After the start                                                      | 365 MiB |
+| After one cat photo and one dog photo                                | 382 MiB |
+| Peak: upload of a 40-megapixel JPEG or PNG, and a suggestion         | 761 MiB |
+| Peak: upload of a 40-megapixel WebP, and a suggestion                | 999 MiB |
+| Peak: the same, for a WebP with transparency (more than 1 GiB)       | 1.3 GiB |
+
+The values are a measurement with no real limit, and they do not include the memory of the bucket
+mount. Thus the limit of 1 GiB is not proven, and a very large WebP photo can stop the API.
+
+The cost: if the API handles requests all day and all night, the extra 512 MiB cost approximately
+3 to 5 USD per month. This is an estimate, and the price for Singapore is not confirmed. Google
+bills the memory only while the API handles requests, thus the demo costs less.
 
 When a file is not there, or when a request with no login gets a different answer, the deploy
 continues. The API then gets no species settings, and the step "Find the cat-or-dog model" writes one

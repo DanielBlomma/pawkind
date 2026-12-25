@@ -234,6 +234,9 @@ def models_of_the_api(calls, summary, models):
     counts = (api.count(volume), api.count(mount), api.count(" --clear-volumes --clear-volume-mounts "))
     if counts != ((1, 1, 0) if models else (0, 0, 1)):
         problems.append(f"the volume, the mount and the clear flags of the API: {counts}")
+    memory = re.findall(r" --memory (\S+)", api)
+    if memory != ["1Gi" if "species" in models else "512Mi"]:
+        problems.append(f"the memory flags of the API: {memory}")
     return problems
 
 

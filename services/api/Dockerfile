@@ -23,6 +23,9 @@ WORKDIR /app
 COPY --chmod=755 . .
 ENV PATH=/app/.venv/bin:$PATH
 RUN useradd --system --uid 10001 api
+# B-166: glibc gives each memory block above 128 KB back at once. Without a fixed value, the API keeps
+# approximately 400 MB after the upload of a large photo, and Cloud Run can stop it.
+ENV MALLOC_MMAP_THRESHOLD_=131072
 USER api
 EXPOSE 8080
 CMD ["./start.sh"]

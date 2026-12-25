@@ -7,6 +7,7 @@
 # API_MODEL_ENV has the paths of the adoption model, or is empty. With the four files in the bucket, and only when an
 # anonymous list and an anonymous read of each file get 401 or 403, this script adds the species settings to it and
 # mounts the bucket (the same mount as infra/adoption-model.sh). The last value in $GITHUB_ENV is the one that counts.
+# It also writes API_MEMORY=1Gi: with this model the API needs more than 512 MiB (docs/deploy.md, step 12g).
 # In each other case, it writes no settings: the API keeps the result of infra/adoption-model.sh and suggests no type.
 # This script never fails the deploy. The API checks the SHA-256 of each file when it starts, also of the manifest.
 set -uo pipefail
@@ -46,6 +47,7 @@ for name in "${files[@]}"; do
 done
 {
   echo "API_MODEL_FLAGS=--execution-environment gen2 --add-volume name=models,type=cloud-storage,bucket=$bucket,readonly=true --add-volume-mount volume=models,mount-path=/models"
+  echo "API_MEMORY=1Gi"
   echo "API_MODEL_ENV=${API_MODEL_ENV:-},SPECIES_MANIFEST_PATH=/models/$dir/species-manifest.json,SPECIES_MANIFEST_SHA256=$sha,SPECIES_MODEL_PATH=/models/$dir/$weights,SPECIES_ONNX_PATH=/models/$dir/$onnx"
 } >> "$GITHUB_ENV"
 echo "The API gets the cat-or-dog model gs://$bucket/$dir/."

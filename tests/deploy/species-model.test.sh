@@ -44,12 +44,14 @@ check() {
   : > "$work/env"
   export PATH="$work/bin:$PATH" PROJECT_ID=p-1 GITHUB_ENV="$work/env" FAKE_OBJECTS="$work/objects"
   export FAKE_MISSING=$2 FAKE_PUBLIC=$3 FAKE_CODE=$4
-  local out want_flags="$mount" problem=""
+  local out want_flags="$mount" want_memory="" problem=""
   bash infra/adoption-model.sh > /dev/null || problem="the adoption step failed"
   # GitHub gives the values of the adoption step to the species step.
   out=$(API_MODEL_FLAGS=$(last API_MODEL_FLAGS) API_MODEL_ENV=$(last API_MODEL_ENV) bash infra/species-model.sh) \
     || problem="exit code not 0"
   [ -n "$5" ] || want_flags="--clear-volumes --clear-volume-mounts"
+  [[ "$5" != *SPECIES* ]] || want_memory=1Gi
+  [ "$(last API_MEMORY)" = "$want_memory" ] || problem="memory '$(last API_MEMORY)'"
   [ "$(last API_MODEL_FLAGS)" = "$want_flags" ] || problem="flags '$(last API_MODEL_FLAGS)'"
   [ "$(last API_MODEL_ENV)" = "$5" ] || problem="env '$(last API_MODEL_ENV)'"
   if [ -n "${6:-}" ]; then
