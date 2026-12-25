@@ -1,9 +1,10 @@
-import { expect, type Page, type Request } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 
 import type { Loc } from "../b12t";
 import { expectSeen } from "../b158t/seen";
 import { readDemo } from "../demoStore";
 import { editor } from "./editor";
+import { isPrefetch } from "./prefetch";
 
 const words = {
   en: { title: "Luna sees again", story: "Luna came to us in the rain.", need: "The surgery and the drops." },
@@ -22,13 +23,6 @@ export async function typeEachPart(page: Page, locale: Loc) {
     await field(part).pressSequentially(text.slice(half.length));
     await expectSeen(preview.getByText(text, { exact: true }));
   }
-}
-
-/** Next.js can load the page of a link in the background at each time. This is not a request of the editor. */
-function isPrefetch(request: Request, origin: string) {
-  const headers = request.headers();
-  const inBackground = headers.rsc === "1" && headers["next-router-prefetch"] === "1";
-  return request.method() === "GET" && new URL(request.url()).origin === origin && inBackground;
 }
 
 /** The typed text shows with no request, no new page and no save. */
