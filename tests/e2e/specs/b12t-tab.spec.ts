@@ -3,6 +3,8 @@ import { expect, test } from "@playwright/test";
 import { dashboardCampaigns as demo } from "../../../apps/web/lib/shelterDashboard";
 import { locales, noConsoleErrors, texts } from "./b12t";
 import { fillSteps, luna, saveDraft } from "./b12t-flow";
+import { expectSeen } from "./b158t/seen";
+import { expectOtherBrowserEmpty } from "./b12t-other";
 
 // B-12, B-181 (#3517): a reload and a new tab of the browser show the new Draft. Another browser does not show it.
 for (const locale of locales) {
@@ -21,12 +23,8 @@ for (const locale of locales) {
     const tabDone = noConsoleErrors(tab);
     await tab.goto(`/${locale}/shelters/demo`);
     await expect(tab.getByRole("main").locator("li")).toHaveCount(demo.length + 1);
-    await expect(tab.getByText(draft)).toHaveCount(1);
-    const other = await (await browser.newContext({ baseURL })).newPage();
-    await other.goto(`/${locale}/shelters/demo`);
-    await expect(other.getByRole("main").locator("li")).toHaveCount(demo.length);
-    await expect(other.getByText(draft)).toHaveCount(0);
-    await other.context().close();
+    await expectSeen(tab.getByText(draft));
+    await expectOtherBrowserEmpty(browser, baseURL, locale, draft);
     done();
     tabDone();
   });

@@ -5,7 +5,8 @@ import { picture } from "../b19t/steps";
 import { axeEachTheme } from "../b13t-axe";
 import { expectSeen } from "../b158t/seen";
 import { setTheme, themes } from "../themes";
-import { lunaCard, resetButton } from "./steps";
+import { readDemo } from "../demoStore";
+import { lunaCard, resetButton, updateOnDashboard } from "./steps";
 
 /**
  * All checks of one state first: axe in each theme, then in the default theme at 1280 and 390 CSS px, each locator of
@@ -21,13 +22,18 @@ export async function proveDashboard(page: Page, locale: Loc, name: string, seen
   }
 }
 
-/** A second browser opens the demo shelter dashboard: it has the start state, with no demo campaign (criterion 5). */
-export async function proveOtherBrowser(browser: Browser, baseURL: string | undefined, locale: Loc) {
+/**
+ * A second browser opens the demo shelter dashboard after the sends: it has the start state, with no demo campaign and
+ * no demo update (criterion 5).
+ */
+export async function proveOtherBrowser(browser: Browser, baseURL: string | undefined, locale: Loc, update: string) {
   const other = await browser.newContext({ baseURL });
   const page = await other.newPage();
   await page.goto(`/${locale}/shelters/demo`);
   await expect(resetButton(page, locale)).toBeEnabled();
+  expect(await readDemo(page)).toEqual({ campaigns: [], updates: [] });
   await expect(lunaCard(page)).toHaveCount(0);
+  await expect(updateOnDashboard(page, update)).toHaveCount(0);
   await proveDashboard(page, locale, "k5", [resetButton(page, locale)]);
   await other.close();
 }
