@@ -130,6 +130,15 @@
   white-space: pre-line;
 }
 
+/* The language note (TranslationNote, B-148) is directly below its text: the about text or a team card. */
+.shelter-public .campaign-translation {
+  max-width: 40rem;
+  margin: 0.5rem 0 0;
+  color: var(--pk-color-foreground-muted);
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+
 .shelter-actions {
   display: flex;
   flex-wrap: wrap;

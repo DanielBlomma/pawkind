@@ -2,10 +2,10 @@ import { useLocale, useTranslations } from "next-intl";
 
 import type { Locale } from "../i18n/routing";
 import type { DetailView } from "../lib/publicCampaign";
-import { formatMoney } from "../lib/money";
 import { originalLang } from "../lib/translationState";
 import { shownUpdates } from "../lib/updateList";
 import { CampaignHero } from "./CampaignHero";
+import { CampaignMoney } from "./CampaignMoney";
 import { CampaignUpdates } from "./CampaignUpdates";
 import { ReportCampaign } from "./report/ReportCampaign";
 import { TranslationNote } from "./TranslationNote";
@@ -20,21 +20,12 @@ export function CampaignPage({ view }: { view: DetailView }) {
   return (
     <>
       <CampaignHero view={view} />
-      <TranslationNote campaign={campaign} />
+      <TranslationNote text={campaign} href={`/campaigns/${campaign.id}`} />
 
       <div className="pk-card">
         <h2>{t("Campaign.purposeTitle")}</h2>
         <p lang={lang}>{campaign.purpose[locale]}</p>
-        <dl className="campaign-money">
-          <div>
-            <dt>{t("Campaign.target")}</dt>
-            <dd>{formatMoney(campaign.target, locale)}</dd>
-          </div>
-          <div>
-            <dt>{t("Campaign.raised")}</dt>
-            <dd>{formatMoney(campaign.raised, locale)}</dd>
-          </div>
-        </dl>
+        <CampaignMoney campaign={campaign} />
 
         <h2>{t("Campaign.verificationTitle")}</h2>
         <p>{campaign.verification[locale]}</p>

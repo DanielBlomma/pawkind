@@ -7,7 +7,7 @@ The stub selects its reply from a marker word in the source title, so that a tes
 - Stubhold: the good translation, after the test writes the release file (HOLD_DIR/<title>).
 Without a marker, the tool is the real model with no key ("unavailable"), as before. The second
 call (the meaning check) gets {"all_supported": true}. Four threads, so that held jobs do not
-stop the other jobs.
+stop the other jobs. The shelter texts (B-148) have their own stub in shelterStub.py.
 """
 
 import json
@@ -16,6 +16,7 @@ import threading
 import time
 from pathlib import Path
 
+import shelterStub
 from sqlalchemy import create_engine
 from workflows.__main__ import WORKFLOWS
 from workflows.drafts.model import ModelError, ModelReply, ModelRequest
@@ -74,7 +75,11 @@ STUBBED = model_tool(lambda: Stub())
 def translation(args: dict[str, object]) -> dict[str, object]:
     # The meaning check sends {"source": parts, "translation": parts}; a translation sends parts.
     data = json.loads(str(args["user"]))
-    title = data.get("source", data)["title"]
+    parts = data.get("source", data)
+    # A shelter text (B-148) has no title. A text that shelterStub.py does not know goes to the real model with no key.
+    if shelterStub.found(parts):
+        return shelterStub.STUBBED(args)
+    title = parts.get("title", "")
     if any(marker in title for marker in MARKERS):
         return STUBBED(args)
     return TOOLS["translation_model"](args)

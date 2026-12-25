@@ -12,11 +12,14 @@ export type Translated = { locale?: Locale | null; translation?: Translation | n
 /** The other language of a text. */
 export const otherLocale = { en: "ms", ms: "en" } as const;
 
+/** The language in which the shelter wrote a public text (null: not known), and if the page shows its translation. */
+export type TextSource = { original_locale?: Locale | null; translated?: boolean };
+
 /**
- * The language of the text of a campaign page when it differs from the page: the original text in the other language,
+ * The language of a public text of a shelter when it differs from the page: the original text in the other language,
  * because the translation failed or waits (#3242). Else undefined, and the text has the language of the page.
  */
-export function originalLang(campaign: { original_locale?: Locale | null; translated?: boolean }, page: Locale) {
-  const original = campaign.original_locale;
-  return original && original !== page && !campaign.translated ? original : undefined;
+export function originalLang(text: TextSource, page: Locale) {
+  const original = text.original_locale;
+  return original && original !== page && !text.translated ? original : undefined;
 }

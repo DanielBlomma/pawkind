@@ -1,3 +1,4 @@
+import type { Locale } from "../../i18n/routing";
 import type { ApiCampaign } from "../apiCampaignView";
 import type { CardCampaign } from "../publicCampaign";
 
@@ -11,6 +12,10 @@ export interface Person {
   photo: string | null;
   consent: boolean;
   demo: boolean;
+  /** The language of the role and the text, or null when it is not known (B-148). The name is never translated. */
+  locale: Locale | null;
+  /** The automatic translation to the other language, or null when there is no good one. */
+  translation: { role: string; text: string } | null;
 }
 
 /** The page of one shelter (ShelterPage of the API). The public page has only the persons with consent. */
@@ -20,6 +25,9 @@ export interface ShelterPageData {
   place: string | null;
   photo: string | null;
   about: string | null;
+  /** The language and the automatic translation of the about text, as for a person (B-148). */
+  about_locale: Locale | null;
+  about_translation: string | null;
   team: Person[];
   campaigns: ApiCampaign<CardCampaign>[];
 }
