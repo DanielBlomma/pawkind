@@ -17,12 +17,12 @@ test("without published updates, the page shows only the fixture updates", () =>
   expect(texts()).toEqual(["Fixture update"]);
 });
 
-test("the campaign page shows a demo update only after the demo moderator publishes it, also when it is open", () => {
-  const waits = addDemoUpdate({ ...update, text: "Waits" });
-  const refused = addDemoUpdate({ ...update, text: "Refused" });
-  decideDemo("updates", refused.id, { status: "rejected", reason: "No" });
+test("the campaign page shows a demo update only after the demo moderator publishes it, also when it is open", async () => {
+  const waits = await addDemoUpdate({ ...update, text: "Waits" }, "en");
+  const refused = await addDemoUpdate({ ...update, text: "Refused" }, "en");
+  await decideDemo("updates", refused.id, { status: "rejected", reason: "No", reasonLocale: "en" });
   renderIn("en", <CampaignUpdates campaignId="milo-vaccines" fixture={fixture} />);
   expect(texts()).toEqual(["Fixture update"]);
-  act(() => decideDemo("updates", waits.id, { status: "published" }));
+  await act(() => decideDemo("updates", waits.id, { status: "published" }));
   expect(texts()).toEqual(["Waits", "Fixture update"]);
 });

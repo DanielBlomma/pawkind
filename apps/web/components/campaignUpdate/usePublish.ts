@@ -8,10 +8,7 @@ import { publishOwnUpdate } from "../../lib/ownUpdateActions";
 import { useDashboard } from "../DashboardContext";
 import { sendDemoUpdate, type Failure } from "./sendDemoUpdate";
 
-/**
- * An approved own shelter publishes the update in the API (B-32), then its campaign page opens. The demo sends it to
- * the demo moderator, then the dashboard opens. A double click sends once.
- */
+/** An own shelter publishes in the API (B-32), then the campaign opens; the demo sends to the demo moderator. */
 export function usePublish() {
   const router = useRouter();
   const { api, shelterId, href } = useDashboard();
@@ -34,7 +31,7 @@ export function usePublish() {
     publishing.current = true;
     setPublishingNow(true);
     setFailed(null); // A new alert for each failure (B-33).
-    if (!api) return done(sendDemoUpdate(update), href);
+    if (!api) return void sendDemoUpdate(update, locale).then((failure) => done(failure, href));
     // A failed request of the server action (no network) also shows the error.
     const page = `/campaigns/${update.campaignId}#updates`;
     void publishOwnUpdate(shelterId, update.campaignId, locale, update.text).then(

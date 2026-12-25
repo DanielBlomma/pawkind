@@ -6,6 +6,7 @@ import type { Locale } from "../../i18n/routing";
 import { isDemo } from "../../lib/dashboardScope";
 import { formatDate } from "../../lib/date";
 import { useDemoStore } from "../../lib/demo/useDemoStore";
+import { otherLang } from "../../lib/otherLang";
 import { useDashboard } from "../DashboardContext";
 import { DemoStatusText } from "./DemoStatusText";
 
@@ -23,8 +24,10 @@ export function DemoCardUpdates({ id }: { id: string }) {
         {updates.map((update) => (
           <li key={update.id}>
             <time dateTime={update.date}>{formatDate(update.date, locale)}</time>
-            <p className="campaign-update-text">{update.text}</p>
-            <DemoStatusText status={update.status} reason={update.reason} />
+            <p className="campaign-update-text" lang={otherLang(update.locale, locale)}>
+              {update.text}
+            </p>
+            <DemoStatusText status={update.status} item={update} />
           </li>
         ))}
       </ul>

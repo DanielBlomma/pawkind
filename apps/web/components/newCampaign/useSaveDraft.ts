@@ -22,7 +22,7 @@ export function useSaveDraft() {
     setSavingNow(true);
     // A new alert for each failure, so that a screen reader announces a second failure too.
     setFailed(null);
-    const result = dashboard.api ? await saveInApi(draft, dashboard, locale) : keepInTab(draft, dashboard);
+    const result = dashboard.api ? await saveInApi(draft, dashboard, locale) : await keepInTab(draft, dashboard);
     if ("href" in result) return router.push(result.href);
     saving.current = false;
     setSavingNow(false);

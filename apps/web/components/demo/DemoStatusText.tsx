@@ -1,18 +1,24 @@
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 
-import type { DemoStatus } from "../../lib/demo/demoTypes";
+import type { Locale } from "../../i18n/routing";
+import type { DemoStatus, Review } from "../../lib/demo/demoTypes";
+import { otherLang } from "../../lib/otherLang";
 
-/** The message key of each demo status (Shelter.status and Shelter.statusHint). */
-const statusKey = { draft: "draft", waiting: "waiting", published: "published", rejected: "rejected" } as const;
+type Props = { status: DemoStatus; item: Partial<Review> };
 
 /** The status of a demo item as text, never by colour alone (#2126), and the reason of the moderator when rejected. */
-export function DemoStatusText({ status, reason }: { status: DemoStatus; reason?: string }) {
+export function DemoStatusText({ status, item }: Props) {
   const t = useTranslations("Shelter");
+  const page = useLocale() as Locale;
   return (
     <>
-      <p className="shelter-status">{t(`status.${statusKey[status]}`)}</p>
-      <p>{t(`statusHint.${statusKey[status]}`)}</p>
-      {status === "rejected" && reason ? <p className="demo-reason">{t("rejectedReason", { reason })}</p> : null}
+      <p className="shelter-status">{t(`status.${status}`)}</p>
+      <p>{t(`statusHint.${status}`)}</p>
+      {status === "rejected" && item.reason ? (
+        <p className="demo-reason">
+          {t("reasonLabel")} <span lang={otherLang(item.reasonLocale, page)}>{item.reason}</span>
+        </p>
+      ) : null}
     </>
   );
 }

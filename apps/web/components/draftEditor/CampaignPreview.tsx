@@ -1,14 +1,16 @@
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 
+import type { Locale } from "../../i18n/routing";
 import type { DraftParts } from "../../lib/draftParts";
+import { otherLang } from "../../lib/otherLang";
 import type { EditorCampaign } from "../../lib/ownCampaignMap";
 
 /** The campaign as the campaign page shows it: the photo (when the campaign has one), the title, the story and the need. The text is never HTML. */
 export function CampaignPreview({ campaign, parts }: { campaign: EditorCampaign; parts: DraftParts }) {
   const t = useTranslations("NewCampaign");
   return (
-    <article className="pk-card draft-preview">
+    <article className="pk-card draft-preview" lang={otherLang(campaign.locale, useLocale() as Locale)}>
       {/* A campaign of the API without a photo (B-23) shows none; the send asks for it (B-66). */}
       {campaign.photo && (
         <Image

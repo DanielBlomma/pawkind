@@ -5,7 +5,7 @@ vi.mock("next/navigation", async (original) => ({ ...(await original<object>()),
 vi.mock("../../lib/photoDataUrl", () => ({ photoDataUrl: mocks.read }));
 vi.mock("../../lib/photoHash", () => ({ photoSha256: async () => "hash" }));
 
-import { act, fireEvent, screen } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import { expect, test } from "vitest";
 
 import { localDate } from "../../lib/receipts";
@@ -23,6 +23,7 @@ test("Send to the moderator keeps one waiting update and opens the dashboard, al
     button(t.send).click();
     button(t.send).click();
   });
+  await waitFor(() => expect(mocks.push).toHaveBeenCalled());
   expect(stored()).toHaveLength(1);
   expect(stored()[0]).toMatchObject({ campaignId: "milo-vaccines", text: "Milo is well.", date: localDate(new Date()), status: "waiting" });
   expect(stored()[0].photo).toBeUndefined();
@@ -38,9 +39,9 @@ test("a failed save shows an alert, and a second click sends", async () => {
     throw new DOMException("full", "QuotaExceededError");
   });
   fireEvent.click(button(t.send));
-  expect(screen.getByRole("alert").textContent).toContain(t.publishError);
+  expect((await screen.findByRole("alert")).textContent).toContain(t.publishError);
   expect(mocks.push).not.toHaveBeenCalled();
   fireEvent.click(button(t.send));
   setItem.mockRestore();
-  expect(stored()).toHaveLength(1);
+  await waitFor(() => expect(stored()).toHaveLength(1));
 });

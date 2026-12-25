@@ -313,6 +313,7 @@
     "rejected": "Status: Ditolak",
     "rejectedText": "Pasukan PawKind telah menolak pusat perlindungan anda. Anda tidak boleh menerbitkan kempen.",
     "rejectedReason": "Sebab: {reason}",
+    "reasonLabel": "Sebab:",
     "campaignsError": "Maaf, kami tidak dapat menunjukkan kempen anda sekarang.",
     "editPage": "Sunting halaman awam anda",
     "reset": "Set semula demo",

@@ -5,7 +5,7 @@ vi.mock("next/navigation", async (original) => ({ ...(await original<object>()),
 vi.mock("../../lib/photoDataUrl", () => ({ photoDataUrl: mocks.read }));
 vi.mock("../../lib/photoHash", () => ({ photoSha256: async () => "hash" }));
 
-import { act } from "@testing-library/react";
+import { act, waitFor } from "@testing-library/react";
 import { expect, test } from "vitest";
 
 import { NewCampaignForm } from "../../components/newCampaign/NewCampaignForm";
@@ -28,6 +28,7 @@ test("two fast submits of Save make one Draft, and Save is disabled after the fi
     submit(form);
     submit(form);
   });
+  await waitFor(() => expect(mocks.push).toHaveBeenCalled());
   expect(stored()).toBe(1);
   expect(mocks.push).toHaveBeenCalledTimes(1);
   expect(button(t.save).disabled).toBe(true);

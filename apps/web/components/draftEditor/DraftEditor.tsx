@@ -34,7 +34,7 @@ export function DraftEditor({ campaign, own }: Props) {
         {preview ? t("previewTitle") : t("editTitle")}
       </h1>
       {sync.error && <OwnErrorMessage error={sync.error} missing={sync.missing} />}
-      {!preview && <EditNotes source={source} reason={campaign.reason} />}
+      {!preview && <EditNotes source={source} campaign={campaign} />}
       {preview ? (
         <PreviewView campaign={shown} parts={edit.parts} onBack={back} own={send} />
       ) : (

@@ -7,7 +7,7 @@ vi.mock("../../lib/photoHash", () => ({ photoSha256: async () => "hash" }));
 vi.mock("../../lib/ownCampaignActions", () => ({ createOwnCampaign: mocks.own, saveOwnRevision: mocks.own }));
 vi.mock("../../lib/ownUpdateActions", () => ({ publishOwnUpdate: mocks.own }));
 
-import { cleanup, fireEvent } from "@testing-library/react";
+import { cleanup, fireEvent, waitFor } from "@testing-library/react";
 import { expect, test } from "vitest";
 
 import { NewCampaignForm } from "../../components/newCampaign/NewCampaignForm";
@@ -25,10 +25,12 @@ test("the demo campaign and the demo update never go to the API or a server acti
   renderIn("en", <NewCampaignForm />);
   await fillToReview(messages.en.NewCampaign);
   fireEvent.click(button(messages.en.NewCampaign.save));
+  await waitFor(() => expect(mocks.push).toHaveBeenCalledTimes(1));
   cleanup();
   renderForm("en");
   await toPreview("en", "Milo is well.");
   fireEvent.click(button(messages.en.Update.send));
+  await waitFor(() => expect(mocks.push).toHaveBeenCalledTimes(2));
   expect([demoCampaigns().length, demoUpdates().length]).toEqual([1, 1]);
   expect(fetch.mock.calls.map(([url]) => String(url))).toEqual(["/api/species/suggestion"]);
   expect(mocks.own).not.toHaveBeenCalled();

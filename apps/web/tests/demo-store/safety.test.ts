@@ -11,21 +11,22 @@ afterEach(() => vi.restoreAllMocks());
 const parts = { title: "Help Bobby", story: "Bobby is a dog.", need: "Surgery" };
 const update = { campaignId: "milo-vaccines", date: "2026-12-17", text: "Milo is well." };
 
-test("a storage that is full or blocked throws and keeps the data as it was", () => {
-  const saved = addDemoCampaign(bobby);
+test("a storage that is full or blocked rejects and keeps the data as it was", async () => {
+  const saved = await addDemoCampaign(bobby);
   vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
     throw new DOMException("full", "QuotaExceededError");
   });
-  expect(() => sendDemoCampaign(saved.id, parts)).toThrow();
+  await expect(sendDemoCampaign(saved.id, parts, "en")).rejects.toThrow();
   expect(readDemo().campaigns).toEqual([saved]);
 });
 
-test("the demo store never calls the API or the network", () => {
+test("the demo store never calls the API or the network", async () => {
   const fetch = vi.spyOn(globalThis, "fetch");
-  const campaign = addDemoCampaign(bobby);
-  sendDemoCampaign(campaign.id, parts);
-  decideDemo("campaigns", campaign.id, { status: "published" });
-  decideDemo("updates", addDemoUpdate(update).id, { status: "rejected", reason: "No" });
-  resetDemo();
+  const campaign = await addDemoCampaign(bobby);
+  await sendDemoCampaign(campaign.id, parts, "en");
+  await decideDemo("campaigns", campaign.id, { status: "published" });
+  const sent = await addDemoUpdate(update, "en");
+  await decideDemo("updates", sent.id, { status: "rejected", reason: "No", reasonLocale: "en" });
+  await resetDemo();
   expect(fetch).not.toHaveBeenCalled();
 });

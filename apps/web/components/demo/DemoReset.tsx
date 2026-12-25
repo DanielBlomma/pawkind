@@ -13,12 +13,10 @@ export function DemoReset() {
   const hydrated = useHydrated();
   const [message, setMessage] = useState<"resetDone" | "resetError" | null>(null);
   function reset() {
-    try {
-      resetDemo();
-      setMessage("resetDone");
-    } catch {
-      setMessage("resetError");
-    }
+    resetDemo().then(
+      () => setMessage("resetDone"),
+      () => setMessage("resetError"),
+    );
   }
   return (
     <div className="demo-reset">

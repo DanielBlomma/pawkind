@@ -1,6 +1,8 @@
+import { useLocale } from "next-intl";
 import { useRef, useState } from "react";
 
 import { useRouter } from "../../i18n/navigation";
+import type { Locale } from "../../i18n/routing";
 import { sendDemoCampaign } from "../../lib/demo/demoCampaigns";
 import type { DraftParts } from "../../lib/draftParts";
 import { useDashboard } from "../DashboardContext";
@@ -12,6 +14,7 @@ import { useDashboard } from "../DashboardContext";
 export function useSendDraft(id: string, parts: DraftParts) {
   const router = useRouter();
   const dashboard = useDashboard();
+  const locale = useLocale() as Locale;
   // A ref, because two fast clicks come before React renders again. It stays set until the dashboard opens.
   const sending = useRef(false);
   const [sendingNow, setSendingNow] = useState(false);
@@ -21,16 +24,15 @@ export function useSendDraft(id: string, parts: DraftParts) {
     if (sending.current) return;
     sending.current = true;
     setSendingNow(true);
-    try {
-      sendDemoCampaign(id, parts);
-    } catch {
-      // Nothing is kept, so the shelter can try again.
-      sending.current = false;
-      setSendingNow(false);
-      setFailed(true);
-      return;
-    }
-    router.push(dashboard.href);
+    // The dashboard opens only after the store keeps the campaign. On an error, nothing is kept: the shelter can try again.
+    sendDemoCampaign(id, parts, locale).then(
+      () => router.push(dashboard.href),
+      () => {
+        sending.current = false;
+        setSendingNow(false);
+        setFailed(true);
+      },
+    );
   }
 
   return { send, sendingNow, failed };

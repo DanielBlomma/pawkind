@@ -4,7 +4,7 @@ const mocks = vi.hoisted(() => ({ push: vi.fn(), read: vi.fn<(file: File) => Pro
 vi.mock("next/navigation", async (original) => ({ ...(await original<object>()), useRouter: () => mocks }));
 vi.mock("../../lib/photoDataUrl", () => ({ photoDataUrl: mocks.read }));
 vi.mock("../../lib/photoHash", () => ({ photoSha256: async () => "hash" }));
-import { fireEvent, screen } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { expect, test } from "vitest";
 
 import { NewCampaignForm } from "../../components/newCampaign/NewCampaignForm";
@@ -29,5 +29,5 @@ test.each(["en", "ms"] as const)("in %s, one click changes the suggested type, a
   await fillFacts(t);
   fireEvent.click(button(t.continue));
   fireEvent.click(button(t.save));
-  expect(demoCampaigns()[0].species).toBe("dog");
+  await waitFor(() => expect(demoCampaigns()[0]?.species).toBe("dog"));
 });

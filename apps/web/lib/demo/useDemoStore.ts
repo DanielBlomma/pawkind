@@ -1,7 +1,9 @@
 import { useMemo, useSyncExternalStore } from "react";
 
-import { readDemoText, subscribeDemo } from "./demoStore";
-import { parseDemo, type DemoData } from "./demoTypes";
+import { readDemoText } from "./demoStore";
+import { subscribeDemo } from "./demoSubscribe";
+import { parseDemo } from "./demoParse";
+import type { DemoData } from "./demoTypes";
 
 /**
  * The demo data of this browser. It changes after each change in this tab or another tab. The server has no

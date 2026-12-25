@@ -10,9 +10,9 @@ afterEach(() => {
   localStorage.clear();
 });
 
-test.each(["en", "ms"] as const)("in %s, the dashboard shows a new campaign with the status Draft as text", (locale) => {
+test.each(["en", "ms"] as const)("in %s, the dashboard shows a new campaign with the status Draft as text", async (locale) => {
   const t = messages[locale];
-  addDemoCampaign({ animalName: "Bobby", species: "dog", age: "", careNeed: "Food", target: 50, evidenceName: "a.pdf", photo: photoUrl });
+  await addDemoCampaign({ animalName: "Bobby", species: "dog", age: "", careNeed: "Food", target: 50, evidenceName: "a.pdf", photo: photoUrl });
   renderIn(locale, <ul>{<NewCampaignCards />}</ul>);
   const card = screen.getByRole("listitem");
   expect(within(card).getByRole("heading", { level: 3 }).textContent).toBe(t.NewCampaign.campaignName.replace("{animal}", "Bobby"));

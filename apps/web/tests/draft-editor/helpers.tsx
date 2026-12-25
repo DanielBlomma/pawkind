@@ -1,8 +1,8 @@
 import { screen } from "@testing-library/react";
 
 import { DraftEditorPage } from "../../components/draftEditor/DraftEditorPage";
-import { addDemoCampaign } from "../../lib/demo/demoCampaigns";
 import type { NewCampaign } from "../../lib/newCampaignStore";
+import { seedDemoCampaign } from "../helpers/demoStore";
 import { messages, renderIn } from "../new-campaign/helpers";
 
 export { messages };
@@ -21,7 +21,7 @@ export const bobby: Omit<NewCampaign, "id"> = {
 
 /** Saves a Draft in the demo store and opens its editor. */
 export function openEditor(locale: "en" | "ms", facts: Omit<NewCampaign, "id"> = bobby) {
-  const saved = addDemoCampaign(facts);
+  const saved = seedDemoCampaign(facts);
   renderIn(locale, <DraftEditorPage id={saved.id} />);
   return saved;
 }

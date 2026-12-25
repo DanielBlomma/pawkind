@@ -1,8 +1,9 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useMemo } from "react";
 
+import type { Locale } from "../i18n/routing";
 import { useDemoStore } from "../lib/demo/useDemoStore";
 import { updateList, type ShownUpdate } from "../lib/updateList";
 import { UpdateItem } from "./UpdateItem";
@@ -12,10 +13,11 @@ export function CampaignUpdates({ campaignId, fixture }: { campaignId: string; f
   const t = useTranslations("Campaign");
   // The server has no localStorage, so it renders only the fixture updates. The browser then adds the others.
   const demo = useDemoStore();
+  const page = useLocale() as Locale;
   const updates = useMemo(() => {
     const published = demo?.updates.filter((update) => update.status === "published") ?? [];
-    return updateList(fixture, published, campaignId);
-  }, [fixture, demo, campaignId]);
+    return updateList(fixture, published, campaignId, page);
+  }, [fixture, demo, campaignId, page]);
   return (
     <div className="pk-card">
       <h2 id="updates">{t("updatesTitle")}</h2>

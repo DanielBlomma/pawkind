@@ -5,7 +5,7 @@ vi.mock("next/navigation", async (original) => ({ ...(await original<object>()),
 vi.mock("../../lib/photoDataUrl", () => ({ photoDataUrl: mocks.read }));
 vi.mock("../../lib/photoHash", () => ({ photoSha256: async () => "hash" }));
 
-import { fireEvent, screen } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { expect, test } from "vitest";
 
 import { NewCampaignForm } from "../../components/newCampaign/NewCampaignForm";
@@ -26,11 +26,12 @@ test("a second Save after a failed save works and makes one Draft", async () => 
   };
   const setItem = vi.spyOn(Storage.prototype, "setItem").mockImplementationOnce(full);
   fireEvent.click(button(t.save));
-  expect(screen.getByRole("alert").textContent).toContain(t.saveError);
+  expect((await screen.findByRole("alert")).textContent).toContain(t.saveError);
   expect(mocks.push).not.toHaveBeenCalled();
   expect(button(t.save).disabled).toBe(false);
   fireEvent.click(button(t.save));
   setItem.mockRestore();
+  await waitFor(() => expect(mocks.push).toHaveBeenCalled());
   expect(stored()).toBe(1);
   expect(mocks.push).toHaveBeenCalledTimes(1);
 });

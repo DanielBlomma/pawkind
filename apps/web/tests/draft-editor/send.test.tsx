@@ -3,7 +3,7 @@ import { vi } from "vitest";
 const mocks = vi.hoisted(() => ({ push: vi.fn() }));
 vi.mock("next/navigation", async (original) => ({ ...(await original<object>()), useRouter: () => mocks }));
 
-import { cleanup, fireEvent, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test } from "vitest";
 
 import { demoCampaigns } from "../helpers/demoStore";
@@ -15,7 +15,7 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
-test.each(["en", "ms"] as const)("in %s, the shelter edits each part, sees the preview, then sends it to the moderator", (locale) => {
+test.each(["en", "ms"] as const)("in %s, the shelter edits each part, sees the preview, then sends it to the moderator", async (locale) => {
   const t = messages[locale].DraftEditor;
   const saved = openEditor(locale);
   fireEvent.change(area(t.parts.title), { target: { value: "A new leg for Bobby" } });
@@ -32,8 +32,8 @@ test.each(["en", "ms"] as const)("in %s, the shelter edits each part, sees the p
   fireEvent.click(send);
   fireEvent.click(send);
   const parts = { title: "A new leg for Bobby", story: "Bobby likes walks.", need: "The vet bill." };
-  expect(demoCampaigns()).toEqual([{ ...saved, status: "waiting", parts }]);
-  expect(mocks.push).toHaveBeenCalledTimes(1);
+  await waitFor(() => expect(mocks.push).toHaveBeenCalledTimes(1));
+  expect(demoCampaigns()).toEqual([{ ...saved, status: "waiting", locale, parts }]);
   expect(mocks.push).toHaveBeenCalledWith(`/${locale}/shelters/demo`);
   // The page shows the sent campaign with its status until the dashboard opens.
   expect(screen.getByRole("status").textContent).toContain(messages[locale].Shelter.status.waiting);

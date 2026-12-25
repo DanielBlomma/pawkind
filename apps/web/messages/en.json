@@ -313,6 +313,7 @@
     "rejected": "Status: Rejected",
     "rejectedText": "The PawKind team rejected your shelter. You cannot publish campaigns.",
     "rejectedReason": "Reason: {reason}",
+    "reasonLabel": "Reason:",
     "campaignsError": "Sorry, we cannot show your campaigns now.",
     "editPage": "Edit your public page",
     "reset": "Reset demo",

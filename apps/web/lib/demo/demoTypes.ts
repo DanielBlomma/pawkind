@@ -1,15 +1,18 @@
+import type { Locale } from "../../i18n/routing";
+import type { StoredUpdate } from "../campaignUpdates";
 import type { DraftParts } from "../draftParts";
-import { isStoredUpdate, type StoredUpdate } from "../campaignUpdates";
-import { isNewCampaign, type NewCampaign } from "../newCampaignStore";
+import type { NewCampaign } from "../newCampaignStore";
 
 /** The status of a demo item: the shelter sends a draft, then the demo moderator publishes or rejects it. */
 export const demoStatuses = ["draft", "waiting", "published", "rejected"] as const;
 export type DemoStatus = (typeof demoStatuses)[number];
 
-/** reason: the text of the demo moderator for a rejected item. */
-interface Review {
+/** locale: the language of the sent text. reason and reasonLocale: why the demo moderator rejected it, and its language. */
+export interface Review {
   status: DemoStatus;
+  locale?: Locale;
   reason?: string;
+  reasonLocale?: Locale;
 }
 
 /** parts: the text that the shelter sent. */
@@ -23,26 +26,3 @@ export interface DemoData {
 }
 
 export type DemoKind = keyof DemoData;
-
-function isReview(value: unknown): boolean {
-  const item = value as Review;
-  const reason = item.reason === undefined || typeof item.reason === "string";
-  return demoStatuses.includes(item.status) && reason;
-}
-
-const isDemoCampaign = (value: unknown): value is DemoCampaign => isNewCampaign(value) && isReview(value);
-const isDemoUpdate = (value: unknown): value is DemoUpdate => isStoredUpdate(value) && isReview(value);
-
-const listOf = <T>(value: unknown, check: (item: unknown) => item is T): T[] =>
-  Array.isArray(value) ? value.filter(check) : [];
-
-/** The demo data of the stored text. Text that is not demo data gives empty lists. */
-export function parseDemo(text: string | null | undefined): DemoData {
-  if (!text) return { campaigns: [], updates: [] };
-  try {
-    const value = JSON.parse(text) as Partial<DemoData> | null;
-    return { campaigns: listOf(value?.campaigns, isDemoCampaign), updates: listOf(value?.updates, isDemoUpdate) };
-  } catch {
-    return { campaigns: [], updates: [] };
-  }
-}
