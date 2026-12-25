@@ -11,13 +11,14 @@ import { expectHeroPhoto, openAt } from "./shelterPage";
 // B-174 edge cases: a reset with no upload, two resets in sequence, and a photo row of a web file (B-26).
 test("K1 edge: two resets with no upload keep each seed shelter photo", async ({ page, request, baseURL }) => {
   for (const item of fixtures.shelters) expect((await apiPage(request, item.slug)).photo).toBe(item.photo);
-  reset();
-  reset();
-  for (const item of fixtures.shelters) {
-    expect((await apiPage(request, item.slug)).photo).toBe(item.photo);
-    expect((await request.get(`${baseURL}${item.photo}`)).status()).toBe(200);
-    expect(await openAt(page, `/ms/shelter/${item.slug}`, 390, 844)).toEqual([]);
-    await expectHeroPhoto(page, item.photo);
+  for (const round of [1, 2]) {
+    reset();
+    for (const item of fixtures.shelters) {
+      expect((await apiPage(request, item.slug)).photo, `reset ${round}`).toBe(item.photo);
+      expect((await request.get(`${baseURL}${item.photo}`)).status(), `reset ${round}`).toBe(200);
+      expect(await openAt(page, `/ms/shelter/${item.slug}`, 390, 844)).toEqual([]);
+      await expectHeroPhoto(page, item.photo);
+    }
   }
 });
 
