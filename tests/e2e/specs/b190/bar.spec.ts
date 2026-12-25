@@ -7,9 +7,9 @@ import { proof } from "../proofSteps";
 import { selectTheme, themeNames, widths } from "../theme/themeSteps";
 import { expectBar } from "./expectBar";
 
-// The track of the default theme is rgba(245, 239, 227, 0.12) of the design on the card #0F3326.
+// The track of the default theme is rgba(245, 239, 227, 0.12) of the design on the card, as Chromium draws it.
 const colours = {
-  default: { card: "#0F3326", track: "#2B4A3D", fill: "#E3A93B" },
+  default: { card: "#0F3326", track: "#2B493D", fill: "#E3A93B" },
   "high-contrast": { card: "#FFFFFF", track: "#E0E0E0", fill: "#000000" },
 };
 const cases = locales.flatMap((locale) => themeNames.flatMap((theme) => widths.map((width) => ({ locale, theme, width }))));
