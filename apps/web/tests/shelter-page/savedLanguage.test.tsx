@@ -1,8 +1,9 @@
-import { act, cleanup, fireEvent, screen } from "@testing-library/react";
+import { cleanup, fireEvent, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test } from "vitest";
 
 import { ShelterEditor } from "../../components/shelterPage/ShelterEditor";
-import { field, messages, renderIn } from "../new-campaign/helpers";
+import { messages, renderIn } from "../new-campaign/helpers";
+import { lang, write } from "./editing";
 import { pageIn } from "./shelter";
 
 beforeEach(() => sessionStorage.clear());
@@ -10,13 +11,6 @@ afterEach(cleanup);
 
 const t = messages;
 const open = (page: "en" | "ms") => (cleanup(), renderIn(page, <ShelterEditor initial={pageIn("en", false)} views={[]} demo />));
-const lang = (label: string) => field(label).getAttribute("lang");
-async function write(label: string, value: string) {
-  fireEvent.change(field(label), { target: { value } });
-  await act(async () => {
-    fireEvent.blur(field(label));
-  });
-}
 
 test("the demo about text keeps its language, and a new text after an empty one gets the page language", async () => {
   open("ms");

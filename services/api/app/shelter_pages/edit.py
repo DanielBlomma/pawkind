@@ -57,7 +57,7 @@ def set_about(
             job = translations.start(session, found.id, None, locale, {"about": body.about})
         found.about, found.about_translation, found.about_job = body.about or None, None, job
         found.about_locale = locale
-    result = AboutOut(about=found.about)
+    result = AboutOut(about=found.about, about_locale=found.about_locale)
     session.commit()
     translations.wait_for(session, job)
     return result

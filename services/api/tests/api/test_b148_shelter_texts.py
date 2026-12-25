@@ -111,7 +111,9 @@ def test_the_page_gives_a_good_translation_until_the_next_change(
     assert (len(jobs(engine)), found["about_locale"]) == (1, "ms")
     assert found["about_translation"] == "We feed street cats."
     # An edit keeps the saved language, the same as a campaign edit (B-66).
-    member.put(page(end="/about"), json={"about": "Kami beri makan kucing.", "locale": "en"})
+    edit = {"about": "Kami beri makan kucing.", "locale": "en"}
+    saved = member.put(page(end="/about"), json=edit).json()
+    assert saved == {"about": "Kami beri makan kucing.", "about_locale": "ms"}
     found = client.get(PUBLIC).json()
     assert (found["about_locale"], found["about_translation"]) == ("ms", None)
     newest = jobs(engine)[1]

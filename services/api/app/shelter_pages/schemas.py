@@ -59,6 +59,7 @@ class AboutIn(Strict):
 
 class AboutOut(Strict):
     about: str | None
+    about_locale: Locale | None  # The language of the saved text. None without a text.
 
 
 class PhotoOut(Strict):

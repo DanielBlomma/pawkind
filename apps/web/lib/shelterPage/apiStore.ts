@@ -8,10 +8,7 @@ export function apiStore(shelter: string, locale: string): PageStore {
   const page = `/api/shelters/${id}/page`;
   const person = (key: string) => `${page}/team/${encodeURIComponent(key)}`;
   return {
-    about: async (text) => {
-      const result = await call<{ about: string | null }>("PUT", `${page}/about`, { json: { about: text, locale } });
-      return "ok" in result ? { ok: result.ok.about } : result;
-    },
+    about: (text) => call("PUT", `${page}/about`, { json: { about: text, locale } }),
     place: async (place) => {
       const result = await call("PUT", `/api/shelters/${id}/place`, { json: { place } });
       return "ok" in result ? { ok: place } : result;

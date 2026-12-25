@@ -29,11 +29,14 @@ def test_a_member_sets_and_removes_the_about_text(client: TestClient, engine: En
 
     assert result(member.put(page(end="/about"), json={"about": text, "locale": "en"})) == (
         200,
-        {"about": "a" * 1000},
+        {"about": "a" * 1000, "about_locale": "en"},
     )
     assert client.get(f"/shelter-pages/{SHELTER}").json()["about"] == "a" * 1000
     empty = {"about": " ", "locale": "en"}
-    assert result(member.put(page(end="/about"), json=empty)) == (200, {"about": None})
+    assert result(member.put(page(end="/about"), json=empty)) == (
+        200,
+        {"about": None, "about_locale": None},
+    )
     assert client.get(f"/shelter-pages/{SHELTER}").json()["about"] is None
 
 
