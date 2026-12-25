@@ -28,7 +28,7 @@ for (const [mode, fallback] of Object.entries(cases) as [Case, string][]) {
       const start = Date.now();
       await save.click();
       // Step 3 also shows the template draft: wait for the editor of the saved draft.
-      await expect(page).toHaveURL(/\/shelters\/drafts\//);
+      await expect(page).toHaveURL(/\/shelters\/drafts\//, { timeout: limitMs });
       await expectTemplate(page);
       const elapsed = Date.now() - start;
       test.info().annotations.push({ type: "template draft ms", description: String(elapsed) });
