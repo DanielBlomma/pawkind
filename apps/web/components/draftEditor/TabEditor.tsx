@@ -8,13 +8,14 @@ import type { EditorProps } from "./CampaignEditor";
 import { EditNotes } from "./EditNotes";
 import { EditorActions } from "./EditorActions";
 import { EditorForm } from "./EditorForm";
+import type { AiText } from "./useAiDraft";
 import { useDraftCopy } from "./useDraftCopy";
 import { useDraftText } from "./useDraftText";
 import { useTabSave } from "./useTabSave";
 
 /**
- * The editor of a campaign in the browser: of the demo store, or of the tab of a shelter that is not approved. Only the
- * demo can send (#3517). The other shelter sees its review status in place of the button (B-62, B-65).
+ * The editor of a campaign in the browser: the demo store, or the tab of a shelter that is not approved. Only the
+ * demo can send (#3517). The other sees its review status.
  */
 export function TabEditor({ campaign, queue, edits, setEdits, errors, showErrors, onBack }: EditorProps) {
   const t = useTranslations("DraftEditor");
@@ -23,10 +24,11 @@ export function TabEditor({ campaign, queue, edits, setEdits, errors, showErrors
   const { auto, send, busy, failed } = useTabSave(campaign, text, queue, Boolean(onBack));
   useDraftCopy({ id: campaign.id, status: auto.status, text, setEdits, isNew: Boolean(onBack) });
   const disabled = !useHydrated() || busy;
+  const ai: AiText = { source: campaign.parts ? "none" : "template" };
   return (
     <>
-      <EditNotes source={campaign.parts ? "none" : "template"} campaign={campaign} />
-      <EditorForm campaign={campaign} text={text} errors={errors} status={auto.status} disabled={disabled}>
+      <EditNotes source={ai.source} campaign={campaign} />
+      <EditorForm campaign={campaign} text={text} ai={ai} errors={errors} status={auto.status} disabled={disabled}>
         {failed && <StatusMessage tone="danger" title={t("sendError")} className="donate-error" />}
         {!canPublish && review && <ReviewStatus review={review} />}
         <EditorActions

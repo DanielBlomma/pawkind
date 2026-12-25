@@ -15,12 +15,12 @@ import { useOwnEditor } from "./useOwnEditor";
 export function OwnEditor(props: EditorProps) {
   const { campaign, errors, showErrors } = props;
   const page = useLocale() as Locale;
-  const { text, auto, source, locked, send, fields } = useOwnEditor(props);
+  const { text, auto, ai, locked, send, fields } = useOwnEditor(props);
   const shown = { ...campaign, photo: fields.photo.shown ?? (fields.id ? undefined : campaign.photo) };
-  const form = { text, errors, status: auto.status, disabled: locked, language: campaign.locale ?? page, place: fields.place };
+  const form = { text, ai, errors, status: auto.status, disabled: locked, language: campaign.locale ?? page, place: fields.place };
   return (
     <>
-      <EditNotes source={source} campaign={campaign} />
+      <EditNotes source={ai.source} campaign={campaign} />
       <EditorForm campaign={shown} {...form}>
         <OwnFields {...fields} />
         <EditorActions parts={text.parts} showErrors={showErrors} auto={auto} onSend={send.send} disabled={fields.disabled} />

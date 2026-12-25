@@ -395,6 +395,8 @@
     "title": "Bantu {animalName}: {careNeed}",
     "story": "{animalName} ialah seekor {species, select, cat {kucing} dog {anjing} other {haiwan}}.",
     "storyAge": "{animalName} ialah seekor {species, select, cat {kucing} dog {anjing} other {haiwan}}. Umur: {age}.",
+    "storyWarm": "Kenali {animalName}, seekor {species, select, cat {kucing} dog {anjing} other {haiwan}}.",
+    "storyWarmAge": "Kenali {animalName}, seekor {species, select, cat {kucing} dog {anjing} other {haiwan}}. Umur: {age}.",
     "need": "Sasaran dana ialah {target}. Wang ini membayar untuk: {careNeed}"
   },
   "DraftEditor": {
@@ -448,6 +450,16 @@
     "photoUploadError": "Kami tidak dapat menyimpan foto anda. Pilih foto itu sekali lagi.",
     "photoUnknown": "Kami tidak dapat menyimpan foto anda.",
     "photoRetry": "Cuba lagi"
+  },
+  "TextSuggestions": {
+    "title": "Cadangan teks",
+    "use": "Gunakan teks ini",
+    "back": "Dapatkan semula teks saya yang terdahulu",
+    "ai": "AI memilih teks ini",
+    "template": "Teks templat",
+    "waiting": "Kami sedang mencari cadangan teks…",
+    "failed": "Kami tidak dapat mendapatkan semua cadangan sekarang. Anda boleh teruskan dengan teks anda.",
+    "announce": "Cadangan teks untuk cerita:"
   },
   "AiDraft": {
     "waiting": {

@@ -29,7 +29,38 @@
   overflow-wrap: anywhere;
 }
 
+/* The text suggestions (B-180): under the story field, and next to it from 48rem. */
+.text-suggestions {
+  margin-block: var(--pk-space-3);
+}
+
+.text-suggestions h3 {
+  margin-block: 0 var(--pk-space-2);
+  font-size: inherit;
+}
+
+.text-suggestions ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.text-suggestions li {
+  margin-block-end: var(--pk-space-3);
+  padding: var(--pk-space-3);
+  border: var(--pk-border-width) solid var(--pk-color-border);
+}
+
+.text-suggestions p {
+  margin-block: 0 var(--pk-space-2);
+  overflow-wrap: anywhere;
+}
+
 @media (min-width: 48rem) {
+  .text-suggestions {
+    margin-block-start: 0;
+  }
+
   .draft-part {
     display: grid;
     grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);

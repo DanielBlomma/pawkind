@@ -395,6 +395,8 @@
     "title": "Help {animalName}: {careNeed}",
     "story": "{animalName} is {species, select, cat {a cat} dog {a dog} other {an animal}}.",
     "storyAge": "{animalName} is {species, select, cat {a cat} dog {a dog} other {an animal}}. Age: {age}.",
+    "storyWarm": "Meet {animalName}, {species, select, cat {a cat} dog {a dog} other {an animal}}.",
+    "storyWarmAge": "Meet {animalName}, {species, select, cat {a cat} dog {a dog} other {an animal}}. Age: {age}.",
     "need": "The funding target is {target}. The money pays for: {careNeed}"
   },
   "DraftEditor": {
@@ -448,6 +450,16 @@
     "photoUploadError": "We could not save your photo. Select the photo again.",
     "photoUnknown": "We could not save your photo.",
     "photoRetry": "Try again"
+  },
+  "TextSuggestions": {
+    "title": "Text suggestions",
+    "use": "Use this text",
+    "back": "Get my earlier text back",
+    "ai": "The AI chose this text",
+    "template": "Template text",
+    "waiting": "We are looking for text suggestions…",
+    "failed": "We cannot get all the suggestions now. You can go on with your text.",
+    "announce": "Text suggestions for the story:"
   },
   "AiDraft": {
     "waiting": {

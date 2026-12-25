@@ -27,8 +27,8 @@ export function useOwnEditor({ campaign, own, queue, edits, setEdits }: EditorPr
   }, [setEdits, showSaved, showApi]);
   const id = api.current?.id;
   useDraftCopy({ id: id ?? campaign.id, status: auto.status, text, setEdits, show, opened: own?.revision.number });
-  const source = useAiDraft(own, show);
+  const ai = useAiDraft(own, show);
   const send = useOwnSend(api, auto.saveNow, show, place);
-  const locked = !useHydrated() || send.busy || source === "waiting";
-  return { text, auto, source, locked, send, fields: { id, send, photo, place, setPlace, disabled: locked || photo.busy } };
+  const locked = !useHydrated() || send.busy || ai.source === "waiting";
+  return { text, auto, ai, locked, send, fields: { id, send, photo, place, setPlace, disabled: locked || photo.busy } };
 }
