@@ -1,22 +1,11 @@
-import { expect, type Page } from "@playwright/test";
+import { expect } from "@playwright/test";
 
-import { locales, texts, type Loc } from "../b12t";
+import { locales, texts } from "../b12t";
 import { proof } from "../b12t-proof";
 import { test } from "../consoleErrors";
 import { readDemo } from "../demoStore";
 import { editor, toStep3 } from "./editor";
-import { typeEachPart } from "./typing";
-
-/** The typed text shows with no request, no new page and no save. */
-async function typesLive(page: Page, locale: Loc) {
-  const before = JSON.stringify(await readDemo(page));
-  const url = page.url();
-  const requests: string[] = [];
-  page.on("request", (request) => requests.push(request.url()));
-  await typeEachPart(page, locale);
-  expect([page.url(), requests]).toEqual([url, []]);
-  expect(JSON.stringify(await readDemo(page))).toBe(before);
-}
+import { typesLive } from "./typing";
 
 for (const width of [1280, 390]) {
   for (const locale of locales) {

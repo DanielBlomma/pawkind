@@ -2,6 +2,7 @@ import { expect, type Page } from "@playwright/test";
 
 import type { Loc } from "../b12t";
 import { expectSeen } from "../b158t/seen";
+import { readDemo } from "../demoStore";
 import { editor } from "./editor";
 
 const words = {
@@ -21,4 +22,15 @@ export async function typeEachPart(page: Page, locale: Loc) {
     await field(part).pressSequentially(text.slice(half.length));
     await expectSeen(preview.getByText(text, { exact: true }));
   }
+}
+
+/** The typed text shows with no request, no new page and no save. */
+export async function typesLive(page: Page, locale: Loc) {
+  const before = JSON.stringify(await readDemo(page));
+  const url = page.url();
+  const requests: string[] = [];
+  page.on("request", (request) => requests.push(request.url()));
+  await typeEachPart(page, locale);
+  expect([page.url(), requests]).toEqual([url, []]);
+  expect(JSON.stringify(await readDemo(page))).toBe(before);
 }

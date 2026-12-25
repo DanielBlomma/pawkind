@@ -18,7 +18,7 @@ resetMocks(mocks);
 afterEach(() => vi.unstubAllGlobals());
 const { NewCampaign: t, DraftEditor: editor, OwnCampaign: own } = messages.en;
 
-test("Send from step 3 makes one campaign and sends its text; a retry makes no second campaign", async () => {
+test("Send from step 3 makes one campaign and sends its text, also after a retry", async () => {
   const calls = browserFetch();
   mocks.publish.mockReset().mockResolvedValueOnce({ error: "unavailable" }).mockResolvedValueOnce({ campaign: made });
   await typeInStep3(mocks.create);
