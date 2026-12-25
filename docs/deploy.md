@@ -350,8 +350,10 @@ root, in the image of `ml/Dockerfile`. `PROJECT_ID` and `GCP_UPLOAD_KEY` come fr
 ```sh
 docker build -t pawkind-ml ml
 docker run --rm -v "$PWD":/w -w /w -e PROJECT_ID -e GCP_UPLOAD_KEY pawkind-ml \
-  bash infra/upload-species-model.sh
+  bash -c 'git config --global --add safe.directory /w && exec bash infra/upload-species-model.sh'
 ```
+
+The `git config` command lets git in the container read the repo, which has a different owner.
 
 The script uses the manifest of the last commit, not a local change of it. It does these checks,
 and stops with a line that starts with `FAIL` when a check fails:
