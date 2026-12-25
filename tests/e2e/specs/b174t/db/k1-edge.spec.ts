@@ -26,10 +26,13 @@ const rows = (slug: string) =>
 
 test("K1 edge: the reset keeps a photo row of a web file (B-26)", async () => {
   const { slug } = makeCampaign("published");
-  const before = rows(slug);
-  expect(before).toHaveLength(1);
-  expect(before[0][1]).toBe("/demo/cat.svg");
-  reset();
-  expect(rows(slug)).toEqual(before);
-  dropCampaign(slug);
+  try {
+    const before = rows(slug);
+    expect(before).toHaveLength(1);
+    expect(before[0][1]).toBe("/demo/cat.svg");
+    reset();
+    expect(rows(slug)).toEqual(before);
+  } finally {
+    dropCampaign(slug);
+  }
 });
