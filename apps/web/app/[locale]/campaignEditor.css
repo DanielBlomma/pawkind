@@ -70,8 +70,20 @@
 }
 
 .draft-preview h2 {
+  margin-block: 0.67em;
   font-size: 2em;
   letter-spacing: -0.03em;
+}
+
+/* The section headings are h3 here and h2 on the campaign page, with the same look. */
+.shelter-page .draft-preview .pk-card h3 {
+  margin-block-end: 0.83em;
+  font-size: 1.5em;
+  line-height: var(--pk-line-height-heading);
+}
+
+.shelter-page .draft-preview .pk-card h3:not(:first-child) {
+  margin-block-start: 0.83em;
 }
 
 @media (max-width: 25rem) {
@@ -79,7 +91,7 @@
     font-size: 1.4em;
   }
 
-  .draft-preview h3 {
+  .shelter-page .draft-preview .pk-card h3 {
     font-size: 1.2em;
   }
 }
