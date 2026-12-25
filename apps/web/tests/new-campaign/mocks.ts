@@ -17,6 +17,7 @@ export function resetMocks(mocks: Mocks) {
     mocks.push.mockClear();
     mocks.read.mockReset().mockResolvedValue(photoUrl);
     sessionStorage.clear();
+    localStorage.clear();
   });
   afterEach(cleanup);
 }

@@ -1,7 +1,6 @@
-import type { DraftParts } from "./draftParts";
 import { storedSpecies, type StoredSpecies } from "./campaignSpecies";
 
-/** A new campaign in the tab (#2302). target is in MYR. photo: a small JPEG data URL. */
+/** A new campaign of the tab of a shelter, or of the demo store. target: MYR. photo: a JPEG data URL. */
 export interface NewCampaign {
   id: string;
   animalName: string;
@@ -13,13 +12,12 @@ export interface NewCampaign {
   evidenceType?: string; // For the API (B-22).
   photo: string;
   photoSha256?: string; // B-33
-  parts?: DraftParts; // The approved text of a published one.
-  status?: "draft" | "published";
 }
 
-export const newCampaignsKey = "pawkind-new-campaigns";
+/** The sessionStorage key of the drafts of an own shelter that waits for review (B-62). */
+export const ownDraftsKey = (shelterId: string) => `pawkind-new-campaigns-${shelterId}`;
 
-function isNewCampaign(value: unknown): value is NewCampaign {
+export function isNewCampaign(value: unknown): value is NewCampaign {
   const item = value as NewCampaign | null;
   if (typeof item !== "object" || item === null) return false;
   const texts = typeof item.id === "string" && typeof item.animalName === "string" && typeof item.photo === "string";
@@ -46,7 +44,7 @@ export function readStoredNewCampaigns(key: string): string | null {
   }
 }
 
-/** Keeps a campaign first in the list of a dashboard (key). It throws when the storage is blocked or full. */
+/** Keeps a campaign first in the list of the tab (key). It throws when the storage is blocked or full. */
 export function saveNewCampaign(campaign: Omit<NewCampaign, "id">, key: string): NewCampaign {
   const saved: NewCampaign = { id: crypto.randomUUID(), ...campaign };
   const list = [saved, ...parseNewCampaigns(sessionStorage.getItem(key))];

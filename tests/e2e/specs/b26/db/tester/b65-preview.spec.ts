@@ -29,7 +29,7 @@ test("b65: a rejected shelter sees the rejected status in the campaign preview, 
     await main.getByRole("button", { name: d.preview }).click();
     await expect(main.getByRole("article")).toBeVisible();
     await snap(page, `b65-${locale}`);
-    await expect(main.getByRole("button", { name: d.approve })).toHaveCount(0);
+    await expect(main.getByRole("button", { name: d.send })).toHaveCount(0);
     await expect(main).not.toContainText(s.waiting);
     await expect(main).not.toContainText(s.waitingText);
     await expect(main.getByRole("alert").filter({ hasText: s.rejected })).toContainText(s.rejectedText);

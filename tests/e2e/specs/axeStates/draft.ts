@@ -17,14 +17,14 @@ export const draftStates: State[] = [
     },
   },
   {
-    name: "the preview of the draft when the browser refuses the publish",
+    name: "the preview of the draft when the browser refuses the send",
     path,
     act: async (page, t) => {
       await page.getByRole("button", { name: t.DraftEditor.preview }).click();
       await expect(page.locator("main h1")).toHaveText(t.DraftEditor.previewTitle);
       await blockStorage(page);
-      await page.getByRole("button", { name: t.DraftEditor.approve }).click();
-      await expect(page.getByText(t.DraftEditor.publishError)).toBeVisible();
+      await page.getByRole("button", { name: t.DraftEditor.send }).click();
+      await expect(page.getByText(t.DraftEditor.sendError)).toBeVisible();
     },
   },
 ];

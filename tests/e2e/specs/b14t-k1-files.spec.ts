@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 import { locales, main, milo, noConsoleErrors, publish, stored, texts, toPreview, updateWith } from "./b14t";
+import { sendUpdate } from "./b14u-send";
 
 // B-14 K1: a file that is not a photo, or a broken photo, gives an error. The update then has no photo and no broken image.
 const files = [
@@ -29,11 +30,10 @@ for (const locale of locales) {
     check();
   });
 
-  test(`${locale}: a double click on Approve and publish publishes one update`, async ({ page }) => {
+  test(`${locale}: a double click on Send to the moderator sends one update`, async ({ page }) => {
     const text = `One click (${locale})`;
     await toPreview(page, locale, text);
-    await main(page).getByRole("button", { name: texts[locale].Update.publish }).dblclick();
-    await expect(page).toHaveURL(/#updates$/);
+    await sendUpdate(page, locale, (button) => button.dblclick());
     await expect(updateWith(page, text)).toHaveCount(1);
     expect(JSON.parse((await stored(page))!)).toHaveLength(1);
   });

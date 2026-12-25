@@ -2,28 +2,26 @@
 
 import { useMemo, useSyncExternalStore } from "react";
 
-import { parseNewCampaigns, readStoredNewCampaigns } from "../../lib/newCampaignStore";
+import { isDemo } from "../../lib/dashboardScope";
+import { ownDraftsKey, parseNewCampaigns, readStoredNewCampaigns } from "../../lib/newCampaignStore";
 import { useDashboard } from "../DashboardContext";
+import { DemoDraftPage } from "../demo/DemoDraftPage";
 import { DraftEditor } from "./DraftEditor";
 import { DraftNotFound } from "./DraftNotFound";
-import { PublishedView } from "./PublishedView";
 
-// The new campaigns change only by an action on this page, which then opens the dashboard. So the page does not listen.
+// The tab drafts change only by an action on this page, which then opens the dashboard. So the page does not listen.
 const subscribe = () => () => {};
 
-/**
- * Screen 6: the editor of a new campaign of this tab. The server has no sessionStorage, so it renders nothing, and no
- * control exists before the page scripts run. A published campaign shows only its preview.
- */
+/** A draft of the tab of an own shelter (#2302). The server has no sessionStorage, so it renders nothing. */
+function TabDraftPage({ id, shelterId }: { id: string; shelterId: string }) {
+  const stored = useSyncExternalStore(subscribe, () => readStoredNewCampaigns(ownDraftsKey(shelterId)), () => undefined);
+  const campaign = useMemo(() => parseNewCampaigns(stored).find((item) => item.id === id), [stored, id]);
+  if (stored === undefined) return null;
+  return campaign ? <DraftEditor campaign={campaign} /> : <DraftNotFound />;
+}
+
+/** Screen 6: the editor of a new campaign of the browser, or its preview. No control exists before the scripts run. */
 export function DraftEditorPage({ id }: { id: string }) {
-  const { draftsKey } = useDashboard();
-  const stored = useSyncExternalStore(subscribe, () => readStoredNewCampaigns(draftsKey), () => undefined);
-  const campaign = useMemo(
-    () => (stored === undefined ? undefined : (parseNewCampaigns(stored).find((item) => item.id === id) ?? null)),
-    [stored, id],
-  );
-  if (campaign === undefined) return null;
-  if (campaign === null) return <DraftNotFound />;
-  if (campaign.status === "published" && campaign.parts) return <PublishedView campaign={campaign} parts={campaign.parts} />;
-  return <DraftEditor campaign={campaign} />;
+  const dashboard = useDashboard();
+  return isDemo(dashboard) ? <DemoDraftPage id={id} /> : <TabDraftPage id={id} shelterId={dashboard.shelterId} />;
 }

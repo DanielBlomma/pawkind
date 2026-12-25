@@ -20,7 +20,7 @@ test("a waiting shelter and no login: no save and no publish", async ({ page, co
   await main.getByRole("link", { name: t.DraftEditor.editLink }).click();
   await main.getByRole("button", { name: t.DraftEditor.preview }).click();
   await expect(main.getByText(t.DraftEditor.previewIntroWaiting)).toBeVisible();
-  await expect(main.getByRole("button", { name: t.DraftEditor.approve })).toHaveCount(0);
+  await expect(main.getByRole("button", { name: t.DraftEditor.send })).toHaveCount(0);
 
   const cookie = await cookieOf(context);
   const list = campaignPath(await shelterOf(cookie));

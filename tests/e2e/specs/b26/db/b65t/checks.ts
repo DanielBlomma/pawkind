@@ -19,8 +19,8 @@ export async function expectNoWaiting(page: Page) {
 /** The page has no Approve and publish button and no Send to the moderator button (B-66), in en or in ms. */
 export async function expectNoApprove(page: Page) {
   for (const loc of locales) {
-    const { approve, send } = texts[loc].DraftEditor;
-    for (const name of [approve, send]) {
+    const { send } = texts[loc].DraftEditor;
+    for (const name of [send, texts[loc].Update.publish]) {
       await expect.soft(page.getByRole("button", { name, includeHidden: true })).toHaveCount(0);
     }
   }

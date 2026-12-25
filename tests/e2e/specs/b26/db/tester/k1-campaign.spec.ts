@@ -12,7 +12,7 @@ const { Moderation: t, Campaign: c } = texts.en;
 const made = campaigns("in_review", "in_review");
 test.use({ document404: true });
 
-/** B-26 K1: the moderator approves one campaign in review and rejects one with a reason. */
+/** B-26 K1: the moderator approves one campaign and rejects one. */
 test("k1: approve a campaign; reject a campaign only with a reason; Discover shows only the approved one", async ({ page }) => {
   const [yes, no] = made;
   await logInModerator(page);
@@ -20,7 +20,7 @@ test("k1: approve a campaign; reject a campaign only with a reason; Discover sho
   await expect(ok.approve).toBeEnabled();
   await ok.approve.click();
   await expect(ok.item).toHaveCount(0);
-  await expect(page.getByRole("status")).toContainText(t.done.campaign.approve.replace("{name}", yes.name));
+  await expect(page.getByRole("status")).toContainText(t.done.campaign.approve.replace("<n>{name}</n>", yes.name));
 
   const bad = decision(page, no.name);
   await bad.reject.click();
@@ -29,7 +29,7 @@ test("k1: approve a campaign; reject a campaign only with a reason; Discover sho
   await bad.reason.fill("The vet letter is for another cat.");
   await bad.reject.click();
   await expect(bad.item).toHaveCount(0);
-  await expect(page.getByRole("status")).toContainText(t.done.campaign.reject.replace("{name}", no.name));
+  await expect(page.getByRole("status")).toContainText(t.done.campaign.reject.replace("<n>{name}</n>", no.name));
   await snap(page, "k1-campaign");
   expect(state("campaign", yes.slug).status).toBe("published");
   expect(state("campaign", no.slug).status).toBe("rejected");

@@ -10,15 +10,15 @@ export const oldIntro = {
 /** The words that tell the shelter to approve and publish, as literal text. */
 const publishWords = { en: /approve and publish/i, ms: /luluskan dan terbitkan/i };
 
-/** The intro agrees with the status: the waiting text and the status box, or the old text and the button. */
+/** The intro agrees with the status: the waiting text and the status box, or the demo text and Send (B-181). */
 export async function expectIntro(page: Page, locale: Loc, waiting: boolean) {
   const t = texts[locale];
   const main = page.getByRole("main");
   const intro = main.locator(".draft-editor > p").first();
   const status = main.getByRole("status").filter({ hasText: t.Shelter.waiting });
-  const approve = main.getByRole("button", { name: t.DraftEditor.approve });
+  const approve = main.getByRole("button", { name: t.DraftEditor.send });
   await expect(intro).toBeVisible();
-  await expect(intro).toHaveText(waiting ? t.DraftEditor.previewIntroWaiting : oldIntro[locale]);
+  await expect(intro).toHaveText(waiting ? t.DraftEditor.previewIntroWaiting : t.DraftEditor.previewIntroDemo);
   if (waiting) {
     await expect(intro).not.toHaveText(publishWords[locale]);
     await expect(main.getByText(oldIntro[locale])).toHaveCount(0);

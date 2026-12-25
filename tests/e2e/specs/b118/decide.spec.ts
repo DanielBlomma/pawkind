@@ -11,7 +11,7 @@ test.afterAll(stopRecorded);
 
 const { m, d } = demoTexts("en");
 const done = (kind: "shelter" | "campaign", action: "approve" | "reject", name: string) =>
-  m.done[kind][action].replace("{name}", name);
+  m.done[kind][action].replace("<n>{name}</n>", name);
 
 /** B-118 criterion 3: Approve and Reject change the demo items in the tab only; the API gets no write request. */
 test("demo decisions change only the tab, send no write request to the API, and a reload starts again", async ({

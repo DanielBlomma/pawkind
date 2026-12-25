@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 import { locales, noConsoleErrors, texts } from "./b12t";
 import { fillSteps } from "./b12t-flow";
 
-const stored = () => JSON.parse(sessionStorage.getItem("pawkind-new-campaigns") ?? "[]").length;
+const stored = () => JSON.parse(localStorage.getItem("pawkind-demo") ?? "{}").campaigns?.length ?? 0;
 
 // B-12: when the browser does not keep the Draft, the step shows an error, and a second Save makes one Draft.
 for (const locale of locales) {
@@ -16,7 +16,7 @@ for (const locale of locales) {
       const original = Storage.prototype.setItem;
       let fail = true;
       Storage.prototype.setItem = function (key, value) {
-        if (key === "pawkind-new-campaigns" && fail) {
+        if (key === "pawkind-demo" && fail) {
           fail = false;
           throw new DOMException("full", "QuotaExceededError");
         }

@@ -23,8 +23,8 @@ for (const locale of locales) {
     await main.getByRole("button", { name: t.preview }).click();
     await expect(main.getByRole("article").getByRole("heading", { level: 2 })).toHaveText("Help Luna");
     await expect(main.getByRole("article")).toContainText("Eye surgery");
-    await main.getByRole("button", { name: t.approve }).click();
-    await expect(main.getByRole("listitem").filter({ hasText: "Help Luna" })).toContainText(texts[locale].Shelter.status.published);
+    await main.getByRole("button", { name: t.send }).click();
+    await expect(main.getByRole("listitem").filter({ hasText: "Help Luna" })).toContainText(texts[locale].Shelter.status.waiting);
     done();
   });
 }

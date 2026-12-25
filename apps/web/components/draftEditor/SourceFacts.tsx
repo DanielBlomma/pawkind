@@ -6,7 +6,7 @@ import { formatMoney } from "../../lib/money";
 import type { EditorCampaign } from "../../lib/ownCampaignMap";
 
 /** The facts of the shelter that a part of the draft comes from, with the labels of step 2. */
-// The shelter text of age and care need keeps the language of the saved campaign (#3389).
+// The shelter text of age and care need keeps its language (#3389): of the demo facts, or of the saved API campaign.
 const savedText: DraftFact[] = ["age", "careNeed"];
 
 export function SourceFacts({ id, facts, campaign }: { id: string; facts: DraftFact[]; campaign: EditorCampaign }) {
@@ -34,7 +34,7 @@ export function SourceFacts({ id, facts, campaign }: { id: string; facts: DraftF
         {facts.map((fact) => (
           <div key={fact}>
             <dt>{labels[fact]}</dt>
-            <dd lang={savedText.includes(fact) ? campaign.locale : undefined}>{values[fact]}</dd>
+            <dd lang={savedText.includes(fact) ? (campaign.factsLocale ?? campaign.locale) : undefined}>{values[fact]}</dd>
           </div>
         ))}
       </dl>

@@ -4,7 +4,7 @@ import { localDate } from "../../../apps/web/lib/receipts";
 import { campaigns } from "../../../apps/web/lib/campaigns";
 import { locales, milo, proof, publish, toPreview, today, updateWith, type Loc } from "./b14t";
 
-// B-14 K2: the campaign page shows the published updates with their date, newest first, in this tab.
+// B-14 K2: the page shows the updates, newest first, in each tab (#3517).
 const items = "main .campaign-updates > li";
 const fixture = (l: Loc) => campaigns.find((c) => c.id === milo.id)!.updates.map((u) => u.text[l]);
 
@@ -32,6 +32,6 @@ for (const locale of locales) {
     await expect(updateWith(page, second)).toHaveCount(0);
     const other = await context.newPage();
     await other.goto(`/${locale}/campaigns/${milo.id}`);
-    await expect(other.locator(`${items} p`)).toHaveText(fixture(locale));
+    await expect(other.locator(`${items} p`)).toHaveText([second, first, ...fixture(locale)]);
   });
 }

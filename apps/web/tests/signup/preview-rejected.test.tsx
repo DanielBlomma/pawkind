@@ -14,7 +14,7 @@ afterEach(cleanup);
 test.each(["en", "ms"] as const)("in %s, the preview of a rejected shelter shows the rejected status", (locale) => {
   const { DraftEditor: t, Shelter: s } = messages[locale];
   openPreview(locale, { shelter_status: "rejected", shelter_reason: "No number.", shelter_place: null });
-  expect(screen.queryByRole("button", { name: t.approve })).toBeNull();
+  expect(screen.queryByRole("button", { name: t.send })).toBeNull();
   const alert = screen.getByRole("alert").textContent;
   expect(alert).toContain(s.rejected);
   expect(alert).toContain(s.rejectedText);
