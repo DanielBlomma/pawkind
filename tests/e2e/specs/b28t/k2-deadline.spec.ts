@@ -23,7 +23,7 @@ test("no answer before the deadline gives the template draft", async ({ page }) 
     const id = await saveDraft(page);
     await expectLabel(page, t.AiDraft.waiting.title, t.AiDraft.waiting.text);
     await expect(title).toBeDisabled();
-    await expect(main.getByRole("button", { name: t.DraftEditor.preview })).toBeDisabled();
+    await expect(main.getByRole("button", { name: t.DraftEditor.send })).toBeDisabled();
     await expectLabel(page, t.AiDraft.template.title, t.AiDraft.template.text);
     expect(draftJob(id)).toEqual([["queued", null, null, null]]);
   } finally {

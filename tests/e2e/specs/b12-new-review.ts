@@ -4,7 +4,7 @@ import { dashboardCampaigns } from "../../../apps/web/lib/shelterDashboard";
 import { expectLoaded, fill } from "./b12-new-helpers";
 import type { NewCampaign } from "./b12-new-page";
 
-/** Step 3: the photo and all facts. Back and forward keeps them. Then Save. */
+/** Step 3: the photo, and the facts at the fields. Back and forward keeps them. Then Save. */
 export async function reviewAndSave({ main, heading, t, step }: NewCampaign) {
   await expect(heading).toContainText(step(3));
   await main.getByRole("button", { name: t.back }).click();
@@ -12,7 +12,8 @@ export async function reviewAndSave({ main, heading, t, step }: NewCampaign) {
   await main.getByRole("button", { name: t.continue }).click();
   await expect(heading).toContainText(step(3));
   await expectLoaded(main.getByRole("img", { name: fill(t.photoAlt, { animal: "Bobby" }) }));
-  await expect(main.locator("dd")).toHaveText(["Bobby", t.species.dog, t.notProvided, "Surgery on a broken leg", "RM 1,500", "estimate.pdf"]);
+  const care = "Surgery on a broken leg";
+  await expect(main.locator(".draft-sources dd")).toHaveText(["Bobby", care, "Bobby", t.species.dog, "RM 1,500", care]);
   await main.getByRole("button", { name: t.save }).click();
 }
 

@@ -1,6 +1,11 @@
+import type { Locale } from "../i18n/routing";
 import { storedSpecies, type StoredSpecies } from "./campaignSpecies";
+import { isSavedParts, type DraftParts } from "./draftParts";
 
-/** A new campaign of the tab of a shelter, or of the demo store. target: MYR. photo: a JPEG data URL. */
+/**
+ * A new campaign of the tab of a shelter, or of the demo store. target: MYR. photo: a JPEG data URL. parts and locale: the
+ * text of the shelter and its language, or none while the text is the template.
+ */
 export interface NewCampaign {
   id: string;
   animalName: string;
@@ -12,6 +17,8 @@ export interface NewCampaign {
   evidenceType?: string; // For the API (B-22).
   photo: string;
   photoSha256?: string; // B-33
+  parts?: DraftParts;
+  locale?: Locale;
 }
 
 /** The sessionStorage key of the drafts of an own shelter that waits for review (B-62). */
@@ -21,7 +28,7 @@ export function isNewCampaign(value: unknown): value is NewCampaign {
   const item = value as NewCampaign | null;
   if (typeof item !== "object" || item === null) return false;
   const texts = typeof item.id === "string" && typeof item.animalName === "string" && typeof item.photo === "string";
-  return texts && storedSpecies.includes(item.species) && item.photo.startsWith("data:image/");
+  return texts && isSavedParts(item.parts) && storedSpecies.includes(item.species) && item.photo.startsWith("data:image/");
 }
 
 /** The stored campaigns, newest first. Bad text gives none. */
@@ -42,12 +49,4 @@ export function readStoredNewCampaigns(key: string): string | null {
   } catch {
     return null;
   }
-}
-
-/** Keeps a campaign first in the list of the tab (key). It throws when the storage is blocked or full. */
-export function saveNewCampaign(campaign: Omit<NewCampaign, "id">, key: string): NewCampaign {
-  const saved: NewCampaign = { id: crypto.randomUUID(), ...campaign };
-  const list = [saved, ...parseNewCampaigns(sessionStorage.getItem(key))];
-  sessionStorage.setItem(key, JSON.stringify(list));
-  return saved;
 }

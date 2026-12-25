@@ -21,6 +21,6 @@ test.each(["en", "ms"] as const)("in %s, the draft has the label Suggestion, and
   const t = messages[locale].DraftEditor;
   openEditor(locale);
   const headings = screen.getAllByRole("heading", { level: 2 }).map((heading) => heading.textContent);
-  expect(headings).toEqual([`${t.textTitle} ${t.suggestion}`]);
-  expect(screen.queryByRole("button", { name: t.send })).toBeNull();
+  expect(headings).toEqual([`${t.textTitle} ${t.suggestion}`, area(t.parts.title).value]);
+  expect(screen.queryByText(messages[locale].PhotoTips.title)).toBeNull();
 });

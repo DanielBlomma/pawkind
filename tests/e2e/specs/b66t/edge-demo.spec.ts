@@ -17,7 +17,6 @@ for (const locale of locales) {
     const main = page.getByRole("main");
     await openDraft(page, locale);
     await expect(main.getByText(b66[locale].hint)).toHaveCount(0);
-    await main.getByRole("button", { name: t.DraftEditor.preview }).click();
     await expect(main.getByLabel(b66[locale].place)).toHaveCount(0);
     await main.getByRole("button", { name: t.DraftEditor.send }).click();
     await expect(page).toHaveURL(`/${locale}/shelters/demo`);

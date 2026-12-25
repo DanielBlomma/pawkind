@@ -328,7 +328,7 @@
     "stepCount": "Step {step} of 3",
     "photoTitle": "Add a photo",
     "factsTitle": "Enter the facts",
-    "reviewTitle": "Check the campaign",
+    "textTitle": "Edit the campaign text",
     "photoLabel": "Photo of the animal",
     "photoHint": "Use your own photo, for example a JPG or PNG file.",
     "photoPreview": "Preview of your photo",
@@ -374,9 +374,7 @@
     "continue": "Continue",
     "back": "Back",
     "cancel": "Back to the dashboard",
-    "reviewIntro": "Check the photo and the facts. When you save, the campaign is a draft. Only your shelter can see it.",
     "photoAlt": "Your photo of {animal}",
-    "notProvided": "Not provided",
     "save": "Save as draft",
     "saveError": "We could not save the campaign, because this browser does not let the demo keep it. Try again.",
     "campaignName": "Campaign for {animal}"
@@ -429,7 +427,6 @@
     "previewIntroWaiting": "This is how the campaign page will show your text. You can publish it when your shelter is approved.",
     "previewIntroOnly": "This is how the campaign page will show your text.",
     "publishAfterApproval": "You can publish it when your shelter is approved.",
-    "backToEdit": "Back to edit",
     "sendError": "We could not send the campaign, because this browser does not let the demo keep it. Try again.",
     "notFoundTitle": "We cannot find this draft",
     "notFoundText": "The demo keeps new campaigns only in this browser.",
@@ -437,8 +434,6 @@
     "previewLink": "View preview",
     "backToDashboard": "Back to the dashboard",
     "send": "Send to the moderator",
-    "previewIntroSend": "This is how the campaign page shows your text. Check it. Then send it to the moderator. Donors see the campaign only after the moderator approves it.",
-    "previewIntroDemo": "This is how the campaign page shows your text. Check it. Then send it to the moderator. The campaign is published only after the demo moderator approves it.",
     "languageHint": "Write the text in {language}. After you send the campaign, PawKind translates it to {other} automatically.",
     "placeLabel": "Place of your shelter",
     "placeHint": "Select the state or federal territory. You select it one time for all your campaigns.",
@@ -780,7 +775,7 @@
     "notFoundText": "Your shelter has no campaign with this address.",
     "incomplete": "The campaign cannot go to the moderator yet. It stays a draft. Add these parts:",
     "missing": {
-      "story": "The story of the animal: go back to edit and write it.",
+      "story": "The story of the animal: write it above.",
       "place": "The place of your shelter: select it below.",
       "photo": "A photo of the animal: add it below."
     }

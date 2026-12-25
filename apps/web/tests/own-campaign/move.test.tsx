@@ -18,12 +18,13 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
-test("after the approval, Preview moves a tab draft to the API with its facts, the edited text and the photo hash", async () => {
+test("after the approval, Save as draft moves a tab draft to the API with its facts, the edited text and the photo hash", async () => {
   mocks.create.mockResolvedValue({ campaign: revised(2, "Edited") });
   openTabDraft();
   fireEvent.change(area(t.parts.title), { target: { value: "Edited" } });
-  click(t.preview);
-  await waitFor(() => expect(previewTitle()).toBe("Edited"));
+  expect(previewTitle()).toBe("Edited");
+  click(messages.en.NewCampaign.save);
+  await waitFor(() => expect(mocks.create).toHaveBeenCalled());
   // One API call: the facts and the text of the tab (the web template) with the edited title.
   const parts = expect.objectContaining({ title: "Edited", story: "Bobby is a dog. Age: 3 years." });
   expect(mocks.create).toHaveBeenCalledWith(approved.shelterId, "en", bobbyDraft.facts, parts, tabPhotoSha256);

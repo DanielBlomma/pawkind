@@ -26,7 +26,6 @@ test("an AI draft shows in the fields, and Send to the moderator sends it after 
   await expect(main.getByLabel(t.DraftEditor.parts.title)).toBeEnabled();
   expect(auditEvents(id)).toEqual([["campaign.create", 1, shelter.email]]);
 
-  await main.getByRole("button", { name: t.DraftEditor.preview }).click();
   await expect(previewTitle(page)).toHaveText(parts.title);
   await (await sendButton(page)).click();
   await expect(page).toHaveURL("/en/shelters");

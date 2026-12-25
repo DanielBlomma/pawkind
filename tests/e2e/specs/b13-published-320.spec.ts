@@ -12,7 +12,7 @@ for (const locale of locales) {
     await page.goto(`/${locale}/shelters/drafts/${draftId}`);
     await expect(page.locator("main h1")).toHaveText(t.editTitle);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
-    const controls = [page.getByRole("button", { name: t.preview }), page.getByRole("main").getByRole("link", { name: t.backToDashboard })];
+    const controls = [page.getByRole("button", { name: t.send }), page.getByRole("main").getByRole("link", { name: t.backToDashboard })];
     for (const control of controls) expect((await control.boundingBox())!.height).toBeGreaterThanOrEqual(44);
   });
 }

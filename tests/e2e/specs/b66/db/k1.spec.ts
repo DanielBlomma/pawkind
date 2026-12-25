@@ -18,7 +18,6 @@ for (const locale of locales) {
     const id = await draftWithTitle(page, locale, title);
     removePhotos(id);
     await page.reload();
-    await main.getByRole("button", { name: t.DraftEditor.preview }).click();
     await main.getByRole("button", { name: t.DraftEditor.send }).click();
     const alert = main.getByRole("alert");
     await expect(alert).toContainText(t.OwnCampaign.incomplete);

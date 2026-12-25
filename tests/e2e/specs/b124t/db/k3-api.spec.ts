@@ -2,6 +2,7 @@ import { expect } from "@playwright/test";
 
 import { texts } from "../../b12t";
 import { test } from "../../consoleErrors";
+import { saveText } from "../../b22/editor";
 import { editorId } from "../../b22t/editor";
 import { loggedInMember, makeCampaign } from "../../b22t/flow";
 import { expectNoAxeIssue } from "../axe";
@@ -12,7 +13,7 @@ const kiki = { name: "Kiki", age: "2 tahun", care: "Pembedahan kaki", target: "1
 
 /**
  * B-124 criterion 3: the editor of an API draft keeps its fields and limit, and axe finds no issue, also for an ms
- * draft on the en page. A story at 1,000 characters is saved by Preview and comes back exactly after a new load.
+ * draft on the en page. A story at 1,000 characters is saved by Save as draft and comes back exactly after a new load.
  */
 test("an ms API draft on the en page saves a story at the maximum length", async ({ page }) => {
   const t = texts.en.DraftEditor;
@@ -29,9 +30,8 @@ test("an ms API draft on the en page saves a story at the maximum length", async
   await expectFields(page, before.draft);
   await expectNoAxeIssue(page, "ms draft on the en page");
   const text = await typeOver(story, 1000, "Kucing");
-  await main.getByRole("button", { name: t.preview }).click();
-  await expect(main.getByRole("heading", { level: 1 })).toHaveText(t.previewTitle);
   await expect(main.getByRole("article")).toContainText(text);
+  await saveText(page);
   await page.goto(url);
   await expect(story).toHaveValue(text);
 });

@@ -328,7 +328,7 @@
     "stepCount": "Langkah {step} daripada 3",
     "photoTitle": "Tambah foto",
     "factsTitle": "Masukkan fakta",
-    "reviewTitle": "Semak kempen",
+    "textTitle": "Sunting teks kempen",
     "photoLabel": "Foto haiwan",
     "photoHint": "Gunakan foto anda sendiri, contohnya fail JPG atau PNG.",
     "photoPreview": "Pratonton foto anda",
@@ -374,9 +374,7 @@
     "continue": "Teruskan",
     "back": "Kembali",
     "cancel": "Kembali ke papan pemuka",
-    "reviewIntro": "Semak foto dan fakta. Apabila anda simpan, kempen ini ialah draf. Hanya pusat perlindungan anda boleh melihatnya.",
     "photoAlt": "Foto {animal} anda",
-    "notProvided": "Tidak diberikan",
     "save": "Simpan sebagai draf",
     "saveError": "Kami tidak dapat menyimpan kempen, kerana pelayar ini tidak membenarkan demo menyimpannya. Cuba lagi.",
     "campaignName": "Kempen untuk {animal}"
@@ -429,7 +427,6 @@
     "previewIntroWaiting": "Beginilah halaman kempen akan menunjukkan teks anda. Anda boleh menerbitkannya selepas pusat perlindungan anda diluluskan.",
     "previewIntroOnly": "Beginilah halaman kempen akan menunjukkan teks anda.",
     "publishAfterApproval": "Anda boleh menerbitkannya selepas pusat perlindungan anda diluluskan.",
-    "backToEdit": "Kembali untuk menyunting",
     "sendError": "Kami tidak dapat menghantar kempen, kerana pelayar ini tidak membenarkan demo menyimpannya. Cuba lagi.",
     "notFoundTitle": "Kami tidak dapat mencari draf ini",
     "notFoundText": "Demo menyimpan kempen baharu hanya dalam pelayar ini.",
@@ -437,8 +434,6 @@
     "previewLink": "Lihat pratonton",
     "backToDashboard": "Kembali ke papan pemuka",
     "send": "Hantar kepada moderator",
-    "previewIntroSend": "Beginilah halaman kempen menunjukkan teks anda. Semak teks itu. Kemudian hantar kepada moderator. Penderma melihat kempen hanya selepas moderator meluluskannya.",
-    "previewIntroDemo": "Beginilah halaman kempen menunjukkan teks anda. Semak teks itu. Kemudian hantar kepada moderator. Kempen diterbitkan hanya selepas moderator demo meluluskannya.",
     "languageHint": "Tulis teks dalam {language}. Selepas anda menghantar kempen, PawKind menterjemahkannya ke {other} secara automatik.",
     "placeLabel": "Tempat pusat perlindungan anda",
     "placeHint": "Pilih negeri atau wilayah persekutuan. Anda memilihnya sekali sahaja untuk semua kempen anda.",
@@ -780,7 +775,7 @@
     "notFoundText": "Pusat perlindungan anda tiada kempen dengan alamat ini.",
     "incomplete": "Kempen belum boleh dihantar kepada moderator. Kempen kekal sebagai draf. Tambah bahagian ini:",
     "missing": {
-      "story": "Kisah haiwan itu: kembali untuk menyunting dan tulis kisahnya.",
+      "story": "Kisah haiwan itu: tulis di atas.",
       "place": "Tempat pusat perlindungan anda: pilih di bawah.",
       "photo": "Foto haiwan itu: tambah di bawah."
     }

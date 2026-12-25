@@ -17,16 +17,14 @@ import { resetMocks } from "./mocks";
 resetMocks(mocks);
 const t = messages.en.NewCampaign;
 const stored = () => demoCampaigns().length;
-const submit = (form: HTMLFormElement) => form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
 
-test("two fast submits of Save make one Draft, and Save is disabled after the first", async () => {
+test("two fast clicks on Save make one Draft, and Save is disabled after the first", async () => {
   renderIn("en", <NewCampaignForm />);
   await fillToReview(t);
-  const form = button(t.save).closest("form")!;
-  // Two submits before React renders again, as a double click or two fast Enter presses.
+  // Two clicks before React renders again, as a double click or two fast Enter presses.
   act(() => {
-    submit(form);
-    submit(form);
+    button(t.save).click();
+    button(t.save).click();
   });
   await waitFor(() => expect(mocks.push).toHaveBeenCalled());
   expect(stored()).toBe(1);

@@ -4,7 +4,7 @@ import { afterEach, beforeEach, expect, test } from "vitest";
 import { DraftEditorPage } from "../../components/draftEditor/DraftEditorPage";
 import { NewCampaignCards } from "../../components/NewCampaignCards";
 import { decideDemo } from "../../lib/demo/demoActions";
-import { addDemoCampaign, sendDemoCampaign } from "../../lib/demo/demoCampaigns";
+import { saveDemoCampaign, sendDemoCampaign } from "../../lib/demo/demoCampaigns";
 import { renderIn } from "../new-campaign/helpers";
 import { bobby, messages } from "./helpers";
 
@@ -14,8 +14,8 @@ const parts = { title: "A new leg for Bobby", story: "Bobby likes walks.", need:
 
 test.each(["en", "ms"] as const)("in %s, a sent campaign shows Waiting for review, then Published, and a preview only", async (locale) => {
   const t = messages[locale];
-  const saved = await addDemoCampaign(bobby, "en");
-  await sendDemoCampaign(saved.id, parts, "ms");
+  const saved = await saveDemoCampaign(bobby, undefined, "en");
+  await sendDemoCampaign(saved, parts, "ms");
   renderIn(locale, <ul><NewCampaignCards /></ul>);
   const card = screen.getByRole("listitem");
   expect(within(card).getByRole("heading").textContent).toBe(parts.title);

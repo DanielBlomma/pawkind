@@ -15,7 +15,6 @@ for (const locale of locales) {
     await approvedShelter(page, locale);
     const id = await saveInApi(page, locale);
     await main.getByLabel(t.DraftEditor.parts.title).fill("Twice");
-    await main.getByRole("button", { name: t.DraftEditor.preview }).click();
     await (await sendButton(page, locale)).dblclick();
     await expect(page).toHaveURL(`/${locale}/shelters`);
     await expect(cards(page, "Twice")).toHaveCount(1);

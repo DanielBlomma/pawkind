@@ -1,16 +1,11 @@
 import { isStoredUpdate } from "../campaignUpdates";
 import { causeValues } from "../demoTypes";
-import { draftPartNames } from "../draftParts";
 import { isNewCampaign } from "../newCampaignStore";
 import { isDate, isReview, isText, isTime, type Fields } from "./demoReview";
 import type { DemoCampaign, DemoUpdate } from "./demoTypes";
 
-/** All three text parts. A sent campaign must have them. */
-function hasParts(item: Fields): boolean {
-  const parts = item.parts as Fields | undefined;
-  if (parts === undefined) return item.status === "draft";
-  return typeof parts === "object" && parts !== null && draftPartNames.every((n) => typeof parts[n] === "string");
-}
+/** A sent campaign must have its text. isNewCampaign checks the parts. */
+const hasParts = (item: Fields) => item.parts !== undefined || item.status === "draft";
 
 function hasFacts(item: Fields): boolean {
   const texts = [item.age, item.careNeed, item.evidenceName].every((text) => typeof text === "string");

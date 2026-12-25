@@ -4,6 +4,8 @@ import { expect } from "@playwright/test";
 
 import { test } from "../consoleErrors";
 import { texts } from "../b19/login";
+import { saveText } from "../b22/editor";
+import { sendButton } from "../b22/send";
 import { stored } from "./db";
 import { editorId, previewStory } from "./editor";
 import { loggedInMember, makeCampaign } from "./flow";
@@ -24,15 +26,15 @@ for (const wait of [0, 7]) {
     failInserts(name, "campaign_revisions", where, wait);
     try {
       await previewStory(page, "A story that I typed.");
+      await (await sendButton(page)).click();
       await expect(main.getByText(t.OwnCampaign.unavailable)).toBeVisible({ timeout: 15_000 });
       await expect(main.getByLabel(t.DraftEditor.parts.story)).toHaveValue("A story that I typed.");
-      await expect(main.getByRole("article")).toHaveCount(0);
-      await expect(main.getByRole("button", { name: t.DraftEditor.preview })).toBeEnabled();
+      await expect(main.getByRole("button", { name: t.DraftEditor.send })).toBeEnabled();
     } finally {
       dropTrigger(name, "campaign_revisions");
     }
     expect(stored(id).revisions.map(([number]) => number)).toEqual([1]);
-    await main.getByRole("button", { name: t.DraftEditor.preview }).click();
-    await expect(main.getByRole("article")).toContainText("A story that I typed.");
+    await saveText(page);
+    expect(stored(id).revisions.at(-1)?.[1].parts.story).toBe("A story that I typed.");
   });
 }

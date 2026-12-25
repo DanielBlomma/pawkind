@@ -31,7 +31,7 @@ test("facts of 101, 51 and 301 characters: no refusal of the API at Save as draf
   await expect(main.locator('[aria-invalid="true"]').first().or(save)).toBeVisible();
   if (await save.isVisible()) {
     await save.click();
-    await expect(main.getByLabel(t.DraftEditor.parts.story).or(refused)).toBeVisible();
+    await expect(page).toHaveURL(/\/shelters\/drafts\//);
   }
   await expect(refused).toHaveCount(0);
 });

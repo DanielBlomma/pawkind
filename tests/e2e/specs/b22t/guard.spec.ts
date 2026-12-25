@@ -18,7 +18,6 @@ test("a waiting shelter and no login: no save and no publish", async ({ page, co
   await makeCampaign(page);
   await expect(page).toHaveURL("/en/shelters");
   await main.getByRole("link", { name: t.DraftEditor.editLink }).click();
-  await main.getByRole("button", { name: t.DraftEditor.preview }).click();
   await expect(main.getByText(t.DraftEditor.previewIntroWaiting)).toBeVisible();
   await expect(main.getByRole("button", { name: t.DraftEditor.send })).toHaveCount(0);
 

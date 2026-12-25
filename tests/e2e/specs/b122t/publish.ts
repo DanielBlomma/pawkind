@@ -17,12 +17,9 @@ export async function drawn(page: Page, width: number, height: number, colours: 
   return { name: "photo.png", mimeType: "image/png", buffer: Buffer.from(base64, "base64") };
 }
 
-/** In the draft editor, Preview and "Approve and publish" make the card Published. */
+/** In the draft editor, "Send to the moderator" makes the card Waiting for review. */
 export async function publishDraft(page: Page, locale: Loc, name: string) {
   const [t, main] = [texts[locale].DraftEditor, page.getByRole("main")];
-  const preview = main.getByRole("button", { name: t.preview });
-  await expect(preview).toBeEnabled();
-  await preview.click();
   await main.getByRole("button", { name: t.send }).click();
   await expect(page).toHaveURL(`/${locale}/shelters/demo`);
   const card = main.getByRole("listitem").filter({ hasText: name });

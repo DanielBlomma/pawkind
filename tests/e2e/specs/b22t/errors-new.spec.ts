@@ -9,8 +9,8 @@ import { dropTrigger, failInserts } from "./trigger";
 
 const t = texts.en;
 
-/** B-22: Save as draft in step 3 when the API does not answer in 5 s: a clear error, and step 3 keeps the facts. */
-test("Save as draft when the API does not answer: the error, and the facts stay", async ({ page }) => {
+/** B-22: Save as draft in step 3 when the API does not answer in 5 s: a clear error, and step 3 keeps the text. */
+test("Save as draft when the API does not answer: the error, and the text stays", async ({ page }) => {
   test.setTimeout(60_000);
   const main = page.getByRole("main");
   await loggedInMember(page);
@@ -21,8 +21,7 @@ test("Save as draft when the API does not answer: the error, and the facts stay"
     await makeCampaign(page, "en", { ...facts, name: animal });
     await expect(main.getByText(t.OwnCampaign.unavailable)).toBeVisible({ timeout: 15_000 });
     await expect(page).toHaveURL("/en/shelters/new?dashboard=own");
-    await expect(main.getByText(animal)).toBeVisible();
-    await expect(main.getByText(facts.care)).toBeVisible();
+    await expect(main.getByLabel(t.DraftEditor.parts.title)).toHaveValue(`Help ${animal}: ${facts.care}`);
   } finally {
     dropTrigger(name, "animals");
   }

@@ -26,9 +26,8 @@ export async function newDraft(page: Page) {
   return editorId(page, "ms");
 }
 
-/** In the editor of the draft: Preview, then "Send to the moderator" (B-66). The campaign is in review. */
+/** In the editor of the draft: "Send to the moderator" (B-66). The campaign is in review. */
 export async function toReview(page: Page) {
-  await page.getByRole("main").getByRole("button", { name: texts.ms.DraftEditor.preview }).click();
   await (await sendButton(page, "ms")).click();
   await expect(page).toHaveURL("/ms/shelters");
 }

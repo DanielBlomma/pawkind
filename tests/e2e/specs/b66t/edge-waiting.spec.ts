@@ -17,10 +17,8 @@ test("a waiting shelter cannot send a campaign", async ({ page, context }) => {
   await signUpWith(page, newShelter());
   await makeCampaign(page);
   await main.getByRole("link", { name: t.editLink }).click();
-  await expect(main.getByRole("button", { name: t.preview })).toBeVisible();
-  await expect(main).not.toContainText("before you approve it");
-  await main.getByRole("button", { name: t.preview }).click();
   await expect(main.getByText(t.previewIntroWaiting)).toBeVisible();
+  await expect(main).not.toContainText("before you approve it");
   await expect(main.getByRole("button", { name: t.send })).toHaveCount(0);
   await expect(main.getByLabel(t.placeLabel)).toHaveCount(0);
   const cookie = await cookieOf(context);

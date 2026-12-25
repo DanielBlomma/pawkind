@@ -1,6 +1,7 @@
 import { expect } from "@playwright/test";
 
 import { test } from "../consoleErrors";
+import { saveText } from "../b22/editor";
 import { call, campaignPath, cookieOf, placedShelterOf } from "./api";
 import { stored } from "./db";
 import { editorId, previewStory } from "./editor";
@@ -12,7 +13,7 @@ test("a publish without the approved newest revision is refused, and nothing cha
   await makeCampaign(page);
   const id = await editorId(page);
   await previewStory(page, "Kiki needs help to walk.");
-  await expect(page.getByRole("main").getByRole("article")).toContainText("Kiki needs help to walk.");
+  await saveText(page);
   const cookie = await cookieOf(context);
   const publish = campaignPath(await placedShelterOf(cookie), id, "/publish");
   const before = stored(id);

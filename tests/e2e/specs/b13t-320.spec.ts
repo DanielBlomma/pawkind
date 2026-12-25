@@ -17,13 +17,12 @@ for (const locale of locales) {
     expect(await broken(page)).toEqual([]);
     await at320(page, `${locale}-large-edit`);
     await field(page, locale, "story").fill("");
-    await main.getByRole("button", { name: t.preview }).click();
+    await main.getByRole("button", { name: t.send }).click();
     await expect(main.getByRole("alert")).toBeVisible();
     expect(await broken(page)).toEqual([]);
     await at320(page, `${locale}-large-error`);
     await field(page, locale, "story").fill("Luna sleeps.");
-    await main.getByRole("button", { name: t.preview }).click();
-    await expect(main.locator("h1")).toHaveText(t.previewTitle);
+    await expect(main.getByRole("article")).toContainText("Luna sleeps.");
     expect(await broken(page)).toEqual([]);
     await at320(page, `${locale}-large-preview`);
     done();

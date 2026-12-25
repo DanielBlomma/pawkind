@@ -3,16 +3,16 @@ import { expect, type Page } from "@playwright/test";
 import { photo } from "../b12t";
 import { fillFacts } from "../b12t-flow";
 import { texts, type Loc } from "../b19/login";
-import { cardOf, editTitle, previewTitle } from "../b22/editor";
+import { cardOf, editTitle } from "../b22/editor";
 import { approvedShelter } from "../b22/steps";
-import { editorId, newTitle } from "../b22t/editor";
+import { editorId, saveAndOpen } from "../b22t/editor";
 import { sendButton } from "../b22/send";
 
 export type File = { name: string; mimeType: string; buffer: Buffer };
 
 /**
- * A new approved shelter makes a campaign with this evidence file in the editor: Save as draft, two edits with
- * a preview (revisions 2 and 3), then "Send to the moderator". check(id) runs after each save. Gives the campaign id.
+ * A new approved shelter makes a campaign with this evidence file in the editor: Save as draft, two edits,
+ * each with Save as draft (revisions 2 and 3), then "Send to the moderator". check(id) runs after each save. Gives the campaign id.
  */
 export async function sendToReview(page: Page, locale: Loc, evidence: File, title: string, check = (id: string) => {}) {
   const t = texts[locale];
@@ -28,10 +28,10 @@ export async function sendToReview(page: Page, locale: Loc, evidence: File, titl
   const id = await editorId(page, locale);
   check(id);
   await editTitle(page, `${title} (draft)`, locale);
-  await expect(previewTitle(page)).toHaveText(`${title} (draft)`);
+  await saveAndOpen(page, `${title} (draft)`, locale);
   check(id);
-  await newTitle(page, title, locale);
-  await expect(previewTitle(page)).toHaveText(title);
+  await editTitle(page, title, locale);
+  await saveAndOpen(page, title, locale);
   check(id);
   await (await sendButton(page, locale)).click();
   await expect(page).toHaveURL(`/${locale}/shelters`);

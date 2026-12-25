@@ -9,7 +9,7 @@ export type PhotoError = "type" | "upload";
 /**
  * The photo of a campaign of the own shelter (B-23, B-66). path is the photo that the API confirms, or the photo of a
  * tab draft until its move to the API. After a failed upload the editor shows the field. One photo at a time: busy is
- * true from the JPEG copy to the end of the upload.
+ * true until the end of the upload.
  */
 export function useOwnPhoto(initial?: string) {
   const { shelterId } = useDashboard();
@@ -19,14 +19,17 @@ export function useOwnPhoto(initial?: string) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<PhotoError | null>(null);
 
+  /** True when the API keeps the photo. */
   async function once(task: () => Promise<PhotoError | null>) {
-    if (running.current) return;
+    if (running.current) return false;
     running.current = true;
     setBusy(true);
     setError(null);
-    setError(await task());
+    const failed = await task();
+    setError(failed);
     running.current = false;
     setBusy(false);
+    return !failed;
   }
 
   async function save(campaignId: string, dataUrl: string) {
@@ -38,7 +41,7 @@ export function useOwnPhoto(initial?: string) {
   /** Uploads the small JPEG copy (a data URL) to the campaign. */
   const upload = (campaignId: string, dataUrl: string) => once(() => save(campaignId, dataUrl));
 
-  /** A photo of the file field: only a photo file goes to the API. */
+  /** A file of the field: only a photo goes to the API. */
   const select = (campaignId: string, file: File) =>
     once(async () => {
       const dataUrl = await photoCopyOf(file);

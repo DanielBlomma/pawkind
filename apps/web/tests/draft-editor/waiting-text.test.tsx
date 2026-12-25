@@ -15,7 +15,7 @@ afterEach(cleanup);
 const own = (shelter_status: Review["shelter_status"]) => ownDashboard("h", { shelter_status, shelter_reason: null, shelter_place: null });
 const cases: [string, Dashboard][] = [["waiting", own("waiting_for_review")], ["rejected", own("rejected")], ["approved", own("approved")], ["demo", demoDashboard]];
 
-// B-123: the Draft card and the editor tell a waiting shelter that it can publish later.
+// B-123: the Draft card and the editor tell it to a waiting shelter.
 for (const locale of ["en", "ms"] as const) {
   for (const [who, dashboard] of cases) {
     test(`${locale}: the Draft card and the editor, ${who}`, () => {
@@ -28,7 +28,7 @@ for (const locale of ["en", "ms"] as const) {
       cleanup();
       renderIn(locale, <DashboardProvider value={dashboard}><DraftEditorPage id={saved.id} /></DashboardProvider>);
       expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(t.editTitle);
-      expect(screen.queryAllByText(t.publishAfterApproval)).toHaveLength(count);
+      expect(screen.queryAllByText(t.publishAfterApproval, { exact: false })).toHaveLength(count);
     });
   }
 }

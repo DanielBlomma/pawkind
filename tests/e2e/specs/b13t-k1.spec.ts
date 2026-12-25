@@ -21,13 +21,12 @@ for (const locale of locales) {
       const dd = await page.locator(`#nc-${part}-sources dd`).allTextContents();
       expect(dd).toEqual(sources[locale][i]);
     }
-    await proof(page, locale === "en" ? "k1" : "k1-ms");
-    await page.getByRole("button", { name: texts[locale].DraftEditor.preview }).click();
     const article = page.getByRole("main").getByRole("article");
     await expect(article.getByRole("heading", { level: 2 })).toHaveText(draft[locale][0]);
-    expect(await article.evaluate((e) => e.textContent)).toBe(draft[locale].join(""));
+    // The campaign page shows the need before the story.
+    expect(await article.locator(".campaign-text").allTextContents()).toEqual([draft[locale][2], draft[locale][1]]);
     expect(await page.getByRole("main").textContent()).not.toContain("vet.pdf");
-    await proof(page, locale === "en" ? "k1-preview" : "k1-ms-preview");
+    await proof(page, locale === "en" ? "k1" : "k1-ms");
     done();
   });
 }

@@ -3,7 +3,7 @@ import { expect } from "@playwright/test";
 import { test } from "../consoleErrors";
 import { texts } from "../b19/login";
 import { auditEvents } from "./db";
-import { editTitle, previewTitle } from "./editor";
+import { editTitle, previewTitle, saveText } from "./editor";
 import { approvedShelter, saveInApi } from "./steps";
 import { sendButton } from "./send";
 
@@ -14,14 +14,13 @@ test("a newer revision of a second tab: a message, the newest text, then the pub
   const main = page.getByRole("main");
   await approvedShelter(page);
   const id = await saveInApi(page);
-  await main.getByRole("button", { name: t.DraftEditor.preview }).click();
   await expect(previewTitle(page)).toBeVisible();
 
   const second = await context.newPage();
   await second.goto(page.url());
   await expect(second.getByRole("main").getByLabel(t.DraftEditor.parts.title)).toBeEnabled();
   await editTitle(second, "The title of the second tab");
-  await expect(previewTitle(second)).toHaveText("The title of the second tab");
+  await saveText(second);
 
   await (await sendButton(page)).click();
   await expect(main.getByRole("status").filter({ hasText: t.OwnCampaign.stale })).toBeVisible();

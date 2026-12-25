@@ -13,7 +13,7 @@ export type DraftSource = "waiting" | "ai" | "template" | "error" | "tooMany" | 
  * The fields wait until the draft is ready, so that the AI text never replaces an edit. The AI draft goes into the
  * fields; the template draft is revision 1. A draft of the tab (the demo) is always the template and calls nothing.
  */
-export function useAiDraft(own: OwnCampaign | undefined, setParts: (parts: DraftParts) => void): DraftSource {
+export function useAiDraft(own: OwnCampaign | undefined, setEdits: (parts: DraftParts) => void): DraftSource {
   const { shelterId } = useDashboard();
   const ask = own?.status === "draft" && own.revision.number === 1 ? own.id : null;
   const [source, setSource] = useState<DraftSource>(ask ? "waiting" : own ? "none" : "template");
@@ -23,12 +23,12 @@ export function useAiDraft(own: OwnCampaign | undefined, setParts: (parts: Draft
     void waitForDraft(shelterId, ask, () => stopped).then((draft) => {
       if (stopped) return;
       if (draft === "tooMany" || !draft) return setSource(draft ?? "error");
-      if (draft.state === "ai_ready" && draft.parts) setParts(draft.parts);
+      if (draft.state === "ai_ready" && draft.parts) setEdits(draft.parts);
       setSource(draft.state === "ai_ready" ? "ai" : "template");
     });
     return () => {
       stopped = true;
     };
-  }, [ask, shelterId, setParts]);
+  }, [ask, shelterId, setEdits]);
   return source;
 }

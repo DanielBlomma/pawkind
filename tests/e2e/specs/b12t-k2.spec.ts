@@ -32,7 +32,7 @@ for (const locale of locales) {
     await expect(main.getByText(t.selectedFile.replace("{name}", pdf.name))).toBeVisible();
     await button(t.continue).click();
     await expect(h1).toContainText(stepText(locale, 3));
-    await expect(main.locator("dd")).toHaveText([luna.name, t.species.cat, luna.age, luna.care, "RM 1,500", pdf.name]);
+    await expect(main.locator(".draft-sources")).toContainText([luna.care, luna.age, "RM 1,500"]);
     await proof(page, `k2-${locale}-review`);
     done();
   });

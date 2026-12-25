@@ -34,7 +34,7 @@ upload is different, see below.
 | Limit            | Endpoint | Per address | Per member | Window | Reason |
 | ---------------- | -------- | ----------- | ---------- | ------ | ------ |
 | `campaign_new`   | `POST /shelters/{id}/campaigns` | 30 | 10 | 1 hour | The new campaign has the photo hash and the evidence data. A shelter makes one to three campaigns in a day. |
-| `campaign_write` | `POST …/campaigns/{id}/revisions` and `POST …/campaigns/{id}/updates` (one count for both) | 180 | 60 | 1 hour | The editor saves a revision only at Preview with a changed text. A shelter writes some updates in a day. |
+| `campaign_write` | `POST …/campaigns/{id}/revisions` and `POST …/campaigns/{id}/updates` (one count for both) | 180 | 60 | 1 hour | The editor saves a revision only at Save as draft or Send, with a changed text. A shelter writes some updates in a day. |
 | `draft_start`    | `POST …/campaigns/{id}/draft` | 30 | 10 | 1 hour | Each start can add one AI draft job, and each Gemini call costs money. |
 | `draft_read`     | `GET …/campaigns/{id}/draft` | 360 | 120 | 1 hour | One editor visit reads the draft max about 7 times (30 s deadline, a 3 s wait and a 2 s pause). Each read can hold an API thread for 3 s. |
 | `share_kit`      | `GET …/campaigns/{id}/share-kit` | 360 | 120 | 1 hour | The same reads as a draft. Only the first call of a campaign adds a job. |
@@ -46,7 +46,7 @@ window, and each job can make up to three Gemini calls (`MAX_ATTEMPTS`). A campa
 draft job, so a second start of the same campaign makes no new job.
 
 The web app shows "Too many … Wait, and try again later." as an alert (`role="alert"`) in en and
-ms: in the new campaign form (step 3), in the draft editor (save and preview), above the AI draft
+ms: in the new campaign form (step 3), in the draft editor (save and send), above the AI draft
 (the template draft stays, and the shelter can edit it) and in the update form. The typed text
 stays in the form.
 

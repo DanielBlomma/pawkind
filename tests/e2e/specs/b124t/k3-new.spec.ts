@@ -10,7 +10,7 @@ import { publishAtMax } from "./publish";
 
 /**
  * B-124 criterion 3: step 2 and the draft editor keep their fields and limits. Text at the maximum length goes through
- * the whole flow: step 3, Save as draft, edit, preview, Approve and publish.
+ * the whole flow: step 3, Save as draft, edit, Send to the moderator.
  */
 for (const locale of locales) {
   test(`${locale}: new campaign at the maximum lengths, to Published`, async ({ page }) => {
@@ -24,7 +24,7 @@ for (const locale of locales) {
     const care = await typeOver(label(t.careNeedLabel), 300, "C");
     if (locale === "en") await pictures(page, "k3");
     await main.getByRole("button", { name: t.continue }).click();
-    for (const fact of [name, age, care]) await expect(main).toContainText(fact);
+    for (const fact of [name, age, care]) await expect(main.getByRole("article")).toContainText(fact);
     await main.getByRole("button", { name: t.save }).click();
     await expect(page).toHaveURL(`/${locale}/shelters/demo`);
     await publishAtMax(page, locale, care);

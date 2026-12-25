@@ -1,15 +1,15 @@
 import { expect, type Page } from "@playwright/test";
 
 import { locales, texts, type Loc } from "../../../b19/login";
-import { intro } from "./checks";
+import { introOf } from "../../../b64t/flow";
 
-/** The preview of a rejected shelter: the short intro and the rejected alert, with the reason or no reason line. */
+/** The editor of a rejected shelter: the short intro and the rejected alert, with the reason or no reason line. */
 export async function expectRejected(page: Page, locale: Loc, reason: string | null) {
   const { Shelter: s, DraftEditor: d } = texts[locale];
   const main = page.getByRole("main");
   const alert = main.getByRole("alert");
-  await expect.soft(main.getByRole("heading", { level: 1 })).toHaveText(d.previewTitle);
-  await expect.soft(intro(page)).toHaveText(d.previewIntroOnly);
+  await expect.soft(main.getByRole("heading", { level: 1 })).toHaveText(d.editTitle);
+  await expect.soft(introOf(page)).toHaveText(d.previewIntroOnly);
   await expect.soft(alert).toHaveCount(1);
   await expect.soft(alert.getByText(s.rejected, { exact: true })).toBeVisible();
   await expect.soft(alert.getByText(s.rejectedText, { exact: true })).toBeVisible();

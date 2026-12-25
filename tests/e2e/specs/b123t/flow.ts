@@ -19,7 +19,7 @@ export async function expectDraftCard(page: Page, locale: Loc, heading: string, 
   await shot(page, cards(page, heading), k, locale, "draft");
 }
 
-/** Keys on Edit draft, Preview, reload, a title, Preview, the last button. */
+/** Keys on Edit draft, reload, a title that the preview shows, the send button. */
 export async function publishWithKeys(page: Page, locale: Loc, heading: string, title: string, k: string) {
   const t = texts[locale].DraftEditor;
   const main = page.getByRole("main");
@@ -27,16 +27,13 @@ export async function publishWithKeys(page: Page, locale: Loc, heading: string, 
   await pushWithKeys(page, cards(page, heading).getByRole("link", { name: t.editLink }));
   await expect(h1).toHaveText(t.editTitle);
   await expect(main.getByLabel(t.parts.title)).toBeEnabled();
-  await main.getByRole("button", { name: t.preview }).click();
-  await expect(h1).toHaveText(t.previewTitle);
   await page.reload();
   await expect(main.getByLabel(t.parts.title)).toBeEnabled();
   await main.getByLabel(t.parts.title).fill(title);
-  await main.getByRole("button", { name: t.preview }).click();
-  await expect(h1).toHaveText(t.previewTitle);
+  await expect(main.getByRole("article").getByRole("heading", { level: 2 })).toHaveText(title);
   const approve = await publishButton(page, locale);
   await noSideScroll(page);
   await shot(page, approve, k, locale, "preview");
   await pushWithKeys(page, approve);
-  await expect(h1).not.toHaveText(t.previewTitle);
+  await expect(h1).not.toHaveText(t.editTitle);
 }
