@@ -1,7 +1,7 @@
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
-type Props = { group: "shelters" | "campaigns" | "reported"; count: number; children: ReactNode };
+type Props = { group: "sent" | "shelters" | "campaigns" | "reported"; count: number; children: ReactNode };
 
 /** One group of the review queue with its heading. An empty group does not show. */
 export function QueueGroup({ group, count, children }: Props) {

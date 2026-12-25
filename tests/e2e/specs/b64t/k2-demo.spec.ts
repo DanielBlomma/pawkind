@@ -6,7 +6,7 @@ import { draftPreview } from "./flow";
 import { expectIntro } from "./intro";
 import { setTheme, themes } from "../themes";
 
-/** B-64 K2: the demo shelter keeps the old preview intro. */
+/** B-64 K2 and B-181: the demo shelter sees the send intro and its button. */
 for (const width of widths) for (const locale of locales) {
   test(`${locale}, ${width}: the preview intro of the demo shelter`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });

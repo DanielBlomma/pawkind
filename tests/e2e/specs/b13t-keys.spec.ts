@@ -29,10 +29,10 @@ for (const locale of locales) {
     await expect(main.locator("h1")).toHaveText(t.previewTitle);
     await expect(main.locator("h1")).toBeFocused();
     await expect(main.getByRole("article")).toContainText("Key story");
-    await tabTo(page, main.getByRole("button", { name: t.approve }));
+    await tabTo(page, main.getByRole("button", { name: t.send }));
     await page.keyboard.press("Enter");
     const card = main.getByRole("listitem").filter({ hasText: "Key title" });
-    await expect(card).toContainText(texts[locale].Shelter.status.published);
+    await expect(card).toContainText(texts[locale].Shelter.status.waiting);
     done();
   });
 }

@@ -20,9 +20,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 /**
- * "Try as the moderator" (#3112): the review queue with four fixed demo items, without login. The API gives no queue
- * data: the page only reads the role of a session, because a donor goes to "My animals" (B-119). A reload starts again
- * with the four items.
+ * "Try as the moderator" (#3112): the review queue without login, with the items that the demo shelter sent in this
+ * browser (#3517), then four fixed demo items. The API gives no queue data: the page only reads the role of a session,
+ * because a donor goes to "My animals" (B-119). A reload brings back the four fixed items.
  */
 export default async function ModerationDemoPage({ params }: Props) {
   const { locale } = await params;

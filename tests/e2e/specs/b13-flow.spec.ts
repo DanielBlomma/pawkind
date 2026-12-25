@@ -18,16 +18,16 @@ for (const locale of locales) {
     await expect(main.getByLabel(t.parts.story)).toHaveAccessibleDescription(new RegExp(luna.age));
     await expect(main.getByRole("heading", { level: 2, name: t.suggestion })).toHaveCount(2);
     await expect(main.getByRole("listitem")).toHaveText(Object.values(t.tips));
-    await expect(main.getByRole("button", { name: t.approve })).toHaveCount(0);
+    await expect(main.getByRole("button", { name: t.send })).toHaveCount(0);
     for (const part of ["title", "story", "need"] as const) await main.getByLabel(t.parts[part]).fill(edited[part]);
     await main.getByRole("button", { name: t.preview }).click();
     await expect(main.getByRole("heading", { level: 1 })).toHaveText(t.previewTitle);
     await expect(main.getByRole("article").getByRole("heading", { level: 2 })).toHaveText(edited.title);
     await expect(main.getByRole("article")).toContainText(edited.need);
-    await main.getByRole("button", { name: t.approve }).click();
+    await main.getByRole("button", { name: t.send }).click();
     await expect(page).toHaveURL(`/${locale}/shelters/demo`);
     const card = main.getByRole("listitem").filter({ hasText: edited.title });
-    await expect(card).toContainText(texts[locale].Shelter.status.published);
+    await expect(card).toContainText(texts[locale].Shelter.status.waiting);
     checkConsole();
   });
 }

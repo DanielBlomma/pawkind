@@ -7,7 +7,7 @@ import { lunaPreview, lunaTitle, thanks } from "./lunaPreview";
 import { miloUpdate } from "./miloUpdate";
 import { newCampaign } from "./newCampaign";
 
-/** TS-2: without login, make a campaign, add a sentence to the draft, approve and publish it, then publish an update. */
+/** TS-2: without login, make a campaign, add a sentence to the draft, send it to the moderator, then send an update. */
 export async function shelter(page: Page, use: Input, locale: Locale) {
   const { NewCampaign, DraftEditor, Shelter } = messages(locale);
   const [main, title] = [page.getByRole("main"), lunaTitle(locale)];
@@ -18,9 +18,9 @@ export async function shelter(page: Page, use: Input, locale: Locale) {
   await use.write(main.getByLabel(DraftEditor.parts.story), ` ${thanks}`);
   await use.press(main.getByRole("button", { name: DraftEditor.preview }));
   await lunaPreview(page, locale);
-  await use.press(main.getByRole("button", { name: DraftEditor.approve }));
+  await use.press(main.getByRole("button", { name: DraftEditor.send }));
   await expect(page).toHaveURL(`/${locale}/shelters/demo`);
-  await expect(card(page, title)).toContainText(Shelter.status.published);
+  await expect(card(page, title)).toContainText(Shelter.status.waiting);
   await use.press(card(page, title).getByRole("link", { name: DraftEditor.previewLink }));
   await lunaPreview(page, locale);
   await use.press(main.getByRole("link", { name: DraftEditor.backToDashboard }));

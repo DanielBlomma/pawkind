@@ -18,7 +18,7 @@ function useCountText({ cause, list }: SearchResult) {
 }
 
 /**
- * Chapter 02 of Discover: the heading with the chips, and the published campaigns of the API. The live region with the
+ * Chapter 03 of Discover: the heading with the chips, and the published campaigns of the API. The live region with the
  * count is visually hidden next to the cards (as in the artifact), and visible with an error or no result.
  */
 export function BrowsePage({ initial, heading }: { initial: PublicView[] | null; heading?: ReactNode }) {

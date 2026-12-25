@@ -85,7 +85,7 @@
     "loadError": "Sorry, we cannot show the campaigns now.",
     "tryAgain": "Try again",
     "listTitle": "Find an animal to help",
-    "chapter": "Chapter 02 — Discover",
+    "chapter": "Chapter 03 — Discover",
     "resultsFor": "{count, plural, =0 {No campaigns found} one {# campaign found} other {# campaigns found}} for {cause}",
     "meta": "{cause} · {species} · {location}",
     "amount": "<b>{raised}</b> of {target}",
@@ -282,15 +282,19 @@
     "animal": "{animal} · {species}",
     "status": {
       "draft": "Status: Draft",
+      "waiting": "Status: Waiting for review",
       "inReview": "Status: In review",
       "published": "Status: Published",
       "rejected": "Status: Rejected"
     },
     "statusHint": {
       "draft": "Only your shelter can see it.",
+      "waiting": "The demo moderator checks it before it is published.",
       "inReview": "The PawKind team checks it before donors can see it.",
       "published": "Donors can see it and give.",
-      "rejected": "The PawKind team did not accept it. Donors cannot see it."
+      "rejected": "The PawKind team did not accept it. Donors cannot see it.",
+      "approved": "The demo moderator approved it.",
+      "notApproved": "The demo moderator did not approve it."
     },
     "donationsTitle": "Donations",
     "donationDate": "Date",
@@ -301,6 +305,7 @@
     "donationsError": "Sorry, we cannot show the donations now.",
     "raisedHint": "The raised amount is the sum of the recorded donations. You cannot change it.",
     "writeUpdate": "Write update",
+    "updatesTitle": "Your updates",
     "loggedInAs": "You are logged in as {email}.",
     "logOut": "Log out",
     "waiting": "Status: Waiting for review",
@@ -310,8 +315,13 @@
     "rejected": "Status: Rejected",
     "rejectedText": "The PawKind team rejected your shelter. You cannot publish campaigns.",
     "rejectedReason": "Reason: {reason}",
+    "reasonLabel": "Reason:",
     "campaignsError": "Sorry, we cannot show your campaigns now.",
-    "editPage": "Edit your public page"
+    "editPage": "Edit your public page",
+    "reset": "Reset demo",
+    "resetHint": "Reset demo removes all your demo campaigns and updates in this browser. Then the demo starts again.",
+    "resetDone": "The demo is reset.",
+    "resetError": "We could not reset the demo, because this browser does not let the demo change its data."
   },
   "NewCampaign": {
     "title": "New campaign",
@@ -379,7 +389,7 @@
   },
   "DraftEditor": {
     "editTitle": "Edit the draft",
-    "editIntro": "We wrote this draft from your facts. Check each part and change it. Nothing is public before you approve it.",
+    "editIntro": "We wrote this draft from your facts. Check each part and change it. Nothing is public before the demo moderator approves it.",
     "editIntroOwn": "We wrote this draft from your facts. Check each part and change it. Nothing is public before the PawKind moderator approves it.",
     "suggestion": "Suggestion",
     "textTitle": "Campaign text",
@@ -411,22 +421,19 @@
     },
     "preview": "Preview",
     "previewTitle": "Preview of the campaign",
-    "previewIntro": "This is how the campaign page shows your text. Check it. Then approve and publish it.",
     "previewIntroWaiting": "This is how the campaign page will show your text. You can publish it when your shelter is approved.",
     "previewIntroOnly": "This is how the campaign page will show your text.",
     "publishAfterApproval": "You can publish it when your shelter is approved.",
-    "approve": "Approve and publish",
     "backToEdit": "Back to edit",
-    "publishError": "We could not publish the campaign, because this browser does not let the demo keep it. Try again.",
-    "publishedTitle": "Status: Published",
-    "publishedText": "Demo: this campaign is a preview only. Donors do not see it in Discover.",
+    "sendError": "We could not send the campaign, because this browser does not let the demo keep it. Try again.",
     "notFoundTitle": "We cannot find this draft",
-    "notFoundText": "The demo keeps new campaigns only in this browser tab.",
+    "notFoundText": "The demo keeps new campaigns only in this browser.",
     "editLink": "Edit draft",
     "previewLink": "View preview",
     "backToDashboard": "Back to the dashboard",
     "send": "Send to the moderator",
     "previewIntroSend": "This is how the campaign page shows your text. Check it. Then send it to the moderator. Donors see the campaign only after the moderator approves it.",
+    "previewIntroDemo": "This is how the campaign page shows your text. Check it. Then send it to the moderator. The campaign is published only after the demo moderator approves it.",
     "languageHint": "Write the text in {language}. After you send the campaign, PawKind translates it to {other} automatically.",
     "placeLabel": "Place of your shelter",
     "placeHint": "Select the state or federal territory. You select it one time for all your campaigns.",
@@ -468,16 +475,18 @@
     "preview": "Preview",
     "cancel": "Back to the dashboard",
     "previewIntro": "Donors will see the update like this on the campaign page. Nobody sees it before you approve and publish it.",
+    "previewIntroSend": "Donors will see the update like this on the campaign page. Nobody sees it before the demo moderator approves it.",
     "publish": "Approve and publish",
+    "send": "Send to the moderator",
     "change": "Change the update",
-    "publishError": "We could not publish the update, because this browser does not let the demo keep it. Try again.",
+    "publishError": "We could not send the update, because this browser does not let the demo keep it. Try again.",
     "publishApiError": "We could not publish the update, so nobody sees it. Try again later.",
     "publishTooMany": "Too many updates in a short time, so nobody sees this update. Your text is still here. Wait, and try again later."
   },
   "Discover": {
     "heroText": "Each campaign pays for one verified need of one animal — a vaccine, a surgery, a safe ride to a shelter. You see exactly where every ringgit goes.",
     "demoLabel": "Demo",
-    "storyChapter": "Chapter 01 — Now showing",
+    "storyChapter": "Chapter 02 — Now showing",
     "storyTitle": "One need. One animal. <br></br>One story you can follow.",
     "storyText": "Every campaign plays out scene by scene. The shelter posts each update, and your gift moves the story forward.",
     "storyPhotoAlt": "Demo photo: a tabby kitten and a smiling dog, cheek to cheek.",
@@ -529,7 +538,7 @@
     "sponsorsTitle": "Fund whole chapters, not just scenes."
   },
   "DiscoverMap": {
-    "chapter": "Chapter 03 — On location",
+    "chapter": "Chapter 01 — On location",
     "title": "{count, plural, =0 {No shelters yet.} =1 {One shelter.} =2 {Two shelters.} =3 {Three shelters.} =4 {Four shelters.} =5 {Five shelters.} =6 {Six shelters.} =7 {Seven shelters.} =8 {Eight shelters.} =9 {Nine shelters.} other {# shelters.}}",
     "titleEnd": "One peninsula.",
     "titleNone": "Our shelters.",
@@ -604,7 +613,8 @@
     "type": {
       "shelter": "Type: New shelter",
       "campaign": "Type: Campaign in review",
-      "reported": "Type: Reported campaign"
+      "reported": "Type: Reported campaign",
+      "update": "Type: Progress update"
     },
     "evidenceTitle": "Evidence",
     "email": "Email",
@@ -635,7 +645,7 @@
       "wrong_facts": "Wrong facts",
       "other": "Other"
     },
-    "decisionTitle": "Decision about {name}",
+    "decisionTitle": "Decision about <n>{name}</n>",
     "reportedHint": "Approve keeps the campaign public and closes the reports. Reject removes the campaign from the public pages.",
     "approve": "Approve",
     "reject": "Reject",
@@ -650,16 +660,21 @@
       "denied": "Your login has ended. Log in again as the moderator.",
       "unavailable": "We cannot reach the server now. Try again later.",
       "cause": "Select the type of help, then approve the campaign.",
-      "translating": "The automatic translation is still in progress. Load the queue again, then approve the campaign."
+      "translating": "The automatic translation is still in progress. Load the queue again, then approve the campaign.",
+      "demoStorage": "We could not save your decision in this browser. Load the page again, then try again."
     },
     "done": {
       "shelter": {
-        "approve": "You approved the shelter {name}.",
-        "reject": "You rejected the shelter {name}."
+        "approve": "You approved the shelter <n>{name}</n>.",
+        "reject": "You rejected the shelter <n>{name}</n>."
       },
       "campaign": {
-        "approve": "You approved the campaign {name}.",
-        "reject": "You rejected the campaign {name}."
+        "approve": "You approved the campaign <n>{name}</n>.",
+        "reject": "You rejected the campaign <n>{name}</n>."
+      },
+      "update": {
+        "approve": "You approved: <n>{name}</n>.",
+        "reject": "You rejected: <n>{name}</n>."
       }
     },
     "historyLink": "Audit history of {name}",
@@ -717,10 +732,12 @@
       "story": "Story"
     },
     "original": "Original ({original})",
-    "translated": "Translation ({language})"
+    "translated": "Translation ({language})",
+    "sentTitle": "Sent by the demo shelter",
+    "updateName": "Update for {campaign}"
   },
   "ModerationDemo": {
-    "intro": "This is a demo of the review queue. Approve or reject the demo items to see how PawKind checks new shelters and campaigns. Your decisions stay in this browser tab only and change no real data. A reload starts the demo again.",
+    "intro": "This is a demo of the review queue. The campaigns and updates that you send from the demo shelter show first. Approve or reject the items to see how PawKind checks new shelters and campaigns. Your decisions stay in this browser and change no real data.",
     "newShelter": "Penang Whisker Rescue",
     "review": {
       "name": "Eye surgery for Comel",

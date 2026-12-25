@@ -1,5 +1,5 @@
 /*
- * Chapter 03 of Discover (B-75), ported from the artifact (docs/design/artifact/source/Main.dc.html #map): the map,
+ * Chapter 01 of Discover (B-75), ported from the artifact (docs/design/artifact/source/Main.dc.html #map): the map,
  * the numbered list of the shelters and the "Now showing" card. Each transparent colour of the artifact is the opaque
  * colour that it shows (#2808). The colours of a text and its background are Discover tokens of the design system.
  * The thin lines are decoration: inset shadows (not borders) in the default theme, real borders in high contrast.
@@ -102,6 +102,8 @@
   position: relative;
   width: 100%;
   aspect-ratio: 560 / 660;
+  /* B-168: the focus of a dot on a narrow map (discoverMapDots.css). */
+  container-type: inline-size;
 }
 
 .map-drawing {

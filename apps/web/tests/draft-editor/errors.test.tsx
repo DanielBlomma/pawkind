@@ -4,7 +4,7 @@ import { afterEach, beforeEach, expect, test } from "vitest";
 import { description } from "../new-campaign/helpers";
 import { area, bobby, messages, openEditor } from "./helpers";
 
-beforeEach(() => sessionStorage.clear());
+beforeEach(() => localStorage.clear());
 afterEach(cleanup);
 
 test.each(["en", "ms"] as const)("in %s, an empty part gives an error and no preview", (locale) => {
@@ -15,7 +15,7 @@ test.each(["en", "ms"] as const)("in %s, an empty part gives an error and no pre
   expect(screen.getByRole("alert").textContent).toContain(t.errors.required.story);
   expect(description(area(t.parts.story))).toContain(t.errors.required.story);
   expect(area(t.parts.story).getAttribute("aria-invalid")).toBe("true");
-  expect(screen.queryByRole("button", { name: t.approve })).toBeNull();
+  expect(screen.queryByRole("button", { name: t.send })).toBeNull();
 });
 
 test.each(["en", "ms"] as const)("in %s, a template text above 1,000 characters gives an error and stays", (locale) => {
@@ -27,5 +27,5 @@ test.each(["en", "ms"] as const)("in %s, a template text above 1,000 characters 
   const error = t.errors.tooLong.title.replace("{max, number}", "1,000");
   expect(description(area(t.parts.title))).toContain(error);
   expect(area(t.parts.title).value).toBe(before);
-  expect(screen.queryByRole("button", { name: t.approve })).toBeNull();
+  expect(screen.queryByRole("button", { name: t.send })).toBeNull();
 });

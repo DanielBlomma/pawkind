@@ -3,6 +3,7 @@ import { useContext } from "react";
 
 import type { Locale } from "../../i18n/routing";
 import { localText, type QueueCampaign } from "../../lib/moderation";
+import { textLang } from "../../lib/moderationItem";
 import { CampaignFacts } from "./CampaignFacts";
 import type { Done } from "./DecisionResult";
 import { CampaignDecision } from "./CampaignDecision";
@@ -15,7 +16,7 @@ import { Reports } from "./Reports";
 
 type Props = { campaign: QueueCampaign; reported: boolean; onDone: (done: Done) => void };
 
-/** A campaign in review or a reported one: its type, facts, translation and evidence, the reports, and the decision. */
+/** A campaign in review or a reported one: its type, facts and evidence, the reports, and the decision. */
 export function CampaignItem({ campaign, reported, onDone }: Props) {
   const t = useTranslations("Moderation");
   const locale = useLocale() as Locale;
@@ -23,7 +24,7 @@ export function CampaignItem({ campaign, reported, onDone }: Props) {
   const name = localText(campaign.name, locale) || campaign.id;
   return (
     <li className="pk-card moderation-item">
-      <h3>{name}</h3>
+      <h3 lang={textLang(campaign.name, locale)}>{name}</h3>
       <p className="moderation-type">{t(reported ? "type.reported" : "type.campaign")}</p>
       {reported && <Reports reports={campaign.reports} />}
       <Duplicates duplicates={campaign.duplicates} />

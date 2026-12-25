@@ -1,4 +1,5 @@
 import type { Locale } from "../i18n/routing";
+import type { DemoCampaign } from "./demo/demoTypes";
 import type { NewCampaign } from "./newCampaignStore";
 import type { OwnCampaign, OwnFacts } from "./ownCampaign";
 
@@ -7,9 +8,11 @@ export const ownStatusKey = { draft: "draft", in_review: "inReview", published: 
 
 /**
  * A campaign for the editor parts. photo: the address of its first photo in the API (B-23), when it has one. locale: the
- * language of an API text (B-124).
+ * language of an API text (B-124). DemoParts: the sent text of a demo campaign, why the moderator rejected it, and the
+ * language of its facts.
  */
-export type EditorCampaign = Omit<NewCampaign, "photo"> & { photo?: string; locale?: Locale };
+type DemoParts = Pick<DemoCampaign, "parts" | "reason" | "reasonLocale" | "factsLocale">;
+export type EditorCampaign = Omit<NewCampaign, "photo"> & { photo?: string; locale?: Locale } & DemoParts;
 
 export function editorCampaign({ id, facts, locale }: OwnCampaign): EditorCampaign {
   const { animal_name, species, age, care_need, target, evidence } = facts;

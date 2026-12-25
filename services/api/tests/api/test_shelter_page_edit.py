@@ -6,13 +6,14 @@ from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
+from PIL import Image
 from sqlalchemy import Engine
 
 from tests.api.donors import donor_of
 from tests.api.isolation_photos import files
 from tests.api.login import client_of
 from tests.api.pages import SHELTER, added, page, set_status, upload
-from tests.api.photos import png_header
+from tests.api.photos import fake_exif, mpo_bytes, png_header
 from tests.api.signup import new_shelter
 
 LOGIN = (401, {"detail": "Login required"})
@@ -76,6 +77,22 @@ def test_a_new_shelter_photo_replaces_the_photo_and_the_file_of_before(
     assert member.get(page(end=f"/photos/{first.json()['id']}")).status_code == 404
     response = member.get(body["photo"])
     assert (response.status_code, response.headers["content-type"]) == (200, "image/webp")
+
+
+@pytest.mark.parametrize("end", ["/photo", "/team/{person}/photo"])
+def test_a_camera_jpeg_with_mpf_is_a_plain_jpeg_on_the_shelter_page(
+    client: TestClient, engine: Engine, end: str
+) -> None:
+    member = client_of(client, engine, SHELTER)
+    mpo = {"file": ("photo.jpg", mpo_bytes(fake_exif()), "image/jpeg")}
+
+    response = member.put(page(end=end.format(person=added(member))), files=mpo)
+
+    assert response.status_code == 200, response.text
+    [path] = files(client)
+    data = path.read_bytes()
+    assert (Image.open(path).format, path.suffix) == ("JPEG", ".jpg")
+    assert b"MPF" not in data and b"Exif" not in data
 
 
 def test_the_shelter_photo_has_the_checks_of_a_campaign_photo(

@@ -21,9 +21,9 @@ for (const locale of locales) {
     await expect(tips).toBeVisible();
     await proof(page, locale === "en" ? "k4" : "k4-ms");
     await main.getByRole("button", { name: t.preview }).click();
-    await main.getByRole("button", { name: t.approve }).click();
+    await main.getByRole("button", { name: t.send }).click();
     const card = main.getByRole("listitem").filter({ hasText: "Zuzu" });
-    await expect(card).toContainText(texts[locale].Shelter.status.published);
+    await expect(card).toContainText(texts[locale].Shelter.status.waiting);
     await proof(page, locale === "en" ? "k4-dashboard" : "k4-ms-dashboard");
     const b = texts[locale].Browse;
     await page.goto(`/${locale}`);

@@ -15,10 +15,10 @@ for (const locale of locales) {
     await cards(page, luna).getByRole("link", { name: t.DraftEditor.editLink }).click();
     await main.getByLabel(t.DraftEditor.parts.title).fill("Twice");
     await main.getByRole("button", { name: t.DraftEditor.preview }).click();
-    await main.getByRole("button", { name: t.DraftEditor.approve }).dblclick();
+    await main.getByRole("button", { name: t.DraftEditor.send }).dblclick();
     await expect(page).toHaveURL(`/${locale}/shelters/demo`);
     await expect(cards(page, "Twice")).toHaveCount(1);
-    await expect(cards(page, "Twice")).toContainText(t.Shelter.status.published);
+    await expect(cards(page, "Twice")).toContainText(t.Shelter.status.waiting);
     await expect(cards(page, luna)).toHaveCount(0);
   });
 }

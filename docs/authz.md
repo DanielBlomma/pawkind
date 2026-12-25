@@ -418,7 +418,9 @@ The photos of a campaign are files in the storage of the API. The database keeps
   until the commit, so two uploads cannot both take the last free place. A delete of a photo
   makes space for a new upload again.
 - Pillow decodes the photo and encodes only its pixels again, in the same type. The stored file
-  has no EXIF, GPS, ICC, XMP or text metadata. The storage key is
+  has no EXIF, GPS, ICC, XMP or text metadata. A camera JPEG with MPF (a hidden second picture,
+  for example an HDR gain map) is a JPEG: the API keeps only the first picture, upright, as a
+  plain JPEG with no MPF data. The shelter page photos use the same check. The storage key is
   `shelters/{shelter uuid}/campaigns/{campaign uuid}/{photo id}.{jpg|png|webp}`.
 - `GET .../photos` lists the photos (`id`, `content_type`), oldest first. `GET .../photos/{photo_id}`
   gives the file, in each status of the campaign, for the preview. `DELETE .../photos/{photo_id}`
@@ -465,8 +467,9 @@ The browser never calls the API. The server of the web app (`apps/web`) calls th
 - `/{locale}/shelters/demo`: the demo shelter dashboard, without login.
 - The flows of a dashboard (new campaign, draft editor, update) of a member have
   `?dashboard=own` in the URL, and go back to that dashboard. Without it, they are demo flows.
-  The new campaigns stay in the browser tab, with one sessionStorage key for each dashboard:
-  `pawkind-new-campaigns` for the demo, `pawkind-new-campaigns-{shelter_id}` for a member.
+  The demo keeps its campaigns and updates in the demo store of the browser (localStorage key
+  `pawkind-demo`, never the API). A member that waits for review keeps its new campaigns in the
+  browser tab (sessionStorage key `pawkind-new-campaigns-{shelter_id}`).
 - "Log out" posts to `POST /auth/logout` and removes the cookie.
 
 ## Make an account

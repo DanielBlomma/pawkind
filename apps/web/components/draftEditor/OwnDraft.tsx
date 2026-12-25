@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 
 import type { OwnCampaign } from "../../lib/ownCampaign";
-import { editorCampaign } from "../../lib/ownCampaignMap";
+import { editorCampaign, ownStatusKey } from "../../lib/ownCampaignMap";
 import { useDashboard } from "../DashboardContext";
 import { DonationsError } from "../DonationsError";
 import { DraftEditor } from "./DraftEditor";
@@ -28,6 +28,6 @@ export function OwnDraft({ id, found, photo }: { id: string; found: OwnCampaign 
     );
   }
   const campaign = { ...editorCampaign(found), photo: photo ?? undefined };
-  if (found.status !== "draft") return <PublishedView campaign={campaign} parts={found.revision.parts} status={found.status} />;
+  if (found.status !== "draft") return <PublishedView campaign={campaign} parts={found.revision.parts} status={ownStatusKey[found.status]} />;
   return <DraftEditor campaign={campaign} own={found} />;
 }

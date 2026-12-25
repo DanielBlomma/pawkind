@@ -22,7 +22,7 @@ test("the moderator approves a campaign in review after the evidence", async ({ 
   await expect(approve).toBeEnabled();
   await approve.click();
   await expect(item).toHaveCount(0);
-  await expect(page.getByRole("status")).toContainText(t.done.campaign.approve.replace("{name}", campaign.name));
+  await expect(page.getByRole("status")).toContainText(t.done.campaign.approve.replace("<n>{name}</n>", campaign.name));
 
   await page.getByRole("link", { name: t.historyLink.replace("{name}", campaign.name) }).click();
   await expect(page.locator("ol.moderation-history > li")).toHaveCount(1);

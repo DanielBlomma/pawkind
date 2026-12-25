@@ -1,5 +1,6 @@
 import { expect } from "@playwright/test";
 
+import { locales } from "../b12t";
 import { test } from "../consoleErrors";
 import { expectClear, expectSuggested } from "./checks";
 import { form, next, open, photo } from "./form";
@@ -25,24 +26,26 @@ test("Edge en: after the shelter changes the type, a new photo sends no request 
   await expect(f.hint).toHaveCount(0);
 });
 
-test("Edge en: with no change, a new photo replaces the suggestion, and a photo with no suggestion clears it", async ({ page }) => {
-  const f = form(page, "en");
-  const routes = await hold(page);
-  await open(f);
-  const back = f.main.getByRole("button", { name: f.t.back });
-  for (const [index, [file, kind]] of (
-    [
-      ["cat.jpg", "cat"],
-      ["dog.jpg", "dog"],
-      ["apple.jpg", null],
-    ] as const
-  ).entries()) {
-    if (index > 0) await back.click();
-    await f.photoInput.setInputFiles(photo(file));
-    await sent(routes, index + 1);
-    await routes[index].fulfill(reply(kind));
-    await settle(page);
-    await next(f, 2);
-    await (kind ? expectSuggested(f, kind) : expectClear(f));
-  }
-});
+for (const locale of locales) {
+  test(`Edge ${locale}: with no change, a new photo replaces the suggestion, and a photo with no suggestion clears it`, async ({ page }) => {
+    const f = form(page, locale);
+    const routes = await hold(page);
+    await open(f);
+    const back = f.main.getByRole("button", { name: f.t.back });
+    for (const [index, [file, kind]] of (
+      [
+        ["cat.jpg", "cat"],
+        ["dog.jpg", "dog"],
+        ["apple.jpg", null],
+      ] as const
+    ).entries()) {
+      if (index > 0) await back.click();
+      await f.photoInput.setInputFiles(photo(file));
+      await sent(routes, index + 1);
+      await routes[index].fulfill(reply(kind));
+      await settle(page);
+      await next(f, 2);
+      await (kind ? expectSuggested(f, kind) : expectClear(f));
+    }
+  });
+}

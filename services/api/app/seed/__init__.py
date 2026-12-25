@@ -118,6 +118,18 @@ def _campaign_records(item: dict[str, Any], index: int, now: datetime) -> Iterat
         )
 
 
+def demo_shelter_photo(item: dict[str, Any]) -> dict[str, Any]:
+    """The values of the demo photo row of a fixture shelter. The e2e reset uses them (B-174)."""
+    return {
+        "id": demo_id("shelter-photo", item["slug"]),
+        "shelter_id": demo_id("shelter", item["slug"]),
+        "uri": item["photo"],
+        "content_type": "image/jpeg",
+        "created_at": CAMPAIGNS_CREATED_AT,
+        "is_demo": True,
+    }
+
+
 def _shelter_records(item: dict[str, Any]) -> Iterator[Record]:
     """The shelter with its page (B-75): the about text, the photo and invented team persons.
 
@@ -139,14 +151,7 @@ def _shelter_records(item: dict[str, Any]) -> Iterator[Record]:
         about_job=None,
         is_demo=True,
     )
-    yield MediaAsset(
-        id=demo_id("shelter-photo", item["slug"]),
-        shelter_id=shelter_id,
-        uri=item["photo"],
-        content_type="image/jpeg",
-        created_at=CAMPAIGNS_CREATED_AT,
-        is_demo=True,
-    )
+    yield MediaAsset(**demo_shelter_photo(item))
     for index, person in enumerate(item["team"]):
         yield TeamMember(
             id=demo_id("team", f"{item['slug']}:{person['key']}"),

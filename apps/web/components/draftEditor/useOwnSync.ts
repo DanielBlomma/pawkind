@@ -17,7 +17,7 @@ import { useOwnSend } from "./useOwnSend";
  */
 export function useOwnSync(own: OwnCampaign | undefined, setParts: (parts: DraftParts) => void, draft: EditorCampaign, photo: OwnPhoto) {
   const locale = useLocale() as Locale;
-  const { shelterId, draftsKey } = useDashboard();
+  const { shelterId } = useDashboard();
   const ownCall = useOwnCall(own);
   const { busy, current, error, call, release, clear } = ownCall;
   const send = useOwnSend(ownCall, setParts);
@@ -26,7 +26,7 @@ export function useOwnSync(own: OwnCampaign | undefined, setParts: (parts: Draft
   async function save(parts: DraftParts) {
     if (current && sameParts(parts, current.revision.parts)) return true;
     const result = await call(() =>
-      current ? saveOwnRevision(shelterId, current.id, parts) : moveTabDraft(draft, parts, shelterId, locale, draftsKey),
+      current ? saveOwnRevision(shelterId, current.id, parts) : moveTabDraft(draft, parts, shelterId, locale),
     );
     if (!result) return false;
     if (!current && result.campaign && draft.photo) await photo.upload(result.campaign.id, draft.photo);
