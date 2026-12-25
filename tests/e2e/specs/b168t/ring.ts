@@ -1,31 +1,34 @@
-import { expect, type Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
 
 import { focusOf } from "../theme/focus";
-import { pictures } from "./decode";
-import { worstRay } from "./rays";
+import { decode, pictures } from "./decode";
+import type { Shape } from "./geometry";
+import { stroke } from "./stroke";
+
+/** The shape of the control with the focus and of its outline, where Tab left the page. */
+const shapeOf = (page: Page) =>
+  page.evaluate((): Shape => {
+    const r = document.activeElement?.getBoundingClientRect() ?? new DOMRect();
+    const s = getComputedStyle(document.activeElement ?? document.body);
+    const radius = s.borderTopLeftRadius.endsWith("%") ? Infinity : parseFloat(s.borderTopLeftRadius);
+    const [offset, width] = [parseFloat(s.outlineOffset), parseFloat(s.outlineWidth)];
+    return { x: r.x, y: r.y, w: r.width, h: r.height, r: Math.min(radius, r.width / 2, r.height / 2), offset, width };
+  });
 
 /**
- * B-168 K2: measures the focus outline of the control with the focus on its real pixels, at the same scroll position:
- * a picture with the outline and one without it. Returns the name, or null when the body has the focus.
+ * B-168 K2: measures the focus outline of the control with the focus on its real pixels: a picture with the outline
+ * and one without it, 24 px around the control, inside the window. Returns null when the body has the focus.
  */
-export async function check(page: Page, decoder: Page) {
+export async function measure(page: Page, decoder: Page) {
   const focus = await focusOf(page);
   if (!focus) return null;
-  const box = await page.evaluate(() => {
-    const element = document.activeElement as HTMLElement;
-    element.scrollIntoView({ block: "center", inline: "nearest", behavior: "instant" });
-    const r = element.getBoundingClientRect();
-    const s = getComputedStyle(element);
-    return { x: r.x, y: r.y, w: r.width, h: r.height, out: parseFloat(s.outlineOffset) + parseFloat(s.outlineWidth) + 4 };
-  });
+  const s = await shapeOf(page);
   const view = page.viewportSize() ?? { width: 0, height: 0 };
-  const [x, y] = [Math.max(0, box.x - box.out), Math.max(0, box.y - box.out)];
-  const width = Math.min(view.width, box.x + box.w + box.out) - x;
-  const clip = { x, y, width, height: Math.min(view.height, box.y + box.h + box.out) - y };
-  const [on, off] = await pictures(page, decoder, clip);
-  const contrast = worstRay(on, off, box.x + box.w / 2 - x, box.y + box.h / 2 - y);
-  expect.soft(focus.style, focus.name).not.toBe("none");
-  expect.soft(focus.width, focus.name).toBeGreaterThanOrEqual(2);
-  expect.soft(contrast, `${focus.name}: 2 adjacent pixels at 3:1 on each ray`).toBeGreaterThanOrEqual(3);
-  return focus.name;
+  const [x, y] = [Math.max(0, Math.floor(s.x - 24)), Math.max(0, Math.floor(s.y - 24))];
+  const width = Math.min(view.width, Math.ceil(s.x + s.w + 24)) - x;
+  const clip = { x, y, width, height: Math.min(view.height, Math.ceil(s.y + s.h + 24)) - y };
+  const { on, off } = await pictures(page, clip);
+  const colour = (focus.colour.match(/[\d.]+/g) ?? []).map(Number);
+  const { worst, gap, bad } = stroke(await decode(decoder, on), await decode(decoder, off), s, colour, x, y);
+  return { name: focus.name, style: focus.style, css: focus.width, worst, gap, on, off, bad };
 }
