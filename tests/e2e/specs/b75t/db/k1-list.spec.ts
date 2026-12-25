@@ -1,11 +1,11 @@
 import { expect } from "@playwright/test";
 
-import { locales } from "../b75/shelter";
-import { mapParts } from "../b75map/map";
-import { test } from "../consoleErrors";
-import { getJson, type Card, type Summary } from "./api";
-import { pictures } from "./proof";
-import { expectCounts, expectRow } from "./rows";
+import { locales } from "../../b75/shelter";
+import { mapParts } from "../../b75map/map";
+import { test } from "../../consoleErrors";
+import { getJson, type Card, type Summary } from "../api";
+import { pictures } from "../proof";
+import { expectCounts, expectRow } from "../rows";
 
 // B-75 criterion 1: each approved shelter of the API is a row with its place and its open campaigns, and each place
 // on the map is one dot. The hero, the heading, the map name and the rows count the same list.
