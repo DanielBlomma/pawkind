@@ -30,6 +30,6 @@ for (const width of widths) for (const locale of locales) {
     await shot(page, main.getByText(later[locale]), "k4", locale, "editor");
     await expect(main.getByRole("button", { name: t.DraftEditor.send })).toHaveCount(0);
     await expect(main.getByRole("status").filter({ hasText: t.Shelter.waiting })).toBeVisible();
-    await shot(page, main.getByRole("button", { name: t.NewCampaign.save }), "k4", locale, "preview");
+    await shot(page, main.getByRole("link", { name: t.DraftEditor.backToDashboard }), "k4", locale, "preview");
   });
 }

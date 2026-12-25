@@ -10,7 +10,7 @@ import type { Facts } from "../expected";
 /** The facts that the ms shelter types (fillFacts), with a care need in Bahasa Melayu. */
 export const luna: Facts = { name: "Luna", en: "a cat", ms: "kucing", care: "Pembedahan mata untuk Luna", target: "RM 1,500" };
 
-/** On the own dashboard in ms: New campaign, the facts with the ms care need, and Save as draft. Gives the id. */
+/** On the own dashboard in ms: New campaign, the facts with the ms care need, and Continue. Gives the id. */
 export async function newDraft(page: Page) {
   const t = texts.ms.NewCampaign;
   const main = page.getByRole("main");
@@ -22,7 +22,6 @@ export async function newDraft(page: Page) {
   await fillFacts(page, "ms");
   await main.getByLabel(t.careNeedLabel).fill(luna.care);
   await main.getByRole("button", { name: t.continue }).click();
-  await main.getByRole("button", { name: t.save }).click();
   return editorId(page, "ms");
 }
 

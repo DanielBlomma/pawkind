@@ -3,6 +3,7 @@
 from datetime import date, datetime
 from decimal import Decimal
 from typing import Annotated, Literal
+from uuid import UUID
 
 from pydantic import (
     AfterValidator,
@@ -99,8 +100,10 @@ class Parts(Strict):
 class NewCampaignIn(Strict):
     """parts: the text that the member edited in the tab while the shelter waited for review. It
     becomes revision 2 in the same transaction (B-22, the move of a draft after the approval).
+    key: the client makes it. A second request with the same key gives the campaign of the first.
     """
 
+    key: UUID | None = None
     locale: Locale
     facts: Facts
     parts: Parts | None = None

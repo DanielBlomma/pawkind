@@ -11,8 +11,8 @@ import { sendButton } from "../b22/send";
 export type File = { name: string; mimeType: string; buffer: Buffer };
 
 /**
- * A new approved shelter makes a campaign with this evidence file in the editor: Save as draft, two edits,
- * each with Save as draft (revisions 2 and 3), then "Send to the moderator". check(id) runs after each save. Gives the campaign id.
+ * A new approved shelter makes a campaign with this evidence file in the editor: two edits,
+ * each with its automatic save (revisions 2 and 3), then "Send to the moderator". check(id) runs after each save. Gives the campaign id.
  */
 export async function sendToReview(page: Page, locale: Loc, evidence: File, title: string, check = (id: string) => {}) {
   const t = texts[locale];
@@ -24,7 +24,6 @@ export async function sendToReview(page: Page, locale: Loc, evidence: File, titl
   await fillFacts(page, locale);
   await main.getByLabel(t.NewCampaign.evidenceLabel).setInputFiles(evidence);
   await main.getByRole("button", { name: t.NewCampaign.continue }).click();
-  await main.getByRole("button", { name: t.NewCampaign.save }).click();
   const id = await editorId(page, locale);
   check(id);
   await editTitle(page, `${title} (draft)`, locale);

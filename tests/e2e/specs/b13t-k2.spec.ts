@@ -3,6 +3,7 @@ import { expect, test, type Locator } from "@playwright/test";
 import { locales, noConsoleErrors, texts } from "./b12t";
 import { proof } from "./b12t-proof";
 import { field, openDraft, parts } from "./b13t";
+import { leaveSaved } from "./b180/saved";
 
 const edits = {
   en: { title: "Clear eyes", story: "Luna came.\nShe naps.", need: "Pills." },
@@ -21,7 +22,7 @@ for (const locale of locales) {
     await expect(article.getByRole("heading", { level: 2 })).toHaveText(e.title);
     expect(await lines(article)).toEqual([e.need, e.story]);
     await proof(page, locale === "en" ? "k2" : "k2-ms");
-    await main.getByRole("button", { name: texts[locale].NewCampaign.save }).click();
+    await leaveSaved(page, locale);
     await main.getByRole("listitem").filter({ hasText: e.title }).getByRole("link", { name: t.editLink }).click();
     for (const part of parts) await expect(field(page, locale, part)).toHaveValue(e[part]);
     await field(page, locale, "need").fill(`${e.need} 2`);

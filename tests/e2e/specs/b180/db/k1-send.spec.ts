@@ -5,17 +5,19 @@ import { cardOf } from "../../b22/editor";
 import { sendButton } from "../../b22/send";
 import { approvedShelter } from "../../b22/steps";
 import { stored } from "../../b22t/db";
+import { editorId } from "../../b22t/editor";
 import { test } from "../../b66/restore";
-import { editor, toStep3 } from "../editor";
+import { editor, fillLuna } from "../editor";
 import { typeEachPart } from "../typing";
 
 /** B-180 criterion 1 for an approved shelter: Send keeps the text of the screen first. */
 for (const locale of locales) {
-  test(`${locale}: Send from step 3 sends the text of the screen`, async ({ page }) => {
+  test(`${locale}: Send from the new draft sends the text of the screen`, async ({ page }) => {
     const { main, field } = editor(page, locale);
     await approvedShelter(page, locale);
     await main.getByRole("link", { name: texts[locale].NewCampaign.title }).click();
-    await toStep3(page, locale);
+    await fillLuna(page, locale);
+    await editorId(page, locale);
     await typeEachPart(page, locale);
     const text = await field("title").inputValue();
     await (await sendButton(page, locale)).click();

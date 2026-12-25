@@ -1,18 +1,19 @@
-import { Button } from "@pawkind/design-system";
 import { useLocale, useTranslations } from "next-intl";
 import type { FormEvent } from "react";
 
 import { EvidenceField } from "./EvidenceField";
 import { FactField } from "./FactField";
+import { FactsActions } from "./FactsActions";
 import { SpeciesField } from "./SpeciesField";
 import type { FactsProps, StepProps } from "./types";
+import type { CreateDraft } from "./useCreateDraft";
 import { useFactErrors, useTargetLimits } from "./useFactErrors";
 import type { SuggestionState } from "./useSpeciesSuggestion";
 
-type Props = StepProps & FactsProps & { suggestion: SuggestionState };
+type Props = StepProps & FactsProps & { suggestion: SuggestionState; draft: CreateDraft };
 
-/** Step 2: the verified facts. The age is optional. */
-export function FactsStep({ facts, setFacts, errors, showErrors, goTo, suggestion }: Props) {
+/** Step 2: the verified facts. The age is optional. For an own shelter in the API, Continue makes the draft (useCreateDraft). */
+export function FactsStep({ facts, setFacts, errors, showErrors, goTo, suggestion, draft }: Props) {
   const t = useTranslations("NewCampaign");
   const limits = useTargetLimits();
   const factErrors = useFactErrors();
@@ -23,8 +24,9 @@ export function FactsStep({ facts, setFacts, errors, showErrors, goTo, suggestio
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const next = factErrors(facts);
-    if (Object.keys(next).length === 0) goTo(3);
-    else showErrors(next);
+    if (Object.keys(next).length > 0) return showErrors(next);
+    if (draft.create) draft.create();
+    else goTo(3);
   }
 
   return (
@@ -35,12 +37,7 @@ export function FactsStep({ facts, setFacts, errors, showErrors, goTo, suggestio
       <FactField name="careNeed" hint={t("careNeedHint")} {...fields} {...freeText} />
       <FactField name="target" hint={t("targetHint", limits)} inputMode="decimal" className="new-campaign-target" {...fields} />
       <EvidenceField {...fields} />
-      <div className="new-campaign-actions">
-        <Button type="submit">{t("continue")}</Button>
-        <Button variant="secondary" onClick={() => goTo(1)}>
-          {t("back")}
-        </Button>
-      </div>
+      <FactsActions draft={draft} onBack={() => goTo(1)} />
     </form>
   );
 }

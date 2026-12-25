@@ -7,12 +7,16 @@ import type { Errors } from "../newCampaign/types";
 import { DraftField } from "./DraftField";
 import { EditIntro } from "./EditIntro";
 import { LivePreview } from "./LivePreview";
+import type { SaveStatus } from "./saveStatus";
+import { StatusText } from "./StatusText";
 import type { DraftText } from "./useDraftText";
 
 interface Props {
   campaign: EditorCampaign;
   text: DraftText;
   errors: Errors;
+  /** The status of the automatic save. */
+  status: SaveStatus | null;
   disabled: boolean;
   /** The language of an API campaign, for the hint about the translation. */
   language?: Locale;
@@ -22,7 +26,7 @@ interface Props {
 }
 
 /** The text fields and the live preview: next to each other on a wide screen, else the preview is under the form. */
-export function EditorForm({ campaign, text, errors, disabled, language, place, children }: Props) {
+export function EditorForm({ campaign, text, errors, status, disabled, language, place, children }: Props) {
   const t = useTranslations("DraftEditor");
   return (
     <div className="campaign-editor">
@@ -43,6 +47,7 @@ export function EditorForm({ campaign, text, errors, disabled, language, place, 
             disabled={disabled}
           />
         ))}
+        <StatusText status={status} />
         {children}
       </form>
       <LivePreview campaign={campaign} parts={text.saved} place={place} />

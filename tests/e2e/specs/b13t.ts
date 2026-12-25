@@ -1,13 +1,14 @@
 import { expect, type Page } from "@playwright/test";
 
 import { pdf, photo, stepText, texts, type Loc } from "./b12t";
+import { leaveSaved } from "./b180/saved";
 
 /** The facts of step 2. An empty age is not typed. */
 export type Facts = { name: string; species: "cat" | "dog"; age: string; care: string; target: string };
 export const luna: Facts = { name: "Luna", species: "cat", age: "3 years", care: "Eye surgery", target: "1,500" };
 export const parts = ["title", "story", "need"] as const;
 
-/** Makes a campaign with the facts in the app, saves the Draft and opens "Edit draft". */
+/** Makes a campaign with the facts, then opens its Draft with "Edit draft". */
 export async function openDraft(page: Page, locale: Loc, facts: Facts = luna) {
   const [t, main] = [texts[locale].NewCampaign, page.getByRole("main")];
   await page.goto(`/${locale}/shelters/new`);
@@ -22,7 +23,7 @@ export async function openDraft(page: Page, locale: Loc, facts: Facts = luna) {
   await main.getByLabel(t.targetLabel).fill(facts.target);
   await main.getByLabel(t.evidenceLabel).setInputFiles(pdf);
   await main.getByRole("button", { name: t.continue }).click();
-  await main.getByRole("button", { name: t.save }).click();
+  await leaveSaved(page, locale);
   await expect(page).toHaveURL(`/${locale}/shelters/demo`);
   await main.getByRole("link", { name: texts[locale].DraftEditor.editLink }).click();
   await expect(main.getByRole("heading", { level: 1 })).toHaveText(texts[locale].DraftEditor.editTitle);

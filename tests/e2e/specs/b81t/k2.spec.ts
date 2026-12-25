@@ -10,7 +10,7 @@ import { test } from "../consoleErrors";
 
 /**
  * B-81 criterion 2 (tester), with the API image and the web app (b81t.config.ts): a new campaign of an approved
- * shelter shows "Template draft" or "AI draft" less than 10 s after "Save as draft", not at the 30 s deadline.
+ * shelter shows "Template draft" or "AI draft" less than 10 s after Continue in step 2, not at the 30 s deadline.
  */
 const limitMs = 10_000;
 
@@ -24,9 +24,9 @@ for (const locale of locales) {
     await main.getByLabel(t.NewCampaign.photoLabel).setInputFiles(await photo(page));
     await main.getByRole("button", { name: t.NewCampaign.continue }).click();
     await fillFacts(page, locale);
-    await main.getByRole("button", { name: t.NewCampaign.continue }).click();
     const start = Date.now();
-    await main.getByRole("button", { name: t.NewCampaign.save }).click();
+    await main.getByRole("button", { name: t.NewCampaign.continue }).click();
+    await expect(page).toHaveURL(/\/shelters\/drafts\//, { timeout: limitMs });
     const done = new RegExp(`^(${t.AiDraft.template.title}|${t.AiDraft.ai.title})`);
     await expect(main.getByRole("status").filter({ hasText: done })).toBeVisible({ timeout: limitMs });
     const elapsed = Date.now() - start;

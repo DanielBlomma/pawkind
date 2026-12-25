@@ -7,7 +7,7 @@ vi.mock("../../lib/ownCampaignActions", () => ({ createOwnCampaign: mocks.create
 import { cleanup, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test } from "vitest";
 
-import { click, messages, revised } from "../own-campaign/helpers";
+import { bobbyDraft, click, messages } from "../own-campaign/helpers";
 import { openTabDraft, tabKey } from "../own-campaign/tabDraft";
 import { browserFetch } from "./browserFetch";
 
@@ -15,12 +15,12 @@ const t = messages.en;
 beforeEach(() => {
   sessionStorage.clear();
   Object.values(mocks).forEach((mock) => mock.mockReset());
-  mocks.create.mockResolvedValue({ campaign: revised(2, "Edited") });
-  mocks.publish.mockResolvedValue({ campaign: revised(2, "Edited") });
+  mocks.create.mockResolvedValue({ campaign: bobbyDraft });
+  mocks.publish.mockResolvedValue({ error: "incomplete", missing: ["photo"] });
 });
 afterEach(() => (cleanup(), vi.unstubAllGlobals()));
 
-test("a failed upload keeps the API draft, sends nothing and shows the photo field and an error", async () => {
+test("a failed upload keeps the API draft, the API refuses the send, and the editor shows the photo field and an error", async () => {
   browserFetch(500);
   openTabDraft();
   click(t.DraftEditor.send);
@@ -28,6 +28,7 @@ test("a failed upload keeps the API draft, sends nothing and shows the photo fie
   expect(field.getAttribute("aria-invalid")).toBe("true");
   expect(screen.getByText(t.DraftEditor.photoUploadError)).toBeTruthy();
   expect(screen.queryByRole("img")).toBeNull();
-  expect(mocks.publish).not.toHaveBeenCalled();
+  await screen.findByText(t.OwnCampaign.missing.photo);
+  expect(mocks.push).not.toHaveBeenCalled();
   expect(sessionStorage.getItem(tabKey)).toBe("[]");
 });

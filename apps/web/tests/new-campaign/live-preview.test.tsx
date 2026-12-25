@@ -9,7 +9,6 @@ import { screen } from "@testing-library/react";
 import { expect, test } from "vitest";
 
 import { NewCampaignForm } from "../../components/newCampaign/NewCampaignForm";
-import { demoCampaigns } from "../helpers/demoStore";
 import { fillToReview } from "./flow";
 import { messages, renderIn, type } from "./helpers";
 import { resetMocks } from "./mocks";
@@ -21,7 +20,7 @@ for (const locale of ["en", "ms"] as const) {
   const preview = () => screen.getByRole("article").textContent;
 
   // B-180, criterion 1.
-  test(`in ${locale}, each part shows in the preview while the shelter types, with no save and no new page`, async () => {
+  test(`in ${locale}, each part shows in the preview while the shelter types, with no button and no new page`, async () => {
     renderIn(locale, <NewCampaignForm />);
     await fillToReview(t);
     for (const part of ["title", "story", "need"] as const) {
@@ -30,7 +29,6 @@ for (const locale of ["en", "ms"] as const) {
         expect(preview()).toContain(text);
       }
     }
-    expect(demoCampaigns()).toEqual([]);
     expect(mocks.push).not.toHaveBeenCalled();
   });
 }

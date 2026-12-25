@@ -8,6 +8,7 @@ import type { EditorProps } from "./CampaignEditor";
 import { EditNotes } from "./EditNotes";
 import { EditorActions } from "./EditorActions";
 import { EditorForm } from "./EditorForm";
+import { useDraftCopy } from "./useDraftCopy";
 import { useDraftText } from "./useDraftText";
 import { useTabSave } from "./useTabSave";
 
@@ -16,23 +17,23 @@ import { useTabSave } from "./useTabSave";
  * demo can send (#3517). The other shelter sees its review status in place of the button (B-62, B-65).
  */
 export function TabEditor({ campaign, edits, setEdits, errors, showErrors, onBack }: EditorProps) {
-  const t = useTranslations();
+  const t = useTranslations("DraftEditor");
   const { canPublish, review } = useDashboard();
   const text = useDraftText(campaign, edits, setEdits);
-  const { save, send, busy, failed } = useTabSave(campaign, text);
+  const { auto, send, busy, failed } = useTabSave(campaign, text, Boolean(onBack));
+  useDraftCopy({ id: campaign.id, status: auto.status, text, setEdits, isNew: Boolean(onBack) });
   const disabled = !useHydrated() || busy;
-  const errorTitle = failed === "send" ? "DraftEditor.sendError" : "NewCampaign.saveError";
   return (
     <>
       <EditNotes source={campaign.parts ? "none" : "template"} campaign={campaign} />
-      <EditorForm campaign={campaign} text={text} errors={errors} disabled={disabled}>
-        {failed && <StatusMessage tone="danger" title={t(errorTitle)} className="donate-error" />}
+      <EditorForm campaign={campaign} text={text} errors={errors} status={auto.status} disabled={disabled}>
+        {failed && <StatusMessage tone="danger" title={t("sendError")} className="donate-error" />}
         {!canPublish && review && <ReviewStatus review={review} />}
         <EditorActions
           parts={text.parts}
           showErrors={showErrors}
+          auto={auto}
           onSend={canPublish ? send : undefined}
-          onSave={save}
           onBack={onBack}
           disabled={disabled}
         />

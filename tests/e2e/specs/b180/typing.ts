@@ -2,7 +2,6 @@ import { expect, type Page } from "@playwright/test";
 
 import type { Loc } from "../b12t";
 import { expectSeen } from "../b158t/seen";
-import { readDemo } from "../demoStore";
 import { editor } from "./editor";
 import { isPrefetch } from "./prefetch";
 
@@ -25,9 +24,8 @@ export async function typeEachPart(page: Page, locale: Loc) {
   }
 }
 
-/** The typed text shows with no request, no new page and no save. */
+/** The typed text of a demo campaign shows with no button, no request and no new page. */
 export async function typesLive(page: Page, locale: Loc) {
-  const before = JSON.stringify(await readDemo(page));
   const url = page.url();
   const requests: string[] = [];
   const origin = new URL(url).origin;
@@ -36,5 +34,4 @@ export async function typesLive(page: Page, locale: Loc) {
   });
   await typeEachPart(page, locale);
   expect([page.url(), requests]).toEqual([url, []]);
-  expect(JSON.stringify(await readDemo(page))).toBe(before);
 }

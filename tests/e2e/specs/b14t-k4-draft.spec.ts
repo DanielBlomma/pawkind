@@ -4,6 +4,7 @@ import { fillSteps } from "./b12t-flow";
 import { card, published } from "./b14";
 import { locales, main, texts } from "./b14t";
 import { dashboardCampaigns } from "../../../apps/web/lib/shelterDashboard";
+import { leaveSaved } from "./b180/saved";
 
 // B-14 K4 (#2330): only published campaigns get updates. A Draft or a campaign In review has no update action.
 const notPublished = dashboardCampaigns.filter((campaign) => campaign.status !== "published");
@@ -14,7 +15,7 @@ for (const locale of locales) {
     expect(notPublished.map((campaign) => campaign.status).sort()).toEqual(["draft", "inReview"]);
     await fillSteps(page, locale);
     await main(page).getByRole("button", { name: t.NewCampaign.continue }).click();
-    await main(page).getByRole("button", { name: t.NewCampaign.save }).click();
+    await leaveSaved(page, locale);
     await expect(page).toHaveURL(`/${locale}/shelters/demo`);
     const write = main(page).getByRole("link", { name: t.Shelter.writeUpdate });
     await expect(write).toHaveCount(published.length);

@@ -375,8 +375,7 @@
     "back": "Kembali",
     "cancel": "Kembali ke papan pemuka",
     "photoAlt": "Foto {animal} anda",
-    "save": "Simpan sebagai draf",
-    "saveError": "Kami tidak dapat menyimpan kempen, kerana pelayar ini tidak membenarkan demo menyimpannya. Cuba lagi.",
+    "factsLock": "Semak fakta anda. Anda tidak boleh mengubahnya selepas langkah ini.",
     "campaignName": "Kempen untuk {animal}"
   },
   "PhotoTips": {
@@ -433,6 +432,12 @@
     "editLink": "Sunting draf",
     "previewLink": "Lihat pratonton",
     "backToDashboard": "Kembali ke papan pemuka",
+    "saveStatus": {
+      "saving": "Menyimpan…",
+      "saved": "Disimpan.",
+      "failed": "Kami tidak dapat menyimpan teks anda. Teks itu kekal di sini. Kami cuba lagi apabila anda mengubahnya.",
+      "invalid": "Belum disimpan. Setiap bahagian memerlukan teks sehingga {max, number} aksara."
+    },
     "send": "Hantar kepada moderator",
     "languageHint": "Tulis teks dalam {language}. Selepas anda menghantar kempen, PawKind menterjemahkannya ke {other} secara automatik.",
     "placeLabel": "Tempat pusat perlindungan anda",

@@ -40,5 +40,5 @@ export async function toReview(page: Page, t: Texts) {
   await main.getByLabel(t.NewCampaign.targetLabel).fill("1500");
   await main.getByLabel(t.NewCampaign.evidenceLabel).setInputFiles(pdf);
   await next(page, t);
-  await expect(main.getByRole("button", { name: t.NewCampaign.save })).toBeVisible();
+  await expect(main.getByText(t.DraftEditor.saveStatus.saved)).toBeVisible();
 }

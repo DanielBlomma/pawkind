@@ -34,7 +34,8 @@ upload is different, see below.
 | Limit            | Endpoint | Per address | Per member | Window | Reason |
 | ---------------- | -------- | ----------- | ---------- | ------ | ------ |
 | `campaign_new`   | `POST /shelters/{id}/campaigns` | 30 | 10 | 1 hour | The new campaign has the photo hash and the evidence data. A shelter makes one to three campaigns in a day. |
-| `campaign_write` | `POST …/campaigns/{id}/revisions` and `POST …/campaigns/{id}/updates` (one count for both) | 180 | 60 | 1 hour | The editor saves a revision only at Save as draft or Send, with a changed text. A shelter writes some updates in a day. |
+| `campaign_revision` | `POST …/campaigns/{id}/revisions` | 1,800 | 600 | 1 hour | The editor saves a revision automatically after each pause of 1 s in the typing, with a changed text (B-180). 600 is one save each 6 s for a full hour. Each revision is only text. |
+| `campaign_write` | `POST …/campaigns/{id}/updates` | 180 | 60 | 1 hour | A shelter writes some updates in a day. |
 | `draft_start`    | `POST …/campaigns/{id}/draft` | 30 | 10 | 1 hour | Each start can add one AI draft job, and each Gemini call costs money. |
 | `draft_read`     | `GET …/campaigns/{id}/draft` | 360 | 120 | 1 hour | One editor visit reads the draft max about 7 times (30 s deadline, a 3 s wait and a 2 s pause). Each read can hold an API thread for 3 s. |
 | `share_kit`      | `GET …/campaigns/{id}/share-kit` | 360 | 120 | 1 hour | The same reads as a draft. Only the first call of a campaign adds a job. |
@@ -46,9 +47,10 @@ window, and each job can make up to three Gemini calls (`MAX_ATTEMPTS`). A campa
 draft job, so a second start of the same campaign makes no new job.
 
 The web app shows "Too many … Wait, and try again later." as an alert (`role="alert"`) in en and
-ms: in the new campaign form (step 3), in the draft editor (save and send), above the AI draft
+ms: in the new campaign form (step 2), in the draft editor (send), above the AI draft
 (the template draft stays, and the shelter can edit it) and in the update form. The typed text
-stays in the form.
+stays in the form. A refused automatic save shows the short error of the save status in place of the alert, and the
+text stays in the editor and in the tab.
 
 The photo upload counts before the image decode, so a refused upload decodes nothing. The
 validation of the photo file comes after the rate check, thus an upload that gets 413, 415 or 422

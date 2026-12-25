@@ -375,8 +375,7 @@
     "back": "Back",
     "cancel": "Back to the dashboard",
     "photoAlt": "Your photo of {animal}",
-    "save": "Save as draft",
-    "saveError": "We could not save the campaign, because this browser does not let the demo keep it. Try again.",
+    "factsLock": "Check the facts. You cannot change them after this step.",
     "campaignName": "Campaign for {animal}"
   },
   "PhotoTips": {
@@ -433,6 +432,12 @@
     "editLink": "Edit draft",
     "previewLink": "View preview",
     "backToDashboard": "Back to the dashboard",
+    "saveStatus": {
+      "saving": "Saving…",
+      "saved": "Saved.",
+      "failed": "We could not save your text. It stays here. We try again when you change it.",
+      "invalid": "Not saved yet. Each part needs a text of up to {max, number} characters."
+    },
     "send": "Send to the moderator",
     "languageHint": "Write the text in {language}. After you send the campaign, PawKind translates it to {other} automatically.",
     "placeLabel": "Place of your shelter",

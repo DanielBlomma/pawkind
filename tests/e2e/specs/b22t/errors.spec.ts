@@ -34,7 +34,8 @@ for (const wait of [0, 7]) {
       dropTrigger(name, "campaign_revisions");
     }
     expect(stored(id).revisions.map(([number]) => number)).toEqual([1]);
+    await previewStory(page, "A story that I typed again.");
     await saveText(page);
-    expect(stored(id).revisions.at(-1)?.[1].parts.story).toBe("A story that I typed.");
+    expect(stored(id).revisions.at(-1)?.[1].parts.story).toBe("A story that I typed again.");
   });
 }

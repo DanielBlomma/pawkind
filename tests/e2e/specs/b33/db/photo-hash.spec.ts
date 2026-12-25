@@ -33,7 +33,6 @@ test("a new campaign of an approved shelter keeps the SHA-256 of its photo file"
   await main.getByLabel(t.targetLabel).fill("1,200");
   await main.getByLabel(t.evidenceLabel).setInputFiles(pdf);
   await main.getByRole("button", { name: t.continue }).click();
-  await main.getByRole("button", { name: t.save }).click();
   const id = await editorId(page);
   const kept = execFileSync("uv", ["run", "python", "-c", read, id], { cwd: api, encoding: "utf8" }).trim();
   expect(kept).toBe(createHash("sha256").update(file.buffer).digest("hex"));

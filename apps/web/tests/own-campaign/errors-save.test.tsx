@@ -16,7 +16,7 @@ import { ready } from "./ready";
 const t = messages.en.DraftEditor;
 const own = messages.en.OwnCampaign;
 beforeEach(() => Object.values(mocks).forEach((mock) => mock.mockReset()));
-afterEach(cleanup);
+afterEach(() => (cleanup(), sessionStorage.clear()));
 
 test.each(["unavailable", "refused"] as const)("a %s save shows the error, keeps the typed text and sends nothing; a retry sends it", async (error) => {
   mocks.save.mockResolvedValueOnce({ error }).mockResolvedValueOnce({ campaign: revised(2, "Typed") });
