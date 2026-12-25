@@ -35,7 +35,8 @@ accessibility table, and the consent and data plan for the test persons.
    2 minutes. The observer records each help as "help".
 8. After each task, the facilitator asks: "What was easy? What was difficult?
    What did you expect to see?"
-9. After the session, the facilitator resets the demo data with the command
+9. After the session, the facilitator pushes "Reset demo" on the demo shelter
+   dashboard, and resets the demo data with the command
    `pnpm demo:reset` in the root folder of the repository
    ([moderator guide, section 5](usability/moderator-guide.md#5-reset-the-demo-data)). If the test person
    agrees, the facilitator also removes the browser preferences of the
@@ -125,19 +126,23 @@ Source: example journey 2 and the shelter P0 journey in
 3. Read the draft and the photo recommendations [screen 6].
 4. Compare the draft with the fact card. Add one sentence that thanks the
    donors. Do not change the facts [screen 6].
-5. Approve and publish the campaign [screen 6].
-6. Open the progress page and write a progress update. Approve it [screen 7].
+5. Send the campaign to the moderator [screen 6]. The dashboard shows it with
+   "Status: Waiting for review".
+6. Write a progress update and send it to the moderator [screen 7]. The
+   dashboard shows it with "Status: Waiting for review".
 
 **Success condition**
 
-- The campaign is published. It shows the funding target RM 1,500, only the
-  facts from the fact card (memory #2132) and the sentence of the test person.
-- The progress update is public after the approval of the test person.
+- The campaign waits for review. Its preview shows the funding target
+  RM 1,500, only the facts from the fact card (memory #2132) and the sentence
+  of the test person.
+- The progress update waits for review. Donors see the campaign and the update
+  only after the demo moderator approves them (#3517).
 - The test person completes the task without help.
 
 **The observer records:** if the test person compared the draft with the
 fact card, if the test person could edit the draft, if the test person
-understood that nothing is public before the approval, and
+understood that nothing is public before the moderator approves it, and
 how the test person used the photo recommendations.
 
 ### TS-3 Company sponsor: a simulated sponsorship and its impact
@@ -351,8 +356,7 @@ does not record a face on video.
 | The animals that the test person follows in the prototype: only the animal ids, for example `milo` | The receipt shows if the test person follows the animal, also after a reload | The localStorage of the browser on the test device, key `pawkind-follows`. The prototype does not send it to a server. No name, no contact details. | The test person, on the test device | The demo data reset does not remove it. At the end of the session, the facilitator removes it with the other `pawkind-*` keys with the [removal steps](#remove-the-browser-preferences), if the test person agrees. Else it stays until the test person removes it or clears the browser data. |
 | Simulated sponsorships of the prototype: the reference, the amount, the selected campaigns with the part of each, and the date | The prototype shows the confirmation and the sponsor dashboard after a simulated sponsorship, also after a reload | The sessionStorage of the browser tab on the test device, key `pawkind-sponsorships`. The confirmation URL has the reference, and the review URL has the selected campaigns, the amount and a random key, so the browser sends them to the prototype server with the request. Confirm records the amount, the campaign ids, the date and the key in the demo database (table `sponsor_preferences`). No company name, no contact details and no card data. | The test person, on the test device, and the prototype server when it gets a request | The browser removes the `pawkind-sponsorships` key when the tab closes. The record stays in the demo database until the facilitator resets the demo data after the session ([moderator guide, section 5](usability/moderator-guide.md#5-reset-the-demo-data)). It has no personal data and no link to the test person. |
 | Simulated donation receipts of the prototype: the receipt reference, the campaign, the amount and the date | The prototype shows the receipt after a simulated donation, also after a reload | The sessionStorage of the browser tab on the test device, key `pawkind-receipts`. The receipt URL has the receipt reference, so the browser sends the reference to the prototype server with the request. Confirm records the campaign, the amount, the date and a random key in the demo database (table `donation_simulations`), and the raised amount of the campaign increases. No name, no contact details and no card data. | The test person, on the test device, and the prototype server. Each user of the prototype sees the amount in the raised amount of the campaign, and for a campaign of the demo shelter also in its donation list. | The browser removes the `pawkind-receipts` key when the tab closes. The record stays in the demo database until the facilitator resets the demo data after the session ([moderator guide, section 5](usability/moderator-guide.md#5-reset-the-demo-data)). It has no personal data and no link to the test person. |
-| New campaigns of the demo shelter: the animal name, type, age, care need, funding target, the name of the evidence file, a small copy of the photo, and after Approve and publish the approved text and the status Published | The shelter dashboard shows a new campaign as a Draft or as Published, also after a reload. The draft editor shows the preview of a published campaign | The sessionStorage of the browser tab on the test device, key `pawkind-new-campaigns`. The evidence file itself stays in the page memory until the save, and only its name is kept. The prototype does not send them to a server. No name or contact details of a person. | The test person, on the test device | The prototype server does not store them. The browser removes the `pawkind-new-campaigns` key when the tab closes. |
-| Campaign updates of the demo shelter: the campaign, the text, a small copy of the optional photo and the date | The campaign page shows the published update, also after a reload | The sessionStorage of the browser tab on the test device, key `pawkind-campaign-updates`. The prototype does not send them to a server. No name or contact details of a person. | The test person, on the test device | The prototype server does not store them. The browser removes the `pawkind-campaign-updates` key when the tab closes. |
+| Demo campaigns and demo updates of the demo shelter: the animal name, type, age, care need, funding target, the name of the evidence file, a small copy of the photo, the campaign text, the update text with its campaign, date and optional small photo, the status (Draft, Waiting for review, Published or Rejected) and the reason of the demo moderator for a rejected item | The demo shelter dashboard, the demo moderator and the campaign page show the same demo data in each tab of the browser, also after a reload | The localStorage of the browser on the test device, key `pawkind-demo`. The evidence file itself stays in the page memory until the save, and only its name is kept. The prototype never sends the demo data to a server. To suggest cat or dog, the new campaign form sends the photo one time to the prototype server; the server does not keep the photo. No name or contact details of a person. | The test person, on the test device | The prototype server does not store them. The data stays in the browser after the tab closes. After the session, the facilitator pushes "Reset demo" on the demo shelter dashboard, which removes the `pawkind-demo` key. The [removal steps](#remove-the-browser-preferences) also remove it. |
 | The anonymous session id of the browser tab: a random uuid | The API groups the events of one tab for the bot model ([event-log.md](event-log.md)) | The sessionStorage of the browser tab on the test device, key `pawkind-visit`. The browser sends it to the prototype server with each donation, click and share event. It has no link to the test person, an account or the device. | The test person, on the test device, and the prototype server | The browser removes the `pawkind-visit` key when the tab closes. |
 | The anonymous event log: the session id, the type (donation, click or share), the time, the campaign, the amount of a donation, the class of the user agent (browser, automation or unknown) and a salted hash of the IP address | The bot model flags a session for the moderator ([event-log.md](event-log.md)) | The demo database (table `visit_events`). No clear IP address, no full user agent, no name and no contact details. | The team | The API deletes each event 30 days after the event (`uv run python -m app.events.purge`, also after each deploy). |
 | Anonymous findings: barriers, completion rates, sample size, quotes with consent | To correct the design and to report the result | `docs/` in the public repo | Everybody | Kept |
