@@ -8,8 +8,10 @@ import type { NewCampaign } from "../newCampaignStore";
 export const demoStatuses = ["draft", "waiting", "published", "rejected"] as const;
 export type DemoStatus = (typeof demoStatuses)[number];
 
-/** The message key of the status hint (Shelter.statusHint). An approved demo item makes no promise about donors. */
-export const hintOf = (status: DemoStatus) => (status === "published" ? "approved" : status);
+const hints = { draft: "draft", waiting: "waiting", published: "approved", rejected: "notApproved" } as const;
+
+/** The message key of the status hint (Shelter.statusHint). A demo item names the demo moderator and promises nothing about donors. */
+export const hintOf = (status: DemoStatus) => hints[status];
 
 /** locale: the language of the sent text. reason and reasonLocale: why the demo moderator rejected it, and its language. */
 export interface Review {

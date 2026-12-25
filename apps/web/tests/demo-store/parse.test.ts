@@ -20,7 +20,7 @@ test("only the bad updates are left out: a bad status, reason, language or calen
   expect(parse({ updates })).toEqual({ campaigns: [], updates: [update] });
 });
 
-const badFacts = [{ cause: "toys" }, { createdAt: undefined }, { createdAt: "2026-02-30T10:00:00Z" }, { createdAt: "9999-12-31T23:00:00.000Z" }, { evidenceType: {} }];
+const badFacts = [{ cause: "toys" }, { createdAt: undefined }, { createdAt: "2026-02-30T10:00:00Z" }, { createdAt: "9999-12-31T23:00:00.000Z" }, { createdAt: "+275760-09-13T00:00:00.000Z" }, { evidenceType: {} }];
 
 test("only the bad campaigns are left out: bad facts, or a sent campaign without three text parts", () => {
   const facts = { ...bobby, createdAt: "2026-12-16T18:00:00.000Z" };

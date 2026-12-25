@@ -16,7 +16,9 @@ export function isDate(value: unknown) {
 
 /** An ISO time as toISOString writes it, with a correct Malaysia date, so the queue can show the date of the evidence. */
 export function isTime(value: unknown) {
-  const time = new Date(typeof value === "string" ? value : NaN);
+  // A year of more than four digits can throw in the change to the Malaysia date.
+  if (typeof value !== "string" || !/^\d{4}-/.test(value)) return false;
+  const time = new Date(value);
   return !Number.isNaN(time.getTime()) && time.toISOString() === value && isDate(malaysiaDate(time));
 }
 

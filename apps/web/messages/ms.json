@@ -293,7 +293,8 @@
       "inReview": "Pasukan PawKind menyemaknya sebelum penderma boleh melihatnya.",
       "published": "Penderma boleh melihatnya dan menderma.",
       "rejected": "Pasukan PawKind tidak menerimanya. Penderma tidak dapat melihatnya.",
-      "approved": "Moderator demo telah meluluskannya."
+      "approved": "Moderator demo telah meluluskannya.",
+      "notApproved": "Moderator demo tidak meluluskannya."
     },
     "donationsTitle": "Derma",
     "donationDate": "Tarikh",

@@ -18,11 +18,13 @@ test("Reset demo removes the sent items and brings back the fixed items, without
   openQueue();
   const [shelter, review] = fixedNames;
   await push(shelter, t.approve);
+  const result = () => document.querySelector(".moderation-result")?.textContent;
+  expect(result()).toBe(t.done.shelter.approve.replace("<n>{name}</n>", shelter));
   write(review, "An old reason");
   await act(async () => fireEvent.click(screen.getByRole("button", { name: messages.en.Shelter.reset })));
   expect(await screen.findByText(messages.en.Shelter.resetDone)).toBeTruthy();
   expect(itemNames()).toEqual(fixedNames);
   expect(demoCampaigns()).toEqual([]);
-  expect(screen.queryByText(t.done.shelter.approve.replace("<n>{name}</n>", shelter))).toBeNull();
+  expect(result()).toBe("");
   expect((within(item(review)).getByLabelText(t.reasonLabel) as HTMLTextAreaElement).value).toBe("");
 });

@@ -23,3 +23,10 @@ test.each(["en", "ms"] as const)("in %s, the card and the preview of an approved
   expect(screen.getByRole("status").textContent).toBe(`${t.status.published}${t.statusHint.approved}`);
   expect(document.body.textContent).not.toContain(t.statusHint.published);
 });
+
+test("a rejected demo item names the demo moderator, as an approved item does", () => {
+  const t = messages.en.Shelter;
+  renderIn("en", <DemoStatusText status="rejected" item={{ reason: "No photo." }} />);
+  expect(screen.getByText(t.statusHint.notApproved)).toBeTruthy();
+  expect(screen.getByText("No photo.")).toBeTruthy();
+});
