@@ -26,7 +26,8 @@ export function makeDraft(campaign: EditorCampaign, t: DraftTranslate, locale: L
     species: campaign.species,
     age,
     careNeed: campaign.careNeed,
-    target: formatMoney(campaign.target, locale),
+    // A normal space after RM, as the template of the API (services/api/app/shelter_campaigns/template.py) has.
+    target: formatMoney(campaign.target, locale).replaceAll("\u00a0", " "),
   };
   const story: DraftPart = age
     ? { part: "story", text: t("storyAge", values), sources: ["animalName", "species", "age"] }

@@ -5,22 +5,23 @@ import { formatMoney } from "../lib/money";
 import type { CampaignContent } from "../lib/previewContent";
 import { originalLang } from "../lib/translationState";
 
-/** heading: the level of the headings. verification: who verified the need; the live preview has none. */
+/** verification: who verified the need. The live preview has none. */
 type Props = { content: CampaignContent; heading: "h2" | "h3"; verification?: string };
 
 /**
  * The text of the campaign page and of the live preview: the purpose, the money, the story and the shelter. The text of
- * the shelter keeps its line breaks and is never HTML.
+ * the shelter keeps its line breaks and is never HTML. An empty text of the editor shows nothing.
  */
 export function CampaignText({ content: { campaign, animal, shelter }, heading: Heading, verification }: Props) {
   const t = useTranslations();
   const locale = useLocale() as Locale;
   const own = { className: "campaign-text", lang: originalLang(campaign, locale) };
+  const [purpose, story] = [campaign.purpose[locale], campaign.story[locale]];
   const location = shelter.location && t(`Locations.${shelter.location}`);
   return (
     <div className="pk-card">
       <Heading>{t("Campaign.purposeTitle")}</Heading>
-      <p {...own}>{campaign.purpose[locale]}</p>
+      {purpose && <p {...own}>{purpose}</p>}
       <dl className="campaign-money">
         <div>
           <dt>{t("Campaign.target")}</dt>
@@ -38,7 +39,7 @@ export function CampaignText({ content: { campaign, animal, shelter }, heading: 
         </>
       )}
       <Heading>{t("Campaign.storyTitle", { animal: animal.name })}</Heading>
-      <p {...own}>{campaign.story[locale]}</p>
+      {story && <p {...own}>{story}</p>}
       <Heading>{t("Campaign.shelterTitle")}</Heading>
       <p>{location ? t("Campaign.shelterText", { shelter: shelter.name, location }) : shelter.name}</p>
     </div>

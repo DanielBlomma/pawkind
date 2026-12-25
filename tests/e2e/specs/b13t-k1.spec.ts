@@ -6,8 +6,8 @@ import { field, openDraft, parts } from "./b13t";
 
 const rm = "RM\u00a01,500";
 const draft = {
-  en: ["Help Luna: Eye surgery", "Luna is a cat. Age: 3 years.", `The funding target is ${rm}. The money pays for: Eye surgery`],
-  ms: ["Bantu Luna: Eye surgery", "Luna ialah seekor kucing. Umur: 3 years.", `Sasaran dana ialah ${rm}. Wang ini membayar untuk: Eye surgery`],
+  en: ["Help Luna: Eye surgery", "Luna is a cat. Age: 3 years.", "The funding target is RM 1,500. The money pays for: Eye surgery"],
+  ms: ["Bantu Luna: Eye surgery", "Luna ialah seekor kucing. Umur: 3 years.", "Sasaran dana ialah RM 1,500. Wang ini membayar untuk: Eye surgery"],
 };
 const sources = { en: [["Luna", "Eye surgery"], ["Luna", "Cat", "3 years"], [rm, "Eye surgery"]], ms: [["Luna", "Eye surgery"], ["Luna", "Kucing", "3 years"], [rm, "Eye surgery"]] };
 

@@ -10,12 +10,12 @@ beforeEach(() => localStorage.clear());
 const parts = { title: "Help Bobby", story: "Bobby is a dog.", need: "Surgery" };
 const rejected = { status: "rejected", reason: "The photo is not clear.", reasonLocale: "en" } as const;
 
-test("a rejected campaign keeps the reason, its language and the text; a new send keeps the text language", async () => {
+test("a rejected campaign keeps the reason, its language and the text; a new send removes the reason", async () => {
   const saved = await saveDemoCampaign(bobby, undefined, "en");
   await sendDemoCampaign(saved, parts, "ms");
   await decideDemo("campaigns", saved.id, rejected);
   expect(demoCampaigns()[0]).toEqual({ ...saved, parts, locale: "ms", ...rejected });
-  await sendDemoCampaign(saved, { ...parts, story: "Bobby is a brave dog." }, "en");
+  await sendDemoCampaign(saved, { ...parts, story: "Bobby is a brave dog." }, "ms");
   expect(demoCampaigns()[0]).toEqual({ ...saved, parts: { ...parts, story: "Bobby is a brave dog." }, status: "waiting", locale: "ms" });
 });
 

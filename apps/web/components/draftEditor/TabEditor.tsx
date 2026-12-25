@@ -24,7 +24,7 @@ export function TabEditor({ campaign, edits, setEdits, errors, showErrors, onBac
   const errorTitle = failed === "send" ? "DraftEditor.sendError" : "NewCampaign.saveError";
   return (
     <>
-      <EditNotes source="template" campaign={campaign} />
+      <EditNotes source={campaign.parts ? "none" : "template"} campaign={campaign} />
       <EditorForm campaign={campaign} text={text} errors={errors} disabled={disabled}>
         {failed && <StatusMessage tone="danger" title={t(errorTitle)} className="donate-error" />}
         {!canPublish && review && <ReviewStatus review={review} />}

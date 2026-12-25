@@ -19,6 +19,7 @@ export type PreviewProps = { campaign: EditorCampaign; parts: DraftParts; place?
  */
 export function CampaignPreview({ campaign, parts, place }: PreviewProps) {
   const t = useTranslations();
+  const page = useLocale() as Locale;
   const { shelter } = useDashboard();
   const animal = campaign.animalName;
   const content = previewContent(campaign, parts, { ...shelter, location: shelter.location ?? (place || null) });
@@ -28,7 +29,7 @@ export function CampaignPreview({ campaign, parts, place }: PreviewProps) {
   );
   return (
     <article className="draft-preview">
-      <h2 lang={otherLang(campaign.locale, useLocale() as Locale)}>{parts.title}</h2>
+      {parts.title && <h2 lang={otherLang(campaign.locale, page)}>{parts.title}</h2>}
       <CampaignCard content={content} photo={photo}>
         <span className="pk-button pk-button--primary campaign-donate">{t("Campaign.donate", { animal })}</span>
       </CampaignCard>

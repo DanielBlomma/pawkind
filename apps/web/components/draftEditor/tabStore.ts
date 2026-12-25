@@ -13,10 +13,11 @@ import type { DraftText } from "./useDraftText";
 export function tabStore(campaign: EditorCampaign, { saved, kept }: DraftText, dashboard: Dashboard, page: Locale) {
   // Each campaign of the browser has a photo; only a campaign of the API can have none.
   const draft = { ...campaign, photo: campaign.photo ?? "" };
+  const locale = campaign.locale ?? page;
   const saveInTab = async () =>
-    saveNewCampaign({ ...draft, parts: kept, locale: kept && (campaign.locale ?? page) }, ownDraftsKey(dashboard.shelterId));
+    saveNewCampaign({ ...draft, parts: kept, locale: kept && locale }, ownDraftsKey(dashboard.shelterId));
   return {
-    save: () => (isDemo(dashboard) ? saveDemoCampaign(draft, kept, page) : saveInTab()),
-    send: () => sendDemoCampaign(draft, saved, page),
+    save: () => (isDemo(dashboard) ? saveDemoCampaign(draft, kept, locale) : saveInTab()),
+    send: () => sendDemoCampaign(draft, saved, locale),
   };
 }

@@ -4,16 +4,15 @@ import type { KeptCampaign } from "../saveNewCampaign";
 import { keepDemoCampaign } from "./keepDemoCampaign";
 
 /**
- * Keeps a demo campaign with the text of the shelter, or with no parts while the text is the template. The first saved
- * text gives the language (page).
+ * Keeps a demo campaign with the text of the shelter, or with no parts while the text is the template. locale: the
+ * language of the text, and of the facts of a new campaign.
  */
-export const saveDemoCampaign = (draft: KeptCampaign, parts: DraftParts | undefined, page: Locale) =>
-  keepDemoCampaign(draft, page, (found) => (parts ? { ...found, parts: trimParts(parts), locale: found.locale ?? page } : found));
+export const saveDemoCampaign = (draft: KeptCampaign, parts: DraftParts | undefined, locale: Locale) =>
+  keepDemoCampaign(draft, locale, (found) => (parts ? { ...found, parts: trimParts(parts), locale } : found));
 
 /** Sends a new, a Draft or a Rejected campaign with its text to the demo moderator: Waiting for review. */
-export const sendDemoCampaign = (draft: KeptCampaign, parts: DraftParts, page: Locale) =>
-  keepDemoCampaign(draft, page, (found) => {
+export const sendDemoCampaign = (draft: KeptCampaign, parts: DraftParts, locale: Locale) =>
+  keepDemoCampaign(draft, locale, (found) => {
     if (Object.keys(checkParts(parts)).length > 0) throw new Error("The draft has a part that is not valid");
-    const review = { status: "waiting" as const, locale: found.locale ?? page, reason: undefined, reasonLocale: undefined };
-    return { ...found, ...review, parts: trimParts(parts) };
+    return { ...found, status: "waiting", parts: trimParts(parts), locale, reason: undefined, reasonLocale: undefined };
   });
