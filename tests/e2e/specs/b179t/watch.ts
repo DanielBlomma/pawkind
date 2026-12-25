@@ -1,5 +1,5 @@
 export type Names = { busy: string; preview: string; next: string };
-/** start and end in milliseconds, the frames with the busy text, and what the first ready frame shows. */
+/** Milliseconds, busy frames, and what the first ready frame shows. */
 type Clock = { start: number; end: number; busyFrames: number; shows: string; next: boolean };
 
 declare global {
@@ -8,7 +8,7 @@ declare global {
   }
 }
 
-/** Runs in the page: from the photo select to the first frame with the decoded photo and the tips, or with the note. */
+/** Runs in the page: from the photo select to the first frame with the photo and the tips, or the note. */
 export function watch(names: Names) {
   const clock: Clock = { start: 0, end: 0, busyFrames: 0, shows: "", next: false };
   window.clock = clock;
