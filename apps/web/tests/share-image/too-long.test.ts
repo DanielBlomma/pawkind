@@ -32,3 +32,8 @@ test("one character that is wider than a line gives …, and the words before it
   expect(fit(wide)).toEqual({ size: 10, lines: ["…"] });
   expect(fit(`Help ${wide}`)).toEqual({ size: 10, lines: ["Help…"] });
 });
+
+test("a first word that leaves no place for … stays whole", () => {
+  expect(fit(`${"W".repeat(40)} help the shelter`).lines).toEqual(["W".repeat(20), "W".repeat(20)]);
+  expect(fit(`${"W".repeat(20)} ${"b".repeat(20)} help`).lines).toEqual(["W".repeat(20)]);
+});

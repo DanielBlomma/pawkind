@@ -14,11 +14,15 @@ function longestStart(parts: string[], space: string, fits: Check, whole: Check)
 }
 
 /**
- * The words as one text that fits. A text that is too long ends with "…" after a word that stays whole with it, or in
- * the first word when that word is too long. Only "…" is left when one character is too wide.
+ * The words as one text that fits. A text that is too long ends with "…" after a word that stays whole with it. When
+ * the first word leaves no place for "…", only that word is left. A first word that is too long ends with "…" in the
+ * word. Only "…" is left when one character is too wide.
  */
 export function shorten(words: string[], fits: Check, whole: Check): string {
   const all = words.join(" ");
   if (fits(all)) return all;
-  return longestStart(words, " ", fits, whole) || longestStart(graphemes(words[0]), "", fits, () => true) || "…";
+  const start = longestStart(words, " ", fits, whole);
+  if (start) return start;
+  if (fits(words[0])) return words[0];
+  return longestStart(graphemes(words[0]), "", fits, () => true) || "…";
 }
