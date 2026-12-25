@@ -17,7 +17,7 @@ function watch(group: string[]) {
   };
   document.addEventListener("input", () => Object.assign(window.panel, { last: performance.now(), ready: 0 }));
   function frame() {
-    const items = [...document.querySelectorAll("main form section li")].filter(drawn);
+    const items = [...document.querySelectorAll("main form .text-suggestions li")].filter(drawn);
     const shown = items.map((item) => item.querySelector("p")!).filter(drawn);
     const same = JSON.stringify(shown.map((text) => text.textContent)) === JSON.stringify(group);
     if (window.panel.last && !window.panel.ready && same) window.panel.ready = performance.now();
