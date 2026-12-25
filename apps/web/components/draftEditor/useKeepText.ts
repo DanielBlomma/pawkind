@@ -1,11 +1,12 @@
 import { useLocale } from "next-intl";
 
 import type { Locale } from "../../i18n/routing";
-import { moveTabDraft, showDraftAddress } from "../../lib/moveTabDraft";
+import { moveTabDraft } from "../../lib/moveTabDraft";
 import type { OwnCampaign } from "../../lib/ownCampaign";
 import { saveOwnRevision } from "../../lib/ownCampaignActions";
 import type { EditorCampaign } from "../../lib/ownCampaignMap";
 import { useDashboard } from "../DashboardContext";
+import { useDraftAddress } from "./useDraftAddress";
 import type { DraftText } from "./useDraftText";
 import { useNewestCampaign } from "./useNewestCampaign";
 import type { OwnPhoto } from "./useOwnPhoto";
@@ -20,12 +21,13 @@ export function useKeepText(campaign: EditorCampaign, own: OwnCampaign | undefin
   const page = useLocale() as Locale;
   const { shelterId } = useDashboard();
   const api = useNewestCampaign(own);
+  const showAddress = useDraftAddress();
 
   async function move(text: DraftText) {
     const moved = await moveTabDraft(campaign, text.kept, shelterId, campaign.locale ?? page).catch(() => unavailable);
     api.know(moved);
     if ("error" in moved) return;
-    showDraftAddress(moved.campaign.id);
+    showAddress(moved.campaign.id);
     if (campaign.photo) await photo.upload(moved.campaign.id, campaign.photo);
   }
 

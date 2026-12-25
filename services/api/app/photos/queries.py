@@ -61,8 +61,9 @@ def public_photo(session: Session, campaign_slug: str, photo_id: str) -> MediaAs
     return session.scalar(query)
 
 
-def add_photo(session: Session, campaign: Campaign, content_type: str, ext: str) -> MediaAsset:
-    photo_id = uuid.uuid4()
+def add_photo(
+    session: Session, campaign: Campaign, content_type: str, ext: str, photo_id: uuid.UUID
+) -> MediaAsset:
     key = f"shelters/{campaign.shelter_id}/campaigns/{campaign.id}/{photo_id}.{ext}"
     photo = MediaAsset(
         id=photo_id,

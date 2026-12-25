@@ -34,6 +34,7 @@ test.each(["en", "ms"] as const)("in %s, after a failed photo upload step 2 stay
   fireEvent.click(button(t.continue));
   await waitFor(() => expect(mocks.replace).toHaveBeenCalledTimes(1));
   expect(calls.filter(([, url]) => url.endsWith(`/${bobbyDraft.id}/photos`))).toHaveLength(1);
-  const [first, second] = mocks.create.mock.calls;
-  expect([second[1].key, second[1].facts]).toEqual([first[1].key, first[1].facts]);
+  expect(mocks.create).toHaveBeenCalledTimes(1);
+  const body = calls[0][2] as FormData;
+  expect([body.get("key"), body.get("photo_sha256")]).toEqual([mocks.create.mock.calls[0][1].key, "hash"]);
 });
