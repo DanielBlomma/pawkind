@@ -27,7 +27,10 @@ for (const width of widths) for (const locale of locales) {
     await expectSeen(cards(page, title).getByText(t.Shelter.status.waiting));
     await approveDemo(page);
     await page.reload();
-    await expectSeen(cards(page, title).getByText(t.Shelter.status.published));
+    // The browser reads the demo store after the reload: wait for the status, then check that it is seen.
+    const published = cards(page, title).getByText(t.Shelter.status.published);
+    await expect(published).toHaveCount(1);
+    await expectSeen(published);
     await expect(cards(page, luna)).toHaveCount(0);
     await checkPage(page);
     await shot(page, cards(page, title), "k2", locale);

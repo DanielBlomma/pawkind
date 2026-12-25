@@ -13,6 +13,8 @@ import { lunaCard, resetButton, updateOnDashboard } from "./steps";
  * seen is seen. Only then the proof pictures kN-1280 and kN-390 (en).
  */
 export async function proveDashboard(page: Page, locale: Loc, name: string, seen: Locator[]) {
+  // The browser reads the demo store after the load: wait for each locator first.
+  for (const locator of seen) await expect(locator).toHaveCount(1);
   await axeEachTheme(page);
   await setTheme(page, themes[0]);
   for (const width of [1280, 390]) {
