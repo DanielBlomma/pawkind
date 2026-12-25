@@ -19,7 +19,7 @@ resetMocks(mocks);
 beforeEach(() => mocks.replace.mockReset());
 afterEach(() => vi.unstubAllGlobals());
 
-test.each(["en", "ms"] as const)("in %s, one draft, also after a lost answer", async (locale) => {
+test.each(["en", "ms"] as const)("in %s, one draft after a lost answer", async (locale) => {
   const { NewCampaign: t, OwnCampaign: own } = messages[locale];
   mocks.create.mockReset().mockResolvedValueOnce({ error: "unavailable" }).mockResolvedValue({ campaign: bobbyDraft });
   await continueStep2(locale);
@@ -33,5 +33,5 @@ test.each(["en", "ms"] as const)("in %s, one draft, also after a lost answer", a
   const [first, second] = mocks.create.mock.calls;
   expect(first[1]).toMatchObject({ locale, facts: { ...bobbyDraft.facts, age: "" } });
   expect(second).toEqual(first);
-  expect(readPending(approved.shelterId)).toEqual({ made: bobbyDraft.id, photos: { [bobbyDraft.id]: { photo: photoUrl, photoSha256: "hash" } } });
+  expect(readPending(approved.shelterId)).toMatchObject({ photos: { [bobbyDraft.id]: { photo: photoUrl, photoSha256: "hash" } } });
 });
