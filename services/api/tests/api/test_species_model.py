@@ -9,6 +9,9 @@ import importlib.util
 import io
 import json
 import shutil
+import threading
+import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 from unittest.mock import Mock
@@ -294,6 +297,30 @@ def test_a_photo_too_large_to_resize_gives_no_suggestion(
     assert NO_RESULT in record.getMessage() and "too large" in record.getMessage()
     monkeypatch.setattr(Image.Image, "resize", original)
     assert species.suggest(photo((255, 0, 0))) is not None
+
+
+def test_only_one_photo_at_a_time_is_in_memory(
+    model: species.Model, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """B-166: the decode and the model of one photo end before the decode of the next photo."""
+    steps: list[tuple[str, int]] = []
+
+    def slow(name: str, step: Any) -> Any:
+        def run(*args: Any) -> Any:
+            steps.append((name, threading.get_ident()))
+            time.sleep(0.05)
+            return step(*args)
+
+        return run
+
+    monkeypatch.setattr(species, "pixels", slow("decode", predict.pixels))
+    monkeypatch.setattr(species, "cls_embedding", slow("model", predict.cls_embedding))
+    with ThreadPoolExecutor(3) as pool:
+        found = list(pool.map(species.suggest, [photo(RED)] * 3))
+
+    assert [item and item.species for item in found] == ["cat"] * 3
+    assert [name for name, _ in steps] == ["decode", "model"] * 3
+    assert all(steps[i][1] == steps[i + 1][1] for i in (0, 2, 4))
 
 
 def change_manifest(manifest: Path, **gate: Any) -> None:

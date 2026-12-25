@@ -10,6 +10,7 @@ import json
 import logging
 import math
 import os
+import threading
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Literal
@@ -148,6 +149,9 @@ def load(
 
 
 MODEL = load(*paths(), os.environ.get("SPECIES_MANIFEST_SHA256"))
+# One photo at a time: a photo of MAX_PHOTO_PIXELS needs more than 300 MB, and Cloud Run stops an
+# API that uses more than its memory limit (B-166).
+ONE_PHOTO = threading.Lock()
 
 
 def suggest(photo: bytes) -> Suggestion | None:
@@ -159,7 +163,9 @@ def suggest(photo: bytes) -> Suggestion | None:
     if MODEL is None:
         return None
     try:
-        x = cls_embedding(MODEL.session, pixels(io.BytesIO(photo), MAX_PHOTO_PIXELS)[np.newaxis])
+        with ONE_PHOTO:
+            image = pixels(io.BytesIO(photo), MAX_PHOTO_PIXELS)
+            x = cls_embedding(MODEL.session, image[np.newaxis])
         if not cat_or_dog(MODEL.gate, x)[0]:
             return None
         p = float(cat_probability(MODEL.weights, x)[0])
