@@ -12,7 +12,7 @@ import { NewCampaignForm } from "../../components/newCampaign/NewCampaignForm";
 import { messages, renderIn, selectFile } from "./helpers";
 import { resetMocks } from "./mocks";
 import { jpeg, reads, slowRead } from "./slowRead";
-import { tips } from "./tips";
+import { announced, announcement, tips } from "./tips";
 
 resetMocks(mocks);
 beforeEach(() => {
@@ -20,18 +20,21 @@ beforeEach(() => {
   mocks.read.mockImplementation(slowRead);
 });
 
-test.each(["en", "ms"] as const)("in %s, one live region says busy and then the tips, again for each new photo", async (locale) => {
+test.each(["en", "ms"] as const)("in %s, step 1 shows busy and then the tips, and announces the tips again for each new photo", async (locale) => {
   const t = messages[locale];
   const preview = () => screen.queryByRole("img", { name: t.NewCampaign.photoPreview });
   renderIn(locale, <NewCampaignForm />);
-  const live = document.querySelector("form [aria-live='polite']")!;
-  expect(live.textContent).toBe("");
+  const live = document.querySelector("form [aria-live='polite']");
+  expect(announced()).toBe("");
   for (const [index, name] of ["first.jpg", "second.jpg"].entries()) {
     await selectFile(t.NewCampaign.photoLabel, jpeg(name));
-    expect([live.textContent, preview(), tips(locale)]).toEqual([t.PhotoTips.busy, null, null]);
+    expect(screen.getByText(t.PhotoTips.busy)).toBeTruthy();
+    expect([announced(), preview(), tips(locale)]).toEqual(["", null, null]);
     await act(async () => reads[index].resolve(`data:image/jpeg;base64,${index}`));
-    expect(live.contains(tips(locale))).toBe(true);
-    expect(live.textContent).not.toContain(t.PhotoTips.busy);
+    expect(tips(locale)).not.toBeNull();
+    expect(screen.queryByText(t.PhotoTips.busy)).toBeNull();
+    expect(announced()).toBe(announcement(locale, name));
+    expect(document.querySelector("form [aria-live='polite']")).toBe(live);
     expect(preview()?.getAttribute("src")).toBe(`data:image/jpeg;base64,${index}`);
   }
 });

@@ -2,7 +2,7 @@ import { expect } from "@playwright/test";
 
 import { tablePhoto } from "../b122t/see";
 import { locales, stepText } from "../b12t";
-import { proof } from "../b12t-proof";
+import { shots, writeShots } from "../b144t/shots";
 import { test } from "../consoleErrors";
 import { expectTips, step1 } from "./step1";
 
@@ -13,16 +13,17 @@ for (const locale of locales) {
     const s = step1(page, locale);
     await page.goto(`/${locale}/shelters/new`);
     await s.input.setInputFiles(tablePhoto("p4-blur.jpg"));
-    await expectTips(s);
+    await expectTips(s, "p4-blur.jpg");
     await s.input.setInputFiles(broken);
     await expect(s.input).toHaveAccessibleDescription(new RegExp(s.t.NewCampaign.errors.photoType));
     await expect(s.live).toHaveText("");
     await expect(s.preview).toHaveCount(0);
-    await proof(page, locale === "en" ? "k4" : "k4-ms");
+    const pictures = await shots(s, s.main.getByText(s.t.NewCampaign.errors.photoType).last());
     await s.input.setInputFiles(tablePhoto("p5-cage.jpg"));
-    await expectTips(s);
+    await expectTips(s, "p5-cage.jpg");
     await expect(s.main.getByRole("alert")).toHaveCount(0);
     await s.next.click();
     await expect(s.main.locator("h1")).toContainText(stepText(locale, 2));
+    writeShots(locale === "en" ? "k4" : "k4-ms", pictures);
   });
 }

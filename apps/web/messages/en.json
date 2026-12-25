@@ -375,6 +375,7 @@
     "title": "Photo tips",
     "suggestion": "Suggestion",
     "busy": "Loading your photo and the photo tips…",
+    "announce": "Photo tips for {name}. Suggestion: {tips}",
     "intro": "Tips only. You can publish with the photo that you have.",
     "tips": {
       "light": "Use daylight, with the light behind you. Turn off the flash.",

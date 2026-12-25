@@ -3,7 +3,7 @@ import { expect } from "@playwright/test";
 import { locales, texts } from "../b12t";
 import { proof } from "../b12t-proof";
 import { test } from "../consoleErrors";
-import { acceptPhoto, select } from "./flow";
+import { select } from "./flow";
 import { expectAdviceOnly, expectSeen, tablePhoto, tipsRegion } from "./see";
 import { approved, photos, verbs } from "./tips";
 
@@ -31,7 +31,6 @@ for (const locale of locales) {
       await expectAdviceOnly(region);
       const name = file.slice(0, 2);
       await proof(page, locale === "en" && name === "p5" ? "k2" : `k2-${locale}-${name}`);
-      await acceptPhoto(page, locale);
     });
   }
 }

@@ -15,7 +15,7 @@ for (const locale of locales) {
       await page.setViewportSize({ width, height: 900 });
       await page.goto(`/${locale}/shelters/new`);
       await s.input.setInputFiles(tablePhoto("p5-cage.jpg"));
-      await expectTips(s);
+      await expectTips(s, "p5-cage.jpg");
       await expect(s.main.locator("h1")).toContainText(stepText(locale, 1));
       const [photo, tips] = [(await s.preview.boundingBox())!, (await s.tips.boundingBox())!];
       if (width === 1280) expect([tips.x >= photo.x + photo.width, tips.y < photo.y + photo.height]).toEqual([true, true]);
@@ -32,9 +32,10 @@ for (const locale of locales) {
     expect(photo.buffer.length).toBeGreaterThan(3_000_000);
     const start = Date.now();
     await s.input.setInputFiles(photo);
-    await expectTips(s);
+    await expectTips(s, photo.name);
     const ms = Date.now() - start;
     test.info().annotations.push({ type: "ms", description: String(ms) });
     expect(ms).toBeLessThan(5000);
+    await proof(page, locale === "en" ? "k2" : "k2-ms");
   });
 }

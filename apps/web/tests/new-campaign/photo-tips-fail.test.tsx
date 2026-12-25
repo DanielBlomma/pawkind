@@ -12,7 +12,7 @@ import { NewCampaignForm } from "../../components/newCampaign/NewCampaignForm";
 import { button, heading, messages, photoUrl, renderIn, selectFile, stepText } from "./helpers";
 import { resetMocks } from "./mocks";
 import { jpeg, reads, slowRead } from "./slowRead";
-import { tips } from "./tips";
+import { announced, tips } from "./tips";
 
 resetMocks(mocks);
 beforeEach(() => {
@@ -27,7 +27,7 @@ test.each(["en", "ms"] as const)("in %s, a photo that the browser cannot read gi
   await act(async () => reads[0].resolve(photoUrl));
   await selectFile(t.NewCampaign.photoLabel, jpeg("broken.jpg"));
   await act(async () => reads[1].reject(new Error("bad")));
-  expect(document.querySelector("form [aria-live='polite']")!.textContent).toBe("");
+  expect(announced()).toBe("");
   expect([screen.queryByRole("img"), tips(locale)]).toEqual([null, null]);
   expect(screen.getByRole("alert").textContent).toContain(t.NewCampaign.errors.photoType);
   await selectFile(t.NewCampaign.photoLabel, jpeg("good.jpg"));

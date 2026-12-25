@@ -9,7 +9,7 @@ import { endRead, holdReads } from "./slow";
 import { expectBusy, expectTips, step1 } from "./step1";
 
 // K5: axeStates scans step 1 with the tips. This test scans the busy state, and checks that the live region is one
-// element from the start, so a screen reader announces the busy text and then the tips.
+// element from the start and gets the tips as one text, so a screen reader announces them in their sequence.
 for (const width of widths) {
   for (const locale of locales) {
     test(`${width} px ${locale}: K5 the busy state has no serious axe issue, and one live region gets the tips`, async ({ page }) => {
@@ -23,7 +23,7 @@ for (const width of widths) {
       await expectBusy(s);
       await expectNoSeriousIssueInEachTheme(page);
       await endRead(page);
-      await expectTips(s);
+      await expectTips(s, "p5-cage.jpg");
       expect(await s.live.evaluate((live, first) => live === first, region)).toBe(true);
       await proof(page, locale === "en" ? "k5" : "k5-ms", [width]);
     });

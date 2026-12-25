@@ -375,6 +375,7 @@
     "title": "Petua foto",
     "suggestion": "Cadangan",
     "busy": "Memuatkan foto anda dan petua foto…",
+    "announce": "Petua foto untuk {name}. Cadangan: {tips}",
     "intro": "Petua sahaja. Anda boleh menerbitkan dengan foto yang anda ada.",
     "tips": {
       "light": "Gunakan cahaya siang, dengan cahaya di belakang anda. Matikan denyar.",

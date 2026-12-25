@@ -1,6 +1,7 @@
 import { expect, type Page } from "@playwright/test";
 
 import { expectSeen, tipsRegion } from "../b122t/see";
+import { fill } from "../b12-new-helpers";
 import { texts, type Loc } from "../b12t";
 
 /** The parts of step 1 of a new campaign in one locale. */
@@ -22,19 +23,21 @@ export function step1(page: Page, locale: Loc) {
 
 export type Step1 = ReturnType<typeof step1>;
 
-/** The user sees the preview and the three tips. The tips are in the live region, and the busy text is gone. */
-export async function expectTips(s: Step1) {
+/** The user sees the preview and the three tips, and the live region has the file name and the tips as one text. */
+export async function expectTips(s: Step1, name: string) {
   await expectSeen(s.preview);
-  await expectSeen(s.live.locator("section"));
-  await expect(s.tips.getByRole("listitem")).toHaveText(Object.values(s.t.PhotoTips.tips));
+  await expectSeen(s.tips);
+  const texts = Object.values(s.t.PhotoTips.tips);
+  await expect(s.tips.getByRole("listitem")).toHaveText(texts);
   for (const tip of await s.tips.getByRole("listitem").all()) await expectSeen(tip);
+  await expect(s.live).toHaveText(fill(s.t.PhotoTips.announce, { name, tips: texts.join(" ") }));
   await expect(s.busy).toHaveCount(0);
 }
 
-/** The user sees the busy text in the live region, and no preview and no tips. */
+/** The user sees the busy text, and no preview and no tips. The live region is empty. */
 export async function expectBusy(s: Step1) {
   await expectSeen(s.busy);
-  await expect(s.live).toHaveText(s.t.PhotoTips.busy);
+  await expect(s.live).toHaveText("");
   await expect(s.preview).toHaveCount(0);
   await expect(s.tips).toHaveCount(0);
 }
