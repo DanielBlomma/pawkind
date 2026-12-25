@@ -372,6 +372,31 @@ and stops with a line that starts with `FAIL` when a check fails:
 The last line of a correct upload is `ok   upload done`. The script never prints the key.
 `tests/deploy/upload-species-model.test.sh` tests it with a fake `gcloud` and a fake `curl`.
 
+### 12g. What the deploy does with the cat-or-dog model
+
+Each deploy runs `infra/species-model.sh` after `infra/adoption-model.sh`. No key and no repo variable
+is necessary. The script reads the bucket with the account of the deploy, and does these checks:
+
+1. The four files of 12f are in `gs://PROJECT_ID-models/species/SHA256/`. `SHA256` is the SHA-256 of
+   `species-manifest.json` in the commit of the deploy.
+2. A request with no login for the bucket list and for each file gets 401 or 403.
+
+When the checks pass, the API gets the paths of the files on the read-only mount `/models`, and the
+SHA-256 of the committed manifest. The adoption model uses the same mount. Each of the two models
+also works alone.
+
+When a file is not there, or when a request with no login gets a different answer, the deploy
+continues. The API then gets no species settings, and the step "Find the cat-or-dog model" writes one
+message in the GitHub run. The adoption model does not change.
+
+When the API starts, it checks the SHA-256 of the manifest against the committed manifest, and the
+SHA-256 of the other three files against the manifest. When a file is wrong or missing, the API
+starts, logs one line that starts with `No species model`, and suggests no type.
+
+`tests/deploy/species-model.test.sh` tests the script with a fake `gcloud` and a fake `curl`. To turn
+off the model, delete the files in its folder in the bucket. The next deploy then gives the API no
+cat-or-dog model.
+
 ## 13. The secret of the web app for the rate limits
 
 The API limits the requests of each user (B-33, `docs/abuse-controls.md`). The users come to the
@@ -408,6 +433,8 @@ version: the deploy does not use it.
    `WEB_SERVER_PROOF_EXISTS` is `true` (step 13).
    The API gets the adoption model from the private bucket only when the two files of step 12 are
    there and private (`infra/adoption-model.sh`). Else it gets no model and shows no label.
+   The API gets the cat-or-dog model only when the four files of step 12f are there and private
+   (`infra/species-model.sh`, step 12g). Else it suggests no type.
 4. Runs `infra/smoke-check.sh`: `GET /health` of the API, and the English browse page must show
    campaigns, the Demo label and the simulation notice. The workflow fails when the check fails.
 

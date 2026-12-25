@@ -27,14 +27,16 @@ MOCKS = {
     # B-86: "docker save" gives an archive with one layer, as tests/deploy/no-model-file.py reads it. The layer of the
     # image MOCK_BAD_IMAGE has a private model file.
     "docker": 'echo "docker $*" >> "$CALLS"; [ "$1" != save ] || exec python3 "$SAVE" "$2"',
-    # B-86: infra/adoption-model.sh asks the bucket: 404, thus no adoption model and no network. Other URLs (the smoke
-    # check) go to the real curl.
+    # B-86, B-166: infra/adoption-model.sh and infra/species-model.sh ask the private bucket: 403, and no network. Other
+    # URLs (the smoke check) go to the real curl.
     "curl": f"""case "$*" in
-  *storage.googleapis.com*) echo "curl $*" >> "$CALLS"; printf 404 ;;
+  *storage.googleapis.com*) echo "curl $*" >> "$CALLS"; printf 403 ;;
   *) exec {shutil.which("curl")} "$@" ;;
 esac""",
     "gcloud": """echo "gcloud $*" >> "$CALLS"
 case "$*" in
+  # B-166: the bucket has only the models of MODELS.
+  "storage objects describe"*) for model in $MODELS; do case "$4" in */"$model"/*) exit 0 ;; esac; done; exit 1 ;;
   "run jobs deploy"*) exit "$MIGRATE_EXIT" ;;
   "run services describe pawkind-api"*) echo "$MOCK_API" ;;
   # B-139: on the first deploy, the web app exists only after its deploy.
@@ -83,7 +85,7 @@ sys.stdout.buffer.write(tar({"layer.tar": tar({name: b"{}"})}))
 """
 
 
-def run_job(tmp, main_sha=SHA, gh_fail="", migrate_exit="0", web=WEB, gemini="", proxy="", bad_image="", first=""):
+def run_job(tmp, main_sha=SHA, gh_fail="", migrate_exit="0", web=WEB, gemini="", proxy="", bad_image="", first="", models=""):
     """Runs the deploy job. Gives (success, the logged commands, the step summary)."""
     EXPR["vars.GEMINI_SECRET_EXISTS"] = gemini
     EXPR["vars.WEB_SERVER_PROOF_EXISTS"] = proxy
@@ -104,7 +106,7 @@ def run_job(tmp, main_sha=SHA, gh_fail="", migrate_exit="0", web=WEB, gemini="",
     env |= {"GITHUB_REPOSITORY": "Danielblomma/pawkind", "MAIN_SHA": main_sha, "GH_FAIL": gh_fail}
     env |= {"MIGRATE_EXIT": migrate_exit, "MOCK_API": API, "MOCK_WEB": web}
     env |= {"SAVE": str(tmp / "save.py"), "MOCK_BAD_IMAGE": bad_image}
-    env |= {"FIRST_DEPLOY": first}
+    env |= {"FIRST_DEPLOY": first, "MODELS": models}
     env |= {k: expand(v) for k, v in {**flow["env"], **job["env"]}.items()}
     outputs, ok, printed = {}, True, []
     for step in job["steps"]:
@@ -213,6 +215,28 @@ def web_url_of_the_api(calls, summary, first=False):
     return problems
 
 
+MODEL_KEYS = {
+    "adoption": {"ADOPTION_MANIFEST_PATH", "ADOPTION_MODEL_PATH"},
+    "species": {"SPECIES_MANIFEST_PATH", "SPECIES_MANIFEST_SHA256", "SPECIES_MODEL_PATH", "SPECIES_ONNX_PATH"},
+}
+
+
+def models_of_the_api(calls, summary, models):
+    """B-166: the API deploy has the settings of exactly these models, and one read-only mount for all of them."""
+    problems = check_full(calls, summary)
+    api = next((c for c in calls if c.startswith("gcloud run deploy pawkind-api")), "")
+    given = {key for key in env_pairs(flags(api).get("--set-env-vars", "")) if key.startswith(("ADOPTION", "SPECIES"))}
+    want = set().union(*(MODEL_KEYS[model] for model in models.split()))
+    if given != want:
+        problems.append(f"the model settings of the API are {sorted(given)}, expected {sorted(want)}")
+    volume = " --add-volume name=models,type=cloud-storage,bucket=proj-x-models,readonly=true "
+    mount = " --add-volume-mount volume=models,mount-path=/models "
+    counts = (api.count(volume), api.count(mount), api.count(" --clear-volumes --clear-volume-mounts "))
+    if counts != ((1, 1, 0) if models else (0, 0, 1)):
+        problems.append(f"the volume, the mount and the clear flags of the API: {counts}")
+    return problems
+
+
 def case(name, want_ok, check, **kwargs):
     with tempfile.TemporaryDirectory() as tmp:
         ok, calls, summary, printed = run_job(tmp, **kwargs)
@@ -258,6 +282,9 @@ results = [
     case("B-139: the API gets WEB_URL of the web app with its deploy", True, web_url_of_the_api),
     case("B-139: the first deploy (no web app yet): the API gets WEB_URL after the web deploy", True,
          lambda c, s: web_url_of_the_api(c, s, first=True), first="1"),
+    *(case(f"B-166: the API gets the models in the bucket: {models or 'none'}", True,
+           lambda c, s, models=models: models_of_the_api(c, s, models), models=models)
+      for models in ("adoption species", "adoption", "species", "")),
     case("old commit (main is newer): no build and no deploy", True, no_cloud, main_sha="2" * 40),
     case("gh cannot read main: the job fails with no deploy", False, no_cloud, gh_fail="1"),
     case("migration fails: the job fails, no service deploy", False, no_service_deploy, migrate_exit="1"),

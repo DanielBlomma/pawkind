@@ -132,6 +132,11 @@ jobs:
       - if: steps.newest.outputs.deploy == 'true'
         name: Find the adoption model
         run: bash infra/adoption-model.sh
+      # B-166: the cat-or-dog model from the same bucket (docs/deploy.md, step 12g). It adds its paths to the result of
+      # the adoption step, thus each of the two models also works alone.
+      - if: steps.newest.outputs.deploy == 'true'
+        name: Find the cat-or-dog model
+        run: bash infra/species-model.sh
       # The API and the AI draft worker of services/workflows (start.sh), with the same database. Max 1 instance: the
       # worker has CPU only during a request of its own instance, so the draft requests must go to that instance.
       # API_MODEL_FLAGS has more than one word, thus it has no quotes.

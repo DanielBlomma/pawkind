@@ -55,10 +55,10 @@ def paths() -> tuple[Path, Path | None, Path | None]:
 
 
 def checked_bytes(path: Path, sha256: str) -> bytes:
-    """The bytes of the file. Raise ValueError when its SHA-256 is not the manifest value."""
+    """The bytes of the file. Raise ValueError when its SHA-256 is not the expected value."""
     data = path.read_bytes()
     if hashlib.sha256(data).hexdigest() != sha256:
-        raise ValueError(f"The SHA-256 of {path} does not agree with the manifest")
+        raise ValueError(f"The SHA-256 of {path} is not {sha256}")
     return data
 
 
@@ -108,14 +108,23 @@ def load_gate(manifest_path: Path, manifest: dict[str, Any], size: int) -> dict[
 
 
 def load(
-    manifest_path: Path, model_path: Path | None = None, onnx_path: Path | None = None
+    manifest_path: Path,
+    model_path: Path | None = None,
+    onnx_path: Path | None = None,
+    manifest_sha256: str | None = None,
 ) -> Model | None:
     """The model of the manifest, or None with one log message when a file does not agree.
 
-    The gate is part of the model, thus a manifest with no valid gate gives no model.
+    The gate is part of the model, thus a manifest with no valid gate gives no model. With
+    manifest_sha256, the manifest file must have this SHA-256 (B-166): on staging, the manifest
+    comes from the bucket and must be the committed manifest.
     """
     try:
-        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        manifest = json.loads(
+            checked_bytes(manifest_path, manifest_sha256)
+            if manifest_sha256
+            else manifest_path.read_bytes()
+        )
         weights = json.loads(
             checked_bytes(model_path or manifest_path.parent / manifest["file"], manifest["sha256"])
         )
@@ -138,7 +147,7 @@ def load(
     return Model(weights, session, gate)
 
 
-MODEL = load(*paths())
+MODEL = load(*paths(), os.environ.get("SPECIES_MANIFEST_SHA256"))
 
 
 def suggest(photo: bytes) -> Suggestion | None:
