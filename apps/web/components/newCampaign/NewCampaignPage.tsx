@@ -24,7 +24,7 @@ export function NewCampaignPage() {
   // After the hydration, because the server has no sessionStorage.
   useEffect(() => {
     const pending = api ? readPending(shelterId) : null;
-    if (pending?.done) router.replace(`/shelters/drafts/${pending.id}${query}`);
+    if (pending && "done" in pending) router.replace(`/shelters/drafts/${pending.done}${query}`);
     else void Promise.resolve(pending).then(setFound);
   }, [api, shelterId, query, router]);
   if (opened) return <DraftEditorPage id={decodeURIComponent(opened)} />;

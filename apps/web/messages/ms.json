@@ -375,7 +375,8 @@
     "back": "Kembali",
     "cancel": "Kembali ke papan pemuka",
     "photoAlt": "Foto {animal} anda",
-    "photoError": "Kami tidak dapat menyimpan foto anda. Fakta anda sudah disimpan. Tekan Teruskan untuk mencuba lagi, atau kembali untuk memilih foto lain.",
+    "photoError": "Kami tidak dapat menyimpan foto anda. Fakta anda sudah disimpan. Tekan Teruskan untuk mencuba lagi.",
+    "photoRefusedError": "PawKind tidak menerima foto anda. Fakta anda sudah disimpan. Kembali dan pilih foto lain.",
     "storageError": "Kami tidak dapat membuat draf, kerana pelayar ini tidak membenarkan PawKind menyimpannya. Fakta anda masih di sini. Cuba lagi.",
     "factsLock": "Semak fakta anda. Anda tidak boleh mengubahnya selepas langkah ini.",
     "campaignName": "Kempen untuk {animal}"

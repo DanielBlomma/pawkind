@@ -6,23 +6,26 @@ import { photoDataUrl } from "./photoDataUrl";
 export const ownPhotoPath = (shelterId: string, campaignId: string, photoId: string) =>
   `/api${ownPath(shelterId, campaignId)}/photos/${encodeURIComponent(photoId)}`;
 
-/** The first photo of a new campaign: a retry with the same key keeps one photo (B-180). photo_sha256: of the file (B-33). */
-export type FirstPhoto = { key: string; photo_sha256?: string };
+/** refused: the API has no photo and does not accept this file. unknown: the API can have the photo or not. */
+export type PhotoResult = { path: string } | { error: "refused" | "unknown" };
 
 /**
- * Uploads the small JPEG copy of a photo (a data URL, lib/photoDataUrl.ts) to a campaign of the own shelter (B-23). The
- * result is the address of the photo that the API keeps, or null when the API does not keep it.
+ * Uploads the small JPEG copy (a data URL, lib/photoDataUrl.ts) of the first photo of a campaign of the own shelter (B-23),
+ * with the hash of its file (B-33). When the API has a first photo already, for example after a lost answer, it gives
+ * the address of that photo (B-180).
  */
-export async function uploadOwnPhoto(shelterId: string, campaignId: string, dataUrl: string, first?: FirstPhoto): Promise<string | null> {
+export async function uploadOwnPhoto(shelterId: string, campaignId: string, dataUrl: string, sha256?: string): Promise<PhotoResult> {
   try {
     const body = new FormData();
     body.append("file", await (await fetch(dataUrl)).blob(), "photo.jpg");
-    for (const [name, value] of Object.entries(first ?? {})) if (value) body.append(name, value);
+    body.append("first", "true");
+    if (sha256) body.append("photo_sha256", sha256);
     const response = await fetch(`/api${ownPath(shelterId, campaignId)}/photos`, { method: "POST", body });
     const photo = await response.json().catch(() => null);
-    return response.ok && typeof photo?.id === "string" ? ownPhotoPath(shelterId, campaignId, photo.id) : null;
+    if (response.ok && typeof photo?.id === "string") return { path: ownPhotoPath(shelterId, campaignId, photo.id) };
+    return { error: [413, 415, 422].includes(response.status) ? "refused" : "unknown" };
   } catch {
-    return null; // No network: the API keeps no photo, and the editor shows the photo field.
+    return { error: "unknown" }; // No network.
   }
 }
 

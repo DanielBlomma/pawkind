@@ -2,7 +2,7 @@
 
 import uuid
 
-from sqlalchemy import func, select
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.db.models import Campaign, MediaAsset
@@ -18,13 +18,6 @@ def as_uuid(photo_id: str) -> uuid.UUID | None:
 # The maximum number of stored photos of one campaign (SR-12), so that the bucket cannot grow
 # without a stop. A delete makes space for a new upload again.
 MAX_CAMPAIGN_PHOTOS = 10
-
-
-def photo_count(session: Session, campaign: Campaign) -> int:
-    query = (
-        select(func.count()).select_from(MediaAsset).where(MediaAsset.campaign_id == campaign.id)
-    )
-    return session.scalar(query) or 0
 
 
 def campaign_photos(session: Session, campaign: Campaign) -> list[MediaAsset]:
@@ -61,9 +54,8 @@ def public_photo(session: Session, campaign_slug: str, photo_id: str) -> MediaAs
     return session.scalar(query)
 
 
-def add_photo(
-    session: Session, campaign: Campaign, content_type: str, ext: str, photo_id: uuid.UUID
-) -> MediaAsset:
+def add_photo(session: Session, campaign: Campaign, content_type: str, ext: str) -> MediaAsset:
+    photo_id = uuid.uuid4()
     key = f"shelters/{campaign.shelter_id}/campaigns/{campaign.id}/{photo_id}.{ext}"
     photo = MediaAsset(
         id=photo_id,

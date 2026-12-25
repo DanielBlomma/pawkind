@@ -22,15 +22,17 @@ resetMocks(mocks);
 afterEach(() => vi.unstubAllGlobals());
 const address = `/en/shelters/drafts/${bobbyDraft.id}?dashboard=own`;
 
-test("a reload before the draft page opens goes to the made draft, and that page ends the request", async () => {
+test("a reload before the draft page opens goes to the made draft, and only that page ends the request", async () => {
   mocks.create.mockResolvedValue({ campaign: bobbyDraft });
   browserFetch();
   await continueStep2("en");
-  await waitFor(() => expect(mocks.replace.mock.calls).toEqual([[address]]));
+  await waitFor(() => expect(mocks.replace).toHaveBeenCalledTimes(1));
   cleanup();
   renderOwn(<NewCampaignPage />);
   await waitFor(() => expect(mocks.replace.mock.calls).toEqual([[address], [address]]));
-  expect(mocks.create).toHaveBeenCalledTimes(1);
+  cleanup();
+  renderOwn(<OwnDraft id={bobbyDraft.id} found={null} />);
+  expect(readPending(approved.shelterId)).toEqual({ done: bobbyDraft.id });
   cleanup();
   renderOwn(<OwnDraft id={bobbyDraft.id} found={bobbyDraft} />);
   expect(readPending(approved.shelterId)).toBeNull();

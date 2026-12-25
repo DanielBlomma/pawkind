@@ -7,7 +7,6 @@ that the file exists.
 """
 
 from typing import Annotated
-from uuid import UUID, uuid4
 
 from fastapi import APIRouter, Depends, Form, HTTPException, Request, Response, UploadFile
 from pydantic import BaseModel
@@ -30,7 +29,7 @@ TOO_MANY = "Too many photos"  # Stable API error detail.
 ERRORS = {
     **WRITE,
     **LIMITED,
-    409: {"description": "The maximum number of photos, or the key of another campaign."},
+    409: {"description": "The campaign has the maximum number of photos."},
     413: {"description": "Too large."},
     415: {"description": "Wrong file type."},
 }
@@ -79,7 +78,7 @@ def upload_photo(
     session: SessionDep,
     storage: StorageDep,
     request: Request,
-    key: Annotated[UUID | None, Form()] = None,
+    first: Annotated[bool, Form()] = False,
     photo_sha256: Annotated[str | None, Form(pattern=SHA256)] = None,
 ) -> PhotoOut:
     """Upload a JPEG, PNG or WebP photo. The API stores it encoded again, without metadata.
@@ -89,32 +88,26 @@ def upload_photo(
     because the rate limit commits. It stays until the commit, so two uploads cannot both take
     the last free place.
 
-    key and photo_sha256 (the hash of the selected file) come with the first photo of a new campaign
-    (B-180). A retry with the same key and hash gives the stored photo. Another hash replaces it.
+    first: the campaign has no photo yet, as the editor knows (B-180). When it has one, for example
+    after a lost answer, the API gives that photo and stores nothing. photo_sha256 is the hash of
+    the selected file, only for the first photo.
     """
     found(session, shelter, campaign_id)
     rate_limit.check(session, request, "photo_upload", member=writer.email)
     campaign: Campaign = found(session, shelter, campaign_id, lock=True)
-    before = session.get(MediaAsset, key) if key else None
-    if before is not None and before.campaign_id != campaign.id:
-        raise HTTPException(status_code=409, detail="The key is in use")
-    if before is not None and photo_sha256 in (None, campaign.photo_sha256):
-        return out(before)
-    if before is None and queries.photo_count(session, campaign) >= queries.MAX_CAMPAIGN_PHOTOS:
+    photos = queries.campaign_photos(session, campaign)
+    if first and photos:
+        return out(photos[0])
+    if len(photos) >= queries.MAX_CAMPAIGN_PHOTOS:
         raise HTTPException(status_code=409, detail=TOO_MANY)
     data, content_type, extension = cleaned(file.file)
-    old = before.uri if before else None
-    if before is not None:
-        session.delete(before)
-        session.flush()
-    photo = queries.add_photo(session, campaign, content_type, extension, key or uuid4())
-    # The duplicate check of the moderator compares the hash of the photo that the API keeps (B-33).
-    campaign.photo_sha256 = photo_sha256 or campaign.photo_sha256
+    photo = queries.add_photo(session, campaign, content_type, extension)
+    if first and photo_sha256:
+        # The duplicate check of the moderator uses the hash of the first photo (B-33).
+        campaign.photo_sha256 = photo_sha256
     storage.save(photo.uri, data, content_type)
-    result, uri = out(photo), photo.uri
+    result = out(photo)
     session.commit()
-    if old and old != uri:
-        storage.delete(old)
     return result
 
 

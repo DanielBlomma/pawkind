@@ -1,7 +1,8 @@
 import { useState } from "react";
 
 import { emptyFacts, type FactsInput } from "../../lib/newCampaign";
-import { factsOf, photoOf, type PendingDraft } from "../../lib/pendingDraft";
+import type { PendingDraft } from "../../lib/pendingDraft";
+import { factsOf, photoOf } from "../../lib/pendingForm";
 import { ErrorSummary } from "./ErrorSummary";
 import { FactsStep } from "./FactsStep";
 import { PhotoStep } from "./PhotoStep";
@@ -15,8 +16,8 @@ import { useSpeciesSuggestion } from "./useSpeciesSuggestion";
 import { useSteps } from "./useSteps";
 
 /**
- * Screen 5: 1 photo, 2 facts, 3 text. The data is state of this page, so Back keeps it, also the files.
- * found: a create request with no sure answer before a reload. Step 2 opens with its facts.
+ * Screen 5: 1 photo, 2 facts, 3 text. The data is state of this page, so Back keeps it.
+ * found: a create request before a reload. Step 2 opens with it.
  */
 export function NewCampaignForm({ found = null }: { found?: PendingDraft | null }) {
   const { heading, summary, step, errors, setErrors, showErrors, goTo } = useSteps(found ? 2 : 1);

@@ -28,7 +28,7 @@ export function useKeepText(campaign: EditorCampaign, own: OwnCampaign | undefin
     api.know(moved);
     if ("error" in moved) return;
     showAddress(moved.campaign.id);
-    if (campaign.photo) await photo.upload(moved.campaign.id, campaign.photo);
+    if (campaign.photo) await photo.upload(moved.campaign.id, campaign.photo, campaign.photoSha256);
   }
 
   /** True when the API has the text. A server action rejects without a network. */

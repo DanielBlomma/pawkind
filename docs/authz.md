@@ -403,10 +403,9 @@ The photos of a campaign are files in the storage of the API. The database keeps
   40 million pixels. The errors are 413 `File too large: the maximum is 5 MB`, 413
   `Image too large: the maximum is 40 million pixels`, 415 `Wrong file type: use JPEG, PNG or
   WebP` and 422 `Not a valid image`. The answer is 201 with `id` and `content_type`.
-- The first photo of a new campaign (B-180) also sends `key` (a UUID, the id of the photo) and
-  `photo_sha256` (the hash of the selected file). A retry with the same key and hash gives the
-  stored photo. Another hash replaces the photo, and the campaign keeps the new hash. The key of
-  another campaign gets 409.
+- The editor sends `first=true` with the first photo of a campaign (B-180), and `photo_sha256` (the
+  hash of the selected file) for the duplicate check. When the campaign has a photo already, for
+  example after a lost answer, the API gives that photo and stores nothing.
 - One campaign has at most 10 photos (`MAX_CAMPAIGN_PHOTOS` in `app/photos/queries.py`, SR-12).
   At the maximum, the upload gets 409 `Too many photos`, and the API stores no file and no
   record. The web app does not use this endpoint now: the new campaign form keeps one photo in

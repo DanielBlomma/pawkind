@@ -18,14 +18,17 @@ import { continueStep2 } from "./newOwn";
 resetMocks(mocks);
 afterEach(() => vi.unstubAllGlobals());
 
-test.each(["en", "ms"] as const)("in %s, after a failed photo upload step 2 stays, and Continue uploads another photo to the same draft", async (locale) => {
+test.each(["en", "ms"] as const)("in %s, another photo is possible for the same draft only when the API refused the first", async (locale) => {
   const t = messages[locale].NewCampaign;
   mocks.replace.mockReset();
   mocks.create.mockReset().mockResolvedValue({ campaign: bobbyDraft });
   browserFetch(503);
   await continueStep2(locale);
   expect((await screen.findByRole("alert")).textContent).toBe(t.photoError);
-  expect(mocks.replace).not.toHaveBeenCalled();
+  expect(button(t.back).disabled).toBe(true);
+  browserFetch(415);
+  fireEvent.click(button(t.continue));
+  await screen.findByText(t.photoRefusedError);
 
   fireEvent.click(button(t.back));
   await selectFile(t.photoLabel, photo);
@@ -33,8 +36,8 @@ test.each(["en", "ms"] as const)("in %s, after a failed photo upload step 2 stay
   const calls = browserFetch();
   fireEvent.click(button(t.continue));
   await waitFor(() => expect(mocks.replace).toHaveBeenCalledTimes(1));
-  expect(calls.filter(([, url]) => url.endsWith(`/${bobbyDraft.id}/photos`))).toHaveLength(1);
   expect(mocks.create).toHaveBeenCalledTimes(1);
-  const body = calls[0][2] as FormData;
-  expect([body.get("key"), body.get("photo_sha256")]).toEqual([mocks.create.mock.calls[0][1].key, "hash"]);
+  const [[, url, body]] = calls;
+  expect(url).toContain(`/${bobbyDraft.id}/photos`);
+  expect([(body as FormData).get("first"), (body as FormData).get("photo_sha256")]).toEqual(["true", "hash"]);
 });
