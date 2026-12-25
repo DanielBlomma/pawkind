@@ -4,16 +4,7 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { stubFetch } from "../campaign-api/fetchStub";
 import { renderIn } from "../helpers/renderIn";
 import { member } from "./member";
-
-// The server functions of next-intl, the session and the router need Next.js, which a unit test does not have.
-vi.mock("next-intl/server", () => ({ setRequestLocale: vi.fn(), getTranslations: async () => (key: string) => key }));
-vi.mock("../../lib/receiptLogin", async () => ({ receiptLogin: async () => (await import("../../lib/receiptRole")).noLogin }));
-vi.mock("next/navigation", async (original) => ({
-  ...(await original<typeof import("next/navigation")>()),
-  useRouter: () => ({ push: vi.fn() }),
-  useSearchParams: () => new URLSearchParams(),
-}));
-const { props, steps } = await import("./pages");
+import { props, steps } from "./pages";
 
 beforeEach(() => vi.stubEnv("API_URL", "http://api.test"));
 afterEach(() => {
