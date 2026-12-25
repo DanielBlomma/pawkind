@@ -4,15 +4,14 @@ const mocks = vi.hoisted(() => ({ create: vi.fn(), publish: vi.fn(), push: vi.fn
 vi.mock("next/navigation", async (original) => ({ ...(await original<object>()), useRouter: () => mocks }));
 vi.mock("../../lib/ownCampaignActions", () => ({ createOwnCampaign: mocks.create, publishOwnRevision: mocks.publish }));
 
-import { cleanup, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test } from "vitest";
 
-import { approved, bobbyDraft, click, messages, revised } from "../own-campaign/helpers";
+import { click, messages, revised } from "../own-campaign/helpers";
 import { openTabDraft, tabKey } from "../own-campaign/tabDraft";
 import { browserFetch } from "./browserFetch";
 
 const t = messages.en;
-const photos = `/api/shelters/${approved.shelterId}/campaigns/${bobbyDraft.id}/photos`;
 beforeEach(() => {
   sessionStorage.clear();
   Object.values(mocks).forEach((mock) => mock.mockReset());

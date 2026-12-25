@@ -8,7 +8,7 @@ import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test } from "vitest";
 
 import { approved, bobbyDraft, click, messages, revised } from "../own-campaign/helpers";
-import { openTabDraft, tabKey } from "../own-campaign/tabDraft";
+import { openTabDraft } from "../own-campaign/tabDraft";
 import { browserFetch } from "./browserFetch";
 
 const t = messages.en;
