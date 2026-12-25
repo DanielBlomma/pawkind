@@ -102,6 +102,8 @@
   position: relative;
   width: 100%;
   aspect-ratio: 560 / 660;
+  /* B-168: the focus of a dot on a narrow map (discoverMapDots.css). */
+  container-type: inline-size;
 }
 
 .map-drawing {
