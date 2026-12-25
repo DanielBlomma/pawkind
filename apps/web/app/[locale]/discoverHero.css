@@ -213,6 +213,16 @@
   outline-offset: 0;
 }
 
+/* B-168: when the bar wraps, the link keeps its 44 px target, and its outline does not touch the rows above and below. */
+@media (max-width: 40rem) {
+  .hero-bar .hero-shelters {
+    min-height: 2.75rem;
+    align-content: center;
+    padding-block: 0;
+    margin-block: min(0px, (2lh - 2.75rem) / 2);
+  }
+}
+
 /* The scroll text is at the end of the bar, also when the API gives no counts. */
 .hero-bar .hero-scroll:only-child {
   margin-inline-start: auto;
