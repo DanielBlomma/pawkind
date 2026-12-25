@@ -7,9 +7,9 @@ import { test } from "../consoleErrors";
 import { readDemo } from "../demoStore";
 import { saveStatus } from "../b180/saved";
 import { expectNoSideScroll, expectPlace, openDemo } from "./draft";
-import { expectLive, recordFrames } from "./frames";
+import { typeLive } from "./frames";
 import { holdDemo } from "./lock";
-import { parts, typeAll, words } from "./words";
+import { parts, words } from "./words";
 
 for (const width of [1280, 390]) {
   for (const locale of locales) {
@@ -19,11 +19,7 @@ for (const width of [1280, 390]) {
       const e = await openDemo(page, locale);
       const before = await readDemo(page);
       const end = await holdDemo(page);
-      const url = page.url();
-      await recordFrames(page);
-      const keys = await typeAll(e, locale);
-      // Before the names of the new design, so that the old page fails here and not on a missing text.
-      await expectLive(page, url, keys);
+      await typeLive(page, e, locale);
       for (const part of parts) await expectSeen(e.preview.getByText(words[locale][part], { exact: true }));
       await expect(saveStatus(page)).toHaveText(e.t.DraftEditor.saveStatus.saving);
       expect(await readDemo(page)).toEqual(before);

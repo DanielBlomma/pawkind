@@ -19,6 +19,7 @@ for (const locale of locales) {
     const [group, own] = [stories(locale), words[locale].story];
     const before = aiWork(member.email);
     const saves = await holdSaves(page);
+    await expect(p.texts).toHaveText([group[0]]);
     await watchPanel(page, group);
     await retype(field("story"), own);
     await expectSoon(page);

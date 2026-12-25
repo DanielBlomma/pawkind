@@ -1,43 +1,41 @@
-import { expect, type Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 
-type Frame = { part: string; text: string; shown: boolean };
+import type { editor } from "../b180/editor";
+import { parts, words } from "./words";
 
 declare global {
   interface Window {
-    keyFrames: Frame[];
     samePage?: boolean;
   }
 }
 
-/** Runs in the page: two frames after each key, is the text of the field drawn in the preview? */
-function record() {
-  window.keyFrames = [];
-  window.samePage = true;
-  function drawn(text: string) {
-    const all = [...document.querySelectorAll("main article h2, main article p")];
-    const found = all.find((element) => element.textContent === text);
-    const box = found?.getBoundingClientRect();
-    return !!found && found.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && box!.height > 0;
-  }
-  function read(field: HTMLTextAreaElement) {
-    const text = field.value.trim();
-    // The preview shows nothing for an empty part.
-    window.keyFrames.push({ part: field.id, text, shown: text === "" || drawn(text) });
-  }
-  async function later({ target }: Event) {
-    for (let count = 0; count < 2; count++) await new Promise(requestAnimationFrame);
-    read(target as HTMLTextAreaElement);
-  }
-  document.addEventListener("input", (event) => void later(event));
+/** Runs in the page: two frames from now, does the preview draw exactly this text in one element? */
+async function drawn(text: string) {
+  for (let count = 0; count < 2; count++) await new Promise(requestAnimationFrame);
+  const all = [...document.querySelectorAll("main article h2, main article p")];
+  const found = all.find((element) => element.textContent === text);
+  if (!found) return false;
+  const { width, height } = found.getBoundingClientRect();
+  return found.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && width > 0 && height > 0;
 }
 
-export const recordFrames = (page: Page) => page.evaluate(record);
+/** Types one key, and gives the text when the preview does not draw it before the next key. */
+async function press(page: Page, field: Locator, key: string) {
+  await field.pressSequentially(key);
+  const text = (await field.inputValue()).trim();
+  return (await page.evaluate(drawn, text)) ? [] : [text];
+}
 
-/** The preview had the text after each of the keys, on the same page: no new page and no reload. */
-export async function expectLive(page: Page, url: string, keys: number) {
-  await expect.poll(() => page.evaluate(() => window.keyFrames?.length)).toBe(keys);
-  const [frames, same] = await page.evaluate(() => [window.keyFrames, window.samePage] as const);
-  expect(frames.filter(({ shown }) => !shown)).toEqual([]);
-  expect(frames.at(-1)?.text).not.toBe("");
-  expect([same, page.url()]).toEqual([true, url]);
+/** Types the three parts. The preview has the exact text after each key, on the same page: no new page and no reload. */
+export async function typeLive(page: Page, { field }: ReturnType<typeof editor>, locale: "en" | "ms") {
+  const url = page.url();
+  await page.evaluate(() => void (window.samePage = true));
+  const missed: string[] = [];
+  for (const part of parts) {
+    await field(part).fill("");
+    for (const key of words[locale][part]) missed.push(...(await press(page, field(part), key)));
+    await expect(field(part)).toHaveValue(words[locale][part]);
+  }
+  expect(missed).toEqual([]);
+  expect([await page.evaluate(() => window.samePage), page.url()]).toEqual([true, url]);
 }

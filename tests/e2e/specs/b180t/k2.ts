@@ -12,6 +12,7 @@ export async function typeForGroup(page: Page, locale: Loc) {
   const e = await openDemo(page, locale);
   const p = panelOf(page, locale);
   const [group, own] = [stories(locale), words[locale].story];
+  await expect(p.texts).toHaveText([group[0]]);
   await watchPanel(page, group);
   await retype(e.field("story"), own);
   const ms = await expectSoon(page);

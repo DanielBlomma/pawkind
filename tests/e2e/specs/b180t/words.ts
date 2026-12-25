@@ -1,8 +1,4 @@
-import type { Locator } from "@playwright/test";
-
-import { expect } from "@playwright/test";
-
-import type { editor } from "../b180/editor";
+import { expect, type Locator } from "@playwright/test";
 
 /** What a shelter types: with a comma, an apostrophe and a word that is not in the facts. */
 export const words = {
@@ -16,10 +12,4 @@ export async function retype(field: Locator, text: string) {
   await field.fill("");
   await field.pressSequentially(text, { delay: 15 });
   await expect(field).toHaveValue(text);
-}
-
-/** Types the three parts, one key at a time. Gives the number of changes of the fields. */
-export async function typeAll({ field }: ReturnType<typeof editor>, locale: "en" | "ms") {
-  for (const part of parts) await retype(field(part), words[locale][part]);
-  return parts.reduce((sum, part) => sum + words[locale][part].length + 1, 0);
 }
