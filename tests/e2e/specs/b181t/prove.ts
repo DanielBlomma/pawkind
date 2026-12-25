@@ -2,7 +2,7 @@ import { expect, type Browser, type Locator, type Page } from "@playwright/test"
 
 import type { Loc } from "../b19/login";
 import { picture } from "../b19t/steps";
-import { axeEachTheme } from "../b13t-axe";
+import { axeInEachTheme } from "../b62/axe";
 import { expectSeen } from "../b158t/seen";
 import { setTheme, themes } from "../themes";
 import { readDemo } from "../demoStore";
@@ -15,7 +15,7 @@ import { lunaCard, resetButton, updateOnDashboard } from "./steps";
 export async function proveDashboard(page: Page, locale: Loc, name: string, seen: Locator[]) {
   // The browser reads the demo store after the load: wait for each locator first.
   for (const locator of seen) await expect(locator).toHaveCount(1);
-  await axeEachTheme(page);
+  await axeInEachTheme(page);
   await setTheme(page, themes[0]);
   for (const width of [1280, 390]) {
     await page.setViewportSize({ width, height: 900 });
