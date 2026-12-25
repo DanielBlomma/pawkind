@@ -15,8 +15,7 @@ import { testPhoto } from "../testPhoto";
 
 const english = { name: "Eye surgery for Luna", purpose: "Surgery", story: "Luna needs surgery." };
 
-// B-143 K1 and K2 (tester), a member with an uploaded WebP photo. After a donation, the next push gives the new progress
-// with no new page load.
+// B-143 K1 and K2 (tester), a member with an uploaded WebP photo. After a donation, the next push gives the new progress.
 test("k2 member: the files have the approved facts, and the progress of now", async ({ page, moderator }) => {
   test.setTimeout(300_000);
   await record(page);
