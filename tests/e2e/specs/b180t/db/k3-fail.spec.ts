@@ -16,7 +16,6 @@ for (const locale of locales) {
     test(`${locale}: K3 the API fails during the automatic save, then a ${then} keeps the text`, async ({ page, member }) => {
       test.setTimeout(90_000);
       const { t, field, id } = await openApi(page, locale, member);
-      const send = await sendButton(page, locale);
       const { story } = words[locale];
       const failed = () => expect(saveStatus(page)).toHaveText(t.DraftEditor.saveStatus.failed);
       const end = failSaves(id);
@@ -38,8 +37,7 @@ for (const locale of locales) {
         await expectSaved(page, locale);
         return expectStored(id, `${story} 2`);
       }
-      await sendButton(page, locale);
-      await send.click();
+      await (await sendButton(page, locale)).click();
       await expect(page).toHaveURL(`/${locale}/shelters`);
       expect([stored(id).status, lastParts(id).story]).toEqual(["in_review", story]);
     });
