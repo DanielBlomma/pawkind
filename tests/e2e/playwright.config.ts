@@ -4,7 +4,15 @@ import { baseURL, webServers } from "./webServers";
 
 const use = { ...devices["Desktop Chrome"] };
 // The specs that add, delete or change the demo data. One at a time, also with --no-deps (README).
-const donations = /specs\/(donate\/.*\.spec\.ts|b9\/.*\.spec\.ts|b52t\/k2-seed\.spec\.ts|(b20t|b26|b31t|b32|b32t|b53t|b61t|b78|b83t|b84t|b72|b33|b118t|b124t|b75|b75t|b115t|b116t|b139t|b66|b66t|b64t|b159|b94t|b174|b174t)\/db\/.*\.spec\.ts)$/;
+// Put a new spec of this kind under specs/<folder>/db/. The last rule then selects it: do not edit this list.
+const donationSpecs = [
+  String.raw`donate/.*\.spec\.ts`,
+  String.raw`b9/.*\.spec\.ts`,
+  String.raw`b52t/k2-seed\.spec\.ts`,
+  String.raw`[^/]+/db/.*\.spec\.ts`,
+];
+// The donations project runs these specs, and the chromium project ignores them.
+const donations = new RegExp(String.raw`specs/(${donationSpecs.join("|")})$`);
 
 export default defineConfig({
   testDir: "./specs",
