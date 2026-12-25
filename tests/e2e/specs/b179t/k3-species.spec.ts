@@ -3,6 +3,7 @@ import { expect, test, type Route } from "@playwright/test";
 import { tablePhoto } from "../b122t/see";
 import { hold, sent } from "../b144t/hold";
 import { consoleErrors } from "../consoleErrors";
+import { expectReady, startClock } from "./clock";
 import { expectPhotoAndTips, openForm, toStep3 } from "./parts";
 
 // K3: the tips and Continue do not wait for the type suggestion (B-144), and its failure does not remove the tips.
@@ -20,8 +21,10 @@ for (const [name, answer] of answers) {
     const routes = await hold(page);
     const parts = await openForm(page, "en");
     const { s } = parts;
+    await startClock(page, parts);
     await s.input.setInputFiles(tablePhoto("p5-cage.jpg"));
     await sent(routes, 1);
+    await expectReady(page, "tips");
     await answer(routes[0]);
     await expectPhotoAndTips(parts, "p5-cage.jpg");
     await toStep3(parts);

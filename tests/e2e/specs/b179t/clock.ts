@@ -1,39 +1,28 @@
-import type { Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 
-type Names = { busy: string; preview: string };
-type Clock = { start: number; busy: number; end: number };
-
-declare global {
-  interface Window {
-    clock: Clock;
-  }
-}
-
-/** Runs in the page: from the change event of the file input to the first frame with the decoded photo and the tips. */
-function watch({ busy, preview }: Names) {
-  const clock = (window.clock = { start: 0, busy: 0, end: 0 });
-  const seen = (element?: Element | null) => Boolean(element?.checkVisibility({ opacityProperty: true, visibilityProperty: true }));
-  function frame() {
-    const image = document.querySelector<HTMLImageElement>(`main img[alt="${preview}"]`);
-    const tips = [...document.querySelectorAll("main .photo-tips li")];
-    const text = [...document.querySelectorAll("main p")].find((p) => p.textContent === busy);
-    if (seen(text)) clock.busy += 1;
-    const done = image?.complete && image.naturalWidth > 0 && tips.length === 3 && [image, ...tips].every(seen);
-    if (done) clock.end = performance.now();
-    else requestAnimationFrame(frame);
-  }
-  function start() {
-    clock.start = performance.now();
-    requestAnimationFrame(frame);
-  }
-  document.addEventListener("change", start, { capture: true, once: true });
-}
+import type { Upload } from "../b122t/see";
+import type { Parts } from "./parts";
+import { watch } from "./watch";
 
 /** Starts the clock at the next photo select. */
-export const startClock = (page: Page, names: Names) => page.evaluate(watch, names);
+export const startClock = (page: Page, { s, f }: Parts) =>
+  page.evaluate(watch, { busy: s.t.PhotoTips.busy, preview: f.t.photoPreview, next: f.t.continue });
 
-/** The milliseconds from the photo select to the tips, and the count of frames with the busy text. */
+/** The first ready frame after the photo select: the time, the busy frames, what shows, and if Continue is available. */
 export async function readClock(page: Page) {
   await page.waitForFunction(() => window.clock.end > 0, undefined, { timeout: 15_000 });
-  return page.evaluate(() => ({ ms: Math.round(window.clock.end - window.clock.start), busyFrames: window.clock.busy }));
+  const { start, end, ...ready } = await page.evaluate(() => window.clock);
+  return { ms: Math.round(end - start), ...ready };
+}
+
+/** In the first frame that shows the photo with its tips, or the note, Continue is available. */
+export async function expectReady(page: Page, shows: "tips" | "note") {
+  expect(await readClock(page)).toMatchObject({ shows, next: true });
+}
+
+/** Selects a file, and waits for its photo with the tips, or for the note. */
+export async function select(parts: Parts, file: Upload, shows: "tips" | "note") {
+  await startClock(parts.s.page, parts);
+  await parts.s.input.setInputFiles(file);
+  await expectReady(parts.s.page, shows);
 }
