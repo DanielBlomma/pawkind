@@ -8,12 +8,13 @@ import { ShareKit } from "./shareKit/ShareKit";
 
 /**
  * One campaign of an approved own shelter in the API (B-22), with the title of its newest revision and its status in
- * words (#2126). Only a draft has "Edit draft", and only a published campaign has the Share kit (B-139). The API keeps
- * no photo before B-23 (#2715), so the card has none.
+ * words (#2126). Only a draft has "Edit draft". Only a published campaign has the Share kit (B-139), always with a photo
+ * of the shelter: the API sends no campaign to the moderator without one. The card itself has no photo.
  */
 export function OwnCampaignCard({ campaign }: { campaign: OwnCampaign }) {
   const t = useTranslations();
   const { id, status, facts, revision } = campaign;
+  const animal = facts.animal_name;
   const key = ownStatusKey[status];
   const headingId = `own-campaign-${id}`;
   return (
@@ -21,7 +22,7 @@ export function OwnCampaignCard({ campaign }: { campaign: OwnCampaign }) {
       <h3 id={headingId} className="browse-name">
         {revision.parts.title}
       </h3>
-      <p>{t("Shelter.animal", { animal: facts.animal_name, species: t(`NewCampaign.species.${facts.species}`) })}</p>
+      <p>{t("Shelter.animal", { animal, species: t(`NewCampaign.species.${facts.species}`) })}</p>
       <p className="shelter-status">{t(`Shelter.status.${key}`)}</p>
       <p>{t(`Shelter.statusHint.${key}`)}</p>
       <p>
@@ -31,7 +32,9 @@ export function OwnCampaignCard({ campaign }: { campaign: OwnCampaign }) {
         </Link>
       </p>
       <ProvenanceLink id={id} heading={headingId} />
-      {status === "published" && <ShareKit id={id} heading={headingId} />}
+      {status === "published" && (
+        <ShareKit id={id} heading={headingId} animal={animal} picture={t("Campaign.photoAlt", { animal })} />
+      )}
     </li>
   );
 }

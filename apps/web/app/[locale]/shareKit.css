@@ -31,17 +31,46 @@
   margin-block-end: var(--pk-space-3);
 }
 
-/* The note of a copy is right below its Copy button. A scroll to the note keeps a small space below it. */
-.share-kit-post .share-kit-note {
+/* The note is right below its button. A scroll to the note keeps a small space below it. */
+:is(.share-kit-post .share-kit-note, .share-image-note) {
   margin-block: var(--pk-space-1) 0;
   font-weight: 700;
   scroll-margin-block: var(--pk-space-2);
 }
 
-.share-kit-post h5 {
+:is(.share-kit-post, .share-image) h5 {
   margin-block: var(--pk-space-2) var(--pk-space-1);
   font-family: var(--pk-font-mono);
   font-size: 0.875rem;
+}
+
+/* An image for social media (B-143): the preview, then the text and the button at its side when they fit. */
+.share-image {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pk-space-2) var(--pk-space-3);
+  margin-block-end: var(--pk-space-3);
+}
+
+/* The box has the size of the preview before the image is ready, so the button does not move. */
+.share-image-preview {
+  flex: none;
+  width: 6rem;
+  border: var(--pk-border-width) solid var(--pk-color-border);
+}
+
+.share-image-preview img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.share-image-text {
+  flex: 1 1 9rem;
+}
+
+.share-image h5 {
+  margin-block-start: 0;
 }
 
 /* The full post with its line breaks. One click selects all of it, so it is easy to copy by hand. */
@@ -53,6 +82,6 @@
   user-select: all;
 }
 
-:is(.share-kit-state, .share-kit-note):empty {
+:is(.share-kit-state, .share-kit-note, .share-image-note):empty {
   margin: 0;
 }

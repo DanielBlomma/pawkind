@@ -917,7 +917,27 @@
     "personLimits": "Nama dan peranan: sehingga 80 aksara setiap satu. Teks pendek: sehingga 300 aksara."
   },
   "ShareKit": {
-    "title": "Kit kongsi: hantaran untuk media sosial",
+    "title": "Kit kongsi: hantaran dan imej untuk media sosial",
+    "images": "Imej untuk media sosial",
+    "noPreview": "Tiada pratonton",
+    "making": "Kami sedang menyediakan imej.",
+    "notMade": "Maaf, kami tidak dapat menyediakan imej. Tekan butang sekali lagi.",
+    "image": {
+      "square": {
+        "title": "Segi empat sama: untuk hantaran",
+        "alt": "Pratonton imej segi empat sama dengan tajuk dan kemajuan. {picture}.",
+        "download": "Muat turun imej segi empat sama",
+        "done": "Imej segi empat sama telah dimuat turun.",
+        "file": "{animal}-segi-empat-sama.jpg"
+      },
+      "vertical": {
+        "title": "Menegak: untuk cerita (story) atau TikTok",
+        "alt": "Pratonton imej menegak dengan tajuk dan kemajuan. {picture}.",
+        "download": "Muat turun imej menegak",
+        "done": "Imej menegak telah dimuat turun.",
+        "file": "{animal}-menegak.jpg"
+      }
+    },
     "intro": "Salin satu hantaran dan tampalkannya di Facebook, Instagram atau TikTok.",
     "wait": "Kami sedang menyediakan hantaran. Ini mengambil masa beberapa saat.",
     "error": "Maaf, kami tidak dapat menunjukkan hantaran sekarang.",
