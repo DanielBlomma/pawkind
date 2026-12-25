@@ -937,7 +937,27 @@
     "personLimits": "Name and role: up to 80 characters each. Short text: up to 300 characters."
   },
   "ShareKit": {
-    "title": "Share kit: posts for social media",
+    "title": "Share kit: posts and images for social media",
+    "images": "Images for social media",
+    "noPreview": "No preview",
+    "making": "We are making the image.",
+    "notMade": "Sorry, we could not make the image. Push the button again.",
+    "image": {
+      "square": {
+        "title": "Square: for a post",
+        "alt": "Preview of the square image with the title and the progress. {picture}.",
+        "download": "Download square image",
+        "done": "Square image downloaded.",
+        "file": "{animal}-square.jpg"
+      },
+      "vertical": {
+        "title": "Vertical: for a story or TikTok",
+        "alt": "Preview of the vertical image with the title and the progress. {picture}.",
+        "download": "Download vertical image",
+        "done": "Vertical image downloaded.",
+        "file": "{animal}-vertical.jpg"
+      }
+    },
     "intro": "Copy a post and paste it on Facebook, Instagram or TikTok.",
     "wait": "We are making the posts. This takes a few seconds.",
     "error": "Sorry, we cannot show the posts now.",

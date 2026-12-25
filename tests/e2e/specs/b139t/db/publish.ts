@@ -16,8 +16,8 @@ export async function moderatorApproves(slug: string, moderator: Account) {
 }
 
 /** A new ms campaign of the shelter: sent to review, its translation ended, then approved by the moderator. Gives its id. */
-export async function published(page: Page, moderator: Account) {
-  const id = await newDraft(page);
+export async function published(page: Page, moderator: Account, file?: Parameters<typeof newDraft>[1]) {
+  const id = await newDraft(page, file);
   await toReview(page);
   // The e2e worker has no model key, so the translation fails at once and the campaign keeps its ms text (B-66).
   await expect.poll(() => translationJob(id), { timeout: 30_000 }).toEqual([["succeeded", "unavailable"]]);
