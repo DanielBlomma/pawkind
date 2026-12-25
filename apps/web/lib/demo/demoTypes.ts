@@ -1,5 +1,6 @@
 import type { Locale } from "../../i18n/routing";
 import type { StoredUpdate } from "../campaignUpdates";
+import type { Cause } from "../demoTypes";
 import type { DraftParts } from "../draftParts";
 import type { NewCampaign } from "../newCampaignStore";
 
@@ -15,8 +16,10 @@ export interface Review {
   reasonLocale?: Locale;
 }
 
-/** parts: the text that the shelter sent. factsLocale: the page language when the shelter saved the facts. */
-export type DemoCampaign = NewCampaign & Review & { parts?: DraftParts; factsLocale?: Locale };
+/** createdAt: the ISO time when the shelter saved the facts and the evidence, in factsLocale. */
+type DemoFacts = NewCampaign & { createdAt: string; factsLocale?: Locale };
+/** parts: the text that the shelter sent. cause: the type of help that the demo moderator selected at the approval. */
+export type DemoCampaign = DemoFacts & Review & { parts?: DraftParts; cause?: Cause };
 export type DemoUpdate = StoredUpdate & Review;
 
 /** All demo data of this browser (#3517). It never goes to the API. */

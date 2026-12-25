@@ -11,7 +11,8 @@ import type { DemoCampaign } from "./demoTypes";
 export const addDemoCampaign = (draft: Omit<NewCampaign, "id">, factsLocale: Locale) =>
   changeDemo(() => {
     const data = readDemo();
-    const saved: DemoCampaign = { ...draft, id: crypto.randomUUID(), status: "draft", factsLocale };
+    const createdAt = new Date().toISOString();
+    const saved: DemoCampaign = { ...draft, id: crypto.randomUUID(), status: "draft", createdAt, factsLocale };
     writeDemo({ ...data, campaigns: [saved, ...data.campaigns] });
     return saved;
   });

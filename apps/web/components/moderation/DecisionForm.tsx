@@ -3,14 +3,14 @@
 import { Button, StatusMessage } from "@pawkind/design-system";
 import { useTranslations } from "next-intl";
 
-import type { Kind } from "../../lib/moderation";
+import type { ItemKind } from "../../lib/moderationItem";
 import { useHydrated } from "../../lib/useHydrated";
 import type { Done } from "./DecisionResult";
 import { CauseField } from "./CauseField";
 import { ReasonField } from "./ReasonField";
 import { useDecision } from "./useDecision";
 
-type Props = { kind: Kind; id: string; name: string; onDone: (done: Done) => void; needsCause?: boolean; pending?: boolean };
+type Props = { kind: ItemKind; id: string; name: string; onDone: (done: Done) => void; needsCause?: boolean; pending?: boolean };
 
 /**
  * Approve, or Reject with a reason. The controls wait for the hydration (#2413) and for the request. A campaign in

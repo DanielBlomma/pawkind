@@ -20,7 +20,7 @@ type Item = { id: string; status: string; reason?: string; parts?: Record<string
 export const readDemo = (page: Page) =>
   page.evaluate((key) => JSON.parse(localStorage.getItem(key) ?? '{"campaigns":[],"updates":[]}'), demoKey) as Promise<{ campaigns: Item[]; updates: Item[] }>;
 
-/** As the demo moderator (T2 of plan-b181 adds its queue): publishes each item of the demo store that waits for review. */
+/** Publishes each item of the demo store that waits for review, without the demo moderator queue (specs/b181t uses the queue). */
 export async function approveDemo(page: Page) {
   await page.evaluate((key) => {
     const data = JSON.parse(localStorage.getItem(key) ?? '{"campaigns":[],"updates":[]}');

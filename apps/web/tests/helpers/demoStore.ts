@@ -10,7 +10,7 @@ export const demoUpdates = () => readDemo().updates;
 /** Puts one demo campaign first in the demo store at once, without the Web Lock of the actions. */
 export function seedDemoCampaign(facts: Omit<NewCampaign, "id">, review: Partial<DemoCampaign> = {}): DemoCampaign {
   const data = readDemo();
-  const saved: DemoCampaign = { ...facts, id: crypto.randomUUID(), status: "draft", ...review };
+  const saved: DemoCampaign = { ...facts, id: crypto.randomUUID(), status: "draft", createdAt: "2026-12-16T18:00:00.000Z", ...review };
   writeDemo({ ...data, campaigns: [saved, ...data.campaigns] });
   return saved;
 }

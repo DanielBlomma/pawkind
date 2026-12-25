@@ -7,14 +7,17 @@ import { useState } from "react";
 import { resetDemo } from "../../lib/demo/demoStore";
 import { useHydrated } from "../../lib/useHydrated";
 
-/** "Reset demo" removes all data of the demo store in this browser, so the demo shows its start state (#3517). */
-export function DemoReset() {
+/** "Reset demo" removes all data of the demo store in this browser, so the demo shows its start state (#3517). onReset: after the reset. */
+export function DemoReset({ onReset }: { onReset?: () => void }) {
   const t = useTranslations("Shelter");
   const hydrated = useHydrated();
   const [message, setMessage] = useState<"resetDone" | "resetError" | null>(null);
   function reset() {
     resetDemo().then(
-      () => setMessage("resetDone"),
+      () => {
+        setMessage("resetDone");
+        onReset?.();
+      },
       () => setMessage("resetError"),
     );
   }

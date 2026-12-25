@@ -1,5 +1,6 @@
 import type { Locale } from "../../i18n/routing";
 import type { StoredUpdate } from "../campaignUpdates";
+import type { Cause } from "../demoTypes";
 import { changeDemo, readDemo, writeDemo } from "./demoStore";
 import type { DemoCampaign, DemoKind, DemoUpdate } from "./demoTypes";
 
@@ -12,8 +13,9 @@ export const addDemoUpdate = (update: Omit<StoredUpdate, "id">, locale: Locale) 
     return saved;
   });
 
-/** reasonLocale: the language of the reason, the page language of the demo moderator. */
-export type DemoDecision = { status: "published" } | { status: "rejected"; reason: string; reasonLocale: Locale };
+/** cause: the type of help of a campaign. reasonLocale: the language of the reason, the page language of the demo moderator. */
+type Published = { status: "published"; cause?: Cause };
+export type DemoDecision = Published | { status: "rejected"; reason: string; reasonLocale: Locale };
 
 /**
  * The decision of the demo moderator on an item that waits for review. A rejected item keeps the reason. It rejects when

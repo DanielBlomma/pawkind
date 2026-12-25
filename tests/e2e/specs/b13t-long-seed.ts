@@ -14,7 +14,7 @@ const photo =
 export async function openLongDraft(page: Page, locale: Loc) {
   const draft = { id: "long-care-test", animalName: "Luna", species: "cat", age: "3 years", careNeed: "c".repeat(1000) };
   await page.goto(`/${locale}/shelters/demo`);
-  await setDemo(page, [{ ...draft, target: 1500, evidenceName: "vet.pdf", photo, status: "draft" }]);
+  await setDemo(page, [{ ...draft, target: 1500, evidenceName: "vet.pdf", photo, createdAt: "2026-12-17T08:00:00.000Z", status: "draft" }]);
   await page.goto(`/${locale}/shelters/drafts/${draft.id}`);
   const t = texts[locale].DraftEditor;
   await expect(page.getByRole("main").getByRole("heading", { level: 1 })).toHaveText(t.editTitle);

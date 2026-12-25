@@ -6,6 +6,7 @@ import { seedDemo } from "./demoStore";
 const photo =
   "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==";
 
+export const createdAt = "2026-12-17T08:00:00.000Z";
 export const draftId = "draft-page-test";
 export const publishedId = "published-page-test";
 
@@ -17,7 +18,7 @@ export const lunaParts = { title: "A clear eye for Luna", story: "Luna sleeps in
  * logged-in shelter that waits for review: "pawkind-new-campaigns-" with its id (ownDraftsKey).
  */
 export async function saveNewCampaigns(page: Page, key?: string) {
-  if (!key) return seedDemo(page, [{ id: draftId, ...facts, status: "draft" }, { id: publishedId, ...facts, parts: lunaParts, status: "published" }]);
+  if (!key) return seedDemo(page, [{ id: draftId, ...facts, createdAt, status: "draft" }, { id: publishedId, ...facts, createdAt, parts: lunaParts, status: "published" }]);
   const list = JSON.stringify([{ id: draftId, ...facts }]);
   await page.addInitScript(([key, value]) => sessionStorage.setItem(key, value), [key, list] as const);
 }

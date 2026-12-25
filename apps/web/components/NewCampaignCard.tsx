@@ -8,7 +8,7 @@ import { DemoStatusText } from "./demo/DemoStatusText";
 import { NewCardTitle } from "./demo/NewCardTitle";
 
 /** A tab draft of an own shelter has no status: it is a Draft. */
-type Props = { campaign: Omit<DemoCampaign, "status"> & Partial<DemoCampaign> };
+type Props = { campaign: Omit<DemoCampaign, "status" | "createdAt"> & Partial<DemoCampaign> };
 
 /** A new campaign with its status. A Draft or a Rejected one has "Edit draft"; a sent one has its preview. */
 export function NewCampaignCard({ campaign }: Props) {

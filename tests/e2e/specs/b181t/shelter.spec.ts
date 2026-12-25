@@ -7,7 +7,8 @@ import { readDemo } from "../demoStore";
 import { proveDashboard, proveOtherBrowser } from "./prove";
 import { expectNoDemoData, recordRequests } from "./requests";
 import { sendCampaign, sendUpdate } from "./send";
-import { lunaCard, rejectAll, resetButton, updateOnDashboard } from "./steps";
+import { rejectLuna } from "./moderator";
+import { lunaCard, resetButton, updateOnDashboard } from "./steps";
 
 const [reason, update] = ["The photo does not show the eye.", "Milo sleeps well now."];
 
@@ -19,10 +20,10 @@ for (const locale of locales) {
     const noDemoData = () => expectNoDemoData(sent, new URL(baseURL!).origin, [luna.name, luna.care, update]);
     await sendCampaign(page, locale);
     noDemoData();
-    await proveDashboard(page, locale, "k1", [lunaCard(page).getByText(t.Shelter.status.waiting)]);
+    await proveDashboard(page, locale, "k1-shelter", [lunaCard(page).getByText(t.Shelter.status.waiting)]);
 
     await sendUpdate(page, locale, update);
-    await rejectAll(page, reason);
+    await rejectLuna(page, locale, reason);
     noDemoData();
     const card = lunaCard(page);
     await proveDashboard(page, locale, "k4", [card.getByText(t.Shelter.status.rejected), card.getByText(reason), updateOnDashboard(page, update)]);

@@ -610,7 +610,8 @@
     "type": {
       "shelter": "Type: New shelter",
       "campaign": "Type: Campaign in review",
-      "reported": "Type: Reported campaign"
+      "reported": "Type: Reported campaign",
+      "update": "Type: Progress update"
     },
     "evidenceTitle": "Evidence",
     "email": "Email",
@@ -656,7 +657,8 @@
       "denied": "Your login has ended. Log in again as the moderator.",
       "unavailable": "We cannot reach the server now. Try again later.",
       "cause": "Select the type of help, then approve the campaign.",
-      "translating": "The automatic translation is still in progress. Load the queue again, then approve the campaign."
+      "translating": "The automatic translation is still in progress. Load the queue again, then approve the campaign.",
+      "demoStorage": "We could not save your decision in this browser. Load the page again, then try again."
     },
     "done": {
       "shelter": {
@@ -666,6 +668,10 @@
       "campaign": {
         "approve": "You approved the campaign {name}.",
         "reject": "You rejected the campaign {name}."
+      },
+      "update": {
+        "approve": "You approved: {name}.",
+        "reject": "You rejected: {name}."
       }
     },
     "historyLink": "Audit history of {name}",
@@ -723,10 +729,12 @@
       "story": "Story"
     },
     "original": "Original ({original})",
-    "translated": "Translation ({language})"
+    "translated": "Translation ({language})",
+    "sentTitle": "Sent by the demo shelter",
+    "updateName": "Update for {campaign}"
   },
   "ModerationDemo": {
-    "intro": "This is a demo of the review queue. Approve or reject the demo items to see how PawKind checks new shelters and campaigns. Your decisions stay in this browser tab only and change no real data. A reload starts the demo again.",
+    "intro": "This is a demo of the review queue. The campaigns and updates that you send from the demo shelter show first. Approve or reject the items to see how PawKind checks new shelters and campaigns. Your decisions stay in this browser and change no real data.",
     "newShelter": "Penang Whisker Rescue",
     "review": {
       "name": "Eye surgery for Comel",

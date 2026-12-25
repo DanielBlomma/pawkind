@@ -12,8 +12,8 @@ test("a new demo campaign is a Draft, the first of the list, in localStorage", a
   const first = await addDemoCampaign(bobby, "en");
   const second = await addDemoCampaign({ ...bobby, animalName: "Comel", species: "cat" }, "ms");
   expect(demoCampaigns()).toEqual([second, first]);
-  // factsLocale: the page language of the facts.
-  expect(first).toEqual({ ...bobby, id: first.id, status: "draft", factsLocale: "en" });
+  expect(first).toEqual({ ...bobby, id: first.id, status: "draft", factsLocale: "en", createdAt: first.createdAt });
+  expect(new Date(first.createdAt).toISOString()).toBe(first.createdAt);
   expect(second.factsLocale).toBe("ms");
   expect(sessionStorage.length).toBe(0);
 });

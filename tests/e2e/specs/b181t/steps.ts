@@ -11,13 +11,3 @@ export const resetButton = (page: Page, locale: Loc) =>
 
 /** The demo update of Milo on the dashboard. */
 export const updateOnDashboard = (page: Page, text: string) => page.getByRole("main").getByText(text, { exact: true });
-
-/** The demo moderator queue comes in plan-b181 T2: until then the test writes its decision. */
-export async function rejectAll(page: Page, reason: string) {
-  await page.evaluate((text) => {
-    const data = JSON.parse(localStorage.getItem("pawkind-demo") ?? "{}");
-    for (const item of data.campaigns) Object.assign(item, { status: "rejected", reason: text, reasonLocale: "en" });
-    localStorage.setItem("pawkind-demo", JSON.stringify(data));
-  }, reason);
-  await page.reload();
-}

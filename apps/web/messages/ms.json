@@ -610,7 +610,8 @@
     "type": {
       "shelter": "Jenis: Pusat perlindungan baharu",
       "campaign": "Jenis: Kempen dalam semakan",
-      "reported": "Jenis: Kempen yang dilaporkan"
+      "reported": "Jenis: Kempen yang dilaporkan",
+      "update": "Jenis: Berita kemajuan"
     },
     "evidenceTitle": "Bukti",
     "email": "E-mel",
@@ -656,7 +657,8 @@
       "denied": "Log masuk anda telah tamat. Log masuk semula sebagai moderator.",
       "unavailable": "Kami tidak dapat menghubungi pelayan sekarang. Cuba lagi kemudian.",
       "cause": "Pilih jenis bantuan, kemudian luluskan kempen.",
-      "translating": "Terjemahan automatik masih berjalan. Muat semula senarai, kemudian luluskan kempen."
+      "translating": "Terjemahan automatik masih berjalan. Muat semula senarai, kemudian luluskan kempen.",
+      "demoStorage": "Kami tidak dapat menyimpan keputusan anda dalam pelayar ini. Muatkan halaman semula, kemudian cuba lagi."
     },
     "done": {
       "shelter": {
@@ -666,6 +668,10 @@
       "campaign": {
         "approve": "Anda telah meluluskan kempen {name}.",
         "reject": "Anda telah menolak kempen {name}."
+      },
+      "update": {
+        "approve": "Anda telah meluluskan: {name}.",
+        "reject": "Anda telah menolak: {name}."
       }
     },
     "historyLink": "Sejarah audit {name}",
@@ -723,10 +729,12 @@
       "story": "Kisah"
     },
     "original": "Asal ({original})",
-    "translated": "Terjemahan ({language})"
+    "translated": "Terjemahan ({language})",
+    "sentTitle": "Dihantar oleh pusat perlindungan demo",
+    "updateName": "Berita untuk {campaign}"
   },
   "ModerationDemo": {
-    "intro": "Ini ialah demo barisan semakan. Luluskan atau tolak item demo untuk melihat cara PawKind menyemak pusat perlindungan dan kempen baharu. Keputusan anda kekal dalam tab pelayar ini sahaja dan tidak mengubah data sebenar. Muat semula halaman untuk memulakan demo semula.",
+    "intro": "Ini ialah demo barisan semakan. Kempen dan berita yang anda hantar daripada pusat perlindungan demo ditunjukkan dahulu. Luluskan atau tolak item untuk melihat cara PawKind menyemak pusat perlindungan dan kempen baharu. Keputusan anda kekal dalam pelayar ini dan tidak mengubah data sebenar.",
     "newShelter": "Penang Whisker Rescue",
     "review": {
       "name": "Pembedahan mata untuk Comel",

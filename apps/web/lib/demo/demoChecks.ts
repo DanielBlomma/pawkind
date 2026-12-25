@@ -1,25 +1,9 @@
-import { routing } from "../../i18n/routing";
 import { isStoredUpdate } from "../campaignUpdates";
+import { causeValues } from "../demoTypes";
 import { draftPartNames } from "../draftParts";
 import { isNewCampaign } from "../newCampaignStore";
-import { demoStatuses, type DemoCampaign, type DemoUpdate } from "./demoTypes";
-
-type Fields = Record<string, unknown>;
-
-const isLocale = (value: unknown) => value === undefined || routing.locales.some((locale) => locale === value);
-const isText = (value: unknown) => value === undefined || typeof value === "string";
-
-/** A real date as YYYY-MM-DD, so formatDate never throws. */
-export function isDate(value: unknown) {
-  const time = typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) ? Date.parse(value) : NaN;
-  return !Number.isNaN(time) && new Date(time).toISOString().slice(0, 10) === value;
-}
-
-function isReview(item: Fields): boolean {
-  const known = demoStatuses.some((status) => status === item.status);
-  const locales = [item.locale, item.reasonLocale, item.factsLocale].every(isLocale);
-  return known && locales && isText(item.reason);
-}
+import { isDate, isReview, isTime, type Fields } from "./demoReview";
+import type { DemoCampaign, DemoUpdate } from "./demoTypes";
 
 /** All three text parts. A sent campaign must have them. */
 function hasParts(item: Fields): boolean {
@@ -30,7 +14,8 @@ function hasParts(item: Fields): boolean {
 
 function hasFacts(item: Fields): boolean {
   const texts = [item.age, item.careNeed, item.evidenceName].every((text) => typeof text === "string");
-  return texts && typeof item.target === "number" && Number.isFinite(item.target);
+  const cause = item.cause === undefined || causeValues.some((value) => value === item.cause);
+  return texts && cause && isTime(item.createdAt) && typeof item.target === "number" && Number.isFinite(item.target);
 }
 
 export function isDemoCampaign(value: unknown): value is DemoCampaign {

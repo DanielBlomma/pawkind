@@ -14,7 +14,7 @@ test("each item shows its type, evidence and decision", () => {
   const items = screen.getAllByRole("listitem").filter((li) => li.classList.contains("moderation-item"));
   const names = items.map((li) => within(li).getByRole("heading", { level: 3 }).textContent);
   expect(names).toEqual(["Happy Tails", "Dental care for Gebu", "Vaccines for Milo"]);
-  expect(items.map((li) => li.querySelector(".moderation-type")?.textContent)).toEqual(Object.values(t.type));
+  expect(items.map((li) => li.querySelector(".moderation-type")?.textContent)).toEqual(Object.values(t.type).slice(0, 3));
   expect([text(items[0]), text(items[1])].join()).toMatch(/new@happy\.example.*RM 600.*A written cost estimate/);
   for (const li of items) {
     const names = within(li).getAllByRole("button").map((button) => button.textContent);

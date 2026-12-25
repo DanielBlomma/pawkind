@@ -1,5 +1,5 @@
-// "cause": no type of help (B-66). "translating": the translation runs.
-export type DecisionError = "invalid" | "notInQueue" | "incomplete" | "notFound" | "denied" | "unavailable" | "cause" | "translating";
+// "cause": no type of help (B-66). "translating": the translation runs. "demoStorage": the demo store did not keep it.
+export type DecisionError = "invalid" | "notInQueue" | "incomplete" | "notFound" | "denied" | "unavailable" | "cause" | "translating" | "demoStorage";
 export type DecisionResult = "ok" | DecisionError;
 
 const details: Record<string, DecisionError> = {
