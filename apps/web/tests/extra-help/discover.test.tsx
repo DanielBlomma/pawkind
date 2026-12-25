@@ -8,7 +8,7 @@ afterEach(cleanup);
 
 const cards = () => [...document.querySelectorAll<HTMLElement>(".browse-list > li")];
 
-test.each(["en", "ms"] as const)("in %s, each labelled card shows the label; Chapter 01 stays Milo", async (locale) => {
+test.each(["en", "ms"] as const)("in %s, each labelled card shows the label; Chapter 02 stays Milo", async (locale) => {
   api.list.mockResolvedValue([view("d", false), view("c", true), view("b", true), view("a")]);
   await renderDiscover(locale);
   const labelled = cards().filter((card) => within(card).queryByText(label[locale]));

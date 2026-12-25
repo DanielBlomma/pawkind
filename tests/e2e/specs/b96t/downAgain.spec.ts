@@ -3,11 +3,11 @@ import { expect } from "@playwright/test";
 import { downPort, startApiAgain } from "../b20t/down";
 import { test } from "../consoleErrors";
 
-// B-96 criterion 1: after an API failure, Try again also brings back the hero counts and Chapter 01, not only the
+// B-96 criterion 1: after an API failure, Try again also brings back the hero counts and Chapter 02, not only the
 // list. Only for the API down run (B20_API_DOWN_PORT). Use --workers=1.
 test.skip(!downPort, "Only for the API down run.");
 
-test("Try again shows the hero counts, Chapter 01 and the list when the API answers again", async ({ page }) => {
+test("Try again shows the hero counts, Chapter 02 and the list when the API answers again", async ({ page }) => {
   await page.goto("/en");
   await expect(page.locator("#story .story-error")).toBeVisible();
   const server = await startApiAgain();

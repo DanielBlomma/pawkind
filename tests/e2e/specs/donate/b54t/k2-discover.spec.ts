@@ -24,12 +24,12 @@ for (const locale of locales) {
       const card = page.locator(".browse-list > li").filter({ hasText: c.name[locale] });
       await expect(card.locator(".card-amount")).toHaveText(cardAmountText(locale, c.raised, c.target));
     }
-    // Chapter 01 (B-96) shows the API amounts of Milo.
+    // Chapter 02 (B-96) shows the API amounts of Milo.
     const milo = list.find((c) => c.id === "milo-vaccines")!;
     const amount = main.locator("[data-pk-mask=featured-amount] b");
     await expect(amount).toHaveText(formatMoney(milo.raised, locale));
     await expect(amount.locator("+ span")).toContainText(formatMoney(milo.target, locale));
-    // The only amounts on the page are the raised amount and the target of each card and of Chapter 01.
+    // The only amounts on the page are the raised amount and the target of each card and of Chapter 02.
     expect((await main.innerText()).match(/RM\s*\d/g)).toHaveLength(2 * list.length + 2);
     await expect(main).not.toContainText(t.oldRaised);
     await proof(page, locale === "en" ? "k2" : "k2-ms");

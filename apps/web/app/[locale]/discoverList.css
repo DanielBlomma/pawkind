@@ -1,5 +1,5 @@
 /*
- * Chapter 02 of Discover, ported from the artifact (docs/design/artifact/discover.html): the heading with the
+ * Chapter 03 of Discover, ported from the artifact (docs/design/artifact/discover.html): the heading with the
  * type-of-help chips, the campaign cards and the button for all cards. Sizes in rem. The colours are the cream
  * section (pk-cream) of the design system, which the high-contrast theme maps to black and white. The bar of a card
  * is decoration (aria-hidden), because the text above it gives the same value.

@@ -1,5 +1,5 @@
 /*
- * Chapter 01 of Discover, ported from the artifact (docs/design/artifact/discover.html): the film panel of Milo's
+ * Chapter 02 of Discover, ported from the artifact (docs/design/artifact/discover.html): the film panel of Milo's
  * demo story. Sizes in rem. Each transparent text or border colour of the artifact is the opaque colour that it shows
  * on black (#2808). The colours are the Discover tokens of the design system (themes/discover.ts), which the
  * high-contrast theme maps to black and white. The veil of the high-contrast theme is in discoverScenes.css.

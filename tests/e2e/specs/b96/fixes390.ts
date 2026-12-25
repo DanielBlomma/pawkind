@@ -7,7 +7,7 @@ const photo = "#story > div > div:nth-child(2) > div:first-child";
 const css = `
 /* #2808 4.5:1 contrast: the hero text is on the photo, so a 70 % veil darkens it. */
 section:first-of-type > div[aria-hidden] > div { ${heroVeil} }
-/* #2808 4.5:1 contrast: the same veil on the Chapter 01 photo. */
+/* #2808 4.5:1 contrast: the same veil on the Chapter 02 photo. */
 ${photo} > div:nth-child(2) { ${storyVeil} }
 /* #2808 no overlap: the panel texts are in the flow, so the photo box grows. */
 ${photo} {
