@@ -16,9 +16,9 @@ import { expectNoImage } from "./noImage";
 const orange = [192, 128, 64];
 
 /** B-143 criteria 2 and 3: only an approved campaign has images, with its uploaded photo. */
-test("only an approved campaign has images: not a draft, in review or rejected", async ({ page, moderator }, info) => {
+test("only an approved campaign has images: no draft, in review or rejected", async ({ page, moderator }, info) => {
   test.setTimeout(120_000);
-  // A page of its own, because the browser logs a console error for each 404.
+  // Its own page: the browser logs a console error for each 404.
   const maker = await page.context().newPage();
   await serveModules(maker);
   await maker.goto("/ms/help");
@@ -35,7 +35,7 @@ test("only an approved campaign has images: not a draft, in review or rejected",
     writeFileSync(info.outputPath(`shelter-${size}.jpg`), Buffer.from(made.bytes!));
     const { y } = photoArea[size];
     const { colors } = await pixels(page, made, [[10, y + 10], [1070, y + 300]]);
-    colors.forEach((color) => expect(near(color, orange), `the photo: ${color}`).toBe(true));
+    colors.forEach((color) => expect(near(color, orange)).toBe(true));
     expect(titleLines(made).join(" ")).toBe(title);
     await expect(page.locator(".campaign-progress-text").first()).toHaveText(progressText(made));
     expectInFreePart(made, size);
