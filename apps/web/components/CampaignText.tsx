@@ -1,9 +1,9 @@
 import { useLocale, useTranslations } from "next-intl";
 
 import type { Locale } from "../i18n/routing";
-import { formatMoney } from "../lib/money";
 import type { CampaignContent } from "../lib/previewContent";
 import { originalLang } from "../lib/translationState";
+import { CampaignMoney } from "./CampaignMoney";
 
 /** verification: who verified the need. The live preview has none. */
 type Props = { content: CampaignContent; heading: "h2" | "h3"; verification?: string };
@@ -22,16 +22,7 @@ export function CampaignText({ content: { campaign, animal, shelter }, heading: 
     <div className="pk-card">
       <Heading>{t("Campaign.purposeTitle")}</Heading>
       {purpose && <p {...own}>{purpose}</p>}
-      <dl className="campaign-money">
-        <div>
-          <dt>{t("Campaign.target")}</dt>
-          <dd>{formatMoney(campaign.target, locale)}</dd>
-        </div>
-        <div>
-          <dt>{t("Campaign.raised")}</dt>
-          <dd>{formatMoney(campaign.raised, locale)}</dd>
-        </div>
-      </dl>
+      <CampaignMoney campaign={campaign} />
       {verification !== undefined && (
         <>
           <Heading>{t("Campaign.verificationTitle")}</Heading>

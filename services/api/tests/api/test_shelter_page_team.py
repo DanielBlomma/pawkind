@@ -23,6 +23,10 @@ def count(engine: Engine, model: Any) -> int:
         return session.scalar(select(func.count()).select_from(model)) or 0
 
 
+# A new card has no translation yet (B-148).
+NEW = {"translation": None}
+
+
 def test_a_member_adds_a_person_at_the_end_of_the_team(client: TestClient, engine: Engine) -> None:
     member = client_of(client, engine, SHELTER)
 
@@ -30,7 +34,7 @@ def test_a_member_adds_a_person_at_the_end_of_the_team(client: TestClient, engin
 
     assert response.status_code == 201
     body = response.json()
-    assert body == {**PERSON, "id": body["id"], "text": "", "photo": None, "demo": False}
+    assert body == {**PERSON, "id": body["id"], "text": "", "photo": None, "demo": False} | NEW
     assert member.get(page()).json()["team"][-1] == body
 
 
@@ -38,7 +42,7 @@ def test_consent_is_false_when_the_body_does_not_give_it(
     client: TestClient, engine: Engine
 ) -> None:
     member = client_of(client, engine, SHELTER)
-    body = {"name": "A", "role": "B"}
+    body = {"name": "A", "role": "B", "locale": "en"}
 
     response = member.post(page(end="/team"), json=body)
 
@@ -83,11 +87,12 @@ def test_a_member_changes_a_person_and_the_consent(client: TestClient, engine: E
     member = client_of(client, engine, SHELTER)
     person = added(member, consent=False)
     changed = {"name": "Nur", "role": "Vet nurse", "text": "New text.", "consent": True}
+    changed |= {"locale": "en"}
 
     response = member.put(page(end=f"/team/{person}"), json=changed)
 
     assert response.status_code == 200
-    assert response.json() == {**changed, "id": person, "photo": None, "demo": False}
+    assert response.json() == {**changed, "id": person, "photo": None, "demo": False} | NEW
     public = client.get(f"/shelter-pages/{SHELTER}").json()["team"]
     assert public[-1] == response.json()
     off = member.put(page(end=f"/team/{person}"), json={**changed, "consent": False})

@@ -8,7 +8,7 @@ import { later } from "./later";
 
 afterEach(cleanup);
 
-const person = { id: "p1", key: "p1", name: "Aina", role: "Nurse", text: "", photo: null, consent: true, demo: false };
+const person = { id: "p1", key: "p1", name: "Aina", role: "Nurse", text: "", photo: null, consent: true, demo: false, locale: null, translation: null };
 const text = messages.en.ShelterEdit;
 
 // Buddy finding: an upload that ends after a refused consent withdrawal must not show Saved over that error.

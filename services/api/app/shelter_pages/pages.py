@@ -11,7 +11,7 @@ from app.db.models import MediaAsset, Shelter, TeamMember
 from app.photos.clean import cleaned
 from app.photos.storage import Storage
 from app.shelter_pages import queries
-from app.shelter_pages.schemas import PersonOut, ShelterPage
+from app.shelter_pages.schemas import PersonOut, PersonTranslation, ShelterPage
 
 
 def photo_base(shelter: Shelter, public: bool) -> str:
@@ -37,6 +37,8 @@ def person_out(person: TeamMember, base: str, photo: MediaAsset | None) -> Perso
         photo=photo_path(base, photo),
         consent=person.consent,
         demo=person.is_demo,
+        locale=person.locale,
+        translation=None if person.translation is None else PersonTranslation(**person.translation),
     )
 
 
@@ -58,6 +60,8 @@ def page_of(session: Session, shelter: Shelter, public: bool) -> ShelterPage:
         place=shelter.location,
         photo=photo_path(base, found.get(None)),
         about=shelter.about,
+        about_locale=shelter.about_locale,
+        about_translation=shelter.about_translation,
         team=team,
         campaigns=campaigns,
     )

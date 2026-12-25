@@ -16,7 +16,7 @@ export function CampaignPage({ view }: { view: DetailView }) {
   return (
     <>
       <CampaignHero view={view} />
-      <TranslationNote campaign={campaign} />
+      <TranslationNote text={campaign} href={`/campaigns/${campaign.id}`} />
       <CampaignText content={view} heading="h2" verification={campaign.verification[locale] ?? ""} />
       <CampaignUpdates campaignId={campaign.id} fixture={shownUpdates(campaign.updates, locale)} />
       <ReportCampaign campaignId={campaign.id} />

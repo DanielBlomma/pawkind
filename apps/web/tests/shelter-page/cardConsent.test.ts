@@ -4,7 +4,7 @@ import { cardSaver, type CardStatus } from "../../lib/shelterPage/cardSaver";
 import type { PageStore, PersonFields } from "../../lib/shelterPage/store";
 import { later } from "./later";
 
-const person = { id: "p1", name: "Aina", role: "Nurse", text: "", photo: "/a.jpg", consent: true, demo: false };
+const person = { id: "p1", name: "Aina", role: "Nurse", text: "", photo: "/a.jpg", consent: true, demo: false, locale: null, translation: null };
 
 /** A save that answers when the test calls its answer, with the sent fields. */
 function slowSave(answers: (() => void)[]) {
@@ -29,6 +29,6 @@ test("a withdrawal during a slow save, with an empty role, goes with the newest 
   expect(savePerson.mock.calls[1][1]).toEqual({ name: "Aina", role: "Volunteer", text: "", consent: false });
   answers[1]();
   await vi.waitFor(() => expect(saver.busy()).toBe(false));
-  // Only the id and the typed fields go to the page, so a photo upload of the same time keeps its photo.
-  expect(applied.at(-1)).toEqual({ id: "p1", name: "Aina", role: "Volunteer", text: "", consent: false });
+  // Only the id, the typed fields and their language go to the page, so a photo upload of the same time keeps its photo.
+  expect(applied.at(-1)).toEqual({ id: "p1", name: "Aina", role: "Volunteer", text: "", consent: false, locale: null });
 });
