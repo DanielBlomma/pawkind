@@ -10,7 +10,7 @@ import { useObjectUrl } from "./useObjectUrl";
 export type FileState = "idle" | "making" | "done" | "notMade";
 
 /**
- * One share image of a campaign: its preview, and its download. preview: the object URL of the newest image, undefined
+ * One share image of a campaign: its preview and its download. preview: the URL of the newest image, undefined
  * before the first one, or null when the first one failed. Each download makes a new image, so its progress is the
  * progress at the push, and shows it as the preview. A push while the image is not ready does nothing. An image that
  * comes after the shelter left the page is not used.
