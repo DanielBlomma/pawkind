@@ -18,7 +18,7 @@ import { continueStep2 } from "./newOwn";
 resetMocks(mocks);
 afterEach(() => vi.unstubAllGlobals());
 
-test.each(["en", "ms"] as const)("in %s, another photo is possible for the same draft only when the API refused the first", async (locale) => {
+test.each(["en", "ms"] as const)("in %s, another photo is possible for the draft only when the API refused the first", async (locale) => {
   const t = messages[locale].NewCampaign;
   mocks.replace.mockReset();
   mocks.create.mockReset().mockResolvedValue({ campaign: bobbyDraft });
