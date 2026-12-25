@@ -32,10 +32,17 @@ def parsed(source: Parts, reply: str) -> Parts | None:
     if not isinstance(found, dict) or set(found) != set(source):
         return None
     parts = {key: value.strip() for key, value in found.items() if isinstance(value, str)}
-    # PostgreSQL text cannot have a NUL character.
     fits = all(0 < len(parts.get(key, "")) <= LIMITS[key] for key in source)
-    fits = fits and not any("\x00" in value for value in parts.values())
-    return parts if fits else None
+    return parts if fits and all(map(storable, parts.values())) else None
+
+
+def storable(text: str) -> bool:
+    """True when PostgreSQL can keep the text: no NUL character and no unpaired surrogate."""
+    try:
+        text.encode("utf-8")
+    except UnicodeEncodeError:
+        return False
+    return "\x00" not in text
 
 
 def same_text(source: Parts, parts: Parts) -> bool:

@@ -152,6 +152,9 @@ WRONG = {
     # Fix of the buddy: PostgreSQL text cannot have a NUL character.
     "a NUL in the role": json.dumps({**CARD_MS, "role": "Pengurus\x00"}),
     "a NUL in the text": json.dumps({**CARD_MS, "text": CARD_MS["text"] + "\x00"}),
+    # Fix of the buddy: an unpaired surrogate cannot be kept either.
+    "a surrogate in the role": json.dumps({**CARD_MS, "role": "Pengurus \ud800"}),
+    "a surrogate in the text": json.dumps({**CARD_MS, "text": CARD_MS["text"] + "\ud800"}),
 }
 
 
@@ -170,12 +173,13 @@ def test_a_wrong_reply_keeps_only_the_original(
     assert len(stub.requests) == 1  # No meaning check and no second try.
 
 
-def test_an_about_reply_with_a_nul_keeps_only_the_original(
-    engine: Engine, shelter: uuid.UUID
+@pytest.mark.parametrize("bad", ["\x00", "\ud800"], ids=["NUL", "surrogate"])
+def test_an_about_reply_that_cannot_be_kept_keeps_only_the_original(
+    engine: Engine, shelter: uuid.UUID, bad: str
 ) -> None:
     job = save_about(engine, shelter, ABOUT_EN, "en")
 
-    found = run(engine, stub_tools(stub_of({"about": ABOUT_MS + "\x00"})), job)
+    found = run(engine, stub_tools(stub_of({"about": ABOUT_MS + bad})), job)
 
     assert (found.state, found.data["translation"]["error"]) == ("succeeded", "rejected")
     assert about_of(engine, shelter) == (ABOUT_EN, "en", None)
