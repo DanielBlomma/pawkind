@@ -15,7 +15,7 @@ export interface PageStore {
   about(text: string): Promise<Result<string | null>>;
   place(id: string): Promise<Result<string>>;
   photo(file: File): Promise<Result<string>>;
-  addPerson(fields: PersonFields): Promise<Result<Person>>;
+  addPerson(fields: PersonFields): Promise<Result<Partial<Person>>>;
   savePerson(id: string, fields: PersonFields): Promise<Result<Partial<Person>>>;
   removePerson(id: string): Promise<Result<null>>;
   personPhoto(id: string, file: File): Promise<Result<Partial<Person>>>;

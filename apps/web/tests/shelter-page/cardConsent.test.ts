@@ -4,7 +4,7 @@ import { cardSaver, type CardStatus } from "../../lib/shelterPage/cardSaver";
 import type { PageStore, PersonFields } from "../../lib/shelterPage/store";
 import { later } from "./later";
 
-const person = { id: "p1", name: "Aina", role: "Nurse", text: "", photo: "/a.jpg", consent: true, demo: false };
+const person = { id: "p1", name: "Aina", role: "Nurse", text: "", photo: "/a.jpg", consent: true, demo: false, locale: null, translation: null };
 
 /** A save that answers when the test calls its answer, with the sent fields. */
 function slowSave(answers: (() => void)[]) {

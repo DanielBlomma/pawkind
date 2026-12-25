@@ -30,14 +30,14 @@ export function ShelterEditor({ initial, views, demo }: Props) {
   const store = useMemo(() => (demo ? demoStore : apiStore(initial.id, locale)), [demo, initial.id, locale]);
   const bar = <EditBar id={initial.id} name={initial.name} demo={demo} />;
   if (!hydrated) {
-    const team = <ShelterTeam team={initial.team.filter((person) => person.consent)} />;
+    const team = <ShelterTeam shelter={initial.id} team={initial.team.filter((person) => person.consent)} />;
     return <>{bar}<ShelterView head={initial} views={views} team={team} /></>;
   }
   const tools = { store, update };
   const slots = {
     photo: <ShelterPhotoInput {...tools} />,
     place: <PlaceSelect place={page.place} {...tools} />,
-    about: <AboutEditor about={page.about} {...tools} />,
+    about: <AboutEditor page={page} {...tools} />,
   };
   const team = <TeamEditor team={page.team} {...tools} />;
   return <>{bar}<ShelterView head={page} views={views} slots={slots} team={team} /></>;
