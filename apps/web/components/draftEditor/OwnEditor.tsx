@@ -16,7 +16,7 @@ export function OwnEditor(props: EditorProps) {
   const { campaign, errors, showErrors } = props;
   const page = useLocale() as Locale;
   const { text, auto, source, locked, send, fields } = useOwnEditor(props);
-  const shown = { ...campaign, photo: fields.photo.path };
+  const shown = { ...campaign, photo: fields.photo.shown ?? (fields.id ? undefined : campaign.photo) };
   const form = { text, errors, status: auto.status, disabled: locked, language: campaign.locale ?? page, place: fields.place };
   return (
     <>

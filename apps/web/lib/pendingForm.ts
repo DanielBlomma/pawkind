@@ -1,6 +1,6 @@
 import type { NewCampaignSpecies } from "./campaignSpecies";
 import type { FactsInput } from "./newCampaign";
-import type { NewDraft } from "./pendingDraft";
+import type { NewDraft } from "./pendingRecord";
 
 /** The facts of the request, as step 2 keeps them. */
 export function factsOf({ animalName, species, age, careNeed, target, evidenceName, evidenceType }: NewDraft): FactsInput {

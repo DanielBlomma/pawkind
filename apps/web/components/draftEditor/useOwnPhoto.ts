@@ -1,50 +1,41 @@
-import { useState } from "react";
+import { useEffect, useEffectEvent } from "react";
 
-import { photoCopyOf, uploadOwnPhoto } from "../../lib/ownPhoto";
+import { photoCopyOf } from "../../lib/ownPhoto";
+import { keepPhoto } from "../../lib/pendingDraft";
+import { readPending, type PendingPhoto } from "../../lib/pendingRecord";
 import { photoSha256 } from "../../lib/photoHash";
 import { useDashboard } from "../DashboardContext";
-import { useOnce } from "./useOnce";
-
-/** type: the file is not a photo. upload: the API has no photo. unknown: the API can have the photo, so only it goes again. */
-export type PhotoError = "type" | "upload" | "unknown";
-type Upload = { campaignId: string; dataUrl: string; sha256?: string };
+import { usePhotoUpload } from "./usePhotoUpload";
 
 /**
- * The first photo of a campaign of the own shelter (B-23, B-66). path is the photo that the API confirms, or the photo of a
- * tab draft until its move to the API. Without it, the editor shows the photo field. One upload at a time (busy).
+ * The first photo of a campaign of the API (B-23, B-66, B-180): only the editor uploads it. saved: the photo in the API. The
+ * tab can have a photo on its way for this draft (id): of the form, or of an upload before a reload. Then it goes now.
  */
-export function useOwnPhoto(initial?: string) {
+export function useOwnPhoto(saved?: string, id?: string) {
   const { shelterId } = useDashboard();
-  const [path, setPath] = useState(initial);
-  const [error, setError] = useState<PhotoError | null>(null);
-  const [last, setLast] = useState<Upload | null>(null);
-  const { busy, once } = useOnce();
+  const { path, waiting, error, setError, busy, once, send } = usePhotoUpload(saved);
+  const upload = (campaignId: string, photo: PendingPhoto) => once(() => send(campaignId, photo));
 
-  async function save(upload: Upload) {
-    setError(null);
-    setLast(upload);
-    const kept = await uploadOwnPhoto(shelterId, upload.campaignId, upload.dataUrl, upload.sha256);
-    setPath("path" in kept ? kept.path : undefined);
-    if ("error" in kept) setError(kept.error === "refused" ? "upload" : "unknown");
-    return false;
-  }
+  /** A file of the field. */
+  const select = (campaignId: string, file: File) =>
+    once(async () => {
+      const photo = await photoCopyOf(file);
+      if (photo) return send(campaignId, { photo, photoSha256: await photoSha256(file) });
+      setError("type");
+      return false;
+    });
 
-  async function saveFile(campaignId: string, file: File) {
-    setError(null);
-    const dataUrl = await photoCopyOf(file);
-    if (dataUrl) return save({ campaignId, dataUrl, sha256: await photoSha256(file) });
-    setError("type");
-    return false;
-  }
+  const open = useEffectEvent((campaignId: string) => {
+    const photo = readPending(shelterId).photos[campaignId];
+    if (photo && saved) keepPhoto(shelterId, campaignId, null);
+    else if (photo) void upload(campaignId, photo);
+  });
+  useEffect(() => {
+    if (id) open(id);
+  }, [id]);
 
-  return {
-    path,
-    busy,
-    error,
-    upload: (upload: Upload) => once(() => save(upload)),
-    select: (campaignId: string, file: File) => once(() => saveFile(campaignId, file)),
-    retry: () => once(async () => (last ? save(last) : false)),
-  };
+  const retry = (campaignId: string) => waiting && upload(campaignId, waiting);
+  return { path, shown: path ?? waiting?.photo, busy, error, upload, select, retry };
 }
 
 export type OwnPhoto = ReturnType<typeof useOwnPhoto>;

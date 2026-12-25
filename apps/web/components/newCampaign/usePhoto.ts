@@ -10,9 +10,9 @@ import type { Errors, Photo } from "./types";
  * The photo of step 1. Only the last selection counts: a slow read of an earlier photo does not replace it. onRead gets
  * the JPEG copy at each selection (the B-144 suggestion).
  */
-export function usePhoto(setErrors: (errors: Errors) => void, onRead?: (url: Promise<string>) => void, first: Photo | null = null) {
+export function usePhoto(setErrors: (errors: Errors) => void, onRead?: (url: Promise<string>) => void, first?: Photo) {
   const t = useTranslations("NewCampaign");
-  const [photo, setPhoto] = useState(first);
+  const [photo, setPhoto] = useState<Photo | null>(first ?? null);
   /** True while the browser reads the selected photo. Continue waits for it. */
   const [reading, setReading] = useState(false);
   const request = useRef(0);

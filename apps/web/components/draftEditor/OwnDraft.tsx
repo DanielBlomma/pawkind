@@ -1,15 +1,16 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { useEffect } from "react";
 
 import type { OwnCampaign } from "../../lib/ownCampaign";
 import { editorCampaign, ownStatusKey } from "../../lib/ownCampaignMap";
+import { endMade } from "../../lib/pendingDraft";
 import { useDashboard } from "../DashboardContext";
 import { DonationsError } from "../DonationsError";
 import { DraftEditor } from "./DraftEditor";
 import { DraftEditorPage } from "./DraftEditorPage";
 import { PublishedView } from "./PublishedView";
-import { useEndRequest } from "./useEndRequest";
 
 /**
  * Screen 6 for an approved own shelter: the campaign of the API (B-22). found is null when the API does not answer.
@@ -18,7 +19,10 @@ import { useEndRequest } from "./useEndRequest";
 export function OwnDraft({ id, found, photo }: { id: string; found: OwnCampaign | "not-found" | null; photo?: string | null }) {
   const t = useTranslations("DraftEditor");
   const { query, shelterId } = useDashboard();
-  useEndRequest(shelterId, found === "not-found" ? undefined : found?.id);
+  const loaded = found === "not-found" ? undefined : found?.id;
+  useEffect(() => {
+    if (loaded) endMade(shelterId, loaded);
+  }, [shelterId, loaded]);
   // A draft of the time when the shelter waited for review is in the tab, until the first save moves it to the API.
   if (found === "not-found") return <DraftEditorPage id={id} />;
   if (!found) {

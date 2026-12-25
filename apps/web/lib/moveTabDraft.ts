@@ -1,21 +1,10 @@
 import type { Locale } from "../i18n/routing";
 import { keepCopy } from "./draftCopy";
 import type { DraftParts } from "./draftParts";
-import { ownDraftsKey, parseNewCampaigns } from "./newCampaignStore";
+import { leaveTab } from "./leaveTab";
 import type { OwnResult } from "./ownCampaign";
 import { createOwnCampaign } from "./ownCampaignActions";
 import { ownFacts, type EditorCampaign } from "./ownCampaignMap";
-
-/** Removes the draft from the tab. */
-function removeFromTab(id: string, key: string) {
-  try {
-    const list = parseNewCampaigns(sessionStorage.getItem(key)).filter((campaign) => campaign.id !== id);
-    sessionStorage.setItem(key, JSON.stringify(list));
-  } catch {
-    // The browser blocks the storage: the tab keeps the draft, and the API has it too. The page uses the API draft.
-    return;
-  }
-}
 
 /**
  * Makes the campaign in the API (B-22) from a draft that a shelter made in the tab while it waited for review. The API
@@ -26,7 +15,7 @@ export async function moveTabDraft(draft: EditorCampaign, parts: DraftParts | un
   const facts = ownFacts({ ...draft, photo: "" });
   const created = await createOwnCampaign(shelterId, { key: draft.id, locale, facts, parts });
   if ("error" in created) return created;
-  removeFromTab(draft.id, ownDraftsKey(shelterId));
+  if (!leaveTab(draft, shelterId, created.campaign.id)) return { error: "unavailable" };
   keepCopy(draft.id, null);
   return created;
 }

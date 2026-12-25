@@ -9,20 +9,19 @@ vi.mock("../../lib/ownCampaignActions", () => ({ createOwnCampaign: mocks.create
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test } from "vitest";
 
-import { button } from "../new-campaign/helpers";
+import { readPending } from "../../lib/pendingRecord";
+import { button, photoUrl } from "../new-campaign/helpers";
 import { resetMocks } from "../new-campaign/mocks";
-import { browserFetch } from "../send/browserFetch";
-import { bobbyDraft, messages } from "./helpers";
+import { approved, bobbyDraft, messages } from "./helpers";
 import { continueStep2 } from "./newOwn";
 
 resetMocks(mocks);
 beforeEach(() => mocks.replace.mockReset());
 afterEach(() => vi.unstubAllGlobals());
 
-test.each(["en", "ms"] as const)("in %s, Continue makes one draft and photo, also after a lost answer", async (locale) => {
+test.each(["en", "ms"] as const)("in %s, one draft, also after a lost answer", async (locale) => {
   const { NewCampaign: t, OwnCampaign: own } = messages[locale];
   mocks.create.mockReset().mockResolvedValueOnce({ error: "unavailable" }).mockResolvedValue({ campaign: bobbyDraft });
-  const calls = browserFetch();
   await continueStep2(locale);
   expect(screen.getByText(t.factsLock)).toBeTruthy();
   expect((await screen.findByRole("alert")).textContent).toBe(own.unavailable);
@@ -34,5 +33,5 @@ test.each(["en", "ms"] as const)("in %s, Continue makes one draft and photo, als
   const [first, second] = mocks.create.mock.calls;
   expect(first[1]).toMatchObject({ locale, facts: { ...bobbyDraft.facts, age: "" } });
   expect(second).toEqual(first);
-  expect(calls.filter(([, url]) => url.endsWith("/photos"))).toHaveLength(1);
+  expect(readPending(approved.shelterId)).toEqual({ made: bobbyDraft.id, photos: { [bobbyDraft.id]: { photo: photoUrl, photoSha256: "hash" } } });
 });

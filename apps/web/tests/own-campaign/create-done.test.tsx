@@ -12,7 +12,7 @@ import { afterEach, expect, test } from "vitest";
 
 import { OwnDraft } from "../../components/draftEditor/OwnDraft";
 import { NewCampaignPage } from "../../components/newCampaign/NewCampaignPage";
-import { readPending } from "../../lib/pendingDraft";
+import { readPending } from "../../lib/pendingRecord";
 import { resetMocks } from "../new-campaign/mocks";
 import { browserFetch } from "../send/browserFetch";
 import { approved, bobbyDraft, renderOwn } from "./helpers";
@@ -22,7 +22,7 @@ resetMocks(mocks);
 afterEach(() => vi.unstubAllGlobals());
 const address = `/en/shelters/drafts/${bobbyDraft.id}?dashboard=own`;
 
-test("a reload before the draft page opens goes to the made draft, and only that page ends the request", async () => {
+test("a reload goes to the made draft, and that page uploads the photo", async () => {
   mocks.create.mockResolvedValue({ campaign: bobbyDraft });
   browserFetch();
   await continueStep2("en");
@@ -31,9 +31,7 @@ test("a reload before the draft page opens goes to the made draft, and only that
   renderOwn(<NewCampaignPage />);
   await waitFor(() => expect(mocks.replace.mock.calls).toEqual([[address], [address]]));
   cleanup();
-  renderOwn(<OwnDraft id={bobbyDraft.id} found={null} />);
-  expect(readPending(approved.shelterId)).toEqual({ done: bobbyDraft.id });
-  cleanup();
   renderOwn(<OwnDraft id={bobbyDraft.id} found={bobbyDraft} />);
-  expect(readPending(approved.shelterId)).toBeNull();
+  expect(readPending(approved.shelterId).made).toBeUndefined();
+  await waitFor(() => expect(readPending(approved.shelterId).photos).toEqual({}));
 });

@@ -15,13 +15,13 @@ export function PhotoField({ photo, campaignId, disabled }: Props) {
   if (photo.error === "unknown") {
     return (
       <StatusMessage tone="danger" title={t("DraftEditor.photoUnknown")} className="donate-error">
-        <Button variant="secondary" onClick={() => void photo.retry()} disabled={disabled}>
+        <Button variant="secondary" onClick={() => void photo.retry(campaignId)} disabled={disabled}>
           {t("DraftEditor.photoRetry")}
         </Button>
       </StatusMessage>
     );
   }
-  const errors = { type: t("NewCampaign.errors.photoType"), upload: t("DraftEditor.photoUploadError") };
+  const errors = { type: t("NewCampaign.errors.photoType"), refused: t("DraftEditor.photoUploadError") };
   return (
     <FileField
       id="photo"

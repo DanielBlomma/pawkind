@@ -18,7 +18,7 @@ export function OwnFields({ id, send, photo, place, setPlace, disabled }: Props)
     <>
       {send.error && <OwnErrorMessage error={send.error} missing={send.missing} />}
       {!shelter.location && !send.placed && <PlaceField value={place} onChange={setPlace} disabled={disabled} />}
-      {!photo.path && id && <PhotoField photo={photo} campaignId={id} disabled={disabled} />}
+      {!photo.path && (!photo.shown || photo.error) && id && <PhotoField photo={photo} campaignId={id} disabled={disabled} />}
     </>
   );
 }

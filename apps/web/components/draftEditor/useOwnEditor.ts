@@ -15,7 +15,7 @@ import { useOwnSend } from "./useOwnSend";
 export function useOwnEditor({ campaign, own, queue, edits, setEdits }: EditorProps) {
   const [place, setPlace] = useState("");
   const text = useDraftText(campaign, edits, setEdits);
-  const photo = useOwnPhoto(campaign.photo);
+  const photo = useOwnPhoto(own ? campaign.photo : undefined, own?.id);
   const api = useKeepText(campaign, own, photo);
   const auto = useAutoSave(text, text.opened, api.keep, queue);
   /** Shows a text that the shelter did not write: it is not saved until the shelter changes or sends it. */

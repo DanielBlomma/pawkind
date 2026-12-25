@@ -15,7 +15,7 @@ export function FactsActions({ draft, onBack }: { draft: CreateDraft; onBack: ()
         <Button type="submit" disabled={draft.busy}>
           {t("continue")}
         </Button>
-        <Button variant="secondary" onClick={onBack} disabled={draft.photoLocked}>
+        <Button variant="secondary" onClick={onBack} disabled={draft.busy}>
           {t("back")}
         </Button>
       </div>

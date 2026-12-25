@@ -4,7 +4,7 @@ const mocks = vi.hoisted(() => ({ create: vi.fn(), publish: vi.fn(), push: vi.fn
 vi.mock("next/navigation", async (original) => ({ ...(await original<object>()), useRouter: () => mocks }));
 vi.mock("../../lib/ownCampaignActions", () => ({ createOwnCampaign: mocks.create, publishOwnRevision: mocks.publish }));
 
-import { cleanup, screen } from "@testing-library/react";
+import { cleanup, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test } from "vitest";
 
 import { bobbyDraft, click, messages } from "../own-campaign/helpers";
@@ -26,12 +26,11 @@ test("an upload with no sure answer keeps the API draft, and the shelter can onl
   click(t.DraftEditor.send);
   await screen.findByText(t.DraftEditor.photoUnknown);
   expect(screen.queryByLabelText(t.NewCampaign.photoLabel)).toBeNull();
-  expect(screen.queryByRole("img")).toBeNull();
   await screen.findByText(t.OwnCampaign.missing.photo);
   expect(mocks.push).not.toHaveBeenCalled();
   expect(sessionStorage.getItem(tabKey)).toBe("[]");
   const calls = browserFetch();
   click(t.DraftEditor.photoRetry);
-  await screen.findByRole("img");
+  await waitFor(() => expect(screen.getByRole("img").getAttribute("src")).toContain("/photos/p1"));
   expect(calls).toHaveLength(1);
 });

@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 import { emptyFacts, type FactsInput } from "../../lib/newCampaign";
-import type { PendingDraft } from "../../lib/pendingDraft";
+import type { PendingDraft } from "../../lib/pendingRecord";
 import { factsOf, photoOf } from "../../lib/pendingForm";
 import { ErrorSummary } from "./ErrorSummary";
 import { FactsStep } from "./FactsStep";
@@ -19,7 +19,7 @@ import { useSteps } from "./useSteps";
  * Screen 5: 1 photo, 2 facts, 3 text. The data is state of this page, so Back keeps it.
  * found: a create request before a reload. Step 2 opens with it.
  */
-export function NewCampaignForm({ found = null }: { found?: PendingDraft | null }) {
+export function NewCampaignForm({ found }: { found?: PendingDraft }) {
   const { heading, summary, step, errors, setErrors, showErrors, goTo } = useSteps(found ? 2 : 1);
   const [facts, setFacts] = useState<FactsInput>(found ? factsOf(found.draft) : emptyFacts);
   const browser = useBrowserDraft();
