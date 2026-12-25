@@ -17,7 +17,7 @@ import { messages } from "./helpers";
 const page = (
   <NextIntlClientProvider locale="en" messages={messages.en}>
     <DashboardProvider value={demoDashboard}>
-      <ShareKit id="milo-vaccines" heading="card-milo-vaccines" />
+      <ShareKit id="milo-vaccines" heading="card-milo-vaccines" animal="Milo" picture="A drawing" />
     </DashboardProvider>
   </NextIntlClientProvider>
 );
