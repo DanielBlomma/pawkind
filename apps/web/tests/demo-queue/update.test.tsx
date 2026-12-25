@@ -20,7 +20,7 @@ test("Approve and Reject of sent updates change only that update, and then the g
   expect(within(item(updateName)).queryByLabelText(t.cause)).toBeNull();
   await push(second, t.approve);
   expect(demoUpdates()).toEqual([{ ...approved, status: "published" }, rejected]);
-  expect(screen.getByRole("status").textContent).toBe(t.done.update.approve.replace("{name}", second));
+  expect(screen.getByRole("status").textContent).toBe(t.done.update.approve.replace("<n>{name}</n>", second));
   write(updateName, "Too short.");
   await push(updateName, t.reject);
   expect(demoUpdates()[1]).toEqual({ ...rejected, status: "rejected", reason: "Too short.", reasonLocale: "en" });

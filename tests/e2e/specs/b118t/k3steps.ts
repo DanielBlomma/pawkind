@@ -11,7 +11,7 @@ export async function decideAll(page: Page, locale: Loc, proof = false) {
   const main = page.getByRole("main");
   const status = main.getByRole("status");
   await decision(page, d.newShelter, locale).approve.click();
-  await expect(status).toHaveText(m.done.shelter.approve.replace("{name}", d.newShelter));
+  await expect(status).toHaveText(m.done.shelter.approve.replace("<n>{name}</n>", d.newShelter));
   await expect(main.locator("li.moderation-item")).toHaveCount(2);
 
   const review = decision(page, d.review.name, locale);
@@ -19,11 +19,11 @@ export async function decideAll(page: Page, locale: Loc, proof = false) {
   // The limit of the real queue.
   expect(await review.reason.inputValue()).toHaveLength(500);
   await review.reject.click();
-  await expect(status).toHaveText(m.done.campaign.reject.replace("{name}", d.review.name));
+  await expect(status).toHaveText(m.done.campaign.reject.replace("<n>{name}</n>", d.review.name));
   if (proof) await shot(page, "k3", locale);
 
   await decision(page, d.reported.name, locale).approve.click();
-  await expect(status).toHaveText(m.done.campaign.approve.replace("{name}", d.reported.name));
+  await expect(status).toHaveText(m.done.campaign.approve.replace("<n>{name}</n>", d.reported.name));
   // No item and no group heading; the flagged session has no decision (B-72) and stays.
   await expect(main.locator("li.moderation-item")).toHaveCount(0);
   await expect(main.locator("#moderation-shelters, #moderation-campaigns, #moderation-reported")).toHaveCount(0);

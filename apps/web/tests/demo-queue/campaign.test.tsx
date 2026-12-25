@@ -24,7 +24,7 @@ test("Approve of a sent campaign asks for the type of help, then publishes it in
   fireEvent.change(bobby().getByLabelText(t.cause), { target: { value: "medical" } });
   await push("Help Bobby", t.approve);
   expect(demoCampaigns()).toEqual([{ ...sent, status: "published", cause: "medical" }]);
-  expect(screen.getByRole("status").textContent).toBe(t.done.campaign.approve.replace("{name}", "Help Bobby"));
+  expect(screen.getByRole("status").textContent).toBe(t.done.campaign.approve.replace("<n>{name}</n>", "Help Bobby"));
   expect(document.activeElement?.textContent).toBe(screen.getByRole("status").textContent);
   expect(itemNames()).toEqual(fixedNames);
 });
@@ -39,5 +39,5 @@ test("Reject of a sent campaign needs a reason, then the demo store keeps the re
   write("Help Bobby", " The photo is not clear. ");
   await push("Help Bobby", t.reject);
   expect(demoCampaigns()).toEqual([{ ...sent, status: "rejected", reason: "The photo is not clear.", reasonLocale: "en" }]);
-  expect(screen.getByRole("status").textContent).toBe(t.done.campaign.reject.replace("{name}", "Help Bobby"));
+  expect(screen.getByRole("status").textContent).toBe(t.done.campaign.reject.replace("<n>{name}</n>", "Help Bobby"));
 });

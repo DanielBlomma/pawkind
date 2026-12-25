@@ -25,7 +25,7 @@ test.each(["en", "ms"] as const)("in %s, the shelter edits each part, sees the p
   const article = screen.getByRole("article");
   expect(within(article).getByRole("heading").textContent).toBe("A new leg for Bobby");
   expect(article.textContent).toContain("Bobby likes walks.");
-  expect(screen.getByText(t.previewIntroSend)).toBeTruthy();
+  expect(screen.getByText(t.previewIntroDemo)).toBeTruthy();
   expect(demoCampaigns()[0].status).toBe("draft");
 
   const send = screen.getByRole("button", { name: t.send });

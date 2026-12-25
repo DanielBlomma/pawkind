@@ -15,15 +15,15 @@ import { bobby } from "./helpers";
 beforeEach(() => (sessionStorage.clear(), localStorage.clear()));
 afterEach(cleanup);
 
-const keys = ["previewIntroSend", "previewIntroWaiting", "previewIntroOnly"] as const;
+const keys = ["previewIntroSend", "previewIntroDemo", "previewIntroWaiting", "previewIntroOnly"] as const;
 const own = (shelter_status: Review["shelter_status"]) => ownDashboard("h", { shelter_status, shelter_reason: null, shelter_place: null });
 const cases: [string, Dashboard, (typeof keys)[number]][] = [
   ["a waiting shelter", own("waiting_for_review"), "previewIntroWaiting"],
   ["a rejected shelter", own("rejected"), "previewIntroOnly"],
-  ["the demo shelter", demoDashboard, "previewIntroSend"],
+  ["the demo shelter", demoDashboard, "previewIntroDemo"],
 ];
 
-// B-64: the campaign preview intro agrees with what the shelter can do (#2653, #2662). Approved: own-campaign/intro.
+// B-64: the preview intro agrees with what the shelter can do (#2662). Approved: own-campaign/intro.
 for (const locale of ["en", "ms"] as const) {
   for (const [who, dashboard, key] of cases) {
     test(`${locale}: the preview intro of ${who}`, () => {

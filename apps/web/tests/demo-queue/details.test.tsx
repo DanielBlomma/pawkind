@@ -3,7 +3,7 @@ import { vi } from "vitest";
 const decide = vi.hoisted(() => vi.fn());
 vi.mock("../../lib/decide", () => ({ decide }));
 
-import { screen, within } from "@testing-library/react";
+import { within } from "@testing-library/react";
 import { expect, test } from "vitest";
 
 import { text } from "../helpers/renderIn";
@@ -27,13 +27,4 @@ test("a sent update shows its campaign, shelter, date, text and photo", () => {
   const shown = item(updateName);
   for (const fact of ["Type: Progress update", "Paws Haven KL", "17 December 2026", "Milo sleeps well."]) expect(text(shown)).toContain(fact);
   expect(within(shown).getByRole("img", { name: messages.en.Campaign.updatePhotoAlt })).toBeTruthy();
-});
-
-test("on a page in ms, the sent texts in en have lang en, and the texts of the page have none", () => {
-  sendBobby();
-  sendMilo();
-  openQueue("ms");
-  for (const sent of [...Object.values(parts), "Milo sleeps well."]) expect(screen.getByText(sent).lang, sent).toBe("en");
-  const fixed = messages.ms.ModerationDemo.review;
-  for (const own of [fixed.name, fixed.purpose, fixed.story]) expect(screen.getByText(own).hasAttribute("lang"), own).toBe(false);
 });

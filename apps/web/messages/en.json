@@ -289,10 +289,11 @@
     },
     "statusHint": {
       "draft": "Only your shelter can see it.",
-      "waiting": "The demo moderator checks it before donors can see it.",
+      "waiting": "The demo moderator checks it before it is published.",
       "inReview": "The PawKind team checks it before donors can see it.",
       "published": "Donors can see it and give.",
-      "rejected": "The PawKind team did not accept it. Donors cannot see it."
+      "rejected": "The PawKind team did not accept it. Donors cannot see it.",
+      "approved": "The demo moderator approved it."
     },
     "donationsTitle": "Donations",
     "donationDate": "Date",
@@ -431,6 +432,7 @@
     "backToDashboard": "Back to the dashboard",
     "send": "Send to the moderator",
     "previewIntroSend": "This is how the campaign page shows your text. Check it. Then send it to the moderator. Donors see the campaign only after the moderator approves it.",
+    "previewIntroDemo": "This is how the campaign page shows your text. Check it. Then send it to the moderator. The campaign is published only after the demo moderator approves it.",
     "languageHint": "Write the text in {language}. After you send the campaign, PawKind translates it to {other} automatically.",
     "placeLabel": "Place of your shelter",
     "placeHint": "Select the state or federal territory. You select it one time for all your campaigns.",
@@ -642,7 +644,7 @@
       "wrong_facts": "Wrong facts",
       "other": "Other"
     },
-    "decisionTitle": "Decision about {name}",
+    "decisionTitle": "Decision about <n>{name}</n>",
     "reportedHint": "Approve keeps the campaign public and closes the reports. Reject removes the campaign from the public pages.",
     "approve": "Approve",
     "reject": "Reject",
@@ -662,16 +664,16 @@
     },
     "done": {
       "shelter": {
-        "approve": "You approved the shelter {name}.",
-        "reject": "You rejected the shelter {name}."
+        "approve": "You approved the shelter <n>{name}</n>.",
+        "reject": "You rejected the shelter <n>{name}</n>."
       },
       "campaign": {
-        "approve": "You approved the campaign {name}.",
-        "reject": "You rejected the campaign {name}."
+        "approve": "You approved the campaign <n>{name}</n>.",
+        "reject": "You rejected the campaign <n>{name}</n>."
       },
       "update": {
-        "approve": "You approved: {name}.",
-        "reject": "You rejected: {name}."
+        "approve": "You approved: <n>{name}</n>.",
+        "reject": "You rejected: <n>{name}</n>."
       }
     },
     "historyLink": "Audit history of {name}",

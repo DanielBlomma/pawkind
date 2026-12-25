@@ -1,5 +1,6 @@
 "use client";
 
+import { hintOf } from "../../lib/demo/demoTypes";
 import { useDemoStore } from "../../lib/demo/useDemoStore";
 import { DraftEditor } from "../draftEditor/DraftEditor";
 import { DraftNotFound } from "../draftEditor/DraftNotFound";
@@ -12,6 +13,8 @@ export function DemoDraftPage({ id }: { id: string }) {
   const campaign = demo.campaigns.find((item) => item.id === id);
   if (!campaign) return <DraftNotFound />;
   const { status, parts } = campaign;
-  if ((status === "waiting" || status === "published") && parts) return <PublishedView campaign={campaign} parts={parts} status={status} />;
+  if ((status === "waiting" || status === "published") && parts) {
+    return <PublishedView campaign={campaign} parts={parts} status={status} hint={hintOf(status)} />;
+  }
   return <DraftEditor campaign={campaign} />;
 }

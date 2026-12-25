@@ -19,7 +19,7 @@ async function decide(page: Page, t: Texts, count: number) {
     const decision = item(page, step.name);
     if (step.button === m.reject) await decision.getByLabel(m.reasonLabel).fill("No vet quote.");
     await decision.getByRole("button", { name: step.button }).click();
-    await expect(page.getByRole("main").getByRole("status")).toHaveText(step.done.replace("{name}", step.name));
+    await expect(page.getByRole("main").getByRole("status")).toHaveText(step.done.replace("<n>{name}</n>", step.name));
     await expect(page.locator("li.moderation-item")).toHaveCount(2 - index);
   }
 }

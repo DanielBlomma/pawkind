@@ -7,10 +7,11 @@ import type { ItemKind } from "../../lib/moderationItem";
 import { useHydrated } from "../../lib/useHydrated";
 import type { Done } from "./DecisionResult";
 import { CauseField } from "./CauseField";
+import { itemName } from "./itemName";
 import { ReasonField } from "./ReasonField";
 import { useDecision } from "./useDecision";
 
-type Props = { kind: ItemKind; id: string; name: string; onDone: (done: Done) => void; needsCause?: boolean; pending?: boolean };
+type Props = { kind: ItemKind; id: string; name: string; lang?: string; onDone: (done: Done) => void; needsCause?: boolean; pending?: boolean };
 
 /**
  * Approve, or Reject with a reason. The controls wait for the hydration (#2413) and for the request. A campaign in
@@ -22,7 +23,7 @@ export function DecisionForm(props: Props) {
   const disabled = !useHydrated() || sendingNow;
   return (
     <fieldset className="pk-fieldset moderation-decision">
-      <legend className="pk-legend">{t("decisionTitle", { name: props.name })}</legend>
+      <legend className="pk-legend">{t.rich("decisionTitle", itemName(props.name, props.lang))}</legend>
       {error && <StatusMessage tone="danger" title={t(`errors.${error}`)} />}
       {props.needsCause && <CauseField ref={cause} invalid={error === "cause"} disabled={disabled} />}
       <ReasonField ref={reason} emptyCount={emptyCount} disabled={disabled} />

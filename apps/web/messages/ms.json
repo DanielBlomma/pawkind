@@ -289,10 +289,11 @@
     },
     "statusHint": {
       "draft": "Hanya pusat perlindungan anda boleh melihatnya.",
-      "waiting": "Moderator demo menyemaknya sebelum penderma boleh melihatnya.",
+      "waiting": "Moderator demo menyemaknya sebelum ia diterbitkan.",
       "inReview": "Pasukan PawKind menyemaknya sebelum penderma boleh melihatnya.",
       "published": "Penderma boleh melihatnya dan menderma.",
-      "rejected": "Pasukan PawKind tidak menerimanya. Penderma tidak dapat melihatnya."
+      "rejected": "Pasukan PawKind tidak menerimanya. Penderma tidak dapat melihatnya.",
+      "approved": "Moderator demo telah meluluskannya."
     },
     "donationsTitle": "Derma",
     "donationDate": "Tarikh",
@@ -431,6 +432,7 @@
     "backToDashboard": "Kembali ke papan pemuka",
     "send": "Hantar kepada moderator",
     "previewIntroSend": "Beginilah halaman kempen menunjukkan teks anda. Semak teks itu. Kemudian hantar kepada moderator. Penderma melihat kempen hanya selepas moderator meluluskannya.",
+    "previewIntroDemo": "Beginilah halaman kempen menunjukkan teks anda. Semak teks itu. Kemudian hantar kepada moderator. Kempen diterbitkan hanya selepas moderator demo meluluskannya.",
     "languageHint": "Tulis teks dalam {language}. Selepas anda menghantar kempen, PawKind menterjemahkannya ke {other} secara automatik.",
     "placeLabel": "Tempat pusat perlindungan anda",
     "placeHint": "Pilih negeri atau wilayah persekutuan. Anda memilihnya sekali sahaja untuk semua kempen anda.",
@@ -642,7 +644,7 @@
       "wrong_facts": "Fakta salah",
       "other": "Lain-lain"
     },
-    "decisionTitle": "Keputusan tentang {name}",
+    "decisionTitle": "Keputusan tentang <n>{name}</n>",
     "reportedHint": "Lulus mengekalkan kempen untuk umum dan menutup laporan. Tolak membuang kempen daripada halaman umum.",
     "approve": "Lulus",
     "reject": "Tolak",
@@ -662,16 +664,16 @@
     },
     "done": {
       "shelter": {
-        "approve": "Anda telah meluluskan pusat perlindungan {name}.",
-        "reject": "Anda telah menolak pusat perlindungan {name}."
+        "approve": "Anda telah meluluskan pusat perlindungan <n>{name}</n>.",
+        "reject": "Anda telah menolak pusat perlindungan <n>{name}</n>."
       },
       "campaign": {
-        "approve": "Anda telah meluluskan kempen {name}.",
-        "reject": "Anda telah menolak kempen {name}."
+        "approve": "Anda telah meluluskan kempen <n>{name}</n>.",
+        "reject": "Anda telah menolak kempen <n>{name}</n>."
       },
       "update": {
-        "approve": "Anda telah meluluskan: {name}.",
-        "reject": "Anda telah menolak: {name}."
+        "approve": "Anda telah meluluskan: <n>{name}</n>.",
+        "reject": "Anda telah menolak: <n>{name}</n>."
       }
     },
     "historyLink": "Sejarah audit {name}",

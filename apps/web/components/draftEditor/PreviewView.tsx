@@ -22,7 +22,7 @@ export function PreviewView({ campaign, parts, onBack, own }: Props) {
   const t = useTranslations("DraftEditor");
   const { canPublish, review } = useDashboard();
   const waiting = review?.shelter_status === "waiting_for_review";
-  const introKey = own || canPublish ? "previewIntroSend" : waiting ? "previewIntroWaiting" : "previewIntroOnly";
+  const introKey = own ? "previewIntroSend" : canPublish ? "previewIntroDemo" : waiting ? "previewIntroWaiting" : "previewIntroOnly";
   return (
     <>
       <p>{t(introKey)}</p>

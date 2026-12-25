@@ -23,6 +23,6 @@ test("Reset demo removes the sent items and brings back the fixed items, without
   expect(await screen.findByText(messages.en.Shelter.resetDone)).toBeTruthy();
   expect(itemNames()).toEqual(fixedNames);
   expect(demoCampaigns()).toEqual([]);
-  expect(screen.queryByText(t.done.shelter.approve.replace("{name}", shelter))).toBeNull();
+  expect(screen.queryByText(t.done.shelter.approve.replace("<n>{name}</n>", shelter))).toBeNull();
   expect((within(item(review)).getByLabelText(t.reasonLabel) as HTMLTextAreaElement).value).toBe("");
 });

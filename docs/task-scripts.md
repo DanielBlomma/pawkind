@@ -136,8 +136,8 @@ Source: example journey 2 and the shelter P0 journey in
 - The campaign waits for review. Its preview shows the funding target
   RM 1,500, only the facts from the fact card (memory #2132) and the sentence
   of the test person.
-- The progress update waits for review. Donors see the campaign and the update
-  only after the demo moderator approves them (#3517).
+- The progress update waits for review. The campaign and the update are
+  published only after the demo moderator approves them (#3517).
 - The test person completes the task without help.
 
 **The observer records:** if the test person compared the draft with the

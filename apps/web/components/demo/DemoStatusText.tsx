@@ -1,7 +1,7 @@
 import { useLocale, useTranslations } from "next-intl";
 
 import type { Locale } from "../../i18n/routing";
-import type { DemoStatus, Review } from "../../lib/demo/demoTypes";
+import { hintOf, type DemoStatus, type Review } from "../../lib/demo/demoTypes";
 import { otherLang } from "../../lib/otherLang";
 
 type Props = { status: DemoStatus; item: Partial<Review> };
@@ -13,7 +13,7 @@ export function DemoStatusText({ status, item }: Props) {
   return (
     <>
       <p className="shelter-status">{t(`status.${status}`)}</p>
-      <p>{t(`statusHint.${status}`)}</p>
+      <p>{t(`statusHint.${hintOf(status)}`)}</p>
       {status === "rejected" && item.reason ? (
         <p className="demo-reason">
           {t("reasonLabel")} <span lang={otherLang(item.reasonLocale, page)}>{item.reason}</span>
