@@ -1,0 +1,87 @@
+{
+  "good": {
+    "about": {
+      "en": { "about": "We rescue stray cats and dogs in Johor. Each month we treat 12 cats." },
+      "ms": { "about": "Kami menyelamatkan kucing dan anjing jalanan di Johor. Setiap bulan kami merawat 12 kucing." }
+    },
+    "card": {
+      "en": { "role": "Shelter manager", "text": "She plans the rescues and feeds the kittens." },
+      "ms": { "role": "Pengurus pusat perlindungan", "text": "Dia merancang penyelamatan dan memberi makan anak kucing." }
+    },
+    "role": { "en": { "role": "Volunteer" }, "ms": { "role": "Sukarelawan" } }
+  },
+  "fail": {
+    "about": {
+      "en": { "about": "We find new homes for old dogs." },
+      "ms": { "about": "Kami mencari rumah baharu untuk anjing tua." },
+      "fail": true
+    },
+    "card": {
+      "en": { "role": "Office helper", "text": "She answers the phone." },
+      "ms": { "role": "Pembantu pejabat", "text": "Dia menjawab telefon." },
+      "fail": true
+    }
+  },
+  "fact": {
+    "about": {
+      "en": { "about": "We care for old cats and dogs." },
+      "ms": { "about": "Kami menjaga kucing dan anjing tua." },
+      "bad": {
+        "en": { "about": "We care for old cats and dogs in Penang." },
+        "ms": { "about": "Kami menjaga kucing dan anjing tua di Penang." }
+      }
+    },
+    "card": {
+      "en": { "role": "Driver", "text": "She drives the van." },
+      "ms": { "role": "Pemandu", "text": "Dia memandu van." },
+      "bad": {
+        "en": { "role": "Driver", "text": "She drives the van in Penang." },
+        "ms": { "role": "Pemandu", "text": "Dia memandu van di Penang." }
+      }
+    }
+  },
+  "meaning": {
+    "about": {
+      "en": { "about": "We give food to the cats of Johor." },
+      "ms": { "about": "Kami memberi makanan kepada kucing di Johor." },
+      "bad": {
+        "en": { "about": "We sell food to the cats of Johor." },
+        "ms": { "about": "Kami menjual makanan kepada kucing di Johor." }
+      },
+      "refused": true
+    },
+    "card": {
+      "en": { "role": "Dog walker", "text": "She walks with the dogs each weekend." },
+      "ms": { "role": "Pembantu anjing", "text": "Dia berjalan dengan anjing setiap hujung minggu." },
+      "bad": {
+        "en": { "role": "Dog walker", "text": "She races with the dogs each weekend." },
+        "ms": { "role": "Pembantu anjing", "text": "Dia berlumba dengan anjing setiap hujung minggu." }
+      },
+      "refused": true
+    }
+  },
+  "name": {
+    "card": {
+      "en": { "role": "Cat carer", "text": "Hope feeds the cats each morning." },
+      "ms": { "role": "Penjaga kucing", "text": "Bunga memberi makan kucing setiap pagi." },
+      "bad": {
+        "en": { "role": "Cat carer", "text": "Flower feeds the cats each morning." },
+        "ms": { "role": "Penjaga kucing", "text": "Harapan memberi makan kucing setiap pagi." }
+      }
+    }
+  },
+  "late": {
+    "about": {
+      "en": { "about": "We are open for visitors every Sunday." },
+      "ms": { "about": "Kami buka untuk pelawat setiap hari Ahad." },
+      "hold": true,
+      "fail": true
+    },
+    "card": {
+      "en": { "role": "Shelter manager", "text": "She cleans the cages every day." },
+      "ms": { "role": "Pengurus pusat perlindungan", "text": "Dia membersihkan sangkar setiap hari." },
+      "hold": true,
+      "fail": true
+    }
+  }
+}
