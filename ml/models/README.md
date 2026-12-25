@@ -101,6 +101,15 @@ The gate file has no setting: the API reads it from the folder of the manifest. 
 deploy (`infra/adoption-model.sh`) gives only the adoption model now, thus staging suggests no
 type until a deploy step gives the files.
 
+### The upload to the private bucket (B-166)
+
+`infra/upload-species-model.sh` uploads the manifest, the gate file, the weights file and the ONNX
+file to the private bucket, in `gs://PROJECT_ID-models/species/SHA256/`. `SHA256` is the SHA-256 of
+the committed `species-manifest.json`. The script checks the SHA-256 of each file against the
+manifest before the upload, and again on the files in the bucket after the upload. Before and after
+the upload, a request with no login must get 401 or 403. When a check fails, the script stops.
+The commands are in `docs/deploy.md`, step 12f.
+
 ### The gate: a cat or a dog, or not (B-173)
 
 | File                          | In git | Content                                                          |

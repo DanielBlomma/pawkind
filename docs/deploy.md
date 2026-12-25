@@ -336,6 +336,39 @@ gcloud iam service-accounts keys list --iam-account="$UPLOAD_SA" --managed-by=us
 gcloud iam service-accounts keys delete KEY_ID --iam-account="$UPLOAD_SA"
 ```
 
+### 12f. Upload the cat-or-dog model
+
+The suggestion of cat or dog in the new campaign form needs four files: `species-manifest.json`,
+the weights file, the gate file and the DINOv2 small ONNX file (`ml/models/README.md`, "The cat or
+dog model"). The weights file and the ONNX file are not in git. The factory uploads the four files to
+the same bucket, with the same account and key. No new access is necessary. Do this step only when
+12b gives "12b OK".
+
+Notebook 06 makes the weights file and downloads the ONNX file. Then run the script from the repo
+root, in the image of `ml/Dockerfile`. `PROJECT_ID` and `GCP_UPLOAD_KEY` come from the environment:
+
+```sh
+docker build -t pawkind-ml ml
+docker run --rm -v "$PWD":/w -w /w -e PROJECT_ID -e GCP_UPLOAD_KEY pawkind-ml \
+  bash infra/upload-species-model.sh
+```
+
+The script uses the manifest of the last commit, not a local change of it. It does these checks,
+and stops with a line that starts with `FAIL` when a check fails:
+
+1. Before the upload, the SHA-256 of the weights file, the gate file and the ONNX file must agree
+   with `sha256`, `gate.sha256` and `pretrained.sha256` of the manifest.
+2. Before the upload, a request with no login for the bucket list and for each file must get 401
+   or 403.
+3. The script uploads the four files to `gs://PROJECT_ID-models/species/SHA256/`. `SHA256` is the
+   SHA-256 of `species-manifest.json`, thus each manifest has its own folder and a failed upload
+   never changes an earlier model.
+4. After the upload, the script reads each file back and checks its SHA-256 again.
+5. After the upload, a request with no login for each file must get 401 or 403.
+
+The last line of a correct upload is `ok   upload done`. The script never prints the key.
+`tests/deploy/upload-species-model.test.sh` tests it with a fake `gcloud` and a fake `curl`.
+
 ## 13. The secret of the web app for the rate limits
 
 The API limits the requests of each user (B-33, `docs/abuse-controls.md`). The users come to the
