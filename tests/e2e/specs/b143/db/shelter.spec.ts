@@ -11,6 +11,7 @@ import { make } from "../make";
 import { serveModules } from "../modules";
 import { near, pixels } from "../pixels";
 import { inReview } from "./inReview";
+import { expectNoImage } from "./noImage";
 
 const orange = [192, 128, 64];
 
@@ -22,12 +23,9 @@ test("only an approved campaign has images: not a draft, in review or rejected",
   await serveModules(maker);
   await maker.goto("/ms/help");
   const id = await newDraft(page);
-  const none = async () => {
-    for (const size of bothSizes) expect((await make(maker, id, size, "ms")).result).toBe("not-found");
-  };
-  await none();
+  await expectNoImage(maker, id);
   await inReview(page, id);
-  await none();
+  await expectNoImage(maker, id);
   await moderatorApproves(id, moderator);
 
   await page.goto(`/ms/campaigns/${id}`);
@@ -43,5 +41,5 @@ test("only an approved campaign has images: not a draft, in review or rejected",
     expectInFreePart(made, size);
   }
   sql("UPDATE campaigns SET status = 'rejected' WHERE slug = :slug", { slug: id });
-  await none();
+  await expectNoImage(maker, id);
 });
