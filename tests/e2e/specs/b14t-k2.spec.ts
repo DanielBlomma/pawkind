@@ -4,7 +4,7 @@ import { localDate } from "../../../apps/web/lib/receipts";
 import { campaigns } from "../../../apps/web/lib/campaigns";
 import { locales, milo, proof, publish, toPreview, today, updateWith, type Loc } from "./b14t";
 
-// B-14 K2: the campaign page shows the updates, newest first, in each tab (#3517).
+// B-14 K2: the page shows the updates, newest first, in each tab (#3517).
 const items = "main .campaign-updates > li";
 const fixture = (l: Loc) => campaigns.find((c) => c.id === milo.id)!.updates.map((u) => u.text[l]);
 
