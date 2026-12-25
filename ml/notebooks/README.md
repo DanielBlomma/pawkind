@@ -89,6 +89,14 @@ git) and `ml/models/species-manifest.json` (in git). The helpers are in `species
 embeddings go to a cache file `ml/data/species-embeddings-*.npz`, so a second run takes less than
 one minute. The first run takes about 20 minutes on a CPU.
 
+Notebook 06 also fits the gate (B-173): a second logistic regression that tells if a photo shows a
+cat or a dog at all, because the species model gives "dog" for some photos of a car or a sofa.
+Only open-licensed Wikimedia Commons photos fit and tune the gate (`ml/species-gate/photos.csv`);
+the notebook downloads the fit photos to `ml/data/species-gate/`, with a pause between two
+downloads. It writes `ml/models/species-gate-<version>.json` (in git) and adds the key `gate` to
+the manifest. The helpers are in `species_gate.py`. The method and the results are in
+`results-species-gate.md`.
+
 ## The data and its rules
 
 The notebooks use the Pawpularity data from the Fur Good competition on Kaggle

@@ -50,3 +50,12 @@ def cat_probability(weights: dict[str, Any], x: np.ndarray) -> np.ndarray:
     z = (np.asarray(x, dtype=float) - np.array(weights["mean"])) / np.array(weights["scale"])
     result: np.ndarray = 1 / (1 + np.exp(-(z @ np.array(weights["coef"]) + weights["intercept"])))
     return result
+
+
+def cat_or_dog(gate: dict[str, Any], x: np.ndarray) -> np.ndarray:
+    """True for each embedding that the gate file accepts as a photo of a cat or a dog (B-173).
+
+    The gate has the same logistic form as the species model, with its own threshold.
+    """
+    result: np.ndarray = cat_probability(gate, x) >= gate["threshold"]
+    return result

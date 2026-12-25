@@ -3,7 +3,7 @@ import { expect } from "@playwright/test";
 import { test } from "../consoleErrors";
 import { expectClear, fillRest } from "./checks";
 import { form, next, open, photo } from "./form";
-import { answers, settle } from "./hold";
+import { answers, noSuggestion, settle } from "./hold";
 import { noModel } from "./model";
 import { saveAndCheck } from "./save";
 
@@ -14,7 +14,7 @@ test("K3 en: with no model, the cat photo gives no type, and the form works as b
   const bodies = answers(page);
   await open(f);
   await f.photoInput.setInputFiles(photo("cat.jpg"));
-  await expect.poll(() => bodies).toEqual([{ suggestion: null }]);
+  await expect.poll(() => bodies).toEqual(noSuggestion);
   await next(f, 2);
   await settle(page);
   await expectClear(f);

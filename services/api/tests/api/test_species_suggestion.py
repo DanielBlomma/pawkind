@@ -1,6 +1,7 @@
 """B-144: POST /species/suggestion gives cat or dog for one photo, or no suggestion.
 
 The tests use the small test model of test_species_model.py or a fake suggest(), not the real files.
+test_species_gate_photos.py tests the real files.
 """
 
 import io
@@ -15,9 +16,9 @@ from PIL import Image
 from app import species
 from app.species import Suggestion
 from app.species.routes import MIN_CONFIDENCE
-from tests.api.test_species_model import TEST_WEIGHTS, photo, write
+from tests.api.test_species_model import BLUE, RED, TEST_WEIGHTS, YELLOW, photo, write
 
-RED, BLUE = (255, 0, 0), (0, 0, 255)  # The test model gives cat for red and dog for blue.
+# The test model gives cat for red and dog for blue. Its gate refuses yellow.
 NONE = {"suggestion": None}
 
 
@@ -51,6 +52,14 @@ def test_a_clear_photo_gives_its_type_with_the_confidence(
     assert MIN_CONFIDENCE <= suggestion["confidence"] <= 1
 
 
+def test_a_photo_that_the_gate_refuses_gives_no_suggestion(
+    client: TestClient, model: species.Model
+) -> None:
+    """B-173: the weights give yellow cat 0.98, but the gate says that it is not a cat or a dog."""
+    response = ask(client, photo(YELLOW))
+    assert (response.status_code, response.json()) == (200, NONE)
+
+
 def test_the_limit_is_0_90() -> None:
     assert MIN_CONFIDENCE == 0.90
 
@@ -82,7 +91,7 @@ def test_a_model_that_fails_gives_no_suggestion(
     client: TestClient, model: species.Model, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     session = Mock(run=Mock(side_effect=RuntimeError("The model failed")))
-    monkeypatch.setattr(species, "MODEL", species.Model(model.weights, session))
+    monkeypatch.setattr(species, "MODEL", species.Model(model.weights, session, model.gate))
     response = ask(client, photo(RED))
     assert (response.status_code, response.json()) == (200, NONE)
     session.run.assert_called_once()

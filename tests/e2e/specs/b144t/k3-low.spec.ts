@@ -4,7 +4,7 @@ import { photo as flatPhoto } from "../b12t";
 import { test } from "../consoleErrors";
 import { expectClear, fillRest } from "./checks";
 import { form, next, open, photo } from "./form";
-import { answers, settle } from "./hold";
+import { answers, noSuggestion, settle } from "./hold";
 import { realModel } from "./model";
 import { saveAndCheck } from "./save";
 import { shots, writeShots } from "./shots";
@@ -17,7 +17,7 @@ for (const file of ["apple.jpg", "bicycle.jpg", "flat.png"]) {
     const bodies = answers(page);
     await open(f);
     await f.photoInput.setInputFiles(file === "flat.png" ? await flatPhoto(page) : photo(file));
-    await expect.poll(() => bodies).toEqual([{ suggestion: null }]);
+    await expect.poll(() => bodies).toEqual(noSuggestion);
     await next(f, 2);
     await settle(page);
     await expectClear(f);
