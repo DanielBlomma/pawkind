@@ -1,13 +1,14 @@
 import { expect, type Page } from "@playwright/test";
 
 import { milo, texts, toPreview, type Loc } from "./b14u";
+import { sendUpdate } from "./b14u-send";
 
 /** A text with a long word, so the pages must break it at 320 CSS px. */
 export const longText = `Milo is well. ${"Vaccinated".repeat(12)}\nThank you.`;
 
 /**
  * The 4 states of the update pages: the empty form, the empty text error, the preview with a photo, and the campaign
- * page with the published update. It calls check on each state.
+ * page with the update that the demo moderator published. It calls check on each state.
  */
 export async function eachState(page: Page, locale: Loc, check: (state: string) => Promise<void>) {
   const t = texts[locale].Update;
@@ -21,8 +22,7 @@ export async function eachState(page: Page, locale: Loc, check: (state: string) 
   await toPreview(page, locale, longText, true);
   await expect(main.getByRole("img", { name: texts[locale].Campaign.updatePhotoAlt })).toBeVisible();
   await check("preview");
-  await main.getByRole("button", { name: t.publish }).click();
-  await expect(page).toHaveURL(/#updates$/);
+  await sendUpdate(page, locale);
   await expect(page.locator("main .campaign-updates > li").first().getByRole("img")).toBeVisible();
   await check("campaign");
 }

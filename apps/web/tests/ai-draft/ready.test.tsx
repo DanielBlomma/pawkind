@@ -29,5 +29,5 @@ test("the fields wait while the AI draft is in progress, then show the AI draft 
   expect(mocks.fetch).toHaveBeenCalledWith(approved.shelterId, bobbyDraft.id);
   expect(area(t.parts.story).value).toBe(aiParts.story);
   expect([area(t.parts.title).disabled, button().disabled]).toEqual([false, false]);
-  expect(screen.queryByRole("button", { name: t.approve })).toBeNull();
+  expect(screen.queryByRole("button", { name: t.send })).toBeNull();
 });

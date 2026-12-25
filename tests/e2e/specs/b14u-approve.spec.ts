@@ -5,7 +5,7 @@ import { card, published } from "./b14";
 import { locales, milo, texts, toPreview } from "./b14u";
 import { dashboardCampaigns } from "../../../apps/web/lib/shelterDashboard";
 
-// B-14 K4: an update without "Approve and publish" does not show to donors.
+// B-14 K4: an update that the shelter did not send does not show to donors.
 for (const locale of locales) {
   test(`${locale}: an update in the preview, also after Change, does not show on the campaign page`, async ({ page }) => {
     const check = noConsoleErrors(page);
@@ -17,7 +17,7 @@ for (const locale of locales) {
     await page.goto(`/${locale}/campaigns/${milo.id}`);
     await expect(page.locator("main .campaign-updates")).toBeVisible();
     await expect(page.getByRole("main").getByText(text)).toHaveCount(0);
-    expect(await page.evaluate(() => sessionStorage.getItem("pawkind-campaign-updates"))).toBeNull();
+    expect(await page.evaluate(() => localStorage.getItem("pawkind-demo"))).toBeNull();
     check();
   });
 

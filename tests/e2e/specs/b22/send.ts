@@ -16,8 +16,8 @@ export async function sendButton(page: Page, locale: Loc = "en") {
   return send;
 }
 
-/** The last button of a preview: "Send to the moderator" of an own campaign, else "Approve and publish" (demo). */
+/** The last button of a preview: "Send to the moderator", of an own campaign or of the demo (B-181). */
 export async function publishButton(page: Page, locale: Loc = "en") {
   if (page.url().includes("dashboard=own")) return sendButton(page, locale);
-  return page.getByRole("main").getByRole("button", { name: texts[locale].DraftEditor.approve });
+  return page.getByRole("main").getByRole("button", { name: texts[locale].DraftEditor.send });
 }

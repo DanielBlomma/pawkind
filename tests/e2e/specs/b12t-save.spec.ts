@@ -4,7 +4,7 @@ import { dashboardCampaigns as demo } from "../../../apps/web/lib/shelterDashboa
 import { locales, noConsoleErrors, texts } from "./b12t";
 import { fillSteps } from "./b12t-flow";
 
-const stored = () => JSON.parse(sessionStorage.getItem("pawkind-new-campaigns") ?? "[]").length;
+const stored = () => JSON.parse(localStorage.getItem("pawkind-demo") ?? "{}").campaigns?.length ?? 0;
 
 // B-12: one Save makes one Draft, also after a double click or two fast Enter presses.
 for (const locale of locales) {

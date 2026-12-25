@@ -282,15 +282,19 @@
     "animal": "{animal} · {species}",
     "status": {
       "draft": "Status: Draf",
+      "waiting": "Status: Menunggu semakan",
       "inReview": "Status: Dalam semakan",
       "published": "Status: Diterbitkan",
       "rejected": "Status: Ditolak"
     },
     "statusHint": {
       "draft": "Hanya pusat perlindungan anda boleh melihatnya.",
+      "waiting": "Moderator demo menyemaknya sebelum ia diterbitkan.",
       "inReview": "Pasukan PawKind menyemaknya sebelum penderma boleh melihatnya.",
       "published": "Penderma boleh melihatnya dan menderma.",
-      "rejected": "Pasukan PawKind tidak menerimanya. Penderma tidak dapat melihatnya."
+      "rejected": "Pasukan PawKind tidak menerimanya. Penderma tidak dapat melihatnya.",
+      "approved": "Moderator demo telah meluluskannya.",
+      "notApproved": "Moderator demo tidak meluluskannya."
     },
     "donationsTitle": "Derma",
     "donationDate": "Tarikh",
@@ -301,6 +305,7 @@
     "donationsError": "Maaf, kami tidak dapat menunjukkan derma sekarang.",
     "raisedHint": "Jumlah terkumpul ialah jumlah semua derma yang direkodkan. Anda tidak boleh mengubahnya.",
     "writeUpdate": "Tulis berita",
+    "updatesTitle": "Berita anda",
     "loggedInAs": "Anda log masuk sebagai {email}.",
     "logOut": "Log keluar",
     "waiting": "Status: Menunggu semakan",
@@ -310,8 +315,13 @@
     "rejected": "Status: Ditolak",
     "rejectedText": "Pasukan PawKind telah menolak pusat perlindungan anda. Anda tidak boleh menerbitkan kempen.",
     "rejectedReason": "Sebab: {reason}",
+    "reasonLabel": "Sebab:",
     "campaignsError": "Maaf, kami tidak dapat menunjukkan kempen anda sekarang.",
-    "editPage": "Sunting halaman awam anda"
+    "editPage": "Sunting halaman awam anda",
+    "reset": "Set semula demo",
+    "resetHint": "Set semula demo memadamkan semua kempen dan berita demo anda dalam pelayar ini. Kemudian demo bermula semula.",
+    "resetDone": "Demo telah ditetapkan semula.",
+    "resetError": "Kami tidak dapat menetapkan semula demo, kerana pelayar ini tidak membenarkan demo mengubah datanya."
   },
   "NewCampaign": {
     "title": "Kempen baharu",
@@ -379,7 +389,7 @@
   },
   "DraftEditor": {
     "editTitle": "Sunting draf",
-    "editIntro": "Kami menulis draf ini daripada fakta anda. Semak setiap bahagian dan ubahnya. Tiada apa-apa yang awam sebelum anda meluluskannya.",
+    "editIntro": "Kami menulis draf ini daripada fakta anda. Semak setiap bahagian dan ubahnya. Tiada apa-apa yang awam sebelum moderator demo meluluskannya.",
     "editIntroOwn": "Kami menulis draf ini daripada fakta anda. Semak setiap bahagian dan ubahnya. Tiada apa-apa yang awam sebelum moderator PawKind meluluskannya.",
     "suggestion": "Cadangan",
     "textTitle": "Teks kempen",
@@ -411,22 +421,19 @@
     },
     "preview": "Pratonton",
     "previewTitle": "Pratonton kempen",
-    "previewIntro": "Beginilah halaman kempen menunjukkan teks anda. Semaknya. Kemudian luluskan dan terbitkannya.",
     "previewIntroWaiting": "Beginilah halaman kempen akan menunjukkan teks anda. Anda boleh menerbitkannya selepas pusat perlindungan anda diluluskan.",
     "previewIntroOnly": "Beginilah halaman kempen akan menunjukkan teks anda.",
     "publishAfterApproval": "Anda boleh menerbitkannya selepas pusat perlindungan anda diluluskan.",
-    "approve": "Luluskan dan terbitkan",
     "backToEdit": "Kembali untuk menyunting",
-    "publishError": "Kami tidak dapat menerbitkan kempen, kerana pelayar ini tidak membenarkan demo menyimpannya. Cuba lagi.",
-    "publishedTitle": "Status: Diterbitkan",
-    "publishedText": "Demo: kempen ini hanya pratonton. Penderma tidak melihatnya dalam Teroka.",
+    "sendError": "Kami tidak dapat menghantar kempen, kerana pelayar ini tidak membenarkan demo menyimpannya. Cuba lagi.",
     "notFoundTitle": "Kami tidak dapat mencari draf ini",
-    "notFoundText": "Demo menyimpan kempen baharu hanya dalam tab pelayar ini.",
+    "notFoundText": "Demo menyimpan kempen baharu hanya dalam pelayar ini.",
     "editLink": "Sunting draf",
     "previewLink": "Lihat pratonton",
     "backToDashboard": "Kembali ke papan pemuka",
     "send": "Hantar kepada moderator",
     "previewIntroSend": "Beginilah halaman kempen menunjukkan teks anda. Semak teks itu. Kemudian hantar kepada moderator. Penderma melihat kempen hanya selepas moderator meluluskannya.",
+    "previewIntroDemo": "Beginilah halaman kempen menunjukkan teks anda. Semak teks itu. Kemudian hantar kepada moderator. Kempen diterbitkan hanya selepas moderator demo meluluskannya.",
     "languageHint": "Tulis teks dalam {language}. Selepas anda menghantar kempen, PawKind menterjemahkannya ke {other} secara automatik.",
     "placeLabel": "Tempat pusat perlindungan anda",
     "placeHint": "Pilih negeri atau wilayah persekutuan. Anda memilihnya sekali sahaja untuk semua kempen anda.",
@@ -468,9 +475,11 @@
     "preview": "Pratonton",
     "cancel": "Kembali ke papan pemuka",
     "previewIntro": "Penderma akan melihat berita ini seperti ini di halaman kempen. Tiada sesiapa melihatnya sebelum anda meluluskan dan menerbitkannya.",
+    "previewIntroSend": "Penderma akan melihat berita ini seperti ini di halaman kempen. Tiada sesiapa melihatnya sebelum moderator demo meluluskannya.",
     "publish": "Luluskan dan terbitkan",
+    "send": "Hantar kepada moderator",
     "change": "Ubah berita",
-    "publishError": "Kami tidak dapat menerbitkan berita, kerana pelayar ini tidak membenarkan demo menyimpannya. Cuba lagi.",
+    "publishError": "Kami tidak dapat menghantar berita, kerana pelayar ini tidak membenarkan demo menyimpannya. Cuba lagi.",
     "publishApiError": "Kami tidak dapat menerbitkan berita ini, jadi tiada sesiapa melihatnya. Cuba lagi nanti.",
     "publishTooMany": "Terlalu banyak berita dalam masa yang singkat, jadi tiada sesiapa melihat berita ini. Teks anda masih di sini. Tunggu, dan cuba lagi kemudian."
   },
@@ -604,7 +613,8 @@
     "type": {
       "shelter": "Jenis: Pusat perlindungan baharu",
       "campaign": "Jenis: Kempen dalam semakan",
-      "reported": "Jenis: Kempen yang dilaporkan"
+      "reported": "Jenis: Kempen yang dilaporkan",
+      "update": "Jenis: Berita kemajuan"
     },
     "evidenceTitle": "Bukti",
     "email": "E-mel",
@@ -635,7 +645,7 @@
       "wrong_facts": "Fakta salah",
       "other": "Lain-lain"
     },
-    "decisionTitle": "Keputusan tentang {name}",
+    "decisionTitle": "Keputusan tentang <n>{name}</n>",
     "reportedHint": "Lulus mengekalkan kempen untuk umum dan menutup laporan. Tolak membuang kempen daripada halaman umum.",
     "approve": "Lulus",
     "reject": "Tolak",
@@ -650,16 +660,21 @@
       "denied": "Log masuk anda telah tamat. Log masuk semula sebagai moderator.",
       "unavailable": "Kami tidak dapat menghubungi pelayan sekarang. Cuba lagi kemudian.",
       "cause": "Pilih jenis bantuan, kemudian luluskan kempen.",
-      "translating": "Terjemahan automatik masih berjalan. Muat semula senarai, kemudian luluskan kempen."
+      "translating": "Terjemahan automatik masih berjalan. Muat semula senarai, kemudian luluskan kempen.",
+      "demoStorage": "Kami tidak dapat menyimpan keputusan anda dalam pelayar ini. Muatkan halaman semula, kemudian cuba lagi."
     },
     "done": {
       "shelter": {
-        "approve": "Anda telah meluluskan pusat perlindungan {name}.",
-        "reject": "Anda telah menolak pusat perlindungan {name}."
+        "approve": "Anda telah meluluskan pusat perlindungan <n>{name}</n>.",
+        "reject": "Anda telah menolak pusat perlindungan <n>{name}</n>."
       },
       "campaign": {
-        "approve": "Anda telah meluluskan kempen {name}.",
-        "reject": "Anda telah menolak kempen {name}."
+        "approve": "Anda telah meluluskan kempen <n>{name}</n>.",
+        "reject": "Anda telah menolak kempen <n>{name}</n>."
+      },
+      "update": {
+        "approve": "Anda telah meluluskan: <n>{name}</n>.",
+        "reject": "Anda telah menolak: <n>{name}</n>."
       }
     },
     "historyLink": "Sejarah audit {name}",
@@ -717,10 +732,12 @@
       "story": "Kisah"
     },
     "original": "Asal ({original})",
-    "translated": "Terjemahan ({language})"
+    "translated": "Terjemahan ({language})",
+    "sentTitle": "Dihantar oleh pusat perlindungan demo",
+    "updateName": "Berita untuk {campaign}"
   },
   "ModerationDemo": {
-    "intro": "Ini ialah demo barisan semakan. Luluskan atau tolak item demo untuk melihat cara PawKind menyemak pusat perlindungan dan kempen baharu. Keputusan anda kekal dalam tab pelayar ini sahaja dan tidak mengubah data sebenar. Muat semula halaman untuk memulakan demo semula.",
+    "intro": "Ini ialah demo barisan semakan. Kempen dan berita yang anda hantar daripada pusat perlindungan demo ditunjukkan dahulu. Luluskan atau tolak item untuk melihat cara PawKind menyemak pusat perlindungan dan kempen baharu. Keputusan anda kekal dalam pelayar ini dan tidak mengubah data sebenar.",
     "newShelter": "Penang Whisker Rescue",
     "review": {
       "name": "Pembedahan mata untuk Comel",

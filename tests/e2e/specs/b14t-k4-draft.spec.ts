@@ -21,12 +21,12 @@ for (const locale of locales) {
     for (const campaign of notPublished) {
       await expect(card(page, campaign.name[locale]).getByRole("link", { name: t.Shelter.writeUpdate })).toHaveCount(0);
     }
-    const newId = await page.evaluate(() => JSON.parse(sessionStorage.getItem("pawkind-new-campaigns")!)[0].id as string);
+    const newId = await page.evaluate(() => JSON.parse(localStorage.getItem("pawkind-demo")!).campaigns[0].id as string);
     for (const id of [...notPublished.map((campaign) => campaign.id), newId]) {
       await page.goto(`/${locale}/campaigns/${id}/update`);
       await expect(main(page).getByRole("heading", { level: 1 }), id).not.toHaveText(t.Update.title);
       await expect(main(page).locator("textarea, input[type=file]"), id).toHaveCount(0);
-      await expect(main(page).getByRole("button", { name: t.Update.publish }), id).toHaveCount(0);
+      await expect(main(page).getByRole("button", { name: t.Update.send }), id).toHaveCount(0);
     }
   });
 }

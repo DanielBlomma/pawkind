@@ -19,7 +19,7 @@ async function check(page: Page, locale: Loc, width: number) {
   await main(page).getByLabel(t.Update.textLabel).fill(word);
   await main(page).getByLabel(t.Update.photoLabel).setInputFiles(await edgePhoto(page));
   await button(t.Update.preview).click();
-  await expectTargets([button(t.Update.publish), button(t.Update.change)]);
+  await expectTargets([button(t.Update.send), button(t.Update.change)]);
   await expectFullPhoto(page, updateWith(page, word).getByRole("img"), width);
   await publish(page, locale);
   await expectFullPhoto(page, updateWith(page, word).getByRole("img"), width);

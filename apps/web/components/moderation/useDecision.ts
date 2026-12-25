@@ -1,12 +1,14 @@
 import { useContext, useRef, useState } from "react";
 
-import { decide, type DecisionError } from "../../lib/decide";
-import type { Action, Kind } from "../../lib/moderation";
+import type { DecisionError } from "../../lib/decisionErrors";
+import type { Action } from "../../lib/moderation";
+import type { ItemKind } from "../../lib/moderationItem";
+import { decideItem } from "./decideItem";
 import type { Done } from "./DecisionResult";
 import { QueueDemo } from "./queueDemo";
 
 /** needsCause: a campaign in review has no type of help (B-66). */
-type Item = { kind: Kind; id: string; name: string; onDone: (done: Done) => void; needsCause?: boolean };
+type Item = { kind: ItemKind; id: string; name: string; onDone: (done: Done) => void; needsCause?: boolean };
 
 /**
  * Approve and Reject of one item: one request at a time, the checks of the reason and the type of help, and the
@@ -31,8 +33,7 @@ export function useDecision({ kind, id, name, onDone, needsCause }: Item) {
     if (help === "") return (setError("cause"), cause.current?.focus());
     sending.current = true;
     setSendingNow(true);
-    // No network is the same as no answer.
-    const result = demo ? "ok" : await decide(kind, id, action, text, help).catch(() => "unavailable" as const);
+    const result = await decideItem(demo, kind, id, action, text, help);
     sending.current = false;
     setSendingNow(false);
     if (result === "ok") return onDone({ kind, id, name, action });

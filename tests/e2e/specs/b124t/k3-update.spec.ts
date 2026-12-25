@@ -1,11 +1,12 @@
 import { expect } from "@playwright/test";
 
 import { firstUpdate, locales, milo, texts } from "../b14u";
+import { sendUpdate } from "../b14u-send";
 import { test } from "../consoleErrors";
 import { before, expectFields } from "./fields";
 import { typeOver } from "./limits";
 
-/** B-124 criterion 3: the update keeps its field and limit. A text of 1,000 characters is published on the campaign page. */
+/** B-124 criterion 3: the update keeps its field and limit. A sent text of 1,000 characters shows on the campaign page. */
 for (const locale of locales) {
   test(`${locale}: update at the maximum length, to the campaign page`, async ({ page }) => {
     const t = texts[locale].Update;
@@ -16,8 +17,7 @@ for (const locale of locales) {
     await main.getByRole("button", { name: t.preview }).click();
     await expect(main.getByRole("heading", { level: 1 })).toHaveText(t.previewTitle);
     await expect(main).toContainText(text);
-    await main.getByRole("button", { name: t.publish }).click();
-    await expect(page).toHaveURL(`/${locale}/campaigns/${milo.id}#updates`);
+    await sendUpdate(page, locale);
     await expect(firstUpdate(page).locator("p")).toHaveText(text);
   });
 }

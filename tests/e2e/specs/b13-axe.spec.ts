@@ -31,7 +31,7 @@ for (const mode of settingModes) {
       await expect(page.locator("main h1")).toHaveText(t.previewTitle);
       await expectNoIssues(page);
       await page.goto(`/${locale}/shelters/drafts/${publishedId}`);
-      await expect(page.getByRole("main").getByRole("status")).toContainText(t.publishedTitle);
+      await expect(page.getByRole("main").getByRole("status")).toContainText(texts[locale].Shelter.status.published);
       await expectNoIssues(page);
     });
   }

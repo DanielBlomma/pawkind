@@ -24,9 +24,9 @@ export async function publishWithTips(page: Page, locale: Loc, name: string) {
   const preview = main.getByRole("button", { name: t.preview });
   await expect(preview).toBeEnabled();
   await preview.click();
-  await main.getByRole("button", { name: t.approve }).click();
+  await main.getByRole("button", { name: t.send }).click();
   await expect(page).toHaveURL(`/${locale}/shelters/demo`);
   const card = main.getByRole("listitem").filter({ hasText: name });
-  await expect(card).toContainText(texts[locale].Shelter.status.published);
+  await expect(card).toContainText(texts[locale].Shelter.status.waiting);
   await expectSeen(card);
 }

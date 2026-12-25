@@ -458,8 +458,9 @@ The browser never calls the API. The server of the web app (`apps/web`) calls th
 - `/{locale}/shelters/demo`: the demo shelter dashboard, without login.
 - The flows of a dashboard (new campaign, draft editor, update) of a member have
   `?dashboard=own` in the URL, and go back to that dashboard. Without it, they are demo flows.
-  The new campaigns stay in the browser tab, with one sessionStorage key for each dashboard:
-  `pawkind-new-campaigns` for the demo, `pawkind-new-campaigns-{shelter_id}` for a member.
+  The demo keeps its campaigns and updates in the demo store of the browser (localStorage key
+  `pawkind-demo`, never the API). A member that waits for review keeps its new campaigns in the
+  browser tab (sessionStorage key `pawkind-new-campaigns-{shelter_id}`).
 - "Log out" posts to `POST /auth/logout` and removes the cookie.
 
 ## Make an account
