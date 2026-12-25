@@ -48,6 +48,7 @@
 .share-image {
   display: flex;
   flex-wrap: wrap;
+  align-items: flex-start;
   gap: var(--pk-space-2) var(--pk-space-3);
   margin-block-end: var(--pk-space-3);
 }
@@ -55,8 +56,11 @@
 /* The box has the size of the preview before the image is ready, so the button does not move. */
 .share-image-preview {
   flex: none;
+  box-sizing: content-box;
   width: 6rem;
   border: var(--pk-border-width) solid var(--pk-color-border);
+  font-size: var(--pk-font-size-small);
+  text-align: center;
 }
 
 .share-image-preview img {
