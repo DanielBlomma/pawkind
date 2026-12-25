@@ -1,5 +1,5 @@
-import { longestStart } from "./longestStart";
-import { graphemes, wrap } from "./wrap";
+import { shorten } from "./shorten";
+import { wrap } from "./wrap";
 
 /** The line height of a text, as a part of its font size. */
 export const lineHeight = 1.15;
@@ -23,11 +23,9 @@ export function fitText(text: string, area: Area, sizes: readonly number[], meas
   const smallest = sizes[sizes.length - 1];
   const inLine = fitsLine(smallest);
   const lines = (shown: string) => wrap(shown.split(" "), inLine);
-  const fitsArea = (shown: string) => fits(lines(shown), smallest);
+  // One character can be wider than a line, for example many emoji in one.
+  const fitsArea = (shown: string) => fits(lines(shown), smallest) && lines(shown).every(inLine);
   // A word that fits on a line only without the "…" would break, so the "…" comes after another word.
   const whole = (word: string) => !inLine(word) || inLine(`${word}…`);
-  const all = words.join(" ");
-  if (fitsArea(all)) return { size: smallest, lines: lines(all) };
-  const short = longestStart(words, " ", fitsArea, whole) || longestStart(graphemes(words[0]), "", fitsArea, () => true);
-  return { size: smallest, lines: lines(short) };
+  return { size: smallest, lines: lines(shorten(words, fitsArea, whole)) };
 }

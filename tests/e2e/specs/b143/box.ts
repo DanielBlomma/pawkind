@@ -1,6 +1,6 @@
 import { expect } from "@playwright/test";
 
-import type { Drawn, Made, Size } from "./make";
+import type { Drawn, Made, Size } from "./types";
 
 export const sizes = { square: [1080, 1080], vertical: [1080, 1920] } as const;
 export const bothSizes = ["square", "vertical"] as const;

@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 
-import type { Made } from "./make";
+import type { Made } from "./types";
 
 export type Picture = { width: number; height: number; colors: number[][] };
 

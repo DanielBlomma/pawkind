@@ -18,7 +18,7 @@ for (const size of bothSizes) {
   test(`the ${size} image of more than the target has the true percent and a full bar`, async ({ page }) => {
     await stubCampaign(page, { raised: 1234567.5, target: 50000, image });
     const made = await make(page, "test", size, "ms");
-    expect(progressText(made)).toBe("RM 1,234,567.50 terkumpul daripada RM 50,000 (2469%)");
+    expect(progressText(made)).toBe("RM 1,234,567.50 terkumpul daripada RM 50,000 (2,469%)");
     expectInFreePart(made, size);
     // The last px in the middle of the bar are marigold, and above the bar the image is black.
     const [x, y] = size === "square" ? [996, 954] : [948, 602];

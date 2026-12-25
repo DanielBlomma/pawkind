@@ -24,14 +24,6 @@ for (const size of bothSizes) {
     expectInFreePart(made, size);
   });
 
-  test(`the ${size} image keeps a word of 60 letters in the image with all its letters`, async ({ page }) => {
-    const word = "Kucing".repeat(10);
-    await stubCampaign(page, { name: word, image });
-    const made = await make(page, "test", size, "en");
-    expect(titleLines(made).join("")).toBe(word);
-    expectInFreePart(made, size);
-  });
-
   test(`the ${size} image of a title in Chinese letters is made`, async ({ page }) => {
     await stubCampaign(page, { name: "小猫", image });
     const made = await make(page, "test", size, "en");

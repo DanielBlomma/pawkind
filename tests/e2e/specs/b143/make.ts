@@ -1,11 +1,7 @@
 import type { Page } from "@playwright/test";
 
 import { texts, type Loc } from "../b19/login";
-
-export type Size = "square" | "vertical";
-/** One text of the image: its place (y is the baseline) and its width in px. */
-export type Drawn = { text: string; x: number; y: number; width: number; font: string };
-export type Made = { result: string; type?: string; bytes?: number[]; drawn: Drawn[] };
+import type { Drawn, Made, Size } from "./types";
 
 /** Makes the share image in the page, as useShareImage does, and records each text that it draws. */
 export function make(page: Page, id: string, size: Size, locale: Loc): Promise<Made> {
@@ -23,7 +19,8 @@ export function make(page: Page, id: string, size: Size, locale: Loc): Promise<M
     const progress = ({ raised, target }: { raised: number; target: number }) => {
       const full = raised / target;
       const text = template.replace("{raised}", formatMoney(raised, locale)).replace("{target}", formatMoney(target, locale));
-      return { text: text.replace("{percent}", `${Math.round(full * 100)}%`), full: Math.min(full, 1) };
+      const percent = new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 0 }).format(full);
+      return { text: text.replace("{percent}", percent), full: Math.min(full, 1) };
     };
     const blob = await makeShareImage(id, size, { locale, demo, progress });
     CanvasRenderingContext2D.prototype.fillText = fillText;

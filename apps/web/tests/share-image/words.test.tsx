@@ -17,6 +17,7 @@ function Maker() {
 const amounts = [
   { raised: 120, target: 400, full: 0.3 },
   { raised: 1234.5, target: 1000, full: 1 },
+  { raised: 1234567.5, target: 50000, full: 1 },
   { raised: 0, target: 400, full: 0 },
 ];
 
