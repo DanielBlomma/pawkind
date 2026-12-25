@@ -8,7 +8,7 @@ declare global {
   }
 }
 
-/** Runs in the page: from the photo select to the first frame with the photo and the tips, or the note. */
+/** Runs in the page: from the photo select to the first ready frame. */
 export function watch(names: Names) {
   const clock: Clock = { start: 0, end: 0, busyFrames: 0, shows: "", next: false };
   window.clock = clock;
