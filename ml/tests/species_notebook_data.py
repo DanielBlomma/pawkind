@@ -4,9 +4,10 @@ No Kaggle data, no token and no pretrained model. An extra first cell replaces
 photo_model.ensure_pretrained and species_model.embed with fakes. The fake embed reads each
 photo with photo_model.pixels, as the real embed does, and then gives the fixed embeddings of
 ml/data/embeddings.csv. The cell also saves the split of group_split to ml/data/split.csv.
-All other cells run as they are.
+All other cells run as they are. make_gate writes a small gate catalog with noise photos (B-173).
 """
 
+import hashlib
 import re
 from pathlib import Path
 
@@ -19,6 +20,7 @@ from PIL import Image
 
 FOLDER = "petfinder-adoption-prediction"
 RESCUERS = 50
+GATE_ROWS = {"cat": (12, 1), "dog": (12, 1), "other": (16, 6)}  # (fit, test) photos per label
 FAKE = """from pathlib import Path
 import pandas as pd
 import baselines
@@ -74,8 +76,36 @@ def make_case(data_dir: Path, sep: float, seed: int = 141) -> pd.DataFrame:
     raw.to_csv(data_dir / FOLDER / "train/train.csv")
     x = pd.DataFrame(rng.normal(size=(n, 8)), index=raw.index).add_prefix("e")
     x["e0"] += sep * (2 * is_cat - 1)
-    x.to_csv(data_dir / "embeddings.csv")
+    pd.concat([x, make_gate(data_dir.parent)]).to_csv(data_dir / "embeddings.csv")
     return raw.join(x)
+
+
+def make_gate(ml_dir: Path, shift: float = 4.0, seed: int = 173) -> pd.DataFrame:
+    """Write ml/species-gate/photos.csv, the test photos in git and the fit photos in ml/data.
+
+    Return the embeddings of the gate photos: a cat or a dog moves the second number by +shift,
+    an other photo by -shift.
+    """
+    rng = np.random.default_rng(seed)
+    rows, x = [], {}
+    for label, counts in GATE_ROWS.items():
+        for part, count in zip(("fit", "test"), counts, strict=True):
+            folder = ml_dir / ("species-gate/test" if part == "test" else "data/species-gate")
+            folder.mkdir(parents=True, exist_ok=True)
+            for k in range(count):
+                name = f"gate_{part}_{label}_{k:02d}.jpg"
+                noise = rng.integers(0, 256, (64, 64, 3), dtype=np.uint8)
+                Image.fromarray(noise).save(folder / name, "JPEG", quality=90)
+                sha = hashlib.sha256((folder / name).read_bytes()).hexdigest()
+                rows.append([name, part, label, "c", f"File:{name}", "", "", sha, "a", "CC0", ""])
+                x[Path(name).stem] = rng.normal(size=8)
+                x[Path(name).stem][1] += shift if label != "other" else -shift
+    columns = ["file", "set", "label", "category", "title", "source", "url", "sha256", "author"]
+    columns += ["licence", "licence_url"]
+    pd.DataFrame(rows, columns=columns).to_csv(ml_dir / "species-gate/photos.csv", index=False)
+    frame = pd.DataFrame.from_dict(x, orient="index").add_prefix("e")
+    frame.index.name = "PetID"
+    return frame
 
 
 def execute06(notebooks: Path) -> nbformat.NotebookNode:
