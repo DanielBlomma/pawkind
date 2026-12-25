@@ -10,7 +10,6 @@ import type { Errors } from "../newCampaign/types";
 import { DraftField } from "./DraftField";
 import { useDashboard } from "../DashboardContext";
 import { EditIntro } from "./EditIntro";
-import { PhotoTips } from "./PhotoTips";
 
 interface Props {
   campaign: EditorCampaign;
@@ -51,7 +50,6 @@ export function EditView({ campaign, draft, parts, setParts, errors, onPreview, 
           disabled={disabled}
         />
       ))}
-      <PhotoTips campaign={campaign} />
       <div className="new-campaign-actions">
         <Button type="submit" disabled={disabled}>
           {t("preview")}

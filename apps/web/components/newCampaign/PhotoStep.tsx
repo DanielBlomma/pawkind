@@ -1,15 +1,15 @@
 import { Button } from "@pawkind/design-system";
 import { useTranslations } from "next-intl";
-import Image from "next/image";
 import type { FormEvent } from "react";
 
 import { Link } from "../../i18n/navigation";
 import { FileField } from "./FileField";
+import { PhotoPreview } from "./PhotoPreview";
 import type { StepProps } from "./types";
 import type { PhotoState } from "./usePhoto";
 import { useDashboard } from "../DashboardContext";
 
-/** Step 1: the own photo of the shelter, with a native file input and a preview. */
+/** Step 1: the own photo of the shelter, with a native file input, a preview and the photo tips. */
 export function PhotoStep({ photo, errors, showErrors, goTo }: StepProps & { photo: PhotoState }) {
   const t = useTranslations("NewCampaign");
 
@@ -31,9 +31,7 @@ export function PhotoStep({ photo, errors, showErrors, goTo }: StepProps & { pho
         selected={photo.photo?.file.name}
         onFile={photo.select}
       />
-      {photo.photo ? (
-        <Image className="new-campaign-photo" src={photo.photo.url} alt={t("photoPreview")} width={640} height={480} unoptimized />
-      ) : null}
+      <PhotoPreview photo={photo} />
       <div className="new-campaign-actions">
         <Button type="submit" disabled={photo.reading}>
           {t("continue")}

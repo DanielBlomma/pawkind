@@ -194,12 +194,12 @@ verification.
 
 1. Open "For shelters", then "Try the demo shelter", and start a new campaign
    [screen 5].
-2. Step 1 of 3: add the demo photo [screen 5].
+2. Step 1 of 3: add the demo photo and read the photo tips [screen 5].
 3. Step 2 of 3: enter the facts from card 1, the funding target and the
    evidence file [screen 5].
 4. Step 3 of 3: check the campaign and save it as a draft. The dashboard shows
    it with "Status: Draft" [screen 5].
-5. Edit the draft. Compare the text with the facts and read the photo tips.
+5. Edit the draft. Compare the text with the facts.
    Add one sentence that thanks the donors. Do not change the facts [screen 6].
 6. Open the preview, then push "Approve and publish". The status changes to
    Published [screen 6].

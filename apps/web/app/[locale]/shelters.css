@@ -61,6 +61,26 @@
   margin-block-end: var(--pk-space-3);
 }
 
+/* Step 1: the photo tips are under the preview, and next to it from 48rem. */
+@media (min-width: 48rem) {
+  .photo-preview:has(.new-campaign-photo) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--pk-space-4);
+    align-items: start;
+  }
+}
+
+.photo-tips h2 {
+  margin-block-start: 0;
+}
+
+.photo-busy {
+  padding: var(--pk-space-2) var(--pk-space-3);
+  border-inline-start: var(--pk-border-width) solid var(--pk-color-foreground);
+  font-weight: 700;
+}
+
 .new-campaign-actions {
   display: flex;
   flex-wrap: wrap;
@@ -112,8 +132,7 @@
   }
 }
 
-.draft-preview,
-.draft-tips {
+.draft-preview {
   margin-block: var(--pk-space-4);
 }
 

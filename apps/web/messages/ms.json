@@ -371,6 +371,17 @@
     "saveError": "Kami tidak dapat menyimpan kempen, kerana pelayar ini tidak membenarkan demo menyimpannya. Cuba lagi.",
     "campaignName": "Kempen untuk {animal}"
   },
+  "PhotoTips": {
+    "title": "Petua foto",
+    "suggestion": "Cadangan",
+    "busy": "Memuatkan foto anda dan petua foto…",
+    "intro": "Petua sahaja. Anda boleh menerbitkan dengan foto yang anda ada.",
+    "tips": {
+      "light": "Gunakan cahaya siang, dengan cahaya di belakang anda. Matikan denyar.",
+      "face": "Dekati haiwan pada paras matanya, tanpa jeriji sangkar di hadapan. Tunjukkan seluruh mukanya.",
+      "still": "Tunggu sehingga haiwan tenang. Pegang telefon dengan stabil, supaya foto tidak kabur."
+    }
+  },
   "CampaignDraft": {
     "title": "Bantu {animalName}: {careNeed}",
     "story": "{animalName} ialah seekor {species, select, cat {kucing} dog {anjing} other {haiwan}}.",
@@ -401,13 +412,6 @@
         "story": "Cerita terlalu panjang. Gunakan {max, number} aksara atau kurang",
         "need": "Teks tentang wang terlalu panjang. Gunakan {max, number} aksara atau kurang"
       }
-    },
-    "tipsTitle": "Petua foto",
-    "tipsIntro": "Petua sahaja. Anda boleh menerbitkan dengan foto yang anda ada.",
-    "tips": {
-      "light": "Gunakan cahaya siang, dengan cahaya di belakang anda. Matikan denyar.",
-      "face": "Dekati haiwan pada paras matanya, tanpa jeriji sangkar di hadapan. Tunjukkan seluruh mukanya.",
-      "still": "Tunggu sehingga haiwan tenang. Pegang telefon dengan stabil, supaya foto tidak kabur."
     },
     "preview": "Pratonton",
     "previewTitle": "Pratonton kempen",

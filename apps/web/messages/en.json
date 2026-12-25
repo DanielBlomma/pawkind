@@ -371,6 +371,17 @@
     "saveError": "We could not save the campaign, because this browser does not let the demo keep it. Try again.",
     "campaignName": "Campaign for {animal}"
   },
+  "PhotoTips": {
+    "title": "Photo tips",
+    "suggestion": "Suggestion",
+    "busy": "Loading your photo and the photo tips…",
+    "intro": "Tips only. You can publish with the photo that you have.",
+    "tips": {
+      "light": "Use daylight, with the light behind you. Turn off the flash.",
+      "face": "Go close, at the eye level of the animal, with no cage bars in front. Show all of its face.",
+      "still": "Wait until the animal is calm. Hold the phone still, so the photo is sharp."
+    }
+  },
   "CampaignDraft": {
     "title": "Help {animalName}: {careNeed}",
     "story": "{animalName} is {species, select, cat {a cat} dog {a dog} other {an animal}}.",
@@ -401,13 +412,6 @@
         "story": "The story is too long. Use {max, number} characters or fewer",
         "need": "The text about the money is too long. Use {max, number} characters or fewer"
       }
-    },
-    "tipsTitle": "Photo tips",
-    "tipsIntro": "Tips only. You can publish with the photo that you have.",
-    "tips": {
-      "light": "Use daylight, with the light behind you. Turn off the flash.",
-      "face": "Go close, at the eye level of the animal, with no cage bars in front. Show all of its face.",
-      "still": "Wait until the animal is calm. Hold the phone still, so the photo is sharp."
     },
     "preview": "Preview",
     "previewTitle": "Preview of the campaign",
