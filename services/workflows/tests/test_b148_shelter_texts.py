@@ -142,6 +142,16 @@ WRONG = {
     "a role longer than 80": json.dumps({**CARD_MS, "role": "pengurus " * 10}),
     "the source again": json.dumps(CARD_EN),
     "an english text": json.dumps({**CARD_MS, "text": CARD_EN["text"]}),
+    # Fix of the buddy: a fact moves from the text to the role. Each part is checked alone.
+    "a moved sentence": json.dumps(
+        {
+            "role": CARD_MS["role"] + ". Aina merancang penyelamatan",
+            "text": "Dan lawatan ke doktor haiwan.",
+        }
+    ),
+    # Fix of the buddy: PostgreSQL text cannot have a NUL character.
+    "a NUL in the role": json.dumps({**CARD_MS, "role": "Pengurus\x00"}),
+    "a NUL in the text": json.dumps({**CARD_MS, "text": CARD_MS["text"] + "\x00"}),
 }
 
 
@@ -152,10 +162,23 @@ def test_a_wrong_reply_keeps_only_the_original(
     person = add_person(engine, shelter)
     job = save_card(engine, shelter, person, CARD_EN, "en")
 
-    found = run(engine, stub_tools(stub_of(reply)), job)
+    stub = stub_of(reply)
+    found = run(engine, stub_tools(stub), job)
 
-    assert found.data["translation"]["error"] == "rejected"
+    assert (found.state, found.data["translation"]["error"]) == ("succeeded", "rejected")
     assert card_of(engine, person)[4] is None
+    assert len(stub.requests) == 1  # No meaning check and no second try.
+
+
+def test_an_about_reply_with_a_nul_keeps_only_the_original(
+    engine: Engine, shelter: uuid.UUID
+) -> None:
+    job = save_about(engine, shelter, ABOUT_EN, "en")
+
+    found = run(engine, stub_tools(stub_of({"about": ABOUT_MS + "\x00"})), job)
+
+    assert (found.state, found.data["translation"]["error"]) == ("succeeded", "rejected")
+    assert about_of(engine, shelter) == (ABOUT_EN, "en", None)
 
 
 def newer_save(engine: Engine, table: str, column: str, key: uuid.UUID) -> None:

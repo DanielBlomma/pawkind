@@ -305,8 +305,9 @@ API (#2715). The demo shelter without login keeps its campaigns in the browser t
   `original_locale` (null for a seed campaign) and `translated` (true when the other language is
   the translation).
 - The about text and each team card keep their language (`about_locale`, `locale`): the page
-  language of the save (`locale` in the body of `PUT .../page/about`, `POST .../page/team` and
-  `PUT .../page/team/{person_id}`, B-148). A change of the about text, or of the role or the text
+  language of the first save (`locale` in the body of `PUT .../page/about`, `POST .../page/team`
+  and `PUT .../page/team/{person_id}`, B-148). An edit keeps the saved language, the same as a
+  campaign edit (B-66). A change of the about text, or of the role or the text
   of a card, starts one `shelter_text_translation` job and waits a maximum of 3 seconds for it.
   The name of a person never goes to the model. A change of only the name or the consent keeps
   the language and the translation. The worker writes the translation only for the job of the

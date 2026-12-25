@@ -6,8 +6,9 @@ check (translations/check.py) and accepts only a reply that it can confirm:
 - Each part is in the target language, as in the campaign check. A role often has no common word
   of either language (for example "Founder", "Pengasas"). Such a role passes here, and the
   meaning check of the model confirms its language.
-- The translation adds no fact (adds_a_fact). A role is a label that starts with a capital
-  letter, so the check reads its first letter in lower case: "Pengasas" is no new name.
+- Each part adds no fact to the same source part (adds_a_fact), so a fact cannot move from the
+  text to the role. A role is a label that starts with a capital letter, so the check reads its
+  first letter in lower case: "Pengasas" is no new name.
 """
 
 import json
@@ -31,7 +32,9 @@ def parsed(source: Parts, reply: str) -> Parts | None:
     if not isinstance(found, dict) or set(found) != set(source):
         return None
     parts = {key: value.strip() for key, value in found.items() if isinstance(value, str)}
+    # PostgreSQL text cannot have a NUL character.
     fits = all(0 < len(parts.get(key, "")) <= LIMITS[key] for key in source)
+    fits = fits and not any("\x00" in value for value in parts.values())
     return parts if fits else None
 
 
@@ -57,10 +60,9 @@ def in_target(source: str, key: str, text: str, target: Locale) -> bool:
     return in_language(source, text, target)
 
 
-def as_label(parts: Parts) -> str:
-    """The text of the parts for the fact check, with the role as a label in lower case."""
-    texts = [v[:1].lower() + v[1:] if k == "role" else v for k, v in parts.items()]
-    return "\n".join(texts)
+def as_label(key: str, text: str) -> str:
+    """The text of a part for the fact check, with the role as a label in lower case."""
+    return text[:1].lower() + text[1:] if key == "role" else text
 
 
 def checked(source: Parts, reply: str, target: Locale) -> Parts | None:
@@ -73,4 +75,7 @@ def checked(source: Parts, reply: str, target: Locale) -> Parts | None:
     whole = "\n".join(source.values())
     if not all(in_target(whole, key, text, target) for key, text in parts.items()):
         return None
-    return None if adds_a_fact(as_label(source), as_label({k: parts[k] for k in source})) else parts
+    for key, text in source.items():
+        if adds_a_fact(as_label(key, text), as_label(key, parts[key])):
+            return None
+    return parts

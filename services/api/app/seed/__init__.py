@@ -132,7 +132,11 @@ def _shelter_records(item: dict[str, Any]) -> Iterator[Record]:
         location=item["location"],
         review_status="approved",
         about=item["about"],
-        about_locale="en",  # The demo texts are in English and have no translation (B-148).
+        # The demo texts are in English and have no translation (B-148). A new seed also removes
+        # the translation and the job of an earlier edit.
+        about_locale="en",
+        about_translation=None,
+        about_job=None,
         is_demo=True,
     )
     yield MediaAsset(
@@ -151,6 +155,8 @@ def _shelter_records(item: dict[str, Any]) -> Iterator[Record]:
             role=person["role"],
             text=person["text"],
             locale="en",
+            translation=None,
+            translation_job=None,
             consent=True,
             created_at=CAMPAIGNS_CREATED_AT + timedelta(seconds=index),
             is_demo=True,

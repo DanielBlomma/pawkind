@@ -44,17 +44,19 @@ def own_photo(shelter: Reader, photo_id: str, session: SessionDep, storage: Stor
 def set_about(
     shelter: ShelterScope, writer: Writer, body: AboutIn, session: SessionDep
 ) -> AboutOut:
-    """Set the about text, at most 1,000 characters. An empty text removes it. A changed text gets
-    the page language and starts its translation (B-148). The lock of the shelter row keeps the
-    text, its language and its job together when two saves come at the same time.
+    """Set the about text, at most 1,000 characters. An empty text removes it. A changed text starts
+    its translation (B-148). The text keeps its language: the page language applies only to a text
+    without one, the same as a campaign edit (B-66). The lock of the shelter row keeps the text,
+    its language and its job together when two saves come at the same time.
     """
     found = queries.by_slug(session, shelter, lock=True)
     job = None
     if body.about != (found.about or ""):
-        if body.about:
-            job = translations.start(session, found.id, None, body.locale, {"about": body.about})
+        locale = (found.about_locale or body.locale) if body.about else None
+        if locale is not None:
+            job = translations.start(session, found.id, None, locale, {"about": body.about})
         found.about, found.about_translation, found.about_job = body.about or None, None, job
-        found.about_locale = body.locale if body.about else None
+        found.about_locale = locale
     result = AboutOut(about=found.about)
     session.commit()
     translations.wait_for(session, job)

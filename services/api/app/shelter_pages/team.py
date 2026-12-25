@@ -33,10 +33,12 @@ def person_found(
 
 
 def new_texts(session: SessionDep, person: TeamMember, body: PersonIn) -> uuid.UUID:
-    """Keep the new role and text in the page language, and start their translation."""
-    person.role, person.text, person.locale = body.role, body.text, body.locale
+    """Keep the new role and text, and start their translation. The card keeps its language: the
+    page language applies only to a card without one, the same as a campaign edit (B-66).
+    """
+    person.role, person.text, person.locale = body.role, body.text, person.locale or body.locale
     parts = translations.card_parts(body.role, body.text)
-    job = translations.start(session, person.shelter_id, person.id, body.locale, parts)
+    job = translations.start(session, person.shelter_id, person.id, person.locale, parts)
     person.translation, person.translation_job = None, job
     return job
 
@@ -67,10 +69,11 @@ def change_person(
     shelter: ShelterScope, writer: Writer, person_id: str, body: PersonIn, session: SessionDep
 ) -> PersonOut:
     """Change the name, the role, the text and the consent of a person. Only a change of the role
-    or the text starts a new translation (B-148). The lock of the person row keeps the texts, their
-    language and their job together when two saves come at the same time.
+    or the text starts a new translation (B-148). The locks keep the texts, their language and their
+    job together when two saves come at the same time. The shelter lock comes first, the same
+    sequence as a photo upload and a removal, so that no deadlock occurs.
     """
-    found = queries.by_slug(session, shelter)
+    found = queries.by_slug(session, shelter, lock=True)
     person = person_found(session, found, person_id, lock=True)
     job = None
     if (body.role, body.text) != (person.role, person.text):

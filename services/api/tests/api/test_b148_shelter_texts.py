@@ -10,12 +10,22 @@ from sqlalchemy import Engine, select, update
 from sqlalchemy.orm import Session
 
 from app.db.models import Shelter, TeamMember, WorkflowRun
+from app.seed import seed
 from app.shelter_pages.translation_contract import KIND
 from tests.api.login import client_of
 from tests.api.pages import PERSON, SHELTER, added, page
 
 ABOUT = "Kami memberi makan kucing jalanan."
 PUBLIC = f"/shelter-pages/{SHELTER}"
+
+
+def without_about(client: TestClient, engine: Engine) -> TestClient:
+    """A member of the seed shelter after it removes the English seed text: the next text gets
+    the page language.
+    """
+    member = client_of(client, engine, SHELTER)
+    assert member.put(page(end="/about"), json={"about": "", "locale": "en"}).status_code == 200
+    return member
 
 
 def jobs(engine: Engine) -> list[WorkflowRun]:
@@ -42,10 +52,36 @@ def test_the_seed_page_gives_english_texts_without_a_translation(client: TestCli
     assert {(p["locale"], p["translation"]) for p in found["team"]} == {("en", None)}
 
 
+def test_a_new_seed_removes_the_translations_of_earlier_edits(
+    client: TestClient, engine: Engine
+) -> None:
+    member = without_about(client, engine)
+    member.put(page(end="/about"), json={"about": ABOUT, "locale": "ms"})
+    translated(engine, Shelter, {"about_translation": "We feed street cats."})
+    translated(engine, TeamMember, {"translation": {"role": "Sukarelawan", "text": "Dia."}})
+
+    with Session(engine) as session, session.begin():
+        seed(session)
+
+    found = client.get(PUBLIC).json()
+    assert (found["about_locale"], found["about_translation"]) == ("en", None)
+    assert {(p["locale"], p["translation"]) for p in found["team"]} == {("en", None)}
+    assert shelter_row(engine).about_job is None
+
+
+def test_an_edit_of_the_seed_text_keeps_english(client: TestClient, engine: Engine) -> None:
+    member = client_of(client, engine, SHELTER)
+
+    member.put(page(end="/about"), json={"about": "We help strays.", "locale": "ms"})
+
+    assert client.get(PUBLIC).json()["about_locale"] == "en"
+    assert jobs(engine)[0].data["locale"] == "en"
+
+
 def test_a_changed_about_text_keeps_its_language_and_starts_one_job(
     client: TestClient, engine: Engine
 ) -> None:
-    member = client_of(client, engine, SHELTER)
+    member = without_about(client, engine)
 
     assert member.put(page(end="/about"), json={"about": ABOUT, "locale": "ms"}).status_code == 200
 
@@ -64,7 +100,7 @@ def test_a_changed_about_text_keeps_its_language_and_starts_one_job(
 def test_the_page_gives_a_good_translation_until_the_next_change(
     client: TestClient, engine: Engine
 ) -> None:
-    member = client_of(client, engine, SHELTER)
+    member = without_about(client, engine)
     member.put(page(end="/about"), json={"about": ABOUT, "locale": "ms"})
     translated(engine, Shelter, {"about_translation": "We feed street cats."})
 
@@ -74,10 +110,23 @@ def test_the_page_gives_a_good_translation_until_the_next_change(
     found = client.get(PUBLIC).json()
     assert (len(jobs(engine)), found["about_locale"]) == (1, "ms")
     assert found["about_translation"] == "We feed street cats."
-    member.put(page(end="/about"), json={"about": "We feed cats.", "locale": "en"})
+    # An edit keeps the saved language, the same as a campaign edit (B-66).
+    member.put(page(end="/about"), json={"about": "Kami beri makan kucing.", "locale": "en"})
     found = client.get(PUBLIC).json()
-    assert (found["about_locale"], found["about_translation"]) == ("en", None)
-    assert shelter_row(engine).about_job == jobs(engine)[1].id
+    assert (found["about_locale"], found["about_translation"]) == ("ms", None)
+    newest = jobs(engine)[1]
+    assert (shelter_row(engine).about_job, newest.data["locale"]) == (newest.id, "ms")
+
+
+def test_a_new_about_text_after_an_empty_one_gets_the_page_language(
+    client: TestClient, engine: Engine
+) -> None:
+    member = without_about(client, engine)
+
+    member.put(page(end="/about"), json={"about": ABOUT, "locale": "ms"})
+
+    assert client.get(PUBLIC).json()["about_locale"] == "ms"
+    assert jobs(engine)[-1].data["locale"] == "ms"
 
 
 def test_an_empty_about_text_has_no_language_and_no_job(client: TestClient, engine: Engine) -> None:
@@ -123,10 +172,12 @@ def test_only_a_change_of_the_role_or_the_text_starts_a_new_job(
         texts,
         1,
     )
-    changed = member.put(path, json={**PERSON, "text": "Dia menjaga anak kucing.", "locale": "ms"})
-    assert (changed.json()["locale"], changed.json()["translation"]) == ("ms", None)
+    # A changed text keeps the language of the card, the same as a campaign edit (B-66).
+    changed = member.put(path, json={**PERSON, "text": "She feeds the kittens.", "locale": "ms"})
+    assert (changed.json()["locale"], changed.json()["translation"]) == ("en", None)
     newest = jobs(engine)[-1]
-    assert newest.data["parts"] == {"role": PERSON["role"], "text": "Dia menjaga anak kucing."}
+    assert newest.data["locale"] == "en"
+    assert newest.data["parts"] == {"role": PERSON["role"], "text": "She feeds the kittens."}
     with Session(engine) as session:
         card = session.get(TeamMember, newest.data["person_id"])
         assert card is not None and card.translation_job == newest.id
