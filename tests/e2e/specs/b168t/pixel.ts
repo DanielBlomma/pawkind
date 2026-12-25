@@ -20,3 +20,12 @@ export function solid(mask: Picture, x: number, y: number) {
   const i = (y * mask.width + x) * 4;
   return Math.max(mask.data[i], mask.data[i + 1], mask.data[i + 2]) <= 2;
 }
+
+/** The solid mask pixels in a row through (x, y), in the direction (dx, dy): one line of the stroke. */
+export function run(mask: Picture, x: number, y: number, dx: number, dy: number) {
+  let [sx, sy] = [x, y];
+  while (solid(mask, sx - dx, sy - dy)) [sx, sy] = [sx - dx, sy - dy];
+  const pixels: number[][] = [];
+  for (let [px, py] = [sx, sy]; solid(mask, px, py); [px, py] = [px + dx, py + dy]) pixels.push([px, py]);
+  return pixels;
+}

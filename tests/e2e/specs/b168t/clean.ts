@@ -5,7 +5,7 @@ import type { Shape } from "./geometry";
 
 /**
  * B-168 K2: Chromium renders a clean black outline of the same shape, at the same fractional position, on a white
- * blank page with no other layer and no clip. The area starts at (left, top) of the window of the app. For a control
+ * blank page with no other layer and no clip. The area (not clamped to the window) starts at its x, y in the window of the app. For a control
  * with one box: no ancestor (for example contain: paint) can clip this mask.
  */
 export async function clean(decoder: Page, s: Shape, clip: { x: number; y: number; width: number; height: number }) {

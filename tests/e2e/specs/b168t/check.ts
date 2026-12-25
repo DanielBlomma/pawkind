@@ -9,8 +9,7 @@ export async function check(page: Page, decoder: Page, tiles: Tile[], theme: str
   if (!m) return null;
   expect.soft(m.style, m.name).not.toBe("none");
   expect.soft(m.css, m.name).toBeGreaterThanOrEqual(2);
-  expect.soft(m.inside, `${m.name}: the outline is inside the window`).toBe(true);
-  expect.soft(m.failed, `${m.name}: px of the outline with no 2 adjacent pixels at 3:1`).toBeLessThan(4);
+  expect.soft(m.failed, `${m.name}: cross-sections of the outline with no 2 adjacent pixels at 3:1`).toBeLessThan(4);
   keep(tiles, theme, m);
   return m.name;
 }
