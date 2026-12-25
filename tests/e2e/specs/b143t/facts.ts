@@ -16,9 +16,11 @@ export async function factsOf(page: Page, id: string, locale: Loc): Promise<Fact
   return { title: name[locale], progress, photo, full: Math.min(raised / target, 1), raised };
 }
 
-/** The campaign page shows the same title, progress and photo to a donor. */
+/** The campaign page shows the same title and progress to a donor, in another tab. */
 export async function expectOnPage(page: Page, id: string, locale: Loc, { title, progress }: Facts) {
-  await page.goto(`/${locale}/campaigns/${id}`);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
-  expect(plain(await page.locator(".campaign-progress-text").first().innerText())).toBe(progress);
+  const donor = await page.context().newPage();
+  await donor.goto(`/${locale}/campaigns/${id}`);
+  await expect(donor.getByRole("heading", { level: 1 })).toHaveText(title);
+  expect(plain(await donor.locator(".campaign-progress-text").first().innerText())).toBe(progress);
+  await donor.close();
 }

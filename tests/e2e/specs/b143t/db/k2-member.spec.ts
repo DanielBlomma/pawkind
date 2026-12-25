@@ -2,7 +2,7 @@ import { expect } from "@playwright/test";
 
 import { test } from "../../b139t/db/fixture";
 import { published } from "../../b139t/db/publish";
-import { shot } from "../../b139t/shots";
+import { shotOf } from "../../b139t/shots";
 import { locales } from "../../b19/login";
 import { donate } from "../../b143/db/donate";
 import { setTranslation } from "../../b66/db";
@@ -33,8 +33,8 @@ test("k2 member: the files have the approved facts, and the progress of now", as
       const after = await factsOf(page, id, locale);
       expect(after.raised).toBe(before.raised + amount);
       for (const size of sizes) await expectFile(page, await push(page, kit, size, locale, "Luna"), size, after);
-      if (locale === "ms" && width === 390) await shot(page, "k2", kit);
       await expectOnPage(page, id, locale, after);
+      if (locale === "ms") await shotOf(page, "k2", width, kit);
     }
   }
 });

@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 import { openKit } from "../b139t/kit";
+import { expectSeen } from "../b158t/seen";
 import { locales, texts } from "../b19/login";
 import { campaignUrl, hold } from "./change";
 import { imageOf, openDemo, sizes } from "./kit";
@@ -26,6 +27,9 @@ for (const locale of locales) {
 
     await page.unroute(campaignUrl);
     await page.route(campaignUrl, (route) => route.fulfill({ status: 502, json: {} }));
+    for (const { button } of [square, vertical]) await button.click();
+    await expectSeen(square.preview);
+    await scan(page, notes, [t.notMade, t.notMade]);
     await page.reload();
     await openKit(kit);
     await expect(kit.locator(".share-image-preview")).toHaveText([t.noPreview, t.noPreview]);

@@ -1,6 +1,7 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 
 import { kitOf } from "../b139t/kit";
+import { expectSeen } from "../b158t/seen";
 import { texts, type Loc } from "../b19/login";
 
 export type Size = "square" | "vertical";
@@ -21,11 +22,18 @@ export async function openImages(page: Page, heading: string, locale: Loc) {
   for (const [size, height] of [["square", 1080], ["vertical", 1920]] as const) {
     const { button, preview } = imageOf(kit, size, locale);
     await expect(button).toHaveCount(1);
-    await expect(preview).toBeVisible();
+    await expectSeen(preview);
     await expect(preview).toHaveJSProperty("naturalWidth", 1080);
     await expect(preview).toHaveJSProperty("naturalHeight", height);
   }
   return kit;
+}
+
+/** The note has this text, and the shelter sees it in the window. */
+export async function expectNote(note: Locator, text: string) {
+  await expect(note).toHaveText(text);
+  await expectSeen(note);
+  await expect(note).toBeInViewport();
 }
 
 /** The kit of the seed campaign of the demo shelter, open. */

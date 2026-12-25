@@ -1,4 +1,4 @@
-import { shot } from "../b139t/shots";
+import { shotOf } from "../b139t/shots";
 import { locales } from "../b19/login";
 import { test } from "../consoleErrors";
 import { setTheme, themes } from "../themes";
@@ -25,7 +25,7 @@ for (const locale of locales) {
           await pushWithKey({ page, decoder, kit, theme, locale }, size, key);
         }
       }
-      if (locale === "ms" && width === 390) await shot(page, "k4", kit);
+      if (locale === "ms") await shotOf(page, "k4", width, kit);
     });
   }
 }

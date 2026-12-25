@@ -1,6 +1,6 @@
 import { expect } from "@playwright/test";
 
-import { shot } from "../b139t/shots";
+import { shotOf } from "../b139t/shots";
 import { locales } from "../b19/login";
 import { test } from "../consoleErrors";
 import { scrollWidth } from "../sponsorDashboardSteps";
@@ -25,8 +25,8 @@ for (const locale of locales) {
       expect(files).toHaveLength(2);
       await expect(page).toHaveURL(`/${locale}/shelters/demo`);
       expect(await scrollWidth(page)).toBeLessThanOrEqual(0);
-      if (locale === "en" && width === 390) await shot(page, "k1", kit);
       await expectOnPage(page, milo, locale, facts);
+      if (locale === "en") await shotOf(page, "k1", width, kit);
     });
   }
 }

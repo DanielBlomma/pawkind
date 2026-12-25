@@ -4,7 +4,7 @@ import { check } from "../b168t/check";
 import type { Tile } from "../b168t/tiles";
 import { texts, type Loc } from "../b19/login";
 import { campaignUrl, hold } from "./change";
-import { imageOf, type Size } from "./kit";
+import { expectNote, imageOf, type Size } from "./kit";
 import { push } from "./push";
 
 type Case = { page: Page; decoder: Page; kit: Locator; theme: string; locale: Loc };
@@ -23,7 +23,7 @@ export async function pushWithKey({ page, decoder, kit, theme, locale }: Case, s
   await focused();
   const release = await hold(page, campaignUrl);
   await page.keyboard.press(key);
-  await expect(note).toHaveText(texts[locale].ShareKit.making);
+  await expectNote(note, texts[locale].ShareKit.making);
   await focused();
   await Promise.all([page.waitForEvent("download"), release()]);
   await push(page, kit, size, locale, "Milo", key);

@@ -4,7 +4,7 @@ import { texts } from "../b19/login";
 import { test } from "../consoleErrors";
 import { campaignUrl, hold } from "./change";
 import { filesOf } from "./files";
-import { imageOf, openDemo } from "./kit";
+import { expectNote, imageOf, openDemo } from "./kit";
 import { push } from "./push";
 
 const t = texts.en.ShareKit;
@@ -17,7 +17,7 @@ test("once: more pushes during the wait give one file for each button", async ({
   const release = await hold(page, campaignUrl);
   const [square, vertical] = [imageOf(kit, "square", "en"), imageOf(kit, "vertical", "en")];
   await square.button.dblclick();
-  await expect(square.note).toHaveText(t.making);
+  await expectNote(square.note, t.making);
   await expect(square.button).toBeFocused();
   await page.keyboard.press("Enter");
   await page.keyboard.press("Space");

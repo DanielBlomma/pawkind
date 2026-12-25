@@ -5,7 +5,7 @@ import { faults } from "./change";
 import { factsOf } from "./facts";
 import { expectFile } from "./file";
 import { filesOf } from "./files";
-import { imageOf, milo, openDemo, sizes } from "./kit";
+import { expectNote, imageOf, milo, openDemo, sizes } from "./kit";
 import { push } from "./push";
 import { record } from "./record";
 
@@ -21,8 +21,7 @@ for (const [index, [what, url, answer]] of faults.entries()) {
     for (const size of sizes) {
       const { button, note } = imageOf(kit, size, locale);
       await button.click();
-      await expect(note).toHaveText(texts[locale].ShareKit.notMade);
-      await expect(note).toBeInViewport();
+      await expectNote(note, texts[locale].ShareKit.notMade);
       await expect(button).toBeEnabled();
     }
     expect(files).toEqual([]);
