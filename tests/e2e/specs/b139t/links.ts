@@ -4,10 +4,10 @@ import { kitOf, openKit, postsOf, type Loc } from "./kit";
 
 const social = /facebook|instagram|tiktok|fbcdn|fbsbx|cdninstagram|ttwstatic|byteoversea/i;
 
-/** Records the host of each request of the page, from now on. */
+/** Records the host of each request of the page, from now on. The host of a blob: URL (an image preview) is its origin. */
 export function hostsOf(page: Page) {
   const hosts = new Set<string>();
-  page.on("request", (request) => void hosts.add(new URL(request.url()).host));
+  page.on("request", (request) => void hosts.add(new URL(new URL(request.url()).origin).host));
   return hosts;
 }
 

@@ -25,5 +25,5 @@ test("a closed kit reads nothing; the open kit reads the Share kit of the campai
   // One Copy button for each post. The language heading describes it.
   const buttons = screen.getAllByRole("button", { name: "Copy the TikTok post" });
   expect(buttons.map(description)).toEqual(["In English", "In Bahasa Melayu"]);
-  expect(screen.getAllByRole("button")).toHaveLength(6);
+  expect(screen.getAllByRole("button", { name: /^Copy/ })).toHaveLength(6);
 });

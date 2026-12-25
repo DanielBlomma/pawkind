@@ -12,7 +12,7 @@ for (const locale of locales) {
     const parts = await postParts(posts(page));
     const names = ["Facebook", "Instagram", "TikTok"];
     expect(parts.map(({ network, lang }) => `${network} ${lang}`)).toEqual([...names.map((n) => `${n} en`), ...names.map((n) => `${n} ms`)]);
-    await expect(card(page).getByRole("heading", { level: 4 })).toHaveText([t.language.en, t.language.ms]);
+    await expect(card(page).getByRole("heading", { level: 4 })).toHaveText([t.images, t.language.en, t.language.ms]);
     await expect(card(page).locator(".share-kit-post > [role=status].share-kit-note")).toHaveCount(6);
     await expect(copyNotes(page)).toHaveText(Array(6).fill(""));
     for (const [index, part] of parts.entries()) {
