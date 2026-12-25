@@ -1,7 +1,8 @@
 import { expect, type Locator } from "@playwright/test";
 
 import { expectSeen } from "../b158t/seen";
-import { fill, texts, type Loc } from "../b75/shelter";
+import type { Loc } from "../b75/shelter";
+import { words } from "./words";
 
 /** What a visitor reads: the text in the page language, a translation from source, or the original in source. */
 export type Seen = { kind: "own" | "translated" | "original"; source: Loc; page: Loc };
@@ -13,17 +14,15 @@ export async function expectText(element: Locator, text: string, lang: Loc) {
   expect(await element.evaluate((el) => el.closest("[lang]")?.getAttribute("lang")), text).toBe(lang);
 }
 
-/** The note after the text: exact words, and a link to the original only for a translation. */
+/** The note after the text: the approved words, and a seen link to the original only for a translation. */
 export async function expectNote(note: Locator, { kind, source, page }: Seen, href: string) {
   if (kind === "own") return expect(note).toHaveCount(0);
-  const t = texts[page];
-  const language = t.Languages[source];
-  const link = note.getByRole("link");
-  const words = kind === "translated" ? `${t.Campaign.translated} ${t.Campaign.showOriginal}` : t.Campaign.originalOnly;
-  await expectText(note, fill(words, { language }), page);
-  await expect(link).toHaveCount(kind === "translated" ? 1 : 0);
-  if (kind === "original") return;
-  await expect(link).toHaveAccessibleName(fill(t.Campaign.showOriginal, { language }));
-  await expect(link).toHaveAttribute("href", href);
+  const { translated, link: label, originalOnly } = words[page];
+  const link = note.locator("a[href], [role=link]");
+  await expectText(note, kind === "translated" ? `${translated} ${label}` : originalOnly, page);
+  if (kind === "original") return expect(link).toHaveCount(0);
+  await expect(link).toHaveCount(1);
+  await expectSeen(link);
+  await expect(note.getByRole("link", { name: label, exact: true })).toHaveAttribute("href", href);
   await expect(link).toHaveAttribute("hreflang", source);
 }

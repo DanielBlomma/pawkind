@@ -2,7 +2,7 @@ import { expect } from "@playwright/test";
 
 import { pictures } from "../../b75t/proof";
 import { goodTexts, openTranslated, writeGood } from "../good";
-import { modelRequests } from "../stub";
+import { expectRequests } from "../requests";
 import { directions } from "../texts";
 import { cardOf, expectPage } from "../visitor";
 import { test } from "./fixture";
@@ -27,11 +27,7 @@ for (const [source, other] of directions) {
         await expectPage(visitor, shelter, original.about, original.cards, { kind: "own", source, page: source });
         await expect(hash ? visitor.locator("#team") : visitor.locator(".shelter-about")).toBeInViewport();
       }
-
-      // The translation and the meaning check of three texts. No part of a complete request has a name.
-      const requests = modelRequests();
-      expect(requests).toHaveLength(6);
-      expect(requests.join("\n")).not.toMatch(/Hope|Bunga|Harapan|Flower|Melur|Sofea|\bLim\b/i);
+      expectRequests(source);
     });
   });
 }
