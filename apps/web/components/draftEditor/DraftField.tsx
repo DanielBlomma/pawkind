@@ -4,6 +4,8 @@ import { useLocale, useTranslations } from "next-intl";
 import type { DraftFact } from "../../lib/campaignDraft";
 import { draftTextMax, type DraftPartName } from "../../lib/draftParts";
 import type { EditorCampaign } from "../../lib/ownCampaignMap";
+import { FieldHints } from "./FieldHints";
+import type { SaveStatus } from "./saveStatus";
 import { SourceFacts } from "./SourceFacts";
 
 interface Props {
@@ -14,11 +16,11 @@ interface Props {
   sources: DraftFact[];
   campaign: EditorCampaign;
   disabled?: boolean;
+  status: SaveStatus | null;
 }
 
-/** One part of the draft in a native textarea, with its source facts next to it. The id matches the error summary.
- * The spell check uses the language of the text: of an API campaign, else of the page (B-124). */
-export function DraftField({ name, value, onChange, error, sources, campaign, disabled }: Props) {
+/** One part of the draft in a native textarea, with its source facts. The spell check uses the language of the text (B-124). */
+export function DraftField({ name, value, onChange, error, sources, campaign, disabled, status }: Props) {
   const t = useTranslations("DraftEditor");
   const id = `nc-${name}`;
   const pageLocale = useLocale();
@@ -29,9 +31,7 @@ export function DraftField({ name, value, onChange, error, sources, campaign, di
         <label className="pk-label" htmlFor={id}>
           {t(`parts.${name}`)}
         </label>
-        <span id={`${id}-hint`} className="pk-hint">
-          {t("partHint", { max: draftTextMax })}
-        </span>
+        <FieldHints id={`${id}-hint`} status={status} />
         {error ? <FieldError id={`${id}-error`}>{error}</FieldError> : null}
         <textarea
           id={id}

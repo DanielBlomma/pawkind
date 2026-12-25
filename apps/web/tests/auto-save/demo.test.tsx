@@ -14,11 +14,11 @@ const typeIn = (label: string, value: string) => fireEvent.change(area(label), {
 
 for (const locale of ["en", "ms"] as const) {
   const t = messages[locale].DraftEditor;
-  const status = () => document.querySelector(".draft-save-status")?.textContent;
+  const status = () => document.querySelector(".draft-save-status:not(:empty)")?.textContent;
 
   test(`in ${locale}, the status is empty, then Saving, then Saved, and a new open shows the text`, async () => {
     const { id } = openEditor(locale);
-    expect(status()).toBe("");
+    expect(status()).toBeUndefined();
     typeIn(t.parts.story, "Bobby likes walks.");
     expect(status()).toBe(t.saveStatus.saving);
     await screen.findByText(t.saveStatus.saved, undefined, slow);

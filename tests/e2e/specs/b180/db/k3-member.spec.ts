@@ -20,7 +20,7 @@ for (const [locale, width] of [["en", 1280], ["ms", 390]] as const) {
     await main.getByRole("link", { name: t.NewCampaign.title }).click();
     await fillLuna(page, locale);
     const id = await editorId(page, locale);
-    await expect(saveStatus(page)).toBeEmpty();
+    await expect(saveStatus(page)).toHaveCount(0);
     const text = await savesAndReloads(page, locale);
     expect(stored(id).revisions.at(-1)?.[1].parts.story).toBe(text);
     await proof(page, `k3-member-${locale}`, [width]);

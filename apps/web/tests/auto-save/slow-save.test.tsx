@@ -21,7 +21,7 @@ test("the text of before, typed again during a slow save, is Saving and stays af
   fireEvent.change(area(t.parts.title), { target: { value: "Other" } });
   await waitFor(() => expect(save).toHaveBeenCalled(), slow);
   fireEvent.change(area(t.parts.title), { target: { value: "Bobby" } });
-  expect(document.querySelector(".draft-save-status")?.textContent).toBe(t.saveStatus.saving);
+  expect(document.querySelector(".draft-save-status:not(:empty)")?.textContent).toBe(t.saveStatus.saving);
   cleanup();
   // The slow save ends after the reload.
   localStorage.clear();

@@ -101,26 +101,19 @@
   }
 }
 
-/*
- * The status of the automatic save (B-180). It stays at the bottom of the screen while the form is there, so that the
- * shelter sees it next to each field. It has no box before the first change.
- */
-.draft-save-status {
-  position: sticky;
-  inset-block-end: var(--pk-space-2);
-  width: fit-content;
-  margin-block: 0 var(--pk-space-3);
+/* The hint of a field, and the status of the automatic save at the end of the same line (B-180). */
+.draft-hints {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  column-gap: var(--pk-space-3);
 }
 
-.draft-save-status:not(:empty) {
-  padding: var(--pk-space-1) var(--pk-space-3);
-  border: var(--pk-border-width) solid var(--pk-color-border);
-  border-radius: var(--pk-radius);
-  background: var(--pk-color-surface);
+.draft-save-status {
+  font-weight: 700;
 }
 
 .draft-save-status:is([data-status="failed"], [data-status="invalid"]) {
-  border-color: var(--pk-color-danger);
   color: var(--pk-color-danger);
 }
 
