@@ -30,7 +30,7 @@ test("after a rejection the item leaves the queue and the result shows as text",
   renderIn("en", <ReviewQueue initial={queue} />);
   write("Dental care for Gebu", " No vet ");
   await push("Dental care for Gebu", t.reject);
-  expect(decide.mock.calls).toEqual([["campaign", "gebu-dental-care", "reject", "No vet"]]);
+  expect(decide.mock.calls).toEqual([["campaign", "gebu-dental-care", "reject", "No vet", undefined]]);
   expect(screen.queryByRole("heading", { name: "Dental care for Gebu" })).toBeNull();
   const result = "You rejected the campaign Dental care for Gebu.";
   expect(screen.getAllByRole("status")[0].textContent).toContain(result);

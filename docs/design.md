@@ -93,6 +93,10 @@ The hero photo and the Chapter 01 photo of Discover are the AI-made photos of Da
 `apps/web/public/photos/` (`hero.jpg` and `story.jpg`). Each photo shows a visible Demo label, and the Chapter 01 photo
 has an alt text that says that it is a demo photo. No photo comes from the Kaggle data.
 
+The four demo shelters (B-75) use crops of the same two AI-made photos as their page photos
+(`apps/web/public/photos/shelters/{shelter id}.jpg`, 640 x 480 px, encoded again without metadata). No person
+is on them. The demo team persons are invented, have no photo and are marked Demo (#2111, #2127).
+
 ### Demo drawings
 
 The campaign cards, the campaign pages and the shelter dashboard show one local SVG drawing for each species

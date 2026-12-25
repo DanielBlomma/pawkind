@@ -16,7 +16,7 @@ beforeEach(() => sessionStorage.clear());
 afterEach(cleanup);
 
 const keys = ["previewIntro", "previewIntroWaiting", "previewIntroOnly"] as const;
-const own = (shelter_status: Review["shelter_status"]) => ownDashboard("h", { shelter_status, shelter_reason: null });
+const own = (shelter_status: Review["shelter_status"]) => ownDashboard("h", { shelter_status, shelter_reason: null, shelter_place: null });
 const cases: [string, Dashboard, (typeof keys)[number]][] = [
   ["a waiting shelter", own("waiting_for_review"), "previewIntroWaiting"],
   ["a rejected shelter", own("rejected"), "previewIntroOnly"],

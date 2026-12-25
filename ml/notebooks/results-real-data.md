@@ -156,3 +156,39 @@ The model file `adoption-ridge-1.0.0.weights.json` has the SHA-256
 `12b9611fc0fb3ec7271a63a86fb573739a74c93e331abe0cac387fb1348fc3e9`. It is not in git.
 `ml/models/adoption-manifest.json` records the version, the hash, the features, the high-wait
 class and the test metrics.
+
+## Notebook 06 (cat or dog model)
+
+Date of the run: 2026-12-23, at commit c44e301, in a Docker container with Python 3.12.16 and the
+locked dependencies. Notebook 06 ran with the README command and ended with exit 0 after 1330 s on
+4 CPU cores (most of the time is the embeddings of the photos). The data is the same as for
+notebook 04: the first photo of the 14652 animals with a photo. Some animals have the same photo
+(the same SHA-256). The notebook keeps one row for each photo, so 14578 rows from 5383 rescuers
+remain (7881 dogs and 6697 cats). The split is by `RescuerID` with the seed 2024, and the group
+check passed: each rescuer is in one set only.
+
+| Set        | Animals | Rescuers |
+| ---------- | ------: | -------: |
+| train      |   10205 |     3728 |
+| validation |    2187 |      843 |
+| test       |    2186 |      812 |
+
+The validation set selected alpha 316.2 (validation accuracy 0.9986), from 13 values from 0.01
+to 10000.
+
+Held-out test set (n = 2186), with a bootstrap 95 % interval (2000 samples of whole rescuers, seed
+2024):
+
+| Class |    n | Accuracy |
+| ----- | ---: | -------: |
+| dog   | 1277 |   0.9992 |
+| cat   |  909 |   0.9967 |
+| all   | 2186 |   0.9982 |
+
+The test accuracy is 0.9982, with the 95 % interval 0.9958 to 0.9996. Thus the model meets the
+goal of at least 0.95. The model gave 1 dog the class cat and 3 cats the class dog.
+
+The model file `species-logreg-1.0.0.weights.json` has the SHA-256
+`c5c2029c06a5e6e642a6bedb59a71a9f0e3a74e839997663a3f1631a0276e32e`. It is not in git.
+`ml/models/species-manifest.json` records the version, the hash, the pretrained model, the split
+and the test metrics.

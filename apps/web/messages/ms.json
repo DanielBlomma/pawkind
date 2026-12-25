@@ -99,7 +99,19 @@
     "kuala-lumpur": "Kuala Lumpur",
     "selangor": "Selangor",
     "penang": "Pulau Pinang",
-    "johor": "Johor"
+    "johor": "Johor",
+    "kedah": "Kedah",
+    "kelantan": "Kelantan",
+    "melaka": "Melaka",
+    "negeri-sembilan": "Negeri Sembilan",
+    "pahang": "Pahang",
+    "perak": "Perak",
+    "perlis": "Perlis",
+    "sabah": "Sabah",
+    "sarawak": "Sarawak",
+    "terengganu": "Terengganu",
+    "labuan": "Labuan",
+    "putrajaya": "Putrajaya"
   },
   "Causes": {
     "medical": "Rawatan perubatan",
@@ -110,6 +122,7 @@
   "Campaign": {
     "demoLabel": "Demo",
     "imageAlt": "{species, select, cat {Lukisan demo seekor kucing, bukan foto {animal}} dog {Lukisan demo seekor anjing, bukan foto {animal}} other {Lukisan demo, bukan foto {animal}}}",
+    "photoAlt": "Foto {animal} daripada pusat perlindungan",
     "progress": "{raised} terkumpul daripada {target} ({percent})",
     "donate": "Derma kepada {animal}",
     "purposeTitle": "Untuk apa wang ini digunakan",
@@ -127,7 +140,10 @@
     "updatePhotoAlt": "Foto daripada pusat perlindungan",
     "loadErrorTitle": "Maaf, kami tidak dapat menunjukkan kempen ini sekarang",
     "loadErrorText": "Cuba lagi dalam beberapa minit.",
-    "tryAgain": "Cuba lagi"
+    "tryAgain": "Cuba lagi",
+    "translated": "Diterjemah secara automatik daripada {language}.",
+    "showOriginal": "Baca teks asal dalam {language}",
+    "originalOnly": "Teks ini dalam {language}, bahasa asalnya. Terjemahan automatik tidak tersedia."
   },
   "Donate": {
     "title": "Derma kepada {animal}",
@@ -231,6 +247,7 @@
     "confirming": "Sedang mengesahkan…",
     "confirmError": "Kami tidak dapat mengesahkan tajaan ini kerana pelayar ini tidak membenarkan demo menyimpannya. Cuba lagi.",
     "apiRejected": "Kami tidak dapat merekodkan tajaan ini. Tiada wang berpindah. Kembali ke kempen dan cuba lagi.",
+    "apiTooMany": "Terlalu banyak tajaan dalam masa yang singkat. Tiada wang berpindah. Tunggu, dan cuba lagi kemudian.",
     "apiUnavailable": "Kami tidak dapat menghubungi pelayan demo sekarang. Tiada wang berpindah. Cuba lagi, atau kembali ke kempen.",
     "confirmationPageTitle": "Tajaan simulasi",
     "confirmationTitle": "Terima kasih atas tajaan anda",
@@ -293,7 +310,8 @@
     "rejected": "Status: Ditolak",
     "rejectedText": "Pasukan PawKind telah menolak pusat perlindungan anda. Anda tidak boleh menerbitkan kempen.",
     "rejectedReason": "Sebab: {reason}",
-    "campaignsError": "Maaf, kami tidak dapat menunjukkan kempen anda sekarang."
+    "campaignsError": "Maaf, kami tidak dapat menunjukkan kempen anda sekarang.",
+    "editPage": "Sunting halaman awam anda"
   },
   "NewCampaign": {
     "title": "Kempen baharu",
@@ -307,6 +325,8 @@
     "selectedFile": "Kami simpan fail anda: {name}. Pilih fail hanya untuk menukarnya.",
     "animalNameLabel": "Nama haiwan",
     "speciesLegend": "Jenis haiwan",
+    "speciesSuggested": "Dicadangkan daripada foto, tukar jika salah",
+    "speciesSuggestedAnnounce": "Jenis haiwan: {species}. Dicadangkan daripada foto, tukar jika salah.",
     "species": {
       "cat": "Kucing",
       "dog": "Anjing",
@@ -360,6 +380,7 @@
   "DraftEditor": {
     "editTitle": "Sunting draf",
     "editIntro": "Kami menulis draf ini daripada fakta anda. Semak setiap bahagian dan ubahnya. Tiada apa-apa yang awam sebelum anda meluluskannya.",
+    "editIntroOwn": "Kami menulis draf ini daripada fakta anda. Semak setiap bahagian dan ubahnya. Tiada apa-apa yang awam sebelum moderator PawKind meluluskannya.",
     "suggestion": "Cadangan",
     "textTitle": "Teks kempen",
     "parts": {
@@ -384,9 +405,9 @@
     "tipsTitle": "Petua foto",
     "tipsIntro": "Petua sahaja. Anda boleh menerbitkan dengan foto yang anda ada.",
     "tips": {
-      "light": "Ambil foto pada waktu siang, tanpa denyar.",
-      "eyes": "Pegang kamera pada paras mata haiwan.",
-      "background": "Gunakan latar belakang yang ringkas, supaya haiwan mudah dilihat."
+      "light": "Gunakan cahaya siang, dengan cahaya di belakang anda. Matikan denyar.",
+      "face": "Dekati haiwan pada paras matanya, tanpa jeriji sangkar di hadapan. Tunjukkan seluruh mukanya.",
+      "still": "Tunggu sehingga haiwan tenang. Pegang telefon dengan stabil, supaya foto tidak kabur."
     },
     "preview": "Pratonton",
     "previewTitle": "Pratonton kempen",
@@ -403,7 +424,15 @@
     "notFoundText": "Demo menyimpan kempen baharu hanya dalam tab pelayar ini.",
     "editLink": "Sunting draf",
     "previewLink": "Lihat pratonton",
-    "backToDashboard": "Kembali ke papan pemuka"
+    "backToDashboard": "Kembali ke papan pemuka",
+    "send": "Hantar kepada moderator",
+    "previewIntroSend": "Beginilah halaman kempen menunjukkan teks anda. Semak teks itu. Kemudian hantar kepada moderator. Penderma melihat kempen hanya selepas moderator meluluskannya.",
+    "languageHint": "Tulis teks dalam {language}. Selepas anda menghantar kempen, PawKind menterjemahkannya ke {other} secara automatik.",
+    "placeLabel": "Tempat pusat perlindungan anda",
+    "placeHint": "Pilih negeri atau wilayah persekutuan. Anda memilihnya sekali sahaja untuk semua kempen anda.",
+    "placeEmpty": "Pilih tempat",
+    "photoHint": "Kempen anda belum ada foto. Tambah satu foto haiwan itu, contohnya fail JPG atau PNG.",
+    "photoUploadError": "Kami tidak dapat menyimpan foto anda. Pilih foto itu sekali lagi."
   },
   "AiDraft": {
     "waiting": {
@@ -452,7 +481,7 @@
     "storyTitle": "Satu keperluan. Seekor haiwan. <br></br>Satu kisah yang anda boleh ikuti.",
     "storyText": "Setiap kempen berlaku babak demi babak. Pusat perlindungan menghantar setiap berita, dan pemberian anda menggerakkan kisah ke hadapan.",
     "storyPhotoAlt": "Foto demo: seekor anak kucing belang dan seekor anjing yang tersenyum, pipi ke pipi.",
-    "howChapter": "Bab 03 — Cara ia berfungsi",
+    "howChapter": "Bab 04 — Cara ia berfungsi",
     "howTitle": "Tiga babak dari keperluan hingga pengakhiran gembira.",
     "step1Title": "Pusat perlindungan menunjukkan keperluan",
     "step1Text": "Pusat perlindungan memberitahu keperluan seekor haiwan dan kosnya.",
@@ -498,6 +527,29 @@
     "sheltersTitle": "Ceritakan kisah setiap haiwan dalam beberapa minit.",
     "sponsorsLabel": "Untuk penaja",
     "sponsorsTitle": "Biayai seluruh bab, bukan hanya babak."
+  },
+  "DiscoverMap": {
+    "chapter": "Bab 03 — Di lokasi",
+    "title": "{count, plural, =0 {Belum ada pusat perlindungan.} =1 {Satu pusat perlindungan.} =2 {Dua pusat perlindungan.} =3 {Tiga pusat perlindungan.} =4 {Empat pusat perlindungan.} =5 {Lima pusat perlindungan.} =6 {Enam pusat perlindungan.} =7 {Tujuh pusat perlindungan.} =8 {Lapan pusat perlindungan.} =9 {Sembilan pusat perlindungan.} other {# pusat perlindungan.}}",
+    "titleEnd": "Satu semenanjung.",
+    "titleNone": "Pusat perlindungan kami.",
+    "text": "Dari Pulau Pinang ke Johor Bahru — pilih pusat perlindungan pada peta untuk melihat haiwan yang menunggu di sana.",
+    "area": "Semenanjung Malaysia",
+    "range": "1°U — 7°U · 99°T — 105°T",
+    "label": "Peta Semenanjung Malaysia dengan {count} lokasi pusat perlindungan. Senarai di sebelah peta mempunyai setiap pusat perlindungan.",
+    "thailand": "Thailand",
+    "singapore": "Singapura",
+    "strait": "Selat Melaka",
+    "sea": "Laut China Selatan",
+    "dot": "{name}, {place}",
+    "coords": "{lat}°U {lon}°T",
+    "campaigns": "{count} kempen",
+    "showing": "Kini dipaparkan · {place}",
+    "showingNoPlace": "Kini dipaparkan",
+    "none": "Tiada kempen dibuka sekarang.",
+    "amount": "{raised} dikumpul daripada {target}",
+    "visit": "Lawati halaman pusat perlindungan →",
+    "error": "Maaf, kami tidak dapat menunjukkan pusat perlindungan sekarang."
   },
   "Login": {
     "title": "Log masuk",
@@ -596,7 +648,9 @@
       "incomplete": "Kempen ini tidak lengkap, jadi anda tidak boleh meluluskannya. Anda boleh menolaknya dengan sebab.",
       "notFound": "Kami tidak dapat mencari item ini. Muatkan halaman semula.",
       "denied": "Log masuk anda telah tamat. Log masuk semula sebagai moderator.",
-      "unavailable": "Kami tidak dapat menghubungi pelayan sekarang. Cuba lagi kemudian."
+      "unavailable": "Kami tidak dapat menghubungi pelayan sekarang. Cuba lagi kemudian.",
+      "cause": "Pilih jenis bantuan, kemudian luluskan kempen.",
+      "translating": "Terjemahan automatik masih berjalan. Muat semula senarai, kemudian luluskan kempen."
     },
     "done": {
       "shelter": {
@@ -647,7 +701,23 @@
       "events": "Bilangan peristiwa",
       "reason": "Sebab",
       "at": "{date}, {time} (waktu Malaysia)"
-    }
+    },
+    "causeHint": "Pilih jenis bantuan kempen sebelum anda meluluskannya.",
+    "causeEmpty": "Pilih jenis bantuan",
+    "translationTitle": "Terjemahan automatik",
+    "translation": {
+      "pending": "PawKind sedang menterjemah teks ke {language}. Anda boleh meluluskan kempen apabila terjemahan siap atau gagal.",
+      "ready": "Teks pusat perlindungan dalam {original}, di sebelah terjemahan automatik ke {language}. Pastikan terjemahan tidak menambah fakta.",
+      "failed": "Terjemahan automatik ke {language} gagal. Penderma melihat teks asal dalam {original}, dengan satu nota."
+    },
+    "reload": "Muat semula senarai",
+    "texts": {
+      "name": "Tajuk",
+      "purpose": "Tujuan penjagaan",
+      "story": "Kisah"
+    },
+    "original": "Asal ({original})",
+    "translated": "Terjemahan ({language})"
   },
   "ModerationDemo": {
     "intro": "Ini ialah demo barisan semakan. Luluskan atau tolak item demo untuk melihat cara PawKind menyemak pusat perlindungan dan kempen baharu. Keputusan anda kekal dalam tab pelayar ini sahaja dan tidak mengubah data sebenar. Muat semula halaman untuk memulakan demo semula.",
@@ -685,7 +755,13 @@
     "stale": "Versi kempen ini yang lebih baharu wujud. Pratonton kini menunjukkan versi terbaharu. Semaknya, kemudian luluskan dan terbitkannya.",
     "tooMany": "Terlalu banyak perubahan dalam masa yang singkat, jadi kami tidak dapat menyimpan perubahan anda. Teks anda masih di sini. Tunggu, dan cuba lagi kemudian.",
     "loadError": "Maaf, kami tidak dapat menunjukkan kempen ini sekarang.",
-    "notFoundText": "Pusat perlindungan anda tiada kempen dengan alamat ini."
+    "notFoundText": "Pusat perlindungan anda tiada kempen dengan alamat ini.",
+    "incomplete": "Kempen belum boleh dihantar kepada moderator. Kempen kekal sebagai draf. Tambah bahagian ini:",
+    "missing": {
+      "story": "Kisah haiwan itu: kembali untuk menyunting dan tulis kisahnya.",
+      "place": "Tempat pusat perlindungan anda: pilih di bawah.",
+      "photo": "Foto haiwan itu: tambah di bawah."
+    }
   },
   "Provenance": {
     "title": "Sejarah AI dan kelulusan",
@@ -768,5 +844,82 @@
     "followLoadError": "Kami tidak dapat menunjukkan sama ada anda mengikuti haiwan ini sekarang.",
     "followingText": "Anda mengikuti {animal}. Lihat berita dalam Haiwan saya.",
     "date": "{date} (waktu Malaysia)"
+  },
+  "ShelterPage": {
+    "loadErrorTitle": "Halaman pusat perlindungan",
+    "back": "Semua pusat perlindungan pada peta",
+    "eyebrow": "Pusat perlindungan · {place}",
+    "eyebrowNoPlace": "Pusat perlindungan",
+    "photoAlt": "Foto {name}",
+    "demoLabel": "Demo",
+    "seeCampaigns": "Lihat kempen terbuka",
+    "openCampaigns": "Kempen terbuka",
+    "raisedSoFar": "Terkumpul setakat ini",
+    "raisedOf": "{raised} <muted>/ {target, number}</muted>",
+    "onThisPage": "Dalam halaman ini",
+    "campaignsLink": "Kempen",
+    "teamLink": "Pasukan",
+    "nowShowing": "Kini di {name}",
+    "noCampaigns": "{name} tiada kempen terbuka sekarang.",
+    "teamEyebrow": "Di sebalik tabir",
+    "teamTitle": "Orang yang menjaga mereka",
+    "noTeam": "Pasukan belum ada di halaman ini."
+  },
+  "ShelterEdit": {
+    "bar": "Mod sunting · {name}",
+    "barHelp": "Taip pada teks atau pilih foto untuk mengubahnya. Pelawat melihat halaman tanpa garis putus-putus.",
+    "demoNote": "Demo: perubahan anda kekal dalam tab pelayar ini sahaja. Ia tidak mengubah halaman awam.",
+    "viewAsVisitor": "Lihat sebagai pelawat",
+    "backToDashboard": "Kembali ke papan pemuka",
+    "about": "Tentang pusat perlindungan",
+    "aboutPlaceholder": "Apa yang pusat perlindungan lakukan dan siapa yang dibantu",
+    "limit": "Sehingga {max, number} aksara.",
+    "place": "Tempat",
+    "noPlace": "Tiada tempat dipilih",
+    "shelterPhoto": "Tukar foto pusat perlindungan",
+    "uploadPhoto": "Muat naik foto",
+    "changePhoto": "Tukar foto",
+    "role": "Peranan",
+    "name": "Nama",
+    "text": "Teks pendek",
+    "textPlaceholder": "Beberapa perkataan tentang tugas mereka…",
+    "consent": "Orang ini bersetuju untuk ditunjukkan di halaman",
+    "hidden": "Tersembunyi daripada pelawat sehingga orang ini bersetuju.",
+    "remove": "Buang {name}",
+    "removeUnnamed": "Buang orang ini",
+    "add": "Tambah",
+    "addHelp": "Orang baharu dalam pasukan",
+    "saving": "Menyimpan…",
+    "saved": "Disimpan.",
+    "needName": "Beri nama dan peranan untuk menyimpan orang ini.",
+    "refused": "Perubahan tidak disimpan: teks tidak sah.",
+    "photoRefused": "Foto tidak disimpan. Gunakan foto JPEG, PNG atau WebP sehingga 5 MB.",
+    "forbidden": "Perubahan tidak disimpan. Log masuk semula sebagai ahli pusat perlindungan ini.",
+    "tooMany": "Terlalu banyak perubahan dalam masa singkat. Tunggu sebentar, kemudian cuba lagi.",
+    "unavailable": "Perubahan tidak disimpan kerana PawKind tidak menjawab. Cuba lagi.",
+    "personLimits": "Nama dan peranan: sehingga 80 aksara setiap satu. Teks pendek: sehingga 300 aksara."
+  },
+  "ShareKit": {
+    "title": "Kit kongsi: hantaran untuk media sosial",
+    "intro": "Salin satu hantaran dan tampalkannya di Facebook, Instagram atau TikTok.",
+    "wait": "Kami sedang menyediakan hantaran. Ini mengambil masa beberapa saat.",
+    "error": "Maaf, kami tidak dapat menunjukkan hantaran sekarang.",
+    "tryAgain": "Cuba lagi",
+    "language": {
+      "en": "Dalam bahasa Inggeris",
+      "ms": "Dalam Bahasa Melayu"
+    },
+    "languageName": {
+      "en": "bahasa Inggeris",
+      "ms": "Bahasa Melayu"
+    },
+    "network": {
+      "facebook": "Facebook",
+      "instagram": "Instagram",
+      "tiktok": "TikTok"
+    },
+    "copy": "Salin hantaran {network}",
+    "copied": "Hantaran {network} dalam {language} disalin.",
+    "blocked": "Pelayar anda tidak membenarkan salinan. Hantaran {network} dalam {language} kini dipilih. Salin dengan menu atau papan kekunci."
   }
 }

@@ -24,3 +24,12 @@ export async function shelterOf(cookie: string): Promise<string> {
 
 export const campaignPath = (shelter: string, id = "", end = "") =>
   `/shelters/${shelter}/campaigns${id ? `/${id}` : ""}${end}`;
+
+/** The shelter id of the session, after it sets the place (B-66): a campaign goes to the moderator only with it. */
+export async function placedShelterOf(cookie: string, place = "sabah"): Promise<string> {
+  const shelter = await shelterOf(cookie);
+  const init = { method: "PUT", headers: { "Content-Type": "application/json", Cookie: cookie }, body: JSON.stringify({ place }) };
+  const response = await fetch(`${apiURL}/shelters/${shelter}/place`, init);
+  if (!response.ok) throw new Error(`The place was not set: ${response.status}`);
+  return shelter;
+}

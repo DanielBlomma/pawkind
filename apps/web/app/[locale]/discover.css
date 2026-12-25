@@ -3,6 +3,9 @@
 @import "./discoverScenes.css";
 @import "./discoverList.css";
 @import "./discoverCards.css";
+@import "./discoverMap.css";
+@import "./discoverMapDots.css";
+@import "./discoverMapList.css";
 @import "./discoverHow.css";
 
 /* Discover (#2776): full-width sections, ported from Daniel's artifact (docs/design/artifact). */

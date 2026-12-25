@@ -13,7 +13,7 @@ def template_id(text: str) -> str | None:
     """The selected template, or None when the reply is not valid."""
     try:
         reply = json.loads(text)
-    except ValueError:
+    except (ValueError, RecursionError):  # RecursionError: the JSON is too deep.
         return None
     if not isinstance(reply, dict) or set(reply) != {"template"}:
         return None

@@ -6,18 +6,20 @@ synthetic numbers only.
 
 import hashlib
 import json
+import os
+import tempfile
 import urllib.request
 from collections.abc import Sequence
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from PIL import Image
 from sklearn.linear_model import Ridge
 from sklearn.pipeline import Pipeline, make_pipeline
 from sklearn.preprocessing import StandardScaler
 
 from baselines import SEED, scores
+from species_predict import cls_embedding, pixels
 
 MODEL_VERSION = "1.0.0"
 MODEL_FILE = f"photo-ridge-{MODEL_VERSION}.weights.json"
@@ -32,9 +34,6 @@ PRETRAINED = {
 }
 ALPHAS = np.logspace(-2, 5, 15)
 BOOTSTRAP_SAMPLES = 2000
-RESIZE, CROP = 256, 224  # As preprocessor_config.json of the ONNX repo.
-MEAN = np.array([0.485, 0.456, 0.406], dtype=np.float32)
-STD = np.array([0.229, 0.224, 0.225], dtype=np.float32)
 
 
 def sha256_of(path: Path) -> str:
@@ -47,28 +46,20 @@ def ensure_pretrained(folder: Path) -> Path:
     if path.exists() and sha256_of(path) == PRETRAINED["sha256"]:
         return path
     path.parent.mkdir(parents=True, exist_ok=True)
-    partial = path.with_suffix(".partial")
-    repo, revision, name = PRETRAINED["onnx_repo"], PRETRAINED["revision"], PRETRAINED["onnx_file"]
-    urllib.request.urlretrieve(f"https://huggingface.co/{repo}/resolve/{revision}/{name}", partial)
-    if sha256_of(partial) != PRETRAINED["sha256"]:
-        partial.unlink()
-        raise ValueError("The downloaded ONNX file does not have the pinned SHA-256")
-    partial.replace(path)
+    # Each call has its own temporary file in the same folder, so the replace stays atomic.
+    descriptor, name = tempfile.mkstemp(dir=path.parent, prefix="dinov2-small.", suffix=".partial")
+    os.close(descriptor)
+    partial = Path(name)
+    repo, revision, file = PRETRAINED["onnx_repo"], PRETRAINED["revision"], PRETRAINED["onnx_file"]
+    url = f"https://huggingface.co/{repo}/resolve/{revision}/{file}"
+    try:
+        urllib.request.urlretrieve(url, partial)
+        if sha256_of(partial) != PRETRAINED["sha256"]:
+            raise ValueError("The downloaded ONNX file does not have the pinned SHA-256")
+        partial.replace(path)
+    finally:
+        partial.unlink(missing_ok=True)  # After the replace, the file is not there.
     return path
-
-
-def pixels(path: Path) -> np.ndarray:
-    """RGB, shortest edge 256 (bicubic), center crop 224, scale to 0..1, ImageNet mean and std."""
-    with Image.open(path) as image:
-        image = image.convert("RGB")
-    width, height = image.size
-    long = int(RESIZE * max(width, height) / min(width, height))  # int, as transformers does.
-    size = (RESIZE, long) if width <= height else (long, RESIZE)
-    image = image.resize(size, Image.Resampling.BICUBIC)
-    left, top = (image.width - CROP) // 2, (image.height - CROP) // 2
-    image = image.crop((left, top, left + CROP, top + CROP))
-    x = np.asarray(image, dtype=np.float32) / 255
-    return ((x - MEAN) / STD).transpose(2, 0, 1)
 
 
 def embed(paths: Sequence[Path], model_path: Path, batch: int = 32) -> np.ndarray:
@@ -80,8 +71,8 @@ def embed(paths: Sequence[Path], model_path: Path, batch: int = 32) -> np.ndarra
     rows = []
     for start in range(0, len(paths), batch):
         x = np.stack([pixels(path) for path in paths[start : start + batch]])
-        rows.append(session.run(None, {"pixel_values": x})[0][:, 0].copy())
-    return np.concatenate(rows).astype(np.float64)  # scikit-learn and the file agree in float64.
+        rows.append(cls_embedding(session, x))
+    return np.concatenate(rows)  # float64: scikit-learn and the file agree in float64.
 
 
 def photo_model(alpha: float) -> Pipeline:
@@ -229,6 +220,8 @@ def load_model(path: Path) -> dict:
     if actual != manifest["sha256"]:
         raise ModelFileError(f"{path}: expected SHA-256 {manifest['sha256']}, actual {actual}")
     weights = json.loads(path.read_text(encoding="utf-8"))
+    if weights.get("version") is None:
+        raise ModelFileError(f"{path}: the weights have no version")
     if weights.get("version") != manifest["version"]:
         expected, found = manifest["version"], weights.get("version")
         raise ModelFileError(f"{path}: expected version {expected}, actual {found}")

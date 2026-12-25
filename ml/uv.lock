@@ -807,7 +807,7 @@ requires-dist = [
     { name = "onnxruntime", specifier = ">=1.32" },
     { name = "pandas", specifier = ">=3" },
     { name = "pillow", specifier = ">=13" },
-    { name = "scikit-learn", specifier = ">=1.8" },
+    { name = "scikit-learn", specifier = ">=1.10" },
     { name = "six", specifier = ">=1.17" },
 ]
 

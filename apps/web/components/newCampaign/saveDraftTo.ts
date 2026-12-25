@@ -4,6 +4,7 @@ import { saveNewCampaign, type NewCampaign } from "../../lib/newCampaignStore";
 import type { OwnError, OwnResult } from "../../lib/ownCampaign";
 import { createOwnCampaign } from "../../lib/ownCampaignActions";
 import { ownFacts } from "../../lib/ownCampaignMap";
+import { uploadOwnPhoto } from "../../lib/ownPhoto";
 
 export type Draft = Omit<NewCampaign, "id">;
 /** "storage": the browser tab does not keep the draft. The other errors come from the API. */
@@ -19,10 +20,15 @@ export function keepInTab(draft: Draft, dashboard: Dashboard): { href: string } 
   }
 }
 
-/** An approved own shelter saves the draft in the API (B-22), then its editor opens. */
+/**
+ * An approved own shelter saves the draft in the API (B-22) and uploads its photo (B-66), then its editor opens. When
+ * the upload fails, the editor shows the photo field, because the campaign has no photo.
+ */
 export async function saveInApi(draft: Draft, dashboard: Dashboard, locale: Locale) {
   const facts = ownFacts(draft);
   // A server action rejects when the browser cannot reach the web server.
   const result: OwnResult = await createOwnCampaign(dashboard.shelterId, locale, facts, undefined, draft.photoSha256).catch(() => ({ error: "unavailable" }));
-  return "error" in result ? { error: result.error } : { href: `/shelters/drafts/${result.campaign.id}${dashboard.query}` };
+  if ("error" in result) return { error: result.error };
+  await uploadOwnPhoto(dashboard.shelterId, result.campaign.id, draft.photo);
+  return { href: `/shelters/drafts/${result.campaign.id}${dashboard.query}` };
 }

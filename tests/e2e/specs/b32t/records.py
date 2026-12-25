@@ -16,6 +16,9 @@ engine = create_engine(os.environ["DATABASE_URL"], hide_parameters=True)
 data = json.load(sys.stdin)
 CAMPAIGN = "(SELECT id FROM campaigns WHERE slug = :slug)"
 JOB = f"idempotency_key = 'campaign_draft:' || {CAMPAIGN}"
+# B-66: the send also starts a translation job.
+KEYS = f"'campaign_draft:' || {CAMPAIGN}, 'campaign_translation:' || {CAMPAIGN}"
+JOBS = f"idempotency_key IN ({KEYS})"
 
 
 def run(sql: str) -> int:
@@ -51,10 +54,11 @@ def drop() -> None:
     for sql in (
         f"DELETE FROM decision_reasons WHERE audit_event_id IN ({events})",
         f"DELETE FROM audit_events WHERE target_id IN ({targets})",
-        f"DELETE FROM workflow_runs WHERE {JOB}",
+        f"DELETE FROM workflow_runs WHERE {JOBS}",
     ):
         run(sql)
-    for table in ("progress_updates", "campaign_reports", "evidence", "campaign_revisions"):
+    tables = ("progress_updates", "campaign_reports", "evidence", "media_assets", "campaign_revisions")
+    for table in tables:
         run(f"DELETE FROM {table} WHERE campaign_id = {CAMPAIGN}")
     with engine.begin() as connection:
         sql = "DELETE FROM campaigns WHERE slug = :slug RETURNING animal_id"

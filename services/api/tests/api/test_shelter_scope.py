@@ -16,7 +16,12 @@ def things(shelter: ShelterScope) -> str:
     return shelter
 
 
-NO_SHELTER = {"shelter_name": None, "shelter_status": None, "shelter_reason": None}
+NO_SHELTER = {
+    "shelter_name": None,
+    "shelter_place": None,
+    "shelter_status": None,
+    "shelter_reason": None,
+}
 MEMBER_A = Me(
     email="a@a.example", role="shelter_member", shelter_id="selangor-stray-care", **NO_SHELTER
 )

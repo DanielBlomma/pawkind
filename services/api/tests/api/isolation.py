@@ -15,8 +15,10 @@ from starlette.routing import Mount
 
 from app.auth.scope import DEMO_SHELTER, shelter_scope
 from tests.api.isolation_campaigns import CAMPAIGN_CHECKS
+from tests.api.isolation_pages import PAGE_CHECKS
 from tests.api.isolation_photos import PHOTO_CHECKS
 from tests.api.isolation_provenance import provenance_check
+from tests.api.isolation_share_kit import share_kit_check
 from tests.api.isolation_updates import updates_check
 from tests.api.login import client_of
 from tests.api.signup import new_shelter
@@ -83,11 +85,27 @@ def publish_check(client: TestClient, engine: Engine) -> None:
                 assert response.json() == {"detail": "No access to this shelter"}
 
 
+def place_check(client: TestClient, engine: Engine) -> None:
+    """A member sets only the place of its own shelter (B-66). The demo shelter is not open."""
+    for member_of in SHELTERS:
+        member = client_of(client, engine, member_of)
+        for shelter in SHELTERS:
+            response = member.put(f"/shelters/{shelter}/place", json={"place": "perak"})
+            if shelter == member_of:
+                assert response.status_code == 200, (member_of, shelter)
+            else:
+                expected = (403, {"detail": "No access to this shelter"})
+                assert (response.status_code, response.json()) == expected, (member_of, shelter)
+
+
 ISOLATION_CHECKS: dict[str, Check] = {
     "GET /shelters/{shelter_id}/campaigns/{campaign_id}/donations": donations_check,
     "POST /shelters/{shelter_id}/publish": publish_check,
+    "PUT /shelters/{shelter_id}/place": place_check,
     **CAMPAIGN_CHECKS,
     **PHOTO_CHECKS,
+    **PAGE_CHECKS,
     "POST /shelters/{shelter_id}/campaigns/{campaign_id}/updates": updates_check,
     "GET /shelters/{shelter_id}/campaigns/{campaign_id}/provenance": provenance_check,
+    "GET /shelters/{shelter_id}/campaigns/{campaign_id}/share-kit": share_kit_check,
 }

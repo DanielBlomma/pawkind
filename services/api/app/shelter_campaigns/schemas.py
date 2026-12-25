@@ -4,7 +4,14 @@ from datetime import date, datetime
 from decimal import Decimal
 from typing import Annotated, Literal
 
-from pydantic import AfterValidator, BeforeValidator, Field, PlainSerializer, StringConstraints
+from pydantic import (
+    AfterValidator,
+    BaseModel,
+    BeforeValidator,
+    Field,
+    PlainSerializer,
+    StringConstraints,
+)
 
 from app.campaigns.schemas import Locale, Strict
 
@@ -64,6 +71,17 @@ class StoredFacts(Strict):
     evidence: EvidenceIn
 
 
+class ShareFacts(Strict):
+    """The facts of a Share kit (B-139): only the facts of its templates, never the evidence."""
+
+    animal_name: Annotated[str, _text(1, 100), NoNul]
+    species: StoredSpecies
+    care_need: Annotated[str, _text(1, 300), NoNul]
+    target: Annotated[Decimal, PlainSerializer(float, return_type=float)] = Field(
+        ge=TARGET_MIN, le=TARGET_MAX, decimal_places=2
+    )
+
+
 class Facts(StoredFacts):
     """The facts of a new campaign: the same rules, but only a cat or a dog."""
 
@@ -98,6 +116,28 @@ class PublishIn(Strict):
     """The number of the revision that the member approved in the preview."""
 
     revision: int = Field(ge=1)
+
+
+Needed = Literal["story", "place", "photo"]
+
+
+class IncompleteOut(Strict):
+    """The refusal of a send: each part that the campaign needs before the review (B-66)."""
+
+    detail: Literal["Campaign incomplete"]
+    missing: list[Needed]
+
+
+class FieldError(BaseModel):
+    """One error of a request body that is not valid, as FastAPI gives it."""
+
+    loc: list[str | int]
+    msg: str
+    type: str
+
+
+class InvalidOut(BaseModel):
+    detail: list[FieldError]
 
 
 class RevisionOut(Strict):

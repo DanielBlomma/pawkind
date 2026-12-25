@@ -1,8 +1,9 @@
 # ML models
 
 The photo coaching model of notebook 03 (`ml/notebooks/03-model.ipynb`), the adoption-wait
-model of notebook 04 (`ml/notebooks/04-adoption.ipynb`) and the bot model of notebook 05
-(`ml/notebooks/05-bots.ipynb`).
+model of notebook 04 (`ml/notebooks/04-adoption.ipynb`), the bot model of notebook 05
+(`ml/notebooks/05-bots.ipynb`) and the cat or dog model of notebook 06
+(`ml/notebooks/06-species.ipynb`).
 
 | File                                 | In git | Content                                                 |
 | ------------------------------------ | ------ | ------------------------------------------------------- |
@@ -55,3 +56,69 @@ Notebook 05 writes both files. The model file is in git, because all its trainin
 synthetic. A reader of the model file must check that its SHA-256 is the `sha256` value of the
 manifest before it uses the file (`load_model` in `ml/notebooks/bot_predict.py`). The model only
 flags a session for the moderator. It never blocks, deletes or changes a donation.
+
+## The cat or dog model
+
+| File                                    | In git | Content                                                    |
+| --------------------------------------- | ------ | ---------------------------------------------------------- |
+| `species-manifest.json`                 | yes    | Version, SHA-256, pretrained model, split and test metrics |
+| `species-logreg-<version>.weights.json` | no     | The scaler and the logistic regression, as JSON            |
+
+Notebook 06 writes both files, with the same rules as the adoption model: the model file is in
+`.gitignore`, because it is trained on the competition data (`ml/notebooks/README.md`, "The
+adoption data"). The model gives the probability of cat from the DINOv2 small embedding of a
+photo (`cat_probability` in `ml/notebooks/species_model.py`). The SHA-256 in the manifest
+identifies the file of the run that gave the metrics. `meets_goal` in the manifest tells if the
+test accuracy is at least `goal_accuracy` (0.95).
+
+The API suggests cat or dog for a photo with this model (`services/api/app/species`). It needs two
+files that are not in git and not in the API image: the weights file of the manifest and the
+pretrained DINOv2 small ONNX file (`pretrained` in the manifest; notebook 06 downloads it to
+`ml/data/pretrained/dinov2-small.onnx`). It also needs the gate file (`gate.file` in the manifest,
+in git, see below), next to the manifest. When the API starts, it reads the manifest, checks the
+SHA-256 of the weights file against `sha256`, of the ONNX file against `pretrained.sha256` and of
+the gate file against `gate.sha256`. It checks the `version` of the weights file, and the values,
+the `version` and the `threshold` of the gate file. It uses the model only when all agree. Else it
+logs one message and suggests no type. A photo that the API cannot read also gives no suggestion.
+The API has a copy of `ml/notebooks/species_predict.py` (the resize, the crop, the normalization,
+the embedding and `cat_probability`); an API test keeps the two files the same.
+
+A deploy gives the two files to the API with three settings:
+
+| Setting                 | Default                                          |
+| ----------------------- | ------------------------------------------------ |
+| `SPECIES_MANIFEST_PATH` | `species-manifest.json` in this folder           |
+| `SPECIES_MODEL_PATH`    | the `file` of the manifest, next to the manifest |
+| `SPECIES_ONNX_PATH`     | `dinov2-small.onnx`, next to the manifest        |
+
+Put the manifest, the gate file, the weights file and the ONNX file in one read-only folder of
+the API, for
+example a private bucket that the API mounts, as for the adoption model (`docs/deploy.md`, step
+12). Then set the three settings to the paths in that folder. On a developer computer, copy the
+weights file into this folder, and set `SPECIES_ONNX_PATH` to the absolute path of
+`ml/data/pretrained/dinov2-small.onnx`.
+The gate file has no setting: the API reads it from the folder of the manifest. The staging
+deploy (`infra/adoption-model.sh`) gives only the adoption model now, thus staging suggests no
+type until a deploy step gives the files.
+
+### The gate: a cat or a dog, or not (B-173)
+
+| File                          | In git | Content                                                          |
+| ----------------------------- | ------ | ---------------------------------------------------------------- |
+| `species-gate-<version>.json` | yes    | The scaler, the logistic regression and the `threshold`, as JSON |
+
+The species model knows only cat and dog, so a photo of a car or a sofa can get "dog". The gate
+gives the probability that a photo shows a cat or a dog at all, from the same DINOv2 small
+embedding. A photo passes the gate when this probability is at least `threshold`
+(`cat_or_dog` in `ml/notebooks/species_predict.py`). A suggestion needs the gate to pass and a
+species confidence of at least 0.90 (`MIN_CONFIDENCE` of the API). The gate file is in git,
+because only open-licensed Wikimedia Commons photos fit and tune it
+(`ml/species-gate/photos.csv`). No Kaggle data fits or tunes it.
+
+Notebook 06 writes the gate file. The key `gate` of `species-manifest.json` gives its `file`,
+`sha256`, `version`, `threshold` and `alpha`, the count of photos in each set, and the results:
+`held_out_other` (the held-out photos that are not cats or dogs, and how many got a suggestion),
+`held_out_cat_dog`, and `kaggle_test` (the effect on the Kaggle test photos of notebook 06).
+A reader must check the SHA-256 of the gate file against `gate.sha256` before it uses the file.
+The API does this (B-173): a photo that does not pass the gate gets no suggestion.
+The method and the results are in `ml/notebooks/results-species-gate.md`.

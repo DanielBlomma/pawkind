@@ -13,6 +13,7 @@ from pydantic import BaseModel
 
 from app import rate_limit
 from app.auth.scope import CurrentMe, ShelterScope
+from app.campaigns.schemas import ErrorOut
 from app.db.models import Campaign, MediaAsset
 from app.photos import queries
 from app.photos.clean import cleaned
@@ -23,13 +24,19 @@ router = APIRouter(tags=["photos"])
 OWN = "/shelters/{shelter_id}/campaigns/{campaign_id}/photos"
 StorageDep = Annotated[Storage, Depends(get_storage)]
 NOT_FOUND = "Photo not found"
+TOO_MANY = "Too many photos"  # Stable API error detail.
 ERRORS = {
     **WRITE,
     **LIMITED,
+    409: {"description": "The campaign has the maximum number of photos."},
     413: {"description": "Too large."},
     415: {"description": "Wrong file type."},
 }
 ERRORS[422] = {"description": "Not a valid image."}
+PHOTO_DELETE = {
+    **WRITE,
+    409: {"model": ErrorOut, "description": "The last photo of a sent campaign."},
+}
 
 
 class PhotoOut(BaseModel):
@@ -73,10 +80,16 @@ def upload_photo(
 ) -> PhotoOut:
     """Upload a JPEG, PNG or WebP photo. The API stores it encoded again, without metadata.
 
-    The rate limit counts before the API reads the image, so a refused upload decodes nothing.
+    The rate limit and the maximum number of photos apply before the API reads the image, so a
+    refused upload decodes nothing. The lock of the campaign row comes after the rate limit,
+    because the rate limit commits. It stays until the commit, so two uploads cannot both take
+    the last free place.
     """
-    campaign: Campaign = found(session, shelter, campaign_id)
+    found(session, shelter, campaign_id)
     rate_limit.check(session, request, "photo_upload", member=writer.email)
+    campaign: Campaign = found(session, shelter, campaign_id, lock=True)
+    if queries.photo_count(session, campaign) >= queries.MAX_CAMPAIGN_PHOTOS:
+        raise HTTPException(status_code=409, detail=TOO_MANY)
     data, content_type, extension = cleaned(file.file)
     photo = queries.add_photo(session, campaign, content_type, extension)
     storage.save(photo.uri, data, content_type)
@@ -100,7 +113,7 @@ def read_photo(
     return file_of(storage, photo, "private, no-store")
 
 
-@router.delete(OWN + "/{photo_id}", status_code=204, responses=WRITE)
+@router.delete(OWN + "/{photo_id}", status_code=204, responses=PHOTO_DELETE)
 def delete_photo(
     shelter: Member,
     writer: Writer,
@@ -109,10 +122,16 @@ def delete_photo(
     session: SessionDep,
     storage: StorageDep,
 ) -> None:
-    """Delete a photo of a campaign of the shelter: the record, then the file."""
-    photo = queries.photo_of(session, found(session, shelter, campaign_id), photo_id)
+    """Delete a photo of a campaign of the shelter: the record, then the file. An editor campaign
+    in review or published keeps its last photo, because the public page needs it (B-66).
+    """
+    campaign = found(session, shelter, campaign_id, lock=True)
+    photo = queries.photo_of(session, campaign, photo_id)
     if photo is None:
         raise HTTPException(status_code=404, detail=NOT_FOUND)
+    sent = campaign.locale is not None and campaign.status in ("in_review", "published")
+    if sent and len(queries.campaign_photos(session, campaign)) == 1:
+        raise HTTPException(status_code=409, detail="The campaign needs its last photo")
     key = photo.uri
     session.delete(photo)
     session.commit()

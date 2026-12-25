@@ -9,6 +9,7 @@ from app.db.models.money import DonationSimulation, SponsorPreference
 from app.db.models.operations import AuditEvent, DecisionReason, WorkflowRun
 from app.db.models.report import CampaignReport
 from app.db.models.shelter import Member, Shelter
+from app.db.models.team import TeamMember
 from app.db.models.visit import VisitEvent
 
 __all__ = [
@@ -31,6 +32,7 @@ __all__ = [
     "RateLimitCount",
     "Shelter",
     "SponsorPreference",
+    "TeamMember",
     "VisitEvent",
     "WorkflowRun",
 ]

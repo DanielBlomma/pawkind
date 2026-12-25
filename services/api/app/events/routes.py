@@ -4,7 +4,9 @@ from typing import Annotated, Literal
 from fastapi import APIRouter, BackgroundTasks, Header, Request, Response
 from pydantic import Field
 
-from app.campaigns.schemas import Strict
+from app import rate_limit
+from app.campaigns.schemas import ErrorOut, Strict
+from app.donations.routes import SessionDep
 from app.events.record import record_event
 from app.events.visit import SESSION_HEADER, visit_of
 
@@ -18,14 +20,24 @@ class EventIn(Strict):
     campaign_id: str = Field(max_length=100)  # The slug of the campaign.
 
 
-@router.post("", status_code=204, response_class=Response)
-async def record(
+@router.post(
+    "",
+    status_code=204,
+    response_class=Response,
+    responses={429: {"model": ErrorOut, "description": "Too many events. See Retry-After."}},
+)
+def record(
     body: EventIn,
     request: Request,
     background: BackgroundTasks,
-    session: Annotated[uuid.UUID, Header(alias=SESSION_HEADER, description="The random tab id.")],
+    session: SessionDep,
+    tab: Annotated[uuid.UUID, Header(alias=SESSION_HEADER, description="The random tab id.")],
 ) -> None:
-    """Record one anonymous event after the answer. See docs/event-log.md."""
+    """Record one anonymous event after the answer. See docs/event-log.md.
+
+    The rate limit "event" (B-33, SR-03) counts each request of one client.
+    """
+    rate_limit.check(session, request, "event")
     visit = visit_of(request)
     if visit is not None:
         background.add_task(record_event, visit.event(body.kind, body.campaign_id))

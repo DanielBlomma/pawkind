@@ -9,6 +9,7 @@ from sqlalchemy import Engine
 from tests.api.shelter_campaigns import (
     FACTS,
     PARTS,
+    add_photo,
     counts,
     create,
     edit,
@@ -57,6 +58,7 @@ def test_a_publish_without_an_approved_revision_is_refused(
 def test_only_a_draft_can_be_edited_and_published(client: TestClient, engine: Engine) -> None:
     staff = member(client, engine)
     campaign = create(staff)["id"]
+    add_photo(staff, campaign)
     assert publish(staff, campaign, 1).status_code == 200
     before = counts(engine)
 

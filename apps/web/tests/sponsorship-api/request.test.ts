@@ -10,7 +10,7 @@ afterEach(() => vi.unstubAllGlobals());
 
 test("POST /sponsorships sends the choice and the key, and 201 gives the record", async () => {
   const fetchMock = stubFetch(201, body);
-  const result = recordSponsorship(choice, key);
+  const result = await recordSponsorship(choice, key);
   const [url, init] = fetchMock.mock.calls[0];
   expect([url, init?.method]).toEqual(["http://api.test/sponsorships", "POST"]);
   expect(new Headers(init?.headers).get("Idempotency-Key")).toBe(key);
@@ -18,7 +18,7 @@ test("POST /sponsorships sends the choice and the key, and 201 gives the record"
     campaign_ids: ["milo-vaccines", "lucky-rescue"],
     amount: 500.5,
   });
-  expect(await result).toEqual({
+  expect(result).toEqual({
     sponsorship: { reference: body.reference, createdAt: body.created_at },
   });
 });

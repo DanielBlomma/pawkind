@@ -99,7 +99,19 @@
     "kuala-lumpur": "Kuala Lumpur",
     "selangor": "Selangor",
     "penang": "Penang",
-    "johor": "Johor"
+    "johor": "Johor",
+    "kedah": "Kedah",
+    "kelantan": "Kelantan",
+    "melaka": "Melaka",
+    "negeri-sembilan": "Negeri Sembilan",
+    "pahang": "Pahang",
+    "perak": "Perak",
+    "perlis": "Perlis",
+    "sabah": "Sabah",
+    "sarawak": "Sarawak",
+    "terengganu": "Terengganu",
+    "labuan": "Labuan",
+    "putrajaya": "Putrajaya"
   },
   "Causes": {
     "medical": "Medical care",
@@ -110,6 +122,7 @@
   "Campaign": {
     "demoLabel": "Demo",
     "imageAlt": "{species, select, cat {A demo drawing of a cat, not a photo of {animal}} dog {A demo drawing of a dog, not a photo of {animal}} other {A demo drawing, not a photo of {animal}}}",
+    "photoAlt": "A photo of {animal} from the shelter",
     "progress": "{raised} raised of {target} ({percent})",
     "donate": "Donate to {animal}",
     "purposeTitle": "What the money pays for",
@@ -127,7 +140,10 @@
     "updatePhotoAlt": "Photo from the shelter",
     "loadErrorTitle": "Sorry, we cannot show this campaign now",
     "loadErrorText": "Try again in a few minutes.",
-    "tryAgain": "Try again"
+    "tryAgain": "Try again",
+    "translated": "Translated automatically from {language}.",
+    "showOriginal": "Read the original text in {language}",
+    "originalOnly": "This text is in {language}, the original language. The automatic translation is not available."
   },
   "Donate": {
     "title": "Donate to {animal}",
@@ -231,6 +247,7 @@
     "confirming": "Confirming…",
     "confirmError": "We could not confirm the sponsorship, because this browser does not let the demo keep it. Try again.",
     "apiRejected": "We could not record this sponsorship. No money moved. Go back to the campaigns and try again.",
+    "apiTooMany": "Too many sponsorships in a short time. No money moved. Wait, and try again later.",
     "apiUnavailable": "We cannot reach the demo server now. No money moved. Try again, or go back to the campaigns.",
     "confirmationPageTitle": "Simulated sponsorship",
     "confirmationTitle": "Thank you for your sponsorship",
@@ -293,7 +310,8 @@
     "rejected": "Status: Rejected",
     "rejectedText": "The PawKind team rejected your shelter. You cannot publish campaigns.",
     "rejectedReason": "Reason: {reason}",
-    "campaignsError": "Sorry, we cannot show your campaigns now."
+    "campaignsError": "Sorry, we cannot show your campaigns now.",
+    "editPage": "Edit your public page"
   },
   "NewCampaign": {
     "title": "New campaign",
@@ -307,6 +325,8 @@
     "selectedFile": "We keep your file: {name}. Choose a file only to change it.",
     "animalNameLabel": "Name of the animal",
     "speciesLegend": "Type of animal",
+    "speciesSuggested": "Suggested from the photo, change it if it is wrong",
+    "speciesSuggestedAnnounce": "Type of animal: {species}. Suggested from the photo, change it if it is wrong.",
     "species": {
       "cat": "Cat",
       "dog": "Dog",
@@ -360,6 +380,7 @@
   "DraftEditor": {
     "editTitle": "Edit the draft",
     "editIntro": "We wrote this draft from your facts. Check each part and change it. Nothing is public before you approve it.",
+    "editIntroOwn": "We wrote this draft from your facts. Check each part and change it. Nothing is public before the PawKind moderator approves it.",
     "suggestion": "Suggestion",
     "textTitle": "Campaign text",
     "parts": {
@@ -384,9 +405,9 @@
     "tipsTitle": "Photo tips",
     "tipsIntro": "Tips only. You can publish with the photo that you have.",
     "tips": {
-      "light": "Take the photo in daylight, without flash.",
-      "eyes": "Hold the camera at the eye level of the animal.",
-      "background": "Use a simple background, so the animal is easy to see."
+      "light": "Use daylight, with the light behind you. Turn off the flash.",
+      "face": "Go close, at the eye level of the animal, with no cage bars in front. Show all of its face.",
+      "still": "Wait until the animal is calm. Hold the phone still, so the photo is sharp."
     },
     "preview": "Preview",
     "previewTitle": "Preview of the campaign",
@@ -403,7 +424,15 @@
     "notFoundText": "The demo keeps new campaigns only in this browser tab.",
     "editLink": "Edit draft",
     "previewLink": "View preview",
-    "backToDashboard": "Back to the dashboard"
+    "backToDashboard": "Back to the dashboard",
+    "send": "Send to the moderator",
+    "previewIntroSend": "This is how the campaign page shows your text. Check it. Then send it to the moderator. Donors see the campaign only after the moderator approves it.",
+    "languageHint": "Write the text in {language}. After you send the campaign, PawKind translates it to {other} automatically.",
+    "placeLabel": "Place of your shelter",
+    "placeHint": "Select the state or federal territory. You select it one time for all your campaigns.",
+    "placeEmpty": "Select a place",
+    "photoHint": "Your campaign has no photo yet. Add one photo of the animal, for example a JPG or PNG file.",
+    "photoUploadError": "We could not save your photo. Select the photo again."
   },
   "AiDraft": {
     "waiting": {
@@ -452,7 +481,7 @@
     "storyTitle": "One need. One animal. <br></br>One story you can follow.",
     "storyText": "Every campaign plays out scene by scene. The shelter posts each update, and your gift moves the story forward.",
     "storyPhotoAlt": "Demo photo: a tabby kitten and a smiling dog, cheek to cheek.",
-    "howChapter": "Chapter 03 — How it works",
+    "howChapter": "Chapter 04 — How it works",
     "howTitle": "Three scenes from need to happy ending.",
     "step1Title": "A shelter shows a need",
     "step1Text": "The shelter tells what one animal needs and what it costs.",
@@ -498,6 +527,29 @@
     "sheltersTitle": "Tell each animal's story in minutes.",
     "sponsorsLabel": "For sponsors",
     "sponsorsTitle": "Fund whole chapters, not just scenes."
+  },
+  "DiscoverMap": {
+    "chapter": "Chapter 03 — On location",
+    "title": "{count, plural, =0 {No shelters yet.} =1 {One shelter.} =2 {Two shelters.} =3 {Three shelters.} =4 {Four shelters.} =5 {Five shelters.} =6 {Six shelters.} =7 {Seven shelters.} =8 {Eight shelters.} =9 {Nine shelters.} other {# shelters.}}",
+    "titleEnd": "One peninsula.",
+    "titleNone": "Our shelters.",
+    "text": "From Penang to Johor Bahru — pick a shelter on the map to see the animals waiting there.",
+    "area": "Peninsular Malaysia",
+    "range": "1°N — 7°N · 99°E — 105°E",
+    "label": "Map of Peninsular Malaysia with {count, plural, one {# shelter place} other {# shelter places}}. The list next to the map has each shelter.",
+    "thailand": "Thailand",
+    "singapore": "Singapore",
+    "strait": "Strait of Malacca",
+    "sea": "South China Sea",
+    "dot": "{name}, {place}",
+    "coords": "{lat}°N {lon}°E",
+    "campaigns": "{count, plural, one {# campaign} other {# campaigns}}",
+    "showing": "Now showing · {place}",
+    "showingNoPlace": "Now showing",
+    "none": "No open campaigns now.",
+    "amount": "{raised} raised of {target}",
+    "visit": "Visit the shelter page →",
+    "error": "Sorry, we cannot show the shelters now."
   },
   "Login": {
     "title": "Log in",
@@ -596,7 +648,9 @@
       "incomplete": "The campaign is not complete, so you cannot approve it. You can reject it with a reason.",
       "notFound": "We cannot find this item. Load the page again.",
       "denied": "Your login has ended. Log in again as the moderator.",
-      "unavailable": "We cannot reach the server now. Try again later."
+      "unavailable": "We cannot reach the server now. Try again later.",
+      "cause": "Select the type of help, then approve the campaign.",
+      "translating": "The automatic translation is still in progress. Load the queue again, then approve the campaign."
     },
     "done": {
       "shelter": {
@@ -647,7 +701,23 @@
       "events": "Number of events",
       "reason": "Reason",
       "at": "{date}, {time} (Malaysia time)"
-    }
+    },
+    "causeHint": "Select the type of help of the campaign before you approve it.",
+    "causeEmpty": "Select the type of help",
+    "translationTitle": "Automatic translation",
+    "translation": {
+      "pending": "PawKind translates the text to {language} now. You can approve the campaign when the translation is ready or failed.",
+      "ready": "The text of the shelter in {original}, next to the automatic translation to {language}. Make sure that the translation adds no facts.",
+      "failed": "The automatic translation to {language} failed. Donors see the original text in {original}, with a note."
+    },
+    "reload": "Load the queue again",
+    "texts": {
+      "name": "Title",
+      "purpose": "Care purpose",
+      "story": "Story"
+    },
+    "original": "Original ({original})",
+    "translated": "Translation ({language})"
   },
   "ModerationDemo": {
     "intro": "This is a demo of the review queue. Approve or reject the demo items to see how PawKind checks new shelters and campaigns. Your decisions stay in this browser tab only and change no real data. A reload starts the demo again.",
@@ -685,7 +755,13 @@
     "stale": "A newer version of this campaign exists. The preview now shows the newest version. Check it, then approve and publish it.",
     "tooMany": "Too many changes in a short time, so we could not save your change. Your text is still here. Wait, and try again later.",
     "loadError": "Sorry, we cannot show the campaign now.",
-    "notFoundText": "Your shelter has no campaign with this address."
+    "notFoundText": "Your shelter has no campaign with this address.",
+    "incomplete": "The campaign cannot go to the moderator yet. It stays a draft. Add these parts:",
+    "missing": {
+      "story": "The story of the animal: go back to edit and write it.",
+      "place": "The place of your shelter: select it below.",
+      "photo": "A photo of the animal: add it below."
+    }
   },
   "Provenance": {
     "title": "AI and approval history",
@@ -768,5 +844,82 @@
     "followLoadError": "We cannot show if you follow this animal now.",
     "followingText": "You follow {animal}. See the updates in My animals.",
     "date": "{date} (Malaysia time)"
+  },
+  "ShelterPage": {
+    "loadErrorTitle": "Shelter page",
+    "back": "All shelters on the map",
+    "eyebrow": "Shelter · {place}",
+    "eyebrowNoPlace": "Shelter",
+    "photoAlt": "Photo of {name}",
+    "demoLabel": "Demo",
+    "seeCampaigns": "See open campaigns",
+    "openCampaigns": "Open campaigns",
+    "raisedSoFar": "Raised so far",
+    "raisedOf": "{raised} <muted>/ {target, number}</muted>",
+    "onThisPage": "On this page",
+    "campaignsLink": "Campaigns",
+    "teamLink": "Team",
+    "nowShowing": "Now showing at {name}",
+    "noCampaigns": "{name} has no open campaigns now.",
+    "teamEyebrow": "Behind the scenes",
+    "teamTitle": "The people who care for them",
+    "noTeam": "The team is not on this page yet."
+  },
+  "ShelterEdit": {
+    "bar": "Edit mode · {name}",
+    "barHelp": "Type in a text or select a photo to change it. Visitors see the page without the dashed lines.",
+    "demoNote": "Demo: your changes stay in this browser tab only. They do not change the public page.",
+    "viewAsVisitor": "View as visitor",
+    "backToDashboard": "Back to the dashboard",
+    "about": "About the shelter",
+    "aboutPlaceholder": "What the shelter does and who it helps",
+    "limit": "Up to {max, number} characters.",
+    "place": "Place",
+    "noPlace": "No place selected",
+    "shelterPhoto": "Change the shelter photo",
+    "uploadPhoto": "Upload a photo",
+    "changePhoto": "Change photo",
+    "role": "Role",
+    "name": "Name",
+    "text": "Short text",
+    "textPlaceholder": "A few words about what they do…",
+    "consent": "This person agrees to be shown on the page",
+    "hidden": "Hidden from visitors until the person agrees.",
+    "remove": "Remove {name}",
+    "removeUnnamed": "Remove this person",
+    "add": "Add",
+    "addHelp": "A new person on the team",
+    "saving": "Saving…",
+    "saved": "Saved.",
+    "needName": "Give a name and a role to save this person.",
+    "refused": "The change was not saved: the text is not valid.",
+    "photoRefused": "The photo was not saved. Use a JPEG, PNG or WebP photo of up to 5 MB.",
+    "forbidden": "The change was not saved. Log in again as a member of this shelter.",
+    "tooMany": "Too many changes in a short time. Wait a moment, then try again.",
+    "unavailable": "The change was not saved because PawKind does not answer. Try again.",
+    "personLimits": "Name and role: up to 80 characters each. Short text: up to 300 characters."
+  },
+  "ShareKit": {
+    "title": "Share kit: posts for social media",
+    "intro": "Copy a post and paste it on Facebook, Instagram or TikTok.",
+    "wait": "We are making the posts. This takes a few seconds.",
+    "error": "Sorry, we cannot show the posts now.",
+    "tryAgain": "Try again",
+    "language": {
+      "en": "In English",
+      "ms": "In Bahasa Melayu"
+    },
+    "languageName": {
+      "en": "English",
+      "ms": "Bahasa Melayu"
+    },
+    "network": {
+      "facebook": "Facebook",
+      "instagram": "Instagram",
+      "tiktok": "TikTok"
+    },
+    "copy": "Copy the {network} post",
+    "copied": "{network} post in {language} copied.",
+    "blocked": "Your browser did not let us copy. The {network} post in {language} is selected now. Copy it with the menu or the keyboard."
   }
 }

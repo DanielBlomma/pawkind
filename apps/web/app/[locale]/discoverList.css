@@ -41,6 +41,11 @@
   line-height: 1.02;
 }
 
+/* Larger text (125 %) also scales the vw part, so the title grows on a wide screen. */
+:root[data-text-size="large"] .list-title {
+  font-size: clamp(2.25rem, 5.5vw, 4rem);
+}
+
 .discover-list .browse-chips {
   display: flex;
   flex-wrap: wrap;
@@ -89,7 +94,7 @@
   margin: 0;
 }
 
-.discover-list .browse-list {
+:is(.discover-list, .shelter-campaigns) .browse-list {
   display: grid;
   /* min() keeps one column inside the page at 320 CSS px. */
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 18.75rem), 1fr));

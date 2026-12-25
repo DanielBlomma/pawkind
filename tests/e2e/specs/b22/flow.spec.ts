@@ -5,6 +5,7 @@ import { locales, texts } from "../b19/login";
 import { auditEvents } from "./db";
 import { cardOf, editTitle, previewTitle } from "./editor";
 import { approvedShelter, saveInApi } from "./steps";
+import { sendButton } from "./send";
 
 /** B-22 criteria 1 and 2: an approved shelter makes, edits, approves and publishes a campaign through the API. */
 for (const locale of locales) {
@@ -16,7 +17,7 @@ for (const locale of locales) {
     const title = `Eyes of Luna (${locale})`;
     await editTitle(page, title, locale);
     await expect(previewTitle(page)).toHaveText(title);
-    await main.getByRole("button", { name: t.DraftEditor.approve }).click();
+    await (await sendButton(page, locale)).click();
     await expect(page).toHaveURL(`/${locale}/shelters`);
 
     const card = cardOf(page, title);

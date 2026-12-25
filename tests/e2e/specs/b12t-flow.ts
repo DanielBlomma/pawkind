@@ -17,15 +17,15 @@ export async function fillSteps(page: Page, locale: Loc) {
   await fillFacts(page, locale);
 }
 
-/** Fills all facts of step 2, also the age. */
-export async function fillFacts(page: Page, locale: Loc) {
+/** Fills all facts of step 2, also the age. The facts of Luna are the default. */
+export async function fillFacts(page: Page, locale: Loc, facts = luna) {
   const t = texts[locale].NewCampaign;
   const main = page.getByRole("main");
-  await main.getByLabel(t.animalNameLabel).fill(luna.name);
+  await main.getByLabel(t.animalNameLabel).fill(facts.name);
   await main.getByLabel(t.species.cat).check();
-  await main.getByLabel(t.ageLabel).fill(luna.age);
-  await main.getByLabel(t.careNeedLabel).fill(luna.care);
-  await main.getByLabel(t.targetLabel).fill(luna.target);
+  await main.getByLabel(t.ageLabel).fill(facts.age);
+  await main.getByLabel(t.careNeedLabel).fill(facts.care);
+  await main.getByLabel(t.targetLabel).fill(facts.target);
   await main.getByLabel(t.evidenceLabel).setInputFiles(pdf);
 }
 

@@ -34,6 +34,8 @@ LIMITS = {
     "signup": Limit(10, 60 * 60),
     "donation": Limit(60, 10 * 60),
     "report": Limit(20, 60 * 60),
+    "sponsorship": Limit(30, 60 * 60),  # Each record can have up to 50 campaigns (SR-02).
+    "event": Limit(600, 60 * 60),  # Each visit event adds one row (SR-03).
     # The shelter editor (T3). A "_member" limit counts per logged-in member, the other per address.
     "campaign_new": Limit(30, 60 * 60),
     "campaign_new_member": Limit(10, 60 * 60),
@@ -45,9 +47,17 @@ LIMITS = {
     "draft_start_member": Limit(10, 60 * 60),
     "draft_read": Limit(360, 60 * 60),
     "draft_read_member": Limit(120, 60 * 60),
+    # The Share kit (B-139). A read can start the one job of a campaign; a try again can run a
+    # failed job again, and each run can call Gemini.
+    "share_kit": Limit(360, 60 * 60),
+    "share_kit_member": Limit(120, 60 * 60),
+    "share_kit_retry": Limit(30, 60 * 60),
+    "share_kit_retry_member": Limit(10, 60 * 60),
     # The photo upload (B-23): each upload decodes an image and adds a file to the bucket.
     "photo_upload": Limit(60, 60 * 60),
     "photo_upload_member": Limit(20, 60 * 60),
+    # The species suggestion (B-144): no login, and each request decodes a photo and runs the model.
+    "species_suggestion": Limit(60, 60 * 60),
 }
 # A test configuration multiplies each count (the e2e run sends all requests from one address).
 FACTOR = int(os.environ.get("RATE_LIMIT_FACTOR", "1"))

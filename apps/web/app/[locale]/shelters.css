@@ -3,6 +3,9 @@
 /* The cream look of Discover on the shelter pages (B-78). */
 @import "./shelterPage.css";
 
+/* The Share kit of a published campaign (B-139). */
+@import "./shareKit.css";
+
 .shelter-name {
   font-weight: 700;
 }
@@ -211,4 +214,11 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--pk-space-3);
+}
+
+/* "Edit your public page" is alone in its line, so it is a primary target of 44 px (B-51). */
+.dashboard-edit-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
 }

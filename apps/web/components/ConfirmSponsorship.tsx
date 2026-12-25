@@ -9,6 +9,7 @@ import { useConfirmSponsorship } from "./useConfirmSponsorship";
 
 const errorText = {
   rejected: "apiRejected",
+  tooMany: "apiTooMany",
   unavailable: "apiUnavailable",
   storage: "confirmError",
 } as const;

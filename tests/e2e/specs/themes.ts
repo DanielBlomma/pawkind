@@ -14,6 +14,11 @@ export const themes: readonly string[] = themeNames;
 export async function setTheme(page: Page, theme: string) {
   // The old header select waited for the page; a late render of a page that still loads can lose the attribute.
   await page.waitForLoadState("networkidle");
+  await applyTheme(page, theme);
+}
+
+/** The same as setTheme, without the wait for the network. For a state that holds a request open (B-138). */
+export async function applyTheme(page: Page, theme: string) {
   const { key, attribute, on } = settings.contrast;
   await page.evaluate(
     ([value, key, attribute, on, event]) => {
@@ -22,8 +27,9 @@ export async function setTheme(page: Page, theme: string) {
       else delete data[attribute];
       try {
         localStorage.setItem(key, value);
-      } catch {
+      } catch (error) {
         // A test can block localStorage. Then the theme applies to this page only, as in the app.
+        if (!(error instanceof DOMException)) throw error;
       }
       window.dispatchEvent(new Event(event));
     },

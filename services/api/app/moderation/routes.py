@@ -11,8 +11,10 @@ from app.campaigns.schemas import ErrorOut
 from app.db.models import Campaign, Shelter
 from app.db.session import get_session
 from app.moderation import decisions, queries
-from app.moderation.schemas import HistoryEntry, Queue, RejectIn
+from app.moderation.schemas import ApproveIn, HistoryEntry, Queue, RejectIn
 from app.moderation.scope import ModeratorOnly
+from app.shelter_campaigns import translations
+from app.shelter_campaigns.schemas import InvalidOut
 
 router = APIRouter(prefix="/moderation", tags=["moderation"])
 SessionDep = Annotated[Session, Depends(get_session)]
@@ -35,6 +37,10 @@ def _decide(session: Session, decide: Callable[[], None]) -> None:
         raise HTTPException(status_code=404, detail="Not found") from None
     except decisions.NotInQueue:
         raise HTTPException(status_code=409, detail="Not in the review queue") from None
+    except decisions.NoCause:
+        raise HTTPException(status_code=422, detail="Type of help required") from None
+    except decisions.TranslationPending:
+        raise HTTPException(status_code=409, detail="The translation is in progress") from None
     except decisions.Incomplete:
         raise HTTPException(status_code=409, detail="The campaign is not complete") from None
     session.commit()
@@ -43,7 +49,9 @@ def _decide(session: Session, decide: Callable[[], None]) -> None:
 @router.get("/queue", responses=ACCESS)
 def queue(moderator: ModeratorOnly, session: SessionDep) -> Queue:
     """The new shelters, the campaigns in review, the reported campaigns and the flagged
-    sessions, oldest first."""
+    sessions, oldest first. It waits a short time while a translation is in progress (B-66).
+    """
+    translations.wait_while(session, lambda: queries.translation_pending(session))
     return Queue.model_validate(
         {
             "shelters": queries.waiting_shelters(session),
@@ -69,10 +77,29 @@ def reject_shelter(
     _decide(session, lambda: reject(session, moderator, shelter_slug, "reject", body.reason))
 
 
-@router.post("/campaigns/{campaign_id}/approve", status_code=204, responses=DECISION)
-def approve_campaign(campaign_id: str, moderator: ModeratorOnly, session: SessionDep) -> None:
-    """Publish a campaign in review, or keep a reported campaign published and close its reports."""
-    _decide(session, lambda: decisions.decide_campaign(session, moderator, campaign_id, "approve"))
+APPROVE = {
+    **DECISION,
+    409: {
+        "model": ErrorOut,
+        "description": "Not in the queue, not complete, or the translation is in progress.",
+    },
+    422: {
+        "model": ErrorOut | InvalidOut,
+        "description": "No type of help for a campaign in review (B-66), or an invalid body.",
+    },
+}
+
+
+@router.post("/campaigns/{campaign_id}/approve", status_code=204, responses=APPROVE)
+def approve_campaign(
+    campaign_id: str, moderator: ModeratorOnly, session: SessionDep, body: ApproveIn | None = None
+) -> None:
+    """Publish a campaign in review, or keep a reported campaign published and close its reports.
+    The moderator selects the type of help of a campaign in review that has none (B-66).
+    """
+    cause = body.cause if body is not None else None
+    approve = decisions.decide_campaign
+    _decide(session, lambda: approve(session, moderator, campaign_id, "approve", None, cause))
 
 
 @router.post("/campaigns/{campaign_id}/reject", status_code=204, responses=DECISION)

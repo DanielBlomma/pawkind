@@ -116,7 +116,7 @@ def duplicate_groups(ids: list[str], pairs: pd.DataFrame) -> pd.Series:
 
 
 def license_section(doc: Path, section: int = 9) -> str:
-    """Return a section of docs/competition.md: 9 is the Pawpularity data, 10 the adoption data."""
+    """Return a section of docs/competition.md: 9 (Pawpularity data) or 10 (adoption data)."""
     text = doc.read_text(encoding="utf-8")
     match = re.search(rf"^## {section}\. .*?(?=^## )", text, flags=re.MULTILINE | re.DOTALL)
     if match is None:
