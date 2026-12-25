@@ -1,24 +1,11 @@
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
 import { openKit } from "../b139t/kit";
-import { seriousAxeTargets } from "../axeSteps";
 import { locales, texts } from "../b19/login";
-import { applyTheme, themes } from "../themes";
 import { campaignUrl, hold } from "./change";
 import { imageOf, openDemo, sizes } from "./kit";
 import { push } from "./push";
-
-/** No critical or serious axe issue on the page in each theme at 1280 and 390, with this text in the two notes. */
-async function scan(page: Page, notes: Locator[], said: string[]) {
-  for (const width of [1280, 390]) {
-    await page.setViewportSize({ width, height: 844 });
-    for (const theme of themes) {
-      await applyTheme(page, theme);
-      for (const [index, note] of notes.entries()) await expect(note).toHaveText(said[index]);
-      expect(await seriousAxeTargets(page), `${said[0]} ${width} ${theme}`).toEqual([]);
-    }
-  }
-}
+import { scan } from "./scan";
 
 // B-143 K4 (tester): the open Share kit in each state of the images: ready, the wait, downloaded, and the error with and
 // without a preview. The failed answer logs a console error, so this spec has no console check.

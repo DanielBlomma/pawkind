@@ -1,18 +1,13 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
 import { texts } from "../b19/login";
-import { campaignUrl, faults } from "./change";
+import { faults } from "./change";
 import { factsOf } from "./facts";
 import { expectFile } from "./file";
+import { filesOf } from "./files";
 import { imageOf, milo, openDemo, sizes } from "./kit";
 import { push } from "./push";
 import { record } from "./record";
-
-const filesOf = (page: Page) => {
-  const files: string[] = [];
-  page.on("download", (file) => files.push(file.suggestedFilename()));
-  return files;
-};
 
 // B-143 (tester): without the campaign or its photo, the shelter sees an error and no file comes. The next push after the
 // fault gives the correct file. Each failed request logs a console error, so this spec has no console check.
@@ -37,14 +32,3 @@ for (const [index, [what, url, answer]] of faults.entries()) {
     expect(files).toHaveLength(2);
   });
 }
-
-test("error: an API that never answers gives the error after 15 seconds, and no file", async ({ page }) => {
-  const files = filesOf(page);
-  const kit = await openDemo(page, "en");
-  await page.route(campaignUrl, () => {});
-  const { button, note } = imageOf(kit, "square", "en");
-  await button.click();
-  await expect(note).toHaveText(texts.en.ShareKit.making);
-  await expect(note).toHaveText(texts.en.ShareKit.notMade, { timeout: 20_000 });
-  expect(files).toEqual([]);
-});

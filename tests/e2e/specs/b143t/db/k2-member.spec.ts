@@ -13,16 +13,14 @@ import { record } from "../record";
 import { testPhoto } from "../testPhoto";
 import { donate } from "./donate";
 
-const english = { name: "Eye surgery for Luna the cat", purpose: "Eye surgery", story: "Luna needs eye surgery." };
+const english = { name: "Eye surgery for Luna", purpose: "Surgery", story: "Luna needs surgery." };
 
-// B-143 K1 and K2 (tester), a logged-in member: the shelter uploads a wide WebP photo in the form, and the moderator
-// approves. The files have the photo, the title in the language of the page and the amounts of the API. After a
-// donation in another tab, the next push gives the new progress with no new page load.
-test("k2 member: the files have the approved facts, and the new progress after a donation", async ({ page, moderator }) => {
+// B-143 K1 and K2 (tester), a member: the shelter uploads a WebP photo and the moderator approves. After a donation in
+// another tab, the next push gives the new progress with no new page load.
+test("k2 member: the files have the approved facts, and the progress of now", async ({ page, moderator }) => {
   test.setTimeout(300_000);
   await record(page);
-  const photo = await testPhoto(page, { type: "image/webp", width: 1200, height: 500 });
-  const id = await published(page, moderator, photo);
+  const id = await published(page, moderator, await testPhoto(page, { type: "image/webp", width: 1200, height: 500 }));
   setTranslation(id, "en", english);
   for (const locale of locales) {
     for (const width of [1280, 390]) {

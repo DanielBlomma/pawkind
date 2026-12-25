@@ -3,6 +3,7 @@ import { expect } from "@playwright/test";
 import { texts } from "../b19/login";
 import { test } from "../consoleErrors";
 import { campaignUrl, hold } from "./change";
+import { filesOf } from "./files";
 import { imageOf, openDemo } from "./kit";
 import { push } from "./push";
 
@@ -12,8 +13,7 @@ const t = texts.en.ShareKit;
 // shelter closes and opens the kit during the wait. The other button works at the same time.
 test("once: more pushes during the wait give one file for each button", async ({ page }) => {
   const kit = await openDemo(page, "en");
-  const files: string[] = [];
-  page.on("download", (file) => files.push(file.suggestedFilename()));
+  const files = filesOf(page);
   const release = await hold(page, campaignUrl);
   const [square, vertical] = [imageOf(kit, "square", "en"), imageOf(kit, "vertical", "en")];
   await square.button.dblclick();
@@ -34,8 +34,7 @@ test("once: more pushes during the wait give one file for each button", async ({
 
 test("once: a double click with no wait gives one file", async ({ page }) => {
   const kit = await openDemo(page, "en");
-  const files: string[] = [];
-  page.on("download", (file) => files.push(file.suggestedFilename()));
+  const files = filesOf(page);
   await imageOf(kit, "square", "en").button.dblclick();
   await expect(imageOf(kit, "square", "en").note).toHaveText(t.image.square.done);
   await push(page, kit, "vertical", "en");

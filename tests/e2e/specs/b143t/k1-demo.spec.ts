@@ -6,6 +6,7 @@ import { test } from "../consoleErrors";
 import { scrollWidth } from "../sponsorDashboardSteps";
 import { expectOnPage, factsOf } from "./facts";
 import { expectFile } from "./file";
+import { filesOf } from "./files";
 import { milo, openDemo, sizes } from "./kit";
 import { push } from "./push";
 import { record } from "./record";
@@ -17,8 +18,7 @@ for (const locale of locales) {
     test(`k1 demo /${locale} ${width}: one push downloads each image with the facts of the campaign page`, async ({ page }) => {
       await record(page);
       await page.setViewportSize({ width, height: 844 });
-      const files: string[] = [];
-      page.on("download", (file) => files.push(file.suggestedFilename()));
+      const files = filesOf(page);
       const kit = await openDemo(page, locale);
       const facts = await factsOf(page, milo, locale);
       for (const size of sizes) await expectFile(page, await push(page, kit, size, locale), size, facts);

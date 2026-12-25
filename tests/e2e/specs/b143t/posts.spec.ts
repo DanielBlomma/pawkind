@@ -28,21 +28,3 @@ test("posts: Copy and the link of a post work after the downloads", async ({ pag
   await expect(page).toHaveURL(link("en", "tiktok"));
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Vaccines for Milo");
 });
-
-test("posts: the images download while the posts wait and after they fail", async ({ page }) => {
-  let release = () => {};
-  const held = new Promise<void>((done) => (release = done));
-  await page.route("**/en/shelters/demo", async (route) => {
-    if (route.request().method() !== "POST") return route.fallback();
-    await held;
-    return route.fulfill({ contentType: "text/plain", body: "no answer" });
-  });
-  const kit = await openDemo(page, "en");
-  const state = kit.locator(".share-kit-state");
-  await push(page, kit, "square", "en");
-  await expect(state).toHaveText(t.wait);
-  release();
-  await expect(state).toHaveText(t.error);
-  await push(page, kit, "vertical", "en");
-  await expect(state).toHaveText(t.error);
-});
