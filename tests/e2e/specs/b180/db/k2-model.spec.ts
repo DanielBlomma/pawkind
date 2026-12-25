@@ -11,15 +11,14 @@ import { test } from "../../b66/restore";
 import { expectSaved } from "../saved";
 import { panelOf, typesAndAccepts } from "../suggestions";
 
-// The real worker runs the draft job with a model stub. invented: the reply also has a fact that the shelter did not give.
+// The model stub of the real worker. invented: the reply also has a fact that the shelter did not give.
 const cases = [["warm", "ai", null], ["invented", "template", "rejected"]] as const;
 
-/** B-180 criteria 2 and 4: with a model, the panel has the AI text, and only the facts of the shelter. */
+/** B-180 criteria 2 and 4: the panel has the AI text, with only the facts of the shelter. */
 for (const locale of locales) {
   for (const [mode, source, fallback] of cases) {
     test(`${locale}: K2 the suggestions after the model reply "${mode}", and one push saves one`, async ({ page }) => {
       test.setTimeout(120_000);
-      const { ai, template } = texts[locale].AiDraft;
       const { t, items } = panelOf(page, locale);
       const kind = holdJobs((await approvedShelter(page, locale)).email);
       let id = "";
@@ -30,7 +29,7 @@ for (const locale of locales) {
       } finally {
         release(kind);
       }
-      const label = source === "ai" ? ai : template;
+      const label = texts[locale].AiDraft[source];
       await expectLabel(page, label.title, label.text);
       const { text } = await typesAndAccepts(page, locale, async () => {
         await expect(items.first()).toContainText(t[source]);
