@@ -4,8 +4,9 @@ import { isNewCampaign, type NewCampaign } from "./newCampaignStore";
 export type NewDraft = Omit<NewCampaign, "id">;
 /**
  * A new campaign on its way to the API (B-180). key: a retry with it gives the same draft. id: the API has the draft.
+ * sent: the API can have the photo too, so only the same photo goes again.
  */
-export type PendingDraft = { key: string; draft: NewDraft; id?: string };
+export type PendingDraft = { key: string; draft: NewDraft; id?: string; sent?: boolean };
 /** The API has the draft and its photo, and the draft page opens. */
 export type DoneDraft = { done: string };
 

@@ -447,7 +447,9 @@
     "placeHint": "Select the state or federal territory. You select it one time for all your campaigns.",
     "placeEmpty": "Select a place",
     "photoHint": "Your campaign has no photo yet. Add one photo of the animal, for example a JPG or PNG file.",
-    "photoUploadError": "We could not save your photo. Select the photo again."
+    "photoUploadError": "We could not save your photo. Select the photo again.",
+    "photoUnknown": "We could not save your photo.",
+    "photoRetry": "Try again"
   },
   "AiDraft": {
     "waiting": {

@@ -1,52 +1,50 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
 
 import { photoCopyOf, uploadOwnPhoto } from "../../lib/ownPhoto";
 import { photoSha256 } from "../../lib/photoHash";
 import { useDashboard } from "../DashboardContext";
+import { useOnce } from "./useOnce";
 
-/** "type": the file is not a photo. "upload": the API did not keep the photo. */
-export type PhotoError = "type" | "upload";
+/** type: the file is not a photo. upload: the API has no photo. unknown: the API can have the photo, so only it goes again. */
+export type PhotoError = "type" | "upload" | "unknown";
+type Upload = { campaignId: string; dataUrl: string; sha256?: string };
 
 /**
- * The photo of a campaign of the own shelter (B-23, B-66). path is the photo that the API confirms, or the photo of a
- * tab draft until its move to the API. After a failed upload the editor shows the field. One photo at a time (busy).
+ * The first photo of a campaign of the own shelter (B-23, B-66). path is the photo that the API confirms, or the photo of a
+ * tab draft until its move to the API. Without it, the editor shows the photo field. One upload at a time (busy).
  */
 export function useOwnPhoto(initial?: string) {
   const { shelterId } = useDashboard();
   const [path, setPath] = useState(initial);
-  // A ref, because a second choice can come before React renders again.
-  const running = useRef(false);
-  const [busy, setBusy] = useState(false);
   const [error, setError] = useState<PhotoError | null>(null);
+  const [last, setLast] = useState<Upload | null>(null);
+  const { busy, once } = useOnce();
 
-  /** True when the API keeps the photo. */
-  async function once(task: () => Promise<PhotoError | null>) {
-    if (running.current) return false;
-    running.current = true;
-    setBusy(true);
+  async function save(upload: Upload) {
     setError(null);
-    const failed = await task();
-    setError(failed);
-    running.current = false;
-    setBusy(false);
-    return !failed;
-  }
-
-  async function save(campaignId: string, dataUrl: string, sha256?: string) {
-    const kept = await uploadOwnPhoto(shelterId, campaignId, dataUrl, sha256);
+    setLast(upload);
+    const kept = await uploadOwnPhoto(shelterId, upload.campaignId, upload.dataUrl, upload.sha256);
     setPath("path" in kept ? kept.path : undefined);
-    return "path" in kept ? null : "upload";
+    if ("error" in kept) setError(kept.error === "refused" ? "upload" : "unknown");
+    return false;
   }
 
-  const upload = (campaignId: string, dataUrl: string, sha256?: string) => once(() => save(campaignId, dataUrl, sha256));
+  async function saveFile(campaignId: string, file: File) {
+    setError(null);
+    const dataUrl = await photoCopyOf(file);
+    if (dataUrl) return save({ campaignId, dataUrl, sha256: await photoSha256(file) });
+    setError("type");
+    return false;
+  }
 
-  const select = (campaignId: string, file: File) =>
-    once(async () => {
-      const dataUrl = await photoCopyOf(file);
-      return dataUrl ? save(campaignId, dataUrl, await photoSha256(file)) : "type";
-    });
-
-  return { path, busy, error, upload, select };
+  return {
+    path,
+    busy,
+    error,
+    upload: (upload: Upload) => once(() => save(upload)),
+    select: (campaignId: string, file: File) => once(() => saveFile(campaignId, file)),
+    retry: () => once(async () => (last ? save(last) : false)),
+  };
 }
 
 export type OwnPhoto = ReturnType<typeof useOwnPhoto>;

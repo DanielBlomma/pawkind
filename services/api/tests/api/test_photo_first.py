@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 
 from app.db.models import Campaign
 from tests.api.photos import image_bytes
-from tests.api.shelter_campaigns import create, member, path
+from tests.api.shelter_campaigns import FACTS, SHELTER, create, member, path
 
 A, B = "a" * 64, "b" * 64
 
@@ -41,6 +41,17 @@ def test_a_second_first_photo_gives_the_stored_photo_and_changes_nothing(
     assert again.json() == first.json()
     assert staff.get(path(campaign, end="/photos")).json() == [first.json()]
     assert (hash_of(engine, campaign), files_in(media)) == (A, 1)
+
+
+def test_the_first_photo_without_a_hash_removes_the_hash_of_a_refused_file(
+    client: TestClient, engine: Engine
+) -> None:
+    staff = member(client, engine)
+    body = {"locale": "en", "facts": FACTS, "photo_sha256": A}
+    campaign = staff.post(f"/shelters/{SHELTER}/campaigns", json=body).json()["id"]
+    assert hash_of(engine, campaign) == A
+    assert upload(staff, campaign, first="true").status_code == 201
+    assert hash_of(engine, campaign) is None
 
 
 def test_one_more_photo_does_not_change_the_hash_of_the_first(

@@ -20,15 +20,18 @@ beforeEach(() => {
 });
 afterEach(() => (cleanup(), vi.unstubAllGlobals()));
 
-test("a failed upload keeps the API draft, the API refuses the send, and the editor shows the photo field and an error", async () => {
+test("an upload with no sure answer keeps the API draft, and the shelter can only send the same photo again", async () => {
   browserFetch(500);
   openTabDraft();
   click(t.DraftEditor.send);
-  const field = await screen.findByLabelText(t.NewCampaign.photoLabel);
-  expect(field.getAttribute("aria-invalid")).toBe("true");
-  expect(screen.getByText(t.DraftEditor.photoUploadError)).toBeTruthy();
+  await screen.findByText(t.DraftEditor.photoUnknown);
+  expect(screen.queryByLabelText(t.NewCampaign.photoLabel)).toBeNull();
   expect(screen.queryByRole("img")).toBeNull();
   await screen.findByText(t.OwnCampaign.missing.photo);
   expect(mocks.push).not.toHaveBeenCalled();
   expect(sessionStorage.getItem(tabKey)).toBe("[]");
+  const calls = browserFetch();
+  click(t.DraftEditor.photoRetry);
+  await screen.findByRole("img");
+  expect(calls).toHaveLength(1);
 });

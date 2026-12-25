@@ -102,8 +102,9 @@ def upload_photo(
         raise HTTPException(status_code=409, detail=TOO_MANY)
     data, content_type, extension = cleaned(file.file)
     photo = queries.add_photo(session, campaign, content_type, extension)
-    if first and photo_sha256:
-        # The duplicate check of the moderator uses the hash of the first photo (B-33).
+    if first:
+        # The duplicate check of the moderator uses the hash of this photo (B-33), never of a file
+        # that the API refused.
         campaign.photo_sha256 = photo_sha256
     storage.save(photo.uri, data, content_type)
     result = out(photo)

@@ -18,7 +18,7 @@ export function useCreateDraft(found: PendingDraft | null) {
   const page = useLocale() as Locale;
   const { api, shelterId, query } = useDashboard();
   const { busy, once } = useOnce();
-  const { pending, keep, locked } = usePending(shelterId, found);
+  const { pending, keep, locked, photoLocked } = usePending(shelterId, found);
   const [error, setError] = useState<CreateError | null>(found && (found.id ? "photo" : "unavailable"));
 
   async function create({ photo, photoSha256, ...facts }: NewDraft) {
@@ -33,9 +33,9 @@ export function useCreateDraft(found: PendingDraft | null) {
     return false;
   }
 
-  /** photoLocked: the API can have the photo. create undefined: the browser keeps the draft. */
+  /** create undefined: the browser keeps the draft. */
   const send = api ? (draft: NewDraft) => void once(() => create(draft)) : undefined;
-  return { busy, error, locked: busy || locked, photoLocked: busy || error === "photo", create: send };
+  return { busy, error, locked: busy || locked, photoLocked: busy || photoLocked, create: send };
 }
 
 export type CreateDraft = ReturnType<typeof useCreateDraft>;

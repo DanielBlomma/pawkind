@@ -13,8 +13,6 @@ export interface NewOwnCampaign {
   facts: OwnFacts;
   /** The edited text of a draft of the tab, as revision 2. */
   parts?: DraftParts;
-  /** The photo hash (B-33). */
-  photo_sha256?: string;
 }
 
 /** A new draft from the source facts (B-22). */

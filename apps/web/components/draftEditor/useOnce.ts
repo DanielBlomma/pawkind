@@ -1,8 +1,8 @@
 import { useRef, useState } from "react";
 
 /**
- * One action at a time: a double click counts once. The action is true when it ended well. Then a new page opens, and busy
- * stays true until that. After an error, the shelter can try again.
+ * One action at a time: a double click counts once. The action is true when a new page opens: busy stays true until
+ * that. Else the shelter can do the action again.
  */
 export function useOnce() {
   // A ref, because two fast clicks come before React renders again.

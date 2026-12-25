@@ -32,7 +32,7 @@ test.each(["en", "ms"] as const)("in %s, Continue makes one draft and photo, als
   expect(mocks.replace).toHaveBeenCalledWith(`/${locale}/shelters/drafts/${bobbyDraft.id}?dashboard=own`);
 
   const [first, second] = mocks.create.mock.calls;
-  expect(first[1]).toMatchObject({ locale, facts: { ...bobbyDraft.facts, age: "" }, photo_sha256: "hash" });
+  expect(first[1]).toMatchObject({ locale, facts: { ...bobbyDraft.facts, age: "" } });
   expect(second).toEqual(first);
   expect(calls.filter(([, url]) => url.endsWith("/photos"))).toHaveLength(1);
 });

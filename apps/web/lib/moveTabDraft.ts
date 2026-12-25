@@ -24,7 +24,7 @@ function removeFromTab(id: string, key: string) {
  */
 export async function moveTabDraft(draft: EditorCampaign, parts: DraftParts | undefined, shelterId: string, locale: Locale): Promise<OwnResult> {
   const facts = ownFacts({ ...draft, photo: "" });
-  const created = await createOwnCampaign(shelterId, { key: draft.id, locale, facts, parts, photo_sha256: draft.photoSha256 });
+  const created = await createOwnCampaign(shelterId, { key: draft.id, locale, facts, parts });
   if ("error" in created) return created;
   removeFromTab(draft.id, ownDraftsKey(shelterId));
   keepCopy(draft.id, null);

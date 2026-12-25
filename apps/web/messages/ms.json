@@ -447,7 +447,9 @@
     "placeHint": "Pilih negeri atau wilayah persekutuan. Anda memilihnya sekali sahaja untuk semua kempen anda.",
     "placeEmpty": "Pilih tempat",
     "photoHint": "Kempen anda belum ada foto. Tambah satu foto haiwan itu, contohnya fail JPG atau PNG.",
-    "photoUploadError": "Kami tidak dapat menyimpan foto anda. Pilih foto itu sekali lagi."
+    "photoUploadError": "Kami tidak dapat menyimpan foto anda. Pilih foto itu sekali lagi.",
+    "photoUnknown": "Kami tidak dapat menyimpan foto anda.",
+    "photoRetry": "Cuba lagi"
   },
   "AiDraft": {
     "waiting": {
