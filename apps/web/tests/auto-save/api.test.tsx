@@ -15,7 +15,6 @@ import { later } from "../shelter-page/later";
 import { slow } from "./slow";
 
 const t = messages.en.DraftEditor;
-const open = (found = bobbyDraft) => renderOwn(<OwnDraft id={found.id} found={found} />);
 const typeTitle = (value: string) => fireEvent.change(area(t.parts.title), { target: { value } });
 beforeEach(() => {
   sessionStorage.clear();
@@ -23,10 +22,10 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
-test("the text typed during a slow save is Saving, and goes to the API after that save", async () => {
+test("the text typed during a slow save goes to the API after that save", async () => {
   const slowSave = later({ campaign: revised(3, "One") });
   mocks.save.mockReturnValueOnce(slowSave.promise).mockResolvedValueOnce({ campaign: revised(4, "Two") });
-  open(revised(2, "Bobby"));
+  renderOwn(<OwnDraft id={bobbyDraft.id} found={revised(2, "Bobby")} />);
   typeTitle("One");
   await waitFor(() => expect(mocks.save).toHaveBeenCalledTimes(1), slow);
   expect(area(t.parts.title).disabled).toBe(false);

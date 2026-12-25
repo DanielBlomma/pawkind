@@ -1,9 +1,10 @@
 import { expect } from "@playwright/test";
 
 import { pdf } from "../b12-new-helpers";
-import { expectSummary, next, toFacts, toReview } from "./newCampaignSteps";
+import { expectSummary, next, toFacts } from "./newCampaignSteps";
 import type { State } from "./state";
 import { blockStorage } from "./steps";
+import { toReview } from "./toReview";
 
 const path = "/shelters/new";
 

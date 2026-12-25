@@ -30,8 +30,8 @@ export async function toFacts(page: Page, t: Texts) {
   await expect(page.getByRole("main").getByLabel(t.NewCampaign.animalNameLabel)).toBeVisible();
 }
 
-/** Step 2 with all facts, then Continue to step 3. */
-export async function toReview(page: Page, t: Texts) {
+/** Step 2 with all facts, then Continue. */
+export async function sendFacts(page: Page, t: Texts) {
   await toFacts(page, t);
   const main = page.getByRole("main");
   await main.getByLabel(t.NewCampaign.animalNameLabel).fill("Luna");
@@ -40,5 +40,4 @@ export async function toReview(page: Page, t: Texts) {
   await main.getByLabel(t.NewCampaign.targetLabel).fill("1500");
   await main.getByLabel(t.NewCampaign.evidenceLabel).setInputFiles(pdf);
   await next(page, t);
-  await expect(main.getByText(t.DraftEditor.saveStatus.saved)).toBeVisible();
 }
