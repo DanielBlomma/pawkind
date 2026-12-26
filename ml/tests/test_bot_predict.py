@@ -43,8 +43,9 @@ def test_the_keys_are_the_documented_features_in_their_order():
     [
         ([5.0], 0.0, 1800.0, 1.0),  # One event: no gap.
         ([0.0, 5.0], 12.0, 5.0, 1.0),  # Two events: one gap, so no regularity.
-        ([0.0, 0.2, 0.4], 120.0, 0.2, 0.0),  # Duration below 1 s counts as 1 s.
-        ([3.0, 3.0, 3.0], 120.0, 0.0, 0.0),  # Mean gap 0.
+        ([0.0, 0.2, 0.4], 60.0, 0.2, 0.0),  # The rate is at most 60.
+        ([0.0, 0.5, 1.0, 1.5], 60.0, 0.5, 0.0),  # Also with a duration above 1 s.
+        ([3.0, 3.0, 3.0], 60.0, 0.0, 0.0),  # Mean gap 0.
         ([0.0, 10.0, 40.0], 3.0, 20.0, 0.5),  # Gaps 10 and 30: std 10, mean 20.
     ],
 )
