@@ -293,6 +293,13 @@ RULES = {
         )
         for sign in ("-", "\u2010", "\u2011", "\u2013", "/", ".")
     },
+    **{
+        f"the code {code} before the short form": (
+            f"We are at Lot {code} KG. Lee.",
+            f"Kami di Lot {code} KG. Tan.",
+        )
+        for code in ("1/2/3", "1.2.3", "1,2,3", "2025-01-15")
+    },
     "a number before the short form": ("We are at 5 Kg. Lee.", "Kami di 5 Kg. Tan."),
     "dan after a colon": (
         "Today: cats and we play.",
@@ -336,7 +343,17 @@ BEFORE = {
     "a unit after a decimal number": ("We need 5.5  KG. ", "Kami perlu 5.5  KG. "),
     **{
         f"a unit after {amount!a}": (f"We need {amount} kg. ", f"Kami perlu {amount} kg. ")
-        for amount in (".5", "1/2", "5-10", "5\u201010", "5\u201110", "5\u201310")
+        for amount in (
+            ".5",
+            "1/2",
+            "1,000",
+            "1,000.5",
+            "2.5-5",
+            "5-10",
+            "5\u201010",
+            "5\u201110",
+            "5\u201310",
+        )
     },
     "a unit after two spaces": ("We need 5  kg. ", "Kami perlu 5  kg. "),
     "a unit in capital letters after two spaces": ("We need 5  KG. ", "Kami perlu 5  KG. "),

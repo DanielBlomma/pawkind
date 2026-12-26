@@ -23,9 +23,12 @@ LETTERS = re.compile(r"[^\W\d_]+")
 ABBREVIATION = re.compile(
     r"\b(?:dr|mr|mrs|ms|prof|en|tn|pn|hj|hjh|ust|ir|st|jln|kg|sg|tmn|sdn)$", re.IGNORECASE
 )
-# The number is a full quantity ("5", ".5", "5.5", "1/2", "5-10"), not the end of an address code
-# ("Lot B5", "Lot B-5"). The hyphens and the dashes are U+2010 to U+2015 too.
-UNIT = re.compile(r"(?:^|[^\w.,/\u2010-\u2015-])\.?\d+(?:[.,/\u2010-\u2015-]\d+)*\s*(?:kg|KG)$")
+# One full number ("5", ".5", "5.5", "1,000") or two with a sign between them ("1/2", "5-10"), not
+# the end of an address code ("Lot B5", "Lot B-5", "Lot 1/2/3"). The dashes are U+2010 to U+2015.
+QUANTITY = r"(?:(?:\d{1,3}(?:,\d{3})+|\d+)(?:[.,]\d+)?|\.\d+)"
+UNIT = re.compile(
+    rf"(?:^|[^\w.,/\u2010-\u2015-]){QUANTITY}(?:[/\u2010-\u2015-]{QUANTITY})?\s*(?:kg|KG)$"
+)
 DIGITS = re.compile(r"\d+(?:[.,]\d+)*")
 NEGATION = re.compile(
     r"\b(?:not|no|never|none|nothing|nobody|cannot|without"
