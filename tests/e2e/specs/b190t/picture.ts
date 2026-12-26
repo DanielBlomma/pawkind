@@ -13,15 +13,15 @@ export async function drawn(page: Page, bar: Locator): Promise<Drawn> {
   const [x, y] = [Math.floor(box.x) - around, Math.floor(box.y) - around];
   const clip = { x, y, width: Math.ceil(box.width) + 2 * around + 1, height: Math.ceil(box.height) + 2 * around + 1 };
   const png = (await page.screenshot({ clip, animations: "disabled" })).toString("base64");
-  const rows = await page.evaluate(async (source) => {
+  const { data, width } = await page.evaluate(async (source) => {
     const bytes = Uint8Array.from(atob(source), (char) => char.charCodeAt(0));
     const image = await createImageBitmap(new Blob([bytes], { type: "image/png" }));
     const context = new OffscreenCanvas(image.width, image.height).getContext("2d")!;
     context.drawImage(image, 0, 0);
-    const { data } = context.getImageData(0, 0, image.width, image.height);
-    const pixel = (row: number, column: number) => [...data.slice((row * image.width + column) * 4).slice(0, 3)];
-    return Array.from({ length: image.height }, (_, row) => Array.from({ length: image.width }, (_, column) => pixel(row, column)));
+    return { data: [...context.getImageData(0, 0, image.width, image.height).data], width: image.width };
   }, png);
+  const pixels = Array.from({ length: data.length / 4 }, (_, i) => data.slice(i * 4, i * 4 + 3));
+  const rows = Array.from({ length: pixels.length / width }, (_, y) => pixels.slice(y * width, (y + 1) * width));
   return { rows, left: box.x - x, right: box.x - x + box.width, top: box.y - y, bottom: box.y - y + box.height };
 }
 
