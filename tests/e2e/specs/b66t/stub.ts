@@ -16,14 +16,13 @@ export const titleOf = (marker: Marker, locale: Loc) => `${marker} Kiki ${locale
 /** The title that the stub gives in the other language. */
 export const translatedTitle = (title: string, locale: Loc) => `${locale === "en" ? "Bantu" : "Help"} ${title}`;
 
-/** Types the three parts in the editor, then pushes Preview. */
+/** Types the three parts in the editor. */
 export async function writeParts(page: Page, locale: Loc, title: string, parts = source[locale]) {
   const t = texts[locale].DraftEditor;
   const main = page.getByRole("main");
   await main.getByLabel(t.parts.title).fill(title);
   await main.getByLabel(t.parts.story).fill(parts.story);
   await main.getByLabel(t.parts.need).fill(parts.need);
-  await main.getByRole("button", { name: t.preview }).click();
 }
 
 /** A new approved shelter saves a campaign with a photo and writes the text of the stub. Gives the id. */

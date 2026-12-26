@@ -1,22 +1,34 @@
-import { useLocale } from "next-intl";
+import { useCallback, useState } from "react";
 
-import type { Locale } from "../../i18n/routing";
 import type { DraftParts } from "../../lib/draftParts";
-import type { OwnCampaign } from "../../lib/ownCampaign";
-import type { EditorCampaign } from "../../lib/ownCampaignMap";
-import { useDashboard } from "../DashboardContext";
+import { useHydrated } from "../../lib/useHydrated";
+import type { EditorProps } from "./CampaignEditor";
+import { useAiDraft } from "./useAiDraft";
+import { useAutoSave } from "./useAutoSave";
+import { useDraftCopy } from "./useDraftCopy";
+import { useDraftText } from "./useDraftText";
+import { useKeepText } from "./useKeepText";
 import { useOwnPhoto } from "./useOwnPhoto";
-import { useOwnSync } from "./useOwnSync";
+import { useOwnSend } from "./useOwnSend";
 
-/**
- * The API part of the editor (B-22, B-66): the save and the send, the photo that the API keeps, and the language of the
- * story. The language is the saved language of the campaign, or the page language that a move of a tab draft saves.
- */
-export function useOwnEditor(campaign: EditorCampaign, own: OwnCampaign | undefined, setParts: (parts: DraftParts) => void) {
-  const { api } = useDashboard();
-  const locale = useLocale() as Locale;
-  const photo = useOwnPhoto(campaign.photo);
-  const sync = useOwnSync(own, setParts, campaign, photo);
-  if (!api) return { api, sync, campaign };
-  return { api, sync, campaign: { ...campaign, photo: photo.path }, send: { ...sync, photo }, language: own?.locale ?? locale };
+/** The state of the editor of an approved own shelter: the text with its automatic save, the AI draft, the photo, the place and Send. */
+export function useOwnEditor({ campaign, own, queue, edits, setEdits }: EditorProps) {
+  const [place, setPlace] = useState("");
+  const text = useDraftText(campaign, edits, setEdits);
+  const photo = useOwnPhoto(own ? campaign.photo : undefined, own?.id);
+  const api = useKeepText(campaign, own, photo);
+  const auto = useAutoSave(text, text.opened, api.keep, queue);
+  /** Shows a text that the shelter did not write: it is not saved until the shelter changes or sends it. */
+  const [showSaved, showApi] = [auto.show, api.show];
+  const show = useCallback((parts: DraftParts) => {
+    setEdits(parts);
+    showSaved(parts);
+    showApi(parts);
+  }, [setEdits, showSaved, showApi]);
+  const id = api.current?.id;
+  useDraftCopy({ id: id ?? campaign.id, status: auto.status, text, setEdits, show, opened: own?.revision.number });
+  const ai = useAiDraft(own, show);
+  const send = useOwnSend(api, auto.saveNow, show, place);
+  const locked = !useHydrated() || send.busy || ai.source === "waiting";
+  return { text, auto, ai, locked, send, fields: { id, send, photo, place, setPlace, disabled: locked || photo.busy } };
 }

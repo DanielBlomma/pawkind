@@ -1,9 +1,9 @@
-import { cleanup, fireEvent, screen } from "@testing-library/react";
+import { cleanup, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test } from "vitest";
 
 import { DraftEditorPage } from "../../components/draftEditor/DraftEditorPage";
 import { decideDemo } from "../../lib/demo/demoActions";
-import { addDemoCampaign, sendDemoCampaign } from "../../lib/demo/demoCampaigns";
+import { saveDemoCampaign, sendDemoCampaign } from "../../lib/demo/demoCampaigns";
 import { renderIn } from "../new-campaign/helpers";
 import { bobby, messages } from "./helpers";
 
@@ -13,8 +13,8 @@ const parts = { title: "Kaki baru untuk Bobby", story: "Bobby suka berjalan.", n
 
 /** English facts, a rejected Malay text. */
 async function rejected() {
-  const saved = await addDemoCampaign(bobby, "en");
-  await sendDemoCampaign(saved.id, parts, "ms");
+  const saved = await saveDemoCampaign(bobby, undefined, "en");
+  await sendDemoCampaign(saved, parts, "ms");
   await decideDemo("campaigns", saved.id, { status: "rejected", reason: "No.", reasonLocale: "en" });
   return saved;
 }
@@ -30,9 +30,8 @@ test("the editor marks the facts with the language of the facts, not of the sent
 test("the preview marks the text with its language, and the photo description keeps the page language", async () => {
   const saved = await rejected();
   renderIn("en", <DraftEditorPage id={saved.id} />);
-  fireEvent.click(screen.getByRole("button", { name: messages.en.DraftEditor.preview }));
   expect(screen.getByRole("heading", { name: parts.title }).getAttribute("lang")).toBe("ms");
-  expect(screen.getByText(parts.story).getAttribute("lang")).toBe("ms");
+  expect(screen.getByText(parts.story, { selector: "p" }).getAttribute("lang")).toBe("ms");
   const photo = screen.getByRole("img", { name: messages.en.NewCampaign.photoAlt.replace("{animal}", "Bobby") });
   expect(photo.closest("[lang]")?.getAttribute("lang")).not.toBe("ms");
 });

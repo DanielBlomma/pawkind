@@ -2,9 +2,6 @@ import { expect, type Page } from "@playwright/test";
 
 import { locales, texts } from "../../../b19/login";
 
-/** The intro of the campaign preview: the first paragraph of the draft editor. */
-export const intro = (page: Page) => page.getByRole("main").locator(".draft-editor > p").first();
-
 /** No text on the page tells the shelter that it waits for review, in en or in ms. */
 export async function expectNoWaiting(page: Page) {
   const body = page.locator("body");

@@ -3,7 +3,7 @@ import { afterEach, beforeEach, expect, test } from "vitest";
 
 import { ShelterDashboard } from "../../components/ShelterDashboard";
 import { decideDemo } from "../../lib/demo/demoActions";
-import { addDemoCampaign, sendDemoCampaign } from "../../lib/demo/demoCampaigns";
+import { saveDemoCampaign, sendDemoCampaign } from "../../lib/demo/demoCampaigns";
 import { dashboardCampaigns } from "../../lib/shelterDashboard";
 import { bobby } from "../draft-editor/helpers";
 import { demo } from "../shelter-donations/demo";
@@ -15,10 +15,10 @@ beforeEach(() => localStorage.clear());
 afterEach(cleanup);
 
 test("on the demo dashboard, only a published seed campaign has the Share kit: not a Draft, In review or a demo campaign", async () => {
-  const published = await addDemoCampaign(bobby, "en");
-  await sendDemoCampaign(published.id, parts, "en");
+  const published = await saveDemoCampaign(bobby, undefined, "en");
+  await sendDemoCampaign(published, parts, "en");
   await decideDemo("campaigns", published.id, { status: "published" });
-  await addDemoCampaign(bobby, "en");
+  await saveDemoCampaign(bobby, undefined, "en");
   renderIn("en", <ShelterDashboard {...demo} donations={{}} />);
   const seed = dashboardCampaigns.map((campaign) => [campaign.name.en, campaign.status === "published"]);
   expect(kits()).toEqual([["Campaign for Bobby", false], ["Help Bobby", false], ...seed]);

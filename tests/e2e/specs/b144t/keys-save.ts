@@ -20,7 +20,7 @@ export async function expectAnnounced(f: Form, kind: Kind) {
   expect(await f.live.evaluate(busy)).toBe(false);
 }
 
-/** The other facts, Continue and Save with the keyboard only. The new Draft on the dashboard has the type. */
+/** The other facts, Continue and the link to the dashboard with the keyboard only. The new Draft on the dashboard has the type. */
 export async function keysToSave(f: Form, dialogs: FileChooser[], name: string, kind: Kind) {
   const { page, main, t } = f;
   await tabTo(page, main.getByLabel(t.careNeedLabel));
@@ -31,7 +31,7 @@ export async function keysToSave(f: Form, dialogs: FileChooser[], name: string, 
   await chooseWithSpace(page, dialogs, pdf);
   await press(page, main.getByRole("button", { name: t.continue }), "Enter");
   await expect(main.locator("h1")).toContainText(stepText(f.locale, 3));
-  await press(page, main.getByRole("button", { name: t.save }), "Enter");
+  await press(page, main.getByRole("link", { name: t.cancel }), "Enter");
   await expect(page).toHaveURL(`/${f.locale}/shelters/demo`);
   await expect(main.locator("li").first()).toContainText(`${name} · ${t.species[kind]}`);
 }

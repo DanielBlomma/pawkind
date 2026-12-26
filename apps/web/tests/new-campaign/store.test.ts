@@ -1,6 +1,7 @@
 import { beforeEach, expect, test } from "vitest";
 
-import { ownDraftsKey, parseNewCampaigns, saveNewCampaign } from "../../lib/newCampaignStore";
+import { ownDraftsKey, parseNewCampaigns } from "../../lib/newCampaignStore";
+import { saveNewCampaign } from "../../lib/saveNewCampaign";
 import { photoUrl } from "./helpers";
 
 beforeEach(() => sessionStorage.clear());

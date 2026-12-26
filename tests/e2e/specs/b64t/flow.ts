@@ -3,8 +3,9 @@ import { expect, type Page } from "@playwright/test";
 import { photo } from "../b12t";
 import { fillFacts } from "../b12t-flow";
 import { texts, type Loc } from "../b19/login";
+import { leaveSaved } from "../b180/saved";
 
-/** From the dashboard on the screen: New campaign, the 3 steps, Save as draft, Edit draft, then Preview. */
+/** From the dashboard on the screen: New campaign, the 3 steps, the saved draft, then Edit draft with its live preview. */
 export async function draftPreview(page: Page, locale: Loc) {
   const t = texts[locale];
   const main = page.getByRole("main");
@@ -14,15 +15,18 @@ export async function draftPreview(page: Page, locale: Loc) {
   await main.getByRole("button", { name: t.NewCampaign.continue }).click();
   await fillFacts(page, locale);
   await main.getByRole("button", { name: t.NewCampaign.continue }).click();
-  await main.getByRole("button", { name: t.NewCampaign.save }).click();
+  await leaveSaved(page, locale);
   await main.getByRole("link", { name: t.DraftEditor.editLink }).first().click();
   await openPreview(page, locale);
 }
 
-/** Pushes Preview in the draft editor. */
+/** The draft editor shows the live preview (B-179). */
 export async function openPreview(page: Page, locale: Loc) {
   const t = texts[locale].DraftEditor;
   const main = page.getByRole("main");
-  await main.getByRole("button", { name: t.preview }).click();
-  await expect(main.getByRole("heading", { level: 1 })).toHaveText(t.previewTitle);
+  await expect(main.getByRole("heading", { level: 1 })).toHaveText(t.editTitle);
+  await expect(main.getByRole("region", { name: t.preview, exact: true }).getByRole("article")).toBeVisible();
 }
+
+/** The intro of the live preview. */
+export const introOf = (page: Page) => page.getByRole("main").locator("section:has(> .draft-preview) > p:not(.demo-label)");

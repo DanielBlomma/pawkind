@@ -8,7 +8,6 @@ import { toPreview } from "../b14u";
 export async function sendCampaign(page: Page, locale: Loc) {
   const main = page.getByRole("main");
   await openDraft(page, locale);
-  await main.getByRole("button", { name: texts[locale].DraftEditor.preview }).click();
   await main.getByRole("button", { name: texts[locale].DraftEditor.send }).click();
   await expect(page).toHaveURL(`/${locale}/shelters/demo`);
 }

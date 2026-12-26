@@ -26,7 +26,6 @@ test("b65: a rejected shelter sees the rejected status in the campaign preview, 
     const { DraftEditor: d, Shelter: s } = texts[locale];
     if (locale === "ms") await page.getByRole("banner").getByRole("link", { name: "Bahasa Melayu" }).click();
     const main = page.getByRole("main");
-    await main.getByRole("button", { name: d.preview }).click();
     await expect(main.getByRole("article")).toBeVisible();
     await snap(page, `b65-${locale}`);
     await expect(main.getByRole("button", { name: d.send })).toHaveCount(0);

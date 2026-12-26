@@ -5,23 +5,21 @@ import { blockStorage } from "./steps";
 
 const path = "/shelters/drafts/draft-page-test";
 
-/** The draft editor of the demo shelter: an error, the preview and a refused publish. */
+/** The draft editor of the demo shelter: an error and a refused send. */
 export const draftStates: State[] = [
   {
     name: "the draft with an empty title",
     path,
     act: async (page, t) => {
       await page.getByRole("main").getByLabel(t.DraftEditor.parts.title, { exact: true }).fill("");
-      await page.getByRole("button", { name: t.DraftEditor.preview }).click();
+      await page.getByRole("button", { name: t.DraftEditor.send }).click();
       await expect(page.getByRole("main").getByRole("alert")).toContainText(t.DraftEditor.errors.required.title);
     },
   },
   {
-    name: "the preview of the draft when the browser refuses the send",
+    name: "the draft when the browser refuses the send",
     path,
     act: async (page, t) => {
-      await page.getByRole("button", { name: t.DraftEditor.preview }).click();
-      await expect(page.locator("main h1")).toHaveText(t.DraftEditor.previewTitle);
       await blockStorage(page);
       await page.getByRole("button", { name: t.DraftEditor.send }).click();
       await expect(page.getByText(t.DraftEditor.sendError)).toBeVisible();

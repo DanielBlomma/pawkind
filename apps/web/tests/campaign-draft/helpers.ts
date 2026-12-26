@@ -34,4 +34,4 @@ export const cases = locales.flatMap((locale) =>
 
 /** The text of an entered fact in the draft. An empty fact has no text. */
 export const valueOf = (c: NewCampaign, fact: DraftFact, locale: Locale) =>
-  fact === "target" ? formatMoney(c.target, locale) : c[fact].trim();
+  fact === "target" ? formatMoney(c.target, locale).replace("\u00a0", " ") : c[fact].trim();

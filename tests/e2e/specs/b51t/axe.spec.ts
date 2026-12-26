@@ -2,7 +2,6 @@ import { expect, type Page } from "@playwright/test";
 
 import { seriousAxeTargets } from "../axeSteps";
 import { prepare, prototypePages } from "../b16/prototypePages";
-import { texts } from "../b12t";
 import { test } from "../consoleErrors";
 import { locales } from "../pages";
 import { setTheme, themes } from "../themes";
@@ -34,14 +33,6 @@ for (const width of [390, 320]) {
           await expectNoIssueInEachTheme(page);
         });
       }
-
-      test(`/${locale}: the preview of a draft has no critical or serious axe issue in each theme`, async ({ page }) => {
-        await prepare(page);
-        await page.goto(`/${locale}/shelters/drafts/draft-page-test`);
-        await page.getByRole("button", { name: texts[locale].DraftEditor.preview }).click();
-        await expect(page.locator("main h1")).toHaveText(texts[locale].DraftEditor.previewTitle);
-        await expectNoIssueInEachTheme(page);
-      });
     }
   });
 }

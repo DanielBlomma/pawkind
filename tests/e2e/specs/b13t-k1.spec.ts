@@ -6,8 +6,8 @@ import { field, openDraft, parts } from "./b13t";
 
 const rm = "RM\u00a01,500";
 const draft = {
-  en: ["Help Luna: Eye surgery", "Luna is a cat. Age: 3 years.", `The funding target is ${rm}. The money pays for: Eye surgery`],
-  ms: ["Bantu Luna: Eye surgery", "Luna ialah seekor kucing. Umur: 3 years.", `Sasaran dana ialah ${rm}. Wang ini membayar untuk: Eye surgery`],
+  en: ["Help Luna: Eye surgery", "Luna is a cat. Age: 3 years.", "The funding target is RM 1,500. The money pays for: Eye surgery"],
+  ms: ["Bantu Luna: Eye surgery", "Luna ialah seekor kucing. Umur: 3 years.", "Sasaran dana ialah RM 1,500. Wang ini membayar untuk: Eye surgery"],
 };
 const sources = { en: [["Luna", "Eye surgery"], ["Luna", "Cat", "3 years"], [rm, "Eye surgery"]], ms: [["Luna", "Eye surgery"], ["Luna", "Kucing", "3 years"], [rm, "Eye surgery"]] };
 
@@ -21,13 +21,12 @@ for (const locale of locales) {
       const dd = await page.locator(`#nc-${part}-sources dd`).allTextContents();
       expect(dd).toEqual(sources[locale][i]);
     }
-    await proof(page, locale === "en" ? "k1" : "k1-ms");
-    await page.getByRole("button", { name: texts[locale].DraftEditor.preview }).click();
     const article = page.getByRole("main").getByRole("article");
     await expect(article.getByRole("heading", { level: 2 })).toHaveText(draft[locale][0]);
-    expect(await article.evaluate((e) => e.textContent)).toBe(draft[locale].join(""));
+    // The campaign page shows the need before the story.
+    expect(await article.locator(".campaign-text").allTextContents()).toEqual([draft[locale][2], draft[locale][1]]);
     expect(await page.getByRole("main").textContent()).not.toContain("vet.pdf");
-    await proof(page, locale === "en" ? "k1-preview" : "k1-ms-preview");
+    await proof(page, locale === "en" ? "k1" : "k1-ms");
     done();
   });
 }

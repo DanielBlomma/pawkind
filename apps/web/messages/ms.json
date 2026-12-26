@@ -328,7 +328,7 @@
     "stepCount": "Langkah {step} daripada 3",
     "photoTitle": "Tambah foto",
     "factsTitle": "Masukkan fakta",
-    "reviewTitle": "Semak kempen",
+    "textTitle": "Sunting teks kempen",
     "photoLabel": "Foto haiwan",
     "photoHint": "Gunakan foto anda sendiri, contohnya fail JPG atau PNG.",
     "photoPreview": "Pratonton foto anda",
@@ -374,17 +374,29 @@
     "continue": "Teruskan",
     "back": "Kembali",
     "cancel": "Kembali ke papan pemuka",
-    "reviewIntro": "Semak foto dan fakta. Apabila anda simpan, kempen ini ialah draf. Hanya pusat perlindungan anda boleh melihatnya.",
     "photoAlt": "Foto {animal} anda",
-    "notProvided": "Tidak diberikan",
-    "save": "Simpan sebagai draf",
-    "saveError": "Kami tidak dapat menyimpan kempen, kerana pelayar ini tidak membenarkan demo menyimpannya. Cuba lagi.",
+    "storageError": "Kami tidak dapat membuat draf, kerana pelayar ini tidak membenarkan PawKind menyimpannya. Fakta anda masih di sini. Cuba lagi.",
+    "factsLock": "Semak fakta anda. Anda tidak boleh mengubahnya selepas langkah ini.",
     "campaignName": "Kempen untuk {animal}"
+  },
+  "PhotoTips": {
+    "title": "Petua foto",
+    "suggestion": "Cadangan",
+    "busy": "Memuatkan foto anda dan petua foto…",
+    "announce": "Petua foto untuk {name}. Cadangan: {tips}",
+    "intro": "Petua sahaja. Anda boleh menerbitkan dengan foto yang anda ada.",
+    "tips": {
+      "light": "Gunakan cahaya siang, dengan cahaya di belakang anda. Matikan denyar.",
+      "face": "Dekati haiwan pada paras matanya, tanpa jeriji sangkar di hadapan. Tunjukkan seluruh mukanya.",
+      "still": "Tunggu sehingga haiwan tenang. Pegang telefon dengan stabil, supaya foto tidak kabur."
+    }
   },
   "CampaignDraft": {
     "title": "Bantu {animalName}: {careNeed}",
     "story": "{animalName} ialah seekor {species, select, cat {kucing} dog {anjing} other {haiwan}}.",
     "storyAge": "{animalName} ialah seekor {species, select, cat {kucing} dog {anjing} other {haiwan}}. Umur: {age}.",
+    "storyWarm": "Kenali {animalName}, seekor {species, select, cat {kucing} dog {anjing} other {haiwan}}.",
+    "storyWarmAge": "Kenali {animalName}, seekor {species, select, cat {kucing} dog {anjing} other {haiwan}}. Umur: {age}.",
     "need": "Sasaran dana ialah {target}. Wang ini membayar untuk: {careNeed}"
   },
   "DraftEditor": {
@@ -412,34 +424,42 @@
         "need": "Teks tentang wang terlalu panjang. Gunakan {max, number} aksara atau kurang"
       }
     },
-    "tipsTitle": "Petua foto",
-    "tipsIntro": "Petua sahaja. Anda boleh menerbitkan dengan foto yang anda ada.",
-    "tips": {
-      "light": "Gunakan cahaya siang, dengan cahaya di belakang anda. Matikan denyar.",
-      "face": "Dekati haiwan pada paras matanya, tanpa jeriji sangkar di hadapan. Tunjukkan seluruh mukanya.",
-      "still": "Tunggu sehingga haiwan tenang. Pegang telefon dengan stabil, supaya foto tidak kabur."
-    },
     "preview": "Pratonton",
     "previewTitle": "Pratonton kempen",
     "previewIntroWaiting": "Beginilah halaman kempen akan menunjukkan teks anda. Anda boleh menerbitkannya selepas pusat perlindungan anda diluluskan.",
     "previewIntroOnly": "Beginilah halaman kempen akan menunjukkan teks anda.",
     "publishAfterApproval": "Anda boleh menerbitkannya selepas pusat perlindungan anda diluluskan.",
-    "backToEdit": "Kembali untuk menyunting",
     "sendError": "Kami tidak dapat menghantar kempen, kerana pelayar ini tidak membenarkan demo menyimpannya. Cuba lagi.",
     "notFoundTitle": "Kami tidak dapat mencari draf ini",
     "notFoundText": "Demo menyimpan kempen baharu hanya dalam pelayar ini.",
     "editLink": "Sunting draf",
     "previewLink": "Lihat pratonton",
     "backToDashboard": "Kembali ke papan pemuka",
+    "saveStatus": {
+      "saving": "Menyimpan…",
+      "saved": "Disimpan.",
+      "failed": "Kami tidak dapat menyimpan teks anda. Teks itu kekal di sini. Kami cuba lagi apabila anda mengubahnya.",
+      "invalid": "Belum disimpan. Setiap bahagian memerlukan teks sehingga {max, number} aksara."
+    },
     "send": "Hantar kepada moderator",
-    "previewIntroSend": "Beginilah halaman kempen menunjukkan teks anda. Semak teks itu. Kemudian hantar kepada moderator. Penderma melihat kempen hanya selepas moderator meluluskannya.",
-    "previewIntroDemo": "Beginilah halaman kempen menunjukkan teks anda. Semak teks itu. Kemudian hantar kepada moderator. Kempen diterbitkan hanya selepas moderator demo meluluskannya.",
     "languageHint": "Tulis teks dalam {language}. Selepas anda menghantar kempen, PawKind menterjemahkannya ke {other} secara automatik.",
     "placeLabel": "Tempat pusat perlindungan anda",
     "placeHint": "Pilih negeri atau wilayah persekutuan. Anda memilihnya sekali sahaja untuk semua kempen anda.",
     "placeEmpty": "Pilih tempat",
     "photoHint": "Kempen anda belum ada foto. Tambah satu foto haiwan itu, contohnya fail JPG atau PNG.",
-    "photoUploadError": "Kami tidak dapat menyimpan foto anda. Pilih foto itu sekali lagi."
+    "photoUploadError": "Kami tidak dapat menyimpan foto anda. Pilih foto itu sekali lagi.",
+    "photoUnknown": "Kami tidak dapat menyimpan foto anda.",
+    "photoRetry": "Cuba lagi"
+  },
+  "TextSuggestions": {
+    "title": "Cadangan teks",
+    "use": "Gunakan teks ini",
+    "back": "Dapatkan semula teks saya yang terdahulu",
+    "ai": "AI memilih teks ini",
+    "template": "Teks templat",
+    "waiting": "Kami sedang mencari cadangan teks…",
+    "failed": "Kami tidak dapat mendapatkan semua cadangan sekarang. Anda boleh teruskan dengan teks anda.",
+    "announce": "Cadangan teks untuk cerita:"
   },
   "AiDraft": {
     "waiting": {
@@ -775,7 +795,7 @@
     "notFoundText": "Pusat perlindungan anda tiada kempen dengan alamat ini.",
     "incomplete": "Kempen belum boleh dihantar kepada moderator. Kempen kekal sebagai draf. Tambah bahagian ini:",
     "missing": {
-      "story": "Kisah haiwan itu: kembali untuk menyunting dan tulis kisahnya.",
+      "story": "Kisah haiwan itu: tulis di atas.",
       "place": "Tempat pusat perlindungan anda: pilih di bawah.",
       "photo": "Foto haiwan itu: tambah di bawah."
     }

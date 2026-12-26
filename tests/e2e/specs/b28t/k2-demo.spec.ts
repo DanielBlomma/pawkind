@@ -7,7 +7,7 @@ import { sql } from "../b28/db";
 import { expectParts } from "./state";
 import { drafts } from "./texts";
 
-const demoJobs = () => sql(`SELECT count(*) FROM workflow_runs w JOIN shelters s ON s.id = w.shelter_id WHERE s.slug = 'paws-haven-kl'`);
+const demoJobs = () => sql(`SELECT count(*) FROM workflow_runs w JOIN shelters s ON s.id = w.shelter_id WHERE s.slug = 'paws-haven-kl' AND w.kind = 'campaign_draft'`);
 
 /** B-28 (tester): the demo shelter without login keeps the template draft and starts no draft job. */
 for (const locale of locales) {

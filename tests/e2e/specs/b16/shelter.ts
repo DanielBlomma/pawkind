@@ -16,7 +16,6 @@ export async function shelter(page: Page, use: Input, locale: Locale) {
   await expect(main.getByLabel(DraftEditor.parts.title)).toHaveValue(title);
   await expect(main.getByLabel(DraftEditor.parts.need)).toHaveValue(/RM\s1,500\. .*: Eye surgery$/);
   await use.write(main.getByLabel(DraftEditor.parts.story), ` ${thanks}`);
-  await use.press(main.getByRole("button", { name: DraftEditor.preview }));
   await lunaPreview(page, locale);
   await use.press(main.getByRole("button", { name: DraftEditor.send }));
   await expect(page).toHaveURL(`/${locale}/shelters/demo`);

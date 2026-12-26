@@ -9,9 +9,9 @@ import { draftJob } from "./db";
 import { expectLabel, saveDraft } from "./steps";
 import { sendButton } from "../b22/send";
 
-/** B-28 criteria 2 and 5: without a model the editor shows the template draft; publish needs the preview. */
+/** B-28 criteria 2 and 5: without a model the editor shows the template draft; only the send publishes. */
 for (const locale of locales) {
-  test(`${locale}: no model gives the template draft with its label, then preview and approve`, async ({ page }) => {
+  test(`${locale}: no model gives the template draft with its label, then the preview and the send`, async ({ page }) => {
     test.setTimeout(90_000);
     const t = texts[locale];
     const main = page.getByRole("main");
@@ -22,10 +22,8 @@ for (const locale of locales) {
     expect(draftJob(id)).toEqual([["succeeded", "template", "unavailable", "draft-v1"]]);
     const title = main.getByLabel(t.DraftEditor.parts.title);
     await expect(title).toHaveValue(new RegExp(locale === "en" ? "^Help " : "^Bantu "));
-    await expect(main.getByRole("button", { name: t.DraftEditor.send })).toHaveCount(0);
 
     await title.fill(`Luna (${locale})`);
-    await main.getByRole("button", { name: t.DraftEditor.preview }).click();
     await expect(previewTitle(page)).toHaveText(`Luna (${locale})`);
     await (await sendButton(page, locale)).click();
     await expect(page).toHaveURL(`/${locale}/shelters`);

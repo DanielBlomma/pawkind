@@ -23,12 +23,11 @@ export async function typeFacts(page: Page, locale: Loc, typed: typeof facts) {
   await main.getByLabel(t.evidenceLabel).setInputFiles(pdf);
 }
 
-/** The 3 steps with these facts, check (on step 3), then Save as draft. */
+/** The photo and these facts, check (on step 2), then Continue, which makes the draft (B-180). */
 export async function makeCampaign(page: Page, locale: Loc = "en", typed = facts, check = async () => {}) {
   const t = texts[locale].NewCampaign;
   const main = page.getByRole("main");
   await typeFacts(page, locale, typed);
-  await main.getByRole("button", { name: t.continue }).click();
   await check();
-  await main.getByRole("button", { name: t.save }).click();
+  await main.getByRole("button", { name: t.continue }).click();
 }

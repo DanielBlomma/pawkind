@@ -2,13 +2,13 @@ import { expect, type Page } from "@playwright/test";
 
 import { photo } from "../b12t";
 import { fillFacts, luna } from "../b12t-flow";
+import { expectPhotoSaved } from "../b180/saved";
 import { texts, type Loc } from "../b19/login";
 import { approve, waitingIdOf } from "../b62t/review";
 import { newShelter, signUpWith } from "../b62/signup";
 
 /** A new shelter that signs up in the page, then the moderator approves it (B-26). Its own dashboard is open. */
-export async function approvedShelter(page: Page, locale: Loc = "en") {
-  const shelter = newShelter();
+export async function approvedShelter(page: Page, locale: Loc = "en", shelter = newShelter()) {
   await signUpWith(page, shelter, locale);
   await expect(page).toHaveURL(`/${locale}/shelters`);
   approve(waitingIdOf(shelter.email));
@@ -16,7 +16,7 @@ export async function approvedShelter(page: Page, locale: Loc = "en") {
   return shelter;
 }
 
-/** From the own dashboard: New campaign, the 3 steps and Save as draft. The editor of the new draft opens (B-22). */
+/** From the own dashboard: New campaign, the photo and the facts. Continue makes the draft (B-180), and the editor of the new draft opens (B-22). */
 export async function saveInApi(page: Page, locale: Loc = "en", facts = luna) {
   const t = texts[locale].NewCampaign;
   const main = page.getByRole("main");
@@ -26,8 +26,8 @@ export async function saveInApi(page: Page, locale: Loc = "en", facts = luna) {
   await main.getByRole("button", { name: t.continue }).click();
   await fillFacts(page, locale, facts);
   await main.getByRole("button", { name: t.continue }).click();
-  await main.getByRole("button", { name: t.save }).click();
   await expect(page).toHaveURL(new RegExp(`/${locale}/shelters/drafts/[^/?]+\\?dashboard=own$`));
   await expect(main.getByLabel(texts[locale].DraftEditor.parts.title)).toBeEnabled();
+  await expectPhotoSaved(page);
   return new URL(page.url()).pathname.split("/").at(-1) as string;
 }

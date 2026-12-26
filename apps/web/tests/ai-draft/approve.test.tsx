@@ -16,18 +16,16 @@ const saved = { ...bobbyDraft, revision: { ...bobbyDraft.revision, number: 2, pa
 beforeEach(() => Object.values(mocks).forEach((mock) => mock.mockReset()));
 afterEach(cleanup);
 
-test("the AI draft is public only after the preview: Preview saves it, Send to the moderator sends that revision", async () => {
+test("the preview shows the AI draft with no save; Send to the moderator saves it, then sends that revision", async () => {
   mocks.start.mockResolvedValue({ state: "ai_ready", parts: aiParts });
   mocks.save.mockResolvedValue({ campaign: saved });
   mocks.publish.mockResolvedValue({ campaign: { ...saved, status: "in_review" } });
   renderOwn(<OwnDraft id={bobbyDraft.id} found={bobbyDraft} />);
   await screen.findByText(messages.en.AiDraft.ai.title);
   expect(mocks.save).not.toHaveBeenCalled();
-  click(t.preview);
-  await waitFor(() => expect(previewTitle()).toBe(aiParts.title));
-  expect(mocks.save).toHaveBeenCalledWith(approved.shelterId, bobbyDraft.id, aiParts);
-  expect(mocks.publish).not.toHaveBeenCalled();
+  expect(previewTitle()).toBe(aiParts.title);
   click(t.send);
   await waitFor(() => expect(mocks.push).toHaveBeenCalledWith("/en/shelters"));
+  expect(mocks.save).toHaveBeenCalledWith(approved.shelterId, bobbyDraft.id, aiParts);
   expect(mocks.publish).toHaveBeenCalledWith(approved.shelterId, bobbyDraft.id, 2);
 });

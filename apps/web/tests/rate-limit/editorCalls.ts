@@ -7,7 +7,7 @@ const parts = bobbyDraft.revision.parts;
 
 /** The server actions of the shelter editor that call a rate-limited endpoint of the API (B-33 T3). */
 export const editorCalls = {
-  create: () => createOwnCampaign("s", "en", bobbyDraft.facts),
+  create: () => createOwnCampaign("s", { key: "k", locale: "en", facts: bobbyDraft.facts }),
   revision: () => saveOwnRevision("s", "c", parts),
   update: () => publishOwnUpdate("s", "c", "en", "Bella walks."),
   draftStart: () => startOwnDraft("s", "c"),

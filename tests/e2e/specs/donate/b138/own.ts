@@ -4,7 +4,7 @@ import type { State } from "../../axeStates/state";
 import type { Made } from "./campaigns";
 import { memberOf, openOwn, preview } from "./steps";
 
-/** The API campaigns of the member of a new approved shelter: the dashboard, the editor and the preview. */
+/** The API campaigns of the member of a new approved shelter: the dashboard, and the editor. */
 export function ownStates(made: () => Made): State[] {
   const user = memberOf(made);
   return [
@@ -20,16 +20,7 @@ export function ownStates(made: () => Made): State[] {
       },
     },
     {
-      name: "the editor of an API draft",
-      path: "/shelters",
-      user,
-      act: async (page, t) => {
-        await openOwn(page, made().draft.id);
-        await expect(page.getByRole("main").getByLabel(t.DraftEditor.parts.title)).toBeEnabled();
-      },
-    },
-    {
-      name: "the preview of an API draft",
+      name: "the editor of an API draft with its preview",
       path: "/shelters",
       user,
       act: async (page, t) => {

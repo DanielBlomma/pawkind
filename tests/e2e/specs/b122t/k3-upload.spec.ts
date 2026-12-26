@@ -4,8 +4,8 @@ import type { Loc } from "../b12t";
 import { proof } from "../b12t-proof";
 import { test } from "../consoleErrors";
 import { acceptPhoto, select, toEditor } from "./flow";
-import { drawn, publishWithTips } from "./publish";
-import { tablePhoto, type Upload } from "./see";
+import { drawn, publishDraft } from "./publish";
+import { expectSeen, tablePhoto, tipsRegion, type Upload } from "./see";
 
 type Case = { photo: string; locale: Loc; width: number; file: (page: Page) => Promise<Upload>; shot?: string };
 const blur = async () => tablePhoto("p4-blur.jpg");
@@ -23,10 +23,11 @@ for (const { photo, locale, width, file, shot } of cases) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto(`/${locale}/shelters/new`);
     await select(page, locale, await file(page));
+    await expectSeen(tipsRegion(page, locale).getByRole("listitem").first());
+    if (shot) await proof(page, `${shot}-tips`);
     await acceptPhoto(page, locale);
     await toEditor(page, locale, "Kabur", "dog");
-    if (shot) await proof(page, `${shot}-tips`);
-    await publishWithTips(page, locale, "Kabur");
+    await publishDraft(page, locale, "Kabur");
     if (shot) await proof(page, shot);
   });
 }

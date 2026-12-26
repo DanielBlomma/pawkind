@@ -1,24 +1,26 @@
 import { FieldError } from "@pawkind/design-system";
 import { useLocale, useTranslations } from "next-intl";
+import type { ReactNode } from "react";
 
-import type { DraftFact } from "../../lib/campaignDraft";
 import { draftTextMax, type DraftPartName } from "../../lib/draftParts";
 import type { EditorCampaign } from "../../lib/ownCampaignMap";
-import { SourceFacts } from "./SourceFacts";
+import { FieldHints } from "./FieldHints";
+import type { SaveStatus } from "./saveStatus";
 
 interface Props {
   name: DraftPartName;
   value: string;
   onChange: (value: string) => void;
   error?: string;
-  sources: DraftFact[];
   campaign: EditorCampaign;
   disabled?: boolean;
+  status: SaveStatus | null;
+  /** What is next to the field: the source facts, and the text suggestions of the story. */
+  children: ReactNode;
 }
 
-/** One part of the draft in a native textarea, with its source facts next to it. The id matches the error summary.
- * The spell check uses the language of the text: of an API campaign, else of the page (B-124). */
-export function DraftField({ name, value, onChange, error, sources, campaign, disabled }: Props) {
+/** One part of the draft in a native textarea, with its facts next to it. The spell check uses the language of the text (B-124). */
+export function DraftField({ name, value, onChange, error, campaign, disabled, status, children }: Props) {
   const t = useTranslations("DraftEditor");
   const id = `nc-${name}`;
   const pageLocale = useLocale();
@@ -29,9 +31,7 @@ export function DraftField({ name, value, onChange, error, sources, campaign, di
         <label className="pk-label" htmlFor={id}>
           {t(`parts.${name}`)}
         </label>
-        <span id={`${id}-hint`} className="pk-hint">
-          {t("partHint", { max: draftTextMax })}
-        </span>
+        <FieldHints id={`${id}-hint`} status={status} />
         {error ? <FieldError id={`${id}-error`}>{error}</FieldError> : null}
         <textarea
           id={id}
@@ -47,7 +47,7 @@ export function DraftField({ name, value, onChange, error, sources, campaign, di
           disabled={disabled}
         />
       </div>
-      <SourceFacts id={`${id}-sources`} facts={sources} campaign={campaign} />
+      <div>{children}</div>
     </div>
   );
 }

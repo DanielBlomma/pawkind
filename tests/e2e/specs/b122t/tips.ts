@@ -17,7 +17,7 @@ export const verbs = { en: ["Use", "Go", "Wait"], ms: ["Gunakan", "Dekati", "Tun
 
 /** Three photos of the table, and the words of the tip that fixes the fault of each photo. */
 export const photos = [
-  { file: "p4-blur.jpg", species: "dog", fix: { en: "Hold the phone still", ms: "Pegang telefon dengan stabil" } },
-  { file: "p5-cage.jpg", species: "dog", fix: { en: "no cage bars in front", ms: "tanpa jeriji sangkar" } },
-  { file: "p7-dark.jpg", species: "cat", fix: { en: "Turn off the flash", ms: "Matikan denyar" } },
+  { file: "p4-blur.jpg", fix: { en: "Hold the phone still", ms: "Pegang telefon dengan stabil" } },
+  { file: "p5-cage.jpg", fix: { en: "no cage bars in front", ms: "tanpa jeriji sangkar" } },
+  { file: "p7-dark.jpg", fix: { en: "Turn off the flash", ms: "Matikan denyar" } },
 ] as const;

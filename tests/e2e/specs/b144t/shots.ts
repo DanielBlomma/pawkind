@@ -1,9 +1,8 @@
 import { writeFileSync } from "node:fs";
 
-import { expect, type Locator } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 
 import { expectSeen } from "../b122t/see";
-import type { Form } from "./form";
 
 const widths = [
   [1280, 800],
@@ -14,7 +13,7 @@ const widths = [
  * The element is seen at 1280 and 390 CSS px, and the page has no horizontal scroll. It gives a full page picture at
  * each width. The test writes the pictures only after all its checks (writeShots).
  */
-export async function shots(f: Form, seen: Locator) {
+export async function shots(f: { page: Page }, seen: Locator) {
   const pictures = new Map<number, Buffer>();
   for (const [width, height] of widths) {
     await f.page.setViewportSize({ width, height });

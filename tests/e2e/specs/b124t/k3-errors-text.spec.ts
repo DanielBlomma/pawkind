@@ -13,7 +13,7 @@ for (const locale of locales) {
     const main = page.getByRole("main");
     await openDraft(page, locale);
     for (const part of ["title", "story", "need"] as const) await main.getByLabel(d.parts[part], { exact: true }).fill(" ");
-    await main.getByRole("button", { name: d.preview }).click();
+    await main.getByRole("button", { name: d.send }).click();
     await expect(main.getByRole("heading", { level: 1 })).toHaveText(d.editTitle);
     const required = d.errors.required;
     await expectSummary(page, [[required.title, "nc-title"], [required.story, "nc-story"], [required.need, "nc-need"]]);

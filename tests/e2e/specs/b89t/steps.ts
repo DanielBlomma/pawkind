@@ -6,7 +6,7 @@ import { texts } from "../b19/login";
 import { expectParts } from "../b28t/state";
 import { drafts } from "../b28t/texts";
 
-/** From the own dashboard: New campaign and the 3 steps, up to the button "Save as draft". */
+/** From the own dashboard: New campaign the photo and the facts, up to Continue, which makes the draft (B-180). */
 export async function toSave(page: Page) {
   const t = texts.en.NewCampaign;
   const main = page.getByRole("main");
@@ -14,8 +14,7 @@ export async function toSave(page: Page) {
   await main.getByLabel(t.photoLabel).setInputFiles(await photo(page));
   await main.getByRole("button", { name: t.continue }).click();
   await fillFacts(page, "en");
-  await main.getByRole("button", { name: t.continue }).click();
-  return main.getByRole("button", { name: t.save });
+  return main.getByRole("button", { name: t.continue });
 }
 
 /** The template label, the template text in the three fields, and the shelter can edit the fields. */

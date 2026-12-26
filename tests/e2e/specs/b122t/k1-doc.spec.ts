@@ -27,7 +27,7 @@ test("K1 the photo tips table lists each test photo, its faults and its tips", (
   expect(tips.map((row) => row[0])).toEqual([...photoTips]);
   const covered = new Set<string>();
   for (const [key, enText, msText, list] of tips) {
-    expect([enText, msText]).toEqual([en.DraftEditor.tips[key as Key], ms.DraftEditor.tips[key as Key]]);
+    expect([enText, msText]).toEqual([en.PhotoTips.tips[key as Key], ms.PhotoTips.tips[key as Key]]);
     for (const n of list.split(", ")) covered.add(n);
   }
   expect([...covered].sort()).toEqual([...numbers].sort());

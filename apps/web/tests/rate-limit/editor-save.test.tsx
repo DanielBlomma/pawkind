@@ -13,7 +13,7 @@ import { area } from "../draft-editor/helpers";
 import { bobbyDraft, click, messages, renderOwn } from "../own-campaign/helpers";
 import { ready } from "../own-campaign/ready";
 
-afterEach(cleanup);
+afterEach(() => (cleanup(), sessionStorage.clear()));
 
 /** B-33 T3: a save above the rate limit shows an alert, and the typed text stays in the editor. */
 test.each(["en", "ms"] as const)("in %s, a 429 save shows the too-many alert and keeps the text", async (locale) => {
@@ -22,8 +22,8 @@ test.each(["en", "ms"] as const)("in %s, a 429 save shows the too-many alert and
   renderOwn(<OwnDraft id={bobbyDraft.id} found={bobbyDraft} />, locale);
   await ready(locale);
   fireEvent.change(area(t.parts.story), { target: { value: "Typed story" } });
-  click(t.preview);
+  click(t.send);
   await waitFor(() => expect(screen.getByRole("alert").textContent).toBe(messages[locale].OwnCampaign.tooMany));
   expect(area(t.parts.story).value).toBe("Typed story");
-  expect(screen.queryByRole("article")).toBeNull();
+  expect(mocks.publish).not.toHaveBeenCalled();
 });

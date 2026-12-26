@@ -8,7 +8,7 @@ that the file exists.
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Request, Response, UploadFile
+from fastapi import APIRouter, Depends, Form, HTTPException, Request, Response, UploadFile
 from pydantic import BaseModel
 
 from app import rate_limit
@@ -24,6 +24,7 @@ router = APIRouter(tags=["photos"])
 OWN = "/shelters/{shelter_id}/campaigns/{campaign_id}/photos"
 StorageDep = Annotated[Storage, Depends(get_storage)]
 NOT_FOUND = "Photo not found"
+SHA256 = r"^[0-9a-f]{64}$"
 TOO_MANY = "Too many photos"  # Stable API error detail.
 ERRORS = {
     **WRITE,
@@ -77,6 +78,8 @@ def upload_photo(
     session: SessionDep,
     storage: StorageDep,
     request: Request,
+    first: Annotated[bool, Form()] = False,
+    photo_sha256: Annotated[str | None, Form(pattern=SHA256)] = None,
 ) -> PhotoOut:
     """Upload a JPEG, PNG or WebP photo. The API stores it encoded again, without metadata.
 
@@ -84,14 +87,25 @@ def upload_photo(
     refused upload decodes nothing. The lock of the campaign row comes after the rate limit,
     because the rate limit commits. It stays until the commit, so two uploads cannot both take
     the last free place.
+
+    first: the campaign has no photo yet, as the editor knows (B-180). When it has one, for example
+    after a lost answer, the API gives that photo and stores nothing. photo_sha256 is the hash of
+    the selected file, only for the first photo.
     """
     found(session, shelter, campaign_id)
     rate_limit.check(session, request, "photo_upload", member=writer.email)
     campaign: Campaign = found(session, shelter, campaign_id, lock=True)
-    if queries.photo_count(session, campaign) >= queries.MAX_CAMPAIGN_PHOTOS:
+    photos = queries.campaign_photos(session, campaign)
+    if first and photos:
+        return out(photos[0])
+    if len(photos) >= queries.MAX_CAMPAIGN_PHOTOS:
         raise HTTPException(status_code=409, detail=TOO_MANY)
     data, content_type, extension = cleaned(file.file)
     photo = queries.add_photo(session, campaign, content_type, extension)
+    if first:
+        # The duplicate check of the moderator uses the hash of this photo (B-33), never of a file
+        # that the API refused.
+        campaign.photo_sha256 = photo_sha256
     storage.save(photo.uri, data, content_type)
     result = out(photo)
     session.commit()

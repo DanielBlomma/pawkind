@@ -21,8 +21,8 @@ for (const locale of locales) {
     await approvedShelter(page, locale);
     const id = await saveInApi(page, locale);
     await writeParts(page, locale, title, { ...source[locale], story: "   " });
+    await send.click();
     await expect(main.getByRole("link", { name: t.DraftEditor.errors.required.story })).toBeVisible();
-    await expect(send).toHaveCount(0);
     notSent(id);
 
     await writeParts(page, locale, title);
@@ -33,7 +33,6 @@ for (const locale of locales) {
 
     removePhotos(id);
     await page.reload();
-    await main.getByRole("button", { name: t.DraftEditor.preview }).click();
     await main.getByLabel(t.DraftEditor.placeLabel).selectOption("penang");
     await send.click();
     await expect(missing).toHaveText([t.OwnCampaign.missing.photo]);

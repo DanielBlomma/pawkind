@@ -17,11 +17,10 @@ test.each(["en", "ms"] as const)("in %s, each part shows the template text and i
   for (const name of ["title", "story", "need"] as const) expect(area(t.parts[name]).maxLength).toBe(1000);
 });
 
-test.each(["en", "ms"] as const)("in %s, the draft and the photo tips have the label Suggestion", (locale) => {
+test.each(["en", "ms"] as const)("in %s, the draft has the label Suggestion, and the editor has no photo tips", (locale) => {
   const t = messages[locale].DraftEditor;
   openEditor(locale);
   const headings = screen.getAllByRole("heading", { level: 2 }).map((heading) => heading.textContent);
-  expect(headings).toEqual([`${t.textTitle} ${t.suggestion}`, `${t.tipsTitle} ${t.suggestion}`]);
-  expect(screen.getAllByRole("listitem").map((item) => item.textContent)).toEqual(Object.values(t.tips));
-  expect(screen.queryByRole("button", { name: t.send })).toBeNull();
+  expect(headings).toEqual([`${t.textTitle} ${t.suggestion}`, area(t.parts.title).value]);
+  expect(screen.queryByText(messages[locale].PhotoTips.title)).toBeNull();
 });

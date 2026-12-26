@@ -3,7 +3,7 @@ import { expect, type Page } from "@playwright/test";
 import { texts, type Loc } from "../b12t";
 import { expectSpell } from "./spell";
 
-/** money: the target as the template writes it (the web template has a no-break space, the API a space). */
+/** money: the target as the template writes it, with a normal space. */
 export type CatFacts = { name: string; age: string; care: string; money: string };
 
 /** The template draft of a cat, written out from the CampaignDraft texts of en.json and ms.json. */

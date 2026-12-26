@@ -2,11 +2,12 @@ import { expect, type Page } from "@playwright/test";
 
 import { photo, texts } from "../b12t";
 import { fillFacts } from "../b12t-flow";
+import { leaveSaved } from "../b180/saved";
 
 const t = texts.en;
 export const luna = "Campaign for Luna";
 
-/** From the dashboard on the screen: New campaign, the 3 steps, and Save as draft. */
+/** From the dashboard on the screen: New campaign, the 3 steps, and back to the dashboard with the saved draft. */
 export async function saveLunaFrom(page: Page) {
   const main = page.getByRole("main");
   await main.getByRole("link", { name: t.NewCampaign.title }).click();
@@ -15,7 +16,7 @@ export async function saveLunaFrom(page: Page) {
   await main.getByRole("button", { name: t.NewCampaign.continue }).click();
   await fillFacts(page, "en");
   await main.getByRole("button", { name: t.NewCampaign.continue }).click();
-  await main.getByRole("button", { name: t.NewCampaign.save }).click();
+  await leaveSaved(page, "en");
 }
 
 /** The heading of the Luna draft card on the dashboard on the screen. */

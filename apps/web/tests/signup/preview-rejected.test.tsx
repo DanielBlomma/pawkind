@@ -10,8 +10,8 @@ import { messages, openPreview } from "./openPreview";
 beforeEach(() => sessionStorage.clear());
 afterEach(cleanup);
 
-/** B-65 (#2662): a rejected shelter sees its rejected status in the preview, and no text about a review. */
-test.each(["en", "ms"] as const)("in %s, the preview of a rejected shelter shows the rejected status", (locale) => {
+/** B-65 (#2662): a rejected shelter sees its rejected status in the editor, and no text about a review. */
+test.each(["en", "ms"] as const)("in %s, the editor of a rejected shelter shows the rejected status", (locale) => {
   const { DraftEditor: t, Shelter: s } = messages[locale];
   openPreview(locale, { shelter_status: "rejected", shelter_reason: "No number.", shelter_place: null });
   expect(screen.queryByRole("button", { name: t.send })).toBeNull();

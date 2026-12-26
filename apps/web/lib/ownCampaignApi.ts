@@ -16,10 +16,12 @@ export async function fetchOwnCampaign(shelterId: string, id: string): Promise<O
   return found === "not-found" || isOwnCampaign(found) ? found : null;
 }
 
-/** The address of the first photo of a campaign of the own shelter (B-23), or null when it has none or on an error. */
-export async function fetchOwnPhoto(shelterId: string, id: string): Promise<string | null> {
+/** The address of the first photo of a campaign of the own shelter (B-23), or "none". null: the API does not answer. */
+export async function fetchOwnPhoto(shelterId: string, id: string): Promise<string | "none" | null> {
   const list = await apiGet<unknown>(`${ownPath(shelterId, id)}/photos`, await sessionHeaders());
-  const first: unknown = Array.isArray(list) ? list[0] : null;
+  if (!Array.isArray(list)) return null;
+  const first: unknown = list[0];
+  if (first === undefined) return "none";
   const photoId = typeof first === "object" && first !== null && "id" in first ? first.id : null;
   return typeof photoId === "string" ? ownPhotoPath(shelterId, id, photoId) : null;
 }
