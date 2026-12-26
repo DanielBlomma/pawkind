@@ -6,8 +6,8 @@ import { startGate } from "../donate/b21t/gate";
 import { main } from "./list";
 
 /** The alert of Confirm when the API does not answer. */
-export async function expectStopped(page: Page, text: string) {
-  await expect(main(page).getByRole("alert")).toHaveText(text);
+export async function expectStopped(page: Page, locale: Loc) {
+  await expect(main(page).getByRole("alert")).toHaveText(texts[locale].Sponsors.apiUnavailable);
   await expectSeen(main(page).getByRole("alert"));
 }
 
