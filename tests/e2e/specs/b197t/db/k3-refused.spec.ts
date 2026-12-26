@@ -4,8 +4,9 @@ import { consoleErrors } from "../../consoleErrors";
 import { test } from "../../b197/member";
 import { locales } from "../../b75/shelter";
 import { photosOf } from "../../b197/upload";
-import { expectRefused, expectSaved, openWithPerson } from "../editor";
+import { expectRefused, openWithPerson } from "../editor";
 import { realPhoto } from "../realPhoto";
+import { saveAndSee } from "../saved";
 import { shoot } from "../shoot";
 import { shownPhotos } from "../shown";
 import { pixelText } from "../words";
@@ -20,10 +21,8 @@ for (const locale of locales) {
       test.setTimeout(120_000);
       const errors = consoleErrors(page);
       await openWithPerson(page, own, locale);
-      await expectSaved(page, locale, await realPhoto(page, "jpeg", 1200, 900));
-      const before = await shownPhotos(page);
+      const before = await saveAndSee(page, locale, 1200, 900);
       const stored = await photosOf(page, own);
-      expect(before.map((photo) => photo.size)).toEqual([[1200, 900], [1200, 900]]);
 
       const large = await realPhoto(page, type, width, height);
       for (const at of [0, 1]) {
@@ -34,9 +33,7 @@ for (const locale of locales) {
       expect(await photosOf(page, own)).toEqual(stored);
 
       // The two controls still work with no reload.
-      await expectSaved(page, locale, await realPhoto(page, "jpeg", 1600, 1200));
-      const saved = await shownPhotos(page);
-      expect(saved.map((photo) => photo.size)).toEqual([[1600, 1200], [1600, 1200]]);
+      const saved = await saveAndSee(page, locale, 1600, 1200);
       await page.reload();
       expect(await shownPhotos(page)).toEqual(saved);
       expect(errors().map((e) => /status of (\d+) .*\/photo$/.exec(e)?.[1])).toEqual(["413", "413"]);
