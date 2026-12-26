@@ -6,14 +6,19 @@ import { post } from "../donate/b138/shelters";
 import { publicCampaign } from "./publicCampaign";
 import { translate } from "./translate";
 
-type Shelter = Awaited<ReturnType<typeof signUpShelter>>;
-type Session = APIRequestContext;
+export type Shelter = Awaited<ReturnType<typeof signUpShelter>>;
+export type Session = APIRequestContext;
 
-/** A new approved shelter with two public campaigns, a draft, a campaign in review and a rejected campaign. */
-export async function addCampaigns(member: Session, moderator: Session, shelter: Shelter) {
+/** The moderator approves the shelter, and the member gives its place. */
+export async function approveShelter(member: Session, moderator: Session, shelter: Shelter) {
   await post(moderator, `/moderation/shelters/${shelter.id}/approve`);
   const place = await member.put(`${api}/shelters/${shelter.id}/place`, { data: { place: "sabah" } });
   expect(place.ok()).toBe(true);
+}
+
+/** A new approved shelter with two public campaigns, a draft, a campaign in review and a rejected campaign. */
+export async function addCampaigns(member: Session, moderator: Session, shelter: Shelter) {
+  await approveShelter(member, moderator, shelter);
   const draft = await makeDraft(member, shelter.id);
   const review = await sentDraft(member, shelter.id);
   const rejected = await sentDraft(member, shelter.id);
