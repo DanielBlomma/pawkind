@@ -414,7 +414,8 @@ The photos of a campaign are files in the storage of the API. The database keeps
   13 million. The errors are 413 `File too large: the maximum is 5 MB`, 413
   `Image too large: the maximum for WebP is 13 million pixels` (with the name and the limit of the
   format), 415 `Wrong file type: use JPEG, PNG or WebP` and 422 `Not a valid image`. The answer is
-  201 with `id` and `content_type`.
+  201 with `id` and `content_type`. The shelter page editor compares the
+  start `Image too large:` to show a different message (`apps/web/lib/shelterPage/store.ts`).
 - The API keeps the size of the photo. Only a WebP with transparency that has more than 8 million
   pixels becomes smaller, with the same shape (B-197). A PNG with more than 1 MiB of text gets 422.
 - The editor sends `first=true` with the first photo of a campaign (B-180), and `photo_sha256` (the

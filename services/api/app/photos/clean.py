@@ -39,6 +39,7 @@ PNG_START = b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR"
 PngImagePlugin.MAX_TEXT_MEMORY = 1024 * 1024
 
 TOO_LARGE = "File too large: the maximum is 5 MB"
+# The shelter page editor compares the start of this text (apps/web/lib/shelterPage/store.ts).
 TOO_MANY_PIXELS = "Image too large: the maximum for {name} is {limit} million pixels"
 NOT_AN_IMAGE = "Not a valid image"
 WRONG_TYPE = "Wrong file type: use JPEG, PNG or WebP"
