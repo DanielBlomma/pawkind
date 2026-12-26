@@ -14,7 +14,6 @@ for (const locale of locales) {
     await saveNew(page, locale);
     await cards(page, luna).getByRole("link", { name: t.DraftEditor.editLink }).click();
     await main.getByLabel(t.DraftEditor.parts.title).fill("Twice");
-    await main.getByRole("button", { name: t.DraftEditor.preview }).click();
     await main.getByRole("button", { name: t.DraftEditor.send }).dblclick();
     await expect(page).toHaveURL(`/${locale}/shelters/demo`);
     await expect(cards(page, "Twice")).toHaveCount(1);

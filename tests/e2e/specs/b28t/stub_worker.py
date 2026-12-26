@@ -1,7 +1,8 @@
 """B-28 tester: the real Worker and the real DRAFT workflow run one held draft job.
 
-argv: the kind of the held job, and the mode of the model stub: warm (a valid reply), failed or
-timeout. The stub is in place of the paid model, so no test calls the real model.
+argv: the kind of the held job, and the mode of the model stub: warm (a valid reply), invented (a
+reply with a fact that the shelter did not give), failed or timeout. "reply:" with a text gives that
+reply (B-180). The stub is in place of the paid model, so no test calls the real model.
 """
 
 import sys
@@ -25,6 +26,10 @@ class Stub:
     def complete(self, request: ModelRequest) -> ModelReply:
         if mode == "warm":
             return ModelReply('{"template": "warm"}', 42)
+        if mode == "invented":
+            return ModelReply('{"template": "warm", "story": "Luna is from Penang."}', 42)
+        if mode.startswith("reply:"):
+            return ModelReply(mode.removeprefix("reply:"), 42)
         raise ModelError(mode)
 
 

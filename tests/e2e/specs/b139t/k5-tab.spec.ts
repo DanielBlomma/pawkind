@@ -10,7 +10,6 @@ test("k5 demo tab: a demo campaign published in the browser has no Share kit", a
   const t = texts.en;
   const main = page.getByRole("main");
   await openDraft(page, "en");
-  await main.getByRole("button", { name: t.DraftEditor.preview }).click();
   await main.getByRole("button", { name: t.DraftEditor.send }).click();
   const card = main.getByRole("listitem").filter({ hasText: "Luna" });
   await expect(card).toContainText(t.Shelter.status.waiting);

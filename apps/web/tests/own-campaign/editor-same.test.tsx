@@ -16,12 +16,11 @@ const t = messages.en.DraftEditor;
 beforeEach(() => Object.values(mocks).forEach((mock) => mock.mockReset()));
 afterEach(cleanup);
 
-test("Preview without a change saves nothing, and the publish sends the loaded revision", async () => {
+test("Send without a change saves nothing, and sends the loaded revision", async () => {
   mocks.publish.mockResolvedValue({ campaign: { ...bobbyDraft, status: "in_review" } });
   renderOwn(<OwnDraft id={bobbyDraft.id} found={bobbyDraft} />);
   await ready();
-  click(t.preview);
-  await waitFor(() => expect(previewTitle()).toBe(bobbyDraft.revision.parts.title));
+  expect(previewTitle()).toBe(bobbyDraft.revision.parts.title);
   click(t.send);
   await waitFor(() => expect(mocks.publish).toHaveBeenCalledWith(approved.shelterId, bobbyDraft.id, 1));
   expect(mocks.save).not.toHaveBeenCalled();

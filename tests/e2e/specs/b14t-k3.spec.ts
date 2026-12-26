@@ -4,6 +4,7 @@ import { fillSteps } from "./b12t-flow";
 import { expectDonations, published } from "./b14";
 import { locales, main, milo, proof, texts, toPreview } from "./b14t";
 import { controls, expected } from "./b14t-k3";
+import { expectSaved, leaveSaved } from "./b180/saved";
 
 // B-14 K3: no shelter page has a control for the raised amount. Each page has only the controls that it needs.
 for (const locale of locales) {
@@ -17,9 +18,9 @@ for (const locale of locales) {
     await fillSteps(page, locale);
     seen.step2 = await controls(page);
     await main(page).getByRole("button", { name: texts[locale].NewCampaign.continue }).click();
-    await expect(main(page).getByRole("button", { name: texts[locale].NewCampaign.save })).toBeVisible();
+    await expectSaved(page, locale);
     seen.step3 = await controls(page);
-    await main(page).getByRole("button", { name: texts[locale].NewCampaign.save }).click();
+    await leaveSaved(page, locale);
     await expect(page).toHaveURL(`/${locale}/shelters/demo`);
     expect(await controls(page), "dashboard with a new Draft").toEqual([]);
     await page.goto(`/${locale}${milo.update}`);

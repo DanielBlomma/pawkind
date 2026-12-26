@@ -5,8 +5,8 @@ import { before, expectFields } from "./fields";
 import { typeOver } from "./limits";
 
 /**
- * From the demo dashboard: Edit draft, each part at 1,000 characters, preview, Approve and publish. The card of the
- * campaign is Published. care: the care need, which the need part shows as a source fact.
+ * From the demo dashboard: Edit draft, each part at 1,000 characters, the preview, Send to the moderator. The card of the
+ * campaign is Waiting for review. care: the care need, which the need part shows as a source fact.
  */
 export async function publishAtMax(page: Page, locale: Loc, care: string) {
   const d = texts[locale].DraftEditor;
@@ -18,7 +18,6 @@ export async function publishAtMax(page: Page, locale: Loc, care: string) {
   const title = await typeOver(label(d.parts.title), 1000, "T");
   const story = await typeOver(label(d.parts.story), 1000, "S");
   const need = await typeOver(label(d.parts.need), 1000, "M");
-  await main.getByRole("button", { name: d.preview }).click();
   await expect(main.getByRole("article").getByRole("heading", { level: 2 })).toHaveText(title);
   for (const text of [story, need]) await expect(main.getByRole("article")).toContainText(text);
   await main.getByRole("button", { name: d.send }).click();

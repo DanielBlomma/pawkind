@@ -6,6 +6,9 @@
 /* The Share kit of a published campaign (B-139). */
 @import "./shareKit.css";
 
+/* The editor of the campaign text and its live preview (B-13, B-179). */
+@import "./campaignEditor.css";
+
 .shelter-name {
   font-weight: 700;
 }
@@ -44,6 +47,11 @@
   min-height: var(--pk-min-target);
 }
 
+/* Only the lock of the facts: no box and no space. */
+.new-campaign-facts {
+  display: contents;
+}
+
 .new-campaign-target {
   max-width: 12rem;
 }
@@ -61,69 +69,31 @@
   margin-block-end: var(--pk-space-3);
 }
 
+/* Step 1: the photo tips are under the preview, and next to it from 48rem. */
+@media (min-width: 48rem) {
+  .photo-preview:has(.new-campaign-photo) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--pk-space-4);
+    align-items: start;
+  }
+}
+
+.photo-tips h2 {
+  margin-block-start: 0;
+}
+
+.photo-busy {
+  padding: var(--pk-space-2) var(--pk-space-3);
+  border-inline-start: var(--pk-border-width) solid var(--pk-color-foreground);
+  font-weight: 700;
+}
+
 .new-campaign-actions {
   display: flex;
   flex-wrap: wrap;
   gap: var(--pk-space-3);
   margin-block-start: var(--pk-space-3);
-}
-
-/* The draft editor (screen 6). One column, then the source facts next to each field from 48rem. */
-.draft-part {
-  margin-block-end: var(--pk-space-4);
-}
-
-.draft-text {
-  display: block;
-  resize: vertical;
-  white-space: pre-wrap;
-}
-
-.draft-sources {
-  margin-block-start: var(--pk-space-2);
-  padding: var(--pk-space-2) var(--pk-space-3);
-  border-inline-start: var(--pk-border-width) solid var(--pk-color-border);
-}
-
-.draft-sources-title {
-  margin: 0;
-  font-weight: 700;
-}
-
-.draft-sources dl {
-  margin: 0;
-}
-
-.draft-sources dd {
-  margin: 0 0 var(--pk-space-1);
-  overflow-wrap: anywhere;
-}
-
-@media (min-width: 48rem) {
-  .draft-part {
-    display: grid;
-    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-    gap: var(--pk-space-4);
-    align-items: start;
-  }
-
-  .draft-sources {
-    margin-block-start: 0;
-  }
-}
-
-.draft-preview,
-.draft-tips {
-  margin-block: var(--pk-space-4);
-}
-
-.draft-preview h2 {
-  overflow-wrap: anywhere;
-}
-
-.draft-preview-text {
-  white-space: pre-line;
-  overflow-wrap: anywhere;
 }
 
 /* A text link of 44 CSS px height or more. */

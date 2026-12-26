@@ -25,13 +25,12 @@ test("a demo campaign and update never go to the API or server actions", async (
   renderIn("en", <NewCampaignForm />);
   const t = messages.en;
   await fillToReview(t.NewCampaign);
-  fireEvent.click(button(t.NewCampaign.save));
-  await waitFor(() => expect(mocks.push).toHaveBeenCalledTimes(1));
+  await waitFor(() => expect(demoCampaigns()).toHaveLength(1));
   cleanup();
   renderForm("en");
   await toPreview("en", "Milo is well.");
   fireEvent.click(button(t.Update.send));
-  await waitFor(() => expect(mocks.push).toHaveBeenCalledTimes(2));
+  await waitFor(() => expect(mocks.push).toHaveBeenCalledTimes(1));
   expect([demoCampaigns().length, demoUpdates().length]).toEqual([1, 1]);
   expect(fetch.mock.calls.map(([url]) => `${url}`)).toEqual(["/api/species/suggestion"]);
   expect(mocks.own).not.toHaveBeenCalled();

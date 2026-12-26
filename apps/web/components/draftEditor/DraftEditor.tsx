@@ -1,51 +1,33 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { useState } from "react";
 
+import type { Locale } from "../../i18n/routing";
 import type { OwnCampaign } from "../../lib/ownCampaign";
 import type { EditorCampaign } from "../../lib/ownCampaignMap";
-import { useHydrated } from "../../lib/useHydrated";
 import { ErrorSummary } from "../newCampaign/ErrorSummary";
-import { EditNotes } from "./EditNotes";
-import { EditView } from "./EditView";
-import { OwnErrorMessage } from "./OwnErrorMessage";
-import { PreviewView } from "./PreviewView";
-import { useAiDraft } from "./useAiDraft";
-import { useDraftEditor } from "./useDraftEditor";
-import { useOwnEditor } from "./useOwnEditor";
+import { useSteps } from "../newCampaign/useSteps";
+import { CampaignEditor } from "./CampaignEditor";
+import { textQueue } from "./textQueue";
+import type { Edits } from "./useDraftText";
 
-type Props = { campaign: EditorCampaign; own?: OwnCampaign };
-
-/** The editor and its preview. Controls wait for hydration (#2413). own: an API campaign. */
-export function DraftEditor({ campaign, own }: Props) {
+/**
+ * The page of a saved draft: the same editor as step 3 of a new campaign, with the saved text. own: an API campaign. The
+ * text and its language stay as they were when the page opened, also when another tab saves the draft.
+ */
+export function DraftEditor({ campaign, own }: { campaign: EditorCampaign; own?: OwnCampaign }) {
   const t = useTranslations("DraftEditor");
-  const { heading, summary, preview, show, onPreview, ...edit } = useDraftEditor(campaign, own?.revision.parts ?? campaign.parts);
-  const { api, sync, send, language, campaign: shown } = useOwnEditor(campaign, own, edit.setParts);
-  const source = useAiDraft(own, edit.setParts);
-  const hydrated = useHydrated();
-  function back() {
-    sync.clear();
-    show(false);
-  }
+  const page = useLocale() as Locale;
+  const [opened] = useState({ parts: campaign.parts, locale: campaign.locale ?? page });
+  const { summary, errors, showErrors } = useSteps();
+  const [queue] = useState(textQueue);
+  const [edits, setEdits] = useState<Edits>(campaign.parts ?? {});
   return (
-    <div className="draft-editor">
-      <ErrorSummary ref={summary} errors={edit.errors} />
-      <h1 ref={heading} tabIndex={-1}>
-        {preview ? t("previewTitle") : t("editTitle")}
-      </h1>
-      {sync.error && <OwnErrorMessage error={sync.error} missing={sync.missing} />}
-      {!preview && <EditNotes source={source} campaign={campaign} />}
-      {preview ? (
-        <PreviewView campaign={shown} parts={edit.parts} onBack={back} own={send} />
-      ) : (
-        <EditView
-          campaign={shown}
-          {...edit}
-          language={language}
-          onPreview={() => onPreview(api ? sync.save : undefined)}
-          disabled={!hydrated || sync.busy || source === "waiting"}
-        />
-      )}
-    </div>
+    <>
+      <ErrorSummary ref={summary} errors={errors} />
+      <h1>{t("editTitle")}</h1>
+      <CampaignEditor campaign={{ ...campaign, ...opened }} own={own} queue={queue} edits={edits} setEdits={setEdits} errors={errors} showErrors={showErrors} />
+    </>
   );
 }

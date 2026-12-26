@@ -12,7 +12,7 @@ const reason = "The registration number is not valid.";
 
 /** B-65 K1-K3: a rejected shelter saves a draft and opens the preview: the rejected status and the reason. */
 for (const width of widths) for (const locale of locales) {
-  test(`b65t ${locale}, ${width}: the preview of a rejected shelter, also after Back to edit and a language change`, async ({ page, request }) => {
+  test(`b65t ${locale}, ${width}: the preview of a rejected shelter, also after a reload and a language change`, async ({ page, request }) => {
     const other = locale === "en" ? "ms" : "en";
     test.setTimeout(180_000); // Soft checks wait 5 s each when they fail; the test must reach all of them.
     await page.setViewportSize({ width, height: 900 });
@@ -24,7 +24,7 @@ for (const width of widths) for (const locale of locales) {
     await checkPage(page);
     await picture(page, `${locale === "en" ? "k1" : "k2"}-${width}`);
 
-    await page.getByRole("main").getByRole("button", { name: texts[locale].DraftEditor.backToEdit }).click();
+    await page.reload();
     await openPreview(page, locale);
     await expectRejected(page, locale, reason);
     await expectNoWaiting(page);

@@ -130,9 +130,12 @@ def create_campaign(
 ) -> ShelterCampaign:
     """A new draft from the source facts. Revision 1 is the template of the prototype (#2132).
     Edited parts (a draft of the tab of the waiting time) become revision 2 in the same transaction.
+    A retry after a lost answer has the same key, and gives the same campaign (B-180).
     """
     rate_limit.check(session, request, "campaign_new", member=member.email)
-    campaign = queries.create(session, member, body)
+    campaign = queries.create_once(session, member, body)
+    if campaign is None:
+        raise HTTPException(status_code=409, detail="The key is in use")
     result = answer(session, campaign)
     session.commit()
     return result
@@ -148,7 +151,7 @@ def edit_campaign(
     request: Request,
 ) -> ShelterCampaign:
     """Save an edit of a draft as a new revision. Only a draft can be edited."""
-    rate_limit.check(session, request, "campaign_write", member=member.email)
+    rate_limit.check(session, request, "campaign_revision", member=member.email)
     campaign = found(session, shelter, campaign_id, lock=True)
     last = queries.newest(session, campaign)
     if last is None or campaign.status != "draft":

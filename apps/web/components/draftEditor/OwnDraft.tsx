@@ -1,9 +1,11 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { useEffect } from "react";
 
 import type { OwnCampaign } from "../../lib/ownCampaign";
 import { editorCampaign, ownStatusKey } from "../../lib/ownCampaignMap";
+import { endMade } from "../../lib/pendingDraft";
 import { useDashboard } from "../DashboardContext";
 import { DonationsError } from "../DonationsError";
 import { DraftEditor } from "./DraftEditor";
@@ -16,7 +18,11 @@ import { PublishedView } from "./PublishedView";
  */
 export function OwnDraft({ id, found, photo }: { id: string; found: OwnCampaign | "not-found" | null; photo?: string | null }) {
   const t = useTranslations("DraftEditor");
-  const { query } = useDashboard();
+  const { query, shelterId } = useDashboard();
+  const loaded = found === "not-found" ? undefined : found?.id;
+  useEffect(() => {
+    if (loaded) endMade(shelterId, loaded);
+  }, [shelterId, loaded]);
   // A draft of the time when the shelter waited for review is in the tab, until the first save moves it to the API.
   if (found === "not-found") return <DraftEditorPage id={id} />;
   if (!found) {

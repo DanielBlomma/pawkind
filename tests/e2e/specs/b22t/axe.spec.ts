@@ -9,7 +9,7 @@ import { sendButton } from "../b22/send";
 
 /** B-22 with #2126: the pages of an approved own shelter pass axe in each theme, in en and ms. */
 for (const locale of locales) {
-  test(`${locale}: step 3, the editor, the preview, the dashboard and In review pass axe`, async ({ page }) => {
+  test(`${locale}: step 2, the editor with its preview, the dashboard and In review pass axe`, async ({ page }) => {
     test.setTimeout(90_000);
     const t = texts[locale];
     const main = page.getByRole("main");

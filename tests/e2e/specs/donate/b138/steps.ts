@@ -12,8 +12,8 @@ export const memberOf = (account: () => Account) => (page: Page) =>
 /** Opens the own campaign: the editor of a draft, or the status page of a campaign that the shelter sent. */
 export const openOwn = (page: Page, id: string) => openPath(page, `/shelters/drafts/${id}?dashboard=own`);
 
-/** Preview in the editor. */
+/** The editor is ready, and shows the live preview (B-179). */
 export async function preview(page: Page, t: Texts) {
-  await page.getByRole("main").getByRole("button", { name: t.DraftEditor.preview }).click();
-  await expect(page.locator("main h1")).toHaveText(t.DraftEditor.previewTitle);
+  await expect(page.getByRole("main").getByLabel(t.DraftEditor.parts.title)).toBeEnabled();
+  await expect(page.getByRole("main").getByRole("article")).toBeVisible();
 }

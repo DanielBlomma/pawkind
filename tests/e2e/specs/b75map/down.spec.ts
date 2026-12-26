@@ -2,21 +2,23 @@ import { expect } from "@playwright/test";
 
 import { seriousAxeTargets } from "../axeSteps";
 import { downPort, startApiAgain } from "../b20t/down";
+import { expectSeen } from "../b190t/seen";
 import { messages } from "../campaignText";
 import { test } from "../consoleErrors";
 import { setTheme, themes } from "../themes";
 
-// B-75 when the API does not answer: the map chapter shows the error state of Discover, and its Try again loads the
-// page again, so the map and the campaign list both come back. Only for the API down run (B20_API_DOWN_PORT).
-test.skip(!downPort, "Only for the API down run.");
+// B-75, no answer of the API: the map chapter shows the error. Try again brings back the map and list.
+test.skip(!downPort, "Only for the API down run (down.config.ts).");
 
 for (const locale of ["en", "ms"] as const) {
   test(`/${locale}: the map chapter shows the error, with no serious axe issue`, async ({ page }) => {
     const t = messages(locale);
     await page.goto(`/${locale}`);
     const map = page.locator("#map");
-    await expect(map.getByRole("status")).toHaveText(t.DiscoverMap.error);
-    await expect(map.locator(".map-row, .map-dot, [data-pk-mask]")).toHaveCount(0);
+    const status = map.getByRole("status");
+    await expect(status).toHaveText(t.DiscoverMap.error);
+    await expectSeen(status);
+    await expect(map.locator(".map-row, .map-dot, .map-entry-bar, [data-pk-mask]")).toHaveCount(0);
     const box = await map.getByRole("button", { name: t.Browse.tryAgain }).boundingBox();
     expect(Math.min(box?.width ?? 0, box?.height ?? 0)).toBeGreaterThanOrEqual(44);
     for (const theme of themes) {

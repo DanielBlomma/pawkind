@@ -7,8 +7,7 @@ import { removePhotos } from "./db";
 import { draftWithTitle, send } from "./steps";
 
 /**
- * A campaign without a photo: axe on the editor with the language hint, on the preview with the place and photo
- * fields, and on the list of the missing parts. Then the photo and the send. Gives the id.
+ * A campaign without a photo: axe on the editor with the language hint, the preview, the place and photo fields, and on the list of the missing parts. Then the photo and the send. Gives the id.
  */
 export async function sendWithAxe(page: Page, locale: Loc, title: string) {
   const t = texts[locale];
@@ -17,8 +16,6 @@ export async function sendWithAxe(page: Page, locale: Loc, title: string) {
   removePhotos(id);
   await page.reload();
   await expect(main.getByLabel(t.DraftEditor.parts.title)).toBeEnabled();
-  await axeInEachTheme(page);
-  await main.getByRole("button", { name: t.DraftEditor.preview }).click();
   await expect(main.getByLabel(t.NewCampaign.photoLabel)).toBeVisible();
   await axeInEachTheme(page);
   await main.getByRole("button", { name: t.DraftEditor.send }).click();

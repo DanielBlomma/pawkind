@@ -21,10 +21,10 @@ export async function expectSeen(element: Locator) {
   expect([seen, box!.width > 0, box!.height > 0]).toEqual([true, true, true]);
 }
 
-/** The region "Photo tips Suggestion" of the draft editor. */
+/** The region "Photo tips Suggestion" of step 1 of a new campaign (B-179). */
 export function tipsRegion(page: Page, locale: Loc) {
-  const t = texts[locale].DraftEditor;
-  return page.getByRole("main").getByRole("region", { name: `${t.tipsTitle} ${t.suggestion}`, exact: true });
+  const t = texts[locale].PhotoTips;
+  return page.getByRole("main").getByRole("region", { name: `${t.title} ${t.suggestion}`, exact: true });
 }
 
 /** The tips are advice only: no number or score, no meter, and no control. */

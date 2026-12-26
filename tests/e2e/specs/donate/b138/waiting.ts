@@ -1,6 +1,6 @@
 import { expect, type Page } from "@playwright/test";
 
-import { toReview } from "../../axeStates/newCampaignSteps";
+import { toReview } from "../../axeStates/toReview";
 import type { State } from "../../axeStates/state";
 import { moderator } from "../../axeStates/users";
 import { draftId, saveNewCampaigns } from "../../b13-seed";

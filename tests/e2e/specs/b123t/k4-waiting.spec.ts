@@ -8,7 +8,7 @@ import { checkPage } from "./look";
 import { shot } from "./shot";
 import { cards, later, saveNew } from "./steps";
 
-/** B-123 K4: a waiting shelter reads the text on the card and in the editor, and has no publish. */
+/** B-123 K4: a waiting shelter reads the text on the card and in the preview of the editor, and has no publish. */
 for (const width of widths) for (const locale of locales) {
   test(`${locale}, ${width}: a waiting shelter reads that it can publish after the approval`, async ({ page }) => {
     const t = texts[locale];
@@ -26,12 +26,10 @@ for (const width of widths) for (const locale of locales) {
     await shot(page, card, "k4", locale);
 
     await card.getByRole("link", { name: t.DraftEditor.editLink }).click();
-    await expect(main.getByText(later[locale], { exact: true })).toBeVisible();
+    await expect(main.getByText(later[locale])).toBeVisible();
     await shot(page, main.getByText(later[locale]), "k4", locale, "editor");
-    await main.getByRole("button", { name: t.DraftEditor.preview }).click();
-    await expect(main.locator("h1")).toHaveText(t.DraftEditor.previewTitle);
     await expect(main.getByRole("button", { name: t.DraftEditor.send })).toHaveCount(0);
     await expect(main.getByRole("status").filter({ hasText: t.Shelter.waiting })).toBeVisible();
-    await shot(page, main.getByRole("button", { name: t.DraftEditor.backToEdit }), "k4", locale, "preview");
+    await shot(page, main.getByRole("link", { name: t.DraftEditor.backToDashboard }), "k4", locale, "preview");
   });
 }

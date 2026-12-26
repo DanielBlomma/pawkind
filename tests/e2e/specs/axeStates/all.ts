@@ -11,6 +11,7 @@ import { memberPageStates } from "./memberPages";
 import { moderationStates } from "./moderation";
 import { moderatorStates } from "./moderator";
 import { newCampaignStates } from "./newCampaign";
+import { newCampaignPhotoStates } from "./newCampaignPhoto";
 import { receiptStates } from "./receipt";
 import { shelterPageStates } from "./shelterPage";
 import { sponsorStates } from "./sponsor";
@@ -29,6 +30,7 @@ export const states = [
   ...accountStates,
   ...donorStates,
   ...sponsorStates,
+  ...newCampaignPhotoStates,
   ...newCampaignStates,
   ...draftStates,
   ...updateStates,

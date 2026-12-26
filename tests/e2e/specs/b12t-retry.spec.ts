@@ -2,14 +2,15 @@ import { expect, test } from "@playwright/test";
 
 import { locales, noConsoleErrors, texts } from "./b12t";
 import { fillSteps } from "./b12t-flow";
+import { leaveSaved, saveStatus } from "./b180/saved";
 
 const stored = () => JSON.parse(localStorage.getItem("pawkind-demo") ?? "{}").campaigns?.length ?? 0;
 
-// B-12: when the browser does not keep the Draft, the step shows an error, and a second Save makes one Draft.
+// B-12: when the browser does not keep the Draft, the status shows an error, and the next change makes one Draft (B-180).
 for (const locale of locales) {
-  const t = texts[locale].NewCampaign;
+  const { NewCampaign: t, DraftEditor: d } = texts[locale];
 
-  test(`${locale}: Save after a failed save makes one Draft`, async ({ page }) => {
+  test(`${locale}: a change after a failed save makes one Draft`, async ({ page }) => {
     const done = noConsoleErrors(page);
     const main = page.getByRole("main");
     await page.addInitScript(() => {
@@ -25,9 +26,9 @@ for (const locale of locales) {
     });
     await fillSteps(page, locale);
     await main.getByRole("button", { name: t.continue }).click();
-    await main.getByRole("button", { name: t.save }).click();
-    await expect(main.getByRole("alert")).toContainText(t.saveError);
-    await main.getByRole("button", { name: t.save }).click();
+    await expect(saveStatus(page)).toHaveText(d.saveStatus.failed);
+    await main.getByLabel(d.parts.title).fill("Luna");
+    await leaveSaved(page, locale);
     await expect(page).toHaveURL(`/${locale}/shelters/demo`);
     expect(await page.evaluate(stored)).toBe(1);
     done();

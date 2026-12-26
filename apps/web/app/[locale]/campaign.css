@@ -91,7 +91,8 @@
   min-height: var(--pk-min-target);
 }
 
-/* The text of an update keeps the line breaks of the shelter. A long word breaks, so 320 CSS px has no horizontal scroll. */
+/* The text of the shelter keeps its line breaks. A long word breaks, so 320 CSS px has no horizontal scroll. */
+.campaign-text,
 .campaign-update-text {
   white-space: pre-line;
   overflow-wrap: anywhere;

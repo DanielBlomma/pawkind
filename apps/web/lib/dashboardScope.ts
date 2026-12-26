@@ -1,5 +1,5 @@
 import type { Account } from "./session";
-import { demoShelterId } from "./shelterDashboard";
+import { demoShelter } from "./shelterDashboard";
 
 /**
  * The dashboard where a shelter flow started: the demo dashboard, or the dashboard of the logged-in member. The flow
@@ -8,12 +8,14 @@ import { demoShelterId } from "./shelterDashboard";
  * saves its campaigns in the API (B-22, #2715). A shelter that is not approved keeps the new campaigns in the browser
  * tab (ownDraftsKey), and the demo keeps them in the demo store (lib/demo). review gives the place (B-66).
  */
-export type Review = Pick<Account, "shelter_status" | "shelter_reason" | "shelter_place">;
+export type Review = Pick<Account, "shelter_status" | "shelter_reason" | "shelter_place"> & Partial<Pick<Account, "shelter_name">>;
 
 export interface Dashboard {
   href: "/shelters" | "/shelters/demo";
   query: "" | "?dashboard=own";
   shelterId: string;
+  /** The name and the place of the shelter in the preview of a campaign. location: null before a member sets it. */
+  shelter: { name: string; location: string | null };
   canPublish: boolean;
   api: boolean;
   review: Review | null;
@@ -22,7 +24,8 @@ export interface Dashboard {
 export const demoDashboard: Dashboard = {
   href: "/shelters/demo",
   query: "",
-  shelterId: demoShelterId,
+  shelterId: demoShelter.id,
+  shelter: demoShelter,
   canPublish: true,
   api: false,
   review: null,
@@ -30,7 +33,8 @@ export const demoDashboard: Dashboard = {
 
 export function ownDashboard(shelterId: string, review: Review): Dashboard {
   const canPublish = review.shelter_status === "approved";
-  return { href: "/shelters", query: "?dashboard=own", shelterId, canPublish, api: canPublish, review };
+  const shelter = { name: review.shelter_name ?? shelterId, location: review.shelter_place };
+  return { href: "/shelters", query: "?dashboard=own", shelterId, shelter, canPublish, api: canPublish, review };
 }
 
 /** The demo dashboard sends its campaigns and updates to the demo store, never to the API (#3517). */

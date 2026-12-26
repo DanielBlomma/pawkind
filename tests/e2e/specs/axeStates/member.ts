@@ -1,7 +1,8 @@
 import { expect } from "@playwright/test";
 
-import { next, toFacts, toReview, expectSummary } from "./newCampaignSteps";
+import { expectSummary, next, sendFacts, toFacts } from "./newCampaignSteps";
 import type { State } from "./state";
+import { breakActions } from "./steps";
 import { memberOf } from "./users";
 
 export const user = memberOf("paws-haven-kl");
@@ -35,7 +36,16 @@ export const memberStates: State[] = [
       await expectSummary(page, t, t.NewCampaign.errors.animalNameRequired);
     },
   },
-  { name: "the own new campaign, step 3", path: form, user, act: toReview },
+  {
+    name: "the own new campaign, step 2 when the API does not make the draft",
+    path: form,
+    user,
+    act: async (page, t) => {
+      await breakActions(page, /\/shelters\/new\?/);
+      await sendFacts(page, t);
+      await expect(page.getByText(t.OwnCampaign.unavailable)).toBeVisible();
+    },
+  },
   {
     name: "a campaign that the own shelter does not have",
     path: "/shelters/drafts/no-such-draft?dashboard=own",

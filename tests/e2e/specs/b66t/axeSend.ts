@@ -8,7 +8,7 @@ import { removePhotos } from "../b66/db";
 import { writeParts } from "./stub";
 
 /**
- * A campaign without a photo and a shelter without a place: axe on the editor, on the preview with the place and photo
+ * A campaign without a photo and a shelter without a place: axe on the editor with its preview, the place and photo
  * fields, and on the list of the missing parts. Then the place, the photo and the send. It does not wait for the job.
  */
 export async function sendWithAxe(page: Page, locale: Loc, title: string) {

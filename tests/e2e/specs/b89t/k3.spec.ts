@@ -11,7 +11,7 @@ const limitMs = 10_000;
 
 /**
  * B-89 criterion 3 (tester): without the key, with a wrong key, or when Gemini does not answer or sends a redirect,
- * the editor shows the template draft less than 10 s after "Save as draft". The real worker, draft workflow and
+ * the editor shows the template draft less than 10 s after Continue in step 2. The real worker, draft workflow and
  * Gemini client run the job against a local stub of the Gemini API on E2E_PORT_BASE + 20, one case at a time.
  */
 // In sequence in one worker; a failed case does not skip the next one.
@@ -27,6 +27,7 @@ for (const [mode, fallback] of Object.entries(cases) as [Case, string][]) {
       const save = await toSave(page);
       const start = Date.now();
       await save.click();
+      await expect(page).toHaveURL(/\/shelters\/drafts\//, { timeout: limitMs });
       await expectTemplate(page);
       const elapsed = Date.now() - start;
       test.info().annotations.push({ type: "template draft ms", description: String(elapsed) });

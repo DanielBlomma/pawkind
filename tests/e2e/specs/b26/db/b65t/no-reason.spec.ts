@@ -1,4 +1,4 @@
-import { texts, locales } from "../../../b19/login";
+import { locales } from "../../../b19/login";
 import { checkPage, picture, widths } from "../../../b19t/steps";
 import { draftPreview, openPreview } from "../../../b64t/flow";
 import { test } from "../../../consoleErrors";
@@ -19,7 +19,7 @@ for (const width of widths) for (const locale of locales) {
     await checkPage(page);
     if (locale === "en") await picture(page, `k3-${width}`);
 
-    await page.getByRole("main").getByRole("button", { name: texts[locale].DraftEditor.backToEdit }).click();
+    await page.reload();
     await openPreview(page, locale);
     await expectRejected(page, locale, null);
     await expectNoWaiting(page);

@@ -12,5 +12,5 @@ export function expected(locale: Loc) {
   const n = texts[locale].NewCampaign;
   const facts = [n.animalNameLabel, n.species.cat, n.species.dog, n.ageLabel, n.careNeedLabel, n.targetLabel, n.evidenceLabel];
   const u = texts[locale].Update;
-  return { dashboard: [], step1: [n.photoLabel], step2: facts.sort(), step3: [], write: [u.textLabel, u.photoLabel].sort(), preview: [] };
+  return { dashboard: [], step1: [n.photoLabel], step2: facts.sort(), step3: Object.values(texts[locale].DraftEditor.parts).sort(), write: [u.textLabel, u.photoLabel].sort(), preview: [] };
 }
