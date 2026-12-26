@@ -2,7 +2,8 @@ import { expect } from "@playwright/test";
 
 import { locales } from "../../b19/login";
 import { draftJob } from "../../b28/db";
-import { proof } from "../../b12t-proof";
+import { shots, writeShots } from "../../b144t/shots";
+import { expectSaved } from "../../b180/saved";
 import { test } from "../../b180/db/member";
 import { stories } from "../../b180/suggestions";
 import { retype } from "../words";
@@ -27,6 +28,7 @@ for (const [i, [name, reply]] of Object.entries(replies).entries()) {
     await expect(panel).not.toContainText(/Penang|blind|\bMax\b|900|pembedahan/i);
     await field("story").fill(".");
     await expect(preview).not.toContainText(/Penang|blind|\bMax\b|900/i);
-    await proof(page, i < 2 ? `k4-stub-${locale}` : `k4-stub-${i + 1}`);
+    await expectSaved(page, locale);
+    writeShots(i < 2 ? `k4-stub-${locale}` : `k4-stub-${i + 1}`, await shots({ page }, panel));
   });
 }

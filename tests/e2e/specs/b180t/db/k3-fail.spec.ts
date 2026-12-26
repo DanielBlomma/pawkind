@@ -3,7 +3,7 @@ import { expect } from "@playwright/test";
 import { locales } from "../../b19/login";
 import { sendButton } from "../../b22/send";
 import { stored } from "../../b22t/db";
-import { proof } from "../../b12t-proof";
+import { shots, writeShots } from "../../b144t/shots";
 import { expectSaved, saveStatus } from "../../b180/saved";
 import { test } from "../../b180/db/member";
 import { words } from "../words";
@@ -23,7 +23,7 @@ for (const locale of locales) {
         await field("story").fill(story);
         await failed();
         await expect(field("story")).toBeEnabled();
-        await proof(page, `k3-failed-${locale}`);
+        writeShots(`k3-failed-${locale}`, await shots({ page }, saveStatus(page)));
         await page.reload();
         await expect(field("story")).toHaveValue(story);
         await failed();
