@@ -21,8 +21,8 @@ from app.species.predict import cat_or_dog, cat_probability, cls_embedding, pixe
 
 MANIFEST = "species-manifest.json"
 ONNX_FILE = "dinov2-small.onnx"
-# The form sends a copy of 640 px. A larger photo gives no suggestion, to limit the memory: a decode
-# of 40 million pixels needs up to 620 MB (B-166).
+# The form sends a copy of 640 px. A larger photo gives no suggestion, to limit the memory: a WebP
+# needs 16 bytes for each pixel (B-166).
 MAX_PIXELS = 4_000_000
 # The manifest in ml/models, which notebook 06 writes. In the API image this path is
 # /ml/models/species-manifest.json, which does not exist, thus the image has no model.

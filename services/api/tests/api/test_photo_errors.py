@@ -13,7 +13,7 @@ from tests.api.photos import broken_exif_png, image_bytes, png_header, upload
 from tests.api.shelter_campaigns import member
 
 TOO_LARGE = (413, {"detail": "File too large: the maximum is 5 MB"})
-TOO_MANY_PIXELS = (413, {"detail": "Image too large: the maximum is 40 million pixels"})
+TOO_MANY_PIXELS = (413, {"detail": "Image too large: the maximum for PNG is 35 million pixels"})
 NOT_AN_IMAGE = (422, {"detail": "Not a valid image"})
 WRONG_TYPE = (415, {"detail": "Wrong file type: use JPEG, PNG or WebP"})
 
