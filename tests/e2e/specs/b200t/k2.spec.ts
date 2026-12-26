@@ -29,6 +29,6 @@ for (const { locale, width } of views) {
     expect(ends(bar)).toEqual({ start: track, end: track });
     expectWidth(bar, 0, colours[theme]);
     expectAround(bar, colours[theme]);
-    if (locale === "en") await proof(page, `k2-${width}`, page.locator("#map .map-entry").filter({ hasText: putih.name.en }));
+    if (locale === "en") await proof(page, `k2-${width}`, page.locator("#map .map-card"));
   });
 }
