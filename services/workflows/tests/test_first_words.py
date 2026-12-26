@@ -1,0 +1,230 @@
+"""B-191: a good translation is saved also when a sentence starts with an ordinary word that no list
+has. The model stub confirms the word in the meaning check. A new or changed name is refused, also
+as the first word of a sentence, and when the check has no clear reply.
+"""
+
+import json
+import uuid
+from typing import Any
+
+import pytest
+from sqlalchemy import Engine
+
+from tests.first_words import SENTENCES, confirming, entry, first, verdict
+from tests.shelter_texts import about_of, add_person, card_of, run, save_about, save_card
+from tests.translations import (
+    GOOD_MS,
+    SOURCE,
+    SUPPORTED,
+    add_campaign,
+    only_original,
+    run_translation,
+    stub_of,
+    stub_tools,
+    texts,
+)
+from workflows.translations.lists import COMMON
+
+ROLES = {"en": "Cat carer", "ms": "Penjaga kucing"}
+PARTS = {"en": SOURCE, "ms": GOOD_MS}
+DIRECTIONS = [("en", "ms"), ("ms", "en")]
+EN, MS = SENTENCES[0]
+GOOD = entry("Sukarelawan", "Volunteers")
+
+
+def by_language() -> list[dict[str, str]]:
+    return [{"en": en, "ms": ms} for en, ms in SENTENCES]
+
+
+def test_the_sentences_start_with_different_words_that_no_list_has() -> None:
+    for locale in ("en", "ms"):
+        words = {first(sentence[locale]).lower() for sentence in by_language()}
+        assert len(words) == len(SENTENCES) >= 10
+        assert not words & COMMON
+
+
+@pytest.mark.parametrize(("locale", "target"), DIRECTIONS)
+def test_an_about_text_is_saved(
+    engine: Engine, shelter: uuid.UUID, locale: str, target: str
+) -> None:
+    for sentence in by_language():
+        source, reply = sentence[locale], sentence[target]
+        job = save_about(engine, shelter, source, locale)
+        stub = confirming({"about": reply}, entry(first(reply), first(source)))
+
+        run(engine, stub_tools(stub), job)
+
+        assert about_of(engine, shelter) == (source, locale, reply)
+
+
+@pytest.mark.parametrize(("locale", "target"), DIRECTIONS)
+def test_a_team_text_is_saved(engine: Engine, shelter: uuid.UUID, locale: str, target: str) -> None:
+    person = add_person(engine, shelter)
+    for sentence in by_language():
+        source, reply = sentence[locale], sentence[target]
+        card = {"role": ROLES[target], "text": reply}
+        job = save_card(engine, shelter, person, {"role": ROLES[locale], "text": source}, locale)
+
+        run(engine, stub_tools(confirming(card, entry(first(reply), first(source)))), job)
+
+        assert card_of(engine, person)[4] == card, source
+
+
+@pytest.mark.parametrize(("locale", "target"), DIRECTIONS)
+def test_a_campaign_story_is_saved(
+    engine: Engine, shelter: uuid.UUID, locale: str, target: str
+) -> None:
+    for sentence in by_language():
+        source, reply = sentence[locale], sentence[target]
+        parts = {**PARTS[locale], "story": source}
+        campaign = add_campaign(engine, shelter, parts, locale)
+        stub = confirming({**PARTS[target], "story": reply}, entry(first(reply), first(source)))
+
+        run_translation(engine, shelter, campaign, stub_tools(stub), parts, locale)
+
+        assert texts(engine, campaign)["story"] == {locale: source, target: reply}
+
+
+def test_the_meaning_check_gets_each_first_word_with_its_source(
+    engine: Engine, shelter: uuid.UUID
+) -> None:
+    source = f"{EN} We help. {EN}"
+    reply = f"{MS} Kami membantu. {MS}"
+    job = save_about(engine, shelter, source, "en")
+    stub = confirming({"about": reply}, GOOD, GOOD)
+
+    run(engine, stub_tools(stub), job)
+
+    judge = stub.requests[1]
+    word = {"word": "Sukarelawan", "source": EN[:-1], "translation": MS[:-1]}
+    assert json.loads(judge.user)["first_words"] == [word, word]
+    assert judge.schema["required"] == ["all_supported", "first_words"]
+    assert about_of(engine, shelter)[2] == reply
+
+
+# The meaning is confirmed ("all_supported" is true), but the word is not.
+NOT_CONFIRMED = {
+    "no reply for the word": SUPPORTED,
+    "an empty list": verdict(),
+    "a name": verdict(entry("Sukarelawan", "Volunteers", True)),
+    "a text for false": verdict(entry("Sukarelawan", "Volunteers", "false")),
+    "a zero for false": verdict(entry("Sukarelawan", "Volunteers", 0)),
+    "an other word": verdict(entry("Pelawat", "Volunteers")),
+    "a source word that is not in the source": verdict(entry("Sukarelawan", "Helpers")),
+    "an empty source word": verdict(entry("Sukarelawan", "")),
+    "a list for the source word": verdict({**GOOD, "source_word": ["Volunteers"]}),
+    "an extra field": verdict({**GOOD, "note": "ok"}),
+    "a missing field": verdict({"word": "Sukarelawan", "source_word": "Volunteers"}),
+    "one entry too many": verdict(GOOD, GOOD),
+    "an entry that is no object": '{"all_supported": true, "first_words": ["Sukarelawan"]}',
+    "an object for the list": json.dumps({"all_supported": True, "first_words": GOOD}),
+    "a meaning that is not confirmed": json.dumps({"all_supported": False, "first_words": [GOOD]}),
+}
+
+
+@pytest.mark.parametrize("reply", NOT_CONFIRMED.values(), ids=NOT_CONFIRMED.keys())
+def test_a_word_that_the_model_does_not_confirm_is_refused(
+    engine: Engine, shelter: uuid.UUID, reply: str
+) -> None:
+    job = save_about(engine, shelter, EN, "en")
+    stub = stub_of({"about": MS}, reply)
+
+    found = run(engine, stub_tools(stub), job)
+
+    assert len(stub.requests) == 2
+    assert found.data["translation"]["error"] == "rejected"
+    assert about_of(engine, shelter) == (EN, "en", None)
+
+
+# (the source, the translation, the entries of the model). The model finds the name, or its reply
+# does not agree with the source. In each case, it confirms the meaning.
+NAMES: dict[str, tuple[str, str, list[dict[str, Any]]]] = {
+    "a new name": (
+        "Milo needs rest.",
+        "Bella perlu rehat.",
+        [entry("Bella", "Milo", True)],
+    ),
+    "a new name with no source word": (
+        "He needs rest.",
+        "Bella perlu rehat.",
+        [entry("Bella", "Bella")],
+    ),
+    "a changed name": (
+        "Hope feeds the cats.",
+        "Harapan memberi makan kucing.",
+        [entry("Harapan", "Hope", True)],
+    ),
+    "a name inside the source sentence": (
+        "Each day Hope feeds the cats.",
+        "Harapan memberi makan kucing setiap hari.",
+        [entry("Harapan", "Hope")],
+    ),
+    "a name after a title in the source": (
+        "Dr. Hope feeds the cats.",
+        "Doktor. Harapan memberi makan kucing.",
+        [entry("Doktor", "Dr"), entry("Harapan", "Hope")],
+    ),
+    "an organisation in capital letters": (
+        "SPCA feeds the cats.",
+        "Persatuan memberi makan kucing.",
+        [entry("Persatuan", "SPCA")],
+    ),
+    "one name of two first words": (
+        "Volunteers feed the cats. Hope feeds the dogs.",
+        "Sukarelawan memberi makan kucing. Harapan memberi makan anjing.",
+        [GOOD, entry("Harapan", "Hope", True)],
+    ),
+    "the source word of an other sentence": (
+        "Volunteers feed the cats. Hope feeds the dogs.",
+        "Sukarelawan memberi makan kucing. Harapan memberi makan anjing.",
+        [GOOD, entry("Harapan", "Volunteers")],
+    ),
+}
+
+
+@pytest.mark.parametrize(("source", "reply", "entries"), NAMES.values(), ids=NAMES.keys())
+def test_a_new_or_changed_name_is_refused(
+    engine: Engine,
+    shelter: uuid.UUID,
+    source: str,
+    reply: str,
+    entries: list[dict[str, Any]],
+) -> None:
+    parts = {**SOURCE, "story": source}
+    campaign = add_campaign(engine, shelter, parts)
+    job = save_about(engine, shelter, source, "en")
+
+    stub = confirming({**GOOD_MS, "story": reply}, *entries)
+    story = run_translation(engine, shelter, campaign, stub_tools(stub), parts)
+    run(engine, stub_tools(confirming({"about": reply}, *entries)), job)
+
+    assert story.data["translation"]["error"] == "rejected"
+    assert texts(engine, campaign) == only_original(parts)
+    assert about_of(engine, shelter) == (source, "en", None)
+
+
+# A new capital word that is not an ordinary first word: the rules refuse it alone.
+RULES = {
+    "the second word of a name": ("Volunteers feed the cats.", "Siti Aminah memberi makan kucing."),
+    "a name after a number": ("12 people feed the cats.", "12 Bella memberi makan kucing."),
+    "a name after a place": ("Johor feeds the cats.", "Johor Bella memberi makan kucing."),
+    "capital letters": ("Volunteers feed the cats.", "SPCA memberi makan kucing."),
+    "a name again in the sentence": ("We feed the cats.", "Bella memberi makan kucing Bella."),
+    "a name after dan": ("We feed cats and we feed dogs.", "Kami membantu kucing dan Bella makan."),
+    "a name after a colon": ("Today: we feed the cats.", "Hari ini: Bella memberi makan kucing."),
+    "a name after a title": ("Dr. Lee feeds the cats.", "Dr. Tan memberi makan kucing."),
+    "a name after an initial": ("A. Lee feeds the cats.", "A. Rahman memberi makan kucing."),
+}
+
+
+@pytest.mark.parametrize(("source", "reply"), RULES.values(), ids=RULES.keys())
+def test_the_rules_refuse_a_name_before_the_meaning_check(
+    engine: Engine, shelter: uuid.UUID, source: str, reply: str
+) -> None:
+    job = save_about(engine, shelter, source, "en")
+    stub = stub_of({"about": reply})
+
+    run(engine, stub_tools(stub), job)
+
+    assert len(stub.requests) == 1
+    assert about_of(engine, shelter) == (source, "en", None)

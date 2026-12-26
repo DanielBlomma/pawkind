@@ -11,7 +11,9 @@ at the same position:
   with a number phrase that the check does not read (for example "dua belas") is refused.
 - Places: each known place (in any letter case) is the same place in the source claim.
 - Names: each other word with a capital letter is a word of the source claim, or a common word.
-  Thus a new name is refused, also as the first word of a sentence.
+  Thus a new name inside a sentence is refused. The first word of a sentence always has a capital
+  letter, so the rules cannot know if it is a name. The meaning check must confirm that it is an
+  ordinary word (first_words.py), or the translation is refused.
 - Medical facts: the claim has the same medical groups, each with or without a negation before
   it, so that "needs surgery without an injection" cannot become "needs an injection without
   surgery".
@@ -19,7 +21,8 @@ at the same position:
 A good translation that the check cannot confirm is refused too: then the campaign keeps the
 original text, which is the safe result. The rules find only the words of their lists. Thus a
 second model call then checks the meaning of each claim (supported), and the workflow saves the
-translation only when that check confirms each claim.
+translation only when that check confirms each claim, and each first word that the rules do not
+know.
 """
 
 import json
@@ -30,9 +33,15 @@ from app.campaigns.schemas import Locale
 from app.shelter_campaigns.schemas import Parts
 from pydantic import ValidationError
 
+from workflows.translations.first_words import (
+    Claim,
+    FirstWord,
+    claims,
+    confirmed,
+    new_names,
+    unsure_word,
+)
 from workflows.translations.lists import (
-    CLAIM_END,
-    COMMON,
     DIGITS,
     LANGUAGE_WORDS,
     LETTERS,
@@ -64,30 +73,21 @@ def places(text: str) -> set[str]:
     return {PLACE_NAMES[name.lower()] for name in PLACE_PATTERN.findall(text)}
 
 
-def new_names(source: str, text: str) -> set[str]:
-    """The words with a capital letter outside the known places that are not in the source and
-    not common words.
+def agrees(source: Claim, claim: Claim) -> bool:
+    """True when the translated claim has no fact that the source claim does not have. The first
+    word that only the meaning check can confirm does not count here.
     """
-    known = {word.lower() for word in LETTERS.findall(source)} | COMMON
-    rest = PLACE_PATTERN.sub(" ", text)
-    return {w for w in LETTERS.findall(rest) if not w.islower() and w.lower() not in known}
-
-
-def agrees(source: str, claim: str) -> bool:
-    """True when the translated claim has no fact that the source claim does not have."""
+    text = claim.text
+    word = unsure_word(source, claim)
+    known = text if word is None else text.replace(word, " ", 1)
     return not (
-        NUMBER_PHRASE.intersection(w.lower() for w in LETTERS.findall(claim))
-        or numbers(claim) - numbers(source)
-        or places(claim) - places(source)
-        or new_names(source, claim)
-        or medical(claim) != medical(source)
-        or len(NEGATION.findall(claim)) != len(NEGATION.findall(source))
+        NUMBER_PHRASE.intersection(w.lower() for w in LETTERS.findall(text))
+        or numbers(text) - numbers(source.text)
+        or places(text) - places(source.text)
+        or new_names(source.text, known)
+        or medical(text) != medical(source.text)
+        or len(NEGATION.findall(text)) != len(NEGATION.findall(source.text))
     )
-
-
-def claims(text: str) -> list[str]:
-    found = (claim.strip() for claim in CLAIM_END.split(text))
-    return [claim for claim in found if claim]
 
 
 def adds_a_fact(source: str, text: str) -> bool:
@@ -122,6 +122,12 @@ def unique(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
     return found
 
 
+def fact_texts(source: Parts, parts: Parts) -> list[tuple[str, str]]:
+    """The source and the translation that the fact check compares: the three parts as one text."""
+    whole, translated = ("\n".join(p.model_dump().values()) for p in (source, parts))
+    return [(whole, translated)]
+
+
 def checked(source: Parts, reply: str, target: Locale) -> Parts | None:
     """The translated parts, or None when the reply has the wrong structure, repeats the source,
     is not in the target language or adds a fact.
@@ -130,21 +136,23 @@ def checked(source: Parts, reply: str, target: Locale) -> Parts | None:
         parts = Parts.model_validate(json.loads(reply, object_pairs_hook=unique))
     except (ValueError, ValidationError):
         return None
-    texts = ["\n".join(p.model_dump().values()) for p in (source, parts)]
+    [(whole, text)] = fact_texts(source, parts)
     translated = parts.model_dump().values()
-    if same_text(source, parts) or not all(in_language(texts[0], p, target) for p in translated):
+    if same_text(source, parts) or not all(in_language(whole, p, target) for p in translated):
         return None
-    return None if adds_a_fact(*texts) else parts
+    return None if adds_a_fact(whole, text) else parts
 
 
-def supported(reply: str) -> bool:
-    """True only when the meaning check of the model is exactly {"all_supported": true}."""
+def supported(reply: str, words: list[FirstWord]) -> bool:
+    """True only when the meaning check of the model is exactly {"all_supported": true}. With first
+    words to confirm, the reply also has "first_words", and each of them is an ordinary word.
+    """
     try:
         verdict = json.loads(reply, object_pairs_hook=unique)
     except ValueError:
         return False
-    return (
-        isinstance(verdict, dict)
-        and set(verdict) == {"all_supported"}
-        and verdict["all_supported"] is True
-    )
+    if not isinstance(verdict, dict) or verdict.pop("all_supported", None) is not True:
+        return False
+    if words and not confirmed(verdict.pop("first_words", None), words):
+        return False
+    return not verdict

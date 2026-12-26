@@ -156,14 +156,25 @@ moderator adds the job (`services/api/app/shelter_campaigns/translations.py`). I
   codes or amounts is permitted). It splits the source and the translation into claims, and
   refuses a translation with an other number of claims, or with a claim that adds a fact to its
   source claim: a new number, an other known place (in any letter case; a city is not its state),
-  a word with a capital letter that is not in the source claim and not a common word (a new
-  name), an other medical fact or a medical fact with an other negation before it, or an other
-  number of negations. A good translation that the check cannot confirm is refused too.
+  a word with a capital letter inside a sentence that is not in the source claim and not a common
+  word (a new name), an other medical fact or a medical fact with an other negation before it, or
+  an other number of negations. A good translation that the check cannot confirm is refused too.
 - The rules find only the words of their lists. Thus, after the rules pass, a second call of the
   model checks the meaning: it gets the source and the translation as JSON data, and must reply
   exactly `{"all_supported": true}`. Each other reply refuses the translation (`rejected`), and a
   failure of this call gives its code. The two calls take a maximum of 2 x 20 seconds, less than
   the lease of 1 minute.
+- The first word of a sentence always has a capital letter. Thus the rules cannot know if it is a
+  name: "Volunteers" to "Sukarelawan" is good, but "Hope" to "Harapan" changes a name. When such a
+  word is not in the source claim and not a common word, `translations/first_words.py` adds it to
+  the meaning check, with its claim and its source claim. The reply then must also have
+  `"first_words"`, with one entry for each word in the same sequence: `{"word", "source_word",
+  "is_name"}`. The check accepts a word only when `is_name` is false and `source_word` is a word of
+  the source claim that can be ordinary (in lower case, or the first word of its sentence). Each
+  other reply, also a reply without the entry, refuses the translation. A word after an
+  abbreviation or an initial ("Dr. Tan") is not a first word, so the rules refuse it alone. No list
+  has the ordinary words: do not add a word to `COMMON` to repair a refused translation. The
+  shelter texts (B-148, `workflows/shelter_texts/`) use the same rule.
 - `data["translation"]` has `parts` (the checked parts, or null), `error` (null, `rejected`,
   `failed`, `timeout` or `unavailable`), `prompt_version`, `model` and `tokens` (of both calls).
 - The `save` of the node adds the checked parts to `name`, `story` and `purpose` of a campaign in
