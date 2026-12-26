@@ -15,9 +15,9 @@ type ReviewPage = { default: (props: Props) => Promise<ReactElement>; generateMe
 /** The page of the sponsor review. The import runs after the mocks. */
 export const page = (await import("../../app/[locale]/sponsors/review/page")) as ReviewPage;
 
-export const props = (campaigns: string, amount = "100"): Props => ({
+export const props = (campaigns: string, amount = "100", key = ""): Props => ({
   params: Promise.resolve({ locale: "en" }),
-  searchParams: Promise.resolve({ campaigns, amount }),
+  searchParams: Promise.resolve({ campaigns, amount, key }),
 });
 
 /** Each test has an API address, a clean page and its own fetch. */
