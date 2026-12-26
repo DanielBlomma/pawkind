@@ -6,6 +6,7 @@ import { locales } from "../../b19/login";
 import { apiCampaigns } from "../../b31t/data";
 import { section } from "../../b31t/page";
 import { deleteTestDonations } from "../../donate/db";
+import { expectNoLang } from "../marked";
 import { test } from "../member";
 import { fullCard, openSponsors, recommendedCard, typeOfHelp } from "../page";
 
@@ -25,10 +26,7 @@ for (const locale of locales) {
       expect(name.en).not.toBe(name.ms);
       for (const [slug, title] of [[demo, name[locale]], [id, text[locale].name]]) {
         for (const card of [fullCard(page, slug), recommendedCard(page, locale, title)]) {
-          await expect(card).toHaveCount(1);
-          await expectSeen(card.getByText(title, { exact: true }).first());
-          await expect(card.locator("[lang]")).toHaveCount(0);
-          expect(await card.evaluate((element) => element.closest("[lang]")?.tagName)).toBe("HTML");
+          await expectNoLang(card, title);
         }
       }
       await expectSeen(fullCard(page, id).getByText(text[locale].purpose, { exact: true }));

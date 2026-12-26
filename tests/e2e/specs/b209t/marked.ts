@@ -1,5 +1,6 @@
-import { expect, type Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 
+import { expectSeen } from "../b158t/seen";
 import type { Loc } from "../b19/login";
 import type { Campaign } from "./campaigns";
 
@@ -21,4 +22,12 @@ export async function expectMarked(page: Page, locale: Loc, marked: string[][]) 
   const main = page.getByRole("main");
   expect(await main.evaluate((element) => element.closest("[lang]")?.tagName)).toBe("HTML");
   await expect.poll(() => main.locator("[lang]").evaluateAll(langs)).toEqual(marked);
+}
+
+/** The card shows the title, and the card has only the lang of html. */
+export async function expectNoLang(card: Locator, title: string) {
+  await expect(card).toHaveCount(1);
+  await expectSeen(card.getByText(title, { exact: true }).first());
+  await expect(card.locator("[lang]")).toHaveCount(0);
+  expect(await card.evaluate((element) => element.closest("[lang]")?.tagName)).toBe("HTML");
 }
