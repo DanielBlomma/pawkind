@@ -1,20 +1,9 @@
-import { expect, type Locator, type Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 
-import { texts, type Loc } from "../b75/shelter";
 import type { makePhoto } from "./photos";
+import type { Place } from "./places";
 
 type Photo = Awaited<ReturnType<typeof makePhoto>>;
-/** A photo place of the editor: its file input and its status line. */
-export type Place = { input: Locator; status: Locator };
-
-/** The two photo places of the editor of a shelter with one team person: the shelter photo and the person photo. */
-export function placesOf(page: Page, locale: Loc): Place[] {
-  const card = page.locator(".team-card--edit");
-  return [
-    { input: page.getByLabel(texts[locale].ShelterEdit.shelterPhoto), status: page.locator("#edit-photo-status") },
-    { input: card.locator('input[type="file"]'), status: card.locator("[id$=-photo-status]") },
-  ];
-}
 
 /** The member selects the photo. The result is the status and the body of the API answer. */
 export async function upload(page: Page, { input }: Place, photo: Photo) {

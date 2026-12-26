@@ -2,7 +2,8 @@ import { expect, type Page } from "@playwright/test";
 
 import { texts, type Loc } from "../b75/shelter";
 import { makePhoto, tooManyPixels } from "./photos";
-import { expectStatus, photosOf, placesOf, upload } from "./upload";
+import { placesOf } from "./places";
+import { expectStatus, photosOf, upload } from "./upload";
 
 /** The API saves this photo at the two places, and each photo path of before changes. */
 export async function expectSaved(page: Page, locale: Loc, shelter: string, width: number, height: number) {
