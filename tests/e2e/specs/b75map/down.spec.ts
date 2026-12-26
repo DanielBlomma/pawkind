@@ -7,7 +7,7 @@ import { test } from "../consoleErrors";
 import { setTheme, themes } from "../themes";
 
 // B-75 when the API does not answer: the map chapter shows the error state of Discover, and its Try again loads the
-// page again, so the map and the campaign list both come back. Only for the API down run (B20_API_DOWN_PORT).
+// page again, so the map and the campaign list both come back. Only for the API down run (down.config.ts).
 test.skip(!downPort, "Only for the API down run.");
 
 for (const locale of ["en", "ms"] as const) {
@@ -16,7 +16,7 @@ for (const locale of ["en", "ms"] as const) {
     await page.goto(`/${locale}`);
     const map = page.locator("#map");
     await expect(map.getByRole("status")).toHaveText(t.DiscoverMap.error);
-    await expect(map.locator(".map-row, .map-dot, [data-pk-mask]")).toHaveCount(0);
+    await expect(map.locator(".map-row, .map-dot, .map-entry-bar, [data-pk-mask]")).toHaveCount(0);
     const box = await map.getByRole("button", { name: t.Browse.tryAgain }).boundingBox();
     expect(Math.min(box?.width ?? 0, box?.height ?? 0)).toBeGreaterThanOrEqual(44);
     for (const theme of themes) {
