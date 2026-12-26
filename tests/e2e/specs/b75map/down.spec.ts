@@ -7,7 +7,7 @@ import { messages } from "../campaignText";
 import { test } from "../consoleErrors";
 import { setTheme, themes } from "../themes";
 
-// B-75, no answer of the API: the map chapter shows the error. Try again brings the map and the list back.
+// B-75, no answer of the API: the map chapter shows the error. Try again brings back the map and list.
 test.skip(!downPort, "Only for the API down run (down.config.ts).");
 
 for (const locale of ["en", "ms"] as const) {
