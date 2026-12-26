@@ -3,7 +3,7 @@ import { expect } from "@playwright/test";
 import { test } from "../../b148t/db/fixture";
 import { openMember } from "../../b148t/controls";
 import { writeAbout } from "../../b148t/member";
-import { expectJob } from "../../b148t/stub";
+import { expectDone, expectJob } from "../../b148t/stub";
 import { cases, directions } from "../../b148t/texts";
 import { expectAbout } from "../../b148t/visitor";
 import { pictures } from "../../b75t/proof";
@@ -20,10 +20,11 @@ for (const [source, other] of directions) {
       for (const [kind, text] of texts) {
         await test.step(kind, async () => {
           await writeAbout(page, source, text[source].about);
-          await expectJob(shelter, text[source], "succeeded", "rejected");
+          await expectDone(shelter, text[source]);
           await visitor.goto(`/${other}/shelter/${shelter}`);
           await expectAbout(visitor, shelter, text[source].about, { kind: "original", source, page: other });
           await expect(visitor.getByRole("main")).not.toContainText(text.bad[other].about);
+          await expectJob(shelter, text[source], "succeeded", "rejected");
           if (kind === "twoSentences" && source === "en") await pictures(visitor, "k3");
         });
       }

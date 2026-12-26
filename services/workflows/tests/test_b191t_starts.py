@@ -57,10 +57,6 @@ STARTS = {
         "Note: volunteers feed the cats.",
         "Nota: sukarelawan memberi makan kucing.",
     ),
-    "and, in lower case": (
-        "Volunteers feed the cats and teachers help the dogs.",
-        "Sukarelawan memberi makan kucing dan guru membantu anjing.",
-    ),
 }
 
 
@@ -135,14 +131,60 @@ def test_a_name_is_refused(engine: Engine, shelter: uuid.UUID, source: str, repl
     assert about_translation(engine, shelter, source, "en", stub) is None
 
 
-@pytest.mark.parametrize("name", ["Bella", "Sukarelawan"])
-def test_a_capital_word_after_dan_is_refused_by_the_rules(
-    engine: Engine, shelter: uuid.UUID, name: str
-) -> None:
-    """The decision of the orchestrator for B-191: here a capital letter is almost always a name."""
-    source = "We help the cats and volunteers feed the dogs."
-    reply = f"Kami bantu kucing dan {name} memberi makan anjing."
-    stub = Judge(parts={"about": reply}, ordinary={name: "volunteers"})
+# The text before the name, in en and in ms.
+BEFORE_A_NAME = {
+    "the start of the text": ("", ""),
+    "a line break": ("We help the cats\n", "Kami bantu kucing\n"),
+    "a unit with a period": ("We need 5 kg. ", "Kami perlu 5 kg. "),
+    "a letter that is no initial": (
+        "We give the cats vitamin C. ",
+        "Kami beri kucing vitamin C. ",
+    ),
+    "a colon": ("Note: ", "Nota: "),
+    "a colon and a line break": ("We need:\n", "Kami perlu:\n"),
+    "a colon and a list": ("We need:\n- ", "Kami perlu:\n- "),
+    "a number with a bracket": ("1) ", "1) "),
+}
+# The source sentence and the reply with the changed name, for each source language.
+CHANGED = {
+    "en": ("Hope feeds the cats.", "Harapan memberi makan kucing.", "Harapan"),
+    "ms": ("Bunga memberi makan kucing.", "Flower feeds the cats.", "Flower"),
+}
 
-    assert about_translation(engine, shelter, source, "en", stub) is None
-    assert len(stub.requests) == 1
+
+@pytest.mark.parametrize("locale", ["en", "ms"])
+@pytest.mark.parametrize("before", BEFORE_A_NAME.values(), ids=BEFORE_A_NAME.keys())
+def test_the_model_finds_a_changed_name_after(
+    engine: Engine, shelter: uuid.UUID, before: tuple[str, str], locale: str
+) -> None:
+    """The model gets the word, gives the correct source word, and says that it is a name."""
+    own, other = before if locale == "en" else before[::-1]
+    source, reply, name = CHANGED[locale]
+    stub = Judge(parts={"about": other + reply}, ordinary=ORDINARY[locale])
+
+    assert about_translation(engine, shelter, own + source, locale, stub) is None
+    assert name in stub.asked()
+
+
+# The decision of the orchestrator for B-191: inside a sentence, a capital letter after "and" or
+# "dan" is almost always a name. The rules refuse it alone. In lower case the word is saved.
+AND = (
+    "We feed the cats and {} help the dogs.",
+    "Kami memberi makan kucing dan {} membantu anjing.",
+)
+
+
+@pytest.mark.parametrize("locale", ["en", "ms"])
+@pytest.mark.parametrize("word", ["lower case", "capital letter", "new name"])
+def test_a_word_after_and(engine: Engine, shelter: uuid.UUID, locale: str, word: str) -> None:
+    own, other = AND if locale == "en" else AND[::-1]
+    source, same = (
+        ("volunteers", "sukarelawan") if locale == "en" else ("sukarelawan", "volunteers")
+    )
+    new = {"lower case": same, "capital letter": same.capitalize(), "new name": "Bella"}[word]
+    reply = other.format(new)
+    stub = Judge(parts={"about": reply}, ordinary={new: source})
+
+    saved = about_translation(engine, shelter, own.format(source), locale, stub)
+
+    assert (saved, len(stub.requests)) == ((reply, 2) if word == "lower case" else (None, 1))

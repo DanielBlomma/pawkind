@@ -4,6 +4,7 @@ first words can refuse a translation.
 """
 
 import json
+import re
 import uuid
 from dataclasses import dataclass, field
 from typing import Any
@@ -37,14 +38,25 @@ def first(sentence: str) -> str:
     return sentence.split()[0]
 
 
+def name_in(source: str) -> str:
+    found = re.search(r"[^\W\d_]+", source)
+    return found[0] if found else ""
+
+
 @dataclass
 class Judge(Stub):
     """It translates to the parts. Then it calls a word ordinary only when "ordinary" has it, with
-    its source word, and it calls each other word a name.
+    its source word. It calls each other word a name, with the first word of the source claim as its
+    source word. Thus only "is_name" can refuse such a word.
     """
 
     parts: dict[str, Any] = field(default_factory=dict)
     ordinary: dict[str, str] = field(default_factory=dict)
+
+    def asked(self) -> list[str]:
+        """The words that the worker sent to the meaning check."""
+        checks = [json.loads(request.user) for request in self.requests[1:]]
+        return [first["word"] for data in checks for first in data.get("first_words", [])]
 
     def complete(self, request: ModelRequest) -> ModelReply:
         self.requests.append(request)
@@ -57,7 +69,7 @@ class Judge(Stub):
                 {
                     "position": asked["position"],
                     "word": asked["word"],
-                    "source_word": self.ordinary.get(asked["word"], ""),
+                    "source_word": self.ordinary.get(asked["word"], name_in(asked["source"])),
                     "is_name": asked["word"] not in self.ordinary,
                 }
                 for asked in data["first_words"]
