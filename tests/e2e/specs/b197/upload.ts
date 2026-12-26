@@ -21,6 +21,9 @@ export async function expectStatus({ status }: Place, text: string, error: boole
   await expect(status).toHaveAttribute("data-error", String(error));
   await status.scrollIntoViewIfNeeded();
   expect(await status.evaluate((el) => el.checkVisibility({ opacityProperty: true, visibilityProperty: true }))).toBe(true);
+  const box = await status.boundingBox();
+  expect(Math.min(box?.width ?? 0, box?.height ?? 0)).toBeGreaterThan(0);
+  await expect(status).toBeInViewport();
 }
 
 /** The two photo paths of the own page: the shelter photo and the photo of the only team person. */
