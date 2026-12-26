@@ -1,13 +1,15 @@
 """The versioned prompt. Change PROMPT_VERSION with each change of the text or the schema."""
 
 import json
+from typing import Any
 
 from app.campaigns.schemas import Locale
 from app.shelter_campaigns.schemas import PART_MAX, Parts
 
 from workflows.drafts.model import ModelRequest
+from workflows.translations.first_words import FirstWord
 
-PROMPT_VERSION = "translation-v2"
+PROMPT_VERSION = "translation-v3"
 LANGUAGES: dict[Locale, str] = {"en": "English", "ms": "Bahasa Melayu (Malay)"}
 # Three parts of max 1,000 characters each, plus the thought tokens of the model.
 MAX_OUTPUT_TOKENS = 4096
@@ -45,17 +47,62 @@ JUDGE = (
     'numbers, medical facts and negations. Reply {{"all_supported": true}} only when the source '
     'supports each claim of the translation. Else reply {{"all_supported": false}}.'
 )
-JUDGE_SCHEMA = {
-    "type": "object",
-    "properties": {"all_supported": {"type": "boolean"}},
-    "required": ["all_supported"],
-    "additionalProperties": False,
+# Added to the meaning check only when the translation has first words that the rules do not know.
+FIRST_WORDS = (
+    ' The data also has "first_words": words that start a sentence of the translation, each with '
+    "its part of the source and its part of the translation. For each of them, in the same "
+    'sequence, add an object to "first_words" of the reply: "position" and "word" are '
+    "the same as in the data, also when a word comes two times. "
+    '"source_word" is the one word of its source part that it translates, exactly as it is '
+    'written there. "is_name" is true when the word or its source word is there the name of a '
+    "person, an animal, a place, an organisation or a product, also when the name is an ordinary "
+    'word too: in "Lucky needs rest", Lucky is a name, and a translation of it is a changed name. '
+    'It is false only for an ordinary word, for example "Doctors". When you are not sure, reply '
+    "true."
+)
+FIRST_WORDS_SCHEMA = {
+    "type": "array",
+    "items": {
+        "type": "object",
+        "properties": {
+            "position": {"type": "integer"},
+            "word": {"type": "string"},
+            "source_word": {"type": "string"},
+            "is_name": {"type": "boolean"},
+        },
+        "required": ["position", "word", "source_word", "is_name"],
+        "additionalProperties": False,
+    },
 }
 
 
-def judge_request(locale: Locale, target: Locale, source: Parts, parts: Parts) -> ModelRequest:
-    """The meaning check: the source and the translation go to the model as JSON data."""
-    system = JUDGE.format(source=LANGUAGES[locale], target=LANGUAGES[target])
-    data = {"source": source.model_dump(), "translation": parts.model_dump()}
+def meaning_check(
+    system: str, source: dict[str, str], parts: dict[str, str], words: list[FirstWord]
+) -> ModelRequest:
+    """The source and the translation go to the model as JSON data, with the first words that it
+    must confirm.
+    """
+    data: dict[str, Any] = {"source": source, "translation": parts}
+    fields: dict[str, Any] = {"all_supported": {"type": "boolean"}}
+    if words:
+        system += FIRST_WORDS
+        data["first_words"] = [
+            {"position": n, "word": w.word, "source": w.source, "translation": w.translation}
+            for n, w in enumerate(words, 1)
+        ]
+        fields["first_words"] = FIRST_WORDS_SCHEMA
+    schema = {
+        "type": "object",
+        "properties": fields,
+        "required": list(fields),
+        "additionalProperties": False,
+    }
     user = json.dumps(data, ensure_ascii=False)
-    return ModelRequest(system, user, JUDGE_SCHEMA, MAX_OUTPUT_TOKENS, TIMEOUT_SECONDS)
+    return ModelRequest(system, user, schema, MAX_OUTPUT_TOKENS, TIMEOUT_SECONDS)
+
+
+def judge_request(
+    locale: Locale, target: Locale, source: Parts, parts: Parts, words: list[FirstWord]
+) -> ModelRequest:
+    system = JUDGE.format(source=LANGUAGES[locale], target=LANGUAGES[target])
+    return meaning_check(system, source.model_dump(), parts.model_dump(), words)

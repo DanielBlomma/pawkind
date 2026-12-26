@@ -70,6 +70,13 @@
       }
     }
   },
+  "firstWord": {
+    "about": {
+      "en": { "about": "Volunteers feed the cats every day." },
+      "ms": { "about": "Sukarelawan memberi makan kucing setiap hari." },
+      "ordinary": { "Sukarelawan": "Volunteers", "Volunteers": "Sukarelawan" }
+    }
+  },
   "late": {
     "about": {
       "en": { "about": "We are open for visitors every Sunday." },
