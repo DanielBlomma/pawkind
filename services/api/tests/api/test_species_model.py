@@ -9,6 +9,8 @@ import importlib.util
 import io
 import json
 import shutil
+import threading
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 from unittest.mock import Mock
@@ -294,6 +296,48 @@ def test_a_photo_too_large_to_resize_gives_no_suggestion(
     assert NO_RESULT in record.getMessage() and "too large" in record.getMessage()
     monkeypatch.setattr(Image.Image, "resize", original)
     assert species.suggest(photo((255, 0, 0))) is not None
+
+
+def test_a_photo_above_the_limit_of_the_suggestion_is_not_decoded(
+    model: species.Model, caplog: pytest.LogCaptureFixture
+) -> None:
+    """B-166: the form sends 640 px. The largest photo gives a type, and a larger one does not."""
+    assert species.suggest(photo(RED, size=(2000, species.MAX_PIXELS // 2000))) is not None
+    assert caplog.records == []
+    assert species.suggest(photo(RED, size=(2000, species.MAX_PIXELS // 2000 + 1))) is None
+    [record] = caplog.records
+    assert "too large" in record.getMessage()
+
+
+def test_a_second_photo_at_the_same_time_gives_no_suggestion(
+    model: species.Model, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    """B-166: only one photo at a time is in memory, and the second request does not wait."""
+    decode_started, decode_can_end = threading.Event(), threading.Event()
+
+    def paused(*args: Any) -> np.ndarray:
+        decode_started.set()
+        assert decode_can_end.wait(10)
+        return predict.pixels(*args)
+
+    monkeypatch.setattr(species, "pixels", paused)
+    with ThreadPoolExecutor(1) as pool:
+        first = pool.submit(species.suggest, photo(RED))
+        try:
+            assert decode_started.wait(10)
+            assert species.suggest(photo(RED)) is None
+        finally:
+            decode_can_end.set()
+        found = first.result(10)
+
+    assert found is not None and found.species == "cat"
+    [record] = caplog.records
+    assert NO_RESULT in record.getMessage() and "another photo" in record.getMessage()
+
+
+def test_a_broken_photo_does_not_stop_the_next_photo(model: species.Model) -> None:
+    assert species.suggest(b"not a photo") is None
+    assert species.suggest(photo(RED)) is not None
 
 
 def change_manifest(manifest: Path, **gate: Any) -> None:

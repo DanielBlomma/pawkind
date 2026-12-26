@@ -336,6 +336,95 @@ gcloud iam service-accounts keys list --iam-account="$UPLOAD_SA" --managed-by=us
 gcloud iam service-accounts keys delete KEY_ID --iam-account="$UPLOAD_SA"
 ```
 
+### 12f. Upload the cat-or-dog model
+
+The suggestion of cat or dog in the new campaign form needs four files: `species-manifest.json`,
+the weights file, the gate file and the DINOv2 small ONNX file (`ml/models/README.md`, "The cat or
+dog model"). The weights file and the ONNX file are not in git. The factory uploads the four files to
+the same bucket, with the same account and key. No new access is necessary. Do this step only when
+12b gives "12b OK".
+
+**Do not upload the model before Daniel approves 1 GiB for the API.** The upload is what turns on the
+model and the memory in the next deploy (step 12g).
+
+**Do not upload the model before the separate correction for large WebP photos is on `main`.** A large
+WebP photo can need more than 1 GiB (step 12g).
+
+Notebook 06 makes the weights file and downloads the ONNX file. Then run the script from the repo
+root, in the image of `ml/Dockerfile`. `GCP_UPLOAD_KEY` comes from the environment.
+The script reads the project ID from the key, and stops when the value is not the JSON key of 12c:
+
+```sh
+docker build -t pawkind-ml ml
+docker run --rm -v "$PWD":/w -w /w -e GCP_UPLOAD_KEY pawkind-ml \
+  bash -c 'git config --global --add safe.directory /w && exec bash infra/upload-species-model.sh'
+```
+
+The `git config` command lets git in the container read the repo, which has a different owner.
+
+The script uses the manifest of the last commit, not a local change of it. It does these checks,
+and stops with a line that starts with `FAIL` when a check fails:
+
+1. Before the upload, the SHA-256 of the weights file, the gate file and the ONNX file must agree
+   with `sha256`, `gate.sha256` and `pretrained.sha256` of the manifest.
+2. Before the upload, a request with no login for the bucket list and for each file must get 401
+   or 403.
+3. The script uploads the four files to `gs://PROJECT_ID-models/species/SHA256/`. `SHA256` is the
+   SHA-256 of `species-manifest.json`, thus each manifest has its own folder and a failed upload
+   never changes an earlier model.
+4. After the upload, the script reads each file back and checks its SHA-256 again.
+5. After the upload, a request with no login for each file must get 401 or 403.
+
+The last line of a correct upload is `ok   upload done`. The script never prints the key.
+`tests/deploy/upload-species-model.test.sh` tests it with a fake `gcloud` and a fake `curl`.
+
+### 12g. What the deploy does with the cat-or-dog model
+
+Each deploy runs `infra/species-model.sh` after `infra/adoption-model.sh`. No key and no repo variable
+is necessary. The script reads the bucket with the account of the deploy, and does these checks:
+
+1. The four files of 12f are in `gs://PROJECT_ID-models/species/SHA256/`. `SHA256` is the SHA-256 of
+   `species-manifest.json` in the commit of the deploy.
+2. A request with no login for the bucket list and for each file gets 401 or 403.
+
+When the checks pass, the API gets the paths of the files on the read-only mount `/models`, and the
+SHA-256 of the committed manifest. The adoption model uses the same mount. Each of the two models
+also works alone.
+
+With the model, the API also gets 1 GiB of memory (`API_MEMORY`). Without it, the API gets 512 MiB,
+also after an earlier deploy with the model. The reason for 1 GiB: Cloud Run stops an API that uses
+more memory than its limit. These are the measured values of the API image with the model and the AI
+draft worker:
+
+| State                                                                | Memory  |
+| -------------------------------------------------------------------- | ------- |
+| After the start                                                      | 365 MiB |
+| After one cat photo and one dog photo                                | 382 MiB |
+| Peak: upload of a 40-megapixel JPEG or PNG, and a suggestion         | 761 MiB |
+| Peak: upload of a 40-megapixel WebP, and a suggestion                | 999 MiB |
+| Peak: the same, for a WebP with transparency (more than 1 GiB)       | 1.3 GiB |
+
+The values are a measurement with no real limit, and they do not include the memory of the bucket
+mount. Thus the limit of 1 GiB is not proven, and a very large WebP photo can stop the API.
+Without the model, the peak of the upload of a 40-megapixel JPEG is 472 MiB. For a progressive JPEG it
+is 540 MiB, which is more than 512 MiB.
+
+The cost: if the API handles requests all day and all night, the extra 512 MiB cost approximately
+3 to 5 USD per month. This is an estimate, and the price for Singapore is not confirmed. Cloud
+Run bills the memory while the API starts, handles requests and stops, thus the demo costs less.
+
+When a file is not there, or when a request with no login gets a different answer, the deploy
+continues. The API then gets no species settings, and the step "Find the cat-or-dog model" writes one
+message in the GitHub run. The adoption model does not change.
+
+When the API starts, it checks the SHA-256 of the manifest against the committed manifest, and the
+SHA-256 of the other three files against the manifest. When a file is wrong or missing, the API
+starts, logs one line that starts with `No species model`, and suggests no type.
+
+`tests/deploy/species-model.test.sh` tests the script with a fake `gcloud` and a fake `curl`. To turn
+off the model, delete the files in its folder in the bucket. The next deploy then gives the API no
+cat-or-dog model.
+
 ## 13. The secret of the web app for the rate limits
 
 The API limits the requests of each user (B-33, `docs/abuse-controls.md`). The users come to the
@@ -372,6 +461,8 @@ version: the deploy does not use it.
    `WEB_SERVER_PROOF_EXISTS` is `true` (step 13).
    The API gets the adoption model from the private bucket only when the two files of step 12 are
    there and private (`infra/adoption-model.sh`). Else it gets no model and shows no label.
+   The API gets the cat-or-dog model only when the four files of step 12f are there and private
+   (`infra/species-model.sh`, step 12g). Else it suggests no type.
 4. Runs `infra/smoke-check.sh`: `GET /health` of the API, and the English browse page must show
    campaigns, the Demo label and the simulation notice. The workflow fails when the check fails.
 

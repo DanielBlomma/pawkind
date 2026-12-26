@@ -10,17 +10,20 @@ import json
 import logging
 import math
 import os
+import threading
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Literal
 
 import numpy as np
 
-from app.photos.clean import MAX_PHOTO_PIXELS
 from app.species.predict import cat_or_dog, cat_probability, cls_embedding, pixels
 
 MANIFEST = "species-manifest.json"
 ONNX_FILE = "dinov2-small.onnx"
+# The form sends a copy of 640 px. A larger photo gives no suggestion, to limit the memory: a decode
+# of 40 million pixels needs up to 620 MB (B-166).
+MAX_PIXELS = 4_000_000
 # The manifest in ml/models, which notebook 06 writes. In the API image this path is
 # /ml/models/species-manifest.json, which does not exist, thus the image has no model.
 DEFAULT_MANIFEST = (Path(__file__).parent / "../../../../ml/models" / MANIFEST).resolve()
@@ -55,10 +58,10 @@ def paths() -> tuple[Path, Path | None, Path | None]:
 
 
 def checked_bytes(path: Path, sha256: str) -> bytes:
-    """The bytes of the file. Raise ValueError when its SHA-256 is not the manifest value."""
+    """The bytes of the file. Raise ValueError when its SHA-256 is not the expected value."""
     data = path.read_bytes()
     if hashlib.sha256(data).hexdigest() != sha256:
-        raise ValueError(f"The SHA-256 of {path} does not agree with the manifest")
+        raise ValueError(f"The SHA-256 of {path} is not {sha256}")
     return data
 
 
@@ -108,14 +111,23 @@ def load_gate(manifest_path: Path, manifest: dict[str, Any], size: int) -> dict[
 
 
 def load(
-    manifest_path: Path, model_path: Path | None = None, onnx_path: Path | None = None
+    manifest_path: Path,
+    model_path: Path | None = None,
+    onnx_path: Path | None = None,
+    manifest_sha256: str | None = None,
 ) -> Model | None:
     """The model of the manifest, or None with one log message when a file does not agree.
 
-    The gate is part of the model, thus a manifest with no valid gate gives no model.
+    The gate is part of the model, thus a manifest with no valid gate gives no model. With
+    manifest_sha256, the manifest file must have this SHA-256 (B-166): on staging, the manifest
+    comes from the bucket and must be the committed manifest.
     """
     try:
-        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        manifest = json.loads(
+            checked_bytes(manifest_path, manifest_sha256)
+            if manifest_sha256
+            else manifest_path.read_bytes()
+        )
         weights = json.loads(
             checked_bytes(model_path or manifest_path.parent / manifest["file"], manifest["sha256"])
         )
@@ -138,19 +150,25 @@ def load(
     return Model(weights, session, gate)
 
 
-MODEL = load(*paths())
+MODEL = load(*paths(), os.environ.get("SPECIES_MANIFEST_SHA256"))
+# One photo at a time, because Cloud Run stops an API that uses more than its memory limit (B-166).
+ONE_PHOTO = threading.Lock()
 
 
 def suggest(photo: bytes) -> Suggestion | None:
     """Cat or dog with its probability for one photo. None with no model or an unclear result.
 
     None with no log when the gate says that the photo shows no cat or dog (B-173). It never
-    raises: an error gives None and one log message.
+    raises: an error gives None and one log message. It does not wait for another photo, because a
+    request that waits stops the other routes: then it also gives None and one log message.
     """
     if MODEL is None:
         return None
+    if not ONE_PHOTO.acquire(blocking=False):
+        log.warning("No species suggestion for the photo: the API reads another photo now")
+        return None
     try:
-        x = cls_embedding(MODEL.session, pixels(io.BytesIO(photo), MAX_PHOTO_PIXELS)[np.newaxis])
+        x = cls_embedding(MODEL.session, pixels(io.BytesIO(photo), MAX_PIXELS)[np.newaxis])
         if not cat_or_dog(MODEL.gate, x)[0]:
             return None
         p = float(cat_probability(MODEL.weights, x)[0])
@@ -159,4 +177,6 @@ def suggest(photo: bytes) -> Suggestion | None:
     except Exception as error:  # A photo that Pillow cannot read, or a wrong model file.
         log.warning("No species suggestion for the photo: %s", error)
         return None
+    finally:
+        ONE_PHOTO.release()
     return Suggestion("cat", p) if p >= 0.5 else Suggestion("dog", 1 - p)

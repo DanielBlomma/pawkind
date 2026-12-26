@@ -69,16 +69,24 @@ def opened(data: bytes) -> Image.Image:
 
 
 def cleaned(file: BinaryIO) -> tuple[bytes, str, str]:
-    """The photo encoded again with only its pixels: (bytes, content type, extension)."""
+    """The photo encoded again with only its pixels: (bytes, content type, extension).
+
+    A photo of MAX_PHOTO_PIXELS needs 160 MB for each copy, thus this keeps as few copies as
+    possible in memory (B-166).
+    """
     image = opened(read_limited(file))
     form = form_of(image)
     try:
-        upright = ImageOps.exif_transpose(image)
+        ImageOps.exif_transpose(image, in_place=True)
     except (OSError, ValueError, SyntaxError):  # Broken EXIF metadata.
         raise HTTPException(status_code=422, detail=NOT_AN_IMAGE) from None
-    alpha = form != "JPEG" and (upright.has_transparency_data or "A" in upright.mode)
-    pixels = upright.convert("RGBA" if alpha else "RGB")
-    bare = Image.frombytes(pixels.mode, pixels.size, pixels.tobytes())
+    alpha = form != "JPEG" and (image.has_transparency_data or "A" in image.mode)
+    mode = "RGBA" if alpha else "RGB"
+    if image.mode != mode:
+        image = image.convert(mode)
+    bare = Image.new(mode, image.size)
+    bare.paste(image)
+    del image  # Only one copy stays during the save.
     out = io.BytesIO()
     bare.save(out, format=form)
     content_type, extension = FORMATS[form]
