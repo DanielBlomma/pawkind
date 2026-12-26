@@ -1,8 +1,10 @@
 """B-97 (tester): the retrained bot model flags fast scripts on 4 and 8 campaigns, and the
 manifest has the metrics that the committed model file gives on the held-out sessions."""
 
+import hashlib
 import json
 import math
+import re
 from pathlib import Path
 
 import pytest
@@ -11,7 +13,8 @@ from bot_data import generate
 from bot_model import MAX_VALIDATION_FPR, SEED, SESSIONS, split
 from bot_predict import flag, load_model, score, session_features
 
-MODELS = Path(__file__).resolve().parents[2] / "ml/models"
+ROOT = Path(__file__).resolve().parents[2]
+MODELS = ROOT / "ml/models"
 MANIFEST = json.loads((MODELS / "bot-manifest.json").read_text(encoding="utf-8"))
 MODEL = load_model(MODELS / MANIFEST["file"], MANIFEST["sha256"])
 
@@ -92,3 +95,32 @@ def test_the_manifest_has_the_held_out_metrics_of_the_retrained_model() -> None:
     assert metrics["precision"] == round(counts[1, True] / (counts[1, True] + counts[0, True]), 3)
     assert metrics["recall"] == round(counts[1, True] / bots, 3)
     assert metrics["fpr"] == round(counts[0, True] / humans, 3)
+
+
+def test_the_text_of_notebook_05_has_the_metrics_and_the_version_of_the_manifest() -> None:
+    """The committed notebook has no cell outputs, so its text reports the results."""
+    notebook = json.loads((ROOT / "ml/notebooks/05-bots.ipynb").read_text(encoding="utf-8"))
+    cells = ["".join(c["source"]) for c in notebook["cells"] if c["cell_type"] == "markdown"]
+    [results] = [text for text in cells if "| Method | Precision | Recall | FPR |" in text]
+    assert MANIFEST["version"] == "1.2.0"
+    assert "The run of version 1.2.0 gave these results." in results
+    rows = re.findall(r"^\| ([a-z ]+) \| ([\d.]+) \| ([\d.]+) \| ([\d.]+) \|$", results, re.MULTILINE)
+    names = ("precision", "recall", "fpr")
+    assert {name: tuple(map(float, values)) for name, *values in rows} == {
+        name: tuple(metrics[key] for key in names)
+        for name, metrics in MANIFEST["test_metrics"].items()
+    }
+    check = MANIFEST["fpr_check"]
+    [more] = [text for text in cells if text.startswith("### The false positive rate on more")]
+    assert f"We selected the seed {check['seed']}" in more
+    flags = f"{check['false_flags']} of {check['human_sessions']:,} human sessions ({check['fpr']})"
+    assert f"The model flags {flags}" in more
+
+
+@pytest.mark.parametrize("folder", ["ml/models", "services/api/app/bot"])
+def test_the_manifest_has_the_sha_256_of_the_model_file(folder: str) -> None:
+    manifest = json.loads((ROOT / folder / "bot-manifest.json").read_text(encoding="utf-8"))
+    assert manifest == MANIFEST
+    assert manifest["file"] == "bot-logreg-1.2.0.model.json"
+    data = (ROOT / folder / manifest["file"]).read_bytes()
+    assert hashlib.sha256(data).hexdigest() == manifest["sha256"]

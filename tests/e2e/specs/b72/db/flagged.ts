@@ -13,8 +13,6 @@ export async function expectFlagged(page: Page, locale: Loc, session: string) {
   const heading = page.getByRole("heading", { level: 3, name: t.session.replace("{session}", session), exact: true });
   const item = group.locator("li").filter({ has: heading });
   await expect(item).toHaveCount(1);
-  const reason = item.locator("dd").last();
-  await expect(reason).toHaveText(reasons[locale]);
-  await expect(reason).not.toContainText("(60)");
+  await expect(item.locator("dd").last()).toHaveText(reasons[locale]);
   await snap(page, locale === "en" ? "k3-fast" : "k3-fast-ms");
 }

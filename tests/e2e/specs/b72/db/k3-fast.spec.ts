@@ -11,7 +11,7 @@ import { burst } from "./burst";
 import { expectFlagged } from "./flagged";
 import { removeVisits } from "./visits";
 
-/** B-72 k3, B-97: a script at full speed is flagged. The reason never shows the maximum rate of 60 as an exact number. */
+/** B-72 k3, B-97: a script at full speed is flagged with a reason. b97t/db/k1.spec.ts checks the exact reason. */
 test("k3: a scripted bot session at full speed is in the queue with its reason", async ({ page, request, baseURL }) => {
   const moderator = makeMember(null);
   const sessions: string[] = [];
