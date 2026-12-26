@@ -2,6 +2,7 @@ import { expect, type Page } from "@playwright/test";
 
 import { texts, type Loc } from "../../b19/login";
 import { snap } from "../../b26/db/tester/shots";
+import { expectSeen } from "../../donate/b21t/seen";
 import { flaggedGroup, reasons } from "./queue";
 
 /** The queue page shows this session one time, with its reason. */
@@ -15,6 +16,6 @@ export async function expectFlagged(page: Page, locale: Loc, session: string) {
   await expect(item).toHaveCount(1);
   const reason = item.locator("dd").last();
   await expect(reason).toHaveText(reasons[locale]);
-  await expect(reason).not.toContainText("(60)");
+  for (const seen of [heading, reason]) await expectSeen(seen);
   await snap(page, locale === "en" ? "k3-fast" : "k3-fast-ms");
 }
