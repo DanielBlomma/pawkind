@@ -13,7 +13,7 @@ from pydantic import BaseModel
 from app import rate_limit, species
 from app.campaigns.schemas import ErrorOut
 from app.donations.routes import SessionDep
-from app.photos.clean import header, read_limited
+from app.photos.clean import TOO_LARGE_ANSWER, header, read_limited
 
 router = APIRouter(prefix="/species", tags=["species"])
 # Below this confidence the form selects nothing, because a wrong type is worse than no type.
@@ -55,7 +55,7 @@ def broken_png(data: bytes) -> bool:
 @router.post(
     "/suggestion",
     responses={
-        413: {"model": ErrorOut, "description": "More than 5 MB or 40 million pixels."},
+        413: {"model": ErrorOut, "description": TOO_LARGE_ANSWER},
         415: {"model": ErrorOut, "description": "Not JPEG, PNG or WebP."},
         422: {
             "model": PhotoInvalidOut,
