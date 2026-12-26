@@ -1,10 +1,10 @@
 {
-  "version": "1.0.0",
-  "file": "bot-logreg-1.0.0.model.json",
-  "sha256": "a3fbd1ce5fba622cbc1c8627d2839d6cc8aee51047756a641d752f6362f7d6a0",
-  "threshold": 0.37836737457067954,
+  "version": "1.1.0",
+  "file": "bot-logreg-1.1.0.model.json",
+  "sha256": "e7772f217ddce91993ff42bcda1530d0e168aa0e681b051ed4c807f4df6f8123",
+  "threshold": 0.4900085011700647,
   "features": {
-    "events_per_minute": "60 * (n - 1) / max(duration, 1 s), where n is the number of events and duration is the time from the first to the last event. 0 when n < 2.",
+    "events_per_minute": "60 * (n - 1) / max(duration, 1 s), but at most 60, where n is the number of events and duration is the time from the first to the last event. 0 when n < 2.",
     "median_gap_seconds": "The median of the times between two events that follow each other. 1800 s (the session timeout) when n < 2.",
     "gap_cv": "Regularity: the population standard deviation of the gaps divided by their mean. A low value is a regular rhythm. 1.0 (the value of random Poisson gaps) when n < 3, and 0 when the mean gap is 0.",
     "repeated_amount_share": "(donations - distinct amounts) / donations. 0 when the session has no donation.",
@@ -23,7 +23,7 @@
     "source": "synthetic",
     "generator": "ml/notebooks/bot_data.py",
     "sessions": 6000,
-    "bot_sessions": 872,
+    "bot_sessions": 1125,
     "public_dataset": null
   },
   "sizes": {
@@ -34,29 +34,29 @@
   "test_metrics": {
     "model": {
       "n": 1200,
-      "bots": 174,
-      "precision": 0.948,
-      "precision_low": 0.913,
-      "precision_high": 0.979,
-      "recall": 0.937,
-      "recall_low": 0.899,
-      "recall_high": 0.97,
-      "fpr": 0.009,
+      "bots": 225,
+      "precision": 0.964,
+      "precision_low": 0.937,
+      "precision_high": 0.986,
+      "recall": 0.947,
+      "recall_low": 0.916,
+      "recall_high": 0.977,
+      "fpr": 0.008,
       "fpr_low": 0.003,
-      "fpr_high": 0.015
+      "fpr_high": 0.014
     },
     "rule baseline": {
       "n": 1200,
-      "bots": 174,
-      "precision": 0.681,
-      "precision_low": 0.603,
-      "precision_high": 0.752,
-      "recall": 0.563,
-      "recall_low": 0.486,
-      "recall_high": 0.637,
-      "fpr": 0.045,
-      "fpr_low": 0.033,
-      "fpr_high": 0.058
+      "bots": 225,
+      "precision": 0.74,
+      "precision_low": 0.681,
+      "precision_high": 0.8,
+      "recall": 0.684,
+      "recall_low": 0.619,
+      "recall_high": 0.742,
+      "fpr": 0.055,
+      "fpr_low": 0.042,
+      "fpr_high": 0.071
     }
   }
 }

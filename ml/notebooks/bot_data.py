@@ -30,16 +30,20 @@ BROWSERS = [
     "(KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1",
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:133.0) Gecko/20100101 Firefox/133.0",
 ]
+TOOLS = ["python-requests/2.32.3", "curl/8.11.0", "Go-http-client/2.0"]
 TYPES = {
-    "human browser": {"bot": 0, "share": 0.70, "events": (1, 4), "gap": (10, 40, 1.1),
+    "human browser": {"bot": 0, "share": 0.66, "events": (1, 4), "gap": (10, 40, 1.1),
         "kinds": (0.8, 0.1, 0.1), "switch": 0.3, "amounts": "human", "agents": BROWSERS},
     "fast human": {"bot": 0, "share": 0.12, "events": (2, 8), "gap": (2, 5, 0.8),
         "kinds": (0.9, 0.05, 0.05), "switch": 0.5, "amounts": "human", "agents": BROWSERS},
     "human, empty user agent": {"bot": 0, "share": 0.03, "events": (1, 4), "gap": (10, 40, 1.1),
         "kinds": (0.8, 0.1, 0.1), "switch": 0.3, "amounts": "human", "agents": [""]},
     "script": {"bot": 1, "share": 0.04, "events": (20, 30), "gap": (0.5, 2, 0.02),
-        "kinds": (1.0, 0.0, 0.0), "switch": 1.0, "amounts": "fixed",
-        "agents": ["python-requests/2.32.3", "curl/8.11.0", "Go-http-client/2.0"]},
+        "kinds": (1.0, 0.0, 0.0), "switch": 1.0, "amounts": "fixed", "agents": TOOLS},
+    "short fast script": {"bot": 1, "share": 0.02, "events": (4, 6), "gap": (0, 0.5, 0.02),
+        "kinds": (1.0, 0.0, 0.0), "switch": 1.0, "amounts": "fixed", "agents": TOOLS + BROWSERS},
+    "long fast script": {"bot": 1, "share": 0.02, "events": (20, 40), "gap": (0, 0.5, 0.02),
+        "kinds": (1.0, 0.0, 0.0), "switch": 1.0, "amounts": "fixed", "agents": TOOLS + BROWSERS},
     "donation tester": {"bot": 1, "share": 0.03, "events": (5, 10), "gap": (2, 6, 0.1),
         "kinds": (0.2, 0.0, 0.8), "switch": 0.1, "amounts": "fixed",
         "agents": [BROWSERS[0].replace("Chrome/", "HeadlessChrome/")]},

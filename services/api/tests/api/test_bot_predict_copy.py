@@ -9,7 +9,7 @@ API = ROOT / "services" / "api" / "app" / "bot"
 COPIES = {
     "predict.py": ROOT / "ml" / "notebooks" / "bot_predict.py",
     "bot-manifest.json": ROOT / "ml" / "models" / "bot-manifest.json",
-    "bot-logreg-1.0.0.model.json": ROOT / "ml" / "models" / "bot-logreg-1.0.0.model.json",
+    "bot-logreg-1.1.0.model.json": ROOT / "ml" / "models" / "bot-logreg-1.1.0.model.json",
 }
 
 

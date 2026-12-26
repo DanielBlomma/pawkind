@@ -48,5 +48,5 @@ def test_the_api_gives_the_features_of_notebook_05_for_the_sample_sessions(
         groups = session_events(session)
         found = [features(groups[session_id]) for session_id in ids]
 
-    assert len(samples) == 7
+    assert len(samples) == 9
     assert found == [sample["features"] for sample in samples]

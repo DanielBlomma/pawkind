@@ -31,10 +31,10 @@ def test_a_scripted_bot_session_is_flagged_with_a_reason_and_a_donor_is_not(
     assert datetime.fromisoformat(item["first_at"]) == START
     assert (datetime.fromisoformat(item["last_at"]) - START).total_seconds() == 43.5
     assert item["events"] == 30
-    assert 0.378 <= item["score"] <= 1
+    assert 0.49 <= item["score"] <= 1
     assert item["reason"] == {
-        "en": "Flagged because of: a user agent signal; a very regular rhythm (0).",
-        "ms": "Ditanda kerana: isyarat ejen pengguna; rentak yang sangat teratur (0).",
+        "en": "Flagged because of: a very regular rhythm (0); a user agent signal.",
+        "ms": "Ditanda kerana: rentak yang sangat teratur (0); isyarat ejen pengguna.",
     }
 
 

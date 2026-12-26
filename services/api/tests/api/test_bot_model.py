@@ -15,15 +15,15 @@ from tests.api.moderation import moderator_of
 
 
 def copy_of_the_files(tmp_path: Path) -> Path:
-    for name in ("bot-manifest.json", "bot-logreg-1.0.0.model.json"):
+    for name in ("bot-manifest.json", "bot-logreg-1.1.0.model.json"):
         shutil.copy(model.MANIFEST.parent / name, tmp_path / name)
     return tmp_path / "bot-manifest.json"
 
 
 def test_the_api_loads_the_committed_model_with_the_threshold_of_the_manifest() -> None:
     assert model.MODEL is not None
-    assert model.MODEL["version"] == "1.0.0"
-    assert model.MODEL["threshold"] == pytest.approx(0.37836737457067954)
+    assert model.MODEL["version"] == "1.1.0"
+    assert model.MODEL["threshold"] == pytest.approx(0.4900085011700647)
 
 
 def test_a_model_file_with_one_changed_byte_is_not_loaded(
@@ -31,8 +31,8 @@ def test_a_model_file_with_one_changed_byte_is_not_loaded(
 ) -> None:
     manifest = copy_of_the_files(tmp_path)
     assert model.load(manifest) is not None
-    file = tmp_path / "bot-logreg-1.0.0.model.json"
-    file.write_bytes(file.read_bytes().replace(b'"1.0.0"', b'"1.0.1"'))
+    file = tmp_path / "bot-logreg-1.1.0.model.json"
+    file.write_bytes(file.read_bytes().replace(b'"1.1.0"', b'"1.1.1"'))
 
     with caplog.at_level(logging.ERROR, logger="app.bot.model"):
         assert model.load(manifest) is None
@@ -48,7 +48,7 @@ def test_a_missing_model_file_is_not_loaded(
     tmp_path: Path, caplog: pytest.LogCaptureFixture
 ) -> None:
     manifest = copy_of_the_files(tmp_path)
-    (tmp_path / "bot-logreg-1.0.0.model.json").unlink()
+    (tmp_path / "bot-logreg-1.1.0.model.json").unlink()
 
     with caplog.at_level(logging.ERROR, logger="app.bot.model"):
         assert model.load(manifest) is None

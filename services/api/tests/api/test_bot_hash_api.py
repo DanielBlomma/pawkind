@@ -16,7 +16,7 @@ from tests.api.bots import bot_session
 from tests.api.moderation import moderator_of
 
 ML = Path(__file__).resolve().parents[4] / "ml/models"
-FILE = "bot-logreg-1.0.0.model.json"
+FILE = "bot-logreg-1.1.0.model.json"
 
 
 def model_of_a_copy(tmp_path: Path, change: bool) -> object:
@@ -24,7 +24,7 @@ def model_of_a_copy(tmp_path: Path, change: bool) -> object:
     folder = shutil.copytree(Path(model.__file__).parent, tmp_path / "bot")
     if change:
         data = (folder / FILE).read_bytes()
-        at = data.index(b"-1.70475") + 4
+        at = data.index(b"-0.34331") + 4
         (folder / FILE).write_bytes(data[:at] + b"5" + data[at + 1 :])
     spec = importlib.util.spec_from_file_location("bot_copy", folder / "model.py")
     module = importlib.util.module_from_spec(spec)  # type: ignore[arg-type]
@@ -35,7 +35,7 @@ def model_of_a_copy(tmp_path: Path, change: bool) -> object:
 def test_the_api_has_the_committed_model_file_with_its_version_and_hash() -> None:
     manifest = json.loads(model.MANIFEST.read_text())
     data = (model.MANIFEST.parent / FILE).read_bytes()
-    assert (manifest["version"], manifest["file"]) == ("1.0.0", FILE)
+    assert (manifest["version"], manifest["file"]) == ("1.1.0", FILE)
     assert hashlib.sha256(data).hexdigest() == manifest["sha256"]
     assert data == (ML / FILE).read_bytes()
     assert model.MANIFEST.read_bytes() == (ML / "bot-manifest.json").read_bytes()

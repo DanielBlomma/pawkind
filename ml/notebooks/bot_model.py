@@ -15,7 +15,7 @@ from bot_predict import FEATURES, session_features
 
 SEED = 2024
 SESSIONS = 6000
-MODEL_VERSION = "1.0.0"
+MODEL_VERSION = "1.1.0"
 MODEL_FILE = f"bot-logreg-{MODEL_VERSION}.model.json"
 MAX_VALIDATION_FPR = 0.01
 BOOTSTRAP_SAMPLES = 2000
