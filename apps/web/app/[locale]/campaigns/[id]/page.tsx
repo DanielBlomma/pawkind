@@ -29,7 +29,7 @@ export default async function Campaign({ params }: Props) {
   const view = await labelledCampaign(id);
   return (
     <Page>
-      {typeof view === "object" && view !== null ? <CampaignPage view={view} /> : <CampaignLoadError id={id} />}
+      {typeof view === "object" && view !== null ? <CampaignPage view={view} /> : <CampaignLoadError />}
     </Page>
   );
 }

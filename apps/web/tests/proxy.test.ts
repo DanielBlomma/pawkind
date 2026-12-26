@@ -12,7 +12,7 @@ test("the locale matcher of the proxy has the same locales as the routing", () =
   expect(config.matcher).toContain(`/(${routing.locales.join("|")})/:path*`);
 });
 
-// The API knows no campaign in these tests, so only the sub paths use the fixture.
+// The API knows no campaign in these tests.
 test.each([
   "/en/campaigns/unknown",
   "/ms/campaigns/unknown/donate",

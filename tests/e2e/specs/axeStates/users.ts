@@ -15,8 +15,7 @@ export async function logInAs(request: APIRequestContext, account: Account, role
 }
 
 /** A new shelter that waits for review, logged in with this request context. It gives the account and the shelter id. */
-export async function signUpShelter(request: APIRequestContext) {
-  const shelter = newShelter();
+export async function signUpShelter(request: APIRequestContext, shelter = newShelter()) {
   const data = { shelter_name: shelter.name, email: shelter.email, password: shelter.password };
   const answer = await request.post(`${api}/auth/signup`, { data });
   expect(answer.status()).toBe(201);
