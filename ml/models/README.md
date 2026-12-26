@@ -80,26 +80,44 @@ SHA-256 of the weights file against `sha256`, of the ONNX file against `pretrain
 the gate file against `gate.sha256`. It checks the `version` of the weights file, and the values,
 the `version` and the `threshold` of the gate file. It uses the model only when all agree. Else it
 logs one message and suggests no type. A photo that the API cannot read also gives no suggestion.
+The API reads one photo at a time, to limit its memory. A photo that comes at the same time, or a
+photo above 4 million pixels, gets no suggestion, and the shelter selects the type. The form sends a
+copy of 640 px.
 The API has a copy of `ml/notebooks/species_predict.py` (the resize, the crop, the normalization,
 the embedding and `cat_probability`); an API test keeps the two files the same.
 
-A deploy gives the two files to the API with three settings:
+A deploy gives the files to the API with these settings:
 
-| Setting                 | Default                                          |
-| ----------------------- | ------------------------------------------------ |
-| `SPECIES_MANIFEST_PATH` | `species-manifest.json` in this folder           |
-| `SPECIES_MODEL_PATH`    | the `file` of the manifest, next to the manifest |
-| `SPECIES_ONNX_PATH`     | `dinov2-small.onnx`, next to the manifest        |
+| Setting                   | Default                                          |
+| ------------------------- | ------------------------------------------------ |
+| `SPECIES_MANIFEST_PATH`   | `species-manifest.json` in this folder           |
+| `SPECIES_MANIFEST_SHA256` | none: the API does not check the manifest file   |
+| `SPECIES_MODEL_PATH`      | the `file` of the manifest, next to the manifest |
+| `SPECIES_ONNX_PATH`       | `dinov2-small.onnx`, next to the manifest        |
 
-Put the manifest, the gate file, the weights file and the ONNX file in one read-only folder of
-the API, for
-example a private bucket that the API mounts, as for the adoption model (`docs/deploy.md`, step
-12). Then set the three settings to the paths in that folder. On a developer computer, copy the
+With `SPECIES_MANIFEST_SHA256`, the API uses the model only when the manifest file has this SHA-256.
+On a developer computer, copy the
 weights file into this folder, and set `SPECIES_ONNX_PATH` to the absolute path of
 `ml/data/pretrained/dinov2-small.onnx`.
-The gate file has no setting: the API reads it from the folder of the manifest. The staging
-deploy (`infra/adoption-model.sh`) gives only the adoption model now, thus staging suggests no
-type until a deploy step gives the files.
+The gate file has no setting: the API reads it from the folder of the manifest.
+
+### The upload to the private bucket (B-166)
+
+`infra/upload-species-model.sh` uploads the manifest, the gate file, the weights file and the ONNX
+file to the private bucket, in `gs://PROJECT_ID-models/species/SHA256/`. `SHA256` is the SHA-256 of
+the committed `species-manifest.json`. The script checks the SHA-256 of each file against the
+manifest before the upload, and again on the files in the bucket after the upload. Before and after
+the upload, a request with no login must get 401 or 403. When a check fails, the script stops.
+The commands are in `docs/deploy.md`, step 12f.
+
+### The staging deploy (B-166)
+
+Each deploy runs `infra/species-model.sh`. It looks for the four files in the folder of the committed
+manifest in the private bucket, and checks that a request with no login gets 401 or 403. Then it gives
+the API the four settings: the paths on the read-only mount `/models`, and the SHA-256 of the committed
+manifest. Thus the API uses only the files that agree with the committed manifest. When a check of
+the script fails, the deploy continues and the API gets no species settings. With a wrong or missing
+file, the API starts and suggests no type. The checks are in `docs/deploy.md`, step 12g.
 
 ### The gate: a cat or a dog, or not (B-173)
 

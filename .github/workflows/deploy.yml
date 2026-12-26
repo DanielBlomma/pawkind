@@ -132,9 +132,16 @@ jobs:
       - if: steps.newest.outputs.deploy == 'true'
         name: Find the adoption model
         run: bash infra/adoption-model.sh
+      # B-166: the cat-or-dog model from the same bucket (docs/deploy.md, step 12g). It adds its paths to the result of
+      # the adoption step, thus each of the two models also works alone.
+      - if: steps.newest.outputs.deploy == 'true'
+        name: Find the cat-or-dog model
+        run: bash infra/species-model.sh
       # The API and the AI draft worker of services/workflows (start.sh), with the same database. Max 1 instance: the
       # worker has CPU only during a request of its own instance, so the draft requests must go to that instance.
       # API_MODEL_FLAGS has more than one word, thus it has no quotes.
+      # B-166: 1 GiB only with the cat-or-dog model. The flag is always there, because Cloud Run keeps the old value
+      # without it.
       # B-139: the Share kit links go to the web app (WEB_URL). The URL of a Cloud Run service does not change, so the
       # API gets the URL of the web app of the last deploy. The first deploy has no web app yet: the step after the web
       # deploy then adds WEB_URL.
@@ -146,7 +153,7 @@ jobs:
           # shellcheck disable=SC2086 # API_MODEL_FLAGS has more than one word.
           gcloud run deploy pawkind-api --region "$REGION" --image "$API_IMAGE" \
             --service-account "$RUN_ACCOUNT" --allow-unauthenticated --min-instances 0 --max-instances 1 \
-            --set-cloudsql-instances "$SQL_CONNECTION" \
+            --memory "${API_MEMORY:-512Mi}" --set-cloudsql-instances "$SQL_CONNECTION" \
             --set-env-vars "$DB_ENV,MEDIA_STORAGE=gcs,MEDIA_BUCKET=$PROJECT_ID-media$API_MODEL_ENV${api_web_url:+,WEB_URL=$api_web_url}" $API_MODEL_FLAGS \
             --set-secrets "$API_SM_REFS${PROOF_REF:+,$PROOF_REF}"
       - if: steps.newest.outputs.deploy == 'true'
