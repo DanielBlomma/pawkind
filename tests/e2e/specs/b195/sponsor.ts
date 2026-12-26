@@ -1,17 +1,16 @@
+import { randomUUID } from "node:crypto";
+
 import { sql } from "../b28/db";
 import { test as base } from "../b194/member";
 
-/**
- * amount: an amount that only this test uses, from RM 100.02 to RM 49,999.98, in an even number of sen.
- * After the test, also after a failure, its sponsorship records are deleted.
- */
-export const test = base.extend<{ amount: number }>({
-  amount: async ({}, use) => {
-    const amount = (10_002 + 2 * Math.floor(Math.random() * 1_994_998)) / 100;
+/** key: the idempotency key of the test. Its sponsorship record is deleted at the end, also after a failure. */
+export const test = base.extend<{ key: string }>({
+  key: async ({}, use) => {
+    const key = randomUUID();
     try {
-      await use(amount);
+      await use(key);
     } finally {
-      sql("DELETE FROM sponsor_preferences WHERE amount = CAST(:amount AS numeric)", { amount: String(amount) });
+      sql("DELETE FROM sponsor_preferences WHERE idempotency_key = CAST(:key AS uuid)", { key });
     }
   },
 });

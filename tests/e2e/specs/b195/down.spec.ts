@@ -4,17 +4,17 @@ import { texts } from "../b19/login";
 import { downPort } from "../b20t/down";
 import { startGate } from "../donate/b21t/gate";
 import { test } from "./sponsor";
-import { expectParts, milo } from "./steps";
+import { amount, confirm, expectParts, milo } from "./steps";
 
 // API_URL of the web app is a closed port. The run is down.config.ts.
 test.skip(!downPort, "Only for the API down run (down.config.ts).");
 
 for (const locale of ["en", "ms"] as const) {
-  test(`/${locale}: the review and the confirmation with the API down, and Try again`, async ({ page, member, amount }) => {
+  test(`/${locale}: the review and the confirmation with the API down, and Try again`, async ({ page, member, key }) => {
     const t = texts[locale];
     const { id, title } = locale === "ms" ? member.translated : member.campaign;
     const demo = `${milo[locale]} – Paws Haven KL`;
-    const parts = (heading: string, names: string[]) => expectParts(page, locale, heading, names, amount, id);
+    const parts = (heading: string, names: string[]) => expectParts(page, locale, heading, names, id);
     const names = [demo, `${title} – ${member.shelter}`];
     await page.goto(`/${locale}/sponsors/review?campaigns=milo-vaccines&amount=${amount}`);
     await parts(t.Sponsors.reviewTitle, [demo]);
@@ -29,7 +29,7 @@ for (const locale of ["en", "ms"] as const) {
       await page.getByRole("link", { name: t.Campaign.tryAgain }).click();
       await parts(t.Sponsors.reviewTitle, names);
       await expect(page).toHaveURL(review);
-      await page.getByRole("button", { name: t.Sponsors.confirm }).click();
+      await confirm(page, locale, key);
       await parts(t.Sponsors.confirmationTitle, names);
     } finally {
       await gate.stop();
