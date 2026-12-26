@@ -5,7 +5,10 @@ import { sql } from "../b28/db";
 import { newShelter } from "../b62/signup";
 import { test as base } from "../consoleErrors";
 import { withSession } from "../donate/b138/shelters";
-import { addCampaigns, type Member } from "./setup";
+import { addCampaigns, type Member as Campaigns } from "./setup";
+
+/** The campaigns, and the login of the shelter that made them. */
+type Member = Campaigns & { login: { email: string; password: string } };
 
 /**
  * Makes the campaigns of a new shelter and gives them to the tests. All rows of the shelter (also the donations) and the
@@ -21,7 +24,7 @@ async function withMember(use: (made: Member) => Promise<void>) {
         return addCampaigns(member, moderator, await signUpShelter(member, shelter));
       }),
     );
-    await use(made);
+    await use({ ...made, login: shelter });
   } finally {
     try {
       dropShelter(shelter.email);
