@@ -15,7 +15,10 @@ from bot_predict import FEATURES, session_features
 
 SEED = 2024
 SESSIONS = 6000
-MODEL_VERSION = "1.0.0"
+# One more log, only to measure the false positive rate on many human sessions.
+CHECK_SEED = 4127
+CHECK_SESSIONS = 30_000
+MODEL_VERSION = "1.2.0"
 MODEL_FILE = f"bot-logreg-{MODEL_VERSION}.model.json"
 MAX_VALIDATION_FPR = 0.01
 BOOTSTRAP_SAMPLES = 2000

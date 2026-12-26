@@ -88,6 +88,7 @@ def test_the_run_makes_the_committed_model_again(run):
     sha = hashlib.sha256((models / MANIFEST["file"]).read_bytes()).hexdigest()
     assert manifest["sha256"] == sha
     assert manifest["test_metrics"] == MANIFEST["test_metrics"]
+    assert manifest["fpr_check"] == MANIFEST["fpr_check"]
 
 
 def test_the_threshold_comes_from_the_validation_set(mine):

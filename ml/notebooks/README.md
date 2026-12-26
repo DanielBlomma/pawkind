@@ -72,7 +72,7 @@ each with a bootstrap 95 % interval, and the limits of synthetic data. It writes
 `ml/models/bot-logreg-<version>.model.json` and `ml/models/bot-manifest.json`. Both files are in
 git, because all the training data is synthetic. The model only flags a session for the
 moderator. It never blocks, deletes or changes a donation. The helpers are in `bot_data.py`,
-`bot_predict.py` and `bot_model.py`. The notebook runs in less than a minute.
+`bot_predict.py` and `bot_model.py`. The notebook runs in approximately one minute.
 
 `06-species.ipynb` trains a small model that tells cat or dog from the photo of an animal (B-99,
 part 1). A later item uses it to suggest the species in the new campaign form. It uses the same
