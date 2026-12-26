@@ -5,7 +5,7 @@ import { formatMoney } from "../lib/money";
 import type { DetailCampaign } from "../lib/publicCampaign";
 
 /** The target and the raised amount of a campaign, in words and amounts. */
-export function CampaignMoney({ campaign }: { campaign: DetailCampaign }) {
+export function CampaignMoney({ campaign }: { campaign: Pick<DetailCampaign, "target" | "raised"> }) {
   const t = useTranslations("Campaign");
   const locale = useLocale() as Locale;
   return (

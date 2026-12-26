@@ -3,7 +3,7 @@ import { Page } from "@pawkind/design-system";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { DashboardProvider } from "../../../../components/DashboardContext";
-import { NewCampaignForm } from "../../../../components/newCampaign/NewCampaignForm";
+import { NewCampaignPage } from "../../../../components/newCampaign/NewCampaignPage";
 import { redirect } from "../../../../i18n/navigation";
 import { dashboardOf, type SearchParams } from "../../../../lib/dashboardOf";
 
@@ -30,7 +30,7 @@ export default async function NewCampaign({ params, searchParams }: Props) {
   return (
     <Page className="shelter-page">
       <DashboardProvider value={dashboard}>
-        <NewCampaignForm />
+        <NewCampaignPage />
       </DashboardProvider>
     </Page>
   );

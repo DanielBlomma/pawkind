@@ -14,7 +14,7 @@ afterEach(cleanup);
 test.each(["en", "ms"] as const)("in %s, the demo tab draft has the template label and calls no model", (locale) => {
   const { AiDraft: ai, DraftEditor: t } = messages[locale];
   openEditor(locale);
-  expect(screen.getByRole("status").textContent).toBe(`${ai.template.title}${ai.template.text}`);
+  expect(screen.getAllByRole("status")[0].textContent).toBe(`${ai.template.title}${ai.template.text}`);
   expect(area(t.parts.title).value).toContain("Bobby");
   expect(mocks.start).not.toHaveBeenCalled();
   expect(mocks.fetch).not.toHaveBeenCalled();

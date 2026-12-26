@@ -46,4 +46,4 @@ export function renderOwn(node: ReactNode, locale: "en" | "ms" = "en") {
 }
 
 export const click = (name: string) => fireEvent.click(screen.getByRole("button", { name }));
-export const previewTitle = () => within(screen.getByRole("article")).getByRole("heading").textContent;
+export const previewTitle = () => within(screen.getByRole("article")).getByRole("heading", { level: 2 }).textContent;

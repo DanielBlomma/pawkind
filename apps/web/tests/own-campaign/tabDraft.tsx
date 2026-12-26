@@ -1,5 +1,6 @@
 import { DraftEditorPage } from "../../components/draftEditor/DraftEditorPage";
-import { ownDraftsKey, saveNewCampaign } from "../../lib/newCampaignStore";
+import { ownDraftsKey } from "../../lib/newCampaignStore";
+import { saveNewCampaign } from "../../lib/saveNewCampaign";
 import { bobby } from "../draft-editor/helpers";
 import { approved, renderOwn } from "./helpers";
 

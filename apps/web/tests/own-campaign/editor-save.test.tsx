@@ -17,18 +17,18 @@ const t = messages.en.DraftEditor;
 beforeEach(() => Object.values(mocks).forEach((mock) => mock.mockReset()));
 afterEach(cleanup);
 
-test("Preview saves the changed text as a new revision, and Send to the moderator sends that revision", async () => {
+test("the preview shows the typed text with no save; Send saves it as a new revision, then sends that revision", async () => {
   mocks.save.mockResolvedValue({ campaign: revised(2, "A new leg for Bobby") });
   mocks.publish.mockResolvedValue({ campaign: { ...revised(2, "A new leg for Bobby"), status: "in_review" } });
   renderOwn(<OwnDraft id={bobbyDraft.id} found={bobbyDraft} />);
   await ready();
   expect(area(t.parts.title).value).toBe(bobbyDraft.revision.parts.title);
   fireEvent.change(area(t.parts.title), { target: { value: "  A new leg for Bobby " } });
-  click(t.preview);
-  await waitFor(() => expect(previewTitle()).toBe("A new leg for Bobby"));
-  const parts = { ...bobbyDraft.revision.parts, title: "A new leg for Bobby" };
-  expect(mocks.save).toHaveBeenCalledWith(approved.shelterId, bobbyDraft.id, parts);
+  expect(previewTitle()).toBe("A new leg for Bobby");
+  expect(mocks.save).not.toHaveBeenCalled();
   click(t.send);
   await waitFor(() => expect(mocks.push).toHaveBeenCalledWith("/en/shelters"));
+  const parts = { ...bobbyDraft.revision.parts, title: "A new leg for Bobby" };
+  expect(mocks.save).toHaveBeenCalledWith(approved.shelterId, bobbyDraft.id, parts);
   expect(mocks.publish).toHaveBeenCalledWith(approved.shelterId, bobbyDraft.id, 2);
 });

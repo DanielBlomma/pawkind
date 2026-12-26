@@ -4,10 +4,10 @@ import { flushSync } from "react-dom";
 import type { Errors } from "./types";
 
 /** The step, the errors and the focus of the new campaign form. */
-export function useSteps() {
+export function useSteps(first = 1) {
   const heading = useRef<HTMLHeadingElement>(null);
   const summary = useRef<HTMLDivElement>(null);
-  const [step, setStep] = useState(1);
+  const [step, setStep] = useState(first);
   const [errors, setErrors] = useState<Errors>({});
 
   /** Shows the errors and moves the focus to the summary. */

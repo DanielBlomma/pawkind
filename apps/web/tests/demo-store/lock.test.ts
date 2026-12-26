@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
 import { addDemoUpdate, decideDemo } from "../../lib/demo/demoActions";
-import { addDemoCampaign, sendDemoCampaign } from "../../lib/demo/demoCampaigns";
+import { saveDemoCampaign, sendDemoCampaign } from "../../lib/demo/demoCampaigns";
 import { readDemo, resetDemo } from "../../lib/demo/demoStore";
 import { bobby } from "../draft-editor/helpers";
 
@@ -21,8 +21,8 @@ test("each change holds the one Web Lock of the demo store from the read to the 
     return run;
   };
   vi.stubGlobal("navigator", { ...navigator, locks: { request } });
-  const campaign = await addDemoCampaign(bobby, "en");
-  await sendDemoCampaign(campaign.id, parts, "en");
+  const campaign = await saveDemoCampaign(bobby, undefined, "en");
+  await sendDemoCampaign(campaign, parts, "en");
   await decideDemo("campaigns", campaign.id, { status: "published" });
   const updates = await Promise.all([addDemoUpdate({ campaignId: "milo-vaccines", date: "2026-12-17", text: "A" }, "en"), addDemoUpdate({ campaignId: "milo-vaccines", date: "2026-12-17", text: "B" }, "en")]);
   expect(readDemo().updates.map((item) => item.text).sort()).toEqual(["A", "B"]);

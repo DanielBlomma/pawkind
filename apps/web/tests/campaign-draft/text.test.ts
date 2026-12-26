@@ -2,7 +2,8 @@ import { expect, test } from "vitest";
 
 import { draftOf, milo } from "./helpers";
 
-const rm1500 = "RM\u00a01,500";
+// The same text as the template of the API, with a normal space (test_shelter_campaign_draft.py).
+const rm1500 = "RM 1,500";
 
 test("the en draft is the template with the facts of the shelter", () => {
   expect(draftOf(milo, "en")).toEqual([

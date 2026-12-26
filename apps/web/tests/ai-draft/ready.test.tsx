@@ -14,7 +14,7 @@ import { approved, bobbyDraft, messages, renderOwn } from "../own-campaign/helpe
 
 const t = messages.en.DraftEditor;
 const ai = messages.en.AiDraft;
-const button = () => screen.getByRole<HTMLButtonElement>("button", { name: t.preview });
+const button = () => screen.getByRole<HTMLButtonElement>("button", { name: t.send });
 beforeEach(() => Object.values(mocks).forEach((mock) => mock.mockReset()));
 afterEach(cleanup);
 
@@ -29,5 +29,4 @@ test("the fields wait while the AI draft is in progress, then show the AI draft 
   expect(mocks.fetch).toHaveBeenCalledWith(approved.shelterId, bobbyDraft.id);
   expect(area(t.parts.story).value).toBe(aiParts.story);
   expect([area(t.parts.title).disabled, button().disabled]).toEqual([false, false]);
-  expect(screen.queryByRole("button", { name: t.send })).toBeNull();
 });

@@ -1,0 +1,156 @@
+/* The draft editor (screen 6). One column, then the source facts next to each field from 48rem. */
+.draft-part {
+  margin-block-end: var(--pk-space-4);
+}
+
+.draft-text {
+  display: block;
+  resize: vertical;
+  white-space: pre-wrap;
+}
+
+.draft-sources {
+  margin-block-start: var(--pk-space-2);
+  padding: var(--pk-space-2) var(--pk-space-3);
+  border-inline-start: var(--pk-border-width) solid var(--pk-color-border);
+}
+
+.draft-sources-title {
+  margin: 0;
+  font-weight: 700;
+}
+
+.draft-sources dl {
+  margin: 0;
+}
+
+.draft-sources dd {
+  margin: 0 0 var(--pk-space-1);
+  overflow-wrap: anywhere;
+}
+
+/* The text suggestions (B-180): under the story field, and next to it from 48rem. */
+.text-suggestions {
+  margin-block: var(--pk-space-3);
+}
+
+/* The title has the size of a field label, because the panel is a part of the story field. */
+.shelter-page .pk-card .text-suggestions h3 {
+  margin-block: 0 var(--pk-space-2);
+  font-size: 1em;
+}
+
+.text-suggestions ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.text-suggestions li {
+  margin-block-end: var(--pk-space-3);
+  padding: var(--pk-space-3);
+  border: var(--pk-border-width) solid var(--pk-color-border);
+  border-radius: var(--pk-radius-medium);
+}
+
+.text-suggestions p {
+  margin-block: 0 var(--pk-space-2);
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 48rem) {
+  .text-suggestions {
+    margin-block-start: 0;
+  }
+
+  .draft-part {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: var(--pk-space-4);
+    align-items: start;
+  }
+
+  .draft-sources {
+    margin-block-start: 0;
+  }
+}
+
+/*
+ * The live preview (B-179) is under the form, and next to it from 64rem. Then the page has the width of the Discover list,
+ * and the form keeps the width that it has alone.
+ */
+@media (min-width: 64rem) {
+  .shelter-page:has(.campaign-editor) .pk-page__body {
+    max-width: 80rem;
+  }
+
+  .campaign-editor {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: var(--pk-space-5);
+    align-items: start;
+    margin-block-start: var(--pk-space-4);
+  }
+
+  .campaign-editor > form.pk-card {
+    margin-block: 0;
+  }
+}
+
+/* The campaign as donors see it. The column is narrow, so the title has the size of the campaign page on a narrow screen. */
+.draft-preview {
+  overflow-wrap: anywhere;
+}
+
+.draft-preview h2 {
+  margin-block: 0.67em;
+  font-size: 2em;
+  letter-spacing: -0.03em;
+}
+
+/* A tall photo makes the photo area higher, as on the campaign page. The cards of the dashboard cut it (shelterPage.css). */
+.shelter-page .draft-preview .card-photo {
+  overflow: visible;
+}
+
+/* The section headings are h3 here and h2 on the campaign page, with the same look. */
+.shelter-page .draft-preview .pk-card h3 {
+  margin-block-end: 0.83em;
+  font-size: 1.5em;
+  line-height: var(--pk-line-height-heading);
+}
+
+.shelter-page .draft-preview .pk-card h3:not(:first-child) {
+  margin-block-start: 0.83em;
+}
+
+@media (max-width: 25rem) {
+  .draft-preview h2 {
+    font-size: 1.4em;
+  }
+
+  .shelter-page .draft-preview .pk-card h3 {
+    font-size: 1.2em;
+  }
+}
+
+/* The hint of a field, and the status of the automatic save at the end of the same line (B-180). */
+.draft-hints {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  column-gap: var(--pk-space-3);
+}
+
+.draft-save-status {
+  font-weight: 700;
+}
+
+.draft-save-status:is([data-status="failed"], [data-status="invalid"]) {
+  color: var(--pk-color-danger);
+}
+
+/* Donate is a text in the preview, not a control. */
+.draft-preview .campaign-donate {
+  cursor: default;
+}

@@ -25,7 +25,7 @@ export function release(kind: string) {
 }
 
 /** The real worker and draft workflow run the held job, with a model stub in place of the paid model. */
-export function runStub(kind: string, mode: "warm" | "failed" | "timeout") {
+export function runStub(kind: string, mode: "warm" | "invented" | "failed" | "timeout" | `reply:${string}`) {
   const env = { ...process.env, PYTHONPATH: "../api:." };
   execFileSync("uv", ["run", "--locked", "python", stubWorker, kind, mode], { cwd: workflows, env });
 }

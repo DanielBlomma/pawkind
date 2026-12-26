@@ -4,7 +4,7 @@ Daniel tested the photo tips on staging with one dog photo on 2026-12-22, and sa
 This file gives the test photos, the tips that the app showed for each photo, and what was wrong, unclear or missing.
 The new tips come from this table.
 
-The tips are fixed texts in `apps/web/messages/en.json` and `ms.json` (`DraftEditor.tips`), with the keys in
+The tips are fixed texts in `apps/web/messages/en.json` and `ms.json` (`PhotoTips.tips`), with the keys in
 `apps/web/lib/photoTips.ts`. They are advice only, with the label Suggestion. They never give a score, and they never
 block the upload or Publish (memory #2131, #2731).
 
@@ -53,9 +53,10 @@ The old tips were the same for each photo:
 
 One thing that the photos show, for all photos:
 
-- The tips show only in "Edit draft", after step 3. The shelter sees no tip at step 1, just after the upload.
+- The tips showed only in "Edit draft", after step 3. The shelter saw no tip at step 1, just after the upload.
 
-This point is not in this task: plan-b66 changes the photo step. All photo tests used the demo shelter flow.
+B-179 changed this: the tips now show at step 1, next to the preview, when the shelter selects the photo. "Edit draft"
+has no photo tips. All photo tests used the demo shelter flow.
 
 ## The new tips
 

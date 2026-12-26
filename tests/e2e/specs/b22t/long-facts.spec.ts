@@ -20,18 +20,13 @@ test("facts of 100, 50 and 300 characters save, and the editor opens", async ({ 
   expect([facts.animal_name, facts.age, facts.care_need]).toEqual([at.name, at.age, at.care]);
 });
 
-/** B-22: a fact over a limit of the API gets an error in step 2, or the field keeps the limit. Never a refusal at step 3. */
-test("facts of 101, 51 and 301 characters: no refusal of the API at Save as draft", async ({ page }) => {
+/** B-22: a fact over a limit of the API gets an error in step 2, or the field keeps the limit. Never a refusal at Continue. */
+test("facts of 101, 51 and 301 characters: no refusal of the API at Continue", async ({ page }) => {
   const main = page.getByRole("main");
-  const save = main.getByRole("button", { name: t.NewCampaign.save });
   const refused = main.getByText(t.OwnCampaign.refused);
   await loggedInMember(page);
   await typeFacts(page, "en", over);
   await main.getByRole("button", { name: t.NewCampaign.continue }).click();
-  await expect(main.locator('[aria-invalid="true"]').first().or(save)).toBeVisible();
-  if (await save.isVisible()) {
-    await save.click();
-    await expect(main.getByLabel(t.DraftEditor.parts.story).or(refused)).toBeVisible();
-  }
+  await expect(main.locator('[aria-invalid="true"], .campaign-editor').first()).toBeVisible();
   await expect(refused).toHaveCount(0);
 });

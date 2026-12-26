@@ -22,10 +22,8 @@ test("a newer revision at the publish: a message, the newest text, and a second 
   mocks.publish.mockResolvedValueOnce({ campaign: { ...revised(3, "Newer title"), status: "in_review" } });
   renderOwn(<OwnDraft id={bobbyDraft.id} found={bobbyDraft} />);
   await ready();
-  click(t.preview);
-  await waitFor(() => expect(screen.getByRole("article")).toBeTruthy());
   click(t.send);
-  await waitFor(() => expect(screen.getByRole("status").textContent).toBe(own.stale));
+  await waitFor(() => expect(screen.getByText(own.stale)).toBeTruthy());
   expect(previewTitle()).toBe("Newer title");
   expect(mocks.push).not.toHaveBeenCalled();
   click(t.send);

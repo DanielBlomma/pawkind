@@ -39,6 +39,9 @@ LIMITS = {
     # The shelter editor (T3). A "_member" limit counts per logged-in member, the other per address.
     "campaign_new": Limit(30, 60 * 60),
     "campaign_new_member": Limit(10, 60 * 60),
+    # The automatic save of the editor makes a revision after each pause in the typing (B-180).
+    "campaign_revision": Limit(1800, 60 * 60),
+    "campaign_revision_member": Limit(600, 60 * 60),
     "campaign_write": Limit(180, 60 * 60),
     "campaign_write_member": Limit(60, 60 * 60),
     "draft_start": Limit(

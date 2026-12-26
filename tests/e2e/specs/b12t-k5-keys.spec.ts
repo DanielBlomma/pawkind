@@ -32,7 +32,7 @@ for (const locale of locales) {
     await key("Enter");
     await tabTo(page, main.getByRole("button", { name: t.continue }));
     await key("Enter");
-    await tabTo(page, main.getByRole("button", { name: t.save }));
+    await tabTo(page, main.getByRole("link", { name: t.cancel }));
     await key("Enter");
     await expect(page).toHaveURL(`/${locale}/shelters/demo`);
     await expect(main.locator("li").first()).toContainText(`Luna · ${t.species.dog}`);

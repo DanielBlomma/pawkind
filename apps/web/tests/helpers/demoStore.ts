@@ -1,7 +1,8 @@
 import { isDemo, type Dashboard } from "../../lib/dashboardScope";
 import { readDemo, writeDemo } from "../../lib/demo/demoStore";
 import type { DemoCampaign, DemoUpdate } from "../../lib/demo/demoTypes";
-import { ownDraftsKey, saveNewCampaign, type NewCampaign } from "../../lib/newCampaignStore";
+import { ownDraftsKey, type NewCampaign } from "../../lib/newCampaignStore";
+import { saveNewCampaign } from "../../lib/saveNewCampaign";
 
 /** The campaigns and the updates of the demo store (localStorage), the newest first. */
 export const demoCampaigns = () => readDemo().campaigns;

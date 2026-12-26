@@ -15,17 +15,15 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
-test.each(["en", "ms"] as const)("in %s, the shelter edits each part, sees the preview, then sends it to the moderator", async (locale) => {
+test.each(["en", "ms"] as const)("in %s, the shelter edits each part, sees each edit in the preview, then sends it to the moderator", async (locale) => {
   const t = messages[locale].DraftEditor;
   const saved = openEditor(locale);
   fireEvent.change(area(t.parts.title), { target: { value: "A new leg for Bobby" } });
   fireEvent.change(area(t.parts.story), { target: { value: "Bobby likes walks." } });
   fireEvent.change(area(t.parts.need), { target: { value: "The vet bill." } });
-  fireEvent.click(screen.getByRole("button", { name: t.preview }));
   const article = screen.getByRole("article");
-  expect(within(article).getByRole("heading").textContent).toBe("A new leg for Bobby");
+  expect(within(article).getByRole("heading", { level: 2 }).textContent).toBe("A new leg for Bobby");
   expect(article.textContent).toContain("Bobby likes walks.");
-  expect(screen.getByText(t.previewIntroDemo)).toBeTruthy();
   expect(demoCampaigns()[0].status).toBe("draft");
 
   const send = screen.getByRole("button", { name: t.send });

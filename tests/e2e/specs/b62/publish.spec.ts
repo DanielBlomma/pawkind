@@ -16,9 +16,8 @@ test("a new shelter saves a draft, and its preview has no Approve and publish bu
   await expect(page).toHaveURL("/en/shelters");
   await expect(lunaCard(page)).toBeVisible();
   await main.getByRole("link", { name: "Edit draft" }).click();
-  await main.getByRole("button", { name: t.DraftEditor.preview }).click();
   await expect(main.getByRole("article")).toBeVisible();
   await expect(main.getByRole("button", { name: t.DraftEditor.send })).toHaveCount(0);
   await expect(main.getByRole("status").filter({ hasText: t.Shelter.waiting })).toContainText(t.Shelter.waitingText);
-  await expect(main.getByRole("button", { name: t.DraftEditor.backToEdit })).toBeVisible();
+  await expect(main.getByRole("link", { name: t.DraftEditor.backToDashboard })).toBeVisible();
 });

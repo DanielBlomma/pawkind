@@ -20,7 +20,16 @@ export function checkParts(parts: DraftParts): DraftPartErrors {
   return errors;
 }
 
-/** The parts with the spaces at the start and the end removed, as the preview shows and Publish keeps them. */
+/** True for the parts of a stored campaign: all three texts, or none. */
+export function isSavedParts(value: unknown): value is DraftParts | undefined {
+  const parts = value as Record<string, unknown> | null | undefined;
+  if (parts === undefined) return true;
+  return typeof parts === "object" && parts !== null && draftPartNames.every((name) => typeof parts[name] === "string");
+}
+
+export const sameParts = (a: DraftParts, b: DraftParts) => draftPartNames.every((name) => a[name] === b[name]);
+
+/** The parts with the spaces at the start and the end removed, as Save and Send keep them. */
 export const trimParts = (parts: DraftParts): DraftParts => ({
   title: parts.title.trim(),
   story: parts.story.trim(),

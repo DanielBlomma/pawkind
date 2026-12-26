@@ -73,7 +73,7 @@ def test_a_revision_above_the_limit_gets_429(
 ) -> None:
     staff = member(client, engine)
     campaign = create(staff)["id"]
-    set_limit(monkeypatch, "campaign_write_member", 2)
+    set_limit(monkeypatch, "campaign_revision_member", 2)
     assert [edit(staff, campaign).status_code for _ in range(2)] == [201, 201]
     before = counts(engine)
 
@@ -94,11 +94,14 @@ def test_an_update_above_the_limit_gets_429(
     assert update_counts(engine) == before
 
 
-def test_revisions_and_updates_share_one_limit(
+def test_the_revisions_of_the_automatic_save_do_not_stop_an_update(
     client: TestClient, engine: Engine, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     staff = member(client, engine)
     campaign = create(staff)["id"]
+    set_limit(monkeypatch, "campaign_revision_member", 1)
     set_limit(monkeypatch, "campaign_write_member", 1)
     assert edit(staff, campaign).status_code == 201
+    assert refused(edit(staff, campaign))
+    assert post_update(staff, SHELTER, CAMPAIGN).status_code == 201
     assert refused(post_update(staff, SHELTER, CAMPAIGN))

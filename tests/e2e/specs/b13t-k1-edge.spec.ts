@@ -14,7 +14,6 @@ for (const locale of locales) {
     await expect(field(page, locale, "story")).toHaveValue(story[locale]);
     const dog = texts[locale].NewCampaign.species.dog;
     expect(await page.locator("#nc-story-sources dd").allTextContents()).toEqual(["Bo", dog]);
-    await page.getByRole("button", { name: texts[locale].DraftEditor.preview }).click();
     await expect(page.getByRole("main").getByRole("article")).not.toContainText(/Age|Umur|3 years/);
     done();
   });
@@ -23,7 +22,6 @@ for (const locale of locales) {
     const done = noConsoleErrors(page);
     await openDraft(page, locale, { ...luna, care: odd });
     await expect(field(page, locale, "title")).toHaveValue(`${locale === "en" ? "Help" : "Bantu"} Luna: ${odd}`);
-    await page.getByRole("button", { name: texts[locale].DraftEditor.preview }).click();
     const article = page.getByRole("main").getByRole("article");
     await expect(article.getByRole("heading", { level: 2 })).toContainText(odd);
     await expect(article.locator("b")).toHaveCount(0);

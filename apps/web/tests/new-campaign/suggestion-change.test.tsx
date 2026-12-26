@@ -17,7 +17,7 @@ import { answer, stubAnswer, unstubAfterEach } from "./suggestion";
 resetMocks(mocks);
 unstubAfterEach();
 
-test.each(["en", "ms"] as const)("in %s, one click changes the suggested type, and Save keeps the choice of the shelter", async (locale) => {
+test.each(["en", "ms"] as const)("in %s, one click changes the suggested type, and the Draft keeps the choice of the shelter", async (locale) => {
   const t = messages[locale].NewCampaign;
   stubAnswer(async () => answer("cat"));
   renderIn(locale, <NewCampaignForm />);
@@ -28,6 +28,5 @@ test.each(["en", "ms"] as const)("in %s, one click changes the suggested type, a
   expect(screen.queryByText(t.speciesSuggested)).toBeNull();
   await fillFacts(t);
   fireEvent.click(button(t.continue));
-  fireEvent.click(button(t.save));
   await waitFor(() => expect(demoCampaigns()[0]?.species).toBe("dog"));
 });

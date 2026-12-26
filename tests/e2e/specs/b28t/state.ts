@@ -9,9 +9,8 @@ export async function expectParts(page: Page, locale: Loc, parts: string[]) {
   const t = texts[locale].DraftEditor.parts;
   const main = page.getByRole("main");
   for (const [i, name] of [t.title, t.story, t.need].entries()) {
-    // The web app writes "RM" with a no-break space (formatMoney), the API with a space.
-    const value = () => main.getByLabel(name, { exact: true }).inputValue().then((text) => text.replaceAll("\u00a0", " "));
-    await expect.poll(value).toBe(parts[i]);
+    // The template of the web app (the demo) and of the API give the same text, also the space after RM (B-179).
+    await expect(main.getByLabel(name, { exact: true })).toHaveValue(parts[i]);
   }
 }
 

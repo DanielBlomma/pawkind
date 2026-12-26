@@ -281,7 +281,9 @@ API (#2715). The demo shelter without login keeps its campaigns in the browser t
   and the text of a fact never becomes a part of the template (#2135). The answer is 201. An
   optional `"parts"` (as for the revisions below) is the text that the member edited in the
   browser tab while the shelter waited for review. When it is not the template text, it becomes
-  revision 2 (`campaign.edit`) in the same transaction.
+  revision 2 (`campaign.edit`) in the same transaction. An optional `"key"` (a UUID of the client)
+  becomes the id of the campaign. A second request with the same key gives the campaign of the
+  first (B-180), and the key of a campaign of another shelter gets 409.
 - `POST /shelters/{shelter_id}/campaigns/{campaign_id}/revisions` with
   `{"parts": {"title", "story", "need"}}` saves an edit as a new revision. Each part has 1 to
   1,000 characters without the spaces at the ends (#2366). Only a draft can be edited, else 409.
@@ -410,6 +412,9 @@ The photos of a campaign are files in the storage of the API. The database keeps
   40 million pixels. The errors are 413 `File too large: the maximum is 5 MB`, 413
   `Image too large: the maximum is 40 million pixels`, 415 `Wrong file type: use JPEG, PNG or
   WebP` and 422 `Not a valid image`. The answer is 201 with `id` and `content_type`.
+- The editor sends `first=true` with the first photo of a campaign (B-180), and `photo_sha256` (the
+  hash of the selected file) for the duplicate check. When the campaign has a photo already, for
+  example after a lost answer, the API gives that photo and stores nothing.
 - One campaign has at most 10 photos (`MAX_CAMPAIGN_PHOTOS` in `app/photos/queries.py`, SR-12).
   At the maximum, the upload gets 409 `Too many photos`, and the API stores no file and no
   record. The web app does not use this endpoint now: the new campaign form keeps one photo in

@@ -29,7 +29,7 @@ for (const locale of locales) {
       await target.fill(value);
       await next();
       await expect(h1).toContainText(stepText(locale, 3));
-      await expect(main.locator("dd").nth(4)).toHaveText(shown);
+      await expect(main.locator("#nc-need-sources dd").first()).toHaveText(shown);
       await proof(page, `k3-${locale}-${value}`);
       await main.getByRole("button", { name: t.back }).click();
     }

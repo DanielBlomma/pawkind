@@ -1,31 +1,15 @@
 import { expect } from "@playwright/test";
 
 import { pdf } from "../b12-new-helpers";
-import { next, toFacts, toReview, expectSummary } from "./newCampaignSteps";
+import { expectSummary, next, toFacts } from "./newCampaignSteps";
 import type { State } from "./state";
 import { blockStorage } from "./steps";
+import { toReview } from "./toReview";
 
 const path = "/shelters/new";
 
-/** The three steps of the new campaign form, with their errors. */
+/** Steps 2 and 3 of the new campaign form, with their errors. newCampaignPhoto.ts has step 1. */
 export const newCampaignStates: State[] = [
-  {
-    name: "step 1 with no photo",
-    path,
-    act: async (page, t) => {
-      await next(page, t);
-      await expectSummary(page, t, t.NewCampaign.errors.photoRequired);
-    },
-  },
-  {
-    name: "step 1 with a file that is not a photo",
-    path,
-    act: async (page, t) => {
-      await page.getByLabel(t.NewCampaign.photoLabel).setInputFiles(pdf);
-      await next(page, t);
-      await expectSummary(page, t, t.NewCampaign.errors.photoType);
-    },
-  },
   {
     name: "step 2 with no facts",
     path,
@@ -48,13 +32,13 @@ export const newCampaignStates: State[] = [
   },
   { name: "step 3, the check of the campaign", path, act: toReview },
   {
-    name: "step 3 when the browser refuses the save",
+    name: "step 3 when the browser refuses the automatic save",
     path,
     act: async (page, t) => {
       await toReview(page, t);
       await blockStorage(page);
-      await page.getByRole("main").getByRole("button", { name: t.NewCampaign.save }).click();
-      await expect(page.getByText(t.NewCampaign.saveError)).toBeVisible();
+      await page.getByRole("main").getByLabel(t.DraftEditor.parts.title).fill("Luna");
+      await expect(page.getByText(t.DraftEditor.saveStatus.failed)).toBeVisible();
     },
   },
 ];

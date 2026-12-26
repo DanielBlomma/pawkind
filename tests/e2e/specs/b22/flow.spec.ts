@@ -16,7 +16,6 @@ for (const locale of locales) {
     const id = await saveInApi(page, locale);
     const title = `Eyes of Luna (${locale})`;
     await editTitle(page, title, locale);
-    await expect(previewTitle(page)).toHaveText(title);
     await (await sendButton(page, locale)).click();
     await expect(page).toHaveURL(`/${locale}/shelters`);
 

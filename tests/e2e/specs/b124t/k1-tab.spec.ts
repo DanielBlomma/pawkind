@@ -5,7 +5,7 @@ import { luna, openDraft } from "../b13t";
 import { test } from "../consoleErrors";
 import { expectParts } from "./drafts";
 
-const facts = { name: luna.name, age: luna.age, care: luna.care, money: "RM\u00a01,500" };
+const facts = { name: luna.name, age: luna.age, care: luna.care, money: "RM 1,500" };
 
 /**
  * B-124 criterion 1: a draft of the demo tab has the template text of the page language, so its parts have the spell
