@@ -19,7 +19,6 @@ from workflows.translations.lists import (
     COMMON,
     LETTERS,
     PLACE_PATTERN,
-    UNIT,
 )
 
 # A word with its hyphens, for example "Kanak-kanak".
@@ -56,7 +55,7 @@ def before_a_name(claim: str) -> bool:
     address ("Dr.", "Kg.") or an initial. An initial is a capital letter at the start of the claim
     or after a word with a capital letter ("A. Lee", "Siti A. Rahman"), not "vitamin C.".
     """
-    if ABBREVIATION.search(claim) and not UNIT.search(claim):
+    if ABBREVIATION.search(claim):
         return True
     tokens = TOKEN.findall(MARK.sub("", claim, count=1))
     letter = re.split(HYPHEN, tokens[-1])[-1] if tokens else ""

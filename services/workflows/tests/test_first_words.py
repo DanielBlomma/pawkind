@@ -210,6 +210,11 @@ NAMES: dict[str, tuple[str, str, list[dict[str, Any]]]] = {
         "Kami berterima kasih kepada A. Tan untuk makanan.",
         [entry("Tan", "Lee", True)],
     ),
+    "a changed name after an address in small letters": (
+        "We are at Lot 5 kg. Lee feeds the cats.",
+        "Kami di Lot 5 kg. Tan memberi makan kucing.",
+        [entry("Tan", "Lee", True)],
+    ),
     "a name two times in the source sentence": (
         "Hope feeds the cats of Hope.",
         "Harapan memberi makan kucing.",
@@ -282,24 +287,15 @@ RULES = {
         "Siti A. Tan memberi makan kucing.",
     ),
     "a short form of an address": ("We are in Kg. Lee.", "Kami di Kg. Tan."),
-    "a code before the short form": (
-        "We are at Lot B5  KG. Lee.",
-        "Kami di Lot B5  KG. Tan.",
+    **{
+        f"an address with {word}": (f"We are at Lot {word}. Lee.", f"Kami di Lot {word}. Tan.")
+        for word in ("Kg", "KG", "kG", "5 KG", "B-5  KG", "1/2/3 KG", "1,000,5 KG")
+    },
+    # The safe result: the rules cannot know if "KG" is the unit or an address.
+    "a unit in capital letters": (
+        "We need 5 KG. Volunteers feed the cats.",
+        "Kami perlu 5 KG. Sukarelawan memberi makan kucing.",
     ),
-    **{
-        f"a code with {sign!a} before the short form": (
-            f"We are at Lot B{sign}5 KG. Lee.",
-            f"Kami di Lot B{sign}5 KG. Tan.",
-        )
-        for sign in ("-", "\u2010", "\u2011", "\u2013", "/", ".")
-    },
-    **{
-        f"the code {code} before the short form": (
-            f"We are at Lot {code} KG. Lee.",
-            f"Kami di Lot {code} KG. Tan.",
-        )
-        for code in ("1/2/3", "1.2.3", "1,2,3", "2025-01-15")
-    },
     "a number before the short form": ("We are at 5 Kg. Lee.", "Kami di 5 Kg. Tan."),
     "dan after a colon": (
         "Today: cats and we play.",
@@ -340,26 +336,12 @@ BEFORE = {
     "! after a letter": ("We give vitamin A! ", "Kami memberi vitamin A! "),
     "a letter that is no initial": ("We give vitamin C. ", "Kami memberi vitamin C. "),
     "a unit": ("We need 5 kg. ", "Kami perlu 5 kg. "),
-    "a unit after a decimal number": ("We need 5.5  KG. ", "Kami perlu 5.5  KG. "),
     **{
         f"a unit after {amount!a}": (f"We need {amount} kg. ", f"Kami perlu {amount} kg. ")
-        for amount in (
-            ".5",
-            "1/2",
-            "1,000",
-            "1,000.5",
-            "2.5-5",
-            "5-10",
-            "5\u201010",
-            "5\u201110",
-            "5\u201310",
-        )
+        for amount in (".5", "1/2", "1,000.5", "1.000,5", "5-10", "5 ", "a few")
     },
-    "a unit after two spaces": ("We need 5  kg. ", "Kami perlu 5  kg. "),
-    "a unit in capital letters after two spaces": ("We need 5  KG. ", "Kami perlu 5  KG. "),
     "a list number and a quotation mark": ('1) "', '1) "'),
     "a code before a letter": ("We need 5 C. ", "Kami perlu 5 C. "),
-    "a unit in capital letters": ("We need 5 KG. ", "Kami perlu 5 KG. "),
     "a unit with one letter": ("We need 5 g. ", "Kami perlu 5 g. "),
     "a colon": ("Today: ", "Hari ini: "),
     "a colon and a list": ("We need:\n- ", "Kami perlu:\n- "),

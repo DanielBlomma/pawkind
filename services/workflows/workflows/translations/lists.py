@@ -19,15 +19,10 @@ CITIES = (
 CLAIM_END = re.compile(r"[.!?;:](?!\d)|\n|\b(?:and|but|or|dan|tetapi|atau|serta)\b", re.IGNORECASE)
 LETTERS = re.compile(r"[^\W\d_]+")
 # A period after a title or a short form of an address does not end a sentence: "Dr. Tan" and
-# "Kg. Baru" have a name after the period. But "kg" or "KG" after a number is a unit ("5 kg.").
+# "Kg. Baru" have a name after the period. Only "kg" in small letters is the unit ("5 kg.").
 ABBREVIATION = re.compile(
-    r"\b(?:dr|mr|mrs|ms|prof|en|tn|pn|hj|hjh|ust|ir|st|jln|kg|sg|tmn|sdn)$", re.IGNORECASE
-)
-# One full number ("5", ".5", "5.5", "1,000") or two with a sign between them ("1/2", "5-10"), not
-# the end of an address code ("Lot B5", "Lot B-5", "Lot 1/2/3"). The dashes are U+2010 to U+2015.
-QUANTITY = r"(?:(?:\d{1,3}(?:,\d{3})+|\d+)(?:[.,]\d+)?|\.\d+)"
-UNIT = re.compile(
-    rf"(?:^|[^\w.,/\u2010-\u2015-]){QUANTITY}(?:[/\u2010-\u2015-]{QUANTITY})?\s*(?:kg|KG)$"
+    r"\b(?:dr|mr|mrs|ms|prof|en|tn|pn|hj|hjh|ust|ir|st|jln|(?-i:K[Gg]|kG)|sg|tmn|sdn)$",
+    re.IGNORECASE,
 )
 DIGITS = re.compile(r"\d+(?:[.,]\d+)*")
 NEGATION = re.compile(
