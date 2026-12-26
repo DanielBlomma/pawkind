@@ -23,7 +23,8 @@ LETTERS = re.compile(r"[^\W\d_]+")
 ABBREVIATION = re.compile(
     r"\b(?:dr|mr|mrs|ms|prof|en|tn|pn|hj|hjh|ust|ir|st|jln|kg|sg|tmn|sdn)$", re.IGNORECASE
 )
-UNIT = re.compile(r"\d\s*(?:kg|KG)$")
+# The number is a full quantity ("5", "5.5", "5-10"), not the end of an address code ("Lot B5").
+UNIT = re.compile(r"(?:^|[^\w.,/-])\d+(?:[.,-]\d+)*\s*(?:kg|KG)$")
 DIGITS = re.compile(r"\d+(?:[.,]\d+)*")
 NEGATION = re.compile(
     r"\b(?:not|no|never|none|nothing|nobody|cannot|without"

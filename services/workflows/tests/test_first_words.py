@@ -282,6 +282,14 @@ RULES = {
         "Siti A. Tan memberi makan kucing.",
     ),
     "a short form of an address": ("We are in Kg. Lee.", "Kami di Kg. Tan."),
+    "a code before the short form": (
+        "We are at Lot B5  KG. Lee.",
+        "Kami di Lot B5  KG. Tan.",
+    ),
+    "a code with a hyphen before the short form": (
+        "We are at Lot B-5 KG. Lee.",
+        "Kami di Lot B-5 KG. Tan.",
+    ),
     "a number before the short form": ("We are at 5 Kg. Lee.", "Kami di 5 Kg. Tan."),
     "dan after a colon": (
         "Today: cats and we play.",
@@ -322,6 +330,8 @@ BEFORE = {
     "! after a letter": ("We give vitamin A! ", "Kami memberi vitamin A! "),
     "a letter that is no initial": ("We give vitamin C. ", "Kami memberi vitamin C. "),
     "a unit": ("We need 5 kg. ", "Kami perlu 5 kg. "),
+    "a unit after a decimal number": ("We need 5.5  KG. ", "Kami perlu 5.5  KG. "),
+    "a unit after a range": ("We need 5-10 kg. ", "Kami perlu 5-10 kg. "),
     "a unit after two spaces": ("We need 5  kg. ", "Kami perlu 5  kg. "),
     "a unit in capital letters after two spaces": ("We need 5  KG. ", "Kami perlu 5  KG. "),
     "a list number and a quotation mark": ('1) "', '1) "'),
