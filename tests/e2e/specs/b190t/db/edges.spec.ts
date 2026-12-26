@@ -2,8 +2,9 @@ import { expect } from "@playwright/test";
 
 import { test } from "../../consoleErrors";
 import { pictures } from "../../b75t/proof";
-import { expectInside, expectWidth } from "../bar";
+import { expectWidth } from "../bar";
 import { withDonations } from "../donations";
+import { expectInside } from "../inside";
 import { ratioOf } from "../ratio";
 import { barOf, colours, openShelter, themedViews } from "../shelter";
 

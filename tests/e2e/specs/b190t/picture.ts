@@ -26,3 +26,6 @@ export async function drawn(page: Page, bar: Locator): Promise<Drawn> {
 }
 
 export const hex = (pixel: number[]) => `#${Buffer.from(pixel).toString("hex").toUpperCase()}`;
+
+/** The colours of the pixels, each colour one time. */
+export const each = (pixels: number[][]) => [...new Set(pixels.map(hex))];
