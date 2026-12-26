@@ -26,11 +26,13 @@ export type Parts = [rows: Row[], total: string, ids: string[]];
 export const expectReview = (page: Page, locale: Loc, ...parts: Parts) =>
   expectParts(page, locale, texts[locale].Sponsors.reviewTitle, ...parts);
 
-/** The confirmation also shows the reference of its URL. */
+/** The confirmation also shows the reference of its URL, and gives it. */
 export async function expectConfirmation(page: Page, locale: Loc, ...parts: Parts) {
   await expect(page).toHaveURL(new RegExp(`/${locale}/sponsors/confirmation\\?ref=${uuid}$`));
   await expectParts(page, locale, texts[locale].Sponsors.confirmationTitle, ...parts);
-  const reference = main(page).getByText(new URL(page.url()).searchParams.get("ref")!, { exact: true });
-  await expect(reference).toHaveCount(1);
-  await expectSeen(reference);
+  const reference = new URL(page.url()).searchParams.get("ref")!;
+  const shown = main(page).getByText(reference, { exact: true });
+  await expect(shown).toHaveCount(1);
+  await expectSeen(shown);
+  return reference;
 }

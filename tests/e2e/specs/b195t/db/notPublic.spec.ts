@@ -28,8 +28,8 @@ for (const locale of locales) {
       expect(recordCount(id)).toBe(0);
       keys.clear();
       await confirm(page, locale);
-      await expectConfirmation(page, locale, ...parts);
-      expectRecord(page, keys, 500, [id]);
+      const reference = await expectConfirmation(page, locale, ...parts);
+      expectRecord(reference, keys, 500, [id]);
       if (status !== "unknown") expect(recordCount(bad)).toBe(0);
     });
   }

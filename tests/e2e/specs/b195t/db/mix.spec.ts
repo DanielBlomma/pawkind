@@ -28,8 +28,8 @@ for (const locale of locales) {
       await expectReview(page, locale, ...parts);
     }
     await confirm(page, locale);
-    await expectConfirmation(page, locale, ...parts);
-    expectRecord(page, keys, 100.01, ["milo-vaccines", a.id, b.id]);
+    const reference = await expectConfirmation(page, locale, ...parts);
+    expectRecord(reference, keys, 100.01, ["milo-vaccines", a.id, b.id]);
     expect([recordCount(a.id), recordCount(b.id)]).toEqual([1, 1]);
   });
 }

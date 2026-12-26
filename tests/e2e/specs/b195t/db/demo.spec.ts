@@ -27,10 +27,11 @@ for (const { viewport, locale } of cases) {
       await expectReview(page, locale, ...parts);
       expect(keys.size).toBe(0);
       await confirm(page, locale);
-      await expectConfirmation(page, locale, ...parts);
-      expectRecord(page, keys, 500.01, ["milo-vaccines", "lucky-rescue"]);
+      const reference = await expectConfirmation(page, locale, ...parts);
+      expectRecord(reference, keys, 500.01, ["milo-vaccines", "lucky-rescue"]);
       await page.reload();
-      await expectConfirmation(page, locale, ...parts);
+      expect(await expectConfirmation(page, locale, ...parts)).toBe(reference);
+      expectRecord(reference, keys, 500.01, ["milo-vaccines", "lucky-rescue"]);
       await expectNoScroll(page, viewport.width);
       await picture(page, "k4", locale);
     });

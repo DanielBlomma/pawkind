@@ -4,11 +4,12 @@ import { texts } from "../../b19/login";
 import { expectSeen } from "../../b158t/seen";
 import { main } from "../list";
 import { expectConfirmation, expectReview, type Parts } from "../parts";
+import { expectRecord } from "../records";
 import { changeLanguage, confirm } from "../steps";
 import { test } from "../test";
 
 // B-195: what a user expects of the pages around the flow, with the campaign that has a Malay title.
-test("a change of the language on the review and the confirmation, and the sponsor dashboard", async ({ page, member }) => {
+test("a change of the language on the review and the confirmation, and the sponsor dashboard", async ({ page, member, keys }) => {
   const { id, title, animal } = member.translated;
   const parts = (name: string): Parts => [[[`${name} – ${member.shelter}`, "RM 500"]], "RM 500", [id]];
   const english = `Help ${animal.name}: Eye surgery`;
@@ -18,9 +19,10 @@ test("a change of the language on the review and the confirmation, and the spons
   await changeLanguage(page, "en", "ms");
   await expectReview(page, "ms", ...ms);
   await confirm(page, "ms");
-  await expectConfirmation(page, "ms", ...ms);
+  const reference = await expectConfirmation(page, "ms", ...ms);
   await changeLanguage(page, "ms", "en");
-  await expectConfirmation(page, "en", ...en);
+  expect(await expectConfirmation(page, "en", ...en)).toBe(reference);
+  expectRecord(reference, keys, 500, [id]);
 
   await main(page).getByRole("link", { name: texts.en.Sponsors.openDashboard }).click();
   await expect(page).toHaveURL("/en/sponsors/dashboard");

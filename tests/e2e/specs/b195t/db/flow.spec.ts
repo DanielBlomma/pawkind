@@ -30,10 +30,11 @@ for (const { viewport, locale } of cases) {
       expect(recordCount(id)).toBe(0);
 
       await confirm(page, locale);
-      await expectConfirmation(page, locale, ...parts);
-      expectRecord(page, keys, 250, [id]);
+      const reference = await expectConfirmation(page, locale, ...parts);
+      expectRecord(reference, keys, 250, [id]);
       await page.reload();
-      await expectConfirmation(page, locale, ...parts);
+      expect(await expectConfirmation(page, locale, ...parts)).toBe(reference);
+      expectRecord(reference, keys, 250, [id]);
       expect(recordCount(id)).toBe(1);
       await expectNoScroll(page, viewport.width);
       await picture(page, "k3", locale);
