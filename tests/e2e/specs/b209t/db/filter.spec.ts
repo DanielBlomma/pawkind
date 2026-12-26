@@ -3,7 +3,7 @@ import { expect } from "@playwright/test";
 import { locales } from "../../b19/login";
 import { expectMarked, markedTexts } from "../marked";
 import { test } from "../member";
-import { fullCard, openSponsors, recommendedCard, typeOfHelp } from "../page";
+import { expectCampaign, openSponsors, typeOfHelp } from "../page";
 import { other } from "../texts";
 
 // B-209: only the campaign with a text in the other language has a lang, and it stays correct after each change of the
@@ -17,10 +17,7 @@ for (const locale of locales) {
     for (const cause of ["", "food", "rescue", "sterilisation", "rescue", "food", ""]) {
       await typeOfHelp(page, locale).selectOption(cause);
       const shown = all.filter((campaign) => cause === "" || campaign.cause === cause);
-      for (const { id, text } of shown) {
-        await expect(fullCard(page, id)).toHaveCount(1);
-        await expect(recommendedCard(page, locale, text[locale].name)).toHaveCount(cause ? 1 : 0);
-      }
+      for (const campaign of shown) await expectCampaign(page, locale, campaign, cause !== "");
       const marked = shown.includes(original) ? [original] : [];
       await expectMarked(page, locale, markedTexts(lang, locale, cause ? marked : [], marked));
     }
