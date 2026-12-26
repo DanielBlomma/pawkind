@@ -16,7 +16,7 @@ const reason = {
 
 /** B-97 criterion 1. The rate in the reason is true: the stored events give 60 or more in a minute. */
 test("k1: 30 events of curl in less than 1 second are in the queue with a true reason", async ({ page, request, sessions, moderator }) => {
-  const { session, rows, times } = await fastScript(CURL, sessions);
+  const { session, rows, times } = await fastScript(CURL, sessions, 1);
   test.info().annotations.push({ type: "times", description: times });
   expect(new Set(rows.map((row) => `${row.kind} ${row.agent}`))).toEqual(new Set(["click automation"]));
   expect(new Set(rows.map((row) => row.campaign)).size).toBe(4);
