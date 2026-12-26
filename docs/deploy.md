@@ -396,27 +396,29 @@ memory limits (`MAX_MEGAPIXELS` in `services/api/app/photos/clean.py`): JPEG 25 
 
 These are the measured values of the API image with the AI draft worker (B-197, 2026-12-26). Each row
 is one upload of the largest permitted photo. With the model, the API also reads photos of 4 million
-pixels for the suggestion at the same time:
+pixels for the suggestion at the same time. Each value is the highest of two runs. With the model, two
+runs can be different by approximately 60 MiB, because the suggestion does not always come at the peak
+of the upload:
 
 | Upload                                               | Million pixels | Peak, model off | Peak, model on |
 | ---------------------------------------------------- | -------------- | --------------- | -------------- |
 | Before the upload                                    |                | 187 MiB         | 402 MiB        |
-| JPEG                                                 | 25             | 380 MiB         | 603 MiB        |
-| JPEG, EXIF rotation                                  | 25             | 379 MiB         | 616 MiB        |
+| JPEG                                                 | 25             | 380 MiB         | 659 MiB        |
+| JPEG, EXIF rotation                                  | 25             | 380 MiB         | 616 MiB        |
 | JPEG, progressive                                    | 25             | 431 MiB         | 678 MiB        |
 | JPEG, progressive, CMYK, EXIF rotation               | 25             | 480 MiB         | 767 MiB        |
-| JPEG of a phone (4032 x 3024)                        | 12.2           | 282 MiB         | 568 MiB        |
-| PNG                                                  | 35             | 464 MiB         | 729 MiB        |
+| JPEG of a phone (4032 x 3024)                        | 12.2           | 282 MiB         | 569 MiB        |
+| PNG                                                  | 35             | 464 MiB         | 743 MiB        |
 | PNG with transparency                                | 35             | 458 MiB         | 745 MiB        |
 | WebP                                                 | 13             | 389 MiB         | 630 MiB        |
 | WebP without loss                                    | 13             | 392 MiB         | 615 MiB        |
-| WebP with transparency                               | 13             | 459 MiB         | 725 MiB        |
+| WebP with transparency                               | 13             | 463 MiB         | 742 MiB        |
 | WebP with transparency, without loss                 | 13             | 462 MiB         | 741 MiB        |
 | WebP, refused with 413                               | 40             | 198 MiB         | 475 MiB        |
-| Two at the same time: PNG and WebP with transparency | 35 and 13      | 704 MiB         | 935 MiB        |
+| Two at the same time: PNG and WebP with transparency | 35 and 13      | 712 MiB         | 1011 MiB       |
 
-The last row is above 512 MiB: two large uploads at the same time can stop the API without the
-model. The API has no lock for this case.
+The last row is above 512 MiB, and it is almost at 1 GiB: two large uploads at the same time can stop
+the API. The API has no lock for this case.
 
 The values are the sum of the memory peaks of all processes in the container. They are a measurement
 with no real limit. They do not include the memory of the bucket mount, or the uploaded file in `/tmp`

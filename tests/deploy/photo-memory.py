@@ -14,6 +14,7 @@ import io
 import json
 import subprocess
 import time
+from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -123,6 +124,19 @@ def started(client: httpx2.Client) -> None:
     raise RuntimeError("The API did not start")
 
 
+def timed(call: Callable, *values: object) -> tuple:
+    """The result of the call, and its start and end time."""
+    start = time.monotonic()
+    result = call(*values)
+    return result, start, time.monotonic()
+
+
+def together(upload: tuple, suggestions: list[tuple]) -> bool:
+    """True when the API gave a suggestion at the same time as the upload."""
+    _, start, end = upload
+    return any(found and begin < end and start < stop for found, begin, stop in suggestions)
+
+
 def measure(args: argparse.Namespace, number: int, name: str, photos: list[bytes], small: bytes) -> str:
     """Start a container, upload the photos at the same time, two times, and give the row of the table."""
     port = args.port + number
@@ -131,7 +145,8 @@ def measure(args: argparse.Namespace, number: int, name: str, photos: list[bytes
     options = ["--name", container, "--network", args.network, "-p", f"127.0.0.1:{port}:8080"]
     options += ["-e", f"DATABASE_URL={url}", "-e", "MEDIA_DIR=/tmp/media"]
     if args.models:
-        options += ["-v", f"{args.models.resolve()}:/models:ro", "-e", "SPECIES_MANIFEST_PATH=/models/species-manifest.json"]
+        options += ["-v", f"{args.models.resolve()}:/models:ro"]
+        options += ["-e", "SPECIES_MANIFEST_PATH=/models/species-manifest.json"]
     docker("run", "-d", *options, args.image)
     try:
         with httpx2.Client(base_url=f"http://127.0.0.1:{port}", timeout=60) as client:
@@ -156,16 +171,17 @@ def measure(args: argparse.Namespace, number: int, name: str, photos: list[bytes
             for _ in range(2):
                 psql(args.postgres, database, "truncate rate_limit_counts")
                 with ThreadPoolExecutor(len(photos)) as pool:
-                    uploads = [pool.submit(upload, index) for index in range(len(photos))]
-                    suggested = [suggest()]  # At the same time as the start of the uploads.
-                    while not all(done.done() for done in uploads):
+                    uploads = [pool.submit(timed, upload, index) for index in range(len(photos))]
+                    suggested = [timed(suggest)]  # At the same time as the start of the uploads.
+                    while not all(future.done() for future in uploads):
                         time.sleep(0.2)  # The rate limit permits 60 suggestions.
-                        suggested.append(suggest())
-                    codes = [done.result() for done in uploads]
+                        suggested.append(timed(suggest))
+                    done = [future.result() for future in uploads]
+                codes = [code for code, _, _ in done]
                 if codes != ([413] if name == REFUSED else [201, 200][: len(codes)]):
                     raise RuntimeError(f"{name}: the upload gave {codes}")
-                if any(suggested) != bool(args.models):
-                    raise RuntimeError(f"{name}: a suggestion at the same time must come only with --models")
+                if args.models and not all(together(one, suggested) for one in done):
+                    raise RuntimeError(f"{name}: no suggestion came at the same time as the upload")
             peak = json.loads(docker("exec", container, "python", "-c", READ))["VmHWM"]
     finally:
         docker("rm", "-f", container)

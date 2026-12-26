@@ -13,7 +13,7 @@ from PIL import Image
 from PIL.PngImagePlugin import PngInfo
 from sqlalchemy import Engine
 
-from tests.api.photos import image_bytes, png_header, upload
+from tests.api.photos import chunk, image_bytes, png_header, upload
 from tests.api.shelter_campaigns import member
 from tests.api.test_photo_tester import stored
 
@@ -42,11 +42,18 @@ def bmp_header(width: int, height: int) -> bytes:
     return data[:18] + struct.pack("<ii", width, height) + data[26:]
 
 
+def with_text(png: bytes) -> bytes:
+    """The PNG with 2 MB of compressed text before the pixels."""
+    text = chunk(b"zTXt", b"Text\0\0" + zlib.compress(b"x" * 1_000_000))
+    return png[:33] + text * 2 + png[33:]
+
+
 # The files have almost no pixel data, thus a decode gives 422 and not 413.
 TOO_MANY = {
     "JPEG": (jpeg_header(5000, 5001), "JPEG is 25"),
     "PNG": (png_header(5000, 7001), "PNG is 35"),
     "WebP": (webp_header(5000, 2601), "WebP is 13"),
+    "PNG with too much text": (with_text(png_header(5000, 7001)), "PNG is 35"),
     "JPEG that Pillow does not open": (jpeg_header(20000, 20000), "JPEG is 25"),
     "PNG that Pillow does not open": (png_header(20000, 20000), "PNG is 35"),
     "WebP that Pillow does not open": (webp_header(16000, 16000), "WebP is 13"),

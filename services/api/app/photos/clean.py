@@ -6,6 +6,8 @@ The new image has only the pixels, so EXIF, GPS, ICC, XMP and text chunks do not
 
 import io
 import math
+import struct
+import zlib
 from typing import BinaryIO
 
 from fastapi import HTTPException
@@ -28,8 +30,11 @@ FORMATS = {
 # Pillow opens a camera JPEG with MPF (a gain map or a depth map) as MPO. Its first picture is a
 # JPEG, and the API keeps only that picture.
 SAME_AS = {"MPO": "JPEG"}
-# The first bytes of each format, for a photo that is too large for Pillow to open.
-SIGNATURES = {b"\xff\xd8\xff": "JPEG", b"\x89PNG": "PNG", b"RIFF": "WEBP"}
+# The first bytes of a JPEG and a WebP, for a photo that is too large for Pillow to open. For a PNG,
+# the API reads the size itself (png_pixels).
+SIGNATURES = {b"\xff\xd8\xff": "JPEG", b"RIFF": "WEBP"}
+# The start of each PNG file: the signature, and the length and the type of the first chunk.
+PNG_START = b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR"
 # A small PNG can have compressed text of 64 MB, which the new image does not keep (B-197).
 PngImagePlugin.MAX_TEXT_MEMORY = 1024 * 1024
 
@@ -70,11 +75,24 @@ def bomb_error(stream: BinaryIO) -> HTTPException:
     return too_many_pixels(form) if form else HTTPException(status_code=415, detail=WRONG_TYPE)
 
 
+def png_pixels(stream: BinaryIO) -> int:
+    """The number of pixels in the header of a PNG, or 0 for a different or broken file."""
+    start = stream.read(33)
+    stream.seek(0)
+    if not start.startswith(PNG_START) or len(start) < 33:
+        return 0
+    width, height, checksum = struct.unpack(">II5xI", start[16:])
+    return width * height if zlib.crc32(start[12:29]) == checksum else 0
+
+
 def header(stream: BinaryIO) -> Image.Image:
     """The image with only its header read: a permitted type and size, but no decoded pixels.
 
-    Each fault gives the error of its cause.
+    Each fault gives the error of its cause. Pillow reads the text of a PNG when it opens the file,
+    and too much text gives 422. Thus the limit of pixels of a PNG comes first.
     """
+    if png_pixels(stream) > MAX_MEGAPIXELS["PNG"] * 1_000_000:
+        raise too_many_pixels("PNG")
     try:
         image = Image.open(stream)
     except Image.DecompressionBombError:
