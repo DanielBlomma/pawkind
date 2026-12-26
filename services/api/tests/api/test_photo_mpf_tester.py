@@ -17,8 +17,10 @@ from tests.api.login import client_of
 from tests.api.pages import SHELTER, added, page
 from tests.api.photos import own, upload
 from tests.api.shelter_campaigns import member
-from tests.api.test_photo_errors import TOO_LARGE, TOO_MANY_PIXELS, WRONG_TYPE, rows
+from tests.api.test_photo_errors import TOO_LARGE, WRONG_TYPE, rows
 
+# An MPF photo has the limit of a JPEG.
+TOO_MANY_PIXELS = (413, {"detail": "Image too large: the maximum for JPEG is 25 million pixels"})
 RED, BLUE, GREEN = (255, 0, 0), (0, 0, 255), (0, 255, 0)
 # EXIF orientation: the upright size and two samples (x, y, colour) well inside each colour area.
 UPRIGHT = {

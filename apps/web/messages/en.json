@@ -931,6 +931,7 @@
     "needName": "Give a name and a role to save this person.",
     "refused": "The change was not saved: the text is not valid.",
     "photoRefused": "The photo was not saved. Use a JPEG, PNG or WebP photo of up to 5 MB.",
+    "photoPixels": "The photo has too many pixels, so it was not saved. Use a smaller photo.",
     "forbidden": "The change was not saved. Log in again as a member of this shelter.",
     "tooMany": "Too many changes in a short time. Wait a moment, then try again.",
     "unavailable": "The change was not saved because PawKind does not answer. Try again.",

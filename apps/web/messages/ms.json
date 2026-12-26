@@ -931,6 +931,7 @@
     "needName": "Beri nama dan peranan untuk menyimpan orang ini.",
     "refused": "Perubahan tidak disimpan: teks tidak sah.",
     "photoRefused": "Foto tidak disimpan. Gunakan foto JPEG, PNG atau WebP sehingga 5 MB.",
+    "photoPixels": "Foto ini mempunyai terlalu banyak piksel, jadi ia tidak disimpan. Gunakan foto yang lebih kecil.",
     "forbidden": "Perubahan tidak disimpan. Log masuk semula sebagai ahli pusat perlindungan ini.",
     "tooMany": "Terlalu banyak perubahan dalam masa singkat. Tunggu sebentar, kemudian cuba lagi.",
     "unavailable": "Perubahan tidak disimpan kerana PawKind tidak menjawab. Cuba lagi.",

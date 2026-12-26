@@ -16,7 +16,7 @@ from app.auth.scope import CurrentMe, ShelterScope
 from app.campaigns.schemas import ErrorOut
 from app.db.models import Campaign, MediaAsset
 from app.photos import queries
-from app.photos.clean import cleaned
+from app.photos.clean import TOO_LARGE_ANSWER, cleaned
 from app.photos.storage import Storage, get_storage
 from app.shelter_campaigns.routes import LIMITED, READ, WRITE, SessionDep, Writer, found
 
@@ -30,7 +30,7 @@ ERRORS = {
     **WRITE,
     **LIMITED,
     409: {"description": "The campaign has the maximum number of photos."},
-    413: {"description": "Too large."},
+    413: {"description": TOO_LARGE_ANSWER},
     415: {"description": "Wrong file type."},
 }
 ERRORS[422] = {"description": "Not a valid image."}
