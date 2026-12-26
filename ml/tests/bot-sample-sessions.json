@@ -258,424 +258,424 @@
       "user_agent": "curl/8.11.0",
       "events": [
         {
-          "time": 1800508350.403164,
+          "time": 1800025962.982218,
           "kind": "click",
-          "campaign": "campaign-07",
+          "campaign": "campaign-11",
           "amount": null
         },
         {
-          "time": 1800508350.648534,
-          "kind": "click",
-          "campaign": "campaign-01",
-          "amount": null
-        },
-        {
-          "time": 1800508350.904325,
-          "kind": "click",
-          "campaign": "campaign-05",
-          "amount": null
-        },
-        {
-          "time": 1800508351.15132,
+          "time": 1800025963.272225,
           "kind": "click",
           "campaign": "campaign-02",
           "amount": null
         },
         {
-          "time": 1800508351.394947,
-          "kind": "click",
-          "campaign": "campaign-06",
-          "amount": null
-        },
-        {
-          "time": 1800508351.642855,
-          "kind": "click",
-          "campaign": "campaign-08",
-          "amount": null
-        },
-        {
-          "time": 1800508351.891743,
-          "kind": "click",
-          "campaign": "campaign-06",
-          "amount": null
-        },
-        {
-          "time": 1800508352.154407,
-          "kind": "click",
-          "campaign": "campaign-06",
-          "amount": null
-        },
-        {
-          "time": 1800508352.407508,
-          "kind": "click",
-          "campaign": "campaign-05",
-          "amount": null
-        },
-        {
-          "time": 1800508352.660404,
-          "kind": "click",
-          "campaign": "campaign-07",
-          "amount": null
-        },
-        {
-          "time": 1800508352.894321,
-          "kind": "click",
-          "campaign": "campaign-07",
-          "amount": null
-        },
-        {
-          "time": 1800508353.137024,
+          "time": 1800025963.557852,
           "kind": "click",
           "campaign": "campaign-11",
           "amount": null
         },
         {
-          "time": 1800508353.389199,
-          "kind": "click",
-          "campaign": "campaign-03",
-          "amount": null
-        },
-        {
-          "time": 1800508353.637473,
-          "kind": "click",
-          "campaign": "campaign-05",
-          "amount": null
-        },
-        {
-          "time": 1800508353.877639,
+          "time": 1800025963.940017,
           "kind": "click",
           "campaign": "campaign-11",
           "amount": null
         },
         {
-          "time": 1800508354.127193,
-          "kind": "click",
-          "campaign": "campaign-07",
-          "amount": null
-        },
-        {
-          "time": 1800508354.368033,
-          "kind": "click",
-          "campaign": "campaign-09",
-          "amount": null
-        },
-        {
-          "time": 1800508354.621259,
-          "kind": "click",
-          "campaign": "campaign-06",
-          "amount": null
-        },
-        {
-          "time": 1800508354.87553,
+          "time": 1800025964.244064,
           "kind": "click",
           "campaign": "campaign-10",
           "amount": null
         },
         {
-          "time": 1800508355.124795,
+          "time": 1800025964.529836,
           "kind": "click",
-          "campaign": "campaign-04",
+          "campaign": "campaign-07",
           "amount": null
         },
         {
-          "time": 1800508355.368055,
+          "time": 1800025964.834769,
           "kind": "click",
-          "campaign": "campaign-04",
+          "campaign": "campaign-06",
           "amount": null
         },
         {
-          "time": 1800508355.611207,
+          "time": 1800025965.141614,
+          "kind": "click",
+          "campaign": "campaign-09",
+          "amount": null
+        },
+        {
+          "time": 1800025965.434269,
+          "kind": "click",
+          "campaign": "campaign-03",
+          "amount": null
+        },
+        {
+          "time": 1800025965.740322,
+          "kind": "click",
+          "campaign": "campaign-02",
+          "amount": null
+        },
+        {
+          "time": 1800025966.01278,
+          "kind": "click",
+          "campaign": "campaign-11",
+          "amount": null
+        },
+        {
+          "time": 1800025966.28736,
+          "kind": "click",
+          "campaign": "campaign-02",
+          "amount": null
+        },
+        {
+          "time": 1800025966.605466,
+          "kind": "click",
+          "campaign": "campaign-08",
+          "amount": null
+        },
+        {
+          "time": 1800025966.901839,
+          "kind": "click",
+          "campaign": "campaign-05",
+          "amount": null
+        },
+        {
+          "time": 1800025967.193777,
+          "kind": "click",
+          "campaign": "campaign-11",
+          "amount": null
+        },
+        {
+          "time": 1800025967.515149,
           "kind": "click",
           "campaign": "campaign-01",
           "amount": null
         },
         {
-          "time": 1800508355.849839,
+          "time": 1800025967.808097,
+          "kind": "click",
+          "campaign": "campaign-08",
+          "amount": null
+        },
+        {
+          "time": 1800025968.104944,
+          "kind": "click",
+          "campaign": "campaign-02",
+          "amount": null
+        },
+        {
+          "time": 1800025968.387879,
           "kind": "click",
           "campaign": "campaign-12",
           "amount": null
         },
         {
-          "time": 1800508356.092231,
-          "kind": "click",
-          "campaign": "campaign-05",
-          "amount": null
-        },
-        {
-          "time": 1800508356.336052,
-          "kind": "click",
-          "campaign": "campaign-09",
-          "amount": null
-        },
-        {
-          "time": 1800508356.589608,
-          "kind": "click",
-          "campaign": "campaign-05",
-          "amount": null
-        },
-        {
-          "time": 1800508356.839286,
-          "kind": "click",
-          "campaign": "campaign-03",
-          "amount": null
-        },
-        {
-          "time": 1800508357.085341,
-          "kind": "click",
-          "campaign": "campaign-03",
-          "amount": null
-        },
-        {
-          "time": 1800508357.334714,
-          "kind": "click",
-          "campaign": "campaign-03",
-          "amount": null
-        },
-        {
-          "time": 1800508357.583786,
-          "kind": "click",
-          "campaign": "campaign-09",
-          "amount": null
-        },
-        {
-          "time": 1800508357.828712,
-          "kind": "click",
-          "campaign": "campaign-05",
-          "amount": null
-        },
-        {
-          "time": 1800508358.067421,
-          "kind": "click",
-          "campaign": "campaign-03",
-          "amount": null
-        },
-        {
-          "time": 1800508358.315731,
-          "kind": "click",
-          "campaign": "campaign-05",
-          "amount": null
-        },
-        {
-          "time": 1800508358.55252,
-          "kind": "click",
-          "campaign": "campaign-05",
-          "amount": null
-        },
-        {
-          "time": 1800508358.793429,
-          "kind": "click",
-          "campaign": "campaign-09",
-          "amount": null
-        },
-        {
-          "time": 1800508359.032699,
-          "kind": "click",
-          "campaign": "campaign-09",
-          "amount": null
-        },
-        {
-          "time": 1800508359.279964,
-          "kind": "click",
-          "campaign": "campaign-01",
-          "amount": null
-        },
-        {
-          "time": 1800508359.526779,
-          "kind": "click",
-          "campaign": "campaign-10",
-          "amount": null
-        },
-        {
-          "time": 1800508359.777646,
-          "kind": "click",
-          "campaign": "campaign-05",
-          "amount": null
-        },
-        {
-          "time": 1800508360.030019,
-          "kind": "click",
-          "campaign": "campaign-11",
-          "amount": null
-        },
-        {
-          "time": 1800508360.270725,
+          "time": 1800025968.677039,
           "kind": "click",
           "campaign": "campaign-02",
           "amount": null
         },
         {
-          "time": 1800508360.517642,
-          "kind": "click",
-          "campaign": "campaign-08",
-          "amount": null
-        },
-        {
-          "time": 1800508360.762628,
-          "kind": "click",
-          "campaign": "campaign-07",
-          "amount": null
-        },
-        {
-          "time": 1800508361.005896,
-          "kind": "click",
-          "campaign": "campaign-08",
-          "amount": null
-        },
-        {
-          "time": 1800508361.25585,
-          "kind": "click",
-          "campaign": "campaign-06",
-          "amount": null
-        },
-        {
-          "time": 1800508361.50513,
-          "kind": "click",
-          "campaign": "campaign-09",
-          "amount": null
-        },
-        {
-          "time": 1800508361.7554,
-          "kind": "click",
-          "campaign": "campaign-03",
-          "amount": null
-        },
-        {
-          "time": 1800508362.003694,
-          "kind": "click",
-          "campaign": "campaign-05",
-          "amount": null
-        },
-        {
-          "time": 1800508362.253558,
+          "time": 1800025968.948165,
           "kind": "click",
           "campaign": "campaign-02",
           "amount": null
         },
         {
-          "time": 1800508362.496,
-          "kind": "click",
-          "campaign": "campaign-06",
-          "amount": null
-        },
-        {
-          "time": 1800508362.744837,
-          "kind": "click",
-          "campaign": "campaign-07",
-          "amount": null
-        },
-        {
-          "time": 1800508362.995023,
-          "kind": "click",
-          "campaign": "campaign-05",
-          "amount": null
-        },
-        {
-          "time": 1800508363.246191,
-          "kind": "click",
-          "campaign": "campaign-10",
-          "amount": null
-        },
-        {
-          "time": 1800508363.497573,
-          "kind": "click",
-          "campaign": "campaign-05",
-          "amount": null
-        },
-        {
-          "time": 1800508363.749636,
-          "kind": "click",
-          "campaign": "campaign-10",
-          "amount": null
-        },
-        {
-          "time": 1800508364.002876,
-          "kind": "click",
-          "campaign": "campaign-09",
-          "amount": null
-        },
-        {
-          "time": 1800508364.256764,
-          "kind": "click",
-          "campaign": "campaign-05",
-          "amount": null
-        },
-        {
-          "time": 1800508364.49881,
-          "kind": "click",
-          "campaign": "campaign-05",
-          "amount": null
-        },
-        {
-          "time": 1800508364.745455,
-          "kind": "click",
-          "campaign": "campaign-03",
-          "amount": null
-        },
-        {
-          "time": 1800508364.992568,
-          "kind": "click",
-          "campaign": "campaign-03",
-          "amount": null
-        },
-        {
-          "time": 1800508365.237465,
+          "time": 1800025969.229877,
           "kind": "click",
           "campaign": "campaign-01",
           "amount": null
         },
         {
-          "time": 1800508365.491881,
+          "time": 1800025969.516313,
+          "kind": "click",
+          "campaign": "campaign-01",
+          "amount": null
+        },
+        {
+          "time": 1800025969.803757,
+          "kind": "click",
+          "campaign": "campaign-05",
+          "amount": null
+        },
+        {
+          "time": 1800025970.092012,
+          "kind": "click",
+          "campaign": "campaign-01",
+          "amount": null
+        },
+        {
+          "time": 1800025970.382623,
+          "kind": "click",
+          "campaign": "campaign-08",
+          "amount": null
+        },
+        {
+          "time": 1800025970.67361,
+          "kind": "click",
+          "campaign": "campaign-02",
+          "amount": null
+        },
+        {
+          "time": 1800025970.97161,
+          "kind": "click",
+          "campaign": "campaign-02",
+          "amount": null
+        },
+        {
+          "time": 1800025971.253484,
+          "kind": "click",
+          "campaign": "campaign-06",
+          "amount": null
+        },
+        {
+          "time": 1800025971.54385,
+          "kind": "click",
+          "campaign": "campaign-04",
+          "amount": null
+        },
+        {
+          "time": 1800025971.834975,
+          "kind": "click",
+          "campaign": "campaign-04",
+          "amount": null
+        },
+        {
+          "time": 1800025972.113081,
+          "kind": "click",
+          "campaign": "campaign-05",
+          "amount": null
+        },
+        {
+          "time": 1800025972.401027,
           "kind": "click",
           "campaign": "campaign-12",
           "amount": null
         },
         {
-          "time": 1800508365.741464,
+          "time": 1800025972.696652,
           "kind": "click",
-          "campaign": "campaign-08",
+          "campaign": "campaign-09",
           "amount": null
         },
         {
-          "time": 1800508365.992732,
+          "time": 1800025972.977607,
           "kind": "click",
-          "campaign": "campaign-11",
+          "campaign": "campaign-06",
           "amount": null
         },
         {
-          "time": 1800508366.248366,
+          "time": 1800025973.25872,
           "kind": "click",
-          "campaign": "campaign-02",
+          "campaign": "campaign-10",
           "amount": null
         },
         {
-          "time": 1800508366.499285,
+          "time": 1800025973.564609,
           "kind": "click",
           "campaign": "campaign-03",
           "amount": null
         },
         {
-          "time": 1800508366.740484,
+          "time": 1800025973.870756,
           "kind": "click",
-          "campaign": "campaign-05",
+          "campaign": "campaign-01",
           "amount": null
         },
         {
-          "time": 1800508366.985778,
+          "time": 1800025974.164838,
+          "kind": "click",
+          "campaign": "campaign-01",
+          "amount": null
+        },
+        {
+          "time": 1800025974.455855,
+          "kind": "click",
+          "campaign": "campaign-09",
+          "amount": null
+        },
+        {
+          "time": 1800025974.738356,
           "kind": "click",
           "campaign": "campaign-08",
           "amount": null
         },
         {
-          "time": 1800508367.229844,
+          "time": 1800025975.03145,
+          "kind": "click",
+          "campaign": "campaign-03",
+          "amount": null
+        },
+        {
+          "time": 1800025975.325857,
+          "kind": "click",
+          "campaign": "campaign-11",
+          "amount": null
+        },
+        {
+          "time": 1800025975.631221,
           "kind": "click",
           "campaign": "campaign-04",
+          "amount": null
+        },
+        {
+          "time": 1800025975.92162,
+          "kind": "click",
+          "campaign": "campaign-01",
+          "amount": null
+        },
+        {
+          "time": 1800025976.204749,
+          "kind": "click",
+          "campaign": "campaign-06",
+          "amount": null
+        },
+        {
+          "time": 1800025976.514699,
+          "kind": "click",
+          "campaign": "campaign-01",
+          "amount": null
+        },
+        {
+          "time": 1800025976.824572,
+          "kind": "click",
+          "campaign": "campaign-11",
+          "amount": null
+        },
+        {
+          "time": 1800025977.120758,
+          "kind": "click",
+          "campaign": "campaign-05",
+          "amount": null
+        },
+        {
+          "time": 1800025977.415176,
+          "kind": "click",
+          "campaign": "campaign-05",
+          "amount": null
+        },
+        {
+          "time": 1800025977.713546,
+          "kind": "click",
+          "campaign": "campaign-02",
+          "amount": null
+        },
+        {
+          "time": 1800025978.012018,
+          "kind": "click",
+          "campaign": "campaign-04",
+          "amount": null
+        },
+        {
+          "time": 1800025978.32566,
+          "kind": "click",
+          "campaign": "campaign-12",
+          "amount": null
+        },
+        {
+          "time": 1800025978.62891,
+          "kind": "click",
+          "campaign": "campaign-07",
+          "amount": null
+        },
+        {
+          "time": 1800025978.929554,
+          "kind": "click",
+          "campaign": "campaign-07",
+          "amount": null
+        },
+        {
+          "time": 1800025979.219829,
+          "kind": "click",
+          "campaign": "campaign-11",
+          "amount": null
+        },
+        {
+          "time": 1800025979.520561,
+          "kind": "click",
+          "campaign": "campaign-07",
+          "amount": null
+        },
+        {
+          "time": 1800025979.817592,
+          "kind": "click",
+          "campaign": "campaign-10",
+          "amount": null
+        },
+        {
+          "time": 1800025980.106059,
+          "kind": "click",
+          "campaign": "campaign-09",
+          "amount": null
+        },
+        {
+          "time": 1800025980.395022,
+          "kind": "click",
+          "campaign": "campaign-11",
+          "amount": null
+        },
+        {
+          "time": 1800025980.680982,
+          "kind": "click",
+          "campaign": "campaign-05",
+          "amount": null
+        },
+        {
+          "time": 1800025980.98229,
+          "kind": "click",
+          "campaign": "campaign-07",
+          "amount": null
+        },
+        {
+          "time": 1800025981.259258,
+          "kind": "click",
+          "campaign": "campaign-02",
+          "amount": null
+        },
+        {
+          "time": 1800025981.556995,
+          "kind": "click",
+          "campaign": "campaign-01",
+          "amount": null
+        },
+        {
+          "time": 1800025981.865738,
+          "kind": "click",
+          "campaign": "campaign-02",
+          "amount": null
+        },
+        {
+          "time": 1800025982.151596,
+          "kind": "click",
+          "campaign": "campaign-08",
+          "amount": null
+        },
+        {
+          "time": 1800025982.45643,
+          "kind": "click",
+          "campaign": "campaign-11",
+          "amount": null
+        },
+        {
+          "time": 1800025982.74693,
+          "kind": "click",
+          "campaign": "campaign-07",
+          "amount": null
+        },
+        {
+          "time": 1800025983.074582,
+          "kind": "click",
+          "campaign": "campaign-09",
           "amount": null
         }
       ],
       "features": {
         "events_per_minute": 60.0,
-        "median_gap_seconds": 0.24828410148620605,
-        "gap_cv": 0.020993893355773022,
+        "median_gap_seconds": 0.2928013801574707,
+        "gap_cv": 0.0521369273035304,
         "repeated_amount_share": 0.0,
         "campaign_count": 12.0,
         "ua_automation": 1.0,
@@ -684,261 +684,225 @@
     },
     {
       "type": "click farm",
-      "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:133.0) Gecko/20100101 Firefox/133.0",
+      "user_agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1",
       "events": [
         {
-          "time": 1800002575.973209,
-          "kind": "share",
-          "campaign": "campaign-12",
-          "amount": null
-        },
-        {
-          "time": 1800002579.844359,
+          "time": 1800081834.615544,
           "kind": "click",
-          "campaign": "campaign-09",
-          "amount": null
-        },
-        {
-          "time": 1800002584.260443,
-          "kind": "share",
-          "campaign": "campaign-09",
-          "amount": null
-        },
-        {
-          "time": 1800002589.863775,
-          "kind": "share",
           "campaign": "campaign-05",
           "amount": null
         },
         {
-          "time": 1800002593.625658,
+          "time": 1800081838.669927,
+          "kind": "click",
+          "campaign": "campaign-05",
+          "amount": null
+        },
+        {
+          "time": 1800081843.970687,
+          "kind": "click",
+          "campaign": "campaign-11",
+          "amount": null
+        },
+        {
+          "time": 1800081848.195243,
+          "kind": "share",
+          "campaign": "campaign-11",
+          "amount": null
+        },
+        {
+          "time": 1800081853.140628,
           "kind": "click",
           "campaign": "campaign-06",
           "amount": null
         },
         {
-          "time": 1800002597.841576,
-          "kind": "click",
-          "campaign": "campaign-05",
-          "amount": null
-        },
-        {
-          "time": 1800002602.492962,
-          "kind": "share",
-          "campaign": "campaign-04",
-          "amount": null
-        },
-        {
-          "time": 1800002607.080219,
+          "time": 1800081857.325166,
           "kind": "share",
           "campaign": "campaign-07",
           "amount": null
         },
         {
-          "time": 1800002611.663683,
-          "kind": "click",
-          "campaign": "campaign-08",
-          "amount": null
-        },
-        {
-          "time": 1800002615.739997,
-          "kind": "share",
-          "campaign": "campaign-09",
-          "amount": null
-        },
-        {
-          "time": 1800002619.98489,
-          "kind": "click",
-          "campaign": "campaign-02",
-          "amount": null
-        },
-        {
-          "time": 1800002624.336736,
+          "time": 1800081863.552714,
           "kind": "share",
           "campaign": "campaign-03",
           "amount": null
         },
         {
-          "time": 1800002627.384103,
+          "time": 1800081868.455629,
           "kind": "share",
-          "campaign": "campaign-01",
+          "campaign": "campaign-11",
           "amount": null
         },
         {
-          "time": 1800002631.236287,
+          "time": 1800081874.133366,
           "kind": "click",
+          "campaign": "campaign-08",
+          "amount": null
+        },
+        {
+          "time": 1800081881.799161,
+          "kind": "click",
+          "campaign": "campaign-03",
+          "amount": null
+        },
+        {
+          "time": 1800081887.781668,
+          "kind": "share",
           "campaign": "campaign-05",
           "amount": null
         },
         {
-          "time": 1800002636.090388,
+          "time": 1800081891.229441,
+          "kind": "click",
+          "campaign": "campaign-06",
+          "amount": null
+        },
+        {
+          "time": 1800081895.439083,
+          "kind": "share",
+          "campaign": "campaign-09",
+          "amount": null
+        },
+        {
+          "time": 1800081902.532968,
+          "kind": "click",
+          "campaign": "campaign-01",
+          "amount": null
+        },
+        {
+          "time": 1800081907.874242,
+          "kind": "share",
+          "campaign": "campaign-09",
+          "amount": null
+        },
+        {
+          "time": 1800081912.657539,
+          "kind": "click",
+          "campaign": "campaign-11",
+          "amount": null
+        },
+        {
+          "time": 1800081917.00105,
           "kind": "share",
           "campaign": "campaign-10",
           "amount": null
         },
         {
-          "time": 1800002638.870029,
-          "kind": "share",
-          "campaign": "campaign-04",
+          "time": 1800081923.056624,
+          "kind": "click",
+          "campaign": "campaign-10",
           "amount": null
         },
         {
-          "time": 1800002641.688706,
-          "kind": "share",
-          "campaign": "campaign-02",
-          "amount": null
-        },
-        {
-          "time": 1800002645.491701,
-          "kind": "share",
-          "campaign": "campaign-03",
-          "amount": null
-        },
-        {
-          "time": 1800002648.979895,
+          "time": 1800081927.771308,
           "kind": "share",
           "campaign": "campaign-10",
           "amount": null
         },
         {
-          "time": 1800002654.166276,
-          "kind": "share",
-          "campaign": "campaign-09",
-          "amount": null
-        },
-        {
-          "time": 1800002658.0961,
+          "time": 1800081932.344547,
           "kind": "click",
-          "campaign": "campaign-07",
-          "amount": null
-        },
-        {
-          "time": 1800002661.828314,
-          "kind": "click",
-          "campaign": "campaign-12",
-          "amount": null
-        },
-        {
-          "time": 1800002664.731424,
-          "kind": "share",
-          "campaign": "campaign-12",
-          "amount": null
-        },
-        {
-          "time": 1800002667.225623,
-          "kind": "share",
-          "campaign": "campaign-12",
-          "amount": null
-        },
-        {
-          "time": 1800002670.194111,
-          "kind": "click",
-          "campaign": "campaign-04",
-          "amount": null
-        },
-        {
-          "time": 1800002674.293257,
-          "kind": "click",
-          "campaign": "campaign-03",
-          "amount": null
-        },
-        {
-          "time": 1800002679.838249,
-          "kind": "click",
-          "campaign": "campaign-08",
-          "amount": null
-        },
-        {
-          "time": 1800002685.454953,
-          "kind": "share",
-          "campaign": "campaign-07",
-          "amount": null
-        },
-        {
-          "time": 1800002688.573202,
-          "kind": "click",
-          "campaign": "campaign-08",
-          "amount": null
-        },
-        {
-          "time": 1800002692.077713,
-          "kind": "click",
-          "campaign": "campaign-08",
-          "amount": null
-        },
-        {
-          "time": 1800002696.284827,
-          "kind": "share",
-          "campaign": "campaign-08",
-          "amount": null
-        },
-        {
-          "time": 1800002699.891065,
-          "kind": "click",
-          "campaign": "campaign-06",
-          "amount": null
-        },
-        {
-          "time": 1800002705.133977,
-          "kind": "share",
-          "campaign": "campaign-06",
-          "amount": null
-        },
-        {
-          "time": 1800002709.842505,
-          "kind": "click",
-          "campaign": "campaign-12",
-          "amount": null
-        },
-        {
-          "time": 1800002713.431634,
-          "kind": "share",
-          "campaign": "campaign-06",
-          "amount": null
-        },
-        {
-          "time": 1800002719.002428,
-          "kind": "share",
           "campaign": "campaign-01",
           "amount": null
         },
         {
-          "time": 1800002721.978891,
+          "time": 1800081936.534746,
           "kind": "click",
-          "campaign": "campaign-03",
+          "campaign": "campaign-12",
           "amount": null
         },
         {
-          "time": 1800002726.17903,
+          "time": 1800081941.17398,
           "kind": "click",
           "campaign": "campaign-02",
           "amount": null
         },
         {
-          "time": 1800002728.358222,
-          "kind": "click",
-          "campaign": "campaign-12",
-          "amount": null
-        },
-        {
-          "time": 1800002732.912206,
+          "time": 1800081944.061252,
           "kind": "share",
-          "campaign": "campaign-12",
+          "campaign": "campaign-11",
           "amount": null
         },
         {
-          "time": 1800002735.346112,
+          "time": 1800081951.756133,
           "kind": "click",
           "campaign": "campaign-07",
+          "amount": null
+        },
+        {
+          "time": 1800081955.06233,
+          "kind": "click",
+          "campaign": "campaign-09",
+          "amount": null
+        },
+        {
+          "time": 1800081958.958884,
+          "kind": "click",
+          "campaign": "campaign-02",
+          "amount": null
+        },
+        {
+          "time": 1800081962.158943,
+          "kind": "click",
+          "campaign": "campaign-12",
+          "amount": null
+        },
+        {
+          "time": 1800081967.180676,
+          "kind": "click",
+          "campaign": "campaign-05",
+          "amount": null
+        },
+        {
+          "time": 1800081971.983724,
+          "kind": "share",
+          "campaign": "campaign-11",
+          "amount": null
+        },
+        {
+          "time": 1800081977.572987,
+          "kind": "share",
+          "campaign": "campaign-06",
+          "amount": null
+        },
+        {
+          "time": 1800081981.492455,
+          "kind": "share",
+          "campaign": "campaign-06",
+          "amount": null
+        },
+        {
+          "time": 1800081988.266164,
+          "kind": "click",
+          "campaign": "campaign-12",
+          "amount": null
+        },
+        {
+          "time": 1800081992.523295,
+          "kind": "share",
+          "campaign": "campaign-04",
+          "amount": null
+        },
+        {
+          "time": 1800081996.034462,
+          "kind": "share",
+          "campaign": "campaign-03",
+          "amount": null
+        },
+        {
+          "time": 1800082001.835774,
+          "kind": "share",
+          "campaign": "campaign-03",
           "amount": null
         }
       ],
       "features": {
-        "events_per_minute": 15.059021660442731,
-        "median_gap_seconds": 4.003069043159485,
-        "gap_cv": 0.22828954733380716,
+        "events_per_minute": 12.19948089808069,
+        "median_gap_seconds": 4.748990416526794,
+        "gap_cv": 0.24511728991937923,
         "repeated_amount_share": 0.0,
-        "campaign_count": 11.0,
+        "campaign_count": 12.0,
         "ua_automation": 0.0,
         "ua_unknown": 0.0
       }
@@ -948,397 +912,379 @@
       "user_agent": "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/131.0 Mobile Safari/537.36",
       "events": [
         {
-          "time": 1800302760.112409,
+          "time": 1800592298.183133,
           "kind": "donation",
-          "campaign": "campaign-03",
+          "campaign": "campaign-10",
           "amount": 5.0
         },
         {
-          "time": 1800302763.810577,
+          "time": 1800592304.242341,
           "kind": "donation",
-          "campaign": "campaign-03",
+          "campaign": "campaign-10",
           "amount": 5.0
         },
         {
-          "time": 1800302767.368792,
-          "kind": "donation",
-          "campaign": "campaign-03",
-          "amount": 5.0
-        },
-        {
-          "time": 1800302771.432832,
-          "kind": "donation",
-          "campaign": "campaign-03",
-          "amount": 5.0
-        },
-        {
-          "time": 1800302775.10969,
+          "time": 1800592311.017589,
           "kind": "click",
-          "campaign": "campaign-03",
+          "campaign": "campaign-10",
           "amount": null
         },
         {
-          "time": 1800302778.74202,
+          "time": 1800592316.203495,
           "kind": "donation",
-          "campaign": "campaign-03",
+          "campaign": "campaign-10",
           "amount": 5.0
         },
         {
-          "time": 1800302782.249455,
+          "time": 1800592321.671537,
           "kind": "donation",
-          "campaign": "campaign-03",
+          "campaign": "campaign-10",
           "amount": 5.0
         },
         {
-          "time": 1800302785.902663,
+          "time": 1800592327.723741,
           "kind": "donation",
-          "campaign": "campaign-03",
+          "campaign": "campaign-10",
           "amount": 5.0
         },
         {
-          "time": 1800302788.924638,
+          "time": 1800592333.646405,
           "kind": "donation",
-          "campaign": "campaign-03",
+          "campaign": "campaign-10",
           "amount": 5.0
         },
         {
-          "time": 1800302793.397408,
+          "time": 1800592338.886999,
           "kind": "donation",
-          "campaign": "campaign-03",
+          "campaign": "campaign-10",
           "amount": 5.0
         },
         {
-          "time": 1800302796.587676,
+          "time": 1800592345.865158,
           "kind": "donation",
-          "campaign": "campaign-03",
+          "campaign": "campaign-10",
           "amount": 5.0
         },
         {
-          "time": 1800302799.994645,
-          "kind": "donation",
-          "campaign": "campaign-03",
-          "amount": 5.0
-        },
-        {
-          "time": 1800302803.143545,
-          "kind": "donation",
-          "campaign": "campaign-03",
-          "amount": 5.0
-        },
-        {
-          "time": 1800302806.914378,
-          "kind": "donation",
-          "campaign": "campaign-03",
-          "amount": 5.0
-        },
-        {
-          "time": 1800302810.618647,
+          "time": 1800592352.511413,
           "kind": "click",
-          "campaign": "campaign-03",
+          "campaign": "campaign-10",
           "amount": null
+        },
+        {
+          "time": 1800592358.080856,
+          "kind": "donation",
+          "campaign": "campaign-10",
+          "amount": 5.0
+        },
+        {
+          "time": 1800592364.277016,
+          "kind": "donation",
+          "campaign": "campaign-10",
+          "amount": 5.0
+        },
+        {
+          "time": 1800592370.291235,
+          "kind": "donation",
+          "campaign": "campaign-10",
+          "amount": 5.0
+        },
+        {
+          "time": 1800592376.113243,
+          "kind": "click",
+          "campaign": "campaign-10",
+          "amount": null
+        },
+        {
+          "time": 1800592382.269165,
+          "kind": "donation",
+          "campaign": "campaign-03",
+          "amount": 5.0
+        },
+        {
+          "time": 1800592389.359615,
+          "kind": "donation",
+          "campaign": "campaign-03",
+          "amount": 5.0
+        },
+        {
+          "time": 1800592395.296848,
+          "kind": "donation",
+          "campaign": "campaign-03",
+          "amount": 5.0
         }
       ],
       "features": {
-        "events_per_minute": 16.631608956324072,
-        "median_gap_seconds": 3.642768979072571,
-        "gap_cv": 0.09908290322887453,
-        "repeated_amount_share": 0.9230769230769231,
-        "campaign_count": 1.0,
+        "events_per_minute": 9.88531844654037,
+        "median_gap_seconds": 6.033211588859558,
+        "gap_cv": 0.09122781020711643,
+        "repeated_amount_share": 0.9285714285714286,
+        "campaign_count": 2.0,
         "ua_automation": 1.0,
         "ua_unknown": 0.0
       }
     },
     {
       "type": "script",
-      "user_agent": "python-requests/2.32.3",
+      "user_agent": "Go-http-client/2.0",
       "events": [
         {
-          "time": 1800055464.843973,
-          "kind": "click",
-          "campaign": "campaign-09",
-          "amount": null
-        },
-        {
-          "time": 1800055466.116165,
-          "kind": "click",
-          "campaign": "campaign-05",
-          "amount": null
-        },
-        {
-          "time": 1800055467.455189,
-          "kind": "click",
-          "campaign": "campaign-08",
-          "amount": null
-        },
-        {
-          "time": 1800055468.751014,
-          "kind": "click",
-          "campaign": "campaign-07",
-          "amount": null
-        },
-        {
-          "time": 1800055470.024585,
-          "kind": "click",
-          "campaign": "campaign-10",
-          "amount": null
-        },
-        {
-          "time": 1800055471.300884,
-          "kind": "click",
-          "campaign": "campaign-05",
-          "amount": null
-        },
-        {
-          "time": 1800055472.568995,
+          "time": 1800297737.577038,
           "kind": "click",
           "campaign": "campaign-02",
           "amount": null
         },
         {
-          "time": 1800055473.888468,
-          "kind": "click",
-          "campaign": "campaign-11",
-          "amount": null
-        },
-        {
-          "time": 1800055475.148854,
-          "kind": "click",
-          "campaign": "campaign-05",
-          "amount": null
-        },
-        {
-          "time": 1800055476.432495,
+          "time": 1800297738.690811,
           "kind": "click",
           "campaign": "campaign-01",
           "amount": null
         },
         {
-          "time": 1800055477.751259,
-          "kind": "click",
-          "campaign": "campaign-08",
-          "amount": null
-        },
-        {
-          "time": 1800055479.018435,
-          "kind": "click",
-          "campaign": "campaign-01",
-          "amount": null
-        },
-        {
-          "time": 1800055480.280307,
-          "kind": "click",
-          "campaign": "campaign-02",
-          "amount": null
-        },
-        {
-          "time": 1800055481.578219,
-          "kind": "click",
-          "campaign": "campaign-05",
-          "amount": null
-        },
-        {
-          "time": 1800055482.896432,
-          "kind": "click",
-          "campaign": "campaign-07",
-          "amount": null
-        },
-        {
-          "time": 1800055484.162744,
-          "kind": "click",
-          "campaign": "campaign-02",
-          "amount": null
-        },
-        {
-          "time": 1800055485.440461,
-          "kind": "click",
-          "campaign": "campaign-06",
-          "amount": null
-        },
-        {
-          "time": 1800055486.744196,
-          "kind": "click",
-          "campaign": "campaign-10",
-          "amount": null
-        },
-        {
-          "time": 1800055488.033735,
-          "kind": "click",
-          "campaign": "campaign-07",
-          "amount": null
-        },
-        {
-          "time": 1800055489.319246,
-          "kind": "click",
-          "campaign": "campaign-12",
-          "amount": null
-        },
-        {
-          "time": 1800055490.59639,
-          "kind": "click",
-          "campaign": "campaign-07",
-          "amount": null
-        },
-        {
-          "time": 1800055491.896432,
-          "kind": "click",
-          "campaign": "campaign-03",
-          "amount": null
-        },
-        {
-          "time": 1800055493.141316,
-          "kind": "click",
-          "campaign": "campaign-02",
-          "amount": null
-        },
-        {
-          "time": 1800055494.493185,
-          "kind": "click",
-          "campaign": "campaign-12",
-          "amount": null
-        },
-        {
-          "time": 1800055495.761257,
-          "kind": "click",
-          "campaign": "campaign-11",
-          "amount": null
-        },
-        {
-          "time": 1800055497.075919,
-          "kind": "click",
-          "campaign": "campaign-11",
-          "amount": null
-        },
-        {
-          "time": 1800055498.344782,
-          "kind": "click",
-          "campaign": "campaign-05",
-          "amount": null
-        },
-        {
-          "time": 1800055499.650245,
-          "kind": "click",
-          "campaign": "campaign-01",
-          "amount": null
-        },
-        {
-          "time": 1800055500.920073,
-          "kind": "click",
-          "campaign": "campaign-11",
-          "amount": null
-        },
-        {
-          "time": 1800055502.240639,
-          "kind": "click",
-          "campaign": "campaign-07",
-          "amount": null
-        },
-        {
-          "time": 1800055503.557439,
+          "time": 1800297739.747741,
           "kind": "click",
           "campaign": "campaign-04",
           "amount": null
         },
         {
-          "time": 1800055504.837214,
+          "time": 1800297740.801831,
           "kind": "click",
-          "campaign": "campaign-12",
+          "campaign": "campaign-04",
           "amount": null
         },
         {
-          "time": 1800055506.141472,
+          "time": 1800297741.891888,
           "kind": "click",
-          "campaign": "campaign-08",
+          "campaign": "campaign-11",
           "amount": null
         },
         {
-          "time": 1800055507.414303,
-          "kind": "click",
-          "campaign": "campaign-03",
-          "amount": null
-        },
-        {
-          "time": 1800055508.720922,
-          "kind": "click",
-          "campaign": "campaign-10",
-          "amount": null
-        },
-        {
-          "time": 1800055510.033267,
+          "time": 1800297742.964807,
           "kind": "click",
           "campaign": "campaign-06",
           "amount": null
         },
         {
-          "time": 1800055511.296145,
+          "time": 1800297744.072449,
           "kind": "click",
           "campaign": "campaign-01",
           "amount": null
         },
         {
-          "time": 1800055512.549002,
-          "kind": "click",
-          "campaign": "campaign-10",
-          "amount": null
-        },
-        {
-          "time": 1800055513.853376,
-          "kind": "click",
-          "campaign": "campaign-11",
-          "amount": null
-        },
-        {
-          "time": 1800055515.110005,
-          "kind": "click",
-          "campaign": "campaign-05",
-          "amount": null
-        },
-        {
-          "time": 1800055516.368951,
-          "kind": "click",
-          "campaign": "campaign-11",
-          "amount": null
-        },
-        {
-          "time": 1800055517.639091,
-          "kind": "click",
-          "campaign": "campaign-06",
-          "amount": null
-        },
-        {
-          "time": 1800055518.912988,
-          "kind": "click",
-          "campaign": "campaign-09",
-          "amount": null
-        },
-        {
-          "time": 1800055520.214568,
-          "kind": "click",
-          "campaign": "campaign-11",
-          "amount": null
-        },
-        {
-          "time": 1800055521.530185,
+          "time": 1800297745.165821,
           "kind": "click",
           "campaign": "campaign-07",
           "amount": null
         },
         {
-          "time": 1800055522.831754,
+          "time": 1800297746.250637,
+          "kind": "click",
+          "campaign": "campaign-05",
+          "amount": null
+        },
+        {
+          "time": 1800297747.376155,
+          "kind": "click",
+          "campaign": "campaign-02",
+          "amount": null
+        },
+        {
+          "time": 1800297748.495185,
+          "kind": "click",
+          "campaign": "campaign-03",
+          "amount": null
+        },
+        {
+          "time": 1800297749.542512,
+          "kind": "click",
+          "campaign": "campaign-02",
+          "amount": null
+        },
+        {
+          "time": 1800297750.644244,
+          "kind": "click",
+          "campaign": "campaign-08",
+          "amount": null
+        },
+        {
+          "time": 1800297751.755556,
+          "kind": "click",
+          "campaign": "campaign-09",
+          "amount": null
+        },
+        {
+          "time": 1800297752.829864,
+          "kind": "click",
+          "campaign": "campaign-07",
+          "amount": null
+        },
+        {
+          "time": 1800297753.907521,
+          "kind": "click",
+          "campaign": "campaign-09",
+          "amount": null
+        },
+        {
+          "time": 1800297754.989087,
           "kind": "click",
           "campaign": "campaign-12",
           "amount": null
         },
         {
-          "time": 1800055524.116856,
+          "time": 1800297756.070164,
           "kind": "click",
           "campaign": "campaign-09",
+          "amount": null
+        },
+        {
+          "time": 1800297757.199919,
+          "kind": "click",
+          "campaign": "campaign-05",
+          "amount": null
+        },
+        {
+          "time": 1800297758.310773,
+          "kind": "click",
+          "campaign": "campaign-03",
+          "amount": null
+        },
+        {
+          "time": 1800297759.376225,
+          "kind": "click",
+          "campaign": "campaign-07",
+          "amount": null
+        },
+        {
+          "time": 1800297760.453742,
+          "kind": "click",
+          "campaign": "campaign-11",
+          "amount": null
+        },
+        {
+          "time": 1800297761.548909,
+          "kind": "click",
+          "campaign": "campaign-01",
+          "amount": null
+        },
+        {
+          "time": 1800297762.660377,
+          "kind": "click",
+          "campaign": "campaign-12",
+          "amount": null
+        },
+        {
+          "time": 1800297763.734884,
+          "kind": "click",
+          "campaign": "campaign-11",
+          "amount": null
+        },
+        {
+          "time": 1800297764.814154,
+          "kind": "click",
+          "campaign": "campaign-10",
+          "amount": null
+        },
+        {
+          "time": 1800297765.90108,
+          "kind": "click",
+          "campaign": "campaign-12",
+          "amount": null
+        },
+        {
+          "time": 1800297766.964409,
+          "kind": "click",
+          "campaign": "campaign-11",
+          "amount": null
+        },
+        {
+          "time": 1800297768.074682,
+          "kind": "click",
+          "campaign": "campaign-07",
+          "amount": null
+        },
+        {
+          "time": 1800297769.176998,
+          "kind": "click",
+          "campaign": "campaign-07",
+          "amount": null
+        },
+        {
+          "time": 1800297770.271182,
+          "kind": "click",
+          "campaign": "campaign-02",
+          "amount": null
+        },
+        {
+          "time": 1800297771.36556,
+          "kind": "click",
+          "campaign": "campaign-08",
+          "amount": null
+        },
+        {
+          "time": 1800297772.460145,
+          "kind": "click",
+          "campaign": "campaign-12",
+          "amount": null
+        },
+        {
+          "time": 1800297773.54773,
+          "kind": "click",
+          "campaign": "campaign-02",
+          "amount": null
+        },
+        {
+          "time": 1800297774.650455,
+          "kind": "click",
+          "campaign": "campaign-08",
+          "amount": null
+        },
+        {
+          "time": 1800297775.705512,
+          "kind": "click",
+          "campaign": "campaign-05",
+          "amount": null
+        },
+        {
+          "time": 1800297776.790504,
+          "kind": "click",
+          "campaign": "campaign-08",
+          "amount": null
+        },
+        {
+          "time": 1800297777.902849,
+          "kind": "click",
+          "campaign": "campaign-02",
+          "amount": null
+        },
+        {
+          "time": 1800297778.998608,
+          "kind": "click",
+          "campaign": "campaign-07",
+          "amount": null
+        },
+        {
+          "time": 1800297780.101221,
+          "kind": "click",
+          "campaign": "campaign-07",
+          "amount": null
+        },
+        {
+          "time": 1800297781.16007,
+          "kind": "click",
+          "campaign": "campaign-04",
+          "amount": null
+        },
+        {
+          "time": 1800297782.245069,
+          "kind": "click",
+          "campaign": "campaign-12",
           "amount": null
         }
       ],
       "features": {
-        "events_per_minute": 46.56429470061825,
-        "median_gap_seconds": 1.2843716144561768,
-        "gap_cv": 0.0186769232807497,
+        "events_per_minute": 55.07294470295672,
+        "median_gap_seconds": 1.0900568962097168,
+        "gap_cv": 0.01852627150616815,
         "repeated_amount_share": 0.0,
         "campaign_count": 12.0,
         "ua_automation": 1.0,
@@ -1347,88 +1293,82 @@
     },
     {
       "type": "short fast script",
-      "user_agent": "curl/8.11.0",
+      "user_agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1",
       "events": [
         {
-          "time": 1800555615.560009,
-          "kind": "click",
-          "campaign": "campaign-12",
-          "amount": null
-        },
-        {
-          "time": 1800555615.880148,
-          "kind": "click",
-          "campaign": "campaign-12",
-          "amount": null
-        },
-        {
-          "time": 1800555616.192729,
-          "kind": "click",
-          "campaign": "campaign-04",
-          "amount": null
-        },
-        {
-          "time": 1800555616.526008,
-          "kind": "click",
-          "campaign": "campaign-06",
-          "amount": null
-        },
-        {
-          "time": 1800555616.869883,
-          "kind": "click",
-          "campaign": "campaign-12",
-          "amount": null
-        },
-        {
-          "time": 1800555617.203934,
+          "time": 1800486168.042922,
           "kind": "click",
           "campaign": "campaign-09",
           "amount": null
         },
         {
-          "time": 1800555617.535846,
+          "time": 1800486168.070023,
           "kind": "click",
-          "campaign": "campaign-01",
+          "campaign": "campaign-10",
           "amount": null
         },
         {
-          "time": 1800555617.853781,
+          "time": 1800486168.093552,
           "kind": "click",
-          "campaign": "campaign-03",
+          "campaign": "campaign-10",
           "amount": null
         },
         {
-          "time": 1800555618.187481,
+          "time": 1800486168.209254,
           "kind": "click",
-          "campaign": "campaign-01",
+          "campaign": "campaign-04",
           "amount": null
         },
         {
-          "time": 1800555618.520799,
+          "time": 1800486168.233588,
+          "kind": "click",
+          "campaign": "campaign-06",
+          "amount": null
+        },
+        {
+          "time": 1800486168.270483,
+          "kind": "click",
+          "campaign": "campaign-06",
+          "amount": null
+        },
+        {
+          "time": 1800486168.297442,
+          "kind": "click",
+          "campaign": "campaign-12",
+          "amount": null
+        },
+        {
+          "time": 1800486168.326572,
+          "kind": "click",
+          "campaign": "campaign-08",
+          "amount": null
+        },
+        {
+          "time": 1800486168.346652,
           "kind": "click",
           "campaign": "campaign-11",
           "amount": null
         },
         {
-          "time": 1800555618.847142,
+          "time": 1800486168.384655,
           "kind": "click",
           "campaign": "campaign-02",
           "amount": null
         },
         {
-          "time": 1800555619.190445,
+          "time": 1800486168.420616,
           "kind": "click",
-          "campaign": "campaign-07",
+          "campaign": "campaign-06",
           "amount": null
         }
       ],
       "features": {
         "events_per_minute": 60.0,
-        "median_gap_seconds": 0.3332788944244385,
-        "gap_cv": 0.028665808943098645,
+        "median_gap_seconds": 0.028115510940551758,
+        "gap_cv": 0.7044480118164639,
         "repeated_amount_share": 0.0,
-        "campaign_count": 9.0,
-        "ua_automation": 1.0,
+        "campaign_count": 8.0,
+        "ua_automation": 0.0,
         "ua_unknown": 0.0
       }
     }

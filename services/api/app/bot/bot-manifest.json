@@ -1,8 +1,8 @@
 {
-  "version": "1.1.0",
-  "file": "bot-logreg-1.1.0.model.json",
-  "sha256": "e7772f217ddce91993ff42bcda1530d0e168aa0e681b051ed4c807f4df6f8123",
-  "threshold": 0.4900085011700647,
+  "version": "1.2.0",
+  "file": "bot-logreg-1.2.0.model.json",
+  "sha256": "4702ad9c354690be9c450aa40b7ea245f7f4b5dd3ac50ea6a95f4838b08b6522",
+  "threshold": 0.39230314076593636,
   "features": {
     "events_per_minute": "60 * (n - 1) / max(duration, 1 s), but at most 60, where n is the number of events and duration is the time from the first to the last event. 0 when n < 2.",
     "median_gap_seconds": "The median of the times between two events that follow each other. 1800 s (the session timeout) when n < 2.",
@@ -35,28 +35,34 @@
     "model": {
       "n": 1200,
       "bots": 225,
-      "precision": 0.964,
-      "precision_low": 0.937,
-      "precision_high": 0.986,
-      "recall": 0.947,
-      "recall_low": 0.916,
-      "recall_high": 0.977,
-      "fpr": 0.008,
-      "fpr_low": 0.003,
-      "fpr_high": 0.014
+      "precision": 0.942,
+      "precision_low": 0.91,
+      "precision_high": 0.971,
+      "recall": 0.938,
+      "recall_low": 0.902,
+      "recall_high": 0.968,
+      "fpr": 0.013,
+      "fpr_low": 0.006,
+      "fpr_high": 0.021
     },
     "rule baseline": {
       "n": 1200,
       "bots": 225,
-      "precision": 0.74,
-      "precision_low": 0.681,
-      "precision_high": 0.8,
-      "recall": 0.684,
-      "recall_low": 0.619,
-      "recall_high": 0.742,
-      "fpr": 0.055,
-      "fpr_low": 0.042,
-      "fpr_high": 0.071
+      "precision": 0.731,
+      "precision_low": 0.672,
+      "precision_high": 0.791,
+      "recall": 0.676,
+      "recall_low": 0.614,
+      "recall_high": 0.735,
+      "fpr": 0.057,
+      "fpr_low": 0.043,
+      "fpr_high": 0.072
     }
+  },
+  "fpr_check": {
+    "seed": 4127,
+    "human_sessions": 24253,
+    "false_flags": 211,
+    "fpr": 0.0087
   }
 }

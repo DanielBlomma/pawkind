@@ -37,6 +37,24 @@ def test_a_fast_script_is_flagged_at_each_length(n: int, gap: float, agent: str)
     assert flag(MODEL, features), f"score {score(MODEL, features):.3g} with {n} clicks"
 
 
+@pytest.mark.parametrize("n", [12, 30])
+@pytest.mark.parametrize("slow", [1, 7])
+@pytest.mark.parametrize("extra", [0.09, 0.15])
+@pytest.mark.parametrize("agent", ["curl/8.11.0", "python-requests/2.32.3"])
+def test_a_fast_script_with_an_irregular_rhythm_is_flagged(
+    n: int, slow: int, extra: float, agent: str
+) -> None:
+    """The answers come after 12 ms, but one request is slow. The script visits 4 campaigns."""
+    events = [
+        {"time": i * 0.012 + (extra if i >= slow else 0), "kind": "click",
+         "campaign": f"c{i % 4}", "amount": None}
+        for i in range(n)
+    ]  # fmt: skip
+    features = session_features(events, agent)
+    assert features["gap_cv"] > 1, "The rhythm of the test must be irregular"
+    assert flag(MODEL, features), f"score {score(MODEL, features):.3g}"
+
+
 @pytest.mark.parametrize("gap", [0.0, 0.05, 0.3, 0.9])
 @pytest.mark.parametrize("donates", [False, True])
 @pytest.mark.parametrize("agent", BROWSERS)

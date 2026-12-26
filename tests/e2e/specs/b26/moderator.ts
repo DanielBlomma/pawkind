@@ -3,9 +3,8 @@ import { expect, type Page } from "@playwright/test";
 import { makeMember } from "../b19/accounts";
 import { openLogin, texts, type Loc } from "../b19/login";
 
-/** Logs in with a new moderator account on the login page, and waits for the review queue (B-26). */
-export async function logInModerator(page: Page, locale: Loc = "en") {
-  const account = makeMember(null);
+/** Logs in with a moderator (default: a new account) on the login page, and waits for the review queue (B-26). */
+export async function logInModerator(page: Page, locale: Loc = "en", account = makeMember(null)) {
   const form = await openLogin(page, locale);
   await form.email.fill(account.email);
   await form.password.fill(account.password);

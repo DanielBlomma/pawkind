@@ -7,6 +7,9 @@ No real visitor and no real traffic is in the log. Each session type in TYPES gi
 - gap: each session draws a base gap from uniform(gap[0], gap[1]) seconds. Each gap is
   base * exp(gap[2] * z), with z from a normal distribution. A small gap[2] gives a
   regular rhythm. A large gap[2] gives the irregular rhythm of a human.
+- delay: True for a program at full speed. It sends each request after the answer to the
+  previous one, so server_delay adds the answer time to each gap. One half of these sessions
+  has no wait of its own (a base gap of 0).
 - kinds: the probability of a click, a share and a donation for each event.
 - switch: the probability that the generator selects a campaign from the full list for the
   next event. The selected campaign can equal the previous campaign. Humans go more to the
@@ -41,9 +44,11 @@ TYPES = {
     "script": {"bot": 1, "share": 0.04, "events": (20, 30), "gap": (0.5, 2, 0.02),
         "kinds": (1.0, 0.0, 0.0), "switch": 1.0, "amounts": "fixed", "agents": TOOLS},
     "short fast script": {"bot": 1, "share": 0.02, "events": (4, 6), "gap": (0, 0.5, 0.02),
-        "kinds": (1.0, 0.0, 0.0), "switch": 1.0, "amounts": "fixed", "agents": TOOLS + BROWSERS},
+        "delay": True, "kinds": (1.0, 0.0, 0.0), "switch": 1.0, "amounts": "fixed",
+        "agents": TOOLS + BROWSERS},
     "long fast script": {"bot": 1, "share": 0.02, "events": (20, 40), "gap": (0, 0.5, 0.02),
-        "kinds": (1.0, 0.0, 0.0), "switch": 1.0, "amounts": "fixed", "agents": TOOLS + BROWSERS},
+        "delay": True, "kinds": (1.0, 0.0, 0.0), "switch": 1.0, "amounts": "fixed",
+        "agents": TOOLS + BROWSERS},
     "donation tester": {"bot": 1, "share": 0.03, "events": (5, 10), "gap": (2, 6, 0.1),
         "kinds": (0.2, 0.0, 0.8), "switch": 0.1, "amounts": "fixed",
         "agents": [BROWSERS[0].replace("Chrome/", "HeadlessChrome/")]},
@@ -52,7 +57,21 @@ TYPES = {
     "careful bot": {"bot": 1, "share": 0.03, "events": (3, 6), "gap": (6, 20, 0.6),
         "kinds": (0.6, 0.2, 0.2), "switch": 0.6, "amounts": "fixed", "agents": BROWSERS},
 }  # fmt: skip
+# The answer time of POST /events in seconds: the range of the median and of the sigma of
+# log(gap) of a session. Measured on a local API; section 1 of notebook 05 gives the source.
+DELAY_MEDIAN = (0.005, 0.05)
+DELAY_SIGMA = (0.03, 0.64)
+# The extra time of one slow request, for example a new connection or a cold start. Assumed.
+SLOW_REQUEST = (0, 1)
 START = 1_800_000_000.0  # A UNIX time in 2027. Sessions start in the 7 days after it.
+
+
+def server_delay(n: int, rng: np.random.Generator) -> np.ndarray:
+    """The answer times of n requests in sequence. One half of the sessions has a slow request."""
+    delay = rng.uniform(*DELAY_MEDIAN) * np.exp(rng.uniform(*DELAY_SIGMA) * rng.standard_normal(n))
+    if rng.random() < 0.5:
+        delay[rng.integers(n)] += rng.uniform(*SLOW_REQUEST)
+    return delay
 
 
 def session_events(kind: dict, rng: np.random.Generator) -> pd.DataFrame:
@@ -60,6 +79,8 @@ def session_events(kind: dict, rng: np.random.Generator) -> pd.DataFrame:
     n = min(kind["events"][0] + rng.poisson(kind["events"][1]), 120)
     low, high, sigma = kind["gap"]
     gaps = rng.uniform(low, high) * np.exp(sigma * rng.standard_normal(n - 1))
+    if kind.get("delay"):
+        gaps = gaps * rng.integers(0, 2) + server_delay(n - 1, rng)
     weights = POPULARITY if kind["bot"] == 0 else None
     campaigns = [rng.choice(CAMPAIGNS, p=weights)]
     for _ in range(n - 1):
