@@ -46,7 +46,7 @@ def test_an_english_about_text_gets_a_malay_translation(engine: Engine, shelter:
         None,
         {"about": ABOUT_MS},
     )
-    assert record["prompt_version"] == "shelter-translation-v1"
+    assert record["prompt_version"] == "shelter-translation-v2"
     assert about_of(engine, shelter) == (ABOUT_EN, "en", ABOUT_MS)
     request, judge = stub.requests
     assert json.loads(request.user) == {"about": ABOUT_EN}

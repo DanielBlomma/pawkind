@@ -18,8 +18,9 @@ from sqlalchemy import Connection, update
 
 from workflows.model import Data, Job, Node, Workflow
 from workflows.shelter_texts import prompt
-from workflows.shelter_texts.check import checked
+from workflows.shelter_texts.check import checked, fact_texts
 from workflows.tools import Toolbox
+from workflows.translations.first_words import first_words
 from workflows.translations.workflow import judged
 
 SHELTERS = Shelter.metadata.tables["shelters"]
@@ -45,10 +46,11 @@ def translate(job: Job, tools: Toolbox) -> Data:
     parts, error = outcome(source, reply, target)
     tokens = reply["tokens"]
     if parts is not None:
-        judge = prompt.judge_request(locale, target, source, parts)
+        words = first_words(fact_texts(source, parts))
+        judge = prompt.judge_request(locale, target, source, parts, words)
         verdict = tools.call("translation_model", asdict(judge))
         tokens += verdict["tokens"]
-        error = judged(verdict)
+        error = judged(verdict, words)
     record = {
         "parts": None if error is not None else parts,
         "error": error,

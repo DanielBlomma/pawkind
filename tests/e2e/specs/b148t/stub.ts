@@ -28,6 +28,12 @@ const jobs = (shelter: string, parts: object) =>
     { shelter, parts: JSON.stringify(parts) },
   );
 
+/** Waits until the one job of this save is done, with each error or none. */
+export const expectDone = (shelter: string, parts: object) =>
+  expect
+    .poll(() => jobs(shelter, parts).map(([state]) => state), { timeout: 20_000, message: "the job is done" })
+    .toEqual(["succeeded"]);
+
 /** Waits until the one job of this save has this state and this error. */
 export const expectJob = (shelter: string, parts: object, state: string, error: string | null) =>
   expect.poll(() => jobs(shelter, parts), { timeout: 20_000, message: "the translation job" }).toEqual([[state, error]]);
