@@ -1,8 +1,8 @@
 import { expect, type APIRequestContext, type Page } from "@playwright/test";
 
 import { expectWidth } from "../../b190t/bar";
-import { expectInside } from "../../b190t/inside";
 import type { themedViews } from "../../b190t/shelter";
+import { expectAround } from "../around";
 import { barOf, openDiscover, selectShelter } from "../card";
 import { colours } from "../colours";
 
@@ -22,6 +22,6 @@ export async function expectCases(page: Page, request: APIRequestContext, view: 
     expect(campaign.raised / campaign.target, id).toBe(after);
     const bar = await barOf(page, view.locale, campaign);
     expectWidth(bar, after, colours[view.theme]);
-    expectInside(bar, colours[view.theme]);
+    expectAround(bar, colours[view.theme]);
   }
 }

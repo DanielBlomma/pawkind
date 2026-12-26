@@ -2,10 +2,11 @@ import { expect } from "@playwright/test";
 
 import { seed } from "../b75map/map";
 import { expectWidth } from "../b190t/bar";
-import { expectInside } from "../b190t/inside";
+import type { Drawn } from "../b190t/picture";
 import { views } from "../b190t/shelter";
 import { test } from "../consoleErrors";
 import { proof } from "../proofSteps";
+import { expectAround } from "./around";
 import { barOf, openDiscover, selectShelter } from "./card";
 import { colours } from "./colours";
 import { expectContrast } from "./ends";
@@ -18,20 +19,19 @@ const shelters = [...seed.map(({ id }) => id).filter((id) => id !== "paws-haven-
 for (const { locale, width } of views) {
   test(`k1 /${locale} at ${width}: each bar of each shelter has a clear fill with the width of the percent`, async ({ page, request }) => {
     await openDiscover(page, { locale, width, theme });
-    const partly: string[] = [];
+    const bars: { id: string; ratio: number; bar: Drawn }[] = [];
     for (const id of shelters) {
       for (const campaign of await selectShelter(page, request, id)) {
-        const ratio = campaign.raised / campaign.target;
-        const bar = await barOf(page, locale, campaign);
-        if (ratio > 0 && ratio < 1) {
-          partly.push(campaign.id);
-          expectContrast(bar, campaign.id);
-        }
-        expectWidth(bar, ratio, colours[theme]);
-        expectInside(bar, colours[theme]);
+        bars.push({ id: campaign.id, ratio: campaign.raised / campaign.target, bar: await barOf(page, locale, campaign) });
       }
     }
-    expect(partly).toEqual(expect.arrayContaining(["milo-vaccines", "max-sterilisation"]));
+    const partly = bars.filter(({ ratio }) => ratio > 0 && ratio < 1);
+    expect(partly.map(({ id }) => id)).toEqual(expect.arrayContaining(["milo-vaccines", "max-sterilisation"]));
+    for (const { id, bar } of partly) expectContrast(bar, id);
+    for (const { ratio, bar } of bars) {
+      expectWidth(bar, ratio, colours[theme]);
+      expectAround(bar, colours[theme]);
+    }
     if (locale === "en") await proof(page, `k1-${width}`, page.locator("#map .map-card"));
   });
 }

@@ -1,9 +1,9 @@
 import { seed } from "../b75map/map";
 import { expectWidth } from "../b190t/bar";
-import { expectInside } from "../b190t/inside";
 import { views } from "../b190t/shelter";
 import { test } from "../consoleErrors";
 import { proof } from "../proofSteps";
+import { expectAround } from "./around";
 import { barOf, openDiscover, selectShelter } from "./card";
 import { colours } from "./colours";
 
@@ -17,7 +17,7 @@ for (const { locale, width } of views) {
       for (const campaign of await selectShelter(page, request, id)) {
         const bar = await barOf(page, locale, campaign);
         expectWidth(bar, campaign.raised / campaign.target, colours.default);
-        expectInside(bar, colours.default);
+        expectAround(bar, colours.default);
       }
     }
     if (locale === "en") await proof(page, `k3-${width}`, page.locator("#map .map-card"));

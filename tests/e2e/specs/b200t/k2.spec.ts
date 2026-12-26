@@ -2,11 +2,11 @@ import { expect } from "@playwright/test";
 
 import { contrastRatio, minimumRatio } from "../../../../packages/design-system/src/index";
 import { expectWidth } from "../b190t/bar";
-import { expectInside } from "../b190t/inside";
 import { each } from "../b190t/picture";
 import { views } from "../b190t/shelter";
 import { test } from "../consoleErrors";
 import { proof } from "../proofSteps";
+import { expectAround } from "./around";
 import { barOf, openDiscover, selectShelter } from "./card";
 import { colours } from "./colours";
 import { ends } from "./ends";
@@ -28,7 +28,7 @@ for (const { locale, width } of views) {
     }
     expect(ends(bar)).toEqual({ start: track, end: track });
     expectWidth(bar, 0, colours[theme]);
-    expectInside(bar, colours[theme]);
+    expectAround(bar, colours[theme]);
     if (locale === "en") await proof(page, `k2-${width}`, page.locator("#map .map-entry").filter({ hasText: putih.name.en }));
   });
 }
