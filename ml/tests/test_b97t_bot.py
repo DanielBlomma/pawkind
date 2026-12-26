@@ -31,6 +31,22 @@ def test_a_fast_tool_script_on_many_campaigns_is_flagged(
     assert flag(MODEL, features), f"score {score(MODEL, features):.3g}"
 
 
+@pytest.mark.parametrize("campaigns", [4, 8])
+@pytest.mark.parametrize("n", [12, 30])
+@pytest.mark.parametrize("first_gap", [0.1, 0.3])
+def test_a_fast_tool_script_with_one_slow_request_is_flagged(
+    campaigns: int, n: int, first_gap: float
+) -> None:
+    """The first request is slow and the others come each 10 ms, thus the rhythm is irregular."""
+    times = [0.0, *(first_gap + 0.01 * i for i in range(n - 1))]
+    events = [
+        {"time": time, "kind": "click", "campaign": f"c{i % campaigns}", "amount": None}
+        for i, time in enumerate(times)
+    ]
+    features = session_features(events, "curl/8.11.0")
+    assert flag(MODEL, features), f"score {score(MODEL, features):.3g}"
+
+
 def flagged(features: dict[str, float]) -> bool:
     """The flag from the numbers of the model file, without score() and flag()."""
     parts = zip(MODEL["features"], MODEL["mean"], MODEL["scale"], MODEL["coef"], strict=True)
