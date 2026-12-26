@@ -27,14 +27,16 @@ Event = dict[str, Any]
 Model = dict[str, Any]
 
 SESSION_TIMEOUT_SECONDS = 1800.0
+MAX_EVENTS_PER_MINUTE = 60.0
 AUTOMATION_TOKENS = (
     "bot", "crawl", "spider", "headless", "python-requests", "curl", "wget",
     "go-http-client", "okhttp", "selenium", "playwright", "puppeteer", "phantomjs",
 )  # fmt: skip
 
 FEATURES = {
-    "events_per_minute": "60 * (n - 1) / max(duration, 1 s), where n is the number of events "
-    "and duration is the time from the first to the last event. 0 when n < 2.",
+    "events_per_minute": "60 * (n - 1) / max(duration, 1 s), but at most "
+    f"{MAX_EVENTS_PER_MINUTE:.0f}, where n is the number of events and duration is the time from "
+    "the first to the last event. 0 when n < 2.",
     "median_gap_seconds": "The median of the times between two events that follow each other. "
     f"{SESSION_TIMEOUT_SECONDS:.0f} s (the session timeout) when n < 2.",
     "gap_cv": "Regularity: the population standard deviation of the gaps divided by their mean. "
@@ -66,9 +68,10 @@ def gap_features(times: Sequence[float]) -> dict[str, float]:
         return {"events_per_minute": 0.0, "median_gap_seconds": SESSION_TIMEOUT_SECONDS,
                 "gap_cv": 1.0}  # fmt: skip
     mean = statistics.fmean(gaps)
+    rate = 60.0 * len(gaps) / max(times[-1] - times[0], 1.0)
     cv = 1.0 if len(gaps) < 2 else (statistics.pstdev(gaps) / mean if mean > 0 else 0.0)
     return {
-        "events_per_minute": 60.0 * len(gaps) / max(times[-1] - times[0], 1.0),
+        "events_per_minute": min(rate, MAX_EVENTS_PER_MINUTE),
         "median_gap_seconds": float(statistics.median(gaps)),
         "gap_cv": cv,
     }

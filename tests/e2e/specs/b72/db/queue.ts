@@ -4,10 +4,10 @@ import { texts, type Loc } from "../../b19/login";
 import { axeInEachTheme } from "../../b62/axe";
 import { IP, SCRIPT_UA, label } from "./bot";
 
-/** The reason of a bot of bot(): a script user agent and 8 campaigns are the largest parts of its score. */
-const reasons = {
-  en: "Flagged because of: a user agent signal; many campaigns (8).",
-  ms: "Ditanda kerana: isyarat ejen pengguna; banyak kempen (8).",
+/** The reason in the language of the page. test_bot_queue.py of the API checks the exact reason with fixed times. */
+export const reasons = {
+  en: /^Flagged because of: .+\.$/,
+  ms: /^Ditanda kerana: .+\.$/,
 };
 
 /** The group of flagged sessions on the queue page in the locale. */

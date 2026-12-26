@@ -24,3 +24,14 @@ export function makeMember(shelter: string | null): Account {
   execFileSync("uv", ["run", "python", "-c", make], { cwd: api, input, stdio: ["pipe", "pipe", "pipe"] });
   return account;
 }
+
+const remove = `
+import os, sys
+from sqlalchemy import create_engine, text
+with create_engine(os.environ["DATABASE_URL"]).begin() as c:
+    c.execute(text("DELETE FROM moderators WHERE email = :email"), {"email": sys.argv[1]})
+`;
+
+/** Removes a moderator that a test made. The database also removes its login sessions. */
+export const removeModerator = ({ email }: Account) =>
+  execFileSync("uv", ["run", "python", "-c", remove, email], { cwd: api, stdio: "pipe" });
