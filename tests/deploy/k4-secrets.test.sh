@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # B-89: step 3 of tests/deploy/k4-secrets.sh must accept the exact local URL of tests/ci/db-backup-restore.sh and
 # reject the same password on another host, in the history and in the work tree. B-149: step 1 must fail when gitleaks
-# cannot read the git history. B-155: steps 2 and 3 must fail when git log cannot read the history. It uses a temporary
-# git repo and a stub docker (no gitleaks). Run from the repo root:
+# cannot read the git history. B-155: steps 2 and 3 must fail when git log cannot read the history. B-178: a shallow clone
+# must fail and give no pass for the history. It uses a temporary git repo and a stub docker (no gitleaks). Run from the
+# repo root:
 #   bash tests/deploy/k4-secrets.test.sh
 set -uo pipefail
 status=0
@@ -84,15 +85,14 @@ git_case "an unknown output with exit 0" "ERR /private/path" 0 "FAIL gitleaks di
 token=review-marker
 hist_ok=("ok   KAGGLE_API_TOKEN: 0 hits in the history" "ok   database URLs in the history$ok")
 KAGGLE_API_TOKEN=$token expect "a normal history with a token in the environment" 0 "${hist_ok[@]}"
-# B-155 T2: hist_case NAME TREE: run the check with stdout and stderr apart, and TMPDIR=$tmp (default: an empty folder).
-# The check must exit 1, print exactly the lines of want (TREE is the KAGGLE_API_TOKEN line of the tree), print nothing
-# on stderr, and leave the folder empty. Thus no pass line of the history, no git text and no token can be in the output.
-hist_case() {
+# B-155 T2: exact_case NAME LINE...: run the check with stdout and stderr apart, and TMPDIR=$tmp (default: an empty
+# folder). The check must exit 1, print exactly each LINE and then the lines of the work tree after the
+# KAGGLE_API_TOKEN line, print nothing on stderr, and leave the folder empty. Thus no other pass line, no git text and
+# no token can be in the output.
+exact_case() {
   local name=$1 got list want
-  want=("ok   $step1" "ok   gitleaks: no secret in the work tree"
-    "FAIL secrets in the history: git log cannot read the git history"
-    "FAIL database URLs in the history: git log cannot read the git history" "$2"
-    "skip OPENAI_API_KEY: not in the environment" "skip GEMINI_API_KEY: not in the environment"
+  shift
+  want=("$@" "skip OPENAI_API_KEY: not in the environment" "skip GEMINI_API_KEY: not in the environment"
     "ok   database URLs in the tree$ok" "ok   workflows: no secrets.*, no printenv, no set -x"
     "ok   deploy: GEMINI_API_KEY comes only from the secret gemini-api-key")
   rm -rf "$work/tmp" && mkdir "$work/tmp"
@@ -102,6 +102,12 @@ hist_case() {
     && list=$(ls -A "$work/tmp") && [ -z "$list" ]; then
     echo "ok   $name (exit $got)"
   else echo "FAIL $name: exit $got"; cat "$work/out" "$work/err"; status=1; fi
+}
+# hist_case NAME TREE: git log cannot read the history. TREE is the KAGGLE_API_TOKEN line of the tree.
+hist_case() {
+  exact_case "$1" "ok   $step1" "ok   gitleaks: no secret in the work tree" \
+    "FAIL secrets in the history: git log cannot read the git history" \
+    "FAIL database URLs in the history: git log cannot read the git history" "$2"
 }
 tree_ok="ok   KAGGLE_API_TOKEN: 0 hits in the tree"
 mkdir -p .git/refs/heads/private && echo "missing object" > .git/refs/heads/private/path
@@ -116,6 +122,14 @@ tmp=/nonexistent KAGGLE_API_TOKEN=$token hist_case "mktemp cannot make the histo
 rm -rf "$work/tmp" && mkdir "$work/tmp"
 KAGGLE_API_TOKEN=$token TMPDIR=$work/tmp expect "a normal history leaves no history file" 0 "${hist_ok[@]}"
 { list=$(ls -A "$work/tmp") && [ -z "$list" ]; } || { echo "FAIL a normal history: TMPDIR is not an empty folder"; status=1; }
+# B-178: the token is in an old commit. The full repo finds it, and a shallow clone cannot check the full history.
+echo "$token" > marker.txt && commit "the marker" && git rm -q marker.txt && commit "remove the marker"
+KAGGLE_API_TOKEN=$token expect "a full clone with the token in an old commit" 1 "FAIL KAGGLE_API_TOKEN: 2 hits in the history"
+git clone -q --depth 1 "file://$PWD" "$work/shallow" && cd "$work/shallow" || exit 1
+KAGGLE_API_TOKEN=$token exact_case "a shallow clone with the token in an old commit" \
+  "FAIL the git clone is shallow: the check cannot check the full git history" \
+  "ok   gitleaks: no secret in the work tree" "$tree_ok"
+cd "$work/repo" && git reset -q --hard "$base" || exit 1
 case_ "the exact local backup URL" 0 '+psycopg://pawkind:dbcheck@127.0.0.1:$port'
 case_ "the exact local backup URL with database source" 0 "+psycopg://pawkind:dbcheck@127.0.0.1:55432/source"
 case_ "the local backup URL with another port (DB_CHECK_PORT)" 0 "+psycopg://pawkind:dbcheck@127.0.0.1:6543/restored"
