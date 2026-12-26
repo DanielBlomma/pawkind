@@ -134,7 +134,7 @@
 .map-entry-bar > div {
   height: 100%;
   border-radius: 99px;
-  background: var(--pk-color-accent);
+  background: var(--map-fill);
 }
 
 .discover-map .map-entry-amount {
@@ -161,14 +161,16 @@
   gap: 1rem;
 }
 
-/* High contrast: white map shapes with black lines, and real black borders. A selected row has a 2 px border. */
+/* High contrast: white map shapes with black lines, and real black borders. A selected row has a 2 px border.
+   The bars have the bar colours of the campaign cards. */
 [data-theme="high-contrast"] .discover-map {
   --map-edge: var(--pk-color-border);
   --map-grid: #ccc;
   --map-neighbour: #e0e0e0;
   --map-land: #fff;
   --map-coast: var(--pk-color-border);
-  --map-track: var(--pk-color-border);
+  --map-track: var(--pk-color-bar-track);
+  --map-fill: var(--pk-color-bar-fill);
   box-shadow: none;
   border-bottom: 1px solid var(--pk-color-border);
   padding-bottom: 8.125rem;
