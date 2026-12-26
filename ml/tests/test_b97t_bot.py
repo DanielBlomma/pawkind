@@ -1,0 +1,61 @@
+"""B-97 (tester): the retrained bot model flags fast scripts on 4 and 8 campaigns, and the
+manifest has the metrics that the committed model file gives on the held-out sessions."""
+
+import json
+import math
+from pathlib import Path
+
+import pytest
+
+from bot_data import generate
+from bot_model import MAX_VALIDATION_FPR, SEED, SESSIONS, split
+from bot_predict import flag, load_model, score, session_features
+
+MODELS = Path(__file__).resolve().parents[2] / "ml/models"
+MANIFEST = json.loads((MODELS / "bot-manifest.json").read_text(encoding="utf-8"))
+MODEL = load_model(MODELS / MANIFEST["file"], MANIFEST["sha256"])
+
+
+@pytest.mark.parametrize("campaigns", [4, 8])
+@pytest.mark.parametrize("n", [12, 30])
+@pytest.mark.parametrize("gap", [0.0, 0.05, 0.2, 0.5])
+@pytest.mark.parametrize("agent", ["curl/8.11.0", "python-requests/2.32.3"])
+def test_a_fast_tool_script_on_many_campaigns_is_flagged(
+    campaigns: int, n: int, gap: float, agent: str
+) -> None:
+    events = [
+        {"time": i * gap, "kind": "click", "campaign": f"c{i % campaigns}", "amount": None}
+        for i in range(n)
+    ]
+    features = session_features(events, agent)
+    assert flag(MODEL, features), f"score {score(MODEL, features):.3g}"
+
+
+def flagged(features: dict[str, float]) -> bool:
+    """The flag from the numbers of the model file, without score() and flag()."""
+    parts = zip(MODEL["features"], MODEL["mean"], MODEL["scale"], MODEL["coef"], strict=True)
+    z = MODEL["intercept"] + math.fsum(c * (features[f] - m) / s for f, m, s, c in parts)
+    return 1 / (1 + math.exp(-z)) >= MANIFEST["threshold"]
+
+
+def test_the_manifest_has_the_held_out_metrics_of_the_retrained_model() -> None:
+    version = tuple(int(part) for part in MANIFEST["version"].split("."))
+    assert version > (1, 0, 0)
+    assert MODEL["version"] == MANIFEST["version"]
+    assert MANIFEST["max_validation_fpr"] == MAX_VALIDATION_FPR == 0.01
+
+    sessions, events = generate(SESSIONS, SEED)
+    part = split(sessions.set_index("session")["is_bot"])
+    held_out = sessions[sessions["session"].map(part) == "test"]
+    groups = events.groupby("session")
+    counts = {(bot, hit): 0 for bot in (0, 1) for hit in (False, True)}
+    for row in held_out.itertuples():
+        records = groups.get_group(row.session).to_dict("records")
+        counts[row.is_bot, flagged(session_features(records, row.user_agent))] += 1
+
+    bots, humans = counts[1, True] + counts[1, False], counts[0, True] + counts[0, False]
+    metrics = MANIFEST["test_metrics"]["model"]
+    assert (metrics["n"], metrics["bots"]) == (bots + humans, bots)
+    assert metrics["precision"] == round(counts[1, True] / (counts[1, True] + counts[0, True]), 3)
+    assert metrics["recall"] == round(counts[1, True] / bots, 3)
+    assert metrics["fpr"] == round(counts[0, True] / humans, 3)
