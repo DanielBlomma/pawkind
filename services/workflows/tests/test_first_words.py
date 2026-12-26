@@ -23,6 +23,7 @@ from tests.translations import (
     stub_tools,
     texts,
 )
+from workflows.translations.check import in_language
 from workflows.translations.lists import COMMON
 
 ROLES = {"en": "Cat carer", "ms": "Penjaga kucing"}
@@ -189,6 +190,11 @@ NAMES: dict[str, tuple[str, str, list[dict[str, Any]]]] = {
         "Harapan ialah perasaan. Harapan memberi makan kucing.",
         [entry("Harapan", "Hope"), entry("Harapan", "Hope")],
     ),
+    "the letter of the list mark as the source word": (
+        "b) Lee feeds the cats.",
+        "b) Tan memberi makan kucing.",
+        [entry("Tan", "b")],
+    ),
     "a new name after a colon": (
         "Today: we feed the cats.",
         "Hari ini: Bella memberi makan kucing.",
@@ -260,8 +266,16 @@ RULES = {
     ),
     "an initial and lines": ("A.\n\nLee feeds the cats.", "A.\n\nRahman memberi makan kucing."),
     "an initial after a list mark": (
-        "a) A. Lee feeds the cats.",
-        "a) A. Tan memberi makan kucing.",
+        "a) A. Lee feeds the cats at home.",
+        "a) A. Tan memberi makan kucing di rumah.",
+    ),
+    "an initial after a name with a hyphen": (
+        "Jean-luc A. Lee feeds the cats.",
+        "Jean-luc A. Tan memberi makan kucing.",
+    ),
+    "two initials with a hyphen": (
+        "J-P. Lee feeds the cats.",
+        "J-P. Tan memberi makan kucing.",
     ),
     "an initial after a name": (
         "Siti A. Lee feeds the cats.",
@@ -293,6 +307,7 @@ RULES = {
 def test_the_rules_refuse_a_name_before_the_meaning_check(
     engine: Engine, shelter: uuid.UUID, source: str, reply: str
 ) -> None:
+    assert in_language(source, reply, "ms")  # Else the language check refuses, not this rule.
     job = save_about(engine, shelter, source, "en")
     stub = stub_of({"about": reply})
 
@@ -307,6 +322,10 @@ BEFORE = {
     "! after a letter": ("We give vitamin A! ", "Kami memberi vitamin A! "),
     "a letter that is no initial": ("We give vitamin C. ", "Kami memberi vitamin C. "),
     "a unit": ("We need 5 kg. ", "Kami perlu 5 kg. "),
+    "a unit after two spaces": ("We need 5  kg. ", "Kami perlu 5  kg. "),
+    "a unit in capital letters after two spaces": ("We need 5  KG. ", "Kami perlu 5  KG. "),
+    "a list number and a quotation mark": ('1) "', '1) "'),
+    "a code before a letter": ("We need 5 C. ", "Kami perlu 5 C. "),
     "a unit in capital letters": ("We need 5 KG. ", "Kami perlu 5 KG. "),
     "a unit with one letter": ("We need 5 g. ", "Kami perlu 5 g. "),
     "a colon": ("Today: ", "Hari ini: "),
