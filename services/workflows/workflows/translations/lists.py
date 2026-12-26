@@ -18,6 +18,14 @@ CITIES = (
 )
 CLAIM_END = re.compile(r"[.!?;:](?!\d)|\n|\b(?:and|but|or|dan|tetapi|atau|serta)\b", re.IGNORECASE)
 LETTERS = re.compile(r"[^\W\d_]+")
+# A period after a title or a short form of an address does not end a sentence: "Dr. Tan" and
+# "Kg. Baru" have a name after the period. Only "kg" in small letters is the unit ("5 kg.").
+ABBREVIATION = re.compile(
+    r"\b(?:dr|mr|mrs|ms|prof|en|tn|pn|hj|hjh|ust|ir|st|jln|(?-i:K[Gg]|kG)|sg|tmn|sdn)$",
+    re.IGNORECASE,
+)
+# The letter of a vitamin is no initial: "vitamin C.", in en and in ms.
+VITAMIN = re.compile(r"\bvitamin\W+\w$", re.IGNORECASE)
 DIGITS = re.compile(r"\d+(?:[.,]\d+)*")
 NEGATION = re.compile(
     r"\b(?:not|no|never|none|nothing|nobody|cannot|without"

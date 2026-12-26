@@ -70,6 +70,13 @@
       }
     }
   },
+  "firstWord": {
+    "about": {
+      "en": { "about": "Volunteers feed the cats every day." },
+      "ms": { "about": "Sukarelawan memberi makan kucing setiap hari." },
+      "ordinary": { "Sukarelawan": "Volunteers", "Volunteers": "Sukarelawan" }
+    }
+  },
   "late": {
     "about": {
       "en": { "about": "We are open for visitors every Sunday." },
@@ -82,6 +89,50 @@
       "ms": { "role": "Pengurus pusat perlindungan", "text": "Dia membersihkan sangkar setiap hari." },
       "hold": true,
       "fail": true
+    }
+  },
+  "b191tNames": {
+    "newName": {
+      "en": { "about": "Milo needs rest." },
+      "ms": { "about": "Milo perlu rehat." },
+      "bad": { "en": { "about": "Bella needs rest." }, "ms": { "about": "Bella perlu rehat." } }
+    },
+    "changedName": {
+      "en": { "about": "Hope sleeps in the office." },
+      "ms": { "about": "Bunga tidur di pejabat." },
+      "bad": { "en": { "about": "Flower sleeps in the office." }, "ms": { "about": "Harapan tidur di pejabat." } }
+    },
+    "twoSentences": {
+      "en": { "about": "Volunteers feed the cats. Milo needs rest." },
+      "ms": { "about": "Sukarelawan memberi makan kucing. Milo perlu rehat." },
+      "bad": {
+        "en": { "about": "Volunteers feed the cats. Bella needs rest." },
+        "ms": { "about": "Sukarelawan memberi makan kucing. Bella perlu rehat." }
+      },
+      "ordinary": { "Sukarelawan": "Volunteers", "Volunteers": "Sukarelawan" }
+    },
+    "afterColon": {
+      "en": { "about": "Note: Milo needs rest." },
+      "ms": { "about": "Nota: Milo perlu rehat." },
+      "bad": { "en": { "about": "Note: Bella needs rest." }, "ms": { "about": "Nota: Bella perlu rehat." } },
+      "ordinary": { "Nota": "Note", "Note": "Nota" }
+    },
+    "inSentence": {
+      "en": { "about": "Each day Milo plays with the dogs." },
+      "ms": { "about": "Setiap hari Milo bermain dengan anjing." },
+      "bad": {
+        "en": { "about": "Each day Bella plays with the dogs." },
+        "ms": { "about": "Setiap hari Bella bermain dengan anjing." }
+      }
+    },
+    "wrongStructure": {
+      "en": { "about": "Kittens sleep in the office." },
+      "ms": { "about": "Anak kucing tidur di pejabat." },
+      "bad": {
+        "en": { "about": "Kittens sleep in the office.", "note": "ok" },
+        "ms": { "about": "Anak kucing tidur di pejabat.", "note": "ok" }
+      },
+      "ordinary": { "Anak": "Kittens", "Kittens": "Anak" }
     }
   }
 }

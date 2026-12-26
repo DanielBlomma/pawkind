@@ -72,6 +72,11 @@ def as_label(key: str, text: str) -> str:
     return text[:1].lower() + text[1:] if key == "role" else text
 
 
+def fact_texts(source: Parts, parts: Parts) -> list[tuple[str, str]]:
+    """The source and the translation of each part, as the fact check compares them."""
+    return [(as_label(key, text), as_label(key, parts[key])) for key, text in source.items()]
+
+
 def checked(source: Parts, reply: str, target: Locale) -> Parts | None:
     """The translated parts, or None when the reply has the wrong structure, repeats the source,
     is not in the target language or adds a fact.
@@ -82,7 +87,4 @@ def checked(source: Parts, reply: str, target: Locale) -> Parts | None:
     whole = "\n".join(source.values())
     if not all(in_target(whole, key, text, target) for key, text in parts.items()):
         return None
-    for key, text in source.items():
-        if adds_a_fact(as_label(key, text), as_label(key, parts[key])):
-            return None
-    return parts
+    return None if any(adds_a_fact(*pair) for pair in fact_texts(source, parts)) else parts

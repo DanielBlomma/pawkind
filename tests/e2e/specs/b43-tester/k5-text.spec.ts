@@ -18,7 +18,7 @@ for (const l of locales) {
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
     await openReceipt(page, l);
     const t = messages[l];
-    const hint = t.shareHint.replace("{campaign}", campaignName[l]);
+    const hint = t.shareHint.replace(/<\/?n>/g, "").replace("{campaign}", campaignName[l]);
     await box(page).getByRole("button").click();
     await expect(box(page)).toHaveText(hint + t.copyLink + t.linkCopied + t.shareOnWhatsApp + t.shareOnFacebook + t.shareOnX);
     const native = await context.newPage();

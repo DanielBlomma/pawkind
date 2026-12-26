@@ -9,14 +9,15 @@ from app.campaigns.schemas import Locale
 from app.shelter_pages.translation_contract import LIMITS
 
 from workflows.drafts.model import ModelRequest
+from workflows.translations.first_words import FirstWord
 from workflows.translations.prompt import (
-    JUDGE_SCHEMA,
     LANGUAGES,
     MAX_OUTPUT_TOKENS,
     TIMEOUT_SECONDS,
+    meaning_check,
 )
 
-PROMPT_VERSION = "shelter-translation-v1"
+PROMPT_VERSION = "shelter-translation-v2"
 SYSTEM = (
     "You translate a text of the public page of an animal shelter from {source} to {target}: "
     "the about text of the shelter, or the role and the short text of a person of the team. "
@@ -57,9 +58,11 @@ def request(locale: Locale, target: Locale, parts: dict[str, str]) -> ModelReque
 
 
 def judge_request(
-    locale: Locale, target: Locale, source: dict[str, str], parts: dict[str, str]
+    locale: Locale,
+    target: Locale,
+    source: dict[str, str],
+    parts: dict[str, str],
+    words: list[FirstWord],
 ) -> ModelRequest:
-    """The meaning check: the source and the translation go to the model as JSON data."""
     system = JUDGE.format(source=LANGUAGES[locale], target=LANGUAGES[target])
-    user = json.dumps({"source": source, "translation": parts}, ensure_ascii=False)
-    return ModelRequest(system, user, JUDGE_SCHEMA, MAX_OUTPUT_TOKENS, TIMEOUT_SECONDS)
+    return meaning_check(system, source, parts, words)

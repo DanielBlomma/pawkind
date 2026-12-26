@@ -3,8 +3,9 @@ import { defineConfig, devices } from "@playwright/test";
 import { limits } from "./limits";
 import { apiURL } from "./specs/b20t/api";
 import { webServers } from "./webServers";
+import { worker } from "./worker";
 
-// The API down run of B-138: a web app with API_URL on a closed port. Run it with
+// The API down run of B-138 and B-194: a web app with API_URL on a closed port. Run it with
 // "pnpm exec playwright test -c down.config.ts". The ports come after the ports of playwright.config.ts.
 // The API of playwright.config.ts also runs, only for the login of the logged-in pages (B-138 T3): the browser gets
 // the session cookie from it.
@@ -15,12 +16,16 @@ process.env.B138_AUTH_ONLY_URL = `http://127.0.0.1:${port + 2}`;
 
 export default defineConfig({
   testDir: "./specs",
-  testMatch: /axeStates\/down\.spec\.ts$/,
+  testMatch: /(axeStates|b194t?(\/retry)?)\/down\.spec\.ts$/,
+  // b194 starts the API again.
+  workers: 1,
   forbidOnly: Boolean(process.env.CI),
   reporter: process.env.CI ? "github" : "list",
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"], baseURL: `http://127.0.0.1:${port}` } }],
   webServer: [
     webServers[0],
+    // An approval (B-194) waits for the worker.
+    worker,
     {
       command: `pnpm --filter @pawkind/web build && pnpm --filter @pawkind/web start --hostname 127.0.0.1 --port ${port}`,
       env: { API_URL: `http://127.0.0.1:${port + 1}`, ...limits },

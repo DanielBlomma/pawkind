@@ -25,14 +25,21 @@ tree() { files | xargs -0 cat 2>/dev/null; }
 logs() { find "$LOG_DIR" -type f -exec cat {} +; }
 LOG_DIR=${1:-}
 
+# B-178: a shallow clone has only the newest commits, thus a scan of its history proves nothing. The check fails once here,
+# and the history checks of steps 1, 2 and 3 do not run. When git gives an error, they run and report the failure.
+shallow=$(git rev-parse --is-shallow-repository 2> /dev/null)
+[ "$shallow" != true ] || fail "the git clone is shallow: the check cannot check the full git history"
+
 # 1. gitleaks (keys, tokens, private keys, passwords) on each commit of all branches and on the work tree.
 # gitleaks exits 0 also when git cannot read the history (for example in a linked worktree, where .git points outside
 # /repo). Thus a pass needs exit 0 and no output. The git error can hold private text, thus only fixed text is printed.
-out=$(gitleaks git /repo --log-opts=--all 2>&1); rc=$?
-if grep -q 'fatal: ' <<< "$out"; then fail "gitleaks cannot read the git history: git gave a fatal error"
-elif [ "$rc" = 0 ] && [ -z "$out" ]; then echo "ok   gitleaks: no secret in the commits of all branches"
-elif [ "$rc" = 1 ] && grep -q 'leaks found' <<< "$out"; then printf '%s\n' "$out"; fail "gitleaks found a secret in the history"
-else fail "gitleaks did not complete the scan of the history (exit $rc)"; fi
+if [ "$shallow" != true ]; then
+  out=$(gitleaks git /repo --log-opts=--all 2>&1); rc=$?
+  if grep -q 'fatal: ' <<< "$out"; then fail "gitleaks cannot read the git history: git gave a fatal error"
+  elif [ "$rc" = 0 ] && [ -z "$out" ]; then echo "ok   gitleaks: no secret in the commits of all branches"
+  elif [ "$rc" = 1 ] && grep -q 'leaks found' <<< "$out"; then printf '%s\n' "$out"; fail "gitleaks found a secret in the history"
+  else fail "gitleaks did not complete the scan of the history (exit $rc)"; fi
+fi
 if files | tar --null --ignore-failed-read -T - -cf - 2>/dev/null | gitleaks_tar; then echo "ok   gitleaks: no secret in the work tree"
 else fail "gitleaks found a secret in the work tree"; fi
 
@@ -68,12 +75,14 @@ urls() {
 # the full pipeline (pipefail), also of mktemp. No diagnostic is printed, because the git error can hold private text.
 history_file=""
 trap 'rm -f -- "$history_file"' EXIT
-history_file=$(mktemp 2> /dev/null) &&
-  git log --all -p --no-color --no-ext-diff 2> /dev/null | sed '/^@@ /d' 2> /dev/null > "$history_file"
-history_rc=$?
-secrets history
-urls history
-rm -f -- "$history_file"
+if [ "$shallow" != true ]; then
+  history_file=$(mktemp 2> /dev/null) &&
+    git log --all -p --no-color --no-ext-diff 2> /dev/null | sed '/^@@ /d' 2> /dev/null > "$history_file"
+  history_rc=$?
+  secrets history
+  urls history
+  rm -f -- "$history_file"
+fi
 secrets tree
 urls tree
 [ -z "$LOG_DIR" ] || urls logs

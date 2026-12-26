@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { useSyncExternalStore } from "react";
 
 import { Link } from "../i18n/navigation";
-import type { CampaignView } from "../lib/campaigns";
+import type { StepView } from "../lib/campaignStep";
 import { findReceipt, readStoredReceipts } from "../lib/receipts";
 import type { ReceiptLogin } from "../lib/receiptRole";
 import { ReceiptNext } from "./ReceiptNext";
@@ -17,7 +17,7 @@ const subscribe = () => () => {};
 // The server has no receipts: until the browser reads the storage, no content.
 const notRead = () => undefined;
 
-type Props = { view: CampaignView; reference: string; login?: ReceiptLogin };
+type Props = { view: StepView; reference: string; login?: ReceiptLogin };
 
 /** Screen 4: the simulated receipt of one donation, the next steps and the donor account (B-119). */
 export function DonateReceiptPage({ view, reference, login }: Props) {

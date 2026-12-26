@@ -22,7 +22,8 @@ from sqlalchemy.dialects.postgresql import JSONB
 from workflows.model import Data, Job, Node, Workflow
 from workflows.tools import Toolbox
 from workflows.translations import prompt
-from workflows.translations.check import checked, supported
+from workflows.translations.check import checked, fact_texts, supported
+from workflows.translations.first_words import FirstWord, first_words
 
 CAMPAIGNS = Campaign.metadata.tables["campaigns"]
 # The part of the editor and its column on the campaign.
@@ -43,11 +44,13 @@ def outcome(
     return (parts, None) if parts is not None else (None, "rejected")
 
 
-def judged(verdict: dict[str, Any]) -> str | None:
-    """The error code of the meaning check: None only when the model confirms each claim."""
+def judged(verdict: dict[str, Any], words: list[FirstWord]) -> str | None:
+    """The error code of the meaning check: None only when the model confirms each claim and each
+    first word.
+    """
     if verdict["error"] is not None:
         return str(verdict["error"])
-    return None if supported(verdict["text"]) else "rejected"
+    return None if supported(verdict["text"], words) else "rejected"
 
 
 def translate(job: Job, tools: Toolbox) -> Data:
@@ -59,10 +62,11 @@ def translate(job: Job, tools: Toolbox) -> Data:
     parts, error = outcome(source, reply, target)
     tokens = reply["tokens"]
     if parts is not None:
-        judge = prompt.judge_request(locale, target, source, parts)
+        words = first_words(fact_texts(source, parts))
+        judge = prompt.judge_request(locale, target, source, parts, words)
         verdict = tools.call("translation_model", asdict(judge))
         tokens += verdict["tokens"]
-        error = judged(verdict)
+        error = judged(verdict, words)
     record = {
         "parts": None if parts is None or error is not None else parts.model_dump(),
         "error": error,

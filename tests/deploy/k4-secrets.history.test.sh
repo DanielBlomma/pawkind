@@ -4,6 +4,8 @@
 # B: a stand-alone repo with the history of HEAD: the scan of the history completes and the check passes.
 # C: B with a fake key in an old commit of a second branch (a later commit removes it): the check finds it in the history.
 # D: a folder that is not a git repository: exit 1 with the fixed text.
+# E: B with the value of KAGGLE_API_TOKEN in an old commit (a later commit removes it): the check finds it in the history.
+# F: a shallow clone of E (B-178): exit 1 with the fixed text, and no pass line for the history.
 # The folders are under the repo root, because the Docker daemon cannot see each folder of the host (for example /tmp).
 # Run from the repo root:
 #   bash tests/deploy/k4-secrets.history.test.sh
@@ -60,4 +62,19 @@ mkdir "$work/d" && git archive HEAD | tar -x -C "$work/d"
 GIT_CEILING_DIRECTORIES=$work run D "$work/d" 1
 has D "$fatal"
 hasnt D "$history_ok" "the pass line of the history"
+
+git clone -q "$work/b" "$work/e" && cd "$work/e" || exit 1
+git config user.email t@example.com && git config user.name t
+echo "$KAGGLE_API_TOKEN" > marker.txt && git add marker.txt && git commit -q -m "a marker"
+git rm -q marker.txt && git commit -q -m "remove the marker" && cd "$root" || exit 1
+run E "$work/e" 1
+has E "FAIL KAGGLE_API_TOKEN: 2 hits in the history"
+hasnt E "$KAGGLE_API_TOKEN" "the value of KAGGLE_API_TOKEN"
+
+git clone -q --depth 1 "file://$work/e" "$work/f" || exit 1
+run F "$work/f" 1
+has F "FAIL the git clone is shallow: the check cannot check the full git history"
+hasnt F "$history_ok" "the pass line of the history"
+hasnt F "in the history" "a result for the history"
+hasnt F "$KAGGLE_API_TOKEN" "the value of KAGGLE_API_TOKEN"
 exit $status

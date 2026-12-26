@@ -72,7 +72,7 @@ def test_a_good_translation_is_saved_in_the_campaign(engine: Engine, shelter: uu
     assert (record["model"], record["tokens"], record["prompt_version"]) == (
         "stub-model",
         84,
-        "translation-v2",
+        "translation-v3",
     )
     assert texts(engine, campaign) == {
         "name": {"en": SOURCE["title"], "ms": GOOD_MS["title"]},

@@ -5,14 +5,15 @@ import { useState } from "react";
 
 import { Link } from "../i18n/navigation";
 import type { Locale } from "../i18n/routing";
-import type { CampaignView } from "../lib/campaigns";
+import type { StepView } from "../lib/campaignStep";
 import type { Receipt } from "../lib/receipts";
 import { noLogin, type ReceiptLogin } from "../lib/receiptRole";
+import { originalLang } from "../lib/translationState";
 import { ReceiptAccount } from "./donor/ReceiptAccount";
 import { ReceiptFollow } from "./ReceiptFollow";
 import { ShareCampaign } from "./ShareCampaign";
 
-type Props = { view: CampaignView; login?: ReceiptLogin; receipt: Receipt };
+type Props = { view: StepView; login?: ReceiptLogin; receipt: Receipt };
 
 /**
  * The optional next steps after a donation: Follow, Sponsor, Share and the donor account. One follow error: a failed
@@ -37,7 +38,7 @@ export function ReceiptNext({ view: { campaign, animal }, login = noLogin, recei
           <p>{t("sponsorHint", { animal: animal.name })}</p>
         </li>
         <li>
-          <ShareCampaign campaignId={campaign.id} campaignName={campaign.name[locale]} />
+          <ShareCampaign campaignId={campaign.id} campaignName={campaign.name[locale]} lang={originalLang(campaign, locale)} />
         </li>
       </ul>
       <ReceiptAccount role={login.role} receipt={receipt} animal={animal} onFollowSaved={saved} />
