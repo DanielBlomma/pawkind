@@ -26,6 +26,8 @@ export function expectWidth(bar: Drawn, ratio: number, colours: Colours) {
   const { row, from, to } = middle(bar);
   const width = (bar.right - bar.left) * Math.min(ratio, 1);
   expect(Math.abs(filled(bar, colours) - width), `the fill for ${ratio} is ${width} px`).toBeLessThanOrEqual(1.5);
+  // The pixel in the centre of the fill, also when the fill is only 3 px wide (1 %).
+  if (ratio > 0) expect(hex(row[Math.floor(bar.left + width / 2)]), `the centre of the fill for ${ratio}`).toBe(colours.fill);
   const end = Math.min(to, bar.left + width);
   const raised = row.slice(from, Math.max(from, Math.floor(end) - 2));
   const rest = row.slice(Math.max(from, Math.ceil(end) + 2), to);

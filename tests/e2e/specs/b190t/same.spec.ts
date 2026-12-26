@@ -19,7 +19,6 @@ for (const { name, go, item, bar, colours, contrast } of places) {
       };
       await selectTheme(page, "default");
       expect(await measured()).toEqual(colours);
-      if (!contrast) return;
       await selectTheme(page, "high-contrast");
       expect(await measured()).toEqual(contrast);
     });
