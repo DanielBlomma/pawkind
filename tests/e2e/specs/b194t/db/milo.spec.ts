@@ -16,7 +16,7 @@ for (const locale of ["en", "ms"] as const) {
   test(`/${locale}: the full donation of milo-vaccines, and Follow keeps the id milo`, async ({ page }) => {
     const { back, follow, ...shown } = milo[locale];
     await page.goto(`/${locale}/campaigns/milo-vaccines`);
-    const before = await seenRaised(page);
+    const before = await seenRaised(page, locale);
     await pushDonate(page, locale, "Milo");
     await expectDonatePage(page, locale, shown);
     await typeAmount(page, locale, "25.50");
@@ -27,6 +27,6 @@ for (const locale of ["en", "ms"] as const) {
     await main(page).getByRole("button", { name: follow, exact: true }).click();
     await expect.poll(() => page.evaluate(() => localStorage.getItem("pawkind-follows"))).toBe('["milo"]');
     await main(page).getByRole("link", { name: back }).click();
-    await expect.poll(() => seenRaised(page)).toBe(before + 25.5);
+    await expect.poll(() => seenRaised(page, locale)).toBe(before + 25.5);
   });
 }

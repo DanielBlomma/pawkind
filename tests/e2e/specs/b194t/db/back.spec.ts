@@ -4,7 +4,8 @@ import { locales, texts } from "../../b19/login";
 import { test } from "../../b194/member";
 import { row } from "../../donate/journey/steps";
 import { expectRows, pay, typeAmount } from "../pay";
-import { expectDonatePage, heading, main, pushDonate } from "../steps";
+import { openSponsor } from "../sponsor";
+import { expectDonatePage, main, pushDonate } from "../steps";
 
 // B-194: both ways back from the review, a reload of the receipt and the Sponsor link, for a member campaign.
 for (const locale of locales) {
@@ -28,9 +29,6 @@ for (const locale of locales) {
     await expect(row(page, t.receiptReference)).toHaveText(reference);
     await expectRows(page, locale, "1,250", shown);
 
-    await main(page).getByRole("link", { name: { en: "Sponsor", ms: "Taja" }[locale], exact: true }).click();
-    await expect(page).toHaveURL(`/${locale}/campaigns/${id}/sponsor`);
-    expect((await page.reload())?.status()).toBe(200);
-    await expect(heading(page)).toHaveText({ en: `Sponsor ${animal.name}`, ms: `Taja ${animal.name}` }[locale]);
+    await openSponsor(page, locale, id, animal.name);
   });
 }

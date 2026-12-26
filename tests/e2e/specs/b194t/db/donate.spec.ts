@@ -17,7 +17,7 @@ for (const { viewport, locale } of cases) {
     await page.setViewportSize(viewport);
     await (await discoverCard(page, locale, id)).getByRole("link", { name: title }).click();
     await expect(heading(page)).toHaveText(title);
-    const before = await seenRaised(page);
+    const before = await seenRaised(page, locale);
 
     await openDonate(page, locale, campaign);
     await picture(page, "k1", locale);
@@ -31,10 +31,10 @@ for (const { viewport, locale } of cases) {
     await picture(page, "k2", locale);
 
     await main(page).getByRole("link", { name: t.backToCampaign }).click();
-    await expect.poll(() => seenRaised(page)).toBe(before + 25.5);
+    await expect.poll(() => seenRaised(page, locale)).toBe(before + 25.5);
     const visitor = await (await browser.newContext({ viewport })).newPage();
     await visitor.goto(`/${locale}/campaigns/${id}`);
-    expect(await seenRaised(visitor)).toBe(before + 25.5);
+    expect(await seenRaised(visitor, locale)).toBe(before + 25.5);
     await picture(page, "k3", locale);
   });
 }
