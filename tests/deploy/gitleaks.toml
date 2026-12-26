@@ -1,5 +1,5 @@
 # gitleaks rules for tests/deploy/k4-secrets.sh and tests/ci/secret-scan.sh: the default rules. The rule
-# generic-api-key ignores only the fixed idempotency keys (uuids) of 6 test files: a finding is ignored only when
+# generic-api-key ignores only the fixed idempotency keys (uuids) of 8 test files: a finding is ignored only when
 # both the path and the value agree.
 [extend]
 useDefault = true
@@ -10,7 +10,7 @@ id = "generic-api-key"
 [[rules.allowlists]]
 description = "The fixed idempotency key of the web donation and sponsorship tests"
 condition = "AND"
-paths = ['''(^|/)apps/web/tests/(sponsorship-api/setup\.ts|sponsorship/reload\.test\.tsx|donation-api/(request|visit)\.test\.ts)$''']
+paths = ['''(^|/)apps/web/tests/(sponsorship-api/setup\.ts|sponsorship/reload\.test\.tsx|sponsor-member/reviewRetry\.test\.tsx|donation-api/(request|visit)\.test\.ts)$''']
 regexes = ['''^4f6c1a2b-3d4e-4f50-8a6b-7c8d9e0f1a2b$''']
 
 [[rules.allowlists]]
@@ -24,3 +24,9 @@ description = "The fixed idempotency key of the review page in the axe access st
 condition = "AND"
 paths = ['''(^|/)tests/e2e/specs/axeStates/access\.ts$''']
 regexes = ['''^6f1c1b9e-2a49-4a8e-9d0c-1b2f3a4b5c6d$''']
+
+[[rules.allowlists]]
+description = "The fixed idempotency key of the review URL in the test of campaigns that are not public (B-195)"
+condition = "AND"
+paths = ['''(^|/)tests/e2e/specs/b195t/db/notPublic\.spec\.ts$''']
+regexes = ['''^7d0f3c52-1b7e-4a39-9c0e-52f1f4a6b195$''']
