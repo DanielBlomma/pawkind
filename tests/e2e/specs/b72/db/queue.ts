@@ -5,7 +5,7 @@ import { axeInEachTheme } from "../../b62/axe";
 import { IP, SCRIPT_UA, label } from "./bot";
 
 /** The reason in the language of the page. test_bot_queue.py of the API checks the exact reason with fixed times. */
-const reasons = {
+export const reasons = {
   en: /^Flagged because of: .+\.$/,
   ms: /^Ditanda kerana: .+\.$/,
 };
