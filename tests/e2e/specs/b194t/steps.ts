@@ -21,3 +21,11 @@ export async function expectDonatePage(page: Page, locale: Loc, { id, title, ani
   await expect(recipient).toHaveCount(1);
   await expectSeen(recipient);
 }
+
+/** The donor pushes Donate, and the donate page of this campaign opens. A reload gives the same page with HTTP 200. */
+export async function openDonate(page: Page, locale: Loc, shown: Shown) {
+  await pushDonate(page, locale, shown.animal);
+  await expectDonatePage(page, locale, shown);
+  expect((await page.reload())?.status()).toBe(200);
+  await expectDonatePage(page, locale, shown);
+}

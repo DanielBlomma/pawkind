@@ -6,7 +6,7 @@ import { row } from "../../donate/journey/steps";
 import { expectRows, pay, typeAmount } from "../pay";
 import { expectDonatePage, heading, main, pushDonate } from "../steps";
 
-// B-194: Back from the review, a reload of the receipt and the Sponsor link, in the flow of a member campaign.
+// B-194: both ways back from the review, a reload of the receipt and the Sponsor link, for a member campaign.
 for (const locale of locales) {
   test(`/${locale}: Back keeps the amount, a reload keeps the receipt, and Sponsor opens`, async ({ page, member }) => {
     const { id, title, animal } = locale === "ms" ? member.translated : member.campaign;
@@ -15,10 +15,13 @@ for (const locale of locales) {
     await pushDonate(page, locale, animal.name);
     await typeAmount(page, locale, "1,250");
     await expectRows(page, locale, "1,250", shown);
-    await page.goBack();
-    await expectDonatePage(page, locale, shown);
-    await expect(main(page).getByLabel(t.otherLabel)).toHaveValue("1250");
-    await main(page).getByRole("button", { name: t.continue }).click();
+    for (const back of [() => page.goBack(), () => main(page).getByRole("link", { name: t.backToAmount }).click()]) {
+      await back();
+      await expectDonatePage(page, locale, shown);
+      await expect(main(page).getByLabel(t.otherLabel)).toHaveValue("1250");
+      await main(page).getByRole("button", { name: t.continue }).click();
+      await expectRows(page, locale, "1,250", shown);
+    }
 
     const reference = await pay(page, locale, id);
     expect((await page.reload())?.status()).toBe(200);
@@ -27,9 +30,7 @@ for (const locale of locales) {
 
     await main(page).getByRole("link", { name: { en: "Sponsor", ms: "Taja" }[locale], exact: true }).click();
     await expect(page).toHaveURL(`/${locale}/campaigns/${id}/sponsor`);
-    const sponsor = { en: `Sponsor ${animal.name}`, ms: `Taja ${animal.name}` }[locale];
-    await expect(heading(page)).toHaveText(sponsor);
     expect((await page.reload())?.status()).toBe(200);
-    await expect(heading(page)).toHaveText(sponsor);
+    await expect(heading(page)).toHaveText({ en: `Sponsor ${animal.name}`, ms: `Taja ${animal.name}` }[locale]);
   });
 }

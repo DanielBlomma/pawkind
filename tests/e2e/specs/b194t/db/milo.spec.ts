@@ -2,8 +2,8 @@ import { expect } from "@playwright/test";
 
 import { test } from "../../consoleErrors";
 import { recordsWithId } from "../../donate/db";
-import { raisedOnPage } from "../../donate/journey/steps";
 import { expectRows, pay, typeAmount } from "../pay";
+import { seenRaised } from "../raised";
 import { expectDonatePage, main, pushDonate } from "../steps";
 
 // B-194: the flow of a demo campaign is the same as before. This test passes on the base before B-194 too.
@@ -16,7 +16,7 @@ for (const locale of ["en", "ms"] as const) {
   test(`/${locale}: the full donation of milo-vaccines, and Follow keeps the id milo`, async ({ page }) => {
     const { back, follow, ...shown } = milo[locale];
     await page.goto(`/${locale}/campaigns/milo-vaccines`);
-    const before = await raisedOnPage(page);
+    const before = await seenRaised(page);
     await pushDonate(page, locale, "Milo");
     await expectDonatePage(page, locale, shown);
     await typeAmount(page, locale, "25.50");
@@ -27,6 +27,6 @@ for (const locale of ["en", "ms"] as const) {
     await main(page).getByRole("button", { name: follow, exact: true }).click();
     await expect.poll(() => page.evaluate(() => localStorage.getItem("pawkind-follows"))).toBe('["milo"]');
     await main(page).getByRole("link", { name: back }).click();
-    await expect.poll(() => raisedOnPage(page)).toBe(before + 25.5);
+    await expect.poll(() => seenRaised(page)).toBe(before + 25.5);
   });
 }
