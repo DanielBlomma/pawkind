@@ -7,8 +7,7 @@ import { messages } from "../campaignText";
 import { test } from "../consoleErrors";
 import { setTheme, themes } from "../themes";
 
-// B-75 when the API does not answer: the map chapter shows the error state of Discover, and its Try again loads the
-// page again, so the map and the campaign list both come back.
+// B-75 when the API does not answer: the map chapter shows the error, and its Try again brings the map and the list back.
 test.skip(!downPort, "Only for the API down run (down.config.ts).");
 
 for (const locale of ["en", "ms"] as const) {
