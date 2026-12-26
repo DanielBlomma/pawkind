@@ -4,10 +4,10 @@ import { texts, type Loc } from "../../b19/login";
 import { axeInEachTheme } from "../../b62/axe";
 import { IP, SCRIPT_UA, label } from "./bot";
 
-/** The reason of a bot of bot(): a script user agent and 8 campaigns are the largest parts of its score. */
+/** The reason of a bot of bot(): 8 campaigns and a regular rhythm (its value is 0 to 0.07) are its largest parts. */
 const reasons = {
-  en: "Flagged because of: a user agent signal; many campaigns (8).",
-  ms: "Ditanda kerana: isyarat ejen pengguna; banyak kempen (8).",
+  en: /^Flagged because of: many campaigns \(8\); a very regular rhythm \(0(\.0[1-7])?\)\.$/,
+  ms: /^Ditanda kerana: banyak kempen \(8\); rentak yang sangat teratur \(0(\.0[1-7])?\)\.$/,
 };
 
 /** The group of flagged sessions on the queue page in the locale. */
