@@ -3,8 +3,8 @@
 The reply must be the JSON of the parts (title, story and need), each 1 to 1,000 characters
 (Parts of services/api), with each field name one time. It must not repeat all three source
 parts, and each part must be in the target language (a part with only names, codes or amounts
-is permitted). Then the check splits the source and the translation into claims (at the end of a
-sentence, and at "and", "but", "or", "dan", "tetapi", "atau" and "serta"). Both must have the
+is permitted). Then the check splits each source part and its translation into claims (at the end
+of a sentence, and at "and", "but", "or", "dan", "tetapi", "atau" and "serta"). Both must have the
 same number of claims, and each claim of the translation must agree with the claim of the source
 at the same position:
 - Numbers: each number (digits, or a number word from 0 to 12) is in the source claim. A claim
@@ -123,9 +123,8 @@ def unique(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
 
 
 def fact_texts(source: Parts, parts: Parts) -> list[tuple[str, str]]:
-    """The source and the translation that the fact check compares: the three parts as one text."""
-    whole, translated = ("\n".join(p.model_dump().values()) for p in (source, parts))
-    return [(whole, translated)]
+    """Each source part and its translation, as the fact check compares them."""
+    return list(zip(source.model_dump().values(), parts.model_dump().values(), strict=True))
 
 
 def checked(source: Parts, reply: str, target: Locale) -> Parts | None:
@@ -136,11 +135,11 @@ def checked(source: Parts, reply: str, target: Locale) -> Parts | None:
         parts = Parts.model_validate(json.loads(reply, object_pairs_hook=unique))
     except (ValueError, ValidationError):
         return None
-    [(whole, text)] = fact_texts(source, parts)
-    translated = parts.model_dump().values()
-    if same_text(source, parts) or not all(in_language(whole, p, target) for p in translated):
+    pairs = fact_texts(source, parts)
+    whole = "\n".join(text for text, _ in pairs)
+    if same_text(source, parts) or not all(in_language(whole, text, target) for _, text in pairs):
         return None
-    return None if adds_a_fact(whole, text) else parts
+    return None if any(adds_a_fact(*pair) for pair in pairs) else parts
 
 
 def supported(reply: str, words: list[FirstWord]) -> bool:

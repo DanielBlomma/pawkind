@@ -38,9 +38,14 @@ def verdict(entry: dict[str, Any], data: dict[str, Any]) -> dict[str, Any]:
     reply: dict[str, Any] = {"all_supported": not entry.get("refused", False)}
     if "first_words" in data:
         ordinary = entry.get("ordinary", {})
-        words = [first["word"] for first in data["first_words"]]
         reply["first_words"] = [
-            {"word": word, "source_word": ordinary.get(word, ""), "is_name": word not in ordinary} for word in words
+            {
+                "position": first["position"],
+                "word": first["word"],
+                "source_word": ordinary.get(first["word"], ""),
+                "is_name": first["word"] not in ordinary,
+            }
+            for first in data["first_words"]
         ]
     return reply
 

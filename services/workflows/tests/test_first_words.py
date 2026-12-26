@@ -91,13 +91,16 @@ def test_the_meaning_check_gets_each_first_word_with_its_source(
     source = f"{EN} We help. {EN}"
     reply = f"{MS} Kami membantu. {MS}"
     job = save_about(engine, shelter, source, "en")
-    stub = confirming({"about": reply}, GOOD, GOOD)
+    stub = confirming({"about": reply}, GOOD, {**GOOD, "position": 2})
 
     run(engine, stub_tools(stub), job)
 
     judge = stub.requests[1]
     word = {"word": "Sukarelawan", "source": EN[:-1], "translation": MS[:-1]}
-    assert json.loads(judge.user)["first_words"] == [word, word]
+    assert json.loads(judge.user)["first_words"] == [
+        {"position": 1, **word},
+        {"position": 2, **word},
+    ]
     assert judge.schema["required"] == ["all_supported", "first_words"]
     assert about_of(engine, shelter)[2] == reply
 
@@ -114,8 +117,10 @@ NOT_CONFIRMED = {
     "an empty source word": verdict(entry("Sukarelawan", "")),
     "a list for the source word": verdict({**GOOD, "source_word": ["Volunteers"]}),
     "an extra field": verdict({**GOOD, "note": "ok"}),
-    "a missing field": verdict({"word": "Sukarelawan", "source_word": "Volunteers"}),
-    "one entry too many": verdict(GOOD, GOOD),
+    "a missing field": verdict({key: GOOD[key] for key in ("position", "word", "source_word")}),
+    "an other position": verdict({**GOOD, "position": 2}),
+    "true for the position": verdict({**GOOD, "position": True}),
+    "one entry too many": verdict(GOOD, {**GOOD, "position": 2}),
     "an entry that is no object": '{"all_supported": true, "first_words": ["Sukarelawan"]}',
     "an object for the list": json.dumps({"all_supported": True, "first_words": GOOD}),
     "a meaning that is not confirmed": json.dumps({"all_supported": False, "first_words": [GOOD]}),
@@ -162,7 +167,7 @@ NAMES: dict[str, tuple[str, str, list[dict[str, Any]]]] = {
     "a name after a title in the source": (
         "Dr. Hope feeds the cats.",
         "Doktor. Harapan memberi makan kucing.",
-        [entry("Doktor", "Dr"), entry("Harapan", "Hope")],
+        [entry("Doktor", "Dr"), entry("Harapan", "Hope", position=2)],
     ),
     "an organisation in capital letters": (
         "SPCA feeds the cats.",
@@ -172,12 +177,27 @@ NAMES: dict[str, tuple[str, str, list[dict[str, Any]]]] = {
     "one name of two first words": (
         "Volunteers feed the cats. Hope feeds the dogs.",
         "Sukarelawan memberi makan kucing. Harapan memberi makan anjing.",
-        [GOOD, entry("Harapan", "Hope", True)],
+        [GOOD, entry("Harapan", "Hope", True, 2)],
     ),
     "the source word of an other sentence": (
         "Volunteers feed the cats. Hope feeds the dogs.",
         "Sukarelawan memberi makan kucing. Harapan memberi makan anjing.",
-        [GOOD, entry("Harapan", "Volunteers")],
+        [GOOD, entry("Harapan", "Volunteers", position=2)],
+    ),
+    "the reply for the first place again": (
+        "Hope is an emotion. Hope feeds the cats.",
+        "Harapan ialah perasaan. Harapan memberi makan kucing.",
+        [entry("Harapan", "Hope"), entry("Harapan", "Hope")],
+    ),
+    "a name two times in the source sentence": (
+        "Hope feeds the cats of Hope.",
+        "Harapan memberi makan kucing.",
+        [entry("Harapan", "Hope")],
+    ),
+    "a source name after a title and a line break": (
+        "Dr.\nHope feeds the cats.",
+        "Doktor.\nHarapan memberi makan kucing.",
+        [entry("Doktor", "Dr"), entry("Harapan", "Hope", position=2)],
     ),
 }
 
@@ -214,6 +234,25 @@ RULES = {
     "a name after a colon": ("Today: we feed the cats.", "Hari ini: Bella memberi makan kucing."),
     "a name after a title": ("Dr. Lee feeds the cats.", "Dr. Tan memberi makan kucing."),
     "a name after an initial": ("A. Lee feeds the cats.", "A. Rahman memberi makan kucing."),
+    "a title and a line break": ("Dr.\nLee feeds the cats.", "Dr.\nTan memberi makan kucing."),
+    "a line break after a title with no period": (
+        "Dr\nLee feeds the cats.",
+        "Dr\nTan memberi makan kucing.",
+    ),
+    "an initial and lines": ("A.\n\nLee feeds the cats.", "A.\n\nRahman memberi makan kucing."),
+    "a colon and a line break": (
+        "Today:\nwe feed the cats.",
+        "Hari ini:\nBella memberi makan kucing.",
+    ),
+    "a semicolon and a line break": (
+        "Today;\nwe feed cats.",
+        "Hari ini;\nBella memberi makan kucing.",
+    ),
+    "dan and a line break": (
+        "We help and\nwe feed cats.",
+        "Kami membantu dan\nBella makan kucing.",
+    ),
+    "a name with a hyphen": ("Volunteers feed the cats.", "Siti-Aminah memberi makan kucing."),
 }
 
 
@@ -228,3 +267,26 @@ def test_the_rules_refuse_a_name_before_the_meaning_check(
 
     assert len(stub.requests) == 1
     assert about_of(engine, shelter) == (source, "en", None)
+
+
+def test_a_line_break_starts_a_sentence(engine: Engine, shelter: uuid.UUID) -> None:
+    source, reply = f"We help cats\n{EN}", f"Kami membantu kucing\n{MS}"
+    job = save_about(engine, shelter, source, "en")
+
+    run(engine, stub_tools(confirming({"about": reply}, GOOD)), job)
+
+    assert about_of(engine, shelter)[2] == reply
+
+
+def test_a_sentence_must_stay_in_its_part_of_the_campaign(
+    engine: Engine, shelter: uuid.UUID
+) -> None:
+    parts = {**SOURCE, "title": f"Help Milo walk again. {EN}"}
+    moved = {**GOOD_MS, "story": f"{MS} {GOOD_MS['story']}"}
+    campaign = add_campaign(engine, shelter, parts)
+    stub = confirming(moved, GOOD)
+
+    run_translation(engine, shelter, campaign, stub_tools(stub), parts)
+
+    assert len(stub.requests) == 1
+    assert texts(engine, campaign) == only_original(parts)

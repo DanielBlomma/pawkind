@@ -10,6 +10,7 @@ a source word that the source writes as a name, refuses the translation.
 
 import re
 from dataclasses import dataclass
+from itertools import count
 from typing import Any
 
 from workflows.translations.lists import (
@@ -20,7 +21,9 @@ from workflows.translations.lists import (
     PLACE_PATTERN,
 )
 
-FIRST = re.compile(r"\W*([^\W\d_]+)")
+# A word with its hyphens, for example "Kanak-kanak".
+WORD = re.compile(r"[^\W\d_]+(?:[-\u2010\u2011][^\W\d_]+)*")
+FIRST = re.compile(rf"\W*({WORD.pattern})")
 
 
 @dataclass(frozen=True)
@@ -42,14 +45,17 @@ class FirstWord:
 
 
 def claims(text: str) -> list[Claim]:
+    """The claims of a part. A separator with no word before it, for example a line break after
+    "Dr.", does not start a sentence when the separator before it did not.
+    """
     found = []
     start, starts_sentence = 0, True
     for end in CLAIM_END.finditer(text):
         before = text[start : end.start()]
         found.append(Claim(before.strip(), starts_sentence))
         start = end.end()
-        abbreviated = end[0] == "." and ABBREVIATION.search(before) is not None
-        starts_sentence = end[0] in ".!?\n" and not abbreviated
+        opens = starts_sentence if not re.search(r"\w", before) else not ABBREVIATION.search(before)
+        starts_sentence = end[0] in ".!?\n" and opens
     found.append(Claim(text[start:].strip(), starts_sentence))
     return [claim for claim in found if claim.text]
 
@@ -85,10 +91,13 @@ def ordinary_words(source: Claim) -> frozenset[str]:
     """The words of a source claim that can be ordinary words: a word in lower case, or the first
     word of the sentence. A word with a capital letter inside the sentence is a name.
     """
-    words = LETTERS.findall(source.text)
+    found = {word for word in WORD.findall(source.text) if word.islower()}
     first = first_word(source)
-    found = {word for word in words if word.islower()}
-    return frozenset(found | {first} if first and words.count(first) == 1 else found)
+    letters = LETTERS.findall(source.text)
+    # "Hope loves Hope": the second place shows that the first word is a name.
+    if first is not None and letters.count(letters[0]) == 1:
+        found.add(first)
+    return frozenset(found)
 
 
 def first_words(texts: list[tuple[str, str]]) -> list[FirstWord]:
@@ -104,14 +113,22 @@ def first_words(texts: list[tuple[str, str]]) -> list[FirstWord]:
 
 
 def confirmed(reply: Any, words: list[FirstWord]) -> bool:
-    """True only when the reply has exactly one correct entry for each word, in the sequence."""
-    return isinstance(reply, list) and len(reply) == len(words) and all(map(confirms, reply, words))
+    """True only when the reply has exactly one correct entry for each word, in the sequence. The
+    position (from 1) shows which place of the word an entry is for.
+    """
+    return (
+        isinstance(reply, list)
+        and len(reply) == len(words)
+        and all(map(confirms, reply, count(1), words))
+    )
 
 
-def confirms(entry: Any, word: FirstWord) -> bool:
+def confirms(entry: Any, position: int, word: FirstWord) -> bool:
     return (
         isinstance(entry, dict)
-        and set(entry) == {"word", "source_word", "is_name"}
+        and set(entry) == {"position", "word", "source_word", "is_name"}
+        and type(entry["position"]) is int
+        and entry["position"] == position
         and entry["word"] == word.word
         and entry["is_name"] is False
         and isinstance(entry["source_word"], str)

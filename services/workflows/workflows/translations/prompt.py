@@ -51,7 +51,8 @@ JUDGE = (
 FIRST_WORDS = (
     ' The data also has "first_words": words that start a sentence of the translation, each with '
     "its part of the source and its part of the translation. For each of them, in the same "
-    'sequence, add an object to "first_words" of the reply: "word" is the same word. '
+    'sequence, add an object to "first_words" of the reply: "position" and "word" are '
+    "the same as in the data, also when a word comes two times. "
     '"source_word" is the one word of its source part that it translates, exactly as it is '
     'written there. "is_name" is true when the word or its source word is there the name of a '
     "person, an animal, a place, an organisation or a product, also when the name is an ordinary "
@@ -64,11 +65,12 @@ FIRST_WORDS_SCHEMA = {
     "items": {
         "type": "object",
         "properties": {
+            "position": {"type": "integer"},
             "word": {"type": "string"},
             "source_word": {"type": "string"},
             "is_name": {"type": "boolean"},
         },
-        "required": ["word", "source_word", "is_name"],
+        "required": ["position", "word", "source_word", "is_name"],
         "additionalProperties": False,
     },
 }
@@ -85,7 +87,8 @@ def meaning_check(
     if words:
         system += FIRST_WORDS
         data["first_words"] = [
-            {"word": w.word, "source": w.source, "translation": w.translation} for w in words
+            {"position": n, "word": w.word, "source": w.source, "translation": w.translation}
+            for n, w in enumerate(words, 1)
         ]
         fields["first_words"] = FIRST_WORDS_SCHEMA
     schema = {
