@@ -14,6 +14,7 @@
   --map-coast: #3b7a5c;
   --map-row: #1f2c24;
   --map-track: #2c4e3f;
+  --map-fill: var(--pk-color-accent);
   --map-line: #19281f;
   padding: 8.125rem clamp(1.25rem, 4vw, 3.5rem) calc(8.125rem + 1px);
   box-shadow: inset 0 -1px 0 var(--map-line);
