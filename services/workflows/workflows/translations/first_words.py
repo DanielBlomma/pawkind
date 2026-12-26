@@ -51,11 +51,15 @@ def claims(text: str) -> list[Claim]:
     found = []
     start, starts_sentence = 0, True
     for end in CLAIM_END.finditer(text):
-        before = text[start : end.start()]
-        found.append(Claim(before.strip(), starts_sentence))
+        before = text[start : end.start()].strip()
+        found.append(Claim(before, starts_sentence))
         start = end.end()
-        opens = starts_sentence if not re.search(r"\w", before) else not ABBREVIATION.search(before)
-        starts_sentence = end[0] in ".!?\n" and opens
+        if re.search(r"\w", before):
+            starts_sentence = end[0] in "!?" or (
+                end[0] in ".\n" and ABBREVIATION.search(before) is None
+            )
+        else:
+            starts_sentence = starts_sentence and end[0] in ".!?\n"
     found.append(Claim(text[start:].strip(), starts_sentence))
     return [claim for claim in found if claim.text]
 
@@ -91,11 +95,11 @@ def ordinary_words(source: Claim) -> frozenset[str]:
     """The words of a source claim that can be ordinary words: a word in lower case, or the first
     word of the sentence. A word with a capital letter inside the sentence is a name.
     """
-    found = {word for word in WORD.findall(source.text) if word.islower()}
+    words = WORD.findall(source.text)
+    found = {word for word in words if word.islower()}
     first = first_word(source)
-    letters = LETTERS.findall(source.text)
     # "Hope loves Hope": the second place shows that the first word is a name.
-    if first is not None and letters.count(letters[0]) == 1:
+    if first is not None and words.count(first) == 1:
         found.add(first)
     return frozenset(found)
 

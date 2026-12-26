@@ -234,6 +234,11 @@ RULES = {
     "a name after a colon": ("Today: we feed the cats.", "Hari ini: Bella memberi makan kucing."),
     "a name after a title": ("Dr. Lee feeds the cats.", "Dr. Tan memberi makan kucing."),
     "a name after an initial": ("A. Lee feeds the cats.", "A. Rahman memberi makan kucing."),
+    "a title and CRLF": ("Dr\r\nLee feeds the cats.", "Dr\r\nTan memberi makan kucing."),
+    "a title, a space and a line break": (
+        "Dr \nLee feeds the cats.",
+        "Dr \nTan memberi makan kucing.",
+    ),
     "a title and a line break": ("Dr.\nLee feeds the cats.", "Dr.\nTan memberi makan kucing."),
     "a line break after a title with no period": (
         "Dr\nLee feeds the cats.",
@@ -269,11 +274,33 @@ def test_the_rules_refuse_a_name_before_the_meaning_check(
     assert about_of(engine, shelter) == (source, "en", None)
 
 
-def test_a_line_break_starts_a_sentence(engine: Engine, shelter: uuid.UUID) -> None:
-    source, reply = f"We help cats\n{EN}", f"Kami membantu kucing\n{MS}"
+BEFORE = {
+    "a line break": ("We help cats\n", "Kami membantu kucing\n"),
+    "! after a letter": ("We give vitamin A! ", "Kami memberi vitamin A! "),
+    "? after a letter": ("Do we give vitamin A? ", "Adakah kami memberi vitamin A? "),
+}
+
+
+@pytest.mark.parametrize(("source", "reply"), BEFORE.values(), ids=BEFORE.keys())
+def test_a_sentence_starts_after(
+    engine: Engine, shelter: uuid.UUID, source: str, reply: str
+) -> None:
+    source, reply = source + EN, reply + MS
     job = save_about(engine, shelter, source, "en")
 
-    run(engine, stub_tools(confirming({"about": reply}, GOOD)), job)
+    before = [entry("Adakah", "we")] if reply.startswith("Adakah") else []
+    good = {**GOOD, "position": len(before) + 1}
+    run(engine, stub_tools(confirming({"about": reply}, *before, good)), job)
+
+    assert about_of(engine, shelter)[2] == reply
+
+
+def test_a_part_of_a_hyphen_word_is_an_other_word(engine: Engine, shelter: uuid.UUID) -> None:
+    source = "Kanak-kanak melawat Kanak Press dengan anjing."
+    reply = "Children visit Kanak Press with the dogs."
+    job = save_about(engine, shelter, source, "ms")
+
+    run(engine, stub_tools(confirming({"about": reply}, entry("Children", "Kanak-kanak"))), job)
 
     assert about_of(engine, shelter)[2] == reply
 
