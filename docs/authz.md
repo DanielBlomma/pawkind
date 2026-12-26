@@ -408,10 +408,15 @@ The photos of a campaign are files in the storage of the API. The database keeps
 - `POST /shelters/{shelter_id}/campaigns/{campaign_id}/photos` with a multipart field `file`
   uploads one photo. Only a member of an approved shelter uploads (else 403, as for the
   campaigns). The API reads the content of the file, not the name or the Content-Type. It
-  accepts JPEG, PNG and WebP up to 5 MB (`MAX_PHOTO_BYTES` in `app/photos/clean.py`) and
-  40 million pixels. The errors are 413 `File too large: the maximum is 5 MB`, 413
-  `Image too large: the maximum is 40 million pixels`, 415 `Wrong file type: use JPEG, PNG or
-  WebP` and 422 `Not a valid image`. The answer is 201 with `id` and `content_type`.
+  accepts JPEG, PNG and WebP up to 5 MB (`MAX_PHOTO_BYTES` in `app/photos/clean.py`). Each format
+  has a limit of pixels, because each format needs a different quantity of memory
+  (`MAX_MEGAPIXELS`, docs/deploy.md, step 12g): JPEG 25 million, PNG 35 million and WebP
+  13 million. The errors are 413 `File too large: the maximum is 5 MB`, 413
+  `Image too large: the maximum for WebP is 13 million pixels` (with the name and the limit of the
+  format), 415 `Wrong file type: use JPEG, PNG or WebP` and 422 `Not a valid image`. The answer is
+  201 with `id` and `content_type`.
+- The API keeps the size of the photo. Only a WebP with transparency that has more than 8 million
+  pixels becomes smaller, with the same shape (B-197). A PNG with more than 1 MiB of text gets 422.
 - The editor sends `first=true` with the first photo of a campaign (B-180), and `photo_sha256` (the
   hash of the selected file) for the duplicate check. When the campaign has a photo already, for
   example after a lost answer, the API gives that photo and stores nothing.
@@ -448,8 +453,8 @@ new campaign form. It needs no login, because the demo shelter has none. The web
 through its route `/api/species/suggestion` (`apps/web/lib/apiForward.ts`), as the photo upload.
 
 - The file rules and the errors are those of the photo upload above: JPEG, PNG or WebP, up to
-  5 MB and 40 million pixels, else 413, 415 or 422 with a text `detail`. A request with no file
-  gets the 422 of the request validation, with a list in `detail`.
+  5 MB and the pixel limit of the format, else 413, 415 or 422 with a text `detail`. A request
+  with no file gets the 422 of the request validation, with a list in `detail`.
 - The answer is 200 `{"suggestion": {"species": "cat", "confidence": 0.97}}` or 200
   `{"suggestion": null}`. The confidence is the probability of the type, from 0.5 to 1.
 - No suggestion (`null`) when the confidence is below `MIN_CONFIDENCE` (0.90, in

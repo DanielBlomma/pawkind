@@ -5,8 +5,8 @@ network, and an image of the API. Each case gets a new container and a new copy 
 decreases. With --models (a folder with the four files of step 12f), suggestions run during each upload.
 
 The peak is the sum of the VmHWM values (the exact peak of each process) of the API and the AI draft worker, set to
-zero before the upload. A file page that two processes share counts two times. The files in
-/tmp, which Cloud Run keeps in memory, are not in the peak: an upload has max 5 MB there.
+zero before the upload. A file page that two processes share counts two times. The files in /tmp, which Cloud Run
+keeps in memory, are not in the peak: an upload has max 5 MB there.
 """
 
 import argparse
@@ -159,6 +159,7 @@ def measure(args: argparse.Namespace, number: int, name: str, photos: list[bytes
                     uploads = [pool.submit(upload, index) for index in range(len(photos))]
                     suggested = [suggest()]  # At the same time as the start of the uploads.
                     while not all(done.done() for done in uploads):
+                        time.sleep(0.2)  # The rate limit permits 60 suggestions.
                         suggested.append(suggest())
                     codes = [done.result() for done in uploads]
                 if codes != ([413] if name == REFUSED else [201, 200][: len(codes)]):
