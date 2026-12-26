@@ -23,13 +23,15 @@ from workflows.translations.lists import (
 
 # A word with its hyphens, for example "Kanak-kanak".
 WORD = re.compile(r"[^\W\d_]+(?:[-\u2010\u2011][^\W\d_]+)*")
-FIRST = re.compile(rf"\W*({WORD.pattern})")
+# The signs and the list mark before the first word: "- ", "1) " or "a) ".
+MARK = re.compile(r"\W*(?:(?:\d+|[^\W\d_])\)\s*)?")
+FIRST = re.compile(rf"{MARK.pattern}({WORD.pattern})")
 
 
 @dataclass(frozen=True)
 class Claim:
     text: str
-    # True at the start of a sentence: not after ";", ":", "and" or an abbreviation ("Dr.").
+    # True at the start of a sentence: not after ";", "and" or an abbreviation ("Dr.").
     starts_sentence: bool
 
 
@@ -44,6 +46,19 @@ class FirstWord:
     source_words: frozenset[str]
 
 
+def before_a_name(claim: str) -> bool:
+    """True when a name can come after the period of the claim: after a title, a short form of an
+    address ("Dr.", "Kg.") or an initial. An initial is a capital letter at the start of the claim
+    or after a word with a capital letter ("A. Lee", "Siti A. Rahman"), not "vitamin C.".
+    """
+    if ABBREVIATION.search(claim):
+        return True
+    words = re.findall(r"\w+", MARK.sub("", claim, count=1))
+    if not words or len(words[-1]) > 1 or not words[-1].isupper():
+        return False
+    return claim.endswith(words[-1]) and (len(words) == 1 or words[-2][0].isupper())
+
+
 def claims(text: str) -> list[Claim]:
     """The claims of a part. A separator with no word before it, for example a line break after
     "Dr.", does not start a sentence when the separator before it did not.
@@ -55,11 +70,9 @@ def claims(text: str) -> list[Claim]:
         found.append(Claim(before, starts_sentence))
         start = end.end()
         if re.search(r"\w", before):
-            starts_sentence = end[0] in "!?" or (
-                end[0] in ".\n" and ABBREVIATION.search(before) is None
-            )
+            starts_sentence = end[0] in "!?:" or (end[0] in ".\n" and not before_a_name(before))
         else:
-            starts_sentence = starts_sentence and end[0] in ".!?\n"
+            starts_sentence = starts_sentence and end[0] in ".!?:\n"
     found.append(Claim(text[start:].strip(), starts_sentence))
     return [claim for claim in found if claim.text]
 

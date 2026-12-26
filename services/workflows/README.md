@@ -172,8 +172,9 @@ moderator adds the job (`services/api/app/shelter_campaigns/translations.py`). I
   sequence: `{"position", "word", "source_word", "is_name"}`. The check accepts a word only when
   `is_name` is false and `source_word` is a word of the source claim that can be ordinary (in lower
   case, or the first word of its sentence). Each other reply, also a reply without the entry,
-  refuses the translation. A word after an abbreviation or an initial ("Dr. Tan") is not a first
-  word, so the rules refuse it alone. No list has the ordinary words: do not add a word to `COMMON`
+  refuses the translation. A sentence also starts after a colon and after a list mark ("- ",
+  "1) "). A word after an abbreviation or an initial ("Dr. Tan", "Kg. Baru", "A. Lee"), after a
+  semicolon, or after "and" or "dan" is not a first word, so the rules refuse it alone. No list has the ordinary words: do not add a word to `COMMON`
   to repair a refused translation. The shelter texts (B-148, `workflows/shelter_texts/`) use the
   same rule.
 - `data["translation"]` has `parts` (the checked parts, or null), `error` (null, `rejected`,

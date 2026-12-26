@@ -189,6 +189,21 @@ NAMES: dict[str, tuple[str, str, list[dict[str, Any]]]] = {
         "Harapan ialah perasaan. Harapan memberi makan kucing.",
         [entry("Harapan", "Hope"), entry("Harapan", "Hope")],
     ),
+    "a new name after a colon": (
+        "Today: we feed the cats.",
+        "Hari ini: Bella memberi makan kucing.",
+        [entry("Bella", "we", True)],
+    ),
+    "a new name after a colon and a line break": (
+        "Today:\nwe feed the cats.",
+        "Hari ini:\nBella memberi makan kucing.",
+        [entry("Bella", "we", True)],
+    ),
+    "a changed name after an initial inside a sentence": (
+        "We thank A. Lee for the food.",
+        "Kami berterima kasih kepada A. Tan untuk makanan.",
+        [entry("Tan", "Lee", True)],
+    ),
     "a name two times in the source sentence": (
         "Hope feeds the cats of Hope.",
         "Harapan memberi makan kucing.",
@@ -231,7 +246,6 @@ RULES = {
     "capital letters": ("Volunteers feed the cats.", "SPCA memberi makan kucing."),
     "a name again in the sentence": ("We feed the cats.", "Bella memberi makan kucing Bella."),
     "a name after dan": ("We feed cats and we feed dogs.", "Kami membantu kucing dan Bella makan."),
-    "a name after a colon": ("Today: we feed the cats.", "Hari ini: Bella memberi makan kucing."),
     "a name after a title": ("Dr. Lee feeds the cats.", "Dr. Tan memberi makan kucing."),
     "a name after an initial": ("A. Lee feeds the cats.", "A. Rahman memberi makan kucing."),
     "a title and CRLF": ("Dr\r\nLee feeds the cats.", "Dr\r\nTan memberi makan kucing."),
@@ -245,9 +259,23 @@ RULES = {
         "Dr\nTan memberi makan kucing.",
     ),
     "an initial and lines": ("A.\n\nLee feeds the cats.", "A.\n\nRahman memberi makan kucing."),
-    "a colon and a line break": (
-        "Today:\nwe feed the cats.",
-        "Hari ini:\nBella memberi makan kucing.",
+    "an initial after a list mark": (
+        "a) A. Lee feeds the cats.",
+        "a) A. Tan memberi makan kucing.",
+    ),
+    "an initial after a name": (
+        "Siti A. Lee feeds the cats.",
+        "Siti A. Tan memberi makan kucing.",
+    ),
+    "a short form of an address": ("We are in Kg. Lee.", "Kami di Kg. Tan."),
+    "a number before the short form": ("We are at 5 Kg. Lee.", "Kami di 5 Kg. Tan."),
+    "dan after a colon": (
+        "Today: cats and we play.",
+        "Hari ini: kucing dan Bella bermain.",
+    ),
+    "a semicolon after a colon": (
+        "Today: cats; we play.",
+        "Hari ini: kucing; Bella bermain.",
     ),
     "a semicolon and a line break": (
         "Today;\nwe feed cats.",
@@ -277,6 +305,15 @@ def test_the_rules_refuse_a_name_before_the_meaning_check(
 BEFORE = {
     "a line break": ("We help cats\n", "Kami membantu kucing\n"),
     "! after a letter": ("We give vitamin A! ", "Kami memberi vitamin A! "),
+    "a letter that is no initial": ("We give vitamin C. ", "Kami memberi vitamin C. "),
+    "a unit": ("We need 5 kg. ", "Kami perlu 5 kg. "),
+    "a unit in capital letters": ("We need 5 KG. ", "Kami perlu 5 KG. "),
+    "a unit with one letter": ("We need 5 g. ", "Kami perlu 5 g. "),
+    "a colon": ("Today: ", "Hari ini: "),
+    "a colon and a list": ("We need:\n- ", "Kami perlu:\n- "),
+    "a list number": ("1) ", "1) "),
+    "a list number in brackets": ("(2) ", "(2) "),
+    "a list letter": ("b) ", "b) "),
     "? after a letter": ("Do we give vitamin A? ", "Adakah kami memberi vitamin A? "),
 }
 
