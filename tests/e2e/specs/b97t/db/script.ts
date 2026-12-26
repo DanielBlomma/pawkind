@@ -25,7 +25,7 @@ async function send(userAgent: string, session: string) {
 }
 
 /**
- * A script at full speed: 30 stored events in less than 1 second. A slow computer gets a new session id, at most 5
+ * A script at full speed: 30 stored events in less than 1 second. A slow computer gets a new id, at most 5
  * times. A pause of 0.25 s or more also gets one: near 0.3 s, notebook 05 gives no flag on 4 campaigns (accepted limit).
  */
 export async function fastScript(userAgent: string, sessions: string[]) {
@@ -35,9 +35,13 @@ export async function fastScript(userAgent: string, sessions: string[]) {
     sessions.push(session);
     const sent = await send(userAgent, session);
     const rows = await storedEvents(session, N);
-    const times = `sent ${sent.toFixed(3)} s, stored ${rows.length} in ${span(rows).toFixed(3)} s, pause ${longestGap(rows).toFixed(3)} s`;
+    if (rows.length !== N) {
+      tried.push(`stored ${rows.length}`);
+      continue;
+    }
+    const times = `sent ${sent.toFixed(3)} s, stored in ${span(rows).toFixed(3)} s, pause ${longestGap(rows).toFixed(3)} s`;
     tried.push(times);
-    if (rows.length === N && sent < 1 && span(rows) < 1 && longestGap(rows) < 0.25) return { session, rows, times };
+    if (sent < 1 && span(rows) < 1 && longestGap(rows) < 0.25) return { session, rows, times };
   }
   throw new Error(`No 30 stored events in less than 1 second: ${tried.join("; ")}`);
 }

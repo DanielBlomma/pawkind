@@ -3,7 +3,8 @@ import { expect } from "@playwright/test";
 import { locales } from "../../b19/login";
 import { logInModerator } from "../../b26/moderator";
 import { label } from "../../b72/db/bot";
-import { flagsOf, heading, headingsOf, itemOf } from "./flags";
+import { flagsOf } from "./flags";
+import { heading, headingsOf, itemOf } from "./queuePage";
 import { botAndDonor, test } from "./sessions";
 import { expectShown } from "./shown";
 import { storedEvents } from "./stored";
@@ -24,6 +25,6 @@ test("k2: the normal donor session of bots.py is not in the queue", async ({ pag
   for (const locale of locales) {
     expect(await headingsOf(page, locale, [bot, donor])).toEqual([heading(locale, bot)]);
     await expect(page.getByRole("main")).not.toContainText(label(donor));
-    await expectShown(page, itemOf(page, locale, bot).locator("dd"), locale === "en" ? "k2" : "k2-ms");
+    await expectShown(page, itemOf(page, locale, bot).locator("h3, dd"), locale === "en" ? "k2" : "k2-ms");
   }
 });

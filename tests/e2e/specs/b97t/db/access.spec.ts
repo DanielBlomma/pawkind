@@ -6,6 +6,7 @@ import { sql } from "../../b28/db";
 import { api } from "../../b26/db/campaigns";
 import { sessionOf } from "../../b26/db/tester/records";
 import { label } from "../../b72/db/bot";
+import { expectSeen } from "../../donate/b21t/seen";
 import { flagsOf } from "./flags";
 import { CURL, fastScript } from "./script";
 import { test } from "./sessions";
@@ -22,7 +23,7 @@ test("a member of a shelter does not get a fast flagged session", async ({ page,
     await logIn(page, member);
     await page.goto("/en/moderation");
     const main = page.getByRole("main");
-    await expect(main.getByText(t.notModerator)).toBeVisible();
+    await expectSeen(main.getByText(t.notModerator));
     for (const hidden of [t.flagged.title, label(session)]) await expect(main).not.toContainText(hidden);
   } finally {
     sql("DELETE FROM members WHERE email = :email", { email: member.email });

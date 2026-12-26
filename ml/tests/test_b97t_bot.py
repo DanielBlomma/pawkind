@@ -107,6 +107,7 @@ def test_the_text_of_notebook_05_has_the_metrics_and_the_version_of_the_manifest
     rows = re.findall(
         r"^\| ([a-z ]+) \| ([\d.]+) \| ([\d.]+) \| ([\d.]+) \|$", results, re.MULTILINE
     )
+    assert len(rows) == len(MANIFEST["test_metrics"])
     names = ("precision", "recall", "fpr")
     assert {name: tuple(map(float, values)) for name, *values in rows} == {
         name: tuple(metrics[key] for key in names)

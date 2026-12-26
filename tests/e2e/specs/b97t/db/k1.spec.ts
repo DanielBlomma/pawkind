@@ -2,7 +2,8 @@ import { expect } from "@playwright/test";
 
 import { locales } from "../../b19/login";
 import { logInModerator } from "../../b26/moderator";
-import { flagsOf, heading, headingsOf, itemOf } from "./flags";
+import { flagsOf } from "./flags";
+import { heading, headingsOf, itemOf } from "./queuePage";
 import { CURL, fastScript } from "./script";
 import { test } from "./sessions";
 import { expectShown } from "./shown";
@@ -13,7 +14,7 @@ const reason = {
   ms: "Ditanda kerana: isyarat ejen pengguna; banyak peristiwa setiap minit (60 atau lebih).",
 };
 
-/** B-97 criterion 1. The rate in the reason is true: the stored events have 60 or more events in a minute. */
+/** B-97 criterion 1. The rate in the reason is true: the stored events give 60 or more in a minute. */
 test("k1: 30 events of curl in less than 1 second are in the queue with a true reason", async ({ page, request, sessions, moderator }) => {
   const { session, rows, times } = await fastScript(CURL, sessions);
   test.info().annotations.push({ type: "times", description: times });
@@ -29,8 +30,8 @@ test("k1: 30 events of curl in less than 1 second are in the queue with a true r
   await logInModerator(page, "en", moderator);
   for (const locale of locales) {
     expect(await headingsOf(page, locale, [session])).toEqual([heading(locale, session)]);
-    const facts = itemOf(page, locale, session).locator("dd");
-    await expect(facts).toHaveText([/\d{2}:\d{2}/, /\d{2}:\d{2}/, "30", reason[locale]]);
-    await expectShown(page, facts, locale === "en" ? "k1" : "k1-ms");
+    const item = itemOf(page, locale, session);
+    await expect(item.locator("dd")).toHaveText([/\d{2}:\d{2}/, /\d{2}:\d{2}/, "30", reason[locale]]);
+    await expectShown(page, item.locator("h3, dd"), locale === "en" ? "k1" : "k1-ms");
   }
 });
