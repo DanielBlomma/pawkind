@@ -33,6 +33,10 @@ STARTS = {
         "We give the cats vitamin C. Volunteers feed the cats.",
         "Kami beri kucing vitamin C. Sukarelawan memberi makan kucing.",
     ),
+    "a vitamin with a capital letter": (
+        "Our cats get Vitamin C. Volunteers feed the cats.",
+        "Kucing kami diberi Vitamin C. Sukarelawan memberi makan kucing.",
+    ),
     "a colon": (
         "Note: Volunteers feed the cats.",
         "Nota: Sukarelawan memberi makan kucing.",
@@ -140,6 +144,10 @@ BEFORE_A_NAME = {
         "We give the cats vitamin C. ",
         "Kami beri kucing vitamin C. ",
     ),
+    "a vitamin with a capital letter": (
+        "Our cats get Vitamin C. ",
+        "Kucing kami diberi Vitamin C. ",
+    ),
     "a colon": ("Note: ", "Nota: "),
     "a colon and a line break": ("We need:\n", "Kami perlu:\n"),
     "a colon and a list": ("We need:\n- ", "Kami perlu:\n- "),
@@ -164,6 +172,24 @@ def test_the_model_finds_a_changed_name_after(
 
     assert about_translation(engine, shelter, own + source, locale, stub) is None
     assert name in stub.asked()
+
+
+AFTER_AN_INITIAL = (
+    "We thank A. {} for the food.",
+    "Kami berterima kasih kepada A. {} untuk makanan.",
+)
+
+
+@pytest.mark.parametrize("locale", ["en", "ms"])
+def test_a_changed_surname_after_an_initial_is_refused_by_the_rules(
+    engine: Engine, shelter: uuid.UUID, locale: str
+) -> None:
+    """Also when the model makes an error and calls the surname an ordinary word."""
+    own, other = AFTER_AN_INITIAL if locale == "en" else AFTER_AN_INITIAL[::-1]
+    stub = Judge(parts={"about": other.format("Tan")}, ordinary={"Tan": "Lee"})
+
+    assert about_translation(engine, shelter, own.format("Lee"), locale, stub) is None
+    assert len(stub.requests) == 1
 
 
 # The decision of the orchestrator for B-191: inside a sentence, a capital letter after "and" or
