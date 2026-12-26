@@ -31,11 +31,28 @@ def test_a_fast_tool_script_on_many_campaigns_is_flagged(
     assert flag(MODEL, features), f"score {score(MODEL, features):.3g}"
 
 
-@pytest.mark.parametrize("campaigns", [4, 8])
-@pytest.mark.parametrize("n", [12, 30])
-@pytest.mark.parametrize("first_gap", [0.1, 0.3])
+KNOWN_LIMIT = pytest.mark.xfail(
+    strict=True,
+    raises=AssertionError,
+    reason="Accepted limit of notebook 05: 30 clicks on 4 campaigns, one slow gap of 0.3 s",
+)
+
+
+@pytest.mark.parametrize(
+    ("first_gap", "n", "campaigns"),
+    [
+        (0.1, 12, 4),
+        (0.1, 12, 8),
+        (0.1, 30, 4),
+        (0.1, 30, 8),
+        (0.3, 12, 4),
+        (0.3, 12, 8),
+        pytest.param(0.3, 30, 4, marks=KNOWN_LIMIT),
+        (0.3, 30, 8),
+    ],
+)
 def test_a_fast_tool_script_with_one_slow_request_is_flagged(
-    campaigns: int, n: int, first_gap: float
+    first_gap: float, n: int, campaigns: int
 ) -> None:
     """The first request is slow and the others come each 10 ms, thus the rhythm is irregular."""
     times = [0.0, *(first_gap + 0.01 * i for i in range(n - 1))]

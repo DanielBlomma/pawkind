@@ -24,12 +24,13 @@ def test_the_queue_has_the_slow_script_and_not_the_normal_donor(
     assert ids(client, engine) == [bot.hex[:8]]
 
 
+@pytest.mark.parametrize("n", [2, 3, 4])
 @pytest.mark.parametrize("gap", [0.0, 0.05, 0.3, 0.9])
-def test_the_queue_has_no_donor_who_clicks_a_campaign_two_times_quickly(
-    client: TestClient, engine: Engine, gap: float
+def test_the_queue_has_no_donor_who_clicks_one_campaign_some_times_quickly(
+    client: TestClient, engine: Engine, gap: float, n: int
 ) -> None:
     bot = bot_session(engine)
-    clicks = [{"time": time, "kind": "click"} for time in (0, gap)]
+    clicks = [{"time": i * gap, "kind": "click"} for i in range(n)]
     add(engine, uuid.uuid4(), clicks, "browser")
     donation = {"time": 45, "kind": "donation", "amount": 25}
     add(engine, uuid.uuid4(), [*clicks, donation], "browser")
