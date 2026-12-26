@@ -14,7 +14,7 @@ export function useSponsorChoice(initialIds: string[], initialAmount: string) {
   const [amountError, setAmountError] = useState<AmountError | null>(null);
 
   function toggle(id: string, checked: boolean) {
-    // Keep the fixture sequence, so the parts have a stable sequence.
+    // Keep the sequence of parseCampaignIds, so the parts have a stable sequence.
     const others = selected.filter((other) => other !== id);
     setSelected(parseCampaignIds((checked ? [...others, id] : others).join(",")));
     setChooseError(false);
