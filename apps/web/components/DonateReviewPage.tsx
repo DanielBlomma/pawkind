@@ -2,18 +2,20 @@ import { useLocale, useTranslations } from "next-intl";
 
 import { Link } from "../i18n/navigation";
 import type { Locale } from "../i18n/routing";
-import type { CampaignView } from "../lib/campaigns";
+import type { StepView } from "../lib/campaignStep";
 import type { PaymentMethod } from "../lib/paymentMethod";
 import { formatMoney } from "../lib/money";
+import { originalLang } from "../lib/translationState";
 import { ConfirmDonation } from "./ConfirmDonation";
 import { SimulationNotice } from "./SimulationNotice";
 
-type Props = { view: CampaignView; amount: number; method: PaymentMethod; locked: boolean };
+type Props = { view: StepView; amount: number; method: PaymentMethod; locked: boolean };
 
 /** Screen 3, the review step: the donor checks the amount and the recipient, then pays with the simulated method. */
 export function DonateReviewPage({ view: { campaign, shelter }, amount, method, locked }: Props) {
   const t = useTranslations("Donate");
   const locale = useLocale() as Locale;
+  const lang = originalLang(campaign, locale);
   const amountStep = `/campaigns/${campaign.id}/donate?amount=${amount}`;
   return (
     <>
@@ -37,7 +39,7 @@ export function DonateReviewPage({ view: { campaign, shelter }, amount, method, 
         </div>
         <div>
           <dt>{t("reviewCampaign")}</dt>
-          <dd>{campaign.name[locale]}</dd>
+          <dd lang={lang}>{campaign.name[locale]}</dd>
         </div>
         <div>
           <dt>{t("reviewShelter")}</dt>
@@ -45,7 +47,7 @@ export function DonateReviewPage({ view: { campaign, shelter }, amount, method, 
         </div>
       </dl>
       <div className="pk-card">
-        <ConfirmDonation campaignId={campaign.id} campaign={campaign.name[locale]} amount={amount} method={method} locked={locked} />
+        <ConfirmDonation campaignId={campaign.id} campaign={campaign.name[locale]} lang={lang} amount={amount} method={method} locked={locked} />
       </div>
     </>
   );
