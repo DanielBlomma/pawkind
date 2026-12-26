@@ -5,7 +5,7 @@ coef * (value - mean) / scale. Each feature has one phrase for a value above the
 training data and one for a value below it.
 """
 
-from app.bot.predict import Model
+from app.bot.predict import MAX_EVENTS_PER_MINUTE, Model
 
 TOP = 2
 UA = {"en": "a user agent signal", "ms": "isyarat ejen pengguna"}
@@ -37,6 +37,8 @@ PHRASES = {
     "ua_automation": (UA, UA),
     "ua_unknown": (UA, UA),
 }
+# The model does not know a rate above its maximum, thus the text must not show it as exact.
+AT_MAXIMUM = {"en": "{} or more", "ms": "{} atau lebih"}
 START = {"en": "Flagged because of: ", "ms": "Ditanda kerana: "}
 
 
@@ -50,7 +52,12 @@ def top_features(model: Model, features: dict[str, float]) -> list[str]:
 def phrase(model: Model, feature: str, value: float, locale: str) -> str:
     above = value > model["mean"][model["features"].index(feature)]
     text = PHRASES[feature][0 if above else 1][locale]
-    return text if feature.startswith("ua_") else f"{text} ({round(value, 2):g})"
+    if feature.startswith("ua_"):
+        return text
+    number = f"{round(value, 2):g}"
+    if feature == "events_per_minute" and value >= MAX_EVENTS_PER_MINUTE:
+        number = AT_MAXIMUM[locale].format(number)
+    return f"{text} ({number})"
 
 
 def reason(model: Model, features: dict[str, float]) -> dict[str, str]:
