@@ -403,6 +403,8 @@ draft worker:
 
 The values are a measurement with no real limit, and they do not include the memory of the bucket
 mount. Thus the limit of 1 GiB is not proven, and a very large WebP photo can stop the API.
+Without the model, the peak of the upload of a 40-megapixel JPEG is 472 MiB. For a progressive JPEG it
+is 540 MiB, which is more than 512 MiB.
 
 The cost: if the API handles requests all day and all night, the extra 512 MiB cost approximately
 3 to 5 USD per month. This is an estimate, and the price for Singapore is not confirmed. Google
