@@ -9,9 +9,7 @@ import { deleteTestDonations } from "../../donate/db";
 import { test } from "../member";
 import { fullCard, openSponsors, recommendedCard, typeOfHelp } from "../page";
 
-const demo = { rescue: "lucky-rescue", sterilisation: "oyen-sterilisation" };
-
-// The donations of other specs can fill the target of a demo campaign, and the sponsor page then hides it.
+// A demo campaign that reached its target with the donations of other specs is not on the page.
 test.beforeEach(() => deleteTestDonations());
 
 // B-209 criterion 3: old behavior, so this test also passes on the code before B-209.
@@ -20,12 +18,12 @@ for (const locale of locales) {
     const list = await apiCampaigns(request);
     await openSponsors(page, locale);
     await expect(page.locator("html")).toHaveAttribute("lang", locale);
-    for (const { id, cause, text } of [campaigns.enTranslated, campaigns.msTranslated]) {
-      const demoId = demo[cause as keyof typeof demo];
+    const { enTranslated, msTranslated } = campaigns;
+    for (const [{ id, cause, text }, demo] of [[enTranslated, "lucky-rescue"], [msTranslated, "oyen-sterilisation"]] as const) {
       await typeOfHelp(page, locale).selectOption(cause);
-      const { name } = list.find((each) => each.id === demoId)!;
+      const { name } = list.find((each) => each.id === demo)!;
       expect(name.en).not.toBe(name.ms);
-      for (const [slug, title] of [[demoId, name[locale]], [id, text[locale].name]]) {
+      for (const [slug, title] of [[demo, name[locale]], [id, text[locale].name]]) {
         for (const card of [fullCard(page, slug), recommendedCard(page, locale, title)]) {
           await expect(card).toHaveCount(1);
           await expectSeen(card.getByText(title, { exact: true }).first());
