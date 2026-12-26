@@ -205,11 +205,6 @@ NAMES: dict[str, tuple[str, str, list[dict[str, Any]]]] = {
         "Hari ini:\nBella memberi makan kucing.",
         [entry("Bella", "we", True)],
     ),
-    "a changed name after an initial inside a sentence": (
-        "We thank A. Lee for the food.",
-        "Kami berterima kasih kepada A. Tan untuk makanan.",
-        [entry("Tan", "Lee", True)],
-    ),
     "a changed name after an address in small letters": (
         "We are at Lot 5 kg. Lee feeds the cats.",
         "Kami di Lot 5 kg. Tan memberi makan kucing.",
@@ -282,6 +277,15 @@ RULES = {
         "J-P. Lee feeds the cats.",
         "J-P. Tan memberi makan kucing.",
     ),
+    "an initial inside a sentence": (
+        "We thank A. Lee for the food.",
+        "Kami berterima kasih kepada A. Tan untuk makanan.",
+    ),
+    # The safe result: the rules cannot know if the letter is an initial.
+    "a capital letter after a number": (
+        "We need 5 C. Volunteers feed the cats.",
+        "Kami perlu 5 C. Sukarelawan memberi makan kucing.",
+    ),
     "an initial after a name": (
         "Siti A. Lee feeds the cats.",
         "Siti A. Tan memberi makan kucing.",
@@ -334,14 +338,16 @@ def test_the_rules_refuse_a_name_before_the_meaning_check(
 BEFORE = {
     "a line break": ("We help cats\n", "Kami membantu kucing\n"),
     "! after a letter": ("We give vitamin A! ", "Kami memberi vitamin A! "),
-    "a letter that is no initial": ("We give vitamin C. ", "Kami memberi vitamin C. "),
+    **{
+        f"the letter of {name}": (f"We give {name}. ", f"Kami memberi {name}. ")
+        for name in ("vitamin C", "Vitamin C", "VITAMIN C", "vitamin-C")
+    },
     "a unit": ("We need 5 kg. ", "Kami perlu 5 kg. "),
     **{
         f"a unit after {amount!a}": (f"We need {amount} kg. ", f"Kami perlu {amount} kg. ")
         for amount in (".5", "1/2", "1,000.5", "1.000,5", "5-10", "5 ", "a few")
     },
     "a list number and a quotation mark": ('1) "', '1) "'),
-    "a code before a letter": ("We need 5 C. ", "Kami perlu 5 C. "),
     "a unit with one letter": ("We need 5 g. ", "Kami perlu 5 g. "),
     "a colon": ("Today: ", "Hari ini: "),
     "a colon and a list": ("We need:\n- ", "Kami perlu:\n- "),

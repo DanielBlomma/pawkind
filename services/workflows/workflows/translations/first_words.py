@@ -19,13 +19,11 @@ from workflows.translations.lists import (
     COMMON,
     LETTERS,
     PLACE_PATTERN,
+    VITAMIN,
 )
 
 # A word with its hyphens, for example "Kanak-kanak".
-HYPHEN = r"[-\u2010\u2011]"
-WORD = re.compile(rf"[^\W\d_]+(?:{HYPHEN}[^\W\d_]+)*")
-# A word, a number or a code with its hyphens.
-TOKEN = re.compile(rf"\w+(?:{HYPHEN}\w+)*")
+WORD = re.compile(r"[^\W\d_]+(?:[-\u2010\u2011][^\W\d_]+)*")
 # The signs and one list mark before the first word: "- ", "1) " or "a) ", also with a quotation
 # mark after it.
 MARK = re.compile(r"\W*(?:(?:\d+|[^\W\d_])\)\W*)?")
@@ -52,18 +50,12 @@ class FirstWord:
 
 def before_a_name(claim: str) -> bool:
     """True when a name can come after the period of the claim: after a title, a short form of an
-    address ("Dr.", "Kg.") or an initial. An initial is a capital letter at the start of the claim
-    or after a word with a capital letter ("A. Lee", "Siti A. Rahman"), not "vitamin C.".
+    address ("Dr.", "Kg.") or an initial. A single capital letter is an initial ("A. Lee", "We
+    thank A. Lee"), but not after "vitamin".
     """
-    if ABBREVIATION.search(claim):
-        return True
-    tokens = TOKEN.findall(MARK.sub("", claim, count=1))
-    letter = re.split(HYPHEN, tokens[-1])[-1] if tokens else ""
-    if len(letter) != 1 or not letter.isupper() or not claim.endswith(letter):
-        return False
-    # The word before the letter, also with a hyphen: "Jean-luc A." and "J-P.".
-    before = tokens[-1] if tokens[-1] != letter else "".join(tokens[-2:-1])
-    return before == "" or before[0].isupper()
+    letter = re.search(r"\b[^\W\d_]$", claim)
+    initial = letter is not None and letter[0].isupper() and VITAMIN.search(claim) is None
+    return initial or ABBREVIATION.search(claim) is not None
 
 
 def claims(text: str) -> list[Claim]:

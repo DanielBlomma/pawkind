@@ -24,6 +24,8 @@ ABBREVIATION = re.compile(
     r"\b(?:dr|mr|mrs|ms|prof|en|tn|pn|hj|hjh|ust|ir|st|jln|(?-i:K[Gg]|kG)|sg|tmn|sdn)$",
     re.IGNORECASE,
 )
+# The letter of a vitamin is no initial: "vitamin C.", in en and in ms.
+VITAMIN = re.compile(r"\bvitamin\W+\w$", re.IGNORECASE)
 DIGITS = re.compile(r"\d+(?:[.,]\d+)*")
 NEGATION = re.compile(
     r"\b(?:not|no|never|none|nothing|nobody|cannot|without"
