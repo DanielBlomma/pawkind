@@ -6,6 +6,7 @@ const locales = routing.locales.join("|");
 /** The paths of the route handlers in app/api, after "/api/". Add a new handler here. */
 const apiHandlers = [
   "events$",
+  "campaigns/[^/]+$",
   "campaigns/[^/]+/photos/[^/]+$",
   "shelter-pages/[^/]+/photos/[^/]+$",
   "shelters/[^/]+/place$",

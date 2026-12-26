@@ -13,7 +13,7 @@ export function renderKit(locale: "en" | "ms" = "en") {
     locale,
     <DashboardProvider value={demoDashboard}>
       <h3 id="card-milo-vaccines">Milo</h3>
-      <ShareKit id="milo-vaccines" heading="card-milo-vaccines" />
+      <ShareKit id="milo-vaccines" heading="card-milo-vaccines" animal="Milo" picture="A drawing" />
     </DashboardProvider>,
   );
 }
