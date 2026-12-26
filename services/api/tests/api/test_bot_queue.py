@@ -33,8 +33,8 @@ def test_a_scripted_bot_session_is_flagged_with_a_reason_and_a_donor_is_not(
     assert item["events"] == 30
     assert 0.49 <= item["score"] <= 1
     assert item["reason"] == {
-        "en": "Flagged because of: a very regular rhythm (0); a user agent signal.",
-        "ms": "Ditanda kerana: rentak yang sangat teratur (0); isyarat ejen pengguna.",
+        "en": "Flagged because of: a user agent signal; many events per minute (40).",
+        "ms": "Ditanda kerana: isyarat ejen pengguna; banyak peristiwa setiap minit (40).",
     }
 
 
