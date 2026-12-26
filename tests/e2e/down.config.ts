@@ -16,7 +16,7 @@ process.env.B138_AUTH_ONLY_URL = `http://127.0.0.1:${port + 2}`;
 
 export default defineConfig({
   testDir: "./specs",
-  testMatch: /(axeStates|b194)\/down\.spec\.ts$/,
+  testMatch: /(axeStates|b194t?(\/retry)?)\/down\.spec\.ts$/,
   // b194 starts the API again.
   workers: 1,
   forbidOnly: Boolean(process.env.CI),
