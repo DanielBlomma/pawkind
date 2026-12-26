@@ -1,7 +1,9 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 
 /** The URL and the real size of the picture that the element draws: a CSS image (the hero) or an img (a person). */
-function picture(element: Locator) {
+async function picture(element: Locator) {
+  await element.scrollIntoViewIfNeeded();
+  await expect(element).toBeInViewport();
   return element.evaluate(async (el) => {
     const url = el instanceof HTMLImageElement ? el.src : getComputedStyle(el).backgroundImage.slice(5, -2);
     const image = new Image();
