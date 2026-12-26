@@ -347,6 +347,9 @@ the same bucket, with the same account and key. No new access is necessary. Do t
 **Do not upload the model before Daniel approves 1 GiB for the API.** The upload is what turns on the
 model and the memory in the next deploy (step 12g).
 
+**Do not upload the model before the separate correction for large WebP photos is on `main`.** A large
+WebP photo can need more than 1 GiB (step 12g).
+
 Notebook 06 makes the weights file and downloads the ONNX file. Then run the script from the repo
 root, in the image of `ml/Dockerfile`. `GCP_UPLOAD_KEY` comes from the environment.
 The script reads the project ID from the key, and stops when the value is not the JSON key of 12c:
@@ -407,8 +410,8 @@ Without the model, the peak of the upload of a 40-megapixel JPEG is 472 MiB. For
 is 540 MiB, which is more than 512 MiB.
 
 The cost: if the API handles requests all day and all night, the extra 512 MiB cost approximately
-3 to 5 USD per month. This is an estimate, and the price for Singapore is not confirmed. Google
-bills the memory only while the API handles requests, thus the demo costs less.
+3 to 5 USD per month. This is an estimate, and the price for Singapore is not confirmed. Cloud
+Run bills the memory while the API starts, handles requests and stops, thus the demo costs less.
 
 When a file is not there, or when a request with no login gets a different answer, the deploy
 continues. The API then gets no species settings, and the step "Find the cat-or-dog model" writes one
