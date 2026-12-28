@@ -347,9 +347,6 @@ the same bucket, with the same account and key. No new access is necessary. Do t
 **Do not upload the model before Daniel approves 1 GiB for the API.** The upload is what turns on the
 model and the memory in the next deploy (step 12g).
 
-**Do not upload the model before the separate correction for large WebP photos is on `main`.** A large
-WebP photo can need more than 1 GiB (step 12g).
-
 Notebook 06 makes the weights file and downloads the ONNX file. Then run the script from the repo
 root, in the image of `ml/Dockerfile`. `GCP_UPLOAD_KEY` comes from the environment.
 The script reads the project ID from the key, and stops when the value is not the JSON key of 12c:
@@ -393,21 +390,60 @@ also works alone.
 
 With the model, the API also gets 1 GiB of memory (`API_MEMORY`). Without it, the API gets 512 MiB,
 also after an earlier deploy with the model. The reason for 1 GiB: Cloud Run stops an API that uses
-more memory than its limit. These are the measured values of the API image with the model and the AI
-draft worker:
+more memory than its limit. Each photo format has a limit of pixels that keeps the API below the two
+memory limits (`MAX_MEGAPIXELS` in `services/api/app/photos/clean.py`): JPEG 25 million, PNG
+35 million and WebP 13 million. A larger photo gets 413 before the API decodes it.
 
-| State                                                                | Memory  |
-| -------------------------------------------------------------------- | ------- |
-| After the start                                                      | 365 MiB |
-| After one cat photo and one dog photo                                | 382 MiB |
-| Peak: upload of a 40-megapixel JPEG or PNG, and a suggestion         | 761 MiB |
-| Peak: upload of a 40-megapixel WebP, and a suggestion                | 999 MiB |
-| Peak: the same, for a WebP with transparency (more than 1 GiB)       | 1.3 GiB |
+These are the measured values of the API image with the AI draft worker (B-197, 2026-12-26). Each row
+is one upload of the largest permitted photo. With the model, the API also reads photos of 4 million
+pixels for the suggestion at the same time. Each value is the highest of two runs. With the model, two
+runs can be different by approximately 60 MiB, because the suggestion does not always come at the peak
+of the upload:
 
-The values are a measurement with no real limit, and they do not include the memory of the bucket
-mount. Thus the limit of 1 GiB is not proven, and a very large WebP photo can stop the API.
-Without the model, the peak of the upload of a 40-megapixel JPEG is 472 MiB. For a progressive JPEG it
-is 540 MiB, which is more than 512 MiB.
+| Upload                                               | Million pixels | Peak, model off | Peak, model on |
+| ---------------------------------------------------- | -------------- | --------------- | -------------- |
+| Before the upload                                    |                | 187 MiB         | 402 MiB        |
+| JPEG                                                 | 25             | 380 MiB         | 659 MiB        |
+| JPEG, EXIF rotation                                  | 25             | 380 MiB         | 616 MiB        |
+| JPEG, progressive                                    | 25             | 431 MiB         | 678 MiB        |
+| JPEG, progressive, CMYK, EXIF rotation               | 25             | 480 MiB         | 767 MiB        |
+| JPEG of a phone (4032 x 3024)                        | 12.2           | 282 MiB         | 569 MiB        |
+| PNG                                                  | 35             | 464 MiB         | 743 MiB        |
+| PNG with transparency                                | 35             | 458 MiB         | 745 MiB        |
+| WebP                                                 | 13             | 389 MiB         | 630 MiB        |
+| WebP without loss                                    | 13             | 392 MiB         | 615 MiB        |
+| WebP with transparency                               | 13             | 463 MiB         | 742 MiB        |
+| WebP with transparency, without loss                 | 13             | 462 MiB         | 741 MiB        |
+| WebP, refused with 413                               | 40             | 198 MiB         | 475 MiB        |
+| Two at the same time: PNG and WebP with transparency | 35 and 13      | 712 MiB         | 1011 MiB       |
+
+The last row is above 512 MiB, and it is almost at 1 GiB: two large uploads at the same time can stop
+the API. The API has no lock for this case.
+
+The values are the sum of the memory peaks of all processes in the container. They are a measurement
+with no real limit. They do not include the memory of the bucket mount, or the uploaded file in `/tmp`
+(max 5 MB), which Cloud Run keeps in memory.
+
+To measure again, run these commands from the repo root. `MODELS` is a folder with the four files of
+12f. The script uses the ports 11000 to 11012 (`--port` changes the first one) and takes
+approximately one minute for each run:
+
+```sh
+docker build --build-context workflows=services/workflows -t pawkind-api services/api
+docker network create photo-memory
+docker run -d --name photo-memory-db --network photo-memory -e POSTGRES_HOST_AUTH_METHOD=trust \
+  -e POSTGRES_DB=meas postgres:17-alpine
+until docker exec photo-memory-db pg_isready -qh 127.0.0.1; do sleep 1; done
+docker run --rm --network photo-memory \
+  -e DATABASE_URL=postgresql+psycopg://postgres@photo-memory-db:5432/meas pawkind-api ./migrate-and-seed.sh
+# The model off, and then the model on:
+uv run --project services/api python tests/deploy/photo-memory.py pawkind-api \
+  --postgres photo-memory-db --network photo-memory
+uv run --project services/api python tests/deploy/photo-memory.py pawkind-api \
+  --postgres photo-memory-db --network photo-memory --models "$MODELS"
+docker rm -f -v photo-memory-db
+docker network rm photo-memory
+```
 
 The cost: if the API handles requests all day and all night, the extra 512 MiB cost approximately
 3 to 5 USD per month. This is an estimate, and the price for Singapore is not confirmed. Cloud
