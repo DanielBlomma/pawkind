@@ -27,7 +27,7 @@ for (const [locale, kind] of [["en", "PDF"], ["ms", "PNG"]] as const) {
     await expect(item.locator("img[src=x]")).toHaveCount(0);
 
     const byMouse = await downloaded(queue, link, () => link.click());
-    await tabTo(queue, link);
+    await tabTo(item, link);
     await expectFocusRing(link);
     if (locale === "en") await itemPictures(item, "k2");
     const byKeyboard = await downloaded(queue, link, () => queue.keyboard.press("Enter"));

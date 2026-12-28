@@ -11,14 +11,15 @@ export function fileLink(item: Locator, locale: Loc, title: string, type: string
   return item.getByRole("link", { name, exact: true });
 }
 
-/** Presses Tab from the top of the page until the element has the focus, as a user with only a keyboard does. */
-export async function tabTo(page: Page, element: Locator) {
-  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
-  for (let i = 0; i < 150; i++) {
-    await page.keyboard.press("Tab");
-    if (await element.evaluate((node) => node === document.activeElement)) return;
+/** Presses Tab from the heading of the queue item until the link has the focus. The length of the queue does not matter. */
+export async function tabTo(item: Locator, link: Locator) {
+  await item.getByRole("heading", { level: 3 }).click();
+  await expect(link).not.toBeFocused();
+  for (let i = 0; i < 5; i++) {
+    await item.page().keyboard.press("Tab");
+    if (await link.evaluate((node) => node === document.activeElement)) return;
   }
-  throw new Error("Tab did not come to the element");
+  throw new Error("Tab did not come to the link");
 }
 
 const place = (page: Page) => page.evaluate(() => [location.href, scrollY]);
