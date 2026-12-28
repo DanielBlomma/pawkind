@@ -47,7 +47,7 @@ export function MyAnimalsView({ state }: { state: MyAnimalsState }) {
         </>
       )}
       {data && data.campaigns.length > 0 && <AnimalList campaigns={data.campaigns} />}
-      {data && data.donations.length > 0 && <DonationList donations={data.donations} />}
+      {data && data.donations.length > 0 && <DonationList {...data} />}
     </>
   );
 }
