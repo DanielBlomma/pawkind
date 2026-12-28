@@ -17,7 +17,7 @@ for (const locale of ["en", "ms"] as const) {
     await expect(link).toHaveAttribute("href", `/api/moderation/campaigns/${id}/evidence`);
     await expect(item.locator('a[href*="/evidence"]')).toHaveCount(1);
     // The text is one block, also on a narrow screen: the end of the text is not a column next to the name.
-    await expect(link.locator(":scope > *")).toHaveCount(1);
+    await expect(link.locator(":scope > span")).toHaveText(await link.innerText());
     await item.getByLabel(t.reasonLabel).fill("My note");
 
     await link.scrollIntoViewIfNeeded();
