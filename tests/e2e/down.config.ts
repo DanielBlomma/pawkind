@@ -16,7 +16,7 @@ process.env.B138_AUTH_ONLY_URL = `http://127.0.0.1:${port + 2}`;
 
 export default defineConfig({
   testDir: "./specs",
-  testMatch: /(axeStates|b75map|b19[45]t?(\/retry)?)\/down\.spec\.ts$/,
+  testMatch: /(axeStates|b75map|b211t|b19[45]t?(\/retry)?)\/down\.spec\.ts$/,
   // One API gate at a time.
   workers: 1,
   forbidOnly: Boolean(process.env.CI),
@@ -24,7 +24,7 @@ export default defineConfig({
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"], baseURL: `http://127.0.0.1:${port}` } }],
   webServer: [
     webServers[0],
-    // An approval (B-194) waits for the worker.
+    // An approval waits for the worker.
     worker,
     {
       command: `pnpm --filter @pawkind/web build && pnpm --filter @pawkind/web start --hostname 127.0.0.1 --port ${port}`,
