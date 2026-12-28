@@ -11,12 +11,13 @@ export function fileLink(item: Locator, locale: Loc, title: string, type: string
   return item.getByRole("link", { name, exact: true });
 }
 
-/** Presses Tab from the heading of the queue item until the link has the focus. The length of the queue does not matter. */
-export async function tabTo(item: Locator, link: Locator) {
-  await item.getByRole("heading", { level: 3 }).click();
+/** Presses Tab from the start of the page content until the link has the focus. A long queue has more controls to pass. */
+export async function tabTo(page: Page, link: Locator) {
+  await page.getByRole("heading", { level: 1 }).click();
   await expect(link).not.toBeFocused();
-  for (let i = 0; i < 5; i++) {
-    await item.page().keyboard.press("Tab");
+  const controls = await page.locator("a, button, input, select, textarea, summary").count();
+  for (let i = 0; i < controls; i++) {
+    await page.keyboard.press("Tab");
     if (await link.evaluate((node) => node === document.activeElement)) return;
   }
   throw new Error("Tab did not come to the link");
