@@ -21,3 +21,15 @@ test("a reported campaign has the link, but no text about the label. The name ke
   expect(screen.queryByText(texts.en.evidenceHint)).toBeNull();
   expect(within(links()[0]).getByText("Bantu Kiki").lang).toBe("ms");
 });
+
+test("the API gives the file of the first record, so a second record has only its text", () => {
+  const [first] = files({}).evidence;
+  renderIn("en", <ReviewQueue initial={queueOf({ ...files({}), evidence: [first, first] })} />);
+  expect(links()).toHaveLength(1);
+  expect(screen.getAllByText(/javascript:alert\(1\)/)).toHaveLength(2);
+  cleanup();
+  renderIn("en", <ReviewQueue initial={queueOf({ ...files({}), evidence: [{ ...first, has_file: false }, first] })} />);
+  expect(links()).toEqual([]);
+  expect(screen.getAllByText(texts.en.evidenceMissing)).toHaveLength(1);
+  expect(screen.queryByText(texts.en.evidenceHint)).toBeNull();
+});

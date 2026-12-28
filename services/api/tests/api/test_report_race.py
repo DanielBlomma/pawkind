@@ -12,7 +12,6 @@ from sqlalchemy.orm import Session
 
 from app.db.models import Moderator
 from app.moderation.decisions import decide_campaign
-from app.photos.storage import get_storage
 from tests.api.login import account
 from tests.api.moderation import REASON, moderator_of, report, state
 
@@ -38,7 +37,7 @@ def test_a_report_during_the_rejection_waits_and_gives_404(
     statuses: list[int] = []
     with Session(engine) as decision:
         moderator = decision.scalars(select(Moderator.id).where(Moderator.email == email)).one()
-        decide_campaign(decision, get_storage(), moderator, "milo-vaccines", "reject", REASON)
+        decide_campaign(decision, moderator, "milo-vaccines", "reject", REASON)
         decision.flush()  # The rejection holds the row lock, and it is not committed yet.
         thread = threading.Thread(target=lambda: statuses.append(report(client, "milo-vaccines")))
         thread.start()

@@ -7,7 +7,10 @@ import { EvidenceLink } from "./EvidenceLink";
 
 type Props = { campaign: Pick<QueueCampaign, "id" | "name" | "evidence">; name: string };
 
-/** The evidence records of a campaign. The file name shows as plain text, because the shelter gave it (#2669). */
+/**
+ * The evidence records of a campaign. The file name shows as plain text, because the shelter gave it (#2669). The API
+ * gives the file of the first record (B-156).
+ */
 export function EvidenceList({ campaign, name }: Props) {
   const t = useTranslations("Moderation");
   const locale = useLocale() as Locale;
@@ -20,7 +23,7 @@ export function EvidenceList({ campaign, name }: Props) {
           <p className="moderation-text">
             {t("evidenceFile", { type: item.content_type, date: dayOf(item.created_at, locale), uri: item.uri })}
           </p>
-          <EvidenceLink id={id} name={name} lang={textLang(campaign.name, locale)} file={item} />
+          {index === 0 && <EvidenceLink id={id} name={name} lang={textLang(campaign.name, locale)} file={item} />}
         </li>
       ))}
     </ul>

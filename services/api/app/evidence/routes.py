@@ -16,7 +16,7 @@ from app.campaigns.schemas import ErrorOut
 from app.db.models import Campaign, Evidence
 from app.evidence.file import answer, checked
 from app.evidence.schemas import EvidenceStatus
-from app.moderation.queries import target_id
+from app.moderation.queries import first_evidence, target_id
 from app.moderation.routes import ACCESS
 from app.moderation.scope import ModeratorOnly
 from app.photos.clean import TOO_LARGE_ANSWER
@@ -52,14 +52,8 @@ UPLOAD: Responses = {
 
 
 def evidence_of(session: Session, campaign_id: uuid.UUID) -> Evidence:
-    """The evidence row of the campaign. A campaign of the editor has one (B-83)."""
-    query = (
-        select(Evidence)
-        .where(Evidence.campaign_id == campaign_id)
-        .order_by(Evidence.created_at, Evidence.id)
-        .limit(1)
-    )
-    evidence = session.scalar(query)
+    """The evidence row of the campaign, else 404."""
+    evidence = first_evidence(session, campaign_id)
     if evidence is None:
         raise HTTPException(status_code=404, detail=NO_FILE)
     return evidence

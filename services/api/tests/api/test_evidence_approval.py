@@ -5,13 +5,16 @@ need verified. Nothing else does.
 from pathlib import Path
 from typing import Any
 
+import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine, update
 from sqlalchemy.orm import Session
 
 from app.db.models import Campaign
-from tests.api.evidence import pdf_bytes, put, row, send, stored_file
-from tests.api.moderation import moderator_of, report
+from app.main import app
+from app.photos.storage import Storage, get_storage, storage_opener
+from tests.api.evidence import moderation, pdf_bytes, put, row, send, stored_file
+from tests.api.moderation import REASON, moderator_of, report, state
 from tests.api.shelter_campaigns import create, end_translation, member
 from tests.api.test_contract import assert_agrees_with_the_schema
 
@@ -103,3 +106,30 @@ def test_a_seed_campaign_with_a_source_keeps_it_after_a_report(
     assert report(client, "milo-vaccines") == 204
     approve(moderator_of(client, engine), "milo-vaccines")
     assert need(client, "milo-vaccines") == before
+
+
+def test_only_the_first_record_counts(client: TestClient, engine: Engine) -> None:
+    """As the read endpoint: a file on a second record is not the file of the campaign."""
+    campaign = in_review(client, engine, with_file=False)
+    stored_file(engine, client, campaign)
+    moderator = moderator_of(client, engine)
+    assert moderator.get(moderation(campaign)).status_code == 404
+    approve(moderator, campaign)
+    assert need(client, campaign) == (False, False, NOTE)
+
+
+def no_storage() -> Storage:
+    raise RuntimeError("The storage does not start")
+
+
+@pytest.mark.parametrize("action", ["approve", "reject"])
+def test_a_decision_about_a_report_does_not_open_the_storage(
+    client: TestClient, engine: Engine, action: str
+) -> None:
+    app.dependency_overrides[storage_opener] = lambda: no_storage
+    app.dependency_overrides[get_storage] = no_storage
+    assert report(client, "milo-vaccines") == 204
+    body = {"cause": "medical"} if action == "approve" else {"reason": REASON}
+    url = f"/moderation/campaigns/milo-vaccines/{action}"
+    assert moderator_of(client, engine).post(url, json=body).status_code == 204
+    assert state(engine)["open"] == 0

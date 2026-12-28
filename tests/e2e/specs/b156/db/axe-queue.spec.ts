@@ -12,7 +12,7 @@ for (const locale of ["en", "ms"] as const) {
     test.setTimeout(120_000);
     const title = `Kiki k5 ${locale} ${Date.now()}`;
     const id = await sentWithEvidence(page, locale, shelter, title);
-    const { page: queue, item, link, t, errors } = await reviewOf(browser, locale, title);
+    const { page: queue, item, link, t, errors } = await reviewOf(browser, locale, title, shelter.moderator);
     await expect(link).toBeVisible();
     await axeInEachTheme(queue);
     if (locale === "en") await itemPictures(item, "k5");

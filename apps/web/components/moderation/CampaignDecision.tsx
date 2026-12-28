@@ -18,7 +18,7 @@ export function CampaignDecision({ campaign, name, onDone }: Props) {
   const lang = textLang(campaign.name, useLocale() as Locale);
   const inReview = campaign.status === "in_review";
   const needsCause = inReview && !campaign.cause;
-  const hasFile = campaign.evidence.some((item) => item.has_file);
+  const hasFile = campaign.evidence[0]?.has_file;
   const pending = campaign.translation?.state === "pending";
   const finish = (done: Done) => onDone({ ...done, lang });
   return (

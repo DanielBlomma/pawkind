@@ -1,5 +1,6 @@
 import { expect, type Browser, type Locator } from "@playwright/test";
 
+import { makeMember } from "../b19/accounts";
 import { texts, type Loc } from "../b19/login";
 import { call, cookieOf } from "../b22t/api";
 import { logInModerator } from "../b26/moderator";
@@ -8,11 +9,11 @@ import type { File } from "./steps";
 
 const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-/** A new moderator in a new browser context, logged in on the review queue. Call errors() at the end. */
-export async function moderator(browser: Browser, locale: Loc) {
+/** A moderator (default: a new one) in a new browser context, on the review queue. Call errors() at the end. */
+export async function moderator(browser: Browser, locale: Loc, account = makeMember(null)) {
   const page = await (await browser.newContext()).newPage();
   const errors = consoleErrors(page);
-  await logInModerator(page, locale);
+  await logInModerator(page, locale, account);
   return { page, errors, cookie: await cookieOf(page.context()) };
 }
 

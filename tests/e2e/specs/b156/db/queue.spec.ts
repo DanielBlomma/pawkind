@@ -11,7 +11,7 @@ for (const locale of ["en", "ms"] as const) {
   test(`${locale}: the moderator opens the evidence file from the queue`, async ({ page, browser, shelter }) => {
     const title = `Kiki k2 ${locale} ${Date.now()}`;
     const id = await sentWithEvidence(page, locale, shelter, title);
-    const { page: queue, item, link, t, errors } = await reviewOf(browser, locale, title);
+    const { page: queue, item, link, t, errors } = await reviewOf(browser, locale, title, shelter.moderator);
     await expectSeen(link);
     await expectSeen(item.getByText(t.evidenceHint, { exact: true }));
     await expect(link).toHaveAttribute("href", `/api/moderation/campaigns/${id}/evidence`);

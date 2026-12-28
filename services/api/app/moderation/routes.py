@@ -14,11 +14,13 @@ from app.moderation import decisions, queries
 from app.moderation.schemas import ApproveIn, HistoryEntry, Queue, RejectIn
 from app.moderation.scope import ModeratorOnly
 from app.photos.routes import StorageDep
+from app.photos.storage import Storage, storage_opener
 from app.shelter_campaigns import translations
 from app.shelter_campaigns.schemas import InvalidOut
 
 router = APIRouter(prefix="/moderation", tags=["moderation"])
 SessionDep = Annotated[Session, Depends(get_session)]
+StorageOpener = Annotated[Callable[[], Storage], Depends(storage_opener)]
 ACCESS: dict[int | str, dict[str, Any]] = {
     401: {"model": ErrorOut, "description": "Login required."},
     403: {"model": ErrorOut, "description": "Only the moderator."},
@@ -96,7 +98,7 @@ def approve_campaign(
     campaign_id: str,
     moderator: ModeratorOnly,
     session: SessionDep,
-    storage: StorageDep,
+    open_storage: StorageOpener,
     body: ApproveIn | None = None,
 ) -> None:
     """Publish a campaign in review, or keep a reported campaign published and close its reports.
@@ -106,23 +108,18 @@ def approve_campaign(
     cause = body.cause if body is not None else None
     approve = decisions.decide_campaign
     _decide(
-        session, lambda: approve(session, storage, moderator, campaign_id, "approve", None, cause)
+        session,
+        lambda: approve(session, moderator, campaign_id, "approve", None, cause, open_storage),
     )
 
 
 @router.post("/campaigns/{campaign_id}/reject", status_code=204, responses=DECISION)
 def reject_campaign(
-    campaign_id: str,
-    body: RejectIn,
-    moderator: ModeratorOnly,
-    session: SessionDep,
-    storage: StorageDep,
+    campaign_id: str, body: RejectIn, moderator: ModeratorOnly, session: SessionDep
 ) -> None:
     """Reject a campaign in review or a reported campaign, with a reason. It is not public."""
     reject = decisions.decide_campaign
-    _decide(
-        session, lambda: reject(session, storage, moderator, campaign_id, "reject", body.reason)
-    )
+    _decide(session, lambda: reject(session, moderator, campaign_id, "reject", body.reason))
 
 
 def _history(

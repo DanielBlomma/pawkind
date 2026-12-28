@@ -5,6 +5,7 @@ or "gcs" (the bucket MEDIA_BUCKET) in deployment. The app never makes a bucket.
 """
 
 import os
+from collections.abc import Callable
 from functools import cache
 from pathlib import Path
 from typing import Any, Protocol
@@ -77,3 +78,10 @@ def get_storage() -> Storage:
 
         return GcsStorage(storage.Client().bucket(os.environ["MEDIA_BUCKET"]))
     raise RuntimeError(f"Unknown MEDIA_STORAGE {backend!r}: use local or gcs.")
+
+
+def storage_opener() -> Callable[[], Storage]:
+    """A FastAPI dependency for an endpoint that needs the storage only in some cases. The storage
+    starts at the call, so its failure stops only these cases.
+    """
+    return get_storage

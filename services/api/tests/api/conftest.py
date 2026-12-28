@@ -10,7 +10,7 @@ from app import adoption, rate_limit
 from app.db.session import get_session
 from app.events import record
 from app.main import app
-from app.photos.storage import LocalStorage, get_storage
+from app.photos.storage import LocalStorage, get_storage, storage_opener
 from app.seed import seed
 from app.shelter_campaigns import drafts, translations
 from tests.api.visits import SALT
@@ -53,6 +53,7 @@ def client(engine: Engine, media: Path, monkeypatch: pytest.MonkeyPatch) -> Iter
 
     app.dependency_overrides[get_session] = session_of_the_test
     app.dependency_overrides[get_storage] = lambda: LocalStorage(media)
+    app.dependency_overrides[storage_opener] = lambda: lambda: LocalStorage(media)
     try:
         # https, because the session cookie is Secure.
         yield TestClient(app, base_url="https://testserver")

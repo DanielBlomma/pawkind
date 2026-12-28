@@ -13,7 +13,7 @@ for (const [locale, stored] of [["en", true], ["ms", true], ["en", false], ["ms"
     const title = `Kiki k4 ${locale} ${Date.now()}`;
     const id = await sentWithEvidence(page, locale, shelter, title);
     if (!stored) dropFile(id);
-    const { page: queue, item, link, t, errors } = await reviewOf(browser, locale, title);
+    const { page: queue, item, link, t, errors } = await reviewOf(browser, locale, title, shelter.moderator);
     await expect(link).toHaveCount(stored ? 1 : 0);
     if (!stored) await expectSeen(item.getByText(t.evidenceMissing, { exact: true }));
     await expect(item.getByText(t.evidenceHint)).toHaveCount(stored ? 1 : 0);
