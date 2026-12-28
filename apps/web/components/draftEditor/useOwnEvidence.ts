@@ -8,8 +8,8 @@ import { useDashboard } from "../DashboardContext";
 import { useOnce } from "./useOnce";
 
 /**
- * The evidence file of a campaign of the API (B-156). When the editor opens the campaign (opened), it sends the file of the
- * form, or asks if the API has a file. saveNow makes the campaign (newest) of a draft of the tab before the upload.
+ * The evidence file of a campaign of the API (B-156). When the editor opens the campaign (opened), it sends the file of
+ * the form, or asks if the API has one. saveNow makes the campaign (newest) of a tab draft before the upload.
  */
 export function useOwnEvidence(opened: string | undefined, newest: RefObject<OwnCampaign | undefined>, saveNow: () => Promise<boolean>) {
   const { shelterId } = useDashboard();

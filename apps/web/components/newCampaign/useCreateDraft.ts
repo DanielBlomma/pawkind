@@ -11,7 +11,7 @@ import { useOnce } from "../draftEditor/useOnce";
 
 /**
  * Continue of step 2 for an approved shelter (B-180): the API makes the draft, and its page opens. While the API can
- * have the draft, its facts are locked. found: the request before a reload.
+ * have it, the facts are locked. found: the request before a reload.
  */
 export function useCreateDraft(found?: PendingDraft) {
   const router = useRouter();
