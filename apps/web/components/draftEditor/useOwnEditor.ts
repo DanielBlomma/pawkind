@@ -30,11 +30,7 @@ export function useOwnEditor({ campaign, own, queue, edits, setEdits }: EditorPr
   useDraftCopy({ id: id ?? campaign.id, status: auto.status, text, setEdits, show, opened: own?.revision.number });
   const ai = useAiDraft(own, show);
   const send = useOwnSend(api, auto.saveNow, show, place);
-  /** The first save of a draft of the tab makes the campaign (useKeepText). */
-  const evidence = useOwnEvidence(own?.id, async () => {
-    if (!api.newest.current) await auto.saveNow();
-    return api.newest.current?.id;
-  });
+  const evidence = useOwnEvidence(own?.id, api.newest, auto.saveNow);
   const locked = !useHydrated() || send.busy || ai.source === "waiting";
   return { text, auto, ai, locked, send, fields: { id, send, photo, evidence, place, setPlace, disabled: locked || photo.busy || evidence.busy } };
 }

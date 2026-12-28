@@ -11,3 +11,13 @@ export function evidenceFileError(file: File): EvidenceFileError | undefined {
   if (file.size === 0) return "empty";
   return file.size > maxEvidenceBytes ? "size" : undefined;
 }
+
+/** The evidence of the form. After a reload, only the name and the type of the file of an earlier request (factsOf). */
+export type Evidence = File | Pick<File, "name" | "type"> | null;
+export type EvidenceError = "required" | EvidenceFileError;
+
+/** The error of the evidence of the form. The facts of an earlier request have no file to check. */
+export function evidenceError(evidence: Evidence): EvidenceError | undefined {
+  if (!evidence) return "required";
+  return evidence instanceof File ? evidenceFileError(evidence) : undefined;
+}

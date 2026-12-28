@@ -1,58 +1,50 @@
-import { useEffect, useEffectEvent, useState } from "react";
+import { useEffect, useEffectEvent, useState, type RefObject } from "react";
 
-import { evidenceFileError, type EvidenceFileError } from "../../lib/evidenceFile";
-import { evidenceOnItsWay, evidenceSaved, uploadEvidence, type EvidenceResult } from "../../lib/ownEvidence";
+import { evidenceFileError } from "../../lib/evidenceFile";
+import { evidenceOnItsWay } from "../../lib/evidenceOnItsWay";
+import type { OwnCampaign } from "../../lib/ownCampaign";
+import { evidenceStatus, uploadEvidence, type EvidenceState } from "../../lib/ownEvidence";
 import { useDashboard } from "../DashboardContext";
 import { useOnce } from "./useOnce";
 
-/** missing: the API has no file. unclear: the API did not tell if it has the file. */
-export type EvidenceState = "checking" | "missing" | "unclear" | "saving" | EvidenceResult | EvidenceFileError;
-
 /**
- * The evidence file of a campaign of the API (B-156). When the editor opens, the file of the form goes to the API, or the
- * page asks if the API has a file. opened: the campaign, or none for a draft of the tab. campaignId then makes the
- * campaign before the upload.
+ * The evidence file of a campaign of the API (B-156). When the editor opens the campaign (opened), it sends the file of the
+ * form, or asks if the API has a file. saveNow makes the campaign (newest) of a draft of the tab before the upload.
  */
-export function useOwnEvidence(opened: string | undefined, campaignId: () => Promise<string | undefined>) {
+export function useOwnEvidence(opened: string | undefined, newest: RefObject<OwnCampaign | undefined>, saveNow: () => Promise<boolean>) {
   const { shelterId } = useDashboard();
   const [state, setState] = useState<EvidenceState>(opened ? "checking" : "missing");
   const [waiting, setWaiting] = useState<File>();
   const { once } = useOnce();
 
-  async function send(file: File) {
-    setWaiting(file);
-    setState("saving");
-    const id = await campaignId();
-    setState(id ? await uploadEvidence(shelterId, id, file) : "unknown");
-    return false;
-  }
+  const send = (file: File) =>
+    once(async () => {
+      setWaiting(file);
+      setState("saving");
+      if (!newest.current) await saveNow();
+      setState(newest.current ? await uploadEvidence(shelterId, newest.current.id, file) : "unknown");
+      return false;
+    });
 
-  async function check(id: string) {
-    setState("checking");
-    const saved = await evidenceSaved(shelterId, id);
-    setState(saved === null ? "unclear" : saved ? "saved" : "missing");
-    return false;
-  }
+  const check = (id: string) =>
+    once(async () => {
+      setState("checking");
+      setState(await evidenceStatus(shelterId, id));
+      return false;
+    });
 
-  /** A file of the field. */
   function select(file: File) {
     const error = evidenceFileError(file);
     if (error) setState(error);
-    else void once(() => send(file));
+    else void send(file);
   }
 
-  const retry = () => void once(async () => (waiting ? send(waiting) : opened ? check(opened) : false));
-
-  const open = useEffectEvent((id: string) => {
-    const file = evidenceOnItsWay.get(id);
-    void once(() => (file ? send(file) : check(id)));
-  });
-  useEffect(() => {
-    if (opened) open(opened);
-  }, [opened]);
+  const start = (file?: File) => void (file ? send(file) : opened && check(opened));
+  const open = useEffectEvent((id = "") => start(evidenceOnItsWay.get(id)));
+  useEffect(() => open(opened), [opened]);
 
   // Send waits for the upload, but not for the check.
-  return { state, busy: state === "saving", select, retry };
+  return { state, busy: state === "saving", select, retry: () => start(waiting) };
 }
 
 export type OwnEvidence = ReturnType<typeof useOwnEvidence>;

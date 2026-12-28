@@ -2,7 +2,7 @@ import { cleanup, fireEvent, screen } from "@testing-library/react";
 import { afterEach, beforeEach, vi } from "vitest";
 
 import { OwnDraft } from "../../components/draftEditor/OwnDraft";
-import { evidenceOnItsWay } from "../../lib/ownEvidence";
+import { evidenceOnItsWay } from "../../lib/evidenceOnItsWay";
 import { bobbyDraft, messages, renderOwn } from "../own-campaign/helpers";
 import { ready } from "../own-campaign/ready";
 
