@@ -52,7 +52,7 @@ PART_MAX = 1000
 
 
 class EvidenceIn(Strict):
-    """Only the file name and the type. The API keeps no file before B-23."""
+    """Only the file name and the type. The file comes in its own upload (app/evidence, B-156)."""
 
     name: Annotated[str, _text(1, 255), NoNul]
     type: str = Field(pattern=EVIDENCE_TYPE, max_length=100)
@@ -69,7 +69,8 @@ class StoredFacts(Strict):
     target: Annotated[Decimal, PlainSerializer(float, return_type=float)] = Field(
         ge=TARGET_MIN, le=TARGET_MAX, decimal_places=2
     )
-    evidence: EvidenceIn
+    # None in the open read of the demo shelter: only a member sees the name of the file (B-156).
+    evidence: EvidenceIn | None = None
 
 
 class ShareFacts(Strict):
@@ -84,9 +85,10 @@ class ShareFacts(Strict):
 
 
 class Facts(StoredFacts):
-    """The facts of a new campaign: the same rules, but only a cat or a dog."""
+    """The facts of a new campaign: the same rules, but only a cat or a dog, with the evidence."""
 
     species: NewSpecies
+    evidence: EvidenceIn
 
 
 class Parts(Strict):

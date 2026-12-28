@@ -5,11 +5,12 @@ import type { Loc } from "../../b19/login";
 import { stored } from "../../b22t/db";
 import { queueItem } from "../../b26/moderator";
 import { test } from "../../consoleErrors";
+import { pdfBytes } from "../../pdfFile";
 import { pictures } from "../picture";
 import { moderator, queueFiles, showsOnly } from "../queue";
 import { sendToReview } from "../steps";
 
-const pdf = Buffer.from("%PDF-1.4\n%%EOF\n");
+const pdf = pdfBytes();
 
 async function image(page: Page, type: string) {
   const data = await page.evaluate((mime) => {

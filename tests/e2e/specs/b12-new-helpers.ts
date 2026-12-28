@@ -1,8 +1,10 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 
+import { pdfBytes } from "./pdfFile";
+
 /** The shared steps of the 3-step campaign creation tests (B-12). */
 
-export const pdf = { name: "estimate.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4\n%%EOF\n") };
+export const pdf = { name: "estimate.pdf", mimeType: "application/pdf", buffer: pdfBytes() };
 
 /** A real 400×300 PNG photo, drawn by the browser, so that the app can read it. */
 export async function pngPhoto(page: Page) {

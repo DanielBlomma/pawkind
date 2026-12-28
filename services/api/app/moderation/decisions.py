@@ -5,6 +5,7 @@ transaction of the caller. A decision is only for a record in the review queue.
 """
 
 import uuid
+from collections.abc import Callable
 from typing import Literal
 
 from pydantic import ValidationError
@@ -14,6 +15,8 @@ from sqlalchemy.orm import Session
 from app.campaigns import queries
 from app.campaigns.schemas import CampaignDetail
 from app.db.models import AuditEvent, Campaign, CampaignReport, DecisionReason, Shelter
+from app.moderation.queries import first_evidence
+from app.photos.storage import Storage, get_storage
 from app.shelter_campaigns import translations
 
 Action = Literal["approve", "reject"]
@@ -90,6 +93,15 @@ def _complete(session: Session, campaign: Campaign) -> bool:
     return True
 
 
+def _has_evidence_file(
+    session: Session, open_storage: Callable[[], Storage], campaign: Campaign
+) -> bool:
+    """True when the moderator can open the evidence file of the campaign from the queue (B-156)."""
+    evidence = first_evidence(session, campaign.id)
+    key = evidence.storage_key if evidence else None
+    return key is not None and open_storage().exists(key)
+
+
 def decide_campaign(
     session: Session,
     moderator: uuid.UUID,
@@ -97,10 +109,13 @@ def decide_campaign(
     action: Action,
     reason: str | None = None,
     cause: str | None = None,
+    open_storage: Callable[[], Storage] = get_storage,
 ) -> None:
     """Approve a campaign in review: it becomes published. Approve a reported campaign: it stays
     published. Reject: it gets the status rejected. Each decision closes the open reports.
-    The cause (type of help) of an approval is kept only on a campaign in review (B-66).
+    The cause (type of help) of an approval is kept only on a campaign in review (B-66),
+    and only its approval with a stored evidence file makes the need verified (B-156). Only that
+    approval opens the storage.
     """
     campaign = _locked(session, Campaign, slug)
     reports = list(
@@ -121,6 +136,8 @@ def decide_campaign(
             raise NoCause(slug)
         if translations.is_pending(translations.of(session, campaign)):
             raise TranslationPending(slug)
+        if not campaign.verification and _has_evidence_file(session, open_storage, campaign):
+            campaign.verification = queries.EVIDENCE_APPROVED
         campaign.published_at = session.scalar(select(func.now()))
         if not _complete(session, campaign):
             raise Incomplete(slug)

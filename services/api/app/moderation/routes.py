@@ -13,11 +13,14 @@ from app.db.session import get_session
 from app.moderation import decisions, queries
 from app.moderation.schemas import ApproveIn, HistoryEntry, Queue, RejectIn
 from app.moderation.scope import ModeratorOnly
+from app.photos.routes import StorageDep
+from app.photos.storage import Storage, storage_opener
 from app.shelter_campaigns import translations
 from app.shelter_campaigns.schemas import InvalidOut
 
 router = APIRouter(prefix="/moderation", tags=["moderation"])
 SessionDep = Annotated[Session, Depends(get_session)]
+StorageOpener = Annotated[Callable[[], Storage], Depends(storage_opener)]
 ACCESS: dict[int | str, dict[str, Any]] = {
     401: {"model": ErrorOut, "description": "Login required."},
     403: {"model": ErrorOut, "description": "Only the moderator."},
@@ -47,7 +50,7 @@ def _decide(session: Session, decide: Callable[[], None]) -> None:
 
 
 @router.get("/queue", responses=ACCESS)
-def queue(moderator: ModeratorOnly, session: SessionDep) -> Queue:
+def queue(moderator: ModeratorOnly, session: SessionDep, storage: StorageDep) -> Queue:
     """The new shelters, the campaigns in review, the reported campaigns and the flagged
     sessions, oldest first. It waits a short time while a translation is in progress (B-66).
     """
@@ -55,8 +58,8 @@ def queue(moderator: ModeratorOnly, session: SessionDep) -> Queue:
     return Queue.model_validate(
         {
             "shelters": queries.waiting_shelters(session),
-            "campaigns": queries.campaigns(session, queries.IN_REVIEW),
-            "reported": queries.campaigns(session, queries.REPORTED),
+            "campaigns": queries.campaigns(session, storage, queries.IN_REVIEW),
+            "reported": queries.campaigns(session, storage, queries.REPORTED),
             "flagged_sessions": bot_sessions.flagged(session),
         }
     )
@@ -92,14 +95,22 @@ APPROVE = {
 
 @router.post("/campaigns/{campaign_id}/approve", status_code=204, responses=APPROVE)
 def approve_campaign(
-    campaign_id: str, moderator: ModeratorOnly, session: SessionDep, body: ApproveIn | None = None
+    campaign_id: str,
+    moderator: ModeratorOnly,
+    session: SessionDep,
+    open_storage: StorageOpener,
+    body: ApproveIn | None = None,
 ) -> None:
     """Publish a campaign in review, or keep a reported campaign published and close its reports.
-    The moderator selects the type of help of a campaign in review that has none (B-66).
+    The moderator selects the type of help of a campaign in review that has none (B-66). A campaign
+    in review with a stored evidence file gets a verified need (B-156).
     """
     cause = body.cause if body is not None else None
     approve = decisions.decide_campaign
-    _decide(session, lambda: approve(session, moderator, campaign_id, "approve", None, cause))
+    _decide(
+        session,
+        lambda: approve(session, moderator, campaign_id, "approve", None, cause, open_storage),
+    )
 
 
 @router.post("/campaigns/{campaign_id}/reject", status_code=204, responses=DECISION)

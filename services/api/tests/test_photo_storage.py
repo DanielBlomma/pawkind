@@ -55,8 +55,9 @@ def fresh_setting() -> Iterator[None]:
 def test_the_gcs_backend_saves_reads_and_deletes() -> None:
     bucket = FakeBucket()
     backend = GcsStorage(bucket)
-    assert backend.read(KEY) is None
+    assert backend.read(KEY) is None and not backend.exists(KEY)
     backend.save(KEY, b"pixels", "image/jpeg")
+    assert backend.exists(KEY)
     assert bucket.objects == {KEY: (b"pixels", "image/jpeg")}
     assert backend.read(KEY) == b"pixels"
     backend.delete(KEY)

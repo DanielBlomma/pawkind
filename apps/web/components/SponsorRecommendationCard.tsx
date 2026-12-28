@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import type { Locale } from "../i18n/routing";
 import { formatMoney } from "../lib/money";
 import { remainingNeed, type RankRule, type Recommendation } from "../lib/sponsorRanking";
+import { originalLang } from "../lib/translationState";
 import { CardPhoto } from "./CardPhoto";
 
 interface Props {
@@ -18,6 +19,7 @@ export function SponsorRecommendationCard({ item: { view, rules }, checked, onTo
   const t = useTranslations();
   const locale = useLocale() as Locale;
   const { campaign, animal, shelter } = view;
+  const lang = originalLang(campaign, locale);
   const ruleText: Record<RankRule, string> = {
     cause: t("Sponsors.ruleCause", { cause: t(`Causes.${campaign.cause}`) }),
     verified: t("Sponsors.ruleVerified"),
@@ -26,7 +28,7 @@ export function SponsorRecommendationCard({ item: { view, rules }, checked, onTo
   return (
     <li className="pk-card browse-card sponsor-details">
       <CardPhoto image={animal.image} />
-      <h3>{campaign.name[locale]}</h3>
+      <h3 lang={lang}>{campaign.name[locale]}</h3>
       <p>{t("Browse.animalAt", { animal: animal.name, shelter: shelter.name, location: t(`Locations.${shelter.location}`) })}</p>
       <p>
         <strong>{t("Sponsors.whyTitle")}</strong>
@@ -38,7 +40,7 @@ export function SponsorRecommendationCard({ item: { view, rules }, checked, onTo
       </ul>
       <Button variant="secondary" aria-pressed={checked} disabled={disabled} onClick={() => onToggle(campaign.id, !checked)}>
         {checked ? t("Sponsors.selectedButton") : t("Sponsors.select")}{" "}
-        <span className="pk-visually-hidden">{campaign.name[locale]}</span>
+        <span className="pk-visually-hidden" lang={lang}>{campaign.name[locale]}</span>
       </Button>
     </li>
   );

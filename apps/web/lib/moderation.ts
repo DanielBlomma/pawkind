@@ -8,7 +8,7 @@ import type { Translated } from "./translationState";
 export type LocalText = Record<string, string> | null;
 export type ReportReason = "duplicate" | "photo_not_own" | "wrong_facts" | "other";
 export type QueueShelter = { id: string; name: string; email: string | null; signed_up_at: string };
-export type Evidence = { uri: string; content_type: string; created_at: string };
+export type Evidence = { uri: string; content_type: string; has_file: boolean; created_at: string };
 /** The text of a report is untrusted (#2135): show it only as plain text. */
 export type Report = { reason: ReportReason; note: string | null; created_at: string };
 export type QueueCampaign = Translated & {

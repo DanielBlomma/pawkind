@@ -54,8 +54,9 @@ class ReportOut(Strict):
 
 
 class EvidenceOut(Strict):
-    uri: str
+    uri: str  # The file name that the shelter gave, never the storage key.
     content_type: str
+    has_file: bool  # GET /moderation/campaigns/{id}/evidence gives the stored file (B-156).
     created_at: datetime
 
 

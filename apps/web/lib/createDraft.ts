@@ -1,4 +1,6 @@
 import type { Locale } from "../i18n/routing";
+import type { Evidence } from "./evidenceFile";
+import { handOverEvidence } from "./evidenceOnItsWay";
 import type { OwnError } from "./ownCampaign";
 import { createOwnCampaign } from "./ownCampaignActions";
 import { ownFacts } from "./ownCampaignMap";
@@ -10,9 +12,15 @@ export type CreateError = OwnError | "storage";
 
 /**
  * Makes the draft in the API. The tab keeps the request before it goes, and the photo for the draft page after it
- * (useOwnPhoto). A retry with the same key gives the same draft. Gives its id.
+ * (useOwnPhoto). The evidence file waits in the memory of the page (useOwnEvidence). A retry with the same key gives the
+ * same draft. Gives its id.
  */
-export async function createDraft(shelterId: string, page: Locale, request: PendingDraft): Promise<{ id: string } | { error: CreateError }> {
+export async function createDraft(
+  shelterId: string,
+  page: Locale,
+  request: PendingDraft,
+  evidence: Evidence,
+): Promise<{ id: string } | { error: CreateError }> {
   const { key, draft } = request;
   const first = !readPending(shelterId).request;
   if (!keepRequest(shelterId, request)) return { error: "storage" };
@@ -25,5 +33,6 @@ export async function createDraft(shelterId: string, page: Locale, request: Pend
     return { error: made.error };
   }
   const { id } = made.campaign;
+  handOverEvidence(id, evidence);
   return handOver(shelterId, id, draft) ? { id } : { error: "storage" };
 }

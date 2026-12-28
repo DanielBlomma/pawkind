@@ -66,6 +66,9 @@ the logged-in donor.
 | `GET /shelters/{shelter_id}/campaigns/{campaign_id}/photos`, `GET /shelters/{shelter_id}/campaigns/{campaign_id}/photos/{photo_id}`, shelter A | 401 | Yes, in each status | 403 | 403 |
 | `POST /shelters/{shelter_id}/campaigns/{campaign_id}/photos`, `DELETE /shelters/{shelter_id}/campaigns/{campaign_id}/photos/{photo_id}`, shelter A | 401 | Yes, when shelter A is approved | 403 | 403 |
 | The photo endpoints above, another shelter B or the demo shelter | 401 | 403 | 403 | 403 |
+| `GET /shelters/{shelter_id}/campaigns/{campaign_id}/evidence` (the evidence file, B-156) and `GET /shelters/{shelter_id}/campaigns/{campaign_id}/evidence/status`, shelter A | 401 | Yes, in each status | 403 | 403 |
+| `PUT /shelters/{shelter_id}/campaigns/{campaign_id}/evidence`, shelter A | 401 | Yes, when shelter A is approved and the campaign is a draft | 403 | 403 |
+| The evidence endpoints above, another shelter B or the demo shelter | 401 | 403 | 403 | 403 |
 | `GET /campaigns/{campaign_id}/photos/{photo_id}` | Yes, only a published campaign (else 404) | Yes, the same | Yes, the same | Yes, the same |
 | `POST /species/suggestion` (cat or dog for one photo, B-144) | Yes | Yes | Yes | Yes |
 | `GET /shelter-pages` (the approved shelters, B-75) | Yes | Yes | Yes | Yes |
@@ -89,6 +92,7 @@ the logged-in donor.
 | `POST /moderation/campaigns/{campaign_id}/reject` | 401 | 403 | Yes | 403 |
 | `GET /moderation/campaigns/{campaign_id}/history` | 401 | 403 | Yes | 403 |
 | `GET /moderation/campaigns/{campaign_id}/provenance` | 401 | 403 | Yes | 403 |
+| `GET /moderation/campaigns/{campaign_id}/evidence` (the evidence file, B-156) | 401 | 403 | Yes, in each status | 403 |
 | `POST /donor/claims` | 401 | 403 | 403 | Yes: only a receipt with the claim token of its browser |
 | `PUT /donor/follows/{campaign_id}`, `DELETE /donor/follows/{campaign_id}` | 401 | 403 | 403 | Yes: only its own follows |
 | `GET /donor/animals` | 401 | 403 | 403 | Yes: only its own data |
@@ -134,6 +138,9 @@ A donor account is the only login that cannot: it gets 403 on each shelter endpo
 The open demo shelter dashboard needs this, because judges and test persons use it without an
 account (decisions #2302 and #2595). The exception is for reading only: a change (POST, PUT,
 PATCH, DELETE) to the demo shelter needs the login of a member of the demo shelter.
+The open read of a campaign has `"evidence": null` in its facts, because only a member of the
+shelter and the moderator see the name of the evidence file (B-156). Thus the two campaign reads
+have `Cache-Control: private, no-store`.
 
 ## Login and session
 
@@ -215,7 +222,8 @@ A donor account is optional (#3113): a donation without login works as before (#
   `signed_up_at`), the campaigns in review, and the published campaigns with open reports
   (`flagged_sessions`: see below). A campaign item has the
   shelter, the animal, the target, the care purpose (`purpose`), the verification source, the
-  story, the evidence records and the open reports (reason, note, date).
+  story, the evidence records and the open reports (reason, note, date). `has_file` of an evidence
+  record tells if the storage has the file ("Evidence file (B-156)").
 - The queue also gives `flagged_sessions` (B-72), oldest first: the sessions of the anonymous
   event log (`docs/event-log.md`) that the bot model of notebook 05 flags. Each item has
   `session` (the first 8 characters of the random session id), `first_at`, `last_at`, `events`
@@ -275,8 +283,9 @@ API (#2715). The demo shelter without login keeps its campaigns in the browser t
 - `POST /shelters/{shelter_id}/campaigns` with `{"locale": "en" | "ms", "facts": {...}}` makes a
   draft. The facts are the facts of step 2 of a new campaign: `animal_name` (1 to 100
   characters), `species` (`cat`, `dog` or `other`), `age` (optional, 0 to 50), `care_need` (1 to
-  300), `target` (RM 50 to RM 50,000) and `evidence` (`{"name", "type"}`, an image or a PDF). The
-  API keeps only the name and the type of the evidence file. Revision 1 is the text of the
+  300), `target` (RM 50 to RM 50,000) and `evidence` (`{"name", "type"}`, an image or a PDF). This
+  request has only the name and the type of the evidence file. The file comes in its own upload
+  ("Evidence file (B-156)"). Revision 1 is the text of the
   template of the prototype (`app/shelter_campaigns/template.py`). It has only the facts (#2132),
   and the text of a fact never becomes a part of the template (#2135). The answer is 201. An
   optional `"parts"` (as for the revisions below) is the text that the member edited in the
@@ -317,7 +326,8 @@ API (#2715). The demo shelter without login keeps its campaigns in the browser t
   `translation` (`{role, text}`) only for such a translation, else null. The seed texts are `en`.
 - After the approval of the moderator (B-26), the public `verification` of an editor campaign
   without a verification source is the note "The PawKind moderator approved this campaign.", and
-  `verified` stays false. The public `animal.image` is the path of its first photo,
+  `verified` stays false. A campaign with a stored evidence file gets a source at the approval
+  ("Evidence file (B-156)"). The public `animal.image` is the path of its first photo,
   `/campaigns/{campaign_id}/photos/{photo_id}`.
 - `GET /shelters/{shelter_id}/campaigns` gives the campaigns of the editor, newest first, and
   `GET /shelters/{shelter_id}/campaigns/{campaign_id}` gives one. Each item has `id`, `status`,
@@ -446,6 +456,47 @@ The photos of a campaign are files in the storage of the API. The database keeps
   folder `MEDIA_DIR` (default `services/api/media`, which git ignores). `gcs` keeps them in the
   Google Cloud Storage bucket `MEDIA_BUCKET`. The deploy workflow uses `gcs` with the bucket
   `PROJECT_ID-media` of docs/deploy.md. The API never makes a bucket.
+
+## Evidence file (B-156)
+
+A campaign has at most one evidence file, for example the cost estimate of a vet. It is private in
+each status, also after the approval: only the members of the shelter of the campaign and the
+moderator open it. The file is in the same storage as the photos. `evidence.storage_key` has its
+key, `shelters/{shelter uuid}/campaigns/{campaign uuid}/evidence`. It is null when the API has no
+file, for example for an old campaign.
+
+- `PUT /shelters/{shelter_id}/campaigns/{campaign_id}/evidence` with a multipart field `file` keeps
+  the file (204). Only a member of an approved shelter uploads. The API reads the content of the
+  file, not the name or the Content-Type. It accepts JPEG, PNG, WebP and PDF up to 5 MB. An image
+  gets the check, the limits of pixels and the new encoding of a photo (B-23), with the same errors.
+  A PDF stays as it is. The API reads its page list and its first page (`pypdf`), and gives 422
+  `Not a valid PDF, or it needs a password` for a broken or a locked PDF.
+- Only a draft accepts the file, else 409 `Only a draft can get evidence`. The upload and the send to
+  the review lock the campaign row. Thus the file cannot change after the send, and the moderator
+  approves the file that the moderator opened.
+- The first stored file stays. The same file again, for example after a lost answer, gives 204 and
+  changes nothing. A different file gives 409 `The campaign has a different evidence file`. The
+  storage key is fixed for the campaign, so an upload after a failed one writes the same object. When the storage lost the file, a draft
+  accepts a file again.
+- `GET` with the same path gives the file to a member of the shelter. The open read of the demo
+  shelter does not apply. `GET /moderation/campaigns/{campaign_id}/evidence` gives it to the
+  moderator. Without a stored file, the answer is 404 `Evidence file not found`.
+- `GET /shelters/{shelter_id}/campaigns/{campaign_id}/evidence/status` gives `{"saved": true}` to a
+  member of the shelter when the storage has the file, else `{"saved": false}`. It does not read the
+  file. The draft page asks it each time it opens, so it never shows an old answer.
+- The file answer has `Cache-Control: private, no-store`, `X-Content-Type-Options: nosniff`,
+  `Content-Security-Policy: default-src 'none'; sandbox` and `Content-Disposition: attachment` with a
+  fixed name (`evidence.pdf`). Thus no shared cache keeps the file, and the browser does not run it
+  as a part of the app.
+- The review queue has one link to the file. It uses `GET /api/moderation/campaigns/{campaign_id}/evidence`
+  of the web app, which sends the session cookie to the API and keeps the headers above. The browser
+  downloads the file, and the queue stays open.
+- The approval of a campaign in review makes the need verified when the storage has its file and the
+  campaign has no verification source. Then the public `verification` is "The shelter gave an evidence
+  file, and the PawKind moderator approved the campaign.", and `verified` is true. The API does not
+  record if the moderator opened the file, so no text says it. A campaign without a stored file keeps
+  the approval note. The approval of a reported campaign does not change `verification`.
+- No public endpoint gives the file, its key or its name. No model gets the file.
 
 ## Species suggestion (B-144)
 

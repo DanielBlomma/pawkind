@@ -77,8 +77,10 @@ class Evidence(TenantRecord):
     __tablename__ = "evidence"
 
     campaign_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("campaigns.id"))
-    uri: Mapped[str] = mapped_column(String(2048))
+    uri: Mapped[str] = mapped_column(String(2048))  # The file name that the shelter gave.
     content_type: Mapped[str] = mapped_column(String(100))
+    # The private file in the storage (B-156), never in an answer. None: the API has no file.
+    storage_key: Mapped[str | None] = mapped_column(String(2048))
 
 
 class ProgressUpdate(TenantRecord):
