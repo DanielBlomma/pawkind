@@ -10,10 +10,15 @@ test("the opportunities are the public campaigns that still need money, and a fu
   expect(ids.length).toBeGreaterThan(1);
 });
 
-test("parseCampaignIds keeps known opportunities in the fixture sequence, without repeats", () => {
-  expect(parseCampaignIds("lucky-rescue,milo-vaccines,lucky-rescue,nope,coco-food,")).toEqual(["milo-vaccines", "lucky-rescue"]);
+test("parseCampaignIds gives the demo campaigns in the fixture sequence, then the other ids, without repeats", () => {
+  expect(parseCampaignIds("luna-2,lucky-rescue,kiki-1,milo-vaccines,lucky-rescue,luna-2,")).toEqual([
+    "milo-vaccines",
+    "lucky-rescue",
+    "luna-2",
+    "kiki-1",
+  ]);
   expect(parseCampaignIds(undefined)).toEqual([]);
-  expect(parseCampaignIds("toString")).toEqual([]);
+  expect(parseCampaignIds("")).toEqual([]);
 });
 
 test.each([null, "", "not json", "[]", "42"])("stored text %j gives no sponsorships", (stored) => {

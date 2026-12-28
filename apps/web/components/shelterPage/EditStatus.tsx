@@ -2,7 +2,7 @@ import { useTranslations } from "next-intl";
 
 import type { CardStatus } from "../../lib/shelterPage/cardSaver";
 
-const errors: (CardStatus | null)[] = ["refused", "photoRefused", "forbidden", "tooMany", "unavailable"];
+const errors: (CardStatus | null)[] = ["refused", "photoRefused", "photoPixels", "forbidden", "tooMany", "unavailable"];
 
 /** The status line of a change: Saving, Saved, or a clear error in words (not only a colour). */
 export function EditStatus({ id, status }: { id: string; status: CardStatus | null }) {

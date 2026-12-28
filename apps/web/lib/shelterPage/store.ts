@@ -2,7 +2,7 @@ import type { SavedAbout } from "./savedTexts";
 import type { Person } from "./types";
 
 /** The message key (ShelterEdit) of a change that did not save. */
-export type EditError = "refused" | "photoRefused" | "forbidden" | "tooMany" | "unavailable";
+export type EditError = "refused" | "photoRefused" | "photoPixels" | "forbidden" | "tooMany" | "unavailable";
 export type Result<T> = { ok: T } | { error: EditError };
 
 /** The fields of a person that the member types (PersonIn of the API). */
@@ -22,10 +22,19 @@ export interface PageStore {
   personPhoto(id: string, file: File): Promise<Result<Partial<Person>>>;
 }
 
-/** The error of a refused API answer. A photo can be too large (413), of a wrong type (415) or not an image (422). */
-export function editError(status: number, photo = false): EditError {
+/** The error of a refused API answer. */
+export function editError(status: number): EditError {
   if (status === 401 || status === 403) return "forbidden";
   if (status === 429) return "tooMany";
-  if (photo && [413, 415, 422].includes(status)) return "photoRefused";
   return status === 422 ? "refused" : "unavailable";
+}
+
+/** The start of the 413 detail for too many pixels (TOO_MANY_PIXELS in services/api/app/photos/clean.py). */
+const tooManyPixels = "Image too large:";
+
+/** The error of a refused photo: too many pixels (B-197), or more than 5 MB (413), a wrong type (415), no image (422). */
+export function photoError(status: number, detail: unknown): EditError {
+  if (![413, 415, 422].includes(status)) return editError(status);
+  const pixels = status === 413 && typeof detail === "string" && detail.startsWith(tooManyPixels);
+  return pixels ? "photoPixels" : "photoRefused";
 }

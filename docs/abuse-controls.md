@@ -20,7 +20,7 @@ Wait, and try again later." in the form, as an alert that a screen reader announ
 | `report`      | `POST /campaigns/{id}/reports`, per address | 20 | 1 hour | Stops a flood of reports in the review queue. A user reports one or two campaigns. |
 | `sponsorship` | `POST /sponsorships`, per address | 30 | 1 hour | Stops a script that adds many simulated sponsorship records (SR-02). Each record can have up to 50 campaigns, so one address adds at most 1,500 campaign entries in one hour. A sponsor confirms one or two sponsorships in a visit. |
 | `event`       | `POST /events`, per address       | 600 | 1 hour     | Stops a script that fills the database with visit events (SR-03). One address adds at most 600 events in each fixed one-hour window. A visitor makes some tens of clicks and shares in a visit, so 600 also covers many visitors behind one shared mobile address. The web route `/api/events` still gives 204 to the browser, so a refused event is lost and the visitor sees nothing. The B-72 e2e bots send 12 clicks. |
-| `species_suggestion` | `POST /species/suggestion` (B-144), per address | 60 | 1 hour | Each request decodes a photo of up to 40 million pixels and runs the cat or dog model. A shelter adds one photo to one to three campaigns in a day. The new campaign form shows no suggestion after a 429, and the shelter selects the type. The count is before the photo is read, thus a 413, 415 or 422 for the file keeps its count. A 422 of the request validation (for example no file) adds no count. |
+| `species_suggestion` | `POST /species/suggestion` (B-144), per address | 60 | 1 hour | Each request decodes a photo of up to 4 million pixels and runs the cat or dog model. A shelter adds one photo to one to three campaigns in a day. The new campaign form shows no suggestion after a 429, and the shelter selects the type. The count is before the photo is read, thus a 413, 415 or 422 for the file keeps its count. A 422 of the request validation (for example no file) adds no count. |
 
 ### The shelter editor (B-33 T3)
 
@@ -40,7 +40,7 @@ upload is different, see below.
 | `draft_read`     | `GET …/campaigns/{id}/draft` | 360 | 120 | 1 hour | One editor visit reads the draft max about 7 times (30 s deadline, a 3 s wait and a 2 s pause). Each read can hold an API thread for 3 s. |
 | `share_kit`      | `GET …/campaigns/{id}/share-kit` | 360 | 120 | 1 hour | The same reads as a draft. Only the first call of a campaign adds a job. |
 | `share_kit_retry` | `GET …/campaigns/{id}/share-kit?retry=true` | 30 | 10 | 1 hour | Each try again can run a failed job again, and each run can call Gemini. |
-| `photo_upload`   | `POST …/campaigns/{id}/photos` (B-23) | 60 | 20 | 1 hour | Each upload decodes an image of up to 40 million pixels and adds a file to the bucket. A shelter adds some photos to a few campaigns in a day. |
+| `photo_upload`   | `POST …/campaigns/{id}/photos` (B-23) | 60 | 20 | 1 hour | Each upload decodes an image of up to 25 (JPEG), 35 (PNG) or 13 (WebP) million pixels and adds a file to the bucket. A shelter adds some photos to a few campaigns in a day. |
 
 The cost of the AI drafts: each member can start up to 10 draft jobs in each fixed one-hour
 window, and each job can make up to three Gemini calls (`MAX_ATTEMPTS`). A campaign has only one

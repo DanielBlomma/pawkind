@@ -10,13 +10,15 @@ export const sponsorshipLimits = { min: 100, max: 50_000 } as const;
 /** The campaigns that a sponsor can select: each public campaign that still needs money, in the fixture sequence. */
 export const sponsorOpportunities: CampaignView[] = campaignViews.filter(({ campaign }) => campaign.raised < campaign.target);
 
+const demoIds = campaignViews.map(({ campaign }) => campaign.id);
+
 /**
- * The known opportunity ids in a comma list, for example "milo-vaccines,lucky-rescue".
- * Unknown and repeated ids are ignored. The result has the fixture sequence.
+ * The ids in a comma list, for example "milo-vaccines,lucky-rescue", without empty and repeated ids. The demo campaigns
+ * come first, in the fixture sequence. The campaigns of the API decide which ids are valid (openCampaigns).
  */
 export function parseCampaignIds(text: string | undefined): string[] {
-  const ids = new Set((text ?? "").split(","));
-  return sponsorOpportunities.map(({ campaign }) => campaign.id).filter((id) => ids.has(id));
+  const ids = new Set((text ?? "").split(",").filter(Boolean));
+  return [...demoIds.filter((id) => ids.has(id)), ...[...ids].filter((id) => !demoIds.includes(id))];
 }
 
 /** The selection and the amount that the sponsor confirms. */
