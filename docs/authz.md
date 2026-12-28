@@ -66,7 +66,7 @@ the logged-in donor.
 | `GET /shelters/{shelter_id}/campaigns/{campaign_id}/photos`, `GET /shelters/{shelter_id}/campaigns/{campaign_id}/photos/{photo_id}`, shelter A | 401 | Yes, in each status | 403 | 403 |
 | `POST /shelters/{shelter_id}/campaigns/{campaign_id}/photos`, `DELETE /shelters/{shelter_id}/campaigns/{campaign_id}/photos/{photo_id}`, shelter A | 401 | Yes, when shelter A is approved | 403 | 403 |
 | The photo endpoints above, another shelter B or the demo shelter | 401 | 403 | 403 | 403 |
-| `GET /shelters/{shelter_id}/campaigns/{campaign_id}/evidence` (the evidence file, B-156) and `GET …/evidence/status`, shelter A | 401 | Yes, in each status | 403 | 403 |
+| `GET /shelters/{shelter_id}/campaigns/{campaign_id}/evidence` (the evidence file, B-156) and `GET /shelters/{shelter_id}/campaigns/{campaign_id}/evidence/status`, shelter A | 401 | Yes, in each status | 403 | 403 |
 | `PUT /shelters/{shelter_id}/campaigns/{campaign_id}/evidence`, shelter A | 401 | Yes, when shelter A is approved and the campaign is a draft | 403 | 403 |
 | The evidence endpoints above, another shelter B or the demo shelter | 401 | 403 | 403 | 403 |
 | `GET /campaigns/{campaign_id}/photos/{photo_id}` | Yes, only a published campaign (else 404) | Yes, the same | Yes, the same | Yes, the same |
