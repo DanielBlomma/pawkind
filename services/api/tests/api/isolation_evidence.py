@@ -49,6 +49,9 @@ EVIDENCE_CHECKS = {
     "GET /shelters/{shelter_id}/campaigns/{campaign_id}/evidence": evidence_check(
         lambda m, s, c: m.get(own(c, s)), 200
     ),
+    "GET /shelters/{shelter_id}/campaigns/{campaign_id}/evidence/status": evidence_check(
+        lambda m, s, c: m.get(f"{own(c, s)}/status"), 200
+    ),
     # Another file: the owner gets 409, because the first file stays.
     "PUT /shelters/{shelter_id}/campaigns/{campaign_id}/evidence": evidence_check(
         lambda m, s, c: put(m, c, pdf_bytes(300), s), 409

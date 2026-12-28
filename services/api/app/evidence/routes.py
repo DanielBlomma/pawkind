@@ -15,6 +15,7 @@ from app import rate_limit
 from app.campaigns.schemas import ErrorOut
 from app.db.models import Campaign, Evidence
 from app.evidence.file import answer, checked
+from app.evidence.schemas import EvidenceStatus
 from app.moderation.queries import target_id
 from app.moderation.routes import ACCESS
 from app.moderation.scope import ModeratorOnly
@@ -25,6 +26,7 @@ from app.shelter_campaigns.routes import (
     LIMITED,
     READ,
     WRITE,
+    NotCached,
     Responses,
     SessionDep,
     Writer,
@@ -114,6 +116,23 @@ def read_evidence(
 ) -> Response:
     """The evidence file of a campaign of the shelter, in each status."""
     return file_of(session, storage, found(session, shelter, campaign_id).id)
+
+
+@router.get(
+    f"{OWN}/status",
+    responses={**READ, 401: WRITE[401], 404: WRITE[404]},
+    dependencies=[NotCached],
+)
+def evidence_status(
+    shelter: Member, campaign_id: str, session: SessionDep, storage: StorageDep
+) -> EvidenceStatus:
+    """Tells if the storage has the evidence file, without a read of the file."""
+    campaign = found(session, shelter, campaign_id)
+    query = select(Evidence.storage_key).where(
+        Evidence.campaign_id == campaign.id, Evidence.storage_key.is_not(None)
+    )
+    key = session.scalar(query)
+    return EvidenceStatus(saved=key is not None and storage.exists(key))
 
 
 @router.get(
