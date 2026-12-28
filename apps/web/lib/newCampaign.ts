@@ -1,5 +1,6 @@
 import type { NewCampaignSpecies } from "./campaignSpecies";
 import { parseAmount, type AmountError } from "./donation";
+import { evidenceError, type Evidence, type EvidenceError } from "./evidenceFile";
 
 /** The rules of a new campaign (screen 5). The funding target in MYR is a decision of Daniel (#2302). */
 export const targetLimits = { min: 50, max: 50_000 } as const;
@@ -14,8 +15,7 @@ export interface FactsInput {
   age: string;
   careNeed: string;
   target: string;
-  /** One photo or PDF. It stays in the browser. */
-  evidence: File | null;
+  evidence: Evidence;
 }
 
 export const emptyFacts: FactsInput = { animalName: "", species: "", age: "", careNeed: "", target: "", evidence: null };
@@ -25,11 +25,10 @@ export interface FactsErrors {
   species?: "required";
   careNeed?: "required";
   target?: AmountError;
-  evidence?: "required" | "type";
+  evidence?: EvidenceError;
 }
 
 export const isPhotoFile = (file: File) => file.type.startsWith("image/");
-export const isEvidenceFile = (file: File) => isPhotoFile(file) || file.type === "application/pdf";
 
 /** The errors of step 2, in the sequence of the fields. No key means no error. */
 export function checkFacts(input: FactsInput): FactsErrors {
@@ -39,7 +38,7 @@ export function checkFacts(input: FactsInput): FactsErrors {
   if (input.careNeed.trim() === "") errors.careNeed = "required";
   const target = parseAmount(input.target, targetLimits);
   if ("error" in target) errors.target = target.error;
-  if (!input.evidence) errors.evidence = "required";
-  else if (!isEvidenceFile(input.evidence)) errors.evidence = "type";
+  const evidence = evidenceError(input.evidence);
+  if (evidence) errors.evidence = evidence;
   return errors;
 }

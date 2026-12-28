@@ -143,8 +143,8 @@ def create(session: Session, member: Member, body: NewCampaignIn) -> Campaign:
     )
     session.add(campaign)
     session.flush()
-    # Only the name and the type (#2715). Facts never change after create, so this one row is the
-    # evidence of each revision in the review queue (B-83).
+    # Only the name and the type: the file comes later (app/evidence, B-156). Facts never change
+    # after create, so this one row is the evidence of each revision in the review queue (B-83).
     session.add(
         Evidence(
             shelter_id=member.shelter_id,

@@ -21,7 +21,7 @@ export function waitingIdOf(email: string) {
   return row.split("  ")[0];
 }
 
-/** The documented approve command, by a new moderator account (B-26). */
-export function approve(shelterId: string) {
-  return review("approve", "--shelter", shelterId, "--moderator", makeMember(null).email);
+/** The documented approve command, by this moderator, or by a new one (B-26). */
+export function approve(shelterId: string, moderator = makeMember(null)) {
+  return review("approve", "--shelter", shelterId, "--moderator", moderator.email);
 }

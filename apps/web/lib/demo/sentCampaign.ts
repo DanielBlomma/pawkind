@@ -21,7 +21,7 @@ export function sentCampaign(campaign: DemoCampaign, page: Locale): QueueCampaig
     purpose: text(parts?.need),
     verification: null,
     story: text(parts?.story),
-    evidence: [{ uri: campaign.evidenceName, content_type: campaign.evidenceType ?? "", created_at: campaign.createdAt }],
+    evidence: [{ uri: campaign.evidenceName, content_type: campaign.evidenceType ?? "", has_file: false, created_at: campaign.createdAt }],
     reports: [],
     duplicates: [],
   };

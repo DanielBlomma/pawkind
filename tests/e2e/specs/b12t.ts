@@ -2,13 +2,14 @@ import { expect, type Page } from "@playwright/test";
 
 import en from "../../../apps/web/messages/en.json" with { type: "json" };
 import ms from "../../../apps/web/messages/ms.json" with { type: "json" };
+import { pdfBytes } from "./pdfFile";
 
 /** Shared parts of the tester specs of B-12 (b12t-*.spec.ts). */
 export const texts = { en, ms };
 export const locales = ["en", "ms"] as const;
 export type Loc = (typeof locales)[number];
 
-export const pdf = { name: "vet.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4\n%%EOF\n") };
+export const pdf = { name: "vet.pdf", mimeType: "application/pdf", buffer: pdfBytes() };
 
 /** A real PNG drawn by the browser: orange, with a black band at the bottom edge. */
 export async function photo(page: Page, width = 300, height = 400) {

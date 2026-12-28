@@ -22,6 +22,7 @@ export function demoCampaign(t: Text, locale: Locale, part: Part, extra: Partial
       {
         uri: "demo/quote.pdf",
         content_type: "application/pdf",
+        has_file: false,
         created_at: "2026-12-10T02:00:00Z",
       },
     ],
