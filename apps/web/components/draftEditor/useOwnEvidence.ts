@@ -9,7 +9,7 @@ import { useOnce } from "./useOnce";
 
 /**
  * The evidence file of a campaign of the API (B-156). When the editor opens the campaign (opened), it sends the file of
- * the form, or asks if the API has one. saveNow makes the campaign (newest) of a tab draft.
+ * the form, or asks the API for one. saveNow makes the campaign (newest) of a tab draft.
  */
 export function useOwnEvidence(opened: string | undefined, newest: RefObject<OwnCampaign | undefined>, saveNow: () => Promise<boolean>) {
   const { shelterId } = useDashboard();
