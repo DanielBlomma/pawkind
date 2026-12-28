@@ -152,6 +152,10 @@
       "en": { "about": "We care for black-and-white cats - and brown dogs." },
       "ms": { "about": "Kami menjaga kucing hitam putih - dan anjing perang." }
     },
+    "oneSide": {
+      "en": { "about": "We have a lost-and-found board." },
+      "ms": { "about": "Kami ada papan hilang dan jumpa." }
+    },
     "refused": {
       "en": { "about": "We feed black-and-white cats." },
       "ms": { "about": "Kami memberi makan kucing hitam putih." },
