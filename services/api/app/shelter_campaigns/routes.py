@@ -12,6 +12,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
 
 from app import rate_limit
+from app.auth.schemas import Me
 from app.auth.scope import CurrentMe, ShelterScope
 from app.campaigns.schemas import ErrorOut
 from app.db.models import Campaign, CampaignRevision, Member
@@ -108,16 +109,27 @@ def answer(session: Session, campaign: Campaign) -> ShelterCampaign:
     return out(campaign, revision)
 
 
+def shown(item: ShelterCampaign, shelter: str, me: Me | None) -> ShelterCampaign:
+    """The campaign without the evidence name for the open read of the demo shelter (B-156)."""
+    if me is None or me.shelter_id != shelter:
+        item.facts.evidence = None
+    return item
+
+
 @router.get("", responses=READ)
-def list_campaigns(shelter: ShelterScope, session: SessionDep) -> list[ShelterCampaign]:
+def list_campaigns(
+    shelter: ShelterScope, me: CurrentMe, session: SessionDep
+) -> list[ShelterCampaign]:
     """The campaigns that the shelter made in the editor, newest first, with the newest revision."""
-    return [out(*row) for row in queries.listed(session, shelter)]
+    return [shown(out(*row), shelter, me) for row in queries.listed(session, shelter)]
 
 
 @router.get("/{campaign_id}", responses={**READ, 404: WRITE[404]})
-def get_campaign(shelter: ShelterScope, campaign_id: str, session: SessionDep) -> ShelterCampaign:
+def get_campaign(
+    shelter: ShelterScope, me: CurrentMe, campaign_id: str, session: SessionDep
+) -> ShelterCampaign:
     """One campaign of the shelter with its newest revision."""
-    return answer(session, found(session, shelter, campaign_id))
+    return shown(answer(session, found(session, shelter, campaign_id)), shelter, me)
 
 
 @router.post("", status_code=201, responses={**WRITE, **LIMITED})

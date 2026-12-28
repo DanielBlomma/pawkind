@@ -29,7 +29,7 @@ two times: per address in the limit `<name>`, and per logged-in member (the emai
 `<name>_member`. The address count is higher, because members of more than one shelter can share
 one address. The demo shelter reads without login, so it counts only per address. A request that
 gets 401 or 403, or a 422 of the request validation before the rate check, adds no count. The photo
-upload is different, see below.
+upload and the evidence upload are different, see below.
 
 | Limit            | Endpoint | Per address | Per member | Window | Reason |
 | ---------------- | -------- | ----------- | ---------- | ------ | ------ |
@@ -41,6 +41,7 @@ upload is different, see below.
 | `share_kit`      | `GET …/campaigns/{id}/share-kit` | 360 | 120 | 1 hour | The same reads as a draft. Only the first call of a campaign adds a job. |
 | `share_kit_retry` | `GET …/campaigns/{id}/share-kit?retry=true` | 30 | 10 | 1 hour | Each try again can run a failed job again, and each run can call Gemini. |
 | `photo_upload`   | `POST …/campaigns/{id}/photos` (B-23) | 60 | 20 | 1 hour | Each upload decodes an image of up to 25 (JPEG), 35 (PNG) or 13 (WebP) million pixels and adds a file to the bucket. A shelter adds some photos to a few campaigns in a day. |
+| `evidence_upload` | `PUT …/campaigns/{id}/evidence` (B-156) | 60 | 20 | 1 hour | Each upload decodes an image as a photo upload does, or reads the structure of a PDF of up to 5 MB. A campaign has one file, and a shelter makes one to three campaigns in a day. |
 
 The cost of the AI drafts: each member can start up to 10 draft jobs in each fixed one-hour
 window, and each job can make up to three Gemini calls (`MAX_ATTEMPTS`). A campaign has only one
@@ -52,9 +53,9 @@ ms: in the new campaign form (step 2), in the draft editor (send), above the AI 
 stays in the form. A refused automatic save shows the short error of the save status in place of the alert, and the
 text stays in the editor and in the tab.
 
-The photo upload counts before the image decode, so a refused upload decodes nothing. The
-validation of the photo file comes after the rate check, thus an upload that gets 413, 415 or 422
-for its file (too large, a wrong type or not a valid image) keeps its count. A request that gets
+The photo upload and the evidence upload count before the API reads the file, so a refused upload
+decodes nothing. The validation of the file comes after the rate check, thus an upload that gets 413, 415 or 422
+for its file (too large, a wrong type or not a valid file) keeps its count. A request that gets
 401, 403 or 404, or a 422 of the request validation (for example no file), adds no count.
 
 The counts per address are high, because a mobile network in Malaysia can give one address to

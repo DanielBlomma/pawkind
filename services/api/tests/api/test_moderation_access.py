@@ -10,6 +10,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import Engine
 
 from app.main import app
+from tests.api.evidence import stored_file
 from tests.api.login import client_of
 from tests.api.moderation import REASON, moderator_of, state
 from tests.api.moderation_access import fill, moderator_routes, uses_moderator_only
@@ -21,7 +22,7 @@ MODERATOR_ONLY = (403, {"detail": "Moderator only"})
 
 
 def test_each_moderator_route_uses_moderator_only() -> None:
-    assert len(ROUTES) == 8
+    assert len(ROUTES) == 9
     for _, path, dependant in moderator_routes(app):
         assert dependant is not None and uses_moderator_only(dependant), path
 
@@ -46,6 +47,8 @@ def test_only_the_moderator_gets_access(
     forged = TestClient(app, base_url=str(client.base_url), cookies={"pawkind_session": "x"})
     member = client_of(client, engine, "selangor-stray-care")
     waiting, slug = new_shelter(client)
+    if path.endswith("/evidence"):  # The file that the moderator reads at the end.
+        stored_file(engine, client, "gebu-dental-care")
     url = fill(path, slug, "gebu-dental-care")
     before = state(engine)
     refused = [

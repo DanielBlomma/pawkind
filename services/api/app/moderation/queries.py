@@ -55,7 +55,13 @@ def _evidence(session: Session, campaign: Campaign) -> list[dict[str, Any]]:
     )
     rows = session.scalars(query)
     return [
-        {"uri": e.uri, "content_type": e.content_type, "created_at": e.created_at} for e in rows
+        {
+            "uri": e.uri,
+            "content_type": e.content_type,
+            "has_file": e.storage_key is not None,
+            "created_at": e.created_at,
+        }
+        for e in rows
     ]
 
 
