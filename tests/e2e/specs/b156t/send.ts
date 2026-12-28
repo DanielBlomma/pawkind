@@ -1,5 +1,6 @@
 import { expect, type Page } from "@playwright/test";
 
+import { expectSeen } from "../axeStates/seen";
 import { texts, type Loc } from "../b19/login";
 import { editTitle } from "../b22/editor";
 import { sendButton } from "../b22/send";
@@ -29,6 +30,6 @@ export async function draftWithoutFile(page: Page, locale: Loc, file: File) {
   await toStep2(page, locale, file);
   await page.route("**/evidence", (route) => route.fulfill({ status: 502, json: {} }));
   const id = await makeDraft(page, locale);
-  await expect(page.getByRole("main").getByText(texts[locale].DraftEditor.evidence.unknown)).toBeVisible();
+  await expectSeen(page.getByRole("main").getByText(texts[locale].DraftEditor.evidence.unknown));
   return id;
 }

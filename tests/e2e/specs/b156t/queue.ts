@@ -21,18 +21,25 @@ export async function tabTo(page: Page, element: Locator) {
   throw new Error("Tab did not come to the element");
 }
 
-/** The file that this action downloads. The queue stays open on the same page. */
-export async function downloaded(page: Page, action: () => Promise<void>) {
-  const url = page.url();
+const place = (page: Page) => page.evaluate(() => [location.href, scrollY]);
+
+/** The file that this action on the link downloads. The queue stays open at the same place. */
+export async function downloaded(page: Page, link: Locator, action: () => Promise<void>) {
+  await link.scrollIntoViewIfNeeded();
+  const before = await place(page);
   const [download] = await Promise.all([page.waitForEvent("download"), action()]);
   expect(await download.failure()).toBeNull();
-  expect(page.url()).toBe(url);
+  expect(await place(page)).toEqual(before);
   expect(page.context().pages()).toHaveLength(1);
   return { name: download.suggestedFilename(), bytes: await readFile(await download.path()) };
 }
 
 /** A user sees which element has the focus. */
 export async function expectFocusRing(element: Locator) {
-  const [style, width] = await element.evaluate((node) => [getComputedStyle(node).outlineStyle, getComputedStyle(node).outlineWidth]);
-  expect([style, parseFloat(width) >= 2]).toEqual(["solid", true]);
+  const [style, width, color] = await element.evaluate((node) => {
+    const { outlineStyle, outlineWidth, outlineColor } = getComputedStyle(node);
+    return [outlineStyle, outlineWidth, outlineColor];
+  });
+  // rgb(...) has no transparency. A transparent colour is rgba(...).
+  expect([style, parseFloat(width) >= 2, color]).toEqual(["solid", true, expect.stringMatching(/^rgb\(/)]);
 }

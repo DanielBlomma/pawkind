@@ -23,13 +23,14 @@ for (const [locale, kind] of [["en", "PDF"], ["ms", "PNG"]] as const) {
     await expectSeen(link);
     await expect(item.locator('a[href*="evidence"], a[download]')).toHaveCount(1);
     await showsOnly(item, locale, file);
+    await expectSeen(item.locator(".moderation-evidence .moderation-text"));
     await expect(item.locator("img[src=x]")).toHaveCount(0);
 
-    const byMouse = await downloaded(queue, () => link.click());
+    const byMouse = await downloaded(queue, link, () => link.click());
     await tabTo(queue, link);
     await expectFocusRing(link);
     if (locale === "en") await itemPictures(item, "k2");
-    const byKeyboard = await downloaded(queue, () => queue.keyboard.press("Enter"));
+    const byKeyboard = await downloaded(queue, link, () => queue.keyboard.press("Enter"));
     await expect(link).toBeFocused();
 
     for (const { name, bytes } of [byMouse, byKeyboard]) {
