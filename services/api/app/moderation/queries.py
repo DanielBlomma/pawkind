@@ -48,7 +48,8 @@ def waiting_shelters(session: Session) -> list[dict[str, Any]]:
     ]
 
 
-def _evidence(session: Session, storage: Storage, campaign: Campaign) -> list[dict[str, Any]]:
+def evidence(session: Session, storage: Storage, campaign: Campaign) -> list[dict[str, Any]]:
+    """The evidence records of the campaign, oldest first. has_file: the storage has the file."""
     query = (
         select(Evidence)
         .where(Evidence.campaign_id == campaign.id)
@@ -97,7 +98,7 @@ def _campaign_item(
         "verification": campaign.verification,
         "story": campaign.story,
         "needs_extra_help": needs_extra_help(animal.species, campaign.story, image),
-        "evidence": _evidence(session, storage, campaign),
+        "evidence": evidence(session, storage, campaign),
         "reports": _reports(session, campaign),
         "duplicates": found.get(campaign.id, []),
     }

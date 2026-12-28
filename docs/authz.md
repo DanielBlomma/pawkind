@@ -326,7 +326,8 @@ API (#2715). The demo shelter without login keeps its campaigns in the browser t
   `translation` (`{role, text}`) only for such a translation, else null. The seed texts are `en`.
 - After the approval of the moderator (B-26), the public `verification` of an editor campaign
   without a verification source is the note "The PawKind moderator approved this campaign.", and
-  `verified` stays false. The public `animal.image` is the path of its first photo,
+  `verified` stays false. A campaign with a stored evidence file gets a source at the approval
+  ("Evidence file (B-156)"). The public `animal.image` is the path of its first photo,
   `/campaigns/{campaign_id}/photos/{photo_id}`.
 - `GET /shelters/{shelter_id}/campaigns` gives the campaigns of the editor, newest first, and
   `GET /shelters/{shelter_id}/campaigns/{campaign_id}` gives one. Each item has `id`, `status`,
@@ -487,6 +488,14 @@ file, for example for an old campaign.
   `Content-Security-Policy: default-src 'none'; sandbox` and `Content-Disposition: attachment` with a
   fixed name (`evidence.pdf`). Thus no shared cache keeps the file, and the browser does not run it
   as a part of the app.
+- The review queue has one link to the file. It uses `GET /api/moderation/campaigns/{campaign_id}/evidence`
+  of the web app, which sends the session cookie to the API and keeps the headers above. The browser
+  downloads the file, and the queue stays open.
+- The approval of a campaign in review makes the need verified when the storage has its file and the
+  campaign has no verification source. Then the public `verification` is "The shelter gave an evidence
+  file, and the PawKind moderator approved the campaign.", and `verified` is true. The API does not
+  record if the moderator opened the file, so no text says it. A campaign without a stored file keeps
+  the approval note. The approval of a reported campaign does not change `verification`.
 - No public endpoint gives the file, its key or its name. No model gets the file.
 
 ## Species suggestion (B-144)

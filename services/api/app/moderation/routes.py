@@ -93,23 +93,36 @@ APPROVE = {
 
 @router.post("/campaigns/{campaign_id}/approve", status_code=204, responses=APPROVE)
 def approve_campaign(
-    campaign_id: str, moderator: ModeratorOnly, session: SessionDep, body: ApproveIn | None = None
+    campaign_id: str,
+    moderator: ModeratorOnly,
+    session: SessionDep,
+    storage: StorageDep,
+    body: ApproveIn | None = None,
 ) -> None:
     """Publish a campaign in review, or keep a reported campaign published and close its reports.
-    The moderator selects the type of help of a campaign in review that has none (B-66).
+    The moderator selects the type of help of a campaign in review that has none (B-66). A campaign
+    in review with a stored evidence file gets a verified need (B-156).
     """
     cause = body.cause if body is not None else None
     approve = decisions.decide_campaign
-    _decide(session, lambda: approve(session, moderator, campaign_id, "approve", None, cause))
+    _decide(
+        session, lambda: approve(session, storage, moderator, campaign_id, "approve", None, cause)
+    )
 
 
 @router.post("/campaigns/{campaign_id}/reject", status_code=204, responses=DECISION)
 def reject_campaign(
-    campaign_id: str, body: RejectIn, moderator: ModeratorOnly, session: SessionDep
+    campaign_id: str,
+    body: RejectIn,
+    moderator: ModeratorOnly,
+    session: SessionDep,
+    storage: StorageDep,
 ) -> None:
     """Reject a campaign in review or a reported campaign, with a reason. It is not public."""
     reject = decisions.decide_campaign
-    _decide(session, lambda: reject(session, moderator, campaign_id, "reject", body.reason))
+    _decide(
+        session, lambda: reject(session, storage, moderator, campaign_id, "reject", body.reason)
+    )
 
 
 def _history(
