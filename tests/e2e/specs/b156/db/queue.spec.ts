@@ -18,6 +18,7 @@ for (const locale of ["en", "ms"] as const) {
     await expect(item.locator('a[href*="/evidence"]')).toHaveCount(1);
     await item.getByLabel(t.reasonLabel).fill("My note");
 
+    await link.scrollIntoViewIfNeeded();
     await opens(queue, () => link.click());
     await item.getByRole("link").filter({ hasNotText: "PDF" }).first().focus();
     await queue.keyboard.press("Shift+Tab");
