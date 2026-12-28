@@ -5,7 +5,7 @@ import { apiURL } from "./specs/b20t/api";
 import { webServers } from "./webServers";
 import { worker } from "./worker";
 
-// The API down run (B-75, B-138, B-194): a web app with API_URL on a closed port. Run it with
+// The API down run: a web app with API_URL on a closed port. Run it with
 // "pnpm exec playwright test -c down.config.ts". Its ports come after those of playwright.config.ts.
 // The API of playwright.config.ts also runs, only for the login of the logged-in pages (B-138): the browser gets
 // the session cookie from it.
@@ -16,7 +16,7 @@ process.env.B138_AUTH_ONLY_URL = `http://127.0.0.1:${port + 2}`;
 
 export default defineConfig({
   testDir: "./specs",
-  testMatch: /(axeStates|b75map|b19[45]t?(\/retry)?)\/down\.spec\.ts$/,
+  testMatch: /(axeStates|b75map|b19[45]t?(\/retry)?|b209t\/db)\/down\.spec\.ts$/,
   // One API gate at a time.
   workers: 1,
   forbidOnly: Boolean(process.env.CI),
