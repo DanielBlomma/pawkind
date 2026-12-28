@@ -1,5 +1,6 @@
 import { expect } from "@playwright/test";
 
+import { seriousAxeTargets } from "../../axeSteps";
 import { expectSeen } from "../../axeStates/seen";
 import { proof } from "../../b12t-proof";
 import { approvedShelter } from "../../b22/steps";
@@ -23,6 +24,7 @@ for (const locale of ["en", "ms"] as const) {
     await expect(main.getByText(words.saved, { exact: true })).toHaveCount(0);
     expect((await apiFile(page, id)).status).toBe(404);
     await proof(page, `k1-unknown-${locale}`);
+    expect(await seriousAxeTargets(page)).toEqual([]);
     await page.unroute("**/evidence");
     await main.getByRole("button", { name: t.DraftEditor.photoRetry }).click();
     await expectSaved(page, locale);

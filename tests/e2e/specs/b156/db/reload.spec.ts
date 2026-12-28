@@ -1,5 +1,6 @@
 import { expect } from "@playwright/test";
 
+import { seriousAxeTargets } from "../../axeSteps";
 import { proof } from "../../b12t-proof";
 import { approvedShelter } from "../../b22/steps";
 import { apiFile, isUpload, pdf } from "../api";
@@ -30,6 +31,7 @@ for (const reached of [false, true]) {
       await expect(field).toHaveAccessibleDescription(`${words.missing} ${t.NewCampaign.evidenceHintOwn}`);
       await expect(main.getByText(words.saved, { exact: true })).toHaveCount(0);
       await proof(page, "k1-missing");
+      expect(await seriousAxeTargets(page)).toEqual([]);
       await field.setInputFiles(pdf);
     }
     await expectSaved(page, "en");
