@@ -1,19 +1,18 @@
 "use client";
 
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 
-import type { Locale } from "../i18n/routing";
-import { formatDate } from "../lib/date";
+import type { PublicView } from "../lib/publicCampaign";
 import { findSponsorship } from "../lib/sponsorship";
 import { useStoredSponsorships } from "../lib/useStoredSponsorships";
 import { SimulationNotice } from "./SimulationNotice";
 import { SponsorLink } from "./SponsorLink";
 import { SponsorshipParts } from "./SponsorshipParts";
+import { SponsorshipSummary } from "./SponsorshipSummary";
 
-/** Screen 8: the simulated confirmation of one sponsorship, with the part for each campaign. */
-export function SponsorConfirmationPage({ reference }: { reference: string }) {
+/** Screen 8: the simulated confirmation of one sponsorship, with the part for each campaign. The views give the names. */
+export function SponsorConfirmationPage({ reference, views }: { reference: string; views?: PublicView[] }) {
   const t = useTranslations("Sponsors");
-  const locale = useLocale() as Locale;
   const stored = useStoredSponsorships();
   // The page shows nothing until the browser reads the storage.
   if (stored === undefined) return null;
@@ -36,23 +35,8 @@ export function SponsorConfirmationPage({ reference }: { reference: string }) {
       <h1>{t("confirmationTitle")}</h1>
       <SimulationNotice flow="Sponsors" />
       <p>{t("confirmationIntro")}</p>
-      <dl className="pk-card donate-summary">
-        <div>
-          <dt>{t("reference")}</dt>
-          <dd>{sponsorship.reference}</dd>
-        </div>
-        <div>
-          <dt>{t("date")}</dt>
-          <dd>
-            <time dateTime={sponsorship.date}>{formatDate(sponsorship.date, locale)}</time>
-          </dd>
-        </div>
-        <div>
-          <dt>{t("payment")}</dt>
-          <dd>{t("simulatedLabel")}</dd>
-        </div>
-      </dl>
-      <SponsorshipParts parts={sponsorship.parts} amount={sponsorship.amount} />
+      <SponsorshipSummary sponsorship={sponsorship} />
+      <SponsorshipParts parts={sponsorship.parts} amount={sponsorship.amount} views={views} />
       <SponsorLink href="/sponsors/dashboard">{t("openDashboard")}</SponsorLink>
       {sponsorMore}
     </>

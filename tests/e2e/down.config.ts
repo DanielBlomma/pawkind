@@ -16,8 +16,8 @@ process.env.B138_AUTH_ONLY_URL = `http://127.0.0.1:${port + 2}`;
 
 export default defineConfig({
   testDir: "./specs",
-  testMatch: /(axeStates|b75map|b194t?(\/retry)?)\/down\.spec\.ts$/,
-  // b194 starts the API again.
+  testMatch: /(axeStates|b75map|b19[45]t?(\/retry)?)\/down\.spec\.ts$/,
+  // One API gate at a time.
   workers: 1,
   forbidOnly: Boolean(process.env.CI),
   reporter: process.env.CI ? "github" : "list",
