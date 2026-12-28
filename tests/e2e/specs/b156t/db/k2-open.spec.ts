@@ -5,12 +5,12 @@ import { approvedShelter } from "../../b22/steps";
 import { test } from "../../b156/db/member";
 import { reviewOf } from "../../b156/review";
 import { itemPictures } from "../../b66t/queue";
-import { showsOnly } from "../../b83t/queue";
 import { expectSameFile, patternPng, scriptPdf } from "../files";
-import { downloaded, expectFocusRing, fileLink, tabTo } from "../queue";
+import { expectFocusRing, tabTo } from "../keyboard";
+import { downloaded, fileLink, showsNameAsText } from "../queue";
 import { draftWith, sendDraft } from "../send";
 
-/** B-156 criterion 2: one link opens the file of the shelter, with the mouse and with the keyboard. */
+/** B-156 criterion 2: one link opens the file, with the mouse and with the keyboard. */
 for (const [locale, kind] of [["en", "PDF"], ["ms", "PNG"]] as const) {
   test(`${locale}: the moderator opens a ${kind} with the mouse, and with Tab and Enter`, async ({ page, browser, shelter }) => {
     await approvedShelter(page, locale, shelter);
@@ -22,9 +22,7 @@ for (const [locale, kind] of [["en", "PDF"], ["ms", "PNG"]] as const) {
     const link = fileLink(item, locale, title, kind);
     await expectSeen(link);
     await expect(item.locator('a[href*="evidence"], a[download]')).toHaveCount(1);
-    await showsOnly(item, locale, file);
-    await expectSeen(item.locator(".moderation-evidence .moderation-text"));
-    await expect(item.locator("img[src=x]")).toHaveCount(0);
+    await showsNameAsText(item, locale, file);
 
     const byMouse = await downloaded(queue, link, () => link.click());
     await tabTo(queue, link);
