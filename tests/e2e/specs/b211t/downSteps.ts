@@ -16,7 +16,9 @@ export async function reloadDown(page: Page, locale: Loc, names: string[]) {
   }
   await page.reload();
   const error = main(page).getByText(texts[locale].Browse.loadError);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(texts[locale].Sponsors.dashboardTitle);
+  const title = page.getByRole("heading", { level: 1 });
+  await expect(title).toHaveText(texts[locale].Sponsors.dashboardTitle);
+  await expectSeen(title);
   await expectSeen(error);
   await expect(main(page).locator(".sponsor-list, h2, [lang]")).toHaveCount(0);
 }

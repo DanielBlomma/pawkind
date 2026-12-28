@@ -1,6 +1,7 @@
 import { expect, type Page } from "@playwright/test";
 
 import { texts, type Loc } from "../b19/login";
+import { expectSeen } from "../b158t/seen";
 import { mapParts } from "../b75map/map";
 import { choose, main } from "../b195t/list";
 import { confirm, toReview } from "../b195t/steps";
@@ -27,5 +28,6 @@ export async function selectOnMap(page: Page, shelter: string) {
   await expect(card).not.toHaveText(shelter);
   await rows.filter({ hasText: shelter }).click();
   await expect(card).toHaveText(shelter);
+  await expectSeen(card);
   return map.locator(".map-entry-title");
 }
