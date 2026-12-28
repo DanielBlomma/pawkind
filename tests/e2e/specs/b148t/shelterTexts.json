@@ -134,5 +134,40 @@
       },
       "ordinary": { "Anak": "Kittens", "Kittens": "Anak" }
     }
+  },
+  "b199t": {
+    "good": {
+      "en": { "about": "We care for black-and-white cats." },
+      "ms": { "about": "Kami menjaga kucing hitam putih." }
+    },
+    "card": {
+      "en": { "role": "Cat carer", "text": "She feeds the black-and-white cats." },
+      "ms": { "role": "Penjaga kucing", "text": "Dia memberi makan kucing hitam putih." }
+    },
+    "separate": {
+      "en": { "about": "We care for black-and-white cats and brown dogs." },
+      "ms": { "about": "Kami menjaga kucing hitam putih dan anjing perang." }
+    },
+    "dash": {
+      "en": { "about": "We care for black-and-white cats - and brown dogs." },
+      "ms": { "about": "Kami menjaga kucing hitam putih - dan anjing perang." }
+    },
+    "refused": {
+      "en": { "about": "We feed black-and-white cats." },
+      "ms": { "about": "Kami memberi makan kucing hitam putih." },
+      "bad": {
+        "en": { "about": "We sell black-and-white cats." },
+        "ms": { "about": "Kami menjual kucing hitam putih." }
+      },
+      "refused": true
+    },
+    "added": {
+      "en": { "about": "We wash black-and-white cats." },
+      "ms": { "about": "Kami memandikan kucing hitam putih." },
+      "bad": {
+        "en": { "about": "We wash black-and-white cats and sell brown dogs." },
+        "ms": { "about": "Kami memandikan kucing hitam putih dan menjual anjing perang." }
+      }
+    }
   }
 }
