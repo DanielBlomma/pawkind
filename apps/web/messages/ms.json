@@ -55,7 +55,7 @@
     "labelTexts": {
       "needsExtraHelp": "Model komputer meramalkan kucing dan anjing yang mungkin menunggu lama untuk mendapat rumah. Kempen mereka mendapat label ini. Label ini hanya memberi haiwan ini lebih perhatian. Model ini boleh tersilap.",
       "almostThere": "Kempen ini sudah mencapai 80% atau lebih daripada sasarannya. Label ini kekal selepas sasaran, kerana derma diteruskan.",
-      "verifiedNeed": "Satu sumber, contohnya doktor haiwan, mengesahkan keperluan ini. Halaman kempen menunjukkan sumber itu.",
+      "verifiedNeed": "Keperluan ini ada sumber, contohnya doktor haiwan atau fail bukti daripada pusat perlindungan. Halaman kempen memberitahu apakah sumber itu.",
       "new": "Kempen ini menjadi awam 7 hari lalu atau kurang."
     }
   },
@@ -664,6 +664,9 @@
     "story": "Kisah",
     "missing": "Tidak diberi",
     "evidenceFile": "{type}, ditambah {date}: {uri}",
+    "evidenceLink": "Fail bukti <n>{name}</n> ({type}, muat turun)",
+    "evidenceMissing": "Fail ini tidak tersedia.",
+    "evidenceHint": "Buka fail bukti sebelum anda meluluskan kempen. Kelulusan memberi kempen itu label “Keperluan disahkan”.",
     "noEvidence": "Tiada fail bukti dalam rekod.",
     "reportsTitle": "Laporan ({count})",
     "reportLine": "{reason}, {date}",

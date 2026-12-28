@@ -5,11 +5,13 @@ import { call } from "../b22t/api";
 import { stored } from "../b22t/db";
 import { queueItem } from "../b26/moderator";
 import { fill } from "../b66/public";
+import { verifiedSource } from "../b156/label";
 import { moderator } from "../b83t/queue";
 
 /**
  * The moderator sees the ready translation next to the original (#3242), cannot approve without a type of help, then
- * approves the campaign as medical help (#3244). The API keeps the type, no verified need and the approval note.
+ * approves the campaign as medical help (#3244). The campaign has a stored evidence
+ * file (B-156), so the API keeps the type, the verified need and its source.
  */
 export async function approveReady(browser: Browser, locale: Loc, id: string, title: string, story: string) {
   const t = texts[locale];
@@ -28,5 +30,5 @@ export async function approveReady(browser: Browser, locale: Loc, id: string, ti
   await expect(mod.page.locator(".moderation-result")).toContainText(title);
   expect(mod.errors()).toEqual([]);
   const { body } = await call("", `/campaigns/${id}`);
-  expect([body.cause, body.verified, body.verification?.en]).toEqual(["medical", false, "The PawKind moderator approved this campaign."]);
+  expect([body.cause, body.verified, body.verification]).toEqual(["medical", true, verifiedSource]);
 }

@@ -27,7 +27,7 @@ test("report and evidence texts are plain text (#2135)", () => {
   expect(screen.getByText(note).tagName).toBe("P");
   expect(screen.getByText(new RegExp(`^${t.reasons.photo_not_own}, `))).toBeTruthy();
   expect(container.querySelectorAll("b, img, script")).toHaveLength(0);
-  expect(screen.getByText(/javascript:alert\(1\)/).tagName).toBe("LI");
+  expect(screen.getByText(/javascript:alert\(1\)/).tagName).toBe("P");
   expect(container.querySelector('a[href^="javascript"]')).toBeNull();
 });
 

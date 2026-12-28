@@ -8,6 +8,7 @@ const apiHandlers = [
   "events$",
   "campaigns/[^/]+$",
   "campaigns/[^/]+/photos/[^/]+$",
+  "moderation/campaigns/[^/]+/evidence$",
   "shelter-pages/[^/]+/photos/[^/]+$",
   "shelters/[^/]+/place$",
   "shelters/[^/]+/page(?:/|$)",

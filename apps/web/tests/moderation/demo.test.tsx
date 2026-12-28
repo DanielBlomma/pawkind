@@ -25,6 +25,9 @@ test("the demo queue decides without a request and shows no link to a login page
   renderIn("en", <DemoQueue initial={queue} />);
   expect(screen.queryAllByRole("link")).toEqual([]);
   expect(screen.queryByText(t.reportedHint)).toBeNull();
+  // B-156: the demo has no stored file. Each demo campaign says it.
+  expect(screen.getAllByText(t.evidenceMissing)).toHaveLength(2);
+  expect(screen.queryByText(t.evidenceHint)).toBeNull();
   await push(demo.newShelter, t.approve);
   write(demo.review.name, "No vet quote");
   await push(demo.review.name, t.reject);

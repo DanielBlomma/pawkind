@@ -24,7 +24,7 @@ export function line(locale: Loc, file: File) {
 
 /** The queue item shows this file one time and no other file. */
 export async function showsOnly(item: Locator, locale: Loc, file: File) {
-  await expect(item.locator(".moderation-evidence li")).toHaveText([line(locale, file)]);
+  await expect(item.locator(".moderation-evidence .moderation-text")).toHaveText([line(locale, file)]);
 }
 
 /** The evidence of the campaign in GET /moderation/queue, as [uri, type] pairs. */

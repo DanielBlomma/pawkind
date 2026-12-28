@@ -16,7 +16,7 @@ import { Reports } from "./Reports";
 
 type Props = { campaign: QueueCampaign; reported: boolean; onDone: (done: Done) => void };
 
-/** A campaign in review or a reported one: its type, facts and evidence, the reports, and the decision. */
+/** A campaign in review or a reported one: its type, facts and evidence, the reports and the decision. */
 export function CampaignItem({ campaign, reported, onDone }: Props) {
   const t = useTranslations("Moderation");
   const locale = useLocale() as Locale;
@@ -30,7 +30,7 @@ export function CampaignItem({ campaign, reported, onDone }: Props) {
       <Duplicates duplicates={campaign.duplicates} />
       <h4>{t("evidenceTitle")}</h4>
       <CampaignFacts campaign={campaign} />
-      <EvidenceList evidence={campaign.evidence} />
+      <EvidenceList campaign={campaign} name={name} />
       <HistoryLink kind="campaign" id={campaign.id} name={name} />
       {!demo && <ProvenanceLink id={campaign.id} name={name} />}
       <HistoryLink kind="shelter" id={campaign.shelter.id} name={campaign.shelter.name} text="shelterHistoryLink" />

@@ -2,8 +2,8 @@ import { clientHeaders } from "./clientHeaders";
 import { sameOrigin } from "./forwardChecks";
 import { sessionHeaders } from "./session";
 
-/** The headers of the API answer that the browser needs: the type of the body, and the cache rules of a photo. */
-const kept = ["content-type", "cache-control", "x-content-type-options"];
+/** The headers that the browser needs, also for a safe download (B-156). */
+const kept = ["content-type", "cache-control", "x-content-type-options", "content-disposition", "content-security-policy"];
 /** A photo or an evidence file of the API is at most 5 MB (app/photos/clean.py), so a bigger body cannot pass. */
 const maxBody = 6 * 1024 * 1024;
 const timeoutMs = 15_000;
@@ -12,7 +12,7 @@ const answer = (status: number, detail: string) => Response.json({ detail }, { s
 
 /**
  * Sends the browser request to the API with the session cookie and the client headers (B-75). The body goes as it
- * is, with its Content-Type (also the multipart boundary). A change from another origin gives 403; no answer, 502.
+ * is, with its Content-Type (also the multipart boundary). Another origin gives 403; no answer, 502.
  */
 export async function forward(request: Request, path: string | null): Promise<Response> {
   if (path === null) return answer(404, "Not found");

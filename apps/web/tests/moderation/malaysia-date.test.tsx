@@ -12,9 +12,10 @@ import { by } from "../provenance/entries";
 afterEach(cleanup);
 // 22:26 UTC on 19 December is 06:26 on 20 December in Malaysia (UTC+8), as in the B-84 proof.
 const at = "2026-12-19T22:26:00Z";
+const file = { uri: "a.pdf", content_type: "application/pdf", has_file: true };
 const pages = {
   history: <HistoryList entries={[{ action: "campaign.reject", moderator: "m@x.org", created_at: at, reason: null }]} />,
-  evidence: <EvidenceList evidence={[{ uri: "a.pdf", content_type: "application/pdf", created_at: at }]} />,
+  evidence: <EvidenceList campaign={{ id: "c", name: { en: "C" }, evidence: [{ ...file, created_at: at }] }} name="C" />,
   reports: <Reports reports={[{ reason: "other", note: null, created_at: at }]} />,
   signUp: <ShelterItem shelter={{ id: "s", name: "S", email: null, signed_up_at: at }} onDone={() => {}} />,
   aiAndApproval: <ProvenanceList entries={[by("moderator_decision", "moderator", "rejected", at)]} />,

@@ -55,7 +55,7 @@
     "labelTexts": {
       "needsExtraHelp": "A computer model predicts which cats and dogs will probably wait a long time for a home. Their campaigns get this label. The label only gives these animals extra visibility. The model can be wrong.",
       "almostThere": "The campaign has 80% or more of its target. It keeps this label after the target, because donations continue.",
-      "verifiedNeed": "A source, for example a vet, confirmed the need. The campaign page shows the source.",
+      "verifiedNeed": "The need has a source, for example a vet or an evidence file from the shelter. The campaign page tells what the source is.",
       "new": "The campaign became public 7 days ago or less."
     }
   },
@@ -664,6 +664,9 @@
     "story": "Story",
     "missing": "Not given",
     "evidenceFile": "{type}, added {date}: {uri}",
+    "evidenceLink": "Evidence file of <n>{name}</n> ({type}, download)",
+    "evidenceMissing": "The file is not available.",
+    "evidenceHint": "Open the evidence file before you approve. The approval gives the campaign the label “Verified need”.",
     "noEvidence": "No evidence file in the records.",
     "reportsTitle": "Reports ({count})",
     "reportLine": "{reason}, {date}",

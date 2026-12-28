@@ -17,7 +17,7 @@ const gebu: QueueCampaign = {
   purpose: text("Pays for a dental check."),
   verification: text("A written cost estimate"),
   story: null,
-  evidence: [{ uri: "javascript:alert(1)", content_type: "application/pdf", created_at: "2026-12-16T10:00:00Z" }],
+  evidence: [{ uri: "javascript:alert(1)", content_type: "application/pdf", has_file: true, created_at: "2026-12-16T10:00:00Z" }],
   reports: [],
   duplicates: [
     { reason: "story", campaign: { id: "gebu-copy", name: text("<script>alert(1)</script> Copy"), status: "published", shelter: { id: "x", name: "Copy Shelter" } } },

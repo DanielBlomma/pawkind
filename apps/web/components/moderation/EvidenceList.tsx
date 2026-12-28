@@ -1,18 +1,26 @@
 import { useLocale, useTranslations } from "next-intl";
 
 import type { Locale } from "../../i18n/routing";
-import { dayOf, type Evidence } from "../../lib/moderation";
+import { dayOf, type QueueCampaign } from "../../lib/moderation";
+import { textLang } from "../../lib/moderationItem";
+import { EvidenceLink } from "./EvidenceLink";
 
-/** The evidence records of a campaign. The address shows as plain text, not as a link, because the shelter gave it. */
-export function EvidenceList({ evidence }: { evidence: Evidence[] }) {
+type Props = { campaign: Pick<QueueCampaign, "id" | "name" | "evidence">; name: string };
+
+/** The evidence records of a campaign. The file name shows as plain text, because the shelter gave it (#2669). */
+export function EvidenceList({ campaign, name }: Props) {
   const t = useTranslations("Moderation");
   const locale = useLocale() as Locale;
+  const { id, evidence } = campaign;
   if (evidence.length === 0) return <p>{t("noEvidence")}</p>;
   return (
     <ul className="moderation-evidence">
       {evidence.map((item, index) => (
-        <li key={index} className="moderation-text">
-          {t("evidenceFile", { type: item.content_type, date: dayOf(item.created_at, locale), uri: item.uri })}
+        <li key={index}>
+          <p className="moderation-text">
+            {t("evidenceFile", { type: item.content_type, date: dayOf(item.created_at, locale), uri: item.uri })}
+          </p>
+          <EvidenceLink id={id} name={name} lang={textLang(campaign.name, locale)} file={item} />
         </li>
       ))}
     </ul>
