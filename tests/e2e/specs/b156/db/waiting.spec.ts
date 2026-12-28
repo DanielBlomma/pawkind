@@ -21,7 +21,7 @@ test("a shelter that waits sends no file; after the approval, the draft page ask
   await expect(page).toHaveURL("/en/shelters");
   expect(sent).toEqual([]);
 
-  approve(waitingIdOf(shelter.email));
+  approve(waitingIdOf(shelter.email), shelter.moderator);
   await page.reload();
   await main.getByRole("link", { name: t.DraftEditor.editLink }).click();
   await expect(field).toHaveAccessibleDescription(`${words.missing} ${t.NewCampaign.evidenceHintOwn}`);
