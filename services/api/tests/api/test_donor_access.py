@@ -97,9 +97,9 @@ def test_a_donor_gets_403_on_each_shelter_and_moderator_endpoint(
     _, waiting = new_shelter(client)
     counts = table_counts(engine)
     routes = staff_routes(app)
-    # 25 shelter routes (15 old, 1 of B-66, 8 of the shelter page, B-75, 1 of the Share kit,
-    # B-139) and 8 moderator routes
-    assert len(routes) == 33
+    # 28 shelter routes (15 old, 1 of B-66, 8 of the shelter page, B-75, 1 of the Share kit,
+    # B-139, 3 of the evidence file, B-156) and 9 moderator routes
+    assert len(routes) == 37
     for method, path in routes:
         url = fill(path, "selangor-stray-care", waiting, "bella-leg-surgery", str(uuid.uuid4()))
         expected = MODERATOR_ONLY if path.startswith("/moderation/") else SHELTER

@@ -127,11 +127,19 @@ def card_fields(row: CardRow) -> dict[str, Any]:
     }
 
 
-# The source text of an editor campaign without a verification source (B-66, choice A of the
-# orchestrator until Daniel decides). It is no verified need: "verified" stays false.
+# The source text of an editor campaign without a verification source (B-66). It is no verified
+# need: "verified" stays false.
 APPROVED = {
     "en": "The PawKind moderator approved this campaign.",
     "ms": "Moderator PawKind telah meluluskan kempen ini.",
+}
+
+
+# The verification source of an editor campaign that the moderator approved with a stored evidence
+# file (B-156). The app does not know if the moderator opened the file, so the text does not say it.
+EVIDENCE_APPROVED = {
+    "en": "The shelter gave an evidence file, and the PawKind moderator approved the campaign.",
+    "ms": "Pusat perlindungan memberi fail bukti, dan moderator PawKind meluluskan kempen ini.",
 }
 
 

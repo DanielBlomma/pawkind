@@ -12,6 +12,7 @@ dependencies = [
     "onnxruntime>=1.32",
     "pillow>=13.0.0",
     "psycopg[binary]>=3.3.10",
+    "pypdf[crypto]>=7.4.2",
     "python-multipart>=0.0.37",
     "sqlalchemy>=2.1.10",
     "uvicorn>=0.57",

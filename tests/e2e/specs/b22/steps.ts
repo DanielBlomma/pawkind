@@ -3,15 +3,18 @@ import { expect, type Page } from "@playwright/test";
 import { photo } from "../b12t";
 import { fillFacts, luna } from "../b12t-flow";
 import { expectPhotoSaved } from "../b180/saved";
+import type { Account } from "../b19/accounts";
 import { texts, type Loc } from "../b19/login";
 import { approve, waitingIdOf } from "../b62t/review";
-import { newShelter, signUpWith } from "../b62/signup";
+import { newShelter, signUpWith, type NewShelter } from "../b62/signup";
+
+type Approved = NewShelter & { moderator?: Account };
 
 /** A new shelter that signs up in the page, then the moderator approves it (B-26). Its own dashboard is open. */
-export async function approvedShelter(page: Page, locale: Loc = "en", shelter = newShelter()) {
+export async function approvedShelter(page: Page, locale: Loc = "en", shelter: Approved = newShelter()) {
   await signUpWith(page, shelter, locale);
   await expect(page).toHaveURL(`/${locale}/shelters`);
-  approve(waitingIdOf(shelter.email));
+  approve(waitingIdOf(shelter.email), shelter.moderator);
   await page.reload();
   return shelter;
 }

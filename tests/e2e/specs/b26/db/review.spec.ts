@@ -18,7 +18,7 @@ test("the moderator approves a campaign in review after the evidence", async ({ 
   for (const fact of ["Paws Haven KL", "Tompok · Cat", "Medical care", "RM 300", "Pays for an eye check.", "A vet letter (demo)"]) {
     await expect(item).toContainText(fact);
   }
-  await expect(item.locator(".moderation-evidence li")).toHaveText(/^application\/pdf, added .+: demo\/vet-letter\.pdf$/);
+  await expect(item.locator(".moderation-evidence .moderation-text")).toHaveText(/^application\/pdf, added .+: demo\/vet-letter\.pdf$/);
   await expect(approve).toBeEnabled();
   await approve.click();
   await expect(item).toHaveCount(0);

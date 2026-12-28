@@ -19,7 +19,7 @@ export function FactsStep({ facts, setFacts, errors, showErrors, goTo, suggestio
     const found = factErrors(facts);
     const next = draftOf(photo, facts);
     if (Object.keys(found).length > 0 || !next) return showErrors(found);
-    if (draft.create) draft.create(next);
+    if (draft.create) draft.create(next, facts.evidence);
     else goTo(3);
   }
 

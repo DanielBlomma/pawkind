@@ -25,4 +25,8 @@ test("all facts except the age are required, and the evidence is one photo or PD
   });
   expect(checkFacts({ ...valid, evidence: photo })).toEqual({});
   expect(checkFacts({ ...valid, evidence: textFile }).evidence).toBe("type");
+  const [gif, empty] = [new File(["x"], "cat.gif", { type: "image/gif" }), new File([], "empty.pdf", { type: "application/pdf" })];
+  expect([gif, empty].map((evidence) => checkFacts({ ...valid, evidence }).evidence)).toEqual(["type", "empty"]);
+  const large = (more: number) => new File([new Uint8Array(5 * 1024 * 1024 + more)], "scan.png", { type: "image/png" });
+  expect([large(0), large(1)].map((evidence) => checkFacts({ ...valid, evidence }).evidence)).toEqual([undefined, "size"]);
 });

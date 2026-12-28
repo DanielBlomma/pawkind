@@ -4,7 +4,7 @@ import uuid
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import ColumnElement, exists, func, select
+from sqlalchemy import ColumnElement, Select, exists, func, select
 from sqlalchemy.orm import Session
 
 from app.adoption import needs_extra_help
@@ -22,6 +22,7 @@ from app.db.models import (
     WorkflowRun,
 )
 from app.moderation import duplicates
+from app.photos.storage import Storage
 from app.shelter_campaigns import translations
 
 OPEN = CampaignReport.closed_at.is_(None)
@@ -47,15 +48,30 @@ def waiting_shelters(session: Session) -> list[dict[str, Any]]:
     ]
 
 
-def _evidence(session: Session, campaign: Campaign) -> list[dict[str, Any]]:
-    query = (
+def _evidence_rows(campaign_id: uuid.UUID) -> Select[Evidence]:
+    """The evidence records of the campaign, oldest first."""
+    return (
         select(Evidence)
-        .where(Evidence.campaign_id == campaign.id)
+        .where(Evidence.campaign_id == campaign_id)
         .order_by(Evidence.created_at, Evidence.id)
     )
-    rows = session.scalars(query)
+
+
+def first_evidence(session: Session, campaign_id: uuid.UUID) -> Evidence | None:
+    """The record of the evidence file (B-156). A campaign of the editor has one (B-83)."""
+    return session.scalar(_evidence_rows(campaign_id).limit(1))
+
+
+def _evidence(session: Session, storage: Storage, campaign: Campaign) -> list[dict[str, Any]]:
+    rows = session.scalars(_evidence_rows(campaign.id))
     return [
-        {"uri": e.uri, "content_type": e.content_type, "created_at": e.created_at} for e in rows
+        {
+            "uri": e.uri,
+            "content_type": e.content_type,
+            "has_file": e.storage_key is not None and storage.exists(e.storage_key),
+            "created_at": e.created_at,
+        }
+        for e in rows
     ]
 
 
@@ -71,6 +87,7 @@ def _reports(session: Session, campaign: Campaign) -> list[dict[str, Any]]:
 
 def _campaign_item(
     session: Session,
+    storage: Storage,
     found: dict[uuid.UUID, list[dict[str, Any]]],
     row: tuple[Campaign, Animal, Shelter, str | None, WorkflowRun | None, datetime],
 ) -> dict[str, Any]:
@@ -89,13 +106,15 @@ def _campaign_item(
         "verification": campaign.verification,
         "story": campaign.story,
         "needs_extra_help": needs_extra_help(animal.species, campaign.story, image),
-        "evidence": _evidence(session, campaign),
+        "evidence": _evidence(session, storage, campaign),
         "reports": _reports(session, campaign),
         "duplicates": found.get(campaign.id, []),
     }
 
 
-def campaigns(session: Session, where: ColumnElement[bool]) -> list[dict[str, Any]]:
+def campaigns(
+    session: Session, storage: Storage, where: ColumnElement[bool]
+) -> list[dict[str, Any]]:
     """The campaigns of the condition, oldest first, with the evidence, the open reports, the
     possible duplicates (B-33) and the translation job (B-66). The text and the state of the job
     come from one statement, thus from one snapshot of the database.
@@ -110,7 +129,7 @@ def campaigns(session: Session, where: ColumnElement[bool]) -> list[dict[str, An
     )
     rows = session.execute(query).all()
     found = duplicates.find(session, [row[0].id for row in rows])
-    return [_campaign_item(session, found, row) for row in rows]
+    return [_campaign_item(session, storage, found, row) for row in rows]
 
 
 IN_REVIEW = Campaign.status == "in_review"
