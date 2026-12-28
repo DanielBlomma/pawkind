@@ -9,7 +9,7 @@ import { expect, test } from "vitest";
 
 import { evidenceOnItsWay } from "../../lib/evidenceOnItsWay";
 import { click, messages } from "../own-campaign/helpers";
-import { evidenceField, openDraft, resetEvidence, selectEvidence, textsOf } from "./editor";
+import { openDraft, resetEvidence, selectEvidence, textsOf } from "./editor";
 import { evidenceApi, file } from "./evidenceApi";
 
 resetEvidence();
@@ -21,7 +21,7 @@ test("after no sure answer, Try again and the next page send the same file", asy
   await openDraft();
   await selectEvidence(file());
   await screen.findByText(t.unknown);
-  expect([evidenceField(), screen.queryByText(t.saved)]).toEqual([null, null]);
+  expect(screen.queryByText(t.saved)).toBeNull();
   click(photoRetry);
   await screen.findByText(t.unknown);
   cleanup();

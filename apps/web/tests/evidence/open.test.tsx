@@ -18,7 +18,7 @@ const send = () => screen.getByRole("button", { name: messages.en.DraftEditor.se
 test("the file of the form goes to the API when the page opens, and the page says saved only after the answer", async () => {
   const t = textsOf("en").evidence;
   const [pdf, api] = [file(), evidenceApi(["hold"])];
-  evidenceOnItsWay.set(bobbyDraft.id, pdf);
+  evidenceOnItsWay.set(bobbyDraft.id, { file: pdf });
   await openDraft();
   expect(await screen.findByText(t.saving)).toBeTruthy();
   expect([screen.queryByText(t.saved), send().disabled, api.sent.length]).toEqual([null, true, 1]);

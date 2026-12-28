@@ -1,9 +1,9 @@
 import { useEffect, useEffectEvent, useState, type RefObject } from "react";
 
 import { evidenceFileError } from "../../lib/evidenceFile";
-import { evidenceOnItsWay } from "../../lib/evidenceOnItsWay";
+import { evidenceOnItsWay, uploadEvidence } from "../../lib/evidenceOnItsWay";
 import type { OwnCampaign } from "../../lib/ownCampaign";
-import { evidenceStatus, uploadEvidence, type EvidenceState } from "../../lib/ownEvidence";
+import { evidenceStatus, type EvidenceState } from "../../lib/ownEvidence";
 import { useDashboard } from "../DashboardContext";
 import { useOnce } from "./useOnce";
 
@@ -40,7 +40,7 @@ export function useOwnEvidence(opened: string | undefined, newest: RefObject<Own
   }
 
   const start = (file?: File) => void (file ? send(file) : opened && check(opened));
-  const open = useEffectEvent((id = "") => start(evidenceOnItsWay.get(id)));
+  const open = useEffectEvent((id = "") => start(evidenceOnItsWay.get(id)?.file));
   useEffect(() => open(opened), [opened]);
 
   // Send waits for the upload, but not for the check.

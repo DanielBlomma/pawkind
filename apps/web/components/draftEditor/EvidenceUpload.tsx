@@ -6,7 +6,7 @@ import type { OwnEvidence } from "./useOwnEvidence";
 
 /**
  * The evidence file of a draft of an approved shelter (B-156): the state of the file in words, and the field while the API
- * has no file. "Saved" shows only after the API said it.
+ * has no file, or when it is not sure. "Saved" shows only after the API said it.
  */
 export function EvidenceUpload({ evidence, disabled }: { evidence: OwnEvidence; disabled: boolean }) {
   const t = useTranslations("DraftEditor.evidence");
@@ -28,13 +28,16 @@ export function EvidenceUpload({ evidence, disabled }: { evidence: OwnEvidence; 
     case "unknown":
     case "unclear":
       return (
-        <StatusMessage tone="danger" title={t(state)} className="donate-error">
-          <Button variant="secondary" onClick={retry} disabled={disabled}>
-            {again}
-          </Button>
-        </StatusMessage>
+        <>
+          <StatusMessage tone="danger" title={t(state)} className="donate-error">
+            <Button variant="secondary" onClick={retry} disabled={disabled}>
+              {again}
+            </Button>
+          </StatusMessage>
+          {state === "unknown" && <EvidenceFileField onFile={select} disabled={disabled} />}
+        </>
       );
     default:
-      return <EvidenceFileField note={t("missing")} error={state === "missing" ? undefined : fileError(state)} onFile={select} disabled={disabled} />;
+      return <EvidenceFileField {...(state === "missing" ? { note: t("missing") } : { error: fileError(state) })} onFile={select} disabled={disabled} />;
   }
 }

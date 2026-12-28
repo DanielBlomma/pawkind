@@ -29,5 +29,5 @@ test("only after the API made the draft, the file waits for the draft page, also
   expect(evidenceOnItsWay.size).toBe(0);
   fireEvent.click(button(t.continue));
   await waitFor(() => expect(mocks.replace).toHaveBeenCalled());
-  expect([...evidenceOnItsWay]).toEqual([[bobbyDraft.id, pdf]]);
+  expect([...evidenceOnItsWay]).toEqual([[bobbyDraft.id, { file: pdf }]]);
 });

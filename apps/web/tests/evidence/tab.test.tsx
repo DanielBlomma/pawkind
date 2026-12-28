@@ -35,7 +35,7 @@ test("when the API does not make the campaign, the file is not saved, and Try ag
   openTabDraft();
   await selectEvidence(file());
   await screen.findByText(t.unknown);
-  expect(api.sent).toEqual([]);
+  expect([api.sent.length, evidenceField()?.disabled]).toEqual([0, false]);
   click(messages.en.DraftEditor.photoRetry);
   await screen.findByText(t.saved);
   expect(api.sent).toHaveLength(1);
