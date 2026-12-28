@@ -17,13 +17,14 @@ from workflows.translations.lists import (
     ABBREVIATION,
     CLAIM_END,
     COMMON,
+    HYPHEN,
     LETTERS,
     PLACE_PATTERN,
     VITAMIN,
 )
 
 # A word with its hyphens, for example "Kanak-kanak".
-WORD = re.compile(r"[^\W\d_]+(?:[-\u2010\u2011][^\W\d_]+)*")
+WORD = re.compile(rf"[^\W\d_]+(?:{HYPHEN}[^\W\d_]+)*")
 # The signs and one list mark before the first word: "- ", "1) " or "a) ", also with a quotation
 # mark after it.
 MARK = re.compile(r"\W*(?:(?:\d+|[^\W\d_])\)\W*)?")

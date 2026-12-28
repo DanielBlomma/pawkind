@@ -16,7 +16,14 @@ CITIES = (
     "kuching",
     "singapore",
 )
-CLAIM_END = re.compile(r"[.!?;:](?!\d)|\n|\b(?:and|but|or|dan|tetapi|atau|serta)\b", re.IGNORECASE)
+# The hyphens inside a word: "-", the Unicode hyphen and the non-breaking hyphen.
+HYPHEN = r"[-\u2010\u2011]"
+# A conjunction that is a part of a word with hyphens ("black-and-white") does not end a claim.
+CLAIM_END = re.compile(
+    rf"[.!?;:](?!\d)|\n|(?<![^\W\d_]{HYPHEN})"
+    rf"\b(?:and|but|or|dan|tetapi|atau|serta)\b(?!{HYPHEN}[^\W\d_])",
+    re.IGNORECASE,
+)
 LETTERS = re.compile(r"[^\W\d_]+")
 # A period after a title or a short form of an address does not end a sentence: "Dr. Tan" and
 # "Kg. Baru" have a name after the period. Only "kg" in small letters is the unit ("5 kg.").

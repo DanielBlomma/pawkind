@@ -153,9 +153,10 @@ moderator adds the job (`services/api/app/shelter_campaigns/translations.py`). I
   `translations/lists.py`. It refuses a reply with the wrong structure (not the JSON of title,
   story and need; an empty part; a part longer than 1,000 characters), a reply that repeats all
   three source parts, and a part that is not in the target language (a part with only names,
-  codes or amounts is permitted). It splits each source part and its translation into claims, and
-  refuses a translation with an other number of claims, or with a claim that adds a fact to its
-  source claim: a new number, an other known place (in any letter case; a city is not its state),
+  codes or amounts is permitted). It splits each source part and its translation into claims, at
+  the end of a sentence and at a conjunction ("and", "dan"). A conjunction inside a word with
+  hyphens ("black-and-white") does not split a claim. The check refuses a translation with an
+  other number of claims, or with a claim that adds a fact to its source claim: a new number, an other known place (in any letter case; a city is not its state),
   a word with a capital letter inside a sentence that is not in the source claim and not a common
   word (a new name), an other medical fact or a medical fact with an other negation before it, or
   an other number of negations. A good translation that the check cannot confirm is refused too.

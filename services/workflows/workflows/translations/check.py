@@ -4,9 +4,9 @@ The reply must be the JSON of the parts (title, story and need), each 1 to 1,000
 (Parts of services/api), with each field name one time. It must not repeat all three source
 parts, and each part must be in the target language (a part with only names, codes or amounts
 is permitted). Then the check splits each source part and its translation into claims (at the end
-of a sentence, and at "and", "but", "or", "dan", "tetapi", "atau" and "serta"). Both must have the
-same number of claims, and each claim of the translation must agree with the claim of the source
-at the same position:
+of a sentence, and at "and", "but", "or", "dan", "tetapi", "atau" and "serta", but not inside a word
+with hyphens, for example "black-and-white"). Both must have the same number of claims, and each
+claim of the translation must agree with the claim of the source at the same position:
 - Numbers: each number (digits, or a number word from 0 to 12) is in the source claim. A claim
   with a number phrase that the check does not read (for example "dua belas") is refused.
 - Places: each known place (in any letter case) is the same place in the source claim.
