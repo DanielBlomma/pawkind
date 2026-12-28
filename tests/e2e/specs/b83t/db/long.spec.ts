@@ -3,13 +3,14 @@ import { randomUUID } from "node:crypto";
 
 import { queueItem } from "../../b26/moderator";
 import { test } from "../../consoleErrors";
+import { pdfBytes } from "../../pdfFile";
 import { pictures } from "../picture";
 import { moderator, showsOnly } from "../queue";
 import { sendToReview } from "../steps";
 
 /** B-83 edge case: the longest file name (255 characters, no space) fits in the queue item at 390 CSS px. */
 test("long: a 255-character file name wraps in the queue at 390 CSS px", async ({ page, browser }) => {
-  const file = { name: `${"a".repeat(251)}.pdf`, mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4\n%%EOF\n") };
+  const file = { name: `${"a".repeat(251)}.pdf`, mimeType: "application/pdf", buffer: pdfBytes() };
   const title = `Kiki long ${randomUUID().slice(0, 8)}`;
   await sendToReview(page, "en", file, title);
 
