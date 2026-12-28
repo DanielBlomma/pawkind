@@ -9,8 +9,8 @@ import { cases, directions, personName } from "../../b148t/texts";
 import { expectPage } from "../../b148t/visitor";
 import { pictures } from "../../b75t/proof";
 
-// B-199 criterion 2: the model translates a word with hyphens, and the meaning check confirms it. The real worker saves
-// the translation, and the visitor reads it with the note "Translated automatically".
+// B-199 criterion 2: the meaning check confirms the translation of a word with hyphens. The visitor reads it with the
+// note "Translated automatically".
 const { good, card } = cases.b199t;
 for (const [source, other] of directions) {
   test.describe(source, () => {
