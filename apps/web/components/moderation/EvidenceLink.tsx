@@ -17,7 +17,8 @@ export function EvidenceLink({ id, name, lang, file }: Props) {
   return (
     <p>
       <a href={`/api/moderation/campaigns/${encodeURIComponent(id)}/evidence`} download className="pk-link draft-link">
-        {t.rich("evidenceLink", { ...itemName(name, lang), type })}
+        {/* One element, because draft-link is a flex box: without it, the name is a column of its own. */}
+        <span>{t.rich("evidenceLink", { ...itemName(name, lang), type })}</span>
       </a>
     </p>
   );
