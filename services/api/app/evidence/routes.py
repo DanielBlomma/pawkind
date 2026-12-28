@@ -96,8 +96,9 @@ def upload_evidence(
         raise HTTPException(status_code=409, detail=NOT_A_DRAFT)
     evidence = evidence_of(session, campaign.id)
     data, content_type = checked(file.file)
-    if evidence.storage_key:
-        if storage.read(evidence.storage_key) != data:
+    stored = storage.read(evidence.storage_key) if evidence.storage_key else None
+    if stored is not None:
+        if stored != data:
             raise HTTPException(status_code=409, detail=HAS_A_FILE)
         return
     key = f"shelters/{campaign.shelter_id}/campaigns/{campaign.id}/evidence"
@@ -107,7 +108,7 @@ def upload_evidence(
     session.commit()
 
 
-@router.get(OWN, response_class=Response, responses={**READ, **MISSING})
+@router.get(OWN, response_class=Response, responses={**READ, 401: WRITE[401], **MISSING})
 def read_evidence(
     shelter: Member, campaign_id: str, session: SessionDep, storage: StorageDep
 ) -> Response:

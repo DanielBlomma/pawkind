@@ -7,7 +7,7 @@ a campaign (#2715). Each change is one transaction with its AuditEvent.
 
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
 
@@ -109,6 +109,14 @@ def answer(session: Session, campaign: Campaign) -> ShelterCampaign:
     return out(campaign, revision)
 
 
+def not_cached(response: Response) -> None:
+    """A member and a visitor get different answers, so no shared cache keeps one (B-156)."""
+    response.headers["Cache-Control"] = "private, no-store"
+
+
+NotCached = Depends(not_cached)
+
+
 def shown(item: ShelterCampaign, shelter: str, me: Me | None) -> ShelterCampaign:
     """The campaign without the evidence name for the open read of the demo shelter (B-156)."""
     if me is None or me.shelter_id != shelter:
@@ -116,7 +124,7 @@ def shown(item: ShelterCampaign, shelter: str, me: Me | None) -> ShelterCampaign
     return item
 
 
-@router.get("", responses=READ)
+@router.get("", responses=READ, dependencies=[NotCached])
 def list_campaigns(
     shelter: ShelterScope, me: CurrentMe, session: SessionDep
 ) -> list[ShelterCampaign]:
@@ -124,7 +132,7 @@ def list_campaigns(
     return [shown(out(*row), shelter, me) for row in queries.listed(session, shelter)]
 
 
-@router.get("/{campaign_id}", responses={**READ, 404: WRITE[404]})
+@router.get("/{campaign_id}", responses={**READ, 404: WRITE[404]}, dependencies=[NotCached])
 def get_campaign(
     shelter: ShelterScope, me: CurrentMe, campaign_id: str, session: SessionDep
 ) -> ShelterCampaign:

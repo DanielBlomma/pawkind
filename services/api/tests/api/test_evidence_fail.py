@@ -75,6 +75,18 @@ def test_after_a_failed_commit_the_next_file_takes_its_place(
     assert len(files(client)) == 1
 
 
+def test_a_draft_can_store_a_lost_file_again(client: TestClient, engine: Engine) -> None:
+    """The record has a key, but the storage has no file."""
+    staff = member(client, engine, "one")
+    campaign = create(staff)["id"]
+    assert put(staff, campaign, pdf_bytes()).status_code == 204
+    files(client)[0].unlink()
+    assert answer(staff.get(own(campaign))) == NO_FILE
+    assert put(staff, campaign, image_bytes("PNG")).status_code == 204
+    assert staff.get(own(campaign)).headers["content-type"] == "image/png"
+    assert len(files(client)) == 1
+
+
 @pytest.mark.parametrize(("width", "expected"), [(200, 204), (300, 409)])
 def test_two_uploads_at_the_same_time_keep_the_first(
     client: TestClient, engine: Engine, storage: PausedStorage, width: int, expected: int

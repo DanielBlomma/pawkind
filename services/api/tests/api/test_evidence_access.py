@@ -2,6 +2,8 @@
 evidence file, and no public answer gives the file, its storage key or its name.
 """
 
+from pathlib import Path
+
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine, select
@@ -83,19 +85,26 @@ def test_the_moderator_gets_404_without_a_file(client: TestClient, engine: Engin
         assert moderator.get(moderation(unknown)).status_code == 404
 
 
-def test_the_queue_tells_which_evidence_has_a_file(client: TestClient, engine: Engine) -> None:
+def test_the_queue_tells_which_evidence_has_a_file(
+    client: TestClient, engine: Engine, media: Path
+) -> None:
     staff = member(client, engine)
     with_file, without = create(staff)["id"], create(staff)["id"]
     assert put(staff, with_file, pdf_bytes()).status_code == 204
     send(staff, with_file)
     send(staff, without)
-    response = moderator_of(client, engine).get("/moderation/queue")
+    moderator = moderator_of(client, engine)
+    response = moderator.get("/moderation/queue")
     assert_agrees_with_the_schema("/moderation/queue", response)
     items = {c["id"]: c["evidence"] for c in response.json()["campaigns"]}
     assert [e["has_file"] for e in items[with_file]] == [True]
     assert [e["has_file"] for e in items[without]] == [False]
     storage_key = row(engine, with_file)[2]
     assert storage_key and storage_key not in response.text
+
+    media.joinpath(storage_key).unlink()  # The storage lost the file.
+    lost = moderator.get("/moderation/queue").json()["campaigns"]
+    assert [e["has_file"] for c in lost for e in c["evidence"]] == [False, False]
 
 
 def test_no_public_answer_gives_the_file_after_the_approval(
@@ -141,10 +150,19 @@ def test_only_a_member_sees_the_name_of_the_file(client: TestClient, engine: Eng
         (client_of(client, engine, None), None),
     ]
     for who, expected in readers:
-        one = who.get(path(campaign, DEMO_SHELTER)).json()
-        listed = who.get(f"/shelters/{DEMO_SHELTER}/campaigns").json()
+        answers = [who.get(path(campaign, DEMO_SHELTER))]
+        answers.append(who.get(f"/shelters/{DEMO_SHELTER}/campaigns"))
+        # No shared cache gives the answer of a member to a visitor.
+        assert [a.headers["cache-control"] for a in answers] == ["private, no-store"] * 2
+        one, listed = [a.json() for a in answers]
         assert [c["facts"]["evidence"] for c in (one, *listed)] == [expected, expected]
         assert one["facts"]["animal_name"] == "Milo"
+
+
+def test_the_api_documentation_gives_no_demo_exception_for_the_file() -> None:
+    answers = app.openapi()["paths"]["/shelters/{shelter_id}/campaigns/{campaign_id}/evidence"]
+    for method in ("get", "put"):
+        assert answers[method]["responses"]["401"]["description"] == "Login required."
 
 
 def test_no_job_of_a_model_gets_the_file(client: TestClient, engine: Engine) -> None:

@@ -22,6 +22,7 @@ from app.db.models import (
     WorkflowRun,
 )
 from app.moderation import duplicates
+from app.photos.storage import Storage
 from app.shelter_campaigns import translations
 
 OPEN = CampaignReport.closed_at.is_(None)
@@ -47,7 +48,7 @@ def waiting_shelters(session: Session) -> list[dict[str, Any]]:
     ]
 
 
-def _evidence(session: Session, campaign: Campaign) -> list[dict[str, Any]]:
+def _evidence(session: Session, storage: Storage, campaign: Campaign) -> list[dict[str, Any]]:
     query = (
         select(Evidence)
         .where(Evidence.campaign_id == campaign.id)
@@ -58,7 +59,7 @@ def _evidence(session: Session, campaign: Campaign) -> list[dict[str, Any]]:
         {
             "uri": e.uri,
             "content_type": e.content_type,
-            "has_file": e.storage_key is not None,
+            "has_file": e.storage_key is not None and storage.exists(e.storage_key),
             "created_at": e.created_at,
         }
         for e in rows
@@ -77,6 +78,7 @@ def _reports(session: Session, campaign: Campaign) -> list[dict[str, Any]]:
 
 def _campaign_item(
     session: Session,
+    storage: Storage,
     found: dict[uuid.UUID, list[dict[str, Any]]],
     row: tuple[Campaign, Animal, Shelter, str | None, WorkflowRun | None, datetime],
 ) -> dict[str, Any]:
@@ -95,13 +97,15 @@ def _campaign_item(
         "verification": campaign.verification,
         "story": campaign.story,
         "needs_extra_help": needs_extra_help(animal.species, campaign.story, image),
-        "evidence": _evidence(session, campaign),
+        "evidence": _evidence(session, storage, campaign),
         "reports": _reports(session, campaign),
         "duplicates": found.get(campaign.id, []),
     }
 
 
-def campaigns(session: Session, where: ColumnElement[bool]) -> list[dict[str, Any]]:
+def campaigns(
+    session: Session, storage: Storage, where: ColumnElement[bool]
+) -> list[dict[str, Any]]:
     """The campaigns of the condition, oldest first, with the evidence, the open reports, the
     possible duplicates (B-33) and the translation job (B-66). The text and the state of the job
     come from one statement, thus from one snapshot of the database.
@@ -116,7 +120,7 @@ def campaigns(session: Session, where: ColumnElement[bool]) -> list[dict[str, An
     )
     rows = session.execute(query).all()
     found = duplicates.find(session, [row[0].id for row in rows])
-    return [_campaign_item(session, found, row) for row in rows]
+    return [_campaign_item(session, storage, found, row) for row in rows]
 
 
 IN_REVIEW = Campaign.status == "in_review"

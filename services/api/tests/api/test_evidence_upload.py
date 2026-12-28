@@ -9,7 +9,17 @@ from PIL import Image
 from sqlalchemy import Engine
 
 from app.photos.clean import MAX_PHOTO_BYTES
-from tests.api.evidence import NO_FILE, answer, own, pdf_bytes, put, row, send, set_status
+from tests.api.evidence import (
+    NO_FILE,
+    answer,
+    own,
+    pdf_bytes,
+    pdf_text,
+    put,
+    row,
+    send,
+    set_status,
+)
 from tests.api.isolation_photos import files
 from tests.api.limits import refused, set_limit
 from tests.api.photos import FAKE, image_bytes, png_header
@@ -29,6 +39,11 @@ BAD_FILES = {
     "an empty file": (b"", NOT_AN_IMAGE),
     "HTML with the PDF markers": (MARKERS, NOT_A_PDF),
     "a cut PDF": (pdf_bytes()[:200], NOT_A_PDF),
+    "a PDF with no page count": (pdf_text(count=""), NOT_A_PDF),
+    "a PDF with a false page count": (pdf_text(count="/Count 2"), NOT_A_PDF),
+    "a PDF with no pages": (pdf_text(count="/Count 0").replace(b"[3 0 R]", b"[     ]"), NOT_A_PDF),
+    "a PDF with a number as its page": (pdf_text(contents="/Contents 7"), NOT_A_PDF),
+    "a PDF with a list of numbers as its page": (pdf_text(contents="/Contents[7]"), NOT_A_PDF),
     "a PDF with a password": (pdf_bytes(user_password="u", algorithm="AES-256"), NOT_A_PDF),
     "HTML before a PDF": (HTML + pdf_bytes(), NOT_AN_IMAGE),
     "a GIF": (image_bytes("GIF", mode="P"), WRONG_TYPE),
@@ -89,6 +104,15 @@ def test_a_bad_file_is_refused_and_a_good_file_can_follow(
     assert answer(put(staff, campaign, data)) == expected
     assert (row(engine, campaign), files(client)) == (before, [])
     assert put(staff, campaign, pdf_bytes()).status_code == 204
+
+
+@pytest.mark.parametrize("contents", ["", " null", " 4 0 R", "[4 0 R 4 0 R]", "[]"])
+def test_a_pdf_page_can_have_each_correct_content(
+    client: TestClient, engine: Engine, contents: str
+) -> None:
+    staff = member(client, engine)
+    data = pdf_text(contents=f"/Contents{contents}" if contents else "")
+    assert put(staff, create(staff)["id"], data).status_code == 204
 
 
 def test_the_limit_of_a_pdf_is_5_mb(client: TestClient, engine: Engine) -> None:

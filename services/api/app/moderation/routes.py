@@ -13,6 +13,7 @@ from app.db.session import get_session
 from app.moderation import decisions, queries
 from app.moderation.schemas import ApproveIn, HistoryEntry, Queue, RejectIn
 from app.moderation.scope import ModeratorOnly
+from app.photos.routes import StorageDep
 from app.shelter_campaigns import translations
 from app.shelter_campaigns.schemas import InvalidOut
 
@@ -47,7 +48,7 @@ def _decide(session: Session, decide: Callable[[], None]) -> None:
 
 
 @router.get("/queue", responses=ACCESS)
-def queue(moderator: ModeratorOnly, session: SessionDep) -> Queue:
+def queue(moderator: ModeratorOnly, session: SessionDep, storage: StorageDep) -> Queue:
     """The new shelters, the campaigns in review, the reported campaigns and the flagged
     sessions, oldest first. It waits a short time while a translation is in progress (B-66).
     """
@@ -55,8 +56,8 @@ def queue(moderator: ModeratorOnly, session: SessionDep) -> Queue:
     return Queue.model_validate(
         {
             "shelters": queries.waiting_shelters(session),
-            "campaigns": queries.campaigns(session, queries.IN_REVIEW),
-            "reported": queries.campaigns(session, queries.REPORTED),
+            "campaigns": queries.campaigns(session, storage, queries.IN_REVIEW),
+            "reported": queries.campaigns(session, storage, queries.REPORTED),
             "flagged_sessions": bot_sessions.flagged(session),
         }
     )

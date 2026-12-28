@@ -139,7 +139,8 @@ The open demo shelter dashboard needs this, because judges and test persons use 
 account (decisions #2302 and #2595). The exception is for reading only: a change (POST, PUT,
 PATCH, DELETE) to the demo shelter needs the login of a member of the demo shelter.
 The open read of a campaign has `"evidence": null` in its facts, because only a member of the
-shelter and the moderator see the name of the evidence file (B-156).
+shelter and the moderator see the name of the evidence file (B-156). Thus the two campaign reads
+have `Cache-Control: private, no-store`.
 
 ## Login and session
 
@@ -222,7 +223,7 @@ A donor account is optional (#3113): a donation without login works as before (#
   (`flagged_sessions`: see below). A campaign item has the
   shelter, the animal, the target, the care purpose (`purpose`), the verification source, the
   story, the evidence records and the open reports (reason, note, date). `has_file` of an evidence
-  record tells if the API has the file ("Evidence file (B-156)").
+  record tells if the storage has the file ("Evidence file (B-156)").
 - The queue also gives `flagged_sessions` (B-72), oldest first: the sessions of the anonymous
   event log (`docs/event-log.md`) that the bot model of notebook 05 flags. Each item has
   `session` (the first 8 characters of the random session id), `first_at`, `last_at`, `events`
@@ -467,14 +468,15 @@ file, for example for an old campaign.
   the file (204). Only a member of an approved shelter uploads. The API reads the content of the
   file, not the name or the Content-Type. It accepts JPEG, PNG, WebP and PDF up to 5 MB. An image
   gets the check, the limits of pixels and the new encoding of a photo (B-23), with the same errors.
-  A PDF stays as it is. The API reads its structure and its first page (`pypdf`), and gives 422
+  A PDF stays as it is. The API reads its page list and its first page (`pypdf`), and gives 422
   `Not a valid PDF, or it needs a password` for a broken or a locked PDF.
 - Only a draft accepts the file, else 409 `Only a draft can get evidence`. The upload and the send to
   the review lock the campaign row. Thus the file cannot change after the send, and the moderator
   approves the file that the moderator opened.
 - The first stored file stays. The same file again, for example after a lost answer, gives 204 and
   changes nothing. A different file gives 409 `The campaign has a different evidence file`. The
-  storage key is fixed for the campaign, so an upload after a failed one writes the same object.
+  storage key is fixed for the campaign, so an upload after a failed one writes the same object. When the storage lost the file, a draft
+  accepts a file again.
 - `GET` with the same path gives the file to a member of the shelter. The open read of the demo
   shelter does not apply. `GET /moderation/campaigns/{campaign_id}/evidence` gives it to the
   moderator. Without a stored file, the answer is 404 `Evidence file not found`.

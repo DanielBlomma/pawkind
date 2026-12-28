@@ -15,6 +15,8 @@ DEFAULT_DIR = Path(__file__).resolve().parents[2] / "media"
 class Storage(Protocol):
     def save(self, key: str, data: bytes, content_type: str) -> None: ...
 
+    def exists(self, key: str) -> bool: ...
+
     def read(self, key: str) -> bytes | None: ...
 
     def delete(self, key: str) -> None: ...
@@ -30,6 +32,9 @@ class LocalStorage:
         path = self.root / key
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(data)
+
+    def exists(self, key: str) -> bool:
+        return (self.root / key).is_file()
 
     def read(self, key: str) -> bytes | None:
         path = self.root / key
@@ -47,6 +52,9 @@ class GcsStorage:
 
     def save(self, key: str, data: bytes, content_type: str) -> None:
         self.bucket.blob(key).upload_from_string(data, content_type=content_type)
+
+    def exists(self, key: str) -> bool:
+        return bool(self.bucket.blob(key).exists())
 
     def read(self, key: str) -> bytes | None:
         blob = self.bucket.blob(key)

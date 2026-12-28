@@ -27,6 +27,23 @@ def pdf_bytes(width: int = 200, **encryption: Any) -> bytes:
     return out.getvalue()
 
 
+def pdf_text(count: str = "/Count 1", contents: str = "") -> bytes:
+    """A PDF with one page as text, with these entries in its page list and in its page."""
+    objects = [
+        "<</Type/Catalog/Pages 2 0 R>>",
+        f"<</Type/Pages/Kids[3 0 R]{count}>>",
+        f"<</Type/Page/Parent 2 0 R/MediaBox[0 0 200 200]{contents}>>",
+        "<</Length 0>>\nstream\n\nendstream",
+    ]
+    out, offsets = "%PDF-1.4\n", []
+    for number, body in enumerate(objects, 1):
+        offsets.append(len(out))
+        out += f"{number} 0 obj\n{body}\nendobj\n"
+    table = "".join(f"{offset:010} 00000 n \n" for offset in offsets)
+    end = f"trailer\n<</Root 1 0 R/Size 5>>\nstartxref\n{len(out)}\n%%EOF"
+    return f"{out}xref\n0 5\n0000000000 65535 f \n{table}{end}".encode()
+
+
 def own(campaign: str, shelter: str = SHELTER) -> str:
     return path(campaign, shelter, "/evidence")
 
