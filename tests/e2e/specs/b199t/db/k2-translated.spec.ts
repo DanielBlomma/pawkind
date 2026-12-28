@@ -9,7 +9,7 @@ import { cases, directions, personName } from "../../b148t/texts";
 import { expectPage } from "../../b148t/visitor";
 import { pictures } from "../../b75t/proof";
 
-// B-199 criterion 2: the meaning check confirms the translation of a word with hyphens. The visitor reads it with the
+// B-199 criterion 2: the meaning check confirms the translation of a hyphen word. The visitor reads it with the
 // note "Translated automatically".
 const { good, card } = cases.b199t;
 for (const [source, other] of directions) {
@@ -18,7 +18,7 @@ for (const [source, other] of directions) {
     const name = personName[source];
     const translated = { kind: "translated", source, page: other } as const;
 
-    test(`k2 ${source}: the ${other} page shows the translation of black-and-white`, async ({ page, shelter, visitor }) => {
+    test(`k2 ${source}: the ${other} page shows the translation`, async ({ page, shelter, visitor }) => {
       await openMember(page, source, shelter);
       await writeAbout(page, source, good[source].about);
       await writeCard(page, source, { name, ...card[source] });
