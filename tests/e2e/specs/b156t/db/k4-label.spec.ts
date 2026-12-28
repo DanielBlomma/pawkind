@@ -5,7 +5,8 @@ import { reviewOf } from "../../b156/review";
 import { approvedShelter } from "../../b22/steps";
 import { pictures } from "../../b22t/picture";
 import { withDonations } from "../../b190t/donations";
-import { approveItem } from "../../b66t/queue";
+import { discoverCard } from "../../b66/public";
+import { approveItem, itemPictures } from "../../b66t/queue";
 import { scriptPdf } from "../files";
 import { donorPage, donorSees } from "../labels";
 import { draftWith, sendDraft } from "../send";
@@ -23,7 +24,10 @@ for (const locale of ["en", "ms"] as const) {
 
     const { donor, errors } = await donorPage(browser);
     for (const shown of ["ms", "en"] as const) await donorSees(donor, shown, id, ["verifiedNeed", "new"], ["verifiedNeed", "new"]);
-    if (locale === "en") await pictures(donor, "k4");
+    if (locale === "en") {
+      await pictures(donor, "k4");
+      await itemPictures(await discoverCard(donor, "en", id), "k4-discover");
+    }
     // Exactly 80 % of RM 1,500: the card has at most two labels, in the sequence of #2732.
     await withDonations({ [id]: 1200 }, async () => {
       for (const shown of ["en", "ms"] as const) {
