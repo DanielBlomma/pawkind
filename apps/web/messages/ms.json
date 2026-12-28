@@ -352,7 +352,8 @@
     "targetHint": "Dari {min} hingga {max}, contohnya 500 atau 500.50",
     "targetTerm": "Sasaran dana",
     "evidenceLabel": "Bukti keperluan",
-    "evidenceHint": "Satu foto atau PDF, contohnya anggaran kos doktor haiwan. Fail kekal dalam pelayar ini.",
+    "evidenceHint": "Satu foto atau PDF, contohnya anggaran kos doktor haiwan: fail JPEG, PNG, WebP atau PDF sehingga 5 MB. Fail kekal dalam pelayar ini.",
+    "evidenceHintOwn": "Satu foto atau PDF, contohnya anggaran kos doktor haiwan: fail JPEG, PNG, WebP atau PDF sehingga 5 MB. Hanya pusat perlindungan anda dan moderator PawKind boleh membuka fail itu.",
     "errorSummary": "Terdapat masalah",
     "errors": {
       "photoRequired": "Pilih foto haiwan",
@@ -369,7 +370,10 @@
       },
       "evidence": {
         "required": "Pilih foto atau PDF sebagai bukti",
-        "type": "Pilih fail foto atau PDF"
+        "type": "Jenis fail ini tidak boleh digunakan. Pilih fail JPEG, PNG, WebP atau PDF sehingga 5 MB",
+        "size": "Fail ini terlalu besar. Pilih fail JPEG, PNG, WebP atau PDF sehingga 5 MB",
+        "empty": "Fail ini kosong. Pilih fail JPEG, PNG, WebP atau PDF sehingga 5 MB",
+        "refused": "PawKind tidak dapat menggunakan fail ini, jadi fail itu tidak disimpan. Pilih fail JPEG, PNG, WebP atau PDF lain sehingga 5 MB. PDF mesti boleh dibuka tanpa kata laluan, dan foto dengan terlalu banyak piksel tidak boleh digunakan"
       }
     },
     "continue": "Teruskan",
@@ -450,7 +454,17 @@
     "photoHint": "Kempen anda belum ada foto. Tambah satu foto haiwan itu, contohnya fail JPG atau PNG.",
     "photoUploadError": "Kami tidak dapat menyimpan foto anda. Pilih foto itu sekali lagi.",
     "photoUnknown": "Kami tidak dapat menyimpan foto anda.",
-    "photoRetry": "Cuba lagi"
+    "photoRetry": "Cuba lagi",
+    "evidence": {
+      "missing": "PawKind belum mempunyai fail bukti anda. Pilih fail itu di sini.",
+      "checking": "Menyemak fail bukti…",
+      "saving": "Menyimpan fail bukti… Biarkan halaman ini terbuka.",
+      "saved": "Fail bukti disimpan.",
+      "private": "Hanya pusat perlindungan anda dan moderator PawKind boleh membukanya.",
+      "unknown": "Kami tidak tahu sama ada fail bukti disimpan, kerana PawKind tidak memberikan jawapan yang jelas.",
+      "unclear": "Kami tidak dapat menyemak sama ada fail bukti disimpan.",
+      "conflict": "Kami tidak menyimpan fail ini. Kempen ini sudah mempunyai fail bukti lain, atau kempen ini bukan draf lagi. Muatkan semula halaman."
+    }
   },
   "TextSuggestions": {
     "title": "Cadangan teks",

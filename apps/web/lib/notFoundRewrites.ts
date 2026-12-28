@@ -12,6 +12,7 @@ const apiHandlers = [
   "shelters/[^/]+/place$",
   "shelters/[^/]+/page(?:/|$)",
   "shelters/[^/]+/campaigns/[^/]+/photos(?:/[^/]+)?$",
+  "shelters/[^/]+/campaigns/[^/]+/evidence(?:/status)?$",
 ].join("|");
 
 /** A rewrite to the 404 page for a path of this locale page when the proxy set the header (lib/notFoundMarks.ts). */

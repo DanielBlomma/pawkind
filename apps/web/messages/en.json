@@ -352,7 +352,8 @@
     "targetHint": "From {min} to {max}, for example 500 or 500.50",
     "targetTerm": "Funding target",
     "evidenceLabel": "Evidence of the need",
-    "evidenceHint": "One photo or PDF, for example a vet estimate. The file stays in this browser.",
+    "evidenceHint": "One photo or PDF, for example a vet estimate: a JPEG, PNG, WebP or PDF file of up to 5 MB. The file stays in this browser.",
+    "evidenceHintOwn": "One photo or PDF, for example a vet estimate: a JPEG, PNG, WebP or PDF file of up to 5 MB. Only your shelter and the PawKind moderator can open the file.",
     "errorSummary": "There is a problem",
     "errors": {
       "photoRequired": "Select a photo of the animal",
@@ -369,7 +370,10 @@
       },
       "evidence": {
         "required": "Select a photo or a PDF as evidence",
-        "type": "Select a photo or a PDF file"
+        "type": "This type of file does not work. Select a JPEG, PNG, WebP or PDF file of up to 5 MB",
+        "size": "The file is too large. Select a JPEG, PNG, WebP or PDF file of up to 5 MB",
+        "empty": "The file is empty. Select a JPEG, PNG, WebP or PDF file of up to 5 MB",
+        "refused": "PawKind cannot use this file, so it is not saved. Select a different JPEG, PNG, WebP or PDF file of up to 5 MB. A PDF must open without a password, and a photo with very many pixels does not work"
       }
     },
     "continue": "Continue",
@@ -450,7 +454,17 @@
     "photoHint": "Your campaign has no photo yet. Add one photo of the animal, for example a JPG or PNG file.",
     "photoUploadError": "We could not save your photo. Select the photo again.",
     "photoUnknown": "We could not save your photo.",
-    "photoRetry": "Try again"
+    "photoRetry": "Try again",
+    "evidence": {
+      "missing": "PawKind does not have your evidence file yet. Select it here.",
+      "checking": "Checking the evidence file…",
+      "saving": "Saving the evidence file… Keep this page open.",
+      "saved": "The evidence file is saved.",
+      "private": "Only your shelter and the PawKind moderator can open it.",
+      "unknown": "We do not know if the evidence file is saved, because PawKind gave no clear answer.",
+      "unclear": "We could not check if the evidence file is saved.",
+      "conflict": "We did not save this file. The campaign already has a different evidence file, or it is not a draft now. Load the page again."
+    }
   },
   "TextSuggestions": {
     "title": "Text suggestions",

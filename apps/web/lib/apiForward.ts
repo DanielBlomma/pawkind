@@ -4,7 +4,7 @@ import { sessionHeaders } from "./session";
 
 /** The headers of the API answer that the browser needs: the type of the body, and the cache rules of a photo. */
 const kept = ["content-type", "cache-control", "x-content-type-options"];
-/** A photo of the API is at most 5 MB (app/photos/clean.py), so a bigger body cannot pass. */
+/** A photo or an evidence file of the API is at most 5 MB (app/photos/clean.py), so a bigger body cannot pass. */
 const maxBody = 6 * 1024 * 1024;
 const timeoutMs = 15_000;
 
