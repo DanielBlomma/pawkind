@@ -1,0 +1,178 @@
+"""B-136: infra/smoke-check.sh fails when one main page is broken, and names the address and the missing part.
+
+k2-smoke.sh runs this test. A small proxy stands before the running web app. The first part of the path is the number
+of the case. The proxy breaks one page of the case and gives all other requests to the web app. It accepts only GET.
+  python3 -I tests/deploy/smoke-pages.py WEB_URL API_URL WEB_WITHOUT_API_URL PROXY_PORT [SMOKE_SCRIPT]
+WEB_WITHOUT_API_URL is a web app that cannot reach the API: its pages show their real load errors.
+"""
+
+import re
+import subprocess
+import sys
+import threading
+import urllib.error
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+WEB, API, WEB_WITHOUT_API, PORT = sys.argv[1:5]
+SCRIPT = sys.argv[5] if len(sys.argv) > 5 else "infra/smoke-check.sh"
+HTML = "text/html; charset=utf-8"
+
+CAMPAIGN = "/en/campaigns/[^/]+"
+# The path of each page and its parts, as patterns. A page that does not work never has the first part.
+PAGES = {
+    "/ms": ['class="browse-link"', ">PawKind ialah demo. Semua bayaran ialah simulasi"],
+    CAMPAIGN: ['href="/en/campaigns/[^/"]+/donate"'],
+    f"{CAMPAIGN}/donate": ['name="amount"', 'href="/en/campaigns/[^/"]+"'],
+    "/en/shelters/demo": ['class="shelter-donations"'],
+    "/en/moderation/demo": ['moderation-item"'],
+    "/en/sponsors": ['sponsor-list"'],
+}
+# The moderator demo and the donation page of a demo campaign also work without the API.
+NEED_API = ["/ms", CAMPAIGN, "/en/shelters/demo", "/en/sponsors"]
+
+
+def fetch(url):
+    """The status, the content type and the body of a page."""
+    try:
+        answer = urllib.request.urlopen(url, timeout=30)
+    except urllib.error.HTTPError as error:
+        answer = error
+    with answer:
+        return answer.status, answer.headers.get("Content-Type", ""), answer.read()
+
+
+# Each fault gives the answer for the path of the broken page: the status, the content type and the body. A fourth
+# value cuts the answer short: the connection closes before the end.
+def server_error(_):
+    return 500, HTML, b"Internal Server Error"
+
+
+def redirect(_):
+    return 302, HTML, b""
+
+
+def empty_page(_):
+    return 200, HTML, b""
+
+
+def error_page(_):
+    return 200, HTML, fetch(f"{WEB}/en/no-such-page")[2]
+
+
+def load_error(path):
+    return fetch(WEB_WITHOUT_API + path)
+
+
+def works(path):
+    return fetch(WEB + path)
+
+
+def cut_short(path):
+    return *works(path), "cut"
+
+
+def plain_text(path):
+    return 200, "text/plain; charset=utf-8", works(path)[2]
+
+
+def other_html_type(path):
+    return 200, "Text/HTML\t; charset=utf-8", works(path)[2]
+
+
+def unavailable(_):
+    return 503, HTML, b"Service Unavailable"
+
+
+def first(one, then):
+    """The fault "one" for the first request of a page, and "then" for each request after it."""
+    asked = set()
+
+    def one_then(path):
+        fault = then if path in asked else one
+        asked.add(path)
+        return fault(path)
+
+    return one_then
+
+
+def without(part):
+    def page_without_part(path):
+        status, kind, body = works(path)
+        return status, kind, re.sub(part, "", body.decode()).encode()
+
+    return page_without_part
+
+
+def cases_of(page, parts):
+    """The cases of one page: the name, the page, the fault and the pattern of the message after the address."""
+    missing = f" does not contain {parts[0]}"
+    yield f"{page}: status 500", page, server_error, r" did not give a complete page with 200 \(the last status is 500\)"
+    yield f"{page}: cut short", page, cut_short, " did not give a complete page "
+    yield f"{page}: cut short, then the error page", page, first(cut_short, error_page), missing
+    yield f"{page}: plain text", page, plain_text, " gave the content type 'text/plain' "
+    yield f"{page}: a redirect to the page that works", page, redirect, " gave 302 "
+    yield f"{page}: empty, with 200", page, empty_page, missing
+    yield f"{page}: the error page, with 200", page, error_page, missing
+    if page in NEED_API:
+        yield f"{page}: its load error, with 200", page, load_error, missing
+    for part in parts:
+        yield f"{page}: without {part}", page, without(part), f" does not contain {part}"
+
+
+# The script must pass a case without a pattern of the message.
+CASES = [
+    ("no broken page", None, None, None),
+    ("each page gives 503 one time, then works", "|".join(PAGES), first(unavailable, works), None),
+    ("each page is cut short one time, then works", "|".join(PAGES), first(cut_short, works), None),
+    ("each page has its HTML type in capital letters and with a tab", "|".join(PAGES), other_html_type, None),
+    (
+        "/en: cut short, then no campaign card",
+        "/en",
+        first(cut_short, without('class="browse-link"')),
+        " has no campaign card with a link",
+    ),
+]
+for a_page, its_parts in PAGES.items():
+    CASES += cases_of(a_page, its_parts)
+
+
+class Proxy(BaseHTTPRequestHandler):
+    def do_GET(self):
+        number, path = re.fullmatch(r"/(\d+)(/.*)", self.path).groups()
+        _, page, fault, _ = CASES[int(number)]
+        broken = page and re.fullmatch(page, path)
+        status, kind, body, *cut = fault(path) if broken else works(path)
+        self.send_response(status)
+        self.send_header("Content-Type", kind)
+        self.send_header("Content-Length", str(len(body) + len(cut)))
+        if status == 302:
+            self.send_header("Location", WEB + path)
+        self.end_headers()
+        self.wfile.write(body)
+
+    def log_message(self, *_):
+        pass
+
+
+def run(number):
+    name, page, _, want = CASES[number]
+    web = f"http://127.0.0.1:{PORT}/{number}"
+    result = subprocess.run(["sh", SCRIPT, web, API], capture_output=True, text=True)
+    failures = [line for line in result.stderr.splitlines() if line.startswith("Smoke check failed: ")]
+    if want is None:
+        good = result.returncode == 0 and not failures
+    else:
+        good = result.returncode != 0 and len(failures) == 1 and bool(re.search(web + page + want, failures[0]))
+    print(f"{'ok  ' if good else 'FAIL'} {name}: exit {result.returncode} {' '.join(failures)}", flush=True)
+    return good
+
+
+server = ThreadingHTTPServer(("127.0.0.1", int(PORT)), Proxy)
+threading.Thread(target=server.serve_forever, daemon=True).start()
+# A case with status 500 or a page that is cut short takes 25 s, because the script tries again. Thus the cases run at the same time.
+with ThreadPoolExecutor(8) as pool:
+    results = list(pool.map(run, range(len(CASES))))
+print(f"{sum(results)} of {len(results)} page cases are correct")
+sys.exit(0 if all(results) else 1)
