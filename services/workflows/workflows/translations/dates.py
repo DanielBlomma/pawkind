@@ -84,15 +84,6 @@ def date_words(text: str) -> list[DateWord]:
     ]
 
 
-def with_names(words: list[DateWord], others: list[DateWord]) -> list[DateWord]:
-    """The words, where each weak name is a name when the other text has the same clear name."""
-    names = {word.date for word in others if word.use == "name"}
-    return [
-        word._replace(use="name") if word.use == "weak name" and word.date in names else word
-        for word in words
-    ]
-
-
 def is_ordinary(text: str, first: str | None, word: DateWord) -> bool:
     """True for a clear ordinary first word. first: the first word of the sentence."""
     at_start = first is not None and word.start == text.index(first)
@@ -130,6 +121,22 @@ def dates(words: list[DateWord]) -> list[list[str]]:
     return [[word.date for word in kind] for kind in by_kind(words)]
 
 
+def without_same_names(
+    known: list[DateWord], found: list[DateWord]
+) -> tuple[list[DateWord], list[DateWord]]:
+    """The words without each name that is the same in the two texts, because a name can change its
+    place. Each name goes out with one name of the other text, and first with a clear name.
+    """
+    left, right = list(known), list(found)
+    for uses in (("name", "name"), ("name", "weak name"), ("weak name", "name")):
+        for name in [word for word in left if word.use == uses[0]]:
+            same = [word for word in right if (word.word, word.use) == (name.word, uses[1])]
+            if same:
+                left.remove(name)
+                right.remove(same[0])
+    return left, right
+
+
 def date_pair(
     source: str, source_first: str | None, text: str, first: str | None
 ) -> tuple[list[DateWord], list[DateWord]]:
@@ -138,14 +145,7 @@ def date_pair(
     """
     known = source_dates(source, source_first)
     found = [word for word in date_words(text) if not is_ordinary(text, first, word)]
-    known, found = with_names(known, found), with_names(found, known)
-    # A clear name that is the same in the two texts can change its place.
-    names = [{word.word for word in side if word.use == "name"} for side in (known, found)]
-    same = names[0] & names[1]
-    known, found = (
-        [word for word in side if word.use != "name" or word.word not in same]
-        for side in (known, found)
-    )
+    known, found = without_same_names(known, found)
     clear = [word for word in found if not is_unclear(text, first, word)]
     return known, clear if dates(clear) == dates(known) else found
 

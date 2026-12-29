@@ -209,6 +209,18 @@ SAVED = {
         "We change the visit day from Monday to Friday.",
         [("Monday", "Isnin"), ("Friday", "Jumaat")],
     ),
+    "a name and the same month to en": (
+        "ms",
+        "Kami berterima kasih kepada Jun atas rancangan itu, dengan Jun sebagai bulan pertama.",
+        "We thank Jun for the plan, with June as our first month.",
+        [("June", "Jun")],
+    ),
+    "a name in en and the same month": (
+        "en",
+        "We thank June for the plan, with June as our first month.",
+        "Kami berterima kasih kepada June atas rancangan itu, dengan Jun sebagai bulan pertama.",
+        [("Jun", "June")],
+    ),
     "a wish with a name": (
         "ms",
         "Semoga Milo mendapat rumah.",
@@ -249,12 +261,27 @@ def test_a_correct_date_is_saved(
     assert [found["word"] for found in asked] == [word for word, _ in pairs]
 
 
-@pytest.mark.parametrize(("name", "month"), [("June", "April"), ("April", "September")])
-def test_a_name_that_is_a_month_can_change_its_place(
-    engine: Engine, shelter: uuid.UUID, name: str, month: str
+# The letters of each word are in the source, so the meaning check gets no word to confirm.
+SAME_NAME = {
+    "June moves": (
+        "We thank June for help in April.",
+        "Pada bulan April kami berterima kasih kepada June atas bantuan.",
+    ),
+    "April moves": (
+        "We thank April for help in September.",
+        "Pada bulan September kami berterima kasih kepada April atas bantuan.",
+    ),
+    "a name and the same month": (
+        "We thank Jun for the plan, with June as our first month.",
+        "Kami berterima kasih kepada Jun atas rancangan itu, dengan Jun sebagai bulan pertama.",
+    ),
+}
+
+
+@pytest.mark.parametrize(("source", "reply"), SAME_NAME.values(), ids=SAME_NAME.keys())
+def test_a_name_that_is_a_month_stays_the_same(
+    engine: Engine, shelter: uuid.UUID, source: str, reply: str
 ) -> None:
-    source = f"We thank {name} for help in {month}."
-    reply = f"Pada bulan {month} kami berterima kasih kepada {name} atas bantuan."
     job = save_about(engine, shelter, source, "en")
 
     run(engine, stub_tools(stub_of({"about": reply})), job)
