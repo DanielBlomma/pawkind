@@ -528,13 +528,14 @@ You need the Google login that did steps 1 to 3. Do these steps in this sequence
    (step 14f). Google gives 4.32 USD of CPU credit per month to a billing account:
    - Open **Billing → Reports** in the Google Cloud console. Select the last full month, all the projects of the
      billing account and the service Cloud Run. Group the cost by **SKU**.
-   - In the filter **Savings**, select only the free tier or the spending-based discounts. Clear the promotional credits,
-     because they are not the free CPU credit.
-   - Add the values of the column **Other savings** in the CPU lines. The sum is the credit that you use now. A subtotal
-     of 0 does not show it, because Google already subtracted the savings.
+   - In the savings filter, select only the **Free tier** credits. Clear the other credits, for example promotions.
+   - Add the values of the column **Other savings** in the CPU lines. Google shows them with a minus sign. Ignore the
+     minus sign: a sum of -1.20 USD means that you use 1.20 USD of the credit. A subtotal of 0 does not show this,
+     because Google already subtracted the savings.
+   - If you expect more visitors this month than in the last month, use a larger sum.
    - If your account uses kronor, 1 USD is approximately 10.50 SEK. Then 1.70 USD below is approximately 18 SEK.
-   - If the sum is 1.70 USD or less, 2.60 USD or more is left, and the alarms cost less than 1 USD per month.
-   - If the sum is more than 1.70 USD, the alarms can cost up to approximately 3.50 USD per month. Decide first if you
+   - If the sum without the minus sign is 1.70 USD or less, 2.60 USD or more is left, and the alarms cost less than 1 USD per month.
+   - If the sum without the minus sign is more than 1.70 USD, the alarms can cost up to approximately 3.50 USD per month. Decide first if you
      want them.
 5. Run the script. The last line must be `ok   setup done`:
 
