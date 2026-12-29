@@ -25,3 +25,8 @@ export async function picture(page: Page, name: string, list?: "animals" | "dona
   if (list) await page.locator(`#donor-${list}`).evaluate((title) => title.scrollIntoView({ block: "start", behavior: "instant" }));
   await page.screenshot({ path: `${dir}/${name}-${page.viewportSize()?.width}.png`, fullPage: !list });
 }
+
+/** The page has no horizontal scroll. */
+export async function expectFits(page: Page) {
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+}

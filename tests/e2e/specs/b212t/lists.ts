@@ -18,9 +18,11 @@ export async function expectNames(page: Page, locale: Loc, list: List, rows: Row
   const links = section(page, list).getByRole("link");
   await expect(links).toHaveText(rows.map(([name]) => name));
   await expectSeen(links);
-  expect(await links.evaluateAll((all) => all.map((link) => [link.textContent, link.getAttribute("lang")]))).toEqual(rows);
+  // Soft: a fault in one list does not hide the values of the other list.
+  const read = await links.evaluateAll((all) => all.map((link) => [link.textContent, link.getAttribute("lang")]));
+  expect.soft(read, `/${locale}: the lang of each name in the ${list}`).toEqual(rows);
   const spoken = await links.evaluateAll((all) => all.map((link) => link.closest("[lang]")?.getAttribute("lang")));
-  expect(spoken).toEqual(rows.map(([, lang]) => lang ?? locale));
+  expect.soft(spoken).toEqual(rows.map(([, lang]) => lang ?? locale));
   const plain = links.and(page.locator(":not([lang])"));
   expect(await plain.evaluateAll((all) => all.every((link) => link.closest("[lang]") === document.documentElement))).toBe(true);
   await expect(page.locator("html")).toHaveAttribute("lang", locale);
@@ -28,8 +30,3 @@ export async function expectNames(page: Page, locale: Loc, list: List, rows: Row
 
 /** The only elements with a lang attribute in main are these texts. */
 export const expectOnlyLangs = (page: Page, texts: string[]) => expect(page.locator("main [lang]")).toHaveText(texts);
-
-/** The page has no horizontal scroll. */
-export async function expectFits(page: Page) {
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-}

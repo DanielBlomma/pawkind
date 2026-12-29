@@ -1,6 +1,6 @@
 import { logInDonor } from "../../donate/b119/account";
-import { expectFits, expectNames, expectOnlyLangs, views, type Row } from "../lists";
-import { donateTo, picture } from "../steps";
+import { expectNames, expectOnlyLangs, views, type Row } from "../lists";
+import { donateTo, expectFits, picture } from "../steps";
 import { test } from "../test";
 
 // B-212, criterion 4: a demo campaign and a translated campaign have no lang. This was true before the change.

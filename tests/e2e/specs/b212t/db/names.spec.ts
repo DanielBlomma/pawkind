@@ -1,7 +1,7 @@
 import { axeInEachTheme } from "../../b62/axe";
 import { logInDonor } from "../../donate/b119/account";
-import { expectFits, expectNames, expectOnlyLangs, views, type Row } from "../lists";
-import { donateTo, picture } from "../steps";
+import { expectNames, expectOnlyLangs, views, type Row } from "../lists";
+import { donateTo, expectFits, picture } from "../steps";
 import { test } from "../test";
 
 // B-212, criteria 1 and 2 (/ms) and 3 (/en): a name in the other language than the page has the lang of its text.
