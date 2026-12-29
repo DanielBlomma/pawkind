@@ -5,13 +5,15 @@
 # the web app, the API and the database work together, because /health does not use the database.
 # Each CSS, JavaScript and image file that the browse page links must give 200, the correct content
 # type and a body, because without them the page has no style, does not hydrate or shows no drawings.
+# Then each main page that a visitor opens must give 200 and a part that is there only when the page works.
+# The script only reads pages. It sends no form and adds no data.
 set -eu
 web=${1:?Give the web URL}
 api=${2:?Give the API URL}
 
 # A new Cloud Run instance can need some seconds to start, so curl tries again.
 get() {
-  curl --silent --show-error --fail --location --retry 5 --retry-all-errors --retry-delay 5 --max-time 30 "$1"
+  curl --silent --show-error --fail --retry 5 --retry-all-errors --retry-delay 5 --max-time 30 "$@"
 }
 
 # check_file PATH: the file of the web app gives 200, a body and the content type of its extension.
@@ -33,16 +35,31 @@ check_file() {
   fi
 }
 
+# check_page PATH PART...: the page itself gives 200 (no redirect) and contains each part.
+# Each part has a quote or a ">" of the HTML. The scripts of the page also have the texts, but not in this form.
+check_page() {
+  url=$web$1
+  shift
+  # The status is the last line, after the page.
+  answer=$(get --write-out '\n%{http_code}' "$url") || true
+  code=$(printf '%s\n' "$answer" | tail -n 1)
+  [ "$code" = 200 ] || fail "GET $url gave $code (expected 200)"
+  for part in "$@"; do
+    printf '%s' "$answer" | grep -q -F "$part" || fail "the page $url does not contain $part"
+  done
+  echo "OK: the page $url"
+}
+
 fail() {
   echo "Smoke check failed: $1" >&2
   exit 1
 }
 
-health=$(get "$api/health") || fail "GET $api/health did not answer with 200"
+health=$(get --location "$api/health") || fail "GET $api/health did not answer with 200"
 [ "$health" = '{"status":"ok"}' ] || fail "GET $api/health gave $health"
 echo "OK: GET $api/health"
 
-page=$(get "$web/en") || fail "GET $web/en did not answer with 200"
+page=$(get --location "$web/en") || fail "GET $web/en did not answer with 200"
 for text in 'href="/en/campaigns/' 'class="demo-label">Demo<' 'All payments are simulated'; do
   printf '%s' "$page" | grep -q -F "$text" || fail "the browse page $web/en does not contain $text"
 done
@@ -57,3 +74,17 @@ for file in $files; do
   check_file "$file"
 done
 echo "OK: the $(printf '%s\n' "$files" | wc -l | tr -d ' ') CSS, JavaScript and image files of the browse page"
+
+# A campaign card, not the link of Milo's story: that link is fixed and is there also when the API fails.
+campaign=$(printf '%s' "$page" | grep -o -E 'class="browse-link"[^>]* href="/en/campaigns/[^"]+"' | head -n 1 |
+  sed -E 's/.* href="//; s/"$//')
+[ -n "$campaign" ] || fail "the browse page $web/en has no campaign card with a link"
+
+check_page /ms 'class="browse-link"' '>PawKind ialah demo. Semua bayaran ialah simulasi'
+check_page "$campaign" "href=\"$campaign/donate\""
+check_page "$campaign/donate" 'name="amount"' "href=\"$campaign\""
+# The donations of the demo shelter come from the API.
+check_page /en/shelters/demo 'class="shelter-donations"'
+check_page /en/moderation/demo 'moderation-item"'
+# The list can be empty: it has only the campaigns that still need money.
+check_page /en/sponsors 'sponsor-list"'

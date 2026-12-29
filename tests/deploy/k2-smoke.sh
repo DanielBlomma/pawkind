@@ -2,7 +2,8 @@
 # B-25 criterion 2: infra/smoke-check.sh passes on the running images and fails on a broken app.
 # Start the images first (README, "Container images"). Run from the repo root:
 #   B25_ENV=path/to/env bash tests/deploy/k2-smoke.sh
-# B25_ENV gives the ports (WEB_IMAGE_PORT, API_IMAGE_PORT). B25_OVERRIDE is an optional compose file.
+# B25_ENV gives the ports (WEB_IMAGE_PORT, API_IMAGE_PORT). The test also uses WEB_IMAGE_PORT + 3 and + 4.
+# B25_OVERRIDE is an optional compose file.
 # Each case stops or breaks one part and starts it again. The test fails when a case gives the wrong result.
 set -uo pipefail
 env_file=${B25_ENV:-.env}
@@ -48,6 +49,8 @@ compose start web >/dev/null 2>&1; wait_web "$web"
 
 broken_web "" "http://api:9"
 expect fail "web with API_URL on a closed port" "http://127.0.0.1:$broken_port"
+# B-136: each main page, broken in different ways. The web app without the API gives the real load errors.
+python3 -I tests/deploy/smoke-pages.py "$web" "$api" "http://127.0.0.1:$broken_port" $((WEB_IMAGE_PORT + 4)) || status=1
 broken_web "rm -f apps/web/.next/static/chunks/*.css;"
 expect fail "web without its CSS files" "http://127.0.0.1:$broken_port"
 broken_web "rm -f apps/web/.next/static/chunks/*.js;"

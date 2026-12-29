@@ -503,8 +503,17 @@ version: the deploy does not use it.
    there and private (`infra/adoption-model.sh`). Else it gets no model and shows no label.
    The API gets the cat-or-dog model only when the four files of step 12f are there and private
    (`infra/species-model.sh`, step 12g). Else it suggests no type.
-4. Runs `infra/smoke-check.sh`: `GET /health` of the API, and the English browse page must show
-   campaigns, the Demo label and the simulation notice. The workflow fails when the check fails.
+4. Runs `infra/smoke-check.sh`. The script only reads pages. The workflow fails when a check fails, and
+   the last line of the script gives the address and the missing part. The script checks:
+   - `GET /health` of the API.
+   - The English browse page (`/en`): campaigns, the Demo label, the simulation notice, and each CSS,
+     JavaScript and image file of the page.
+   - The Malay browse page (`/ms`): a campaign card and the Malay simulation notice.
+   - The page of the first campaign on `/en`: the link to its donation page.
+   - The donation page of the same campaign: the amount field and the link to the campaign.
+   - The demo shelter (`/en/shelters/demo`): the donations from the API.
+   - The demo moderator (`/en/moderation/demo`): an item in the review queue.
+   - The sponsor page (`/en/sponsors`): the list of campaigns.
 
 Cloud Run gets the database password (`PGPASSWORD`), the model key (`GEMINI_API_KEY`) and the
 proxy secret (`WEB_SERVER_PROOF`) only from Secret Manager. The workflow never reads them.
