@@ -10,14 +10,14 @@ import { pictures } from "../../b75t/proof";
 import { expectJudged, expectSources } from "../requests";
 import { atEachWidth } from "../widths";
 
-// B-202 criterion 2: the about reply is in the source language, and the card reply is a mix. "k2": the model
-// confirms them, and the rules refuse them. "k2-unlisted": the meaning check refuses them.
+// B-202 criterion 2: the about reply is in the source language, the card reply is a mix. "k2": the model
+// confirms them, the rules refuse them. "k2-unlisted": the meaning check refuses them.
 const kinds = { k2: cases.b202tListed, "k2-unlisted": cases.b202tUnlisted };
 for (const [source, other] of directions) {
   test.describe(source, () => {
     test.use({ source });
     for (const [kind, { about, card }] of Object.entries(kinds))
-      test(`${kind} ${source}: the ${other} page shows the original texts and the note`, async ({ page, shelter, visitor }) => {
+      test(`${kind} ${source}: the ${other} page shows the original texts`, async ({ page, shelter, visitor }) => {
         const person = { name: personName[source], ...card[source] };
         await openMember(page, source, shelter);
         await writeAbout(page, source, about[source].about);
