@@ -19,10 +19,14 @@ claim of the translation must agree with the claim of the source at the same pos
   surgery".
 - Negation: the claim has the same number of negations.
 A good translation that the check cannot confirm is refused too: then the campaign keeps the
-original text, which is the safe result. The rules find only the words of their lists. Thus a
-second model call then checks the meaning of each claim (supported), and the workflow saves the
-translation only when that check confirms each claim, and each first word that the rules do not
-know.
+original text, which is the safe result. A known limit: a word with hyphens on one side, and
+separate words with a conjunction on the other side, can give different numbers of claims, as in
+"black-and-white cats" and "kucing hitam dan putih". When the numbers differ, the check refuses the
+translation. Without a dictionary, the rules cannot separate this from an added claim ("kucing hitam
+dan anjing").
+The rules find only the words of their lists. Thus a second model call then checks the meaning of
+each claim (supported), and the workflow saves the translation only when that check confirms each
+claim, and each first word that the rules do not know.
 """
 
 import json
