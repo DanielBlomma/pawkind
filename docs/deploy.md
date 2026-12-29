@@ -544,21 +544,25 @@ the tag, the commit and the staging address. A run that skipped the deploy has n
 
 Each image in Artifact Registry has the full SHA of its commit as its tag. To compare the release tag with
 the images that run on Cloud Run, set `PROJECT_ID` as in step 1. Then run these commands after the commands
-above. They compare the digest of the release image with each revision that gets traffic. They use `jq`,
-which Cloud Shell has:
+above. They use `docker` and `jq`. For each revision that gets traffic, they look for the digest of its image
+in the release image. The image of a release can be an index with more than one digest, and Cloud Run
+shows only the digest of the part that it runs. Thus the commands look in the list of all the digests:
 
 ```sh
 SHA=$(git rev-list -n 1 "$TAG")
 REGION=asia-southeast1
+gcloud auth configure-docker "$REGION-docker.pkg.dev" --quiet
 for app in web api; do
-  release=$(gcloud artifacts docker images describe "$REGION-docker.pkg.dev/$PROJECT_ID/pawkind/$app:$SHA" \
-    --format 'value(image_summary.digest)')
+  release=$(docker buildx imagetools inspect "$REGION-docker.pkg.dev/$PROJECT_ID/pawkind/$app:$SHA") || continue
   for revision in $(gcloud run services describe "pawkind-$app" --project "$PROJECT_ID" --region "$REGION" \
     --format json | jq -r '.status.traffic[] | select(.percent > 0) | .revisionName'); do
     running=$(gcloud run revisions describe "$revision" --project "$PROJECT_ID" --region "$REGION" \
       --format 'value(status.imageDigest)')
-    if [ -n "$release" ] && [ "${running##*@}" = "$release" ]; then echo "$revision runs $TAG"
-    else echo "$revision does not run $TAG: $running"; fi
+    case $running in
+      *@sha256:*) if grep -q -F "${running##*@}" <<< "$release"; then echo "$revision runs $TAG"
+        else echo "$revision does not run $TAG: $running"; fi ;;
+      *) echo "Cloud Run gave no digest for $revision" ;;
+    esac
   done
 done
 ```
