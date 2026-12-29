@@ -46,10 +46,12 @@ broken_web() {
 # All the rows of all the tables, without the random key that pg_dump writes.
 rows() { compose exec -T postgres pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" --data-only | grep -v -E '^.(un)?restrict '; }
 
-before=$(rows) || { echo "FAIL pg_dump before the smoke check"; status=1; }
+dumps=ok
+before=$(rows) || dumps=failed
 expect "all images up" "$web" || status=1
-after=$(rows) || { echo "FAIL pg_dump after the smoke check"; status=1; }
-if [ "$(wc -l <<< "$before")" -gt 100 ] && [ "$after" = "$before" ]; then
+after=$(rows) || dumps=failed
+if [ $dumps = failed ]; then echo "FAIL pg_dump gave an error, thus the test cannot compare the rows"; status=1
+elif [ "$(wc -l <<< "$before")" -gt 100 ] && [ "$after" = "$before" ]; then
   echo "ok   the smoke check changes no row of the database ($(wc -l <<< "$before") lines)"
 else echo "FAIL the smoke check changed the database, or the database has no rows"; status=1; fi
 # The browse page without data from the API: it has no Demo label and no campaign card.

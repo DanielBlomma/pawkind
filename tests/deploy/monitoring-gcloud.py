@@ -48,7 +48,7 @@ if unknown := set(flags) - FLAGS[command]:
 project = flags.get("project", os.environ.get("CLOUDSDK_CORE_PROJECT"))
 if project != "p-demo" and command not in ("auth login", "billing budgets list"):
     sys.exit("ERROR: (gcloud) a wrong project")
-if flags.get("billing-account", "0A0A0A-0B0B0B-0C0C0C") != "0A0A0A-0B0B0B-0C0C0C":
+if command == "billing budgets list" and flags.get("billing-account") != "0A0A0A-0B0B0B-0C0C0C":
     sys.exit("ERROR: (gcloud) a wrong billing account")
 if os.environ.get("FAKE_FAIL") == str(number):
     sys.exit("ERROR: (gcloud) User [daniel@example.org] cannot use [p-demo] or [0A0A0A-0B0B0B-0C0C0C]: denied\n- second line")
