@@ -2,10 +2,11 @@ import { expect } from "@playwright/test";
 
 import { openEdit } from "../../b75/edit";
 import { texts } from "../../b75/shelter";
+import { expectOwnPhoto } from "../animal";
 import { faults } from "../faults";
 import { test } from "../members";
 import { bigPhoto } from "../photo";
-import { expectOwnPhoto, expectSameTime, expectStatus, send } from "../upload";
+import { expectSameTime, expectStatus, send } from "../upload";
 
 const t = texts.en.ShelterEdit;
 

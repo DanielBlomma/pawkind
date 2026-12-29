@@ -4,9 +4,10 @@ import { expect } from "@playwright/test";
 
 import { openEdit } from "../../b75/edit";
 import { apiPage, texts } from "../../b75/shelter";
+import { expectOwnPhoto } from "../animal";
 import { test } from "../members";
 import { bigPhoto } from "../photo";
-import { expectOwnPhoto, expectSameTime, expectStatus, send } from "../upload";
+import { expectSameTime, expectStatus, send } from "../upload";
 
 const animals = ["cat", "dog"] as const;
 

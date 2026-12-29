@@ -2,14 +2,16 @@ import { expect, type Locator, type Page, type Request } from "@playwright/test"
 
 import { expectSeen } from "../axeStates/seen";
 import { texts } from "../b75/shelter";
-import { expectAnimal } from "./animal";
-import type { Animal, Photo } from "./photo";
+import type { Photo } from "./photo";
 
-const isPhoto = (request: Request) => request.method() === "PUT" && request.url().endsWith("/photo");
+/** A photo input, and the end of the address of its upload. */
+type Place = { input: Locator; path: RegExp };
+export const shelterPlace = (page: Page): Place => ({ input: page.getByLabel(texts.en.ShelterEdit.shelterPhoto), path: /\/page\/photo$/ });
 type Sent = { status: number; start: number; end: number };
 
 /** The member selects the photo. Gives the status of the answer, and the times of the request and of the answer. */
-export async function send(page: Page, photo: Photo, input: Locator = page.getByLabel(texts.en.ShelterEdit.shelterPhoto)): Promise<Sent> {
+export async function send(page: Page, photo: Photo, { input, path } = shelterPlace(page)): Promise<Sent> {
+  const isPhoto = (request: Request) => request.method() === "PUT" && path.test(request.url());
   await expect(input).toBeEnabled();
   const asked = page.waitForRequest(isPhoto).then(() => Date.now());
   const answered = page.waitForResponse((response) => isPhoto(response.request()));
@@ -29,13 +31,4 @@ export async function expectStatus(page: Page, text: string) {
   await expect(status).toHaveText(text);
   await status.scrollIntoViewIfNeeded();
   await expectSeen(status);
-}
-
-/** After a reload, the member sees the own photo as the shelter photo. */
-export async function expectOwnPhoto(page: Page, animal: Animal) {
-  await page.reload();
-  const hero = page.locator(".shelter-hero-photo");
-  await expectSeen(hero);
-  await hero.scrollIntoViewIfNeeded();
-  await expectAnimal(page, await hero.evaluate((element) => getComputedStyle(element).backgroundImage.slice(5, -2)), animal);
 }

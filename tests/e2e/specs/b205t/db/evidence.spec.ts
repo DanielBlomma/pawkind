@@ -1,6 +1,7 @@
 import { expect } from "@playwright/test";
 
 import { call, cookieOf } from "../../b22t/api";
+import { apiFile } from "../../b156/api";
 import { expectAnimal } from "../animal";
 import { newDraft, put } from "../draft";
 import { test } from "../members";
@@ -20,6 +21,8 @@ test("a campaign photo and an evidence image at the same time are saved correctl
   const photos = (await call(await cookieOf(one.page.context()), `${first.slice(4)}/photos`)).body;
   expect(photos).toHaveLength(1);
   await expectAnimal(one.page, `${first}/photos/${photos[0].id}`, "cat");
-  await expectAnimal(two.page, `${second}/evidence`, "dog");
+  // The web app does not show the file to the member, so the test reads it from the API.
+  const { type, bytes } = await apiFile(two.page, second.split("/")[5]);
+  await expectAnimal(two.page, `data:${type};base64,${bytes.toString("base64")}`, "dog");
   for (const { errors } of members) expect(errors()).toEqual([]);
 });
