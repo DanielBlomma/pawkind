@@ -1,32 +1,38 @@
 """B-219 (tester): notebook 04 uses no photo score when the photo model file is not valid.
 
-Each test runs the real photo score cell of the notebook on a synthetic model in a temporary folder.
+Each test runs the real setup cell and the real photo score cell on a synthetic model in a
+temporary folder. Thus the test uses the check that the notebook imports.
 """
 
 import json
-import time
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 import pytest
 
+import adoption_model
+import adoption_upload
+import kaggle_data
 import photo_model as pm
 
 NOTEBOOK = Path(__file__).parents[1] / "notebooks/04-adoption.ipynb"
 IDS = pd.Index(["a", "b"], name="PetID")
 
 
-def cell_source():
+def cell_source(words):
     cells = json.loads(NOTEBOOK.read_text(encoding="utf-8"))["cells"]
     sources = ["".join(c["source"]) for c in cells if c["cell_type"] == "code"]
-    (source,) = [s for s in sources if "adoption-photo-scores-" in s]
+    (source,) = [s for s in sources if words in s]
     return source
 
 
 def prepare(ml_dir, saved):
     """Write a valid model, its manifest and, when saved is true, the saved scores of the model."""
-    (ml_dir / "data").mkdir()
+    (ml_dir / "notebooks").mkdir()
+    (ml_dir / "data/train").mkdir(parents=True)
+    animals = {"Type": [1, 2], "AdoptionSpeed": [0, 4], "RescuerID": ["r", "s"]}
+    pd.DataFrame(animals, index=IDS).to_csv(ml_dir / "data/train/train.csv")
     x = np.random.default_rng(0).normal(size=(30, 4))
     path = pm.save_model(pm.photo_model(1.0).fit(x, x.sum(axis=1)), ml_dir / "models")
     pm.write_manifest(path.parent, path, pd.DataFrame([{"model": "p", "rmse": 1.0}]), {})
@@ -36,26 +42,35 @@ def prepare(ml_dir, saved):
     return path
 
 
-def run_cell(ml_dir, monkeypatch, used):
-    """Run the cell. The list used records each read of saved scores and each calculation."""
+def run_cells(ml_dir, monkeypatch, used):
+    """Run the setup cell and the photo score cell. The list used records each use of scores.
+
+    The check of the upload tools, the downloads and the ONNX embedding are stand-ins.
+    """
+
+    def calculate(paths, *_):
+        used.append("calculated")
+        return pd.Series([10.0, 20.0], index=paths.index)
+
+    monkeypatch.setattr(adoption_upload, "check_upload_tools", lambda: None)
+    monkeypatch.setattr(kaggle_data, "ensure_adoption_data", lambda folder: folder)
+    monkeypatch.setattr(pm, "ensure_pretrained", lambda folder: folder)
+    monkeypatch.setattr(adoption_model, "photo_scores", calculate)
+    monkeypatch.chdir(ml_dir / "notebooks")
+    names = {}
+    exec(cell_source("from photo_model import"), names)
+
     read_csv = pd.read_csv
 
     def read(*args, **kwargs):
         used.append("saved")
         return read_csv(*args, **kwargs)
 
-    def calculate(paths, *_):
-        used.append("calculated")
-        return pd.Series([10.0, 20.0], index=paths.index)
-
     monkeypatch.setattr(pd, "read_csv", read)
-    rows = pd.DataFrame({"photos": [1, 1]}, index=IDS)
-    names = {"json": json, "time": time, "np": np, "pd": pd, "PRETRAINED": pm.PRETRAINED}
-    names |= {"ML_DIR": ml_dir, "DATA_DIR": ml_dir / "data", "folder": ml_dir, "rows": rows}
-    names |= {"is_train": np.array([True, True]), "load_photo_model": pm.load_model}
-    names |= {"photo_scores": calculate, "ensure_pretrained": lambda folder: folder}
-    exec(cell_source(), names)
-    return rows["photo_score"].tolist()
+    names["rows"] = pd.DataFrame({"photos": [1, 1]}, index=IDS)
+    names["is_train"] = np.array([True, True])
+    exec(cell_source("adoption-photo-scores-"), names)
+    return names["rows"]["photo_score"].tolist()
 
 
 @pytest.mark.parametrize(
@@ -65,7 +80,7 @@ def run_cell(ml_dir, monkeypatch, used):
 def test_a_valid_model_file_gives_the_scores(tmp_path, monkeypatch, saved, source, scores):
     prepare(tmp_path, saved)
     used = []
-    assert run_cell(tmp_path, monkeypatch, used) == scores
+    assert run_cells(tmp_path, monkeypatch, used) == scores
     assert used == [source]
 
 
@@ -91,5 +106,5 @@ def test_a_fault_stops_the_cell_before_it_uses_scores(tmp_path, monkeypatch, sav
         path.write_text(path.read_text() + " ")
     used = []
     with pytest.raises(error):
-        run_cell(tmp_path, monkeypatch, used)
+        run_cells(tmp_path, monkeypatch, used)
     assert used == []
