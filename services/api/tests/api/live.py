@@ -7,9 +7,10 @@ import socket
 from pathlib import Path
 from typing import Any
 
-from tests.api.bodies import FORM, pieces
+from tests.api.bodies import FORM
 
 Answer = tuple[int, Any]
+PIECE = 64 * 1024
 
 
 def temporary_sizes(process: int) -> list[int]:
@@ -48,7 +49,9 @@ class Wire:
 
     def send(self, data: bytes, chunks: bool = False) -> None:
         self.socket.settimeout(30)
-        for piece in pieces(data):
+        view = memoryview(data)  # Many clients send the same body, so none of them copies it.
+        for start in range(0, len(view), PIECE):
+            piece = view[start : start + PIECE]
             self.socket.sendall(b"%x\r\n%b\r\n" % (len(piece), piece) if chunks else piece)
 
     def end(self) -> None:
