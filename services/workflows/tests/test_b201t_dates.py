@@ -38,7 +38,7 @@ def test_k1_an_about_text_with_the_date_is_saved(
     engine: Engine, shelter: uuid.UUID, pair: dict[str, tuple[str, str]], locale: str, target: str
 ) -> None:
     (source, source_word), (reply, word) = pair[locale], pair[target]
-    answers = {word: [(source_word, False)]}
+    answers = {word: (source_word, False)}
     assert donor_reads(engine, shelter, locale, source, reply, answers) == (reply, 2)
 
 
@@ -50,7 +50,7 @@ def test_k1_a_campaign_with_the_date_is_saved(
     (source, source_word), (reply, word) = pair[locale], pair[target]
     parts = {**PARTS[locale], "story": source}
     campaign = add_campaign(engine, shelter, parts, locale)
-    model = Model(parts={**PARTS[target], "story": reply}, answers={word: [(source_word, False)]})
+    model = Model(parts={**PARTS[target], "story": reply}, answers={word: (source_word, False)})
 
     run_translation(engine, shelter, campaign, stub_tools(model), parts, locale)
 
@@ -66,56 +66,56 @@ OTHER: dict[str, tuple[str, str, str, str, Answers]] = {
         "Every Sunday the dogs walk in the park.",
         "Setiap Ahad anjing berjalan di taman.",
         "Setiap Isnin anjing berjalan di taman.",
-        {"Ahad": [("Sunday", False)], "Isnin": [("Sunday", False)]},
+        {"Ahad": ("Sunday", False), "Isnin": ("Sunday", False)},
     ),
     "a day to en": (
         "ms",
         "Setiap Ahad anjing berjalan di taman.",
         "Every Sunday the dogs walk in the park.",
         "Every Monday the dogs walk in the park.",
-        {"Sunday": [("Ahad", False)], "Monday": [("Ahad", False)]},
+        {"Sunday": ("Ahad", False), "Monday": ("Ahad", False)},
     ),
     "a month": (
         "en",
         "We wash the dogs in June.",
         "Kami memandikan anjing pada bulan Jun.",
         "Kami memandikan anjing pada bulan Julai.",
-        {"Jun": [("June", False)], "Julai": [("June", False)]},
+        {"Jun": ("June", False), "Julai": ("June", False)},
     ),
     "a month to en": (
         "ms",
         "Kami memandikan anjing pada bulan Jun.",
         "We wash the dogs in June.",
         "We wash the dogs in July.",
-        {"June": [("Jun", False)], "July": [("Jun", False)]},
+        {"June": ("Jun", False), "July": ("Jun", False)},
     ),
     "a first day": (
         "en",
         "Sunday is our day of rest.",
         "Ahad ialah hari rehat kami.",
         "Isnin ialah hari rehat kami.",
-        {"Ahad": [("Sunday", False)], "Isnin": [("Sunday", False)]},
+        {"Ahad": ("Sunday", False), "Isnin": ("Sunday", False)},
     ),
     "a first day to en": (
         "ms",
         "Ahad ialah hari rehat kami.",
         "Sunday is our day of rest.",
         "Monday is our day of rest.",
-        {"Sunday": [("Ahad", False)], "Monday": [("Ahad", False)]},
+        {"Sunday": ("Ahad", False), "Monday": ("Ahad", False)},
     ),
     "a first month": (
         "en",
         "June is a busy month for us.",
         "Jun ialah bulan yang sibuk untuk kami.",
         "Julai ialah bulan yang sibuk untuk kami.",
-        {"Jun": [("June", False)], "Julai": [("June", False)]},
+        {"Jun": ("June", False), "Julai": ("June", False)},
     ),
     "a first month to en": (
         "ms",
         "Jun ialah bulan yang sibuk untuk kami.",
         "June is a busy month for us.",
         "July is a busy month for us.",
-        {"June": [("Jun", False)], "July": [("Jun", False)]},
+        {"June": ("Jun", False), "July": ("Jun", False)},
     ),
     "the second of two days": (
         "en",
@@ -123,7 +123,7 @@ OTHER: dict[str, tuple[str, str, str, str, Answers]] = {
         "Kami membawa anjing berjalan dari Isnin hingga Jumaat.",
         "Kami membawa anjing berjalan dari Isnin hingga Khamis.",
         {
-            word: [(en, False)]
+            word: (en, False)
             for word, en in (("Isnin", "Monday"), ("Jumaat", "Friday"), ("Khamis", "Friday"))
         },
     ),
@@ -133,7 +133,7 @@ OTHER: dict[str, tuple[str, str, str, str, Answers]] = {
         "We walk the dogs from Monday to Friday.",
         "We walk the dogs from Tuesday to Friday.",
         {
-            word: [(ms, False)]
+            word: (ms, False)
             for word, ms in (("Monday", "Isnin"), ("Tuesday", "Isnin"), ("Friday", "Jumaat"))
         },
     ),
@@ -170,22 +170,22 @@ NEW_MONTH: dict[str, tuple[str, str, str, Answers]] = {
         "Kami buka hingga Jun.",
         "We are open until June.",
         "We are open from may to June.",
-        {"June": [("Jun", False)]},
+        {"June": ("Jun", False)},
     ),
     "march in lower case": (
         "Kami buka hingga Jun.",
         "We are open until June.",
         "We are open from march to June.",
-        {"June": [("Jun", False)]},
+        {"June": ("Jun", False)},
     ),
     "May as the first word": (
         "Lawatan ada pada bulan Jun.",
         "Visits are in June.",
         "May visits are in June.",
         {
-            "Visits": [("Lawatan", False)],
-            "May": [("Lawatan", False)],
-            "June": [("Jun", False)],
+            "Visits": ("Lawatan", False),
+            "May": ("Lawatan", False),
+            "June": ("Jun", False),
         },
     ),
 }
@@ -206,6 +206,6 @@ def test_edge_may_we_help_has_the_same_result_as_before(
     engine: Engine, shelter: uuid.UUID, is_name: bool
 ) -> None:
     source, reply = "Boleh kami bantu?", "May we help?"
-    answers = {"May": [("Boleh", is_name)]}
+    answers = {"May": ("Boleh", is_name)}
     saved = None if is_name else reply
     assert donor_reads(engine, shelter, "ms", source, reply, answers) == (saved, 2)

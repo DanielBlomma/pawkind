@@ -11,7 +11,7 @@ from sqlalchemy import Engine
 from tests.b201t import Answers, donor_reads
 
 # The day and the month with the source word that they translate.
-SUNDAY: Answers = {"Ahad": [("Sunday", False)], "Sunday": [("Ahad", False)]}
+SUNDAY: Answers = {"Ahad": ("Sunday", False), "Sunday": ("Ahad", False)}
 
 # (the locale, the source, the correct translation, the translation with an other name). The
 # rules refuse the new name. The cases "no date" have the same result before B-201.
@@ -83,48 +83,48 @@ CHANGED: dict[str, tuple[str, str, str, str, Answers, Answers]] = {
         "We love Mei.",
         "Kami sayang Mei.",
         "Kami sayang May.",
-        {"Mei": [("Mei", True)]},
-        {"May": [("Mei", True)]},
+        {"Mei": ("Mei", True)},
+        {"May": ("Mei", True)},
     ),
     "May to Mei, no date": (
         "en",
         "We love May.",
         "Kami sayang May.",
         "Kami sayang Mei.",
-        {"May": [("May", True)]},
-        {"Mei": [("May", True)]},
+        {"May": ("May", True)},
+        {"Mei": ("May", True)},
     ),
     "Mei to May, no date, to en": (
         "ms",
         "Kami sayang Mei.",
         "We love Mei.",
         "We love May.",
-        {"Mei": [("Mei", True)]},
-        {"May": [("Mei", True)]},
+        {"Mei": ("Mei", True)},
+        {"May": ("Mei", True)},
     ),
     "Mei Ling in May": (
         "en",
         "Mei Ling helps us in May.",
         "Mei Ling membantu kami pada bulan Mei.",
         "May Ling membantu kami pada bulan Mei.",
-        {"Mei": [("May", False)]},
-        {"May": [("Mei", True)], "Mei": [("May", False)]},
+        {"Mei": ("May", False)},
+        {"May": ("Mei", True), "Mei": ("May", False)},
     ),
     "May Ling in Mei, to en": (
         "ms",
         "May Ling membantu kami pada bulan Mei.",
         "May Ling helps us in May.",
         "Mei Ling helps us in May.",
-        {"May": [("Mei", False)]},
-        {"Mei": [("May", True)], "May": [("Mei", False)]},
+        {"May": ("Mei", False)},
+        {"Mei": ("May", True), "May": ("Mei", False)},
     ),
     "Jun Ling in June": (
         "en",
         "Jun Ling helps us in June.",
         "Jun Ling membantu kami pada bulan Jun.",
         "June Ling membantu kami pada bulan Jun.",
-        {"Jun": [("June", False)]},
-        {"June": [("Jun", True)], "Jun": [("June", False)]},
+        {"Jun": ("June", False)},
+        {"June": ("Jun", True), "Jun": ("June", False)},
     ),
     "the cat Mei and the verb may": (
         "en",
@@ -132,15 +132,15 @@ CHANGED: dict[str, tuple[str, str, str, str, Answers, Answers]] = {
         "Kucing kami Mei mungkin perlu rumah.",
         "Kucing kami May mungkin perlu rumah.",
         {},
-        {"May": [("Mei", True)]},
+        {"May": ("Mei", True)},
     ),
     "the month April to a person": (
         "en",
         "We feed the cats in April.",
         "Kami memberi makan kucing pada bulan April.",
         "April memberi makan kucing kami.",
-        {"April": [("April", False)]},
-        {"April": [("April", True)]},
+        {"April": ("April", False)},
+        {"April": ("April", True)},
     ),
 }
 

@@ -1,7 +1,7 @@
 import { openMember } from "../../b148t/controls";
 import { test } from "../../b148t/db/fixture";
 import { writeAbout } from "../../b148t/member";
-import { expectDone } from "../../b148t/stub";
+import { expectDone, expectJob } from "../../b148t/stub";
 import { cases, directions } from "../../b148t/texts";
 import { expectAbout } from "../../b148t/visitor";
 import { pictures } from "../../b75t/proof";
@@ -19,6 +19,7 @@ for (const [source, other] of directions) {
         await visitor.goto(`/${other}/shelter/${shelter}`);
         await pictures(visitor, `edge-${kind}-${other}`);
         await expectAbout(visitor, shelter, text[source].about, { kind: "original", source, page: other });
+        await expectJob(shelter, text[source], "succeeded", "rejected");
       });
   });
 }
