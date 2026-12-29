@@ -145,13 +145,18 @@ for a_page, its_parts in PAGES.items():
     CASES += cases_of(a_page, its_parts)
 
 
+# Each request that does not only read: a different method than GET, or a request with a body.
+writes = []
+
+
 class Proxy(BaseHTTPRequestHandler):
-    """It has only do_GET. Thus each other method gets 501, and the case "no broken page" fails."""
+    def parse_request(self):
+        good = super().parse_request()
+        if good and (self.command != "GET" or self.headers.get("Content-Length") or self.headers.get("Transfer-Encoding")):
+            writes.append(self.requestline)
+        return good
 
     def do_GET(self):
-        if self.headers.get("Content-Length") or self.headers.get("Transfer-Encoding"):
-            self.send_error(400, "a request to read a page has no body")
-            return
         number, path = re.fullmatch(r"/(\d+)(/.*)", self.path).groups()
         _, page, fault, _ = CASES[int(number)]
         broken = page and re.fullmatch(page, path)
@@ -187,4 +192,5 @@ threading.Thread(target=server.serve_forever, daemon=True).start()
 with ThreadPoolExecutor(16) as pool:
     results = list(pool.map(run, range(len(CASES))))
 print(f"{sum(results)} of {len(results)} page cases are correct")
-sys.exit(0 if all(results) else 1)
+print("FAIL the smoke check sent requests that do not only read: " + "; ".join(writes[:3]) if writes else "ok   each request is GET with no body")
+sys.exit(0 if all(results) and not writes else 1)
