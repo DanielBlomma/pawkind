@@ -198,15 +198,17 @@ moderator adds the job (`services/api/app/shelter_campaigns/translations.py`). I
   as the first word of a sentence. Two days that change places ("Monday to Friday" and "Jumaat
   hingga Isnin") are refused, also when the meaning is the same. The rules cannot know if "Mei" is a
   month or a person. Thus each new day or month is in `first_words` of the meaning check, and its
-  `source_word` must be the same day or month. "May" and "March" are ordinary words too, in lower
+  `source_word` must be the same day or month. It is new when the source claim has no word with the
+  same letters and the same use: "in April" is no proof for a person April. "May" and "March" are ordinary words too, in lower
   case and as a first word. Small patterns read the clear uses ("May we help?" and "open in may.").
   An unclear use is no proof: a "may" in lower case in the source is no month. In the translation,
   an unclear use is an ordinary word only when the claim has all the days and months of the source
-  without it. An ordinary first word has the rule of a first word above. A word after
+  without it. A first "May" before an other word than a name or a pronoun ("May visits") is ordinary
+  only when the source claim has no day and no month. An ordinary first word has the rule of a first word above. A word after
   "thank" or "bantu" is clearly a name: it must keep its letters, it is no proof for a clear date
   ("in June"), and it can change its place. A word after "with" or "kepada" is a name only when the
-  other text shows the same clear name. All other words count in the sequence: the safe result. Short forms such as "Mon" are not in the lists, so the
-  check refuses them.
+  other text shows the same clear name. All other words count in the sequence: the safe result.
+  Short forms such as "Mon" are not in the lists, so the check refuses them.
 - `data["translation"]` has `parts` (the checked parts, or null), `error` (null, `rejected`,
   `failed`, `timeout` or `unavailable`), `prompt_version`, `model` and `tokens` (of both calls).
 - The `save` of the node adds the checked parts to `name`, `story` and `purpose` of a campaign in

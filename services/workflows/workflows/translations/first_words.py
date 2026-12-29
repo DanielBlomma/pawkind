@@ -8,7 +8,8 @@ translates, and that it is no name. Code checks the reply (confirmed): a missing
 a source word that the source writes as a name, refuses the translation.
 
 A new day or month goes to the meaning check in the same way, at each place in a sentence: "Mei" to
-"May" is a month or a changed name. Its source word must be the same day or month (dates.py).
+"May" is a month or a changed name. It is new when the source claim has no word with the same
+letters and the same use (dates.py). Its source word must be the same day or month.
 """
 
 import re
@@ -16,7 +17,7 @@ from dataclasses import dataclass
 from itertools import count
 from typing import Any
 
-from workflows.translations.dates import DateWord, date_pair, is_unclear
+from workflows.translations.dates import DateWord, changed, date_pair, is_unclear
 from workflows.translations.lists import (
     ABBREVIATION,
     CLAIM_END,
@@ -139,11 +140,9 @@ def unsure_words(source: Claim, claim: Claim) -> list[FirstWord]:
     or a month can translate only the same day or month.
     """
     known, dates = claim_dates(source, claim)
-    new = new_names(source.text, claim.text)
     found = [
         (date.word, frozenset(word.word for word in known if word.supports(date)))
-        for date in dates
-        if date.word in new
+        for date in changed(known, dates)
     ]
     first = unsure_word(source, claim)
     if first is not None and claim.text.index(first) not in [date.start for date in dates]:

@@ -5,7 +5,8 @@ is a month or a person: the meaning check confirms that (first_words.py).
 "May" and "March" are ordinary words too, in lower case and as the first word of a sentence. Small
 patterns read the clear uses. An unclear use is no proof: in lower case, the source has no month
 there. In the translation, it is an ordinary word only when the claim has all the days and the
-months of the source without it.
+months of the source without it. A first word before an other word than a name ("May visits") is one
+only when the source has no day and no month.
 """
 
 import re
@@ -14,18 +15,28 @@ from typing import Literal, NamedTuple
 from workflows.translations.lists import DAYS, LETTERS, MONTHS
 
 DATES = DAYS | MONTHS
+DATE = "|".join(DATES)
 ORDINARY = frozenset({"may", "march"})
-# A clear month, also in lower case: "open in may.", "in early may we open", "May is a month". But
+# A clear month, also in lower case: "open in may.", "from march to June", "May is a month". But
 # "the cats that come in may need help" is no month.
 MONTH_USE = re.compile(
-    r"\b(?:in|since|until)\s+(?:(?:early|mid|late)\s+)?(?P<after>may|march)"
-    r"(?=\s*(?:$|[^\w\s])|\s+(?:\d|(?:i|we|you|he|she|it|they|the|our)\b))"
-    r"|\b(?P<before>may|march)(?=\s+(?:\d|(?:is|was|has|will)\b))",
+    r"\b(?:(?:in|since|until|till|from|by|before|after|during|between|for)\s+"
+    r"(?:(?:early|mid|late|next|last)\s+)?|(?:early|mid|late|next|last|to(?=\s+may))\s+)"
+    r"(?P<after>may|march)(?=\s*(?:$|[^\w\s])"
+    r"|\s+(?:\d|(?:i|we|you|he|she|it|they|the|our|to|until|till|onwards?)\b))"
+    r"|\b(?P<before>may|march)(?=\s+(?:\d|(?:is|was|has|will)\b)"
+    rf"|\s*(?:to\b|until\b|till\b|[-\u2010-\u2014])\s*(?:{DATE})\b)",
     re.IGNORECASE,
 )
 # "May we help?", "March with us": the first word is clearly no month.
 ORDINARY_USE = re.compile(
     r"may\s+(?:i|we|you|he|she|it|they|the|our|your|all|each|every)\b|march\s+(?:with|together)\b",
+    re.IGNORECASE,
+)
+# "from June to march", "dari Jun hingga Mac", "June-march": the two words are clearly dates.
+RANGE = re.compile(
+    rf"\b(?:from|dari|daripada|mulai)\s+({DATE})\s+(?:to|until|till|hingga|sehingga|sampai|ke)\s+"
+    rf"({DATE})\b|\b({DATE})\s*[-\u2010-\u2014]\s*({DATE})\b",
     re.IGNORECASE,
 )
 # "in June", "bulan Jun", "June 3" and "3 Jun" are clearly dates.
@@ -62,11 +73,15 @@ class DateWord(NamedTuple):
         return self.date == other.date
 
 
+def range_starts(text: str) -> set[int]:
+    return {match.start(end) for match in RANGE.finditer(text) for end in (1, 2, 3, 4)}
+
+
 def use_of(text: str, match: re.Match[str]) -> Use:
     def after(pattern: re.Pattern[str]) -> bool:
         return pattern.search(text, 0, match.start()) is not None
 
-    if DAY_NUMBER.match(text, match.end()):
+    if DAY_NUMBER.match(text, match.end()) or match.start() in range_starts(text):
         return "date"
     if after(NAME_USE) and not match[0].islower():
         return "name"
@@ -95,6 +110,7 @@ def is_unclear(text: str, first: str | None, word: DateWord) -> bool:
     if word.word.lower() not in ORDINARY:
         return False
     months = {max(m.start("after"), m.start("before")) for m in MONTH_USE.finditer(text)}
+    months |= range_starts(text)
     at_start = first is not None and word.start == text.index(first)
     return (word.word.islower() or at_start) and word.start not in months
 
@@ -108,6 +124,16 @@ def source_dates(text: str, first: str | None) -> list[DateWord]:
         for word in date_words(text)
         if not is_ordinary(text, first, word) and word.word not in ORDINARY
     ]
+
+
+def is_wish(text: str, word: DateWord) -> bool:
+    """True when a name comes after the word: "May Milo find a home". A quotation mark can be
+    before the name.
+    """
+    after = re.compile(rf"\s+['\"\u2018-\u201f\u00ab]*({LETTERS.pattern})").match(
+        text, word.start + len(word.word)
+    )
+    return after is not None and after[1][0].isupper() and after[1].lower() not in DATES
 
 
 def by_kind(words: list[DateWord]) -> tuple[list[DateWord], list[DateWord]]:
@@ -147,7 +173,25 @@ def date_pair(
     found = [word for word in date_words(text) if not is_ordinary(text, first, word)]
     known, found = without_same_names(known, found)
     clear = [word for word in found if not is_unclear(text, first, word)]
-    return known, clear if dates(clear) == dates(known) else found
+    first_words = [word for word in found if word not in clear and not word.word.islower()]
+    ordinary = not known or all(is_wish(text, word) for word in first_words)
+    return known, clear if ordinary and dates(clear) == dates(known) else found
+
+
+def changed(known: list[DateWord], found: list[DateWord]) -> list[DateWord]:
+    """The words that the meaning check must confirm: each one with no word of the source that has
+    the same letters and the same use. "April" in "in April" is no proof for a person April.
+    """
+    left = list(known)
+    asked = []
+    for word in found:
+        clear = word.use == "date"
+        same = [w for w in left if w.word == word.word and (w.use == "date") == clear]
+        if same:
+            left.remove(same[0])
+        elif not word.word.islower():
+            asked.append(word)
+    return asked
 
 
 def in_sequence(known: list[DateWord], found: list[DateWord]) -> bool:
