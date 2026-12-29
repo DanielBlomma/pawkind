@@ -2,6 +2,7 @@
 confirms the target language, and the two prompts ask for that language.
 """
 
+import json
 import uuid
 
 import pytest
@@ -21,6 +22,7 @@ from tests.b202t import (
     card_after,
     true_condition,
 )
+from tests.first_words import entry
 from tests.translations import stub_of
 
 DIRECTIONS = pytest.mark.parametrize("locale", ["en", "ms"])
@@ -68,11 +70,14 @@ def test_k1_a_campaign_with_a_short_part_is_saved(
 def test_edge_a_short_text_that_the_model_does_not_confirm_is_refused(
     engine: Engine, shelter: uuid.UUID, locale: str
 ) -> None:
-    refused = '{"all_supported": false}'
+    """The reply for the first word is good, so only the false all_supported can refuse the text."""
     reply = SHORT[OTHER[locale]]
+    word = reply.split()[0]
+    first_words = [entry(word, *FIRST[word])]
+    refused = json.dumps({"all_supported": False, "first_words": first_words})
     parts = {**PARTS[locale], "story": SHORT[locale]}
-    story = stub_of({**PARTS[OTHER[locale]], "story": reply}, refused)
     about = stub_of({"about": reply}, refused)
+    story = stub_of({**PARTS[OTHER[locale]], "story": reply}, refused)
 
     assert about_after(engine, shelter, locale, SHORT[locale], about) is None
     assert campaign_after(engine, shelter, locale, parts, story) is None
