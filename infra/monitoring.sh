@@ -150,9 +150,14 @@ project_number() { google "read the project" projects describe "$PROJECT_ID" --f
 # other_channels CHANNELS CHANNEL NUMBER: CHANNELS without CHANNEL. Google can write the project of a channel as its id or
 # as its number. A channel of a different project can have the same last part, and it stays.
 other_channels() {
-  local id=${2##*/}
-  tr , '\n' <<< "$1" | grep -vxF -e "projects/$PROJECT_ID/notificationChannels/$id" -e "projects/$3/notificationChannels/$id" \
-    | paste -sd , - || true
+  local id=${2##*/} name rest="" IFS=,
+  for name in $1; do
+    case $name in
+      "projects/$PROJECT_ID/notificationChannels/$id" | "projects/$3/notificationChannels/$id") ;;
+      *) rest="${rest:+$rest,}$name" ;;
+    esac
+  done
+  echo "$rest"
 }
 
 setup() {
