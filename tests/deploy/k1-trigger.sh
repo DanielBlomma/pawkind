@@ -19,13 +19,14 @@ event() { # conclusion event branch repo
 act_run() { (cd "$tmp/r" && "$act" workflow_run -W .github/workflows/deploy.yml -e "$tmp/event.json" \
   -P ubuntu-latest=catthehacker/ubuntu:act-latest --pull=false "$@" 2>&1); }
 # The jobs that start ("deploy", "skip" or "none"). act prints "Start image" for a job that starts and
-# "Skipping job" for a job that does not. "error" when act did not decide for the 2 jobs (for example, no workflow).
+# "Skipping job" for a job that does not. "error" when act did not decide for the 3 jobs (for example, no workflow).
+# B-136: in a dry run the smoke check gives no tag name, thus the job "release" never starts here.
 jobs_that_start() {
   local log started skipped
   log=$(act_run -n -v "$@")
   started=$(grep "Start image" <<<"$log" | sed -E 's/.*\[Deploy staging\/([a-z]+) *\].*/\1/' | sort -u)
   skipped=$(grep -oE "Skipping job '[a-z]+'" <<<"$log" | cut -d"'" -f2 | sort -u)
-  [ "$(printf '%s\n%s\n' "$started" "$skipped" | grep . | sort | tr '\n' ' ')" = "deploy skip " ] || { echo "error "; return; }
+  [ "$(printf '%s\n%s\n' "$started" "$skipped" | grep . | sort | tr '\n' ' ')" = "deploy release skip " ] || { echo "error "; return; }
   echo "${started:-none}" | tr '\n' ' '
 }
 check() { # NAME EXPECTED CONCLUSION EVENT BRANCH REPO [act vars...]

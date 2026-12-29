@@ -514,6 +514,7 @@ version: the deploy does not use it.
    - The demo shelter (`/en/shelters/demo`): the donations from the API.
    - The demo moderator (`/en/moderation/demo`): an item in the review queue.
    - The sponsor page (`/en/sponsors`): the list of campaigns.
+5. Makes the release tag on GitHub, only after the smoke check passed. The next section tells more.
 
 Cloud Run gets the database password (`PGPASSWORD`), the model key (`GEMINI_API_KEY`) and the
 proxy secret (`WEB_SERVER_PROOF`) only from Secret Manager. The workflow never reads them.
@@ -522,6 +523,46 @@ The API service has no extra paid CPU (request-based billing, 0–1 instance). C
 gives the container CPU only while it handles a request. Thus the draft requests of the editor
 wait (max 3 s) while the worker does the job, and a new draft shows in a few seconds. The API has
 max 1 instance, so that the draft requests go to the instance of the worker that has the job.
+
+## The release tags
+
+The name of a release tag is `release-` and the UTC time of the deploy, for example
+`release-20270115-093000`. Thus the names sort in the sequence of the releases. The tag points to the
+commit that the workflow deployed. The workflow never moves or deletes a tag. A second deploy of the
+same commit keeps its first tag. A deploy that is skipped or that fails makes no tag.
+
+To find the newest release tag, open the summary of the last green run of **Deploy staging**. It shows
+the tag, the commit and the staging address. You can also run this command in a clone of the repo:
+
+```sh
+git fetch --tags origin
+TAG=$(git tag --list 'release-*' --sort=-refname | head -n 1)
+echo "$TAG" && git rev-list -n 1 "$TAG"
+```
+
+The tag of an image is the full SHA of its commit. To compare the release tag with the images that
+run on Cloud Run, set `PROJECT_ID` as in step 1. Then run these commands after the commands above:
+
+```sh
+SHA=$(git rev-list -n 1 "$TAG")
+for service in pawkind-web pawkind-api; do
+  # The revision that gets the traffic, and its image.
+  revision=$(gcloud run services describe "$service" --project "$PROJECT_ID" --region asia-southeast1 \
+    --format 'value(status.traffic[0].revisionName)')
+  image=$(gcloud run revisions describe "$revision" --project "$PROJECT_ID" --region asia-southeast1 \
+    --format 'value(spec.containers[0].image)')
+  if [ "${image##*:}" = "$SHA" ]; then echo "$service runs $TAG"; else echo "$service runs $image, not $TAG"; fi
+done
+```
+
+When the images are not the images of the tag, look at the last run of **Deploy staging**:
+
+- The job `deploy` is not done: wait, and compare again.
+- The job `deploy` failed: staging can run a version that did not pass the smoke check. That version has
+  no tag. Correct the fault and deploy again.
+- The job `release` failed: staging runs the new version, but GitHub refused the tag. The error of the job
+  tells what to do. GitHub gives HTTP 403 when `main` got a change of a workflow file during the deploy.
+  The deploy of that newer commit then makes its own tag.
 
 ## Stop staging
 
