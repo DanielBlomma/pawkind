@@ -230,3 +230,22 @@ def test_edge_a_name_that_stays_the_same_after_a_date_word_is_saved(
     engine: Engine, shelter: uuid.UUID, source: str, right: str, answers: Answers
 ) -> None:
     assert donor_reads(engine, shelter, "en", source, right, answers) == (right, 2)
+
+
+# In the translation, "bernama", "named" or "bantu" shows that the word is a name. In the source, no
+# word shows it. (the locale, the source, the translation with the name in place of {}).
+NAMED = {
+    "to ms": ("en", "Our dog Mei needs a home.", "Anjing kami yang bernama {} memerlukan rumah."),
+    "to en": ("ms", "Kucing kami Mei memerlukan rumah.", "Our cat named {} needs a home."),
+    "help": ("en", "Give Mei a home.", "Bantu {} mendapat rumah."),
+}
+
+
+@pytest.mark.parametrize(("locale", "source", "reply"), NAMED.values(), ids=NAMED.keys())
+def test_k3_only_the_same_name_is_saved_after_a_name_word(
+    engine: Engine, shelter: uuid.UUID, locale: str, source: str, reply: str
+) -> None:
+    right, wrong = reply.format("Mei"), reply.format("May")
+    answers: Answers = {"Mei": ("Mei", True), "May": ("Mei", True)}
+    assert donor_reads(engine, shelter, locale, source, wrong, answers)[0] is None
+    assert donor_reads(engine, shelter, locale, source, right, answers) == (right, 2)
