@@ -22,6 +22,13 @@ get() {
   curl --silent --show-error --fail --output "$body" --retry 5 --retry-all-errors --retry-delay 5 --max-time 30 "$@"
 }
 
+# get_200 URL: the final answer has the status 200. A redirect is permitted.
+get_200() {
+  status=$(get --location --write-out '%{http_code}' "$1") ||
+    fail "GET $1 did not answer with 200 (the last status is $status)"
+  [ "$status" = 200 ] || fail "GET $1 gave $status (expected 200)"
+}
+
 # check_file PATH: the file of the web app gives 200, a body and the content type of its extension.
 check_file() {
   case $1 in
@@ -64,12 +71,12 @@ fail() {
   exit 1
 }
 
-get --location "$api/health" || fail "GET $api/health did not answer with 200"
+get_200 "$api/health"
 health=$(cat "$body")
 [ "$health" = '{"status":"ok"}' ] || fail "GET $api/health gave $health"
 echo "OK: GET $api/health"
 
-get --location "$web/en" || fail "GET $web/en did not answer with 200"
+get_200 "$web/en"
 for text in 'href="/en/campaigns/' 'class="demo-label">Demo<' 'All payments are simulated'; do
   grep -q -F "$text" "$body" || fail "the browse page $web/en does not contain $text"
 done
