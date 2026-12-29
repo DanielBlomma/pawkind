@@ -524,12 +524,15 @@ You need the Google login that did steps 1 to 3. Do these steps in this sequence
    export ALERT_EMAIL=you@example.org            # the address that gets the alarms
    ```
 
-4. Examine the free CPU credit of Cloud Run, because the checks use approximately 2.60 to 2.90 USD of it each month
+4. Examine the free CPU credit of Cloud Run, because the checks use approximately 2.90 USD of it each month
    (step 14f). Google gives 4.32 USD of CPU credit per month to a billing account:
    - Open **Billing → Reports** in the Google Cloud console. Select the last full month, all the projects of the
      billing account and the service Cloud Run. Group the cost by **SKU**.
-   - Add the **Free tier** savings of the CPU lines. This is the credit that you use now. A cost of 0 does not
-     show it, because the savings are already subtracted.
+   - In the filter **Savings**, select only the free tier or the spending-based discounts. Clear the promotional credits,
+     because they are not the free CPU credit.
+   - Add the values of the column **Other savings** in the CPU lines. The sum is the credit that you use now. A subtotal
+     of 0 does not show it, because Google already subtracted the savings.
+   - If your account uses kronor, 1 USD is approximately 10.50 SEK. Then 1.70 USD below is approximately 18 SEK.
    - If the sum is 1.70 USD or less, 2.60 USD or more is left, and the alarms cost less than 1 USD per month.
    - If the sum is more than 1.70 USD, the alarms can cost up to approximately 3.50 USD per month. Decide first if you
      want them.
