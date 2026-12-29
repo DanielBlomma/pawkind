@@ -206,8 +206,8 @@ All these files are in git.
 
 | Files | Use in PawKind | Source | Author | License | Can publish |
 | --- | --- | --- | --- | --- | --- |
-| [`discover-1280.png`, `discover-390.png`](design/artifact/README.md) | The reference of the picture tests | Pictures of the design snapshot. They show the hero photo, the story photo and the map | The design artifact of the human owner | The same as the photos, the fonts and the map in them | Yes, but the map outline in them is [not confirmed](#not-confirmed) |
-| [`discover.html`](design/artifact/discover.html), [`Main.dc.html`](design/artifact/source/Main.dc.html) (the design snapshot, not pictures) | The source of the design of Discover | The design artifact on claude.ai. The link has a share key, so it is not in git | The design artifact of the human owner | License of the code, but not for the photos, the fonts and the map in them | Yes, but the map outline in them is not confirmed |
+| [`discover-1280.png`, `discover-390.png`](design/artifact/README.md) | The reference of the picture tests | Pictures of the design snapshot. They show the hero photo, the story photo and the map | The design artifact of the human owner | The same as the photos, the fonts and the map in them | Not confirmed for these copies because they include the map outline |
+| [`discover.html`](design/artifact/discover.html), [`Main.dc.html`](design/artifact/source/Main.dc.html) (the design snapshot, not pictures) | The source of the design of Discover | The design artifact on claude.ai. The link has a share key, so it is not in git | The design artifact of the human owner | License of the code, but not for the photos, the fonts and the map in them | Not confirmed for these copies because they include the map outline |
 | [Six preview pictures](design/previews/README.md) | The three earlier looks | Pictures of the app with the demo drawings. They show the three fonts below | PawKind | License of the code | Yes |
 
 The preview pictures show three fonts with the license SIL OFL 1.1. The font files are not in git.
