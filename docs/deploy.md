@@ -531,8 +531,7 @@ The name of a release tag is `release-` and the UTC time of the deploy, for exam
 commit that the workflow deployed. The workflow never moves or deletes a tag. A second deploy of the
 same commit keeps its first tag. A deploy that is skipped or that fails makes no tag.
 
-To find the newest release tag, open the summary of the last green run of **Deploy staging**. It shows
-the tag, the commit and the staging address. You can also run this command in a clone of the repo:
+To find the newest release tag, run these commands in a clone of the repo. They show the tag and its commit:
 
 ```sh
 git fetch --tags origin
@@ -540,29 +539,39 @@ TAG=$(git tag --list 'release-*' --sort=-refname | head -n 1)
 echo "$TAG" && git rev-list -n 1 "$TAG"
 ```
 
-The tag of an image is the full SHA of its commit. To compare the release tag with the images that
-run on Cloud Run, set `PROJECT_ID` as in step 1. Then run these commands after the commands above:
+To see the tag of one deploy, open its run of **Deploy staging**. The summary of the job `release` shows
+the tag, the commit and the staging address. A run that skipped the deploy has no job summary.
+
+Each image in Artifact Registry has the full SHA of its commit as its tag. To compare the release tag with
+the images that run on Cloud Run, set `PROJECT_ID` as in step 1. Then run these commands after the commands
+above. They compare the digest of the release image with each revision that gets traffic. They use `jq`,
+which Cloud Shell has:
 
 ```sh
 SHA=$(git rev-list -n 1 "$TAG")
-for service in pawkind-web pawkind-api; do
-  # The revision that gets the traffic, and its image.
-  revision=$(gcloud run services describe "$service" --project "$PROJECT_ID" --region asia-southeast1 \
-    --format 'value(status.traffic[0].revisionName)')
-  image=$(gcloud run revisions describe "$revision" --project "$PROJECT_ID" --region asia-southeast1 \
-    --format 'value(spec.containers[0].image)')
-  if [ "${image##*:}" = "$SHA" ]; then echo "$service runs $TAG"; else echo "$service runs $image, not $TAG"; fi
+REGION=asia-southeast1
+for app in web api; do
+  release=$(gcloud artifacts docker images describe "$REGION-docker.pkg.dev/$PROJECT_ID/pawkind/$app:$SHA" \
+    --format 'value(image_summary.digest)')
+  for revision in $(gcloud run services describe "pawkind-$app" --project "$PROJECT_ID" --region "$REGION" \
+    --format json | jq -r '.status.traffic[] | select(.percent > 0) | .revisionName'); do
+    running=$(gcloud run revisions describe "$revision" --project "$PROJECT_ID" --region "$REGION" \
+      --format 'value(status.imageDigest)')
+    if [ -n "$release" ] && [ "${running##*@}" = "$release" ]; then echo "$revision runs $TAG"
+    else echo "$revision does not run $TAG: $running"; fi
+  done
 done
 ```
 
-When the images are not the images of the tag, look at the last run of **Deploy staging**:
+When a revision does not run the release, look at the last run of **Deploy staging** that did a deploy:
 
 - The job `deploy` is not done: wait, and compare again.
 - The job `deploy` failed: staging can run a version that did not pass the smoke check. That version has
   no tag. Correct the fault and deploy again.
-- The job `release` failed: staging runs the new version, but GitHub refused the tag. The error of the job
-  tells what to do. GitHub gives HTTP 403 when `main` got a change of a workflow file during the deploy.
-  The deploy of that newer commit then makes its own tag.
+- The job `release` failed: the deployed commit has no tag. The log of the job shows the error of GitHub.
+  Select **Re-run failed jobs** to try again. One possible cause of HTTP 403 is a change of a workflow file on
+  `main` during the deploy. GitHub then refuses the tag each time, and the deploy of the newer commit makes
+  its own tag.
 
 ## Stop staging
 

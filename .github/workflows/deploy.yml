@@ -205,16 +205,17 @@ jobs:
           NEW_TAG: ${{ needs.deploy.outputs.release_tag }}
           WEB_URL: ${{ needs.deploy.outputs.web_url }}
         run: |
-          no_tag() { echo "::error title=No release tag::Staging runs commit $SHA, but it has no release tag. $1"; exit 1; }
+          # gh writes its own error to the log.
+          no_tag() { echo "::error title=No release tag::GitHub refused to $1 for the deployed commit $SHA. The log of this job has the error of GitHub. See The release tags in docs/deploy.md."; exit 1; }
           git_api="repos/$GITHUB_REPOSITORY/git"
           # A second deploy of the same commit keeps the tag of the first deploy.
           tags=$(gh api --paginate "$git_api/matching-refs/tags/release-" --jq ".[] | select(.object.sha == \"$SHA\") | .ref") ||
-            no_tag "GitHub did not give the list of tags. Run this job again."
+            no_tag "give the list of the release tags"
           tag=${tags##*/}
           if [ -z "$tag" ]; then
             tag=$NEW_TAG
             # This request can only make a tag. It fails when the name exists, thus it never moves a tag.
             gh api "$git_api/refs" --silent -f "ref=refs/tags/$tag" -f "sha=$SHA" ||
-              no_tag "GitHub refused the tag $tag. With HTTP 403, main has newer workflow files: the deploy of the newer commit makes its own tag. Else, run this job again."
+              no_tag "make the tag $tag"
           fi
           echo "Release: $tag, commit $SHA, staging $WEB_URL" >> "$GITHUB_STEP_SUMMARY"

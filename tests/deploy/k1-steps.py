@@ -351,15 +351,19 @@ def release_cases():
     yield case("B-136: only the job release of an old run again: its tag sorts before the tag of the newer deploy", True,
                lambda c, s: no_cloud(c, s) + shown(s, "release-20260101-000000")
                + same(late, {"release-20260101-000000": SHA, "release-20260102-000000": OTHER}), tags=late, old_outputs=old)
+    error = "::error title=No release tag::GitHub refused to"
     taken = {"release-20260101-000000": OTHER}
     yield case("B-136: the name of the tag exists at another commit: an error, and the tag does not move", False,
                lambda c, s: no_summary(c, s) + same(taken, {"release-20260101-000000": OTHER}),
-               message="::error title=No release tag::", tags=taken, old_outputs=old)
-    for part in ("git/matching-refs", "git/refs"):
+               messages=(f"{error} make the tag release-20260101-000000 for the deployed commit {SHA}.", "HTTP 422"),
+               tags=taken, old_outputs=old)
+    for part, request in (("git/matching-refs", "give the list of the release tags"),
+                          ("git/refs", "make the tag release-20260101-000000")):
         none = {}
         yield case(f"B-136: GitHub refuses {part}: an error for Daniel and no tag", False,
                    lambda c, s, none=none: no_summary(c, s) + same(none, {}),
-                   message="::error title=No release tag::", tags=none, gh_fail=part, old_outputs=old)
+                   messages=(f"{error} {request} for the deployed commit {SHA}.", "HTTP 403"),
+                   tags=none, gh_fail=part, old_outputs=old)
 
 
 def access_rights():
@@ -374,7 +378,7 @@ def access_rights():
     return good
 
 
-def case(name, want_ok, check, message="", **kwargs):
+def case(name, want_ok, check, messages=(), **kwargs):
     with tempfile.TemporaryDirectory() as tmp:
         ok, calls, summary, printed = run_job(tmp, **kwargs)
     if os.environ.get("CALLS_DIR"):  # B-81: keep the mock deploy commands and the step output, for k4-secrets.sh.
@@ -383,8 +387,7 @@ def case(name, want_ok, check, message="", **kwargs):
         base.with_suffix(".out.log").write_text(printed + "\n")
     problems = [] if ok == want_ok else [f"job success {ok}, expected {want_ok}"]
     problems += check(calls, summary)
-    if message not in printed:
-        problems.append(f"the output does not have {message}")
+    problems += [f"the output does not have: {text}" for text in messages if text not in printed]
     print(f"{'FAIL' if problems else 'ok  '} {name}" + "".join(f"\n     {p}" for p in problems))
     return not problems
 
