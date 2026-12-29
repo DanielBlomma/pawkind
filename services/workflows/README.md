@@ -191,8 +191,8 @@ moderator adds the job (`services/api/app/shelter_campaigns/translations.py`). I
 
 ## Run the worker
 
-PostgreSQL must run, and `DATABASE_URL` must be in the environment, with the newest schema (see
-"API database" in the README at the root). From `services/workflows`:
+PostgreSQL must run, and `DATABASE_URL` must be in the environment, with the newest schema (steps 1
+to 4 of "Local setup" in the README at the root). From `services/workflows`:
 
 ```sh
 uv sync

@@ -3,187 +3,269 @@
 PawKind is a mobile-first, accessible, multilingual fundraising web app for animal shelters,
 rescuers, donors and company sponsors. PawKind is a working name. All payments are simulated.
 
+To start the app on your computer, follow [Local setup](#local-setup) from the first step to the
+last step.
+
 ## Repository layout
 
-| Folder                   | Content                                                     |
-| ------------------------ | ----------------------------------------------------------- |
-| `apps/web`               | Web app: Next.js (App Router), TypeScript, ESLint, Vitest   |
-| `services/api`           | API: FastAPI on Python 3.12, uv, ruff, mypy, pytest         |
-| `services/workflows`     | Job queue and workflow runner on PostgreSQL (no Redis)      |
-| `packages/design-system` | Shared design system (later task)                           |
-| `ml/notebooks`           | ML notebooks: Python 3.12, uv, Jupyter, ruff, pytest        |
-| `ml/models`              | ML model artifacts (later task)                             |
-| `infra`                  | Staging smoke check and deployment notes                    |
-| `tests/e2e`              | End-to-end and accessibility tests: Playwright and axe-core |
-| `docs`                   | Documentation                                               |
+| Folder                   | Content                                                           |
+| ------------------------ | ----------------------------------------------------------------- |
+| `apps/web`               | Web app: Next.js (App Router), TypeScript, ESLint, Vitest         |
+| `services/api`           | API: FastAPI on Python 3.12, uv, ruff, mypy, pytest               |
+| `services/workflows`     | Job queue and AI worker on PostgreSQL (no Redis)                  |
+| `packages/design-system` | Shared design tokens, themes and React components                 |
+| `ml/notebooks`           | ML notebooks: Python 3.12, uv, Jupyter, ruff, pytest              |
+| `ml/models`              | Manifests of the ML models, and the model files that can be public |
+| `ml/species-gate`        | List of the open-licensed photos for the cat or dog gate          |
+| `infra`                  | Scripts for staging: smoke check and model files                  |
+| `tests/e2e`              | End-to-end and accessibility tests: Playwright and axe-core       |
+| `tests/ci`               | Scripts of the CI: audit, secret scan and database backup         |
+| `tests/deploy`           | Checks of the deploy, the images and the model files              |
+| `tests/docs`             | Checks of the documents                                           |
+| `docs`                   | Documentation. [docs/README.md](docs/README.md) has the list      |
 
-`apps/web` and `packages/design-system` are pnpm workspaces.
-
-## Prerequisites
-
-- Node.js 24 (see `.nvmrc`)
-- pnpm 12: run `corepack enable`. Corepack uses the version in the `packageManager` field of
-  `package.json`.
-- [uv](https://docs.astral.sh/uv/). uv installs Python 3.12 when it is not on your computer.
-- Docker with Docker Compose
+`apps/web`, `packages/design-system` and `tests/e2e` are pnpm workspaces.
 
 ## Local setup
 
-1. Clone the repository and go into the folder.
-2. Copy the environment file, then give each variable a value:
+Follow the steps in this sequence. You need two terminals: one for the API and one for the web app.
+The commands are for macOS, Linux and WSL on Windows.
 
-   ```sh
-   cp .env.example .env
-   ```
+### Prerequisites
 
-   Never commit `.env`. Use a local password only, not a real credential.
+- Git
+- Node.js 24 (see `.nvmrc`)
+- pnpm 12. Run `corepack enable` one time. Corepack comes with Node.js 24, and it uses the version
+  in the `packageManager` field of `package.json`.
+- [uv](https://docs.astral.sh/uv/). uv installs Python 3.12 when it is not on your computer.
+- Docker with Docker Compose. Docker must run.
 
-3. Start PostgreSQL 16:
+### Step 1: Get the code
 
-   ```sh
-   docker compose up -d --wait
-   ```
+```sh
+git clone https://github.com/DanielBlomma/pawkind.git
+cd pawkind
+pnpm install
+```
 
-   PostgreSQL listens on `127.0.0.1` at the port in `POSTGRES_PORT`. Stop it with
-   `docker compose down`. Add `-v` to delete the data too.
+You see: `Done in`, with the time and the version of pnpm.
 
-4. Install the web dependencies and start the web app on http://localhost:3000. The browse page
-   and the campaign page get the campaigns from the API at `API_URL` (see "Start the API with the
-   demo data"). Export the variables of `.env` first, because the web app does not read the
-   `.env` file of the repository root:
+### Step 2: Make the environment file
 
-   ```sh
-   pnpm install
-   set -a; . ./.env; set +a
-   pnpm dev
-   ```
+```sh
+cp .env.example .env
+```
 
-   When the API does not answer, these pages show a short error message.
+Open `.env` in an editor and give a value to each necessary variable:
 
-5. In a second terminal, install the API dependencies and start the API on
-   http://localhost:8000:
+| Variable            | Necessary | Value                                                             |
+| ------------------- | --------- | ----------------------------------------------------------------- |
+| `POSTGRES_USER`     | Yes       | A name, for example `pawkind`                                     |
+| `POSTGRES_PASSWORD` | Yes       | A new local password. Use only letters and digits                 |
+| `POSTGRES_DB`       | Yes       | A name, for example `pawkind`                                     |
+| `POSTGRES_PORT`     | Yes       | `5432`                                                            |
+| `DATABASE_URL`      | Yes       | `postgresql+psycopg://USER:PASSWORD@localhost:PORT/DB`, with the four values above |
+| `API_URL`           | Yes       | `http://localhost:8000`                                           |
+| `WEB_URL`           | No        | `http://localhost:3000`. Empty: the Share kit of a campaign shows no posts |
+| `GEMINI_API_KEY`    | No        | Leave it empty. See [the worker](#optional-the-worker-of-the-ai-drafts) |
+| `DRAFT_MODEL`       | No        | Leave it empty. The worker then uses its default model            |
+| `EVENT_IP_SALT`     | No        | Leave it empty. The API then keeps no hash of an IP address       |
+| `API_IMAGE_PORT`, `WEB_IMAGE_PORT` | No | Leave them empty. Only [Container images](#container-images) uses them |
 
-   ```sh
-   cd services/api
-   uv sync
-   uv run uvicorn app.main:app --reload --port 8000
-   ```
+Never commit `.env`. Do not use a real password in it.
 
-   Check that the API runs: `curl http://localhost:8000/health` returns `{"status":"ok"}`.
+### Step 3: Start PostgreSQL
 
-## API database
+```sh
+docker compose up -d --wait
+```
+
+You see: the container of `postgres` is `Healthy`. PostgreSQL 16 listens only on your computer, at
+`POSTGRES_PORT`.
+
+### Step 4: Make the database schema
+
+In the same terminal, load `.env` and go to the folder of the API. Then run the migrations:
+
+```sh
+set -a; . ./.env; set +a
+cd services/api
+uv run alembic upgrade head
+```
+
+The first `uv run` installs the Python packages.
+
+You see: one `Running upgrade` line for each migration, and no error. A second run shows no
+`Running upgrade` line, because the schema is the newest.
+
+### Step 5: Load the demo data
+
+```sh
+uv run python -m app.seed
+```
+
+You see: `The demo fixtures are in the database.` A second run adds no duplicate records.
+
+### Step 6: Start the API
+
+```sh
+uv run uvicorn app.main:app --reload --port 8000
+```
+
+You see: `Application startup complete.` Two lines tell that there is no adoption-wait model and no
+species model. This is correct, because these model files are not in git
+([ml/models/README.md](ml/models/README.md)). The app works without them.
+
+Keep this terminal open. Open http://localhost:8000/campaigns in a browser. You see a list that
+starts with `milo-vaccines`. This proves that the API reads the demo data.
+
+### Step 7: Start the web app
+
+Open a second terminal in the root folder of the repository. Load `.env` there too, because the web
+app does not read this file:
+
+```sh
+set -a; . ./.env; set +a
+pnpm dev
+```
+
+You see: `Ready in`, and the address `http://localhost:3000`. Keep this terminal open.
+
+### Step 8: Open the app
+
+Open **http://localhost:3000/en**. You see the Discover page with the demo campaigns, for example
+"Vaccines for Milo" and "Leg surgery for Bella", each with the label "Demo". The page in Bahasa
+Melayu is http://localhost:3000/ms.
+
+The setup is complete. To stop the API and the web app, push Ctrl+C in each terminal. To stop
+PostgreSQL, run `docker compose down` in the root folder. The data stays for the next start. The next
+time, do steps 3, 4, 6 and 7.
+
+### Optional: the worker of the AI drafts
+
+The app starts and shows the campaigns without this worker. The worker runs the jobs of a shelter:
+the campaign draft, the translations and the posts of the Share kit. To start it, open a third
+terminal in the root folder of the repository:
+
+```sh
+set -a; . ./.env; set +a
+cd services/workflows
+PYTHONPATH=../api uv run python -m workflows
+```
+
+You see: `The worker runs. Push Ctrl+C to stop it.`
+
+| Job                     | Worker and model key        | Worker, no model key                       | No worker                                   |
+| ----------------------- | --------------------------- | ------------------------------------------ | ------------------------------------------- |
+| Campaign draft          | The AI selects the template | The template draft, at once                | The template draft, after 30 seconds        |
+| Posts of the Share kit  | The AI selects the texts    | The standard texts                         | An error message                            |
+| Translation of the text | The AI translates the text  | Only the original text, with a note        | Only the original text, with a note, after 5 minutes |
+
+The model key is `GEMINI_API_KEY`, a key of the Google Gemini API. A key can cost money.
+[docs/deploy.md](docs/deploy.md), step 11, tells how to get one. The Share kit also needs `WEB_URL`.
+More details are in [services/workflows/README.md](services/workflows/README.md).
+
+### Common faults
+
+After each change in `.env`, load it again in each terminal, and start the programs again.
+
+| What you see | Cause | Solution |
+| --- | --- | --- |
+| `required variable POSTGRES_USER is missing a value` (or another name) | The variable is empty in `.env` | Do step 2 again |
+| `Set DATABASE_URL. See .env.example and the README.` | `DATABASE_URL` is empty, or the terminal did not load `.env` | Give it a value, and run `set -a; . ./.env; set +a` in the root folder |
+| `Bind for 127.0.0.1:5432 failed: port is already allocated`, or `address already in use` in step 3 | Another program uses the port of PostgreSQL | Set a different `POSTGRES_PORT`, and the same port in `DATABASE_URL` |
+| `address already in use` in step 6 | Another program uses port 8000 | Stop that program. Or start the API with `--port 8001` and set `API_URL` to `http://localhost:8001` |
+| `Port 3000 is in use`, and Next.js gives a different port | Another program uses port 3000 | Open the address that Next.js gives. Set `WEB_URL` to it |
+| `connection failed` with `Connection refused` | PostgreSQL does not run, or the port in `DATABASE_URL` is wrong | Do step 3 again. Compare the port with `POSTGRES_PORT` |
+| `password authentication failed` | `DATABASE_URL` has a different user or password, or you changed `POSTGRES_USER` or `POSTGRES_PASSWORD` after the first start | Correct `DATABASE_URL`. Or make a new database: run `docker compose down -v`, which deletes all the data, and do steps 3 to 5 again |
+| `The database schema is missing.` | You did not do step 4 | Do step 4, then step 5 |
+| The web app shows "Sorry, we cannot show the campaigns now." | The API does not run, `API_URL` is empty or wrong, or the database has no schema | Open http://localhost:8000/campaigns. When it shows no list, do steps 3 to 6 again. When it shows the list, correct `API_URL` and do step 7 again |
+| Discover shows no campaigns and no error | The database has no demo data | Do step 5 |
+
+## Work with the database
 
 The API keeps its data in PostgreSQL 16. The models are in `services/api/app/db/models`, and the
-Alembic migrations are in `services/api/migrations`.
+Alembic migrations are in `services/api/migrations`. Run the `uv` commands of this section in
+`services/api`, in a terminal that loaded `.env` (step 4 of [Local setup](#local-setup)).
 
-1. Start PostgreSQL (step 3 of "Local setup").
-2. In `.env`, set `DATABASE_URL` with the values of `POSTGRES_USER`, `POSTGRES_PASSWORD`,
-   `POSTGRES_PORT` and `POSTGRES_DB`, for example
-   `postgresql+psycopg://USER:PASSWORD@localhost:PORT/DB`.
-3. Export the variables of `.env` in your terminal:
+- **Reset the demo data.** Run `pnpm demo:reset` in the root folder of the repository. It loads
+  `.env` itself. It deletes the simulated donations and sponsorships that you made (`is_demo` false)
+  and all donor accounts that are not demo data. It keeps the demo fixtures, also the demo
+  donations. The facilitator of a usability session runs it after each session
+  ([docs/usability/moderator-guide.md](docs/usability/moderator-guide.md), section 5).
+- **Remove all tables.** Run `uv run alembic downgrade base`. This deletes all the data.
+- **Add a migration** after a change to the models. Run
+  `uv run alembic revision --autogenerate -m "..."`, and read the new file before you commit it.
 
-   ```sh
-   set -a; . ./.env; set +a
-   ```
-
-4. Go to `services/api` and upgrade the database to the newest schema:
-
-   ```sh
-   cd services/api
-   uv run alembic upgrade head
-   ```
-
-5. Load the demo fixtures (the same demo shelters, animals, campaigns, progress updates and demo
-   donations as the web prototype). Each record has `is_demo` set. You can run the command
-   again: it adds no duplicate records.
-
-   ```sh
-   uv run python -m app.seed
-   ```
-
-6. To reset the demo data, delete the simulated donations and sponsorships that the prototype
-   added (`is_demo` false). The command keeps the demo fixtures, also the demo donations. The
-   facilitator of a usability session runs it after each session
-   (`docs/usability/moderator-guide.md`, section 5). Run it in the root folder of the
-   repository. It loads `.env` and runs `uv run python -m app.seed.reset` in
-   `services/api`:
-
-   ```sh
-   pnpm demo:reset
-   ```
-
-To remove all tables, roll back the schema with `uv run alembic downgrade base`. To add a
-migration after a change to the models, run `uv run alembic revision --autogenerate -m "..."` and
-read the new file before you commit it.
-
-The tables where each row belongs to one shelter are in `TENANT_SCOPED_TABLES`
-(`services/api/app/db/tenancy.py`). Each of them has a `shelter_id` that is not null.
+Each demo record has `is_demo` set. The tables where each row belongs to one shelter are in
+`TENANT_SCOPED_TABLES` (`services/api/app/db/tenancy.py`). Each of them has a `shelter_id` that is
+not null.
 
 The database tests make a new database on the server of `DATABASE_URL` and delete it after the
 test. Without `DATABASE_URL`, `uv run pytest` skips them on your computer. In CI they never skip.
 
-## Start the API with the demo data
+## Try the API
 
-1. Do steps 1 to 5 of "API database". The API reads the database from `DATABASE_URL`.
-2. In the same terminal (in `services/api`), start the API on http://localhost:8000:
+Start the API first (steps 1 to 6 of [Local setup](#local-setup)). The API documentation is at
+http://localhost:8000/docs, and the OpenAPI schema is at http://localhost:8000/openapi.json. The
+contract tests in `services/api/tests/api` check the responses against this schema.
 
-   ```sh
-   uv run uvicorn app.main:app --reload --port 8000
-   ```
+- **Check that the API runs.** The answer is `{"status":"ok"}`. This check does not read the
+  database.
 
-3. Get the published campaigns. The API never shows a draft campaign or a campaign in review.
+  ```sh
+  curl "http://localhost:8000/health"
+  ```
 
-   ```sh
-   curl "http://localhost:8000/campaigns"
-   curl "http://localhost:8000/campaigns?q=vaksin&locale=ms&species=cat"
-   curl "http://localhost:8000/campaigns/milo-vaccines"
-   ```
+- **Get the published campaigns.** The API never shows a draft campaign or a campaign in review.
 
-   The list accepts a search text `q`, the search language `locale` (`en` or `ms`) and the
-   filters `species`, `location` and `cause`. The search looks in the campaign name, the purpose,
-   the animal name and the shelter name, and ignores case and accents. An unknown campaign id, a
-   draft or a campaign in review gives the status 404.
+  ```sh
+  curl "http://localhost:8000/campaigns"
+  curl "http://localhost:8000/campaigns?q=vaksin&locale=ms&species=cat"
+  curl "http://localhost:8000/campaigns/milo-vaccines"
+  ```
 
-4. Record a simulated donation. No money moves, and the request has no card data and no donor
-   details. Send a new uuid in `Idempotency-Key` for each donation:
+  The list accepts a search text `q`, the search language `locale` (`en` or `ms`) and the
+  filters `species`, `location` and `cause`. The search looks in the campaign name, the purpose,
+  the animal name and the shelter name, and ignores case and accents. An unknown campaign id, a
+  draft, a rejected campaign or a campaign in review gives the status 404.
 
-   ```sh
-   curl -X POST "http://localhost:8000/donations" \
-     -H "Content-Type: application/json" -H "Idempotency-Key: $(uuidgen)" \
-     -d '{"campaign_id": "milo-vaccines", "amount": 25}'
-   ```
+- **Record a simulated donation.** No money moves, and the request has no card data and no donor
+  details. Send a new uuid in `Idempotency-Key` for each donation:
 
-   The answer is a receipt with `"simulated": true`. The same key again adds no record and gives
-   the same receipt. The same key with another campaign or amount gives 409. An amount below
-   RM 5 or above RM 10,000 gives 422. The raised amount of a campaign is the sum of its donation
-   records: the seed demo donations and the recorded simulated donations.
+  ```sh
+  curl -X POST "http://localhost:8000/donations" \
+    -H "Content-Type: application/json" -H "Idempotency-Key: $(uuidgen)" \
+    -d '{"campaign_id": "milo-vaccines", "amount": 25}'
+  ```
 
-5. Record a simulated sponsorship: one amount that splits in equal parts over the campaigns.
-   No money moves, and the request has no company name and no card data:
+  The answer is a receipt with `"simulated": true`. The same key again adds no record and gives
+  the same receipt. The same key with another campaign or amount gives 409. An amount below
+  RM 5 or above RM 10,000 gives 422. The raised amount of a campaign is the sum of its donation
+  records: the seed demo donations and the recorded simulated donations.
 
-   ```sh
-   curl -X POST "http://localhost:8000/sponsorships" \
-     -H "Content-Type: application/json" -H "Idempotency-Key: $(uuidgen)" \
-     -d '{"campaign_ids": ["milo-vaccines", "bella-leg-surgery"], "amount": 500}'
-   ```
+- **Record a simulated sponsorship:** one amount that splits in equal parts over the campaigns.
+  No money moves, and the request has no company name and no card data:
 
-   The answer has `"simulated": true`. The same key again adds no record. The same key with
-   other campaigns or another amount gives 409. An amount below RM 100 or above RM 50,000 gives
-   422, and an unknown campaign gives 404. A sponsorship does not change the raised amounts.
+  ```sh
+  curl -X POST "http://localhost:8000/sponsorships" \
+    -H "Content-Type: application/json" -H "Idempotency-Key: $(uuidgen)" \
+    -d '{"campaign_ids": ["milo-vaccines", "bella-leg-surgery"], "amount": 500}'
+  ```
 
-6. Make a login account for a shelter member or the moderator. The command asks for the
-   password and does not show it:
+  The answer has `"simulated": true`. The same key again adds no record. The same key with
+  other campaigns or another amount gives 409. An amount below RM 100 or above RM 50,000 gives
+  422, and an unknown campaign gives 404. A sponsorship does not change the raised amounts.
 
-   ```sh
-   uv run python -m app.auth member --shelter paws-haven-kl --email staff@example.org
-   ```
+- **Make a login account** for a shelter member or the moderator. Run the command in `services/api`,
+  in a terminal that loaded `.env`. It asks for the password and does not show it:
 
-   The roles, the endpoints that each role can use and the login are in
-   [docs/authz.md](docs/authz.md).
+  ```sh
+  uv run python -m app.auth member --shelter paws-haven-kl --email staff@example.org
+  ```
 
-The OpenAPI schema is at http://localhost:8000/openapi.json, and the API documentation is at
-http://localhost:8000/docs. The contract tests in `services/api/tests/api` check the responses
-against this schema.
+  The roles, the endpoints that each role can use and the login are in
+  [docs/authz.md](docs/authz.md).
 
 ## Container images
 
@@ -192,10 +274,10 @@ secret, no `.env` file and no Kaggle data: `.dockerignore` and `services/api/.do
 in only the files that the app needs. Each image reads its settings from environment variables
 at run time:
 
-| Image         | Dockerfile                  | Build context  | Variables                                 |
-| ------------- | --------------------------- | -------------- | ----------------------------------------- |
-| `pawkind-web` | `apps/web/Dockerfile`       | repo root      | `API_URL`, `PORT` (default 8080)          |
-| `pawkind-api` | `services/api/Dockerfile`   | `services/api` | `DATABASE_URL`, `PORT` (default 8080), model key (optional, docs/deploy.md step 11) |
+| Image         | Dockerfile                | Build context  | Necessary variables | Optional variables |
+| ------------- | ------------------------- | -------------- | ------------------- | ------------------ |
+| `pawkind-web` | `apps/web/Dockerfile`     | repo root      | `API_URL`           | `PORT` (default 8080), `WEB_SERVER_PROOF` ([docs/deploy.md](docs/deploy.md), step 13) |
+| `pawkind-api` | `services/api/Dockerfile` | `services/api` | `DATABASE_URL`      | `PORT` (default 8080), `WEB_URL`, `GEMINI_API_KEY` ([docs/deploy.md](docs/deploy.md), step 11), `EVENT_IP_SALT`, and the photo, model and rate limit settings of `.github/workflows/deploy.yml` |
 
 Build the two images from the repo root:
 
@@ -212,7 +294,9 @@ to the newest schema and loads the demo fixtures. A second run adds no duplicate
 each deploy, before the new API gets requests.
 
 Run the two images locally against the PostgreSQL of `docker-compose.yml`. The services `api`
-and `web` start only with the profile `images`. They use the `POSTGRES_*` values of `.env`.
+and `web` start only with the profile `images`. They use the `POSTGRES_*` values of `.env` (step 2 of
+[Local setup](#local-setup)). First stop the API and the web app of "Local setup", because the images
+use the same ports. To use other ports, set `API_IMAGE_PORT` and `WEB_IMAGE_PORT` in `.env`.
 
 1. Build the images, then migrate the database and load the demo fixtures:
 
@@ -228,22 +312,23 @@ and `web` start only with the profile `images`. They use the `POSTGRES_*` values
    ```
 
 3. Check the API with `curl http://localhost:8000/health`, and open the browse page at
-   http://localhost:3000/en. To use other ports, set `API_IMAGE_PORT` and `WEB_IMAGE_PORT`.
+   http://localhost:3000/en.
 4. Stop the containers with `docker compose --profile images down`.
 
 ## Checks
 
-The CI runs the same commands on each pull request.
-
-Run all checks for the web app, the API and the ML code with one command (from the repository root):
+Run all checks for the web app, the design system, the API, the workflows and the ML code with one
+command, from the repository root. Load `.env` first (step 4 of [Local setup](#local-setup)), because
+the database tests skip without `DATABASE_URL`:
 
 ```sh
 pnpm check
 ```
 
-The command stops at the first check that fails. You can also run each check alone.
+The command stops at the first check that fails. The CI runs the same checks on each pull request,
+and more (see [Continuous integration](#continuous-integration)). You can also run each check alone.
 
-Web app (from the repository root):
+Web app and design system (from the repository root):
 
 ```sh
 pnpm lint
@@ -261,7 +346,7 @@ uv run mypy
 uv run pytest
 ```
 
-Workflows (from `services/workflows`). See `services/workflows/README.md`:
+Workflows (from `services/workflows`). See [services/workflows/README.md](services/workflows/README.md):
 
 ```sh
 uv run ruff check
@@ -270,7 +355,7 @@ uv run mypy
 uv run pytest
 ```
 
-ML code (from `ml`). To run the notebook, see `ml/notebooks/README.md`:
+ML code (from `ml`). To run the notebooks, see [ml/notebooks/README.md](ml/notebooks/README.md):
 
 ```sh
 uv run ruff check
@@ -278,11 +363,13 @@ uv run ruff format --check
 uv run pytest
 ```
 
-End-to-end and accessibility tests (from the repository root). The first command installs
-Chromium one time. The tests build the web app and start it on port `E2E_PORT_BASE`, else 11000.
-They also start the API on the next port, after they upgrade the database and load the demo data,
-and the worker of `services/workflows` without a model key (each AI campaign draft is then the
-template draft, and no test calls the paid model). Thus PostgreSQL must run, and `DATABASE_URL` must be in the environment (see "API database"):
+End-to-end and accessibility tests (from the repository root). The CI does not run them. The first
+command installs Chromium one time. The tests build the web app and start it on port `E2E_PORT_BASE`,
+else 11000. They start the API on the next port, after they upgrade the database and load the demo
+data. They use more ports, up to `E2E_PORT_BASE` + 8, for the test servers of some specs. They also
+start the worker of `services/workflows` without a model key, thus no test calls the paid model.
+PostgreSQL must run, and the terminal must have the variables of `.env` (steps 3 and 4 of
+[Local setup](#local-setup)). The tests change the database of `DATABASE_URL`:
 
 ```sh
 pnpm --filter @pawkind/e2e exec playwright install chromium
@@ -292,38 +379,47 @@ pnpm e2e
 A simulated donation adds to the raised amount in the API database. Thus Playwright runs the tests
 in this sequence:
 
-1. The global setup deletes the donations and sponsorships of earlier e2e runs with the reset
-   command (`app.seed.reset`). The seed donations stay.
-2. `chromium` runs the specs that do not change the demo data. They read the seed amounts.
-3. `donations` runs the specs that add, delete or change the demo data, one test at a time: the
-   specs that make a donation (`specs/donate/` and `specs/b9/`), `specs/b52t/k2-seed.spec.ts`,
-   and the specs in `specs/b20t/db/`, `specs/b31t/db/`, `specs/b32/db/` and `specs/b61t/db/`. Put each new spec that
-   pushes Confirm on the review page in `specs/donate/`. Add each other new spec that changes the
-   demo data to this project in `playwright.config.ts`. Each spec in a `db/` folder resets the demo
-   data before it starts.
-4. The global teardown deletes the donations of the e2e run again.
+1. The global setup deletes the simulated donations and sponsorships, the donor accounts and the
+   uploaded photos of the database, and hides the campaigns of earlier e2e runs. The demo fixtures
+   stay.
+2. `chromium` runs all the specs that are not in `donations`. They read the seed amounts. Then
+   `public-reset` hides the campaigns that these specs sent or approved.
+3. `donations` runs the specs that change the amounts or other demo data, one test at a time: the
+   specs in `specs/donate/` and `specs/b9/`, `specs/b52t/k2-seed.spec.ts`, and each spec in a folder
+   `specs/<name>/db/`. Put each new spec that pushes Confirm on the review page in `specs/donate/`.
+   Put each other new spec that changes the demo data in `specs/<name>/db/`. This spec must remove
+   the rows that it adds.
+4. The global teardown does the same as the global setup.
 
-`donations` runs after `chromium`. To run only one file, add `--no-deps`, for example
+To run only one file, add `--no-deps`, for example
 `pnpm --filter @pawkind/e2e exec playwright test --no-deps specs/donate/journey`. With `--no-deps`,
 the two projects can run at the same time. The `donations` project still runs one test at a time,
 and the global setup and teardown still run only before and after all tests.
 
 ## Continuous integration
 
-`.github/workflows/ci.yml` runs on each pull request and on each push to `main`. It has five
+`.github/workflows/ci.yml` runs on each pull request and on each push to `main`. It has these
 jobs:
 
-- `web`: lint, type check, unit tests and build of `apps/web`.
+- `web`: lint, type check, unit tests and build of `apps/web`, the type check and unit tests of
+  `packages/design-system`, and the type check of `tests/e2e`.
 - `api`: lint, format check, type check, unit tests and database tests of `services/api`, with
   a PostgreSQL 16 service.
 - `workflows`: lint, format check, type check and database tests of `services/workflows`, with
   a PostgreSQL 16 service.
 - `ml`: lint, format check and unit tests of `ml`. The CI does not download the Kaggle data.
+- `audit`: `tests/ci/dependency-audit.sh` checks the locked packages for known faults. It fails only
+  on a critical finding.
+- `secrets`: `tests/ci/secret-scan.sh` looks for secrets in the git history and in the files.
+- `db-backup`: `tests/ci/db-backup-restore.sh` proves the backup, the restore and the rollback of the
+  database.
 - `model-file`: builds the two images and runs `tests/deploy/no-model-file.py`. It fails when a
   private model file (a `.weights.json` name, or the SHA-256 of a manifest in `ml/models`) is in
   the git history or in an image layer.
 
 A job fails when a step fails, for example a lint error or a failing test.
+[docs/security-review.md](docs/security-review.md) tells how to run and read `audit`, `secrets` and
+`db-backup`.
 
 ## Staging
 
@@ -352,5 +448,5 @@ Go to **Settings → Branches** (or **Settings → Rules → Rulesets**) and add
 
 ## Secrets
 
-Do not put secrets in the repository. `.env.example` lists each environment variable without a
-value. Keep real values in `.env` (ignored by git) or in GitHub secrets.
+Do not put secrets in the repository. `.env.example` lists the variables of the local setup, without
+values. [docs/deploy.md](docs/deploy.md) tells how staging gets its secrets. Keep real values in `.env` (ignored by git) or in GitHub secrets.

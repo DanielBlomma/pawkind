@@ -211,7 +211,7 @@ To check the key on staging after the deploy:
    the model failed.
 3. Open **AI and approval history** of the campaign. The AI model is `gemini-3.8-flash`.
 
-To check the key on your computer first, start PostgreSQL as in "API database" of the README.
+To check the key on your computer first, do steps 1 to 4 of "Local setup" in the README.
 Then run the live check in `services/workflows`. It makes two paid requests and never prints
 the key:
 
