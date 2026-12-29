@@ -253,5 +253,63 @@
       },
       "ordinary": { "Mei": "May" }
     }
+  },
+  "b202tGood": {
+    "about": {
+      "en": { "about": "The animals sleep." },
+      "ms": { "about": "Haiwan tidur." },
+      "ordinary": { "Haiwan": "animals" }
+    },
+    "card": {
+      "en": { "role": "Cat carer", "text": "Volunteers love animals." },
+      "ms": { "role": "Penjaga kucing", "text": "Sukarelawan suka haiwan." },
+      "ordinary": { "Sukarelawan": "Volunteers", "Volunteers": "Sukarelawan" }
+    }
+  },
+  "b202tListed": {
+    "about": {
+      "en": { "about": "The animals rest." },
+      "ms": { "about": "Haiwan berehat." },
+      "bad": { "en": { "about": "Haiwan sedang berehat." }, "ms": { "about": "The animals relax." } }
+    },
+    "card": {
+      "en": { "role": "Cat carer", "text": "Students love animals." },
+      "ms": { "role": "Penjaga kucing", "text": "Pelajar suka haiwan." },
+      "bad": {
+        "en": { "role": "Cat carer", "text": "Students sangat suka animals." },
+        "ms": { "role": "Penjaga kucing", "text": "Pelajar love the haiwan." }
+      },
+      "ordinary": { "Pelajar": "Students", "Students": "Pelajar" }
+    }
+  },
+  "b202tUnlisted": {
+    "about": {
+      "en": { "about": "Visitors love animals." },
+      "ms": { "about": "Pelawat suka haiwan." },
+      "bad": { "en": { "about": "Pelawat sayang haiwan." }, "ms": { "about": "Visitors adore animals." } },
+      "refused": true
+    },
+    "card": {
+      "en": { "role": "Cat carer", "text": "We have a cat." },
+      "ms": { "role": "Penjaga kucing", "text": "Kami ada seekor kucing." },
+      "bad": {
+        "en": { "role": "Cat carer", "text": "We have a kucing." },
+        "ms": { "role": "Penjaga kucing", "text": "Kami ada seekor cat." }
+      },
+      "refused": true
+    }
+  },
+  "b202tEdge": {
+    "newName": {
+      "en": { "about": "The animals wait." },
+      "ms": { "about": "Haiwan menunggu." },
+      "bad": { "en": { "about": "Bella waits." }, "ms": { "about": "Bella menunggu." } }
+    },
+    "notConfirmed": {
+      "en": { "about": "The animals eat." },
+      "ms": { "about": "Haiwan makan." },
+      "refused": true,
+      "ordinary": { "Haiwan": "animals" }
+    }
   }
 }
