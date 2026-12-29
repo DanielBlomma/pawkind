@@ -33,10 +33,10 @@ ORDINARY_USE = re.compile(
     r"may\s+(?:i|we|you|he|she|it|they|the|our|your|all|each|every)\b|march\s+(?:with|together)\b",
     re.IGNORECASE,
 )
-# "from June to march", "dari Jun hingga Mac": the two words are clearly dates.
+# "from June to march", "dari Jun hingga Mac", "June-march": the two words are clearly dates.
 RANGE = re.compile(
-    rf"\b(?:from|dari|daripada|mulai)\s+({DATE})\s*(?:\b(?:to|until|till|hingga|sehingga|sampai|ke)\b"
-    rf"|[-\u2010-\u2014])\s*({DATE})\b",
+    rf"\b(?:from|dari|daripada|mulai)\s+({DATE})\s+(?:to|until|till|hingga|sehingga|sampai|ke)\s+"
+    rf"({DATE})\b|\b({DATE})\s*[-\u2010-\u2014]\s*({DATE})\b",
     re.IGNORECASE,
 )
 # "in June", "bulan Jun", "June 3" and "3 Jun" are clearly dates.
@@ -74,7 +74,7 @@ class DateWord(NamedTuple):
 
 
 def range_starts(text: str) -> set[int]:
-    return {match.start(end) for match in RANGE.finditer(text) for end in (1, 2)}
+    return {match.start(end) for match in RANGE.finditer(text) for end in (1, 2, 3, 4)}
 
 
 def use_of(text: str, match: re.Match[str]) -> Use:
@@ -127,8 +127,12 @@ def source_dates(text: str, first: str | None) -> list[DateWord]:
 
 
 def is_wish(text: str, word: DateWord) -> bool:
-    """True when a name comes after the word: "May Milo find a home"."""
-    after = re.compile(rf"\s+({LETTERS.pattern})").match(text, word.start + len(word.word))
+    """True when a name comes after the word: "May Milo find a home". A quotation mark can be
+    before the name.
+    """
+    after = re.compile(rf"\s+['\"\u2018-\u201f\u00ab]*({LETTERS.pattern})").match(
+        text, word.start + len(word.word)
+    )
     return after is not None and after[1][0].isupper() and after[1].lower() not in DATES
 
 

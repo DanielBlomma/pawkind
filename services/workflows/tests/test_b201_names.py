@@ -147,6 +147,12 @@ USES = {
         "April memberi makan kucing kami pada bulan Jun.",
         [("April", "April", True), ("Jun", "June", False)],
     ),
+    "a month before a dash to a person": (
+        "en",
+        "We feed the cats April\u2013June.",
+        "April memberi makan kucing kami pada bulan Jun.",
+        [("April", "April", True), ("Jun", "June", False)],
+    ),
     "a person to a month": (
         "en",
         "April feeds our cats.",

@@ -233,6 +233,12 @@ SAVED = {
         "May Émilie find a home in June.",
         [("May", "Semoga"), ("June", "Jun")],
     ),
+    "a wish for a name in quotation marks": (
+        "ms",
+        "Semoga \u201cMilo\u201d akan mendapat rumah pada bulan Jun.",
+        "May \u201cMilo\u201d find a home in June.",
+        [("May", "Semoga"), ("June", "Jun")],
+    ),
     "march as a verb after a month": (
         "ms",
         "Kami tunggu hingga Jun untuk berarak.",
@@ -487,6 +493,11 @@ OTHER = {
         "ms",
         "Kami buka mulai Jun.",
         "We are open from June to march.",
+    ),
+    "a new month march after a dash": (
+        "ms",
+        "Kami buka mulai Jun.",
+        "We are open June\u2013march.",
     ),
     "a new month after the month": ("ms", "Kami buka dari Jun.", "We are open from June to may."),
     "a new month alone": ("ms", "Kami buka untuk anda.", "We are open to you from may."),
