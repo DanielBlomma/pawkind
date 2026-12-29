@@ -68,10 +68,12 @@ DATE_USE = re.compile(
 )
 # "June 3" and "3 Jun".
 DAY_NUMBER = re.compile(rf"\b({DATE})(?=\s*\d)|(?<=\d)\s*({DATE})\b", re.IGNORECASE)
-# "April as our first month", "Jun sebagai bulan pertama": the text says that the word is a date.
+# "April as our first month", "called June our first month", "Jun sebagai bulan pertama": the text
+# says that the word is a date. But "April is here most days" does not.
+MONTH_OR_DAY = r"\s+(?:a|the|our|your|my|their|its)\s+(?:\w+\s+){0,2}(?:month|day)\b"
 CALLED_DATE = re.compile(
-    rf"\b({DATE})\s+(?:as|is|was|sebagai|ialah|adalah)(?:\s+\w+){{0,3}}?"
-    r"\s+(?:months?|days?|bulan|hari)\b",
+    rf"\b({DATE})\s+(?:as|is|was){MONTH_OR_DAY}|\b(?:call|called)\s+({DATE}){MONTH_OR_DAY}"
+    rf"|\b({DATE})\s+(?:sebagai|ialah|adalah)\s+(?:bulan|hari)\b",
     re.IGNORECASE,
 )
 # "We thank June", "bantu June", "named June": the word is clearly a name.
@@ -116,11 +118,11 @@ def starts(pattern: re.Pattern[str], text: str) -> set[int]:
 
 def use_of(text: str, match: re.Match[str]) -> Use:
     start = match.start()
-    if start in starts(DAY_NUMBER, text) | starts(RANGE, text):
+    if start in starts(DAY_NUMBER, text) | starts(RANGE, text) | starts(CALLED_DATE, text):
         return "date"
     if NAME_USE.search(text, 0, start) and not match[0].islower():
         return "name"
-    if start in starts(DATE_USE, text) | starts(CALLED_DATE, text):
+    if start in starts(DATE_USE, text):
         return "date"
     return "weak name" if WEAK_NAME_USE.search(text, 0, start) else "unclear"
 

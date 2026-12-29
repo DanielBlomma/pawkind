@@ -254,6 +254,7 @@ KEPT = {
     "April at the start": ("April is a calm cat.", "April ialah kucing yang tenang."),
     "April one time for two": ("April loves the bed of April.", "April suka katil itu."),
     "after helping": ("Thanks for helping June.", "Terima kasih kerana membantu June."),
+    "with days": ("April is here most days.", "April berada di sini hampir setiap hari."),
     "after named": ("We feed a cat named April.", "Kami memberi makan kucing bernama April."),
     "after feed": ("We feed June each day.", "Kami memberi makan June setiap hari."),
     "April inside": ("We love April.", "Kami sayang April."),

@@ -270,6 +270,18 @@ SAVED = {
         "Mei membawa kucing ke rumah kami.",
         [("Mei", "May")],
     ),
+    "a month after called": (
+        "en",
+        "We called June our first month.",
+        "Kami anggap Jun sebagai bulan pertama kami.",
+        [("Jun", "June")],
+    ),
+    "a month after called, to en": (
+        "ms",
+        "Kami anggap Jun sebagai bulan pertama kami.",
+        "We called June our first month.",
+        [("June", "Jun")],
+    ),
     "a month after helping": (
         "en",
         "We are helping June flood victims.",
