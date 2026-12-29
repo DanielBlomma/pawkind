@@ -194,12 +194,39 @@ def test_k3_a_changed_name_after_a_date_word_is_refused(
     assert donor_reads(engine, shelter, "en", source, wrong, answers)[0] is None
 
 
-# Before B-201, the check saved these texts: they have no date, and the name stays the same.
-@pytest.mark.parametrize("name", ["Mei Ling", "Jun Ling"])
-def test_edge_a_name_that_stays_the_same_after_every_day_is_saved(
-    engine: Engine, shelter: uuid.UUID, name: str
+# The name stays the same after such a word. (the source in en, the correct translation, the correct
+# answers of the model). The model knows the name, and says so when the worker asks.
+KEPT: dict[str, tuple[str, str, Answers]] = {
+    "every day Mei Ling, no date": (
+        "Every day Mei Ling helps us.",
+        "Setiap hari Mei Ling membantu kami.",
+        {"Mei": ("Mei", True)},
+    ),
+    "every day Jun Ling, no date": (
+        "Every day Jun Ling helps us.",
+        "Setiap hari Jun Ling membantu kami.",
+        {"Jun": ("Jun", True)},
+    ),
+    "every day Mei Ling in June": (
+        "Every day Mei Ling helps us in June.",
+        "Setiap hari Mei Ling membantu kami pada bulan Jun.",
+        {"Mei": ("Mei", True), "Jun": ("June", False)},
+    ),
+    "every day Jun Ling in May": (
+        "Every day Jun Ling helps us in May.",
+        "Setiap hari Jun Ling membantu kami pada bulan Mei.",
+        {"Jun": ("Jun", True), "Mei": ("May", False)},
+    ),
+    "rely on Mei in June": (
+        "We rely on Mei in June.",
+        "Kami bergantung pada Mei pada bulan Jun.",
+        {"Mei": ("Mei", True), "Jun": ("June", False)},
+    ),
+}
+
+
+@pytest.mark.parametrize(("source", "right", "answers"), KEPT.values(), ids=KEPT.keys())
+def test_edge_a_name_that_stays_the_same_after_a_date_word_is_saved(
+    engine: Engine, shelter: uuid.UUID, source: str, right: str, answers: Answers
 ) -> None:
-    source, reply = f"Every day {name} helps us.", f"Setiap hari {name} membantu kami."
-    word = name.split()[0]
-    answers: Answers = {word: (word, True)}
-    assert donor_reads(engine, shelter, "en", source, reply, answers) == (reply, 2)
+    assert donor_reads(engine, shelter, "en", source, right, answers) == (right, 2)

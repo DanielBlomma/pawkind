@@ -184,6 +184,12 @@ NEW_MONTH: dict[str, tuple[str, str, str, Answers]] = {
         "We are closed this may, in June.",
         {"June": ("Jun", False)},
     ),
+    "this march": (
+        "Kami tutup pada bulan Jun.",
+        "We are closed in June.",
+        "We are closed this march, in June.",
+        {"June": ("Jun", False)},
+    ),
     "May as the first word": (
         "Lawatan ada pada bulan Jun.",
         "Visits are in June.",
