@@ -11,9 +11,15 @@ set -eu
 web=${1:?Give the web URL}
 api=${2:?Give the API URL}
 
+# The body of the last answer. In a file, the body of a new try replaces the body of a failed transfer.
+body=$(mktemp)
+trap 'rm -f "$body"' EXIT
+trap 'exit 1' HUP INT TERM
+
 # A new Cloud Run instance can need some seconds to start, so curl tries again.
 get() {
-  curl --silent --show-error --fail --retry 5 --retry-all-errors --retry-delay 5 --max-time 30 "$@"
+  : > "$body"
+  curl --silent --show-error --fail --output "$body" --retry 5 --retry-all-errors --retry-delay 5 --max-time 30 "$@"
 }
 
 # check_file PATH: the file of the web app gives 200, a body and the content type of its extension.
@@ -35,17 +41,19 @@ check_file() {
   fi
 }
 
-# check_page PATH PART...: the page itself gives 200 (no redirect) and contains each part.
+# check_page PATH PART...: the page itself gives 200 (no redirect), is HTML and contains each part.
 # Each part has a quote or a ">" of the HTML. The scripts of the page also have the texts, but not in this form.
 check_page() {
   url=$web$1
   shift
-  # The status is the last line, after the page.
-  answer=$(get --write-out '\n%{http_code}' "$url") || true
-  code=$(printf '%s\n' "$answer" | tail -n 1)
+  answer=$(get --write-out '%{http_code} %{content_type}' "$url") ||
+    fail "GET $url did not give a complete page with 200 (the last status is ${answer%% *})"
+  code=${answer%% *}
   [ "$code" = 200 ] || fail "GET $url gave $code (expected 200)"
+  type=$(printf '%s' "${answer#* }" | cut -d ';' -f 1 | tr -d ' ' | tr '[:upper:]' '[:lower:]')
+  [ "$type" = text/html ] || fail "GET $url gave the content type '$type' (expected text/html)"
   for part in "$@"; do
-    printf '%s' "$answer" | grep -q -F "$part" || fail "the page $url does not contain $part"
+    grep -q -F "$part" "$body" || fail "the page $url does not contain $part"
   done
   echo "OK: the page $url"
 }
@@ -55,17 +63,18 @@ fail() {
   exit 1
 }
 
-health=$(get --location "$api/health") || fail "GET $api/health did not answer with 200"
+get --location "$api/health" || fail "GET $api/health did not answer with 200"
+health=$(cat "$body")
 [ "$health" = '{"status":"ok"}' ] || fail "GET $api/health gave $health"
 echo "OK: GET $api/health"
 
-page=$(get --location "$web/en") || fail "GET $web/en did not answer with 200"
+get --location "$web/en" || fail "GET $web/en did not answer with 200"
 for text in 'href="/en/campaigns/' 'class="demo-label">Demo<' 'All payments are simulated'; do
-  printf '%s' "$page" | grep -q -F "$text" || fail "the browse page $web/en does not contain $text"
+  grep -q -F "$text" "$body" || fail "the browse page $web/en does not contain $text"
 done
 echo "OK: the browse page $web/en shows campaigns, the Demo label and the simulation notice"
 
-files=$(printf '%s' "$page" | grep -o -E '(src|href)="/[^"?]*\.(css|js|svg|png|jpe?g|webp|avif)"' |
+files=$(grep -o -E '(src|href)="/[^"?]*\.(css|js|svg|png|jpe?g|webp|avif)"' "$body" |
   sed -E 's/^(src|href)="//; s/"$//' | sort -u)
 for kind in '\.css$' '\.js$' '\.(svg|png|jpe?g|webp|avif)$'; do
   printf '%s\n' "$files" | grep -q -E "$kind" || fail "the browse page $web/en links no file that matches $kind"
@@ -76,7 +85,7 @@ done
 echo "OK: the $(printf '%s\n' "$files" | wc -l | tr -d ' ') CSS, JavaScript and image files of the browse page"
 
 # A campaign card, not the link of Milo's story: that link is fixed and is there also when the API fails.
-campaign=$(printf '%s' "$page" | grep -o -E 'class="browse-link"[^>]* href="/en/campaigns/[^"]+"' | head -n 1 |
+campaign=$(grep -o -E 'class="browse-link"[^>]* href="/en/campaigns/[^"]+"' "$body" | head -n 1 |
   sed -E 's/.* href="//; s/"$//')
 [ -n "$campaign" ] || fail "the browse page $web/en has no campaign card with a link"
 

@@ -43,7 +43,8 @@ def fetch(url):
         return answer.status, answer.headers.get("Content-Type", ""), answer.read()
 
 
-# Each fault gives the answer for the path of the broken page.
+# Each fault gives the answer for the path of the broken page: the status, the content type and the body. A fourth
+# value cuts the answer short: the connection closes before the end.
 def server_error(_):
     return 500, HTML, b"Internal Server Error"
 
@@ -64,20 +65,37 @@ def load_error(path):
     return fetch(WEB_WITHOUT_API + path)
 
 
-STARTED = set()
+def works(path):
+    return fetch(WEB + path)
 
 
-def slow_start(path):
-    """503 for the first request of a page, as a new Cloud Run instance can give. Then the page works."""
-    if path in STARTED:
-        return fetch(WEB + path)
-    STARTED.add(path)
+def cut_short(path):
+    return *works(path), "cut"
+
+
+def plain_text(path):
+    return 200, "text/plain; charset=utf-8", works(path)[2]
+
+
+def unavailable(_):
     return 503, HTML, b"Service Unavailable"
+
+
+def first(one, then):
+    """The fault "one" for the first request of a page, and "then" for each request after it."""
+    asked = set()
+
+    def one_then(path):
+        fault = then if path in asked else one
+        asked.add(path)
+        return fault(path)
+
+    return one_then
 
 
 def without(part):
     def page_without_part(path):
-        status, kind, body = fetch(WEB + path)
+        status, kind, body = works(path)
         return status, kind, re.sub(part, "", body.decode()).encode()
 
     return page_without_part
@@ -86,7 +104,10 @@ def without(part):
 def cases_of(page, parts):
     """The cases of one page: the name, the page, the fault and the pattern of the message after the address."""
     missing = f" does not contain {parts[0]}"
-    yield f"{page}: status 500", page, server_error, " gave 500 "
+    yield f"{page}: status 500", page, server_error, r" did not give a complete page with 200 \(the last status is 500\)"
+    yield f"{page}: cut short", page, cut_short, " did not give a complete page "
+    yield f"{page}: cut short, then the error page", page, first(cut_short, error_page), missing
+    yield f"{page}: plain text", page, plain_text, " gave the content type 'text/plain' "
     yield f"{page}: a redirect to the page that works", page, redirect, " gave 302 "
     yield f"{page}: empty, with 200", page, empty_page, missing
     yield f"{page}: the error page, with 200", page, error_page, missing
@@ -97,7 +118,17 @@ def cases_of(page, parts):
 
 
 # The script must pass a case without a pattern of the message.
-CASES = [("no broken page", None, None, None), ("each page gives 503 one time, then works", "|".join(PAGES), slow_start, None)]
+CASES = [
+    ("no broken page", None, None, None),
+    ("each page gives 503 one time, then works", "|".join(PAGES), first(unavailable, works), None),
+    ("each page is cut short one time, then works", "|".join(PAGES), first(cut_short, works), None),
+    (
+        "/en: cut short, then no campaign card",
+        "/en",
+        first(cut_short, without('class="browse-link"')),
+        " has no campaign card with a link",
+    ),
+]
 for a_page, its_parts in PAGES.items():
     CASES += cases_of(a_page, its_parts)
 
@@ -107,10 +138,10 @@ class Proxy(BaseHTTPRequestHandler):
         number, path = re.fullmatch(r"/(\d+)(/.*)", self.path).groups()
         _, page, fault, _ = CASES[int(number)]
         broken = page and re.fullmatch(page, path)
-        status, kind, body = fault(path) if broken else fetch(WEB + path)
+        status, kind, body, *cut = fault(path) if broken else works(path)
         self.send_response(status)
         self.send_header("Content-Type", kind)
-        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Content-Length", str(len(body) + len(cut)))
         if status == 302:
             self.send_header("Location", WEB + path)
         self.end_headers()
@@ -135,7 +166,7 @@ def run(number):
 
 server = ThreadingHTTPServer(("127.0.0.1", int(PORT)), Proxy)
 threading.Thread(target=server.serve_forever, daemon=True).start()
-# A case with status 500 takes 25 s, because the script tries again. Thus the cases run at the same time.
+# A case with status 500 or a page that is cut short takes 25 s, because the script tries again. Thus the cases run at the same time.
 with ThreadPoolExecutor(8) as pool:
     results = list(pool.map(run, range(len(CASES))))
 print(f"{sum(results)} of {len(results)} page cases are correct")
