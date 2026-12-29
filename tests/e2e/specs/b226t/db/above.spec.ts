@@ -25,7 +25,7 @@ for (const locale of locales) {
     for (const size of [7 * MB, 30 * MB]) {
       expect((await selectPhoto(page, locale, grow(cat, size))).status()).toBe(413);
       await expect(status).toHaveText(fileText[locale]);
-      await shoot(page, `k2-form-${locale}`, status);
+      await shoot(page, `k3-above-${locale}`, status);
       expect((await selectPhoto(page, locale, cat)).status()).toBe(200);
       await expect(status).toHaveText(savedText[locale]);
     }
