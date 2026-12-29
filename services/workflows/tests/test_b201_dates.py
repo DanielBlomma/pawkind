@@ -221,6 +221,24 @@ SAVED = {
         "May Milo find a home in June.",
         [("May", "Semoga"), ("June", "Jun")],
     ),
+    "a wish after a list mark": (
+        "ms",
+        "1) Semoga Milo akan mendapat rumah pada bulan Jun.",
+        "1) May Milo find a home in June.",
+        [("May", "Semoga"), ("June", "Jun")],
+    ),
+    "a wish for a name with an accent": (
+        "ms",
+        "Semoga Émilie akan mendapat rumah pada bulan Jun.",
+        "May Émilie find a home in June.",
+        [("May", "Semoga"), ("June", "Jun")],
+    ),
+    "march as a verb after a month": (
+        "ms",
+        "Kami tunggu hingga Jun untuk berarak.",
+        "We wait until June to march.",
+        [("June", "Jun")],
+    ),
     "a name and the same month to en": (
         "ms",
         "Kami berterima kasih kepada Jun atas rancangan itu, dengan Jun sebagai bulan pertama.",
@@ -464,6 +482,11 @@ OTHER = {
         "ms",
         "Kami buka hingga Jun.",
         "We are open march to June.",
+    ),
+    "a new month march after the month": (
+        "ms",
+        "Kami buka mulai Jun.",
+        "We are open from June to march.",
     ),
     "a new month after the month": ("ms", "Kami buka dari Jun.", "We are open from June to may."),
     "a new month alone": ("ms", "Kami buka untuk anda.", "We are open to you from may."),

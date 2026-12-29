@@ -141,6 +141,12 @@ USES = {
         "April memberi makan kucing kami.",
         [("April", "April", True)],
     ),
+    "a month of a range to a person": (
+        "en",
+        "We feed the cats from April to June.",
+        "April memberi makan kucing kami pada bulan Jun.",
+        [("April", "April", True), ("Jun", "June", False)],
+    ),
     "a person to a month": (
         "en",
         "April feeds our cats.",

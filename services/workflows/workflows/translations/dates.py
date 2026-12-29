@@ -15,6 +15,7 @@ from typing import Literal, NamedTuple
 from workflows.translations.lists import DAYS, LETTERS, MONTHS
 
 DATES = DAYS | MONTHS
+DATE = "|".join(DATES)
 ORDINARY = frozenset({"may", "march"})
 # A clear month, also in lower case: "open in may.", "from march to June", "May is a month". But
 # "the cats that come in may need help" is no month.
@@ -24,7 +25,7 @@ MONTH_USE = re.compile(
     r"(?P<after>may|march)(?=\s*(?:$|[^\w\s])"
     r"|\s+(?:\d|(?:i|we|you|he|she|it|they|the|our|to|until|till|onwards?)\b))"
     r"|\b(?P<before>may|march)(?=\s+(?:\d|(?:is|was|has|will)\b)"
-    rf"|\s*(?:to\b|until\b|till\b|[-\u2010-\u2014])\s*(?:{'|'.join(DATES)})\b)",
+    rf"|\s*(?:to\b|until\b|till\b|[-\u2010-\u2014])\s*(?:{DATE})\b)",
     re.IGNORECASE,
 )
 # "May we help?", "March with us": the first word is clearly no month.
@@ -32,8 +33,12 @@ ORDINARY_USE = re.compile(
     r"may\s+(?:i|we|you|he|she|it|they|the|our|your|all|each|every)\b|march\s+(?:with|together)\b",
     re.IGNORECASE,
 )
-# "May Milo find a home": a wish for a name.
-WISH = re.compile(r"\W*(?:May|March)\s+(?!(?i:" + "|".join(DATES) + r")\b)[A-Z]")
+# "from June to march", "dari Jun hingga Mac": the two words are clearly dates.
+RANGE = re.compile(
+    rf"\b(?:from|dari|daripada|mulai)\s+({DATE})\s*(?:\b(?:to|until|till|hingga|sehingga|sampai|ke)\b"
+    rf"|[-\u2010-\u2014])\s*({DATE})\b",
+    re.IGNORECASE,
+)
 # "in June", "bulan Jun", "June 3" and "3 Jun" are clearly dates.
 DATE_USE = re.compile(
     r"\b(?:in|on|since|until|every|each|bulan|hari|pada|sejak|hingga|setiap)\s+$|\d\s*$",
@@ -68,11 +73,15 @@ class DateWord(NamedTuple):
         return self.date == other.date
 
 
+def range_starts(text: str) -> set[int]:
+    return {match.start(end) for match in RANGE.finditer(text) for end in (1, 2)}
+
+
 def use_of(text: str, match: re.Match[str]) -> Use:
     def after(pattern: re.Pattern[str]) -> bool:
         return pattern.search(text, 0, match.start()) is not None
 
-    if DAY_NUMBER.match(text, match.end()):
+    if DAY_NUMBER.match(text, match.end()) or match.start() in range_starts(text):
         return "date"
     if after(NAME_USE) and not match[0].islower():
         return "name"
@@ -101,6 +110,7 @@ def is_unclear(text: str, first: str | None, word: DateWord) -> bool:
     if word.word.lower() not in ORDINARY:
         return False
     months = {max(m.start("after"), m.start("before")) for m in MONTH_USE.finditer(text)}
+    months |= range_starts(text)
     at_start = first is not None and word.start == text.index(first)
     return (word.word.islower() or at_start) and word.start not in months
 
@@ -114,6 +124,12 @@ def source_dates(text: str, first: str | None) -> list[DateWord]:
         for word in date_words(text)
         if not is_ordinary(text, first, word) and word.word not in ORDINARY
     ]
+
+
+def is_wish(text: str, word: DateWord) -> bool:
+    """True when a name comes after the word: "May Milo find a home"."""
+    after = re.compile(rf"\s+({LETTERS.pattern})").match(text, word.start + len(word.word))
+    return after is not None and after[1][0].isupper() and after[1].lower() not in DATES
 
 
 def by_kind(words: list[DateWord]) -> tuple[list[DateWord], list[DateWord]]:
@@ -153,10 +169,9 @@ def date_pair(
     found = [word for word in date_words(text) if not is_ordinary(text, first, word)]
     known, found = without_same_names(known, found)
     clear = [word for word in found if not is_unclear(text, first, word)]
-    unclear_first = any(not word.word.islower() for word in found if word not in clear)
-    if dates(clear) != dates(known) or (known and unclear_first and not WISH.match(text)):
-        return known, found
-    return known, clear
+    first_words = [word for word in found if word not in clear and not word.word.islower()]
+    ordinary = not known or all(is_wish(text, word) for word in first_words)
+    return known, clear if ordinary and dates(clear) == dates(known) else found
 
 
 def changed(known: list[DateWord], found: list[DateWord]) -> list[DateWord]:
