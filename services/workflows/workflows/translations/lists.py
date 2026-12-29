@@ -63,6 +63,39 @@ NUMBER_PHRASE = frozenset(
     seribu sejuta lusin setengah separuh
     """.split()
 )
+# The days and the months in en and ms, in lower case, each with one id for the two languages. The
+# plural of an English day ("on Sundays") is the same day.
+DAYS = {
+    word: en
+    for en, ms in (
+        ("monday", "isnin"),
+        ("tuesday", "selasa"),
+        ("wednesday", "rabu"),
+        ("thursday", "khamis"),
+        ("friday", "jumaat"),
+        ("saturday", "sabtu"),
+        ("sunday", "ahad"),
+    )
+    for word in (en, f"{en}s", ms)
+}
+MONTHS = {
+    word: en
+    for en, ms in (
+        ("january", "januari"),
+        ("february", "februari"),
+        ("march", "mac"),
+        ("april", "april"),
+        ("may", "mei"),
+        ("june", "jun"),
+        ("july", "julai"),
+        ("august", "ogos"),
+        ("september", "september"),
+        ("october", "oktober"),
+        ("november", "november"),
+        ("december", "disember"),
+    )
+    for word in (en, ms)
+}
 # Common words that can start a sentence or a title in en and ms. They are no name and no place.
 COMMON = frozenset(
     """

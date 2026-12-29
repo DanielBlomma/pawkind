@@ -14,6 +14,12 @@ claim of the translation must agree with the claim of the source at the same pos
   Thus a new name inside a sentence is refused. The first word of a sentence always has a capital
   letter, so the rules cannot know if it is a name. The meaning check must confirm that it is an
   ordinary word (first_words.py), or the translation is refused.
+- Days and months: they have a capital letter in the two languages, for example "Sunday" and
+  "Ahad". Each day and month of the claim is in the source claim, and they have the same sequence
+  (dates.py). An other day or month is refused, also as the first word of a sentence. "Mei" and
+  "May" are names too, so the meaning check must confirm that a new day or month is no name. "May"
+  and "March" can be ordinary words ("May we help?"): then the rule for days and months does not
+  apply to them.
 - Medical facts: the claim has the same medical groups, each with or without a negation before
   it, so that "needs surgery without an injection" cannot become "needs an injection without
   surgery".
@@ -26,7 +32,7 @@ translation. Without a dictionary, the rules cannot separate this from an added 
 dan anjing").
 The rules find only the words of their lists. Thus a second model call then checks the meaning of
 each claim (supported), and the workflow saves the translation only when that check confirms each
-claim, and each first word that the rules do not know.
+claim, each new day and month, and each first word that the rules do not know.
 """
 
 import json
@@ -37,13 +43,16 @@ from app.campaigns.schemas import Locale
 from app.shelter_campaigns.schemas import Parts
 from pydantic import ValidationError
 
+from workflows.translations.dates import DATES, dates_agree
 from workflows.translations.first_words import (
     Claim,
     FirstWord,
+    claim_dates,
     claims,
     confirmed,
     new_names,
     unsure_word,
+    without_first,
 )
 from workflows.translations.lists import (
     DIGITS,
@@ -79,16 +88,17 @@ def places(text: str) -> set[str]:
 
 def agrees(source: Claim, claim: Claim) -> bool:
     """True when the translated claim has no fact that the source claim does not have. The first
-    word that only the meaning check can confirm does not count here.
+    word that only the meaning check can confirm does not count as a name here.
     """
     text = claim.text
     word = unsure_word(source, claim)
-    known = text if word is None else text.replace(word, " ", 1)
+    names = new_names(source.text, without_first(text, word))
     return not (
         NUMBER_PHRASE.intersection(w.lower() for w in LETTERS.findall(text))
         or numbers(text) - numbers(source.text)
         or places(text) - places(source.text)
-        or new_names(source.text, known)
+        or any(name.lower() not in DATES for name in names)
+        or not dates_agree(*claim_dates(source, claim))
         or medical(text) != medical(source.text)
         or len(NEGATION.findall(text)) != len(NEGATION.findall(source.text))
     )
@@ -148,7 +158,7 @@ def checked(source: Parts, reply: str, target: Locale) -> Parts | None:
 
 def supported(reply: str, words: list[FirstWord]) -> bool:
     """True only when the meaning check of the model is exactly {"all_supported": true}. With first
-    words to confirm, the reply also has "first_words", and each of them is an ordinary word.
+    words to confirm, the reply also has "first_words", and none of them is a name.
     """
     try:
         verdict = json.loads(reply, object_pairs_hook=unique)
