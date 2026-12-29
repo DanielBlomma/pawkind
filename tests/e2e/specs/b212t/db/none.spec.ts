@@ -1,3 +1,5 @@
+import { expect } from "@playwright/test";
+
 import { logInDonor } from "../../donate/b119/account";
 import { expectNames, expectOnlyLangs, views, type Row } from "../lists";
 import { donateTo, expectFits, picture } from "../steps";
@@ -8,6 +10,7 @@ for (const { locale, width } of views) {
   test(`/${locale} at ${width}: a demo name and a translated name have no lang in the two lists`, async ({ page, made, donor }) => {
     const campaigns = [made.milo, made.englishTranslated, made.malayTranslated];
     const rows = campaigns.map(({ name }): Row => [name[locale], null]);
+    if (locale === "en") expect(rows[2]).toEqual(["Help Manja with eye surgery", null]);
     await page.setViewportSize({ width, height: 900 });
     await logInDonor(page, donor, locale);
     await donateTo(page, locale, campaigns);

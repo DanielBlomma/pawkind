@@ -19,7 +19,7 @@ export async function addMalay(member: Session, moderator: Session, shelter: str
 }
 
 /** The Malay campaign gets an English translation, as the worker saves it. */
-export async function toEnglish(session: Session, { id, name }: Campaign) {
-  setTranslation(id, "en", { name: `English title of ${name.ms}`, purpose: "Eye surgery.", story: "A cat." });
+export async function toEnglish(session: Session, { id }: Campaign) {
+  setTranslation(id, "en", { name: "Help Manja with eye surgery", purpose: "Eye surgery.", story: "A cat." });
   return read(session, id, "ms", true);
 }
