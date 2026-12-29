@@ -406,6 +406,9 @@ def failed_deploys():
     for command in DEPLOY_COMMANDS:
         yield case(f"B-136: a failure of: {command}: the job fails and makes no tag", False,
                    **no_release(stopped_at(command), fail=command))
+    update = "gcloud run services update pawkind-api"
+    yield case(f"B-136: the first deploy, a failure of: {update}: the job fails and makes no tag", False,
+               **no_release(stopped_at(update), fail=update, first="1"))
     yield case("B-136: one main page fails in the smoke check: the job fails and makes no tag", False,
                **no_release(stopped_at("gcloud run services describe pawkind-web"), bad_page="/en/sponsors",
                             messages=(f"Smoke check failed: GET {WEB}/en/sponsors did not give a complete page",)))

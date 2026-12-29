@@ -8,6 +8,7 @@ also plays the time line of the alarm: one failed request, one region that fails
 
 import copy
 import json
+import operator
 import os
 import re
 import subprocess
@@ -194,6 +195,13 @@ def seconds(field):
     return int(re.search(rf"{field}: (\d+)", real)[1])
 
 
+# Each alarm counts the regions with a failure and compares the number with the threshold. The time line uses this rule.
+RULE = {"crossSeriesReducer": "REDUCE_COUNT_FALSE", "comparison": "COMPARISON_GT", "thresholdValue": "1"}
+for title, rule_text in ("health", real), ("browse", policy(first, "browse")), ("drill", text):
+    found = {key: re.findall(rf"\b{key}: (\S+)", rule_text) for key in RULE}
+    check(f"the {title} alarm starts when more than 1 region fails", found == {k: [v] for k, v in RULE.items()}, found)
+    check(f"the {title} alarm has the rule of the time line", condition.search(rule_text)[0] == condition.search(real)[0])
+COMPARE = {"COMPARISON_GT": operator.gt, "COMPARISON_LT": operator.lt}[re.search(r"comparison: (\w+)", real)[1]]
 PERIOD, WINDOW = int(checks["/health"][1]["period"]) * 60, seconds("alignmentPeriod")
 
 
@@ -207,7 +215,7 @@ def alarm(starts, bad, end=9999, late=0):
         results = [[t + late * (n % 2) for n, t in enumerate(range(s - PERIOD, now + 1, PERIOD)) if t < end] for s in starts]
         newest = [max((t for t in row if now - WINDOW < t <= now), default=None) for row in results]
         failed = sum(t is not None and bad(r, t) for r, t in enumerate(newest))
-        since = (now if since is None else since) if failed > seconds("thresholdValue") else None
+        since = (now if since is None else since) if COMPARE(failed, seconds("thresholdValue")) else None
         if since is not None and now - since >= seconds("duration"):
             return now
     return None

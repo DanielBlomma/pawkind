@@ -46,9 +46,10 @@ with tempfile.TemporaryDirectory() as folder:
     (work / "log").touch()
     (work / "gcloud").write_text(f'#!/bin/sh\nexec "{sys.executable}" -I "{ROOT}/tests/deploy/monitoring-gcloud.py" "$@"\n')
     (work / "gcloud").chmod(0o755)
-    after = "".join(f"{step}\n[ $? = 0 ] || exit 1\ncp {work}/state {work}/state{n}\necho '=== {n}'\n" for n, step in enumerate(steps))
+    # The session stops at the first command that fails.
+    session = "set -e\n" + "".join(f"{step}\ncp {work}/state {work}/state{n}\necho '=== {n}'\n" for n, step in enumerate(steps))
     env = {"PATH": f"{work}:{os.environ['PATH']}", "FAKE_STATE": f"{work}/state", "FAKE_LOG": f"{work}/log"}
-    done = subprocess.run(["bash", "-c", after], cwd=ROOT, env=env, capture_output=True, text=True)
+    done = subprocess.run(["bash", "-c", session], cwd=ROOT, env=env, capture_output=True, text=True)
     print(done.stdout + done.stderr)
     if done.returncode != 0:
         sys.exit("FAIL a command of step 14 failed")

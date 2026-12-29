@@ -5,7 +5,7 @@
 # B25_ENV gives the ports (WEB_IMAGE_PORT, API_IMAGE_PORT). The test also uses WEB_IMAGE_PORT + 3 to + 7.
 # B25_OVERRIDE is an optional compose file.
 # Each case stops or breaks one part and starts it again. The test fails when a case gives
-# the wrong result, or when the failure line does not start with the address and the missing part.
+# the wrong result, or when the failure line does not give the address and the missing part.
 set -uo pipefail
 env_file=${B25_ENV:-.env}
 set -a
@@ -19,14 +19,14 @@ compose() { docker compose -p "$project" --env-file "$env_file" -f docker-compos
 web_image=$(compose config --images | grep -v -e postgres -e api | head -1)
 status=0
 
-# expect NAME WEB_URL [MESSAGE]: without MESSAGE, the smoke check passes. With MESSAGE, it fails with exactly one failure
-# line, and this line starts with MESSAGE: the address and the missing part.
+# expect NAME WEB_URL [PATTERN]: without PATTERN, the smoke check passes. With PATTERN, it fails with exactly one failure
+# line, and this full line matches PATTERN: the address and the missing part.
 expect() {
   local output code lines
   output=$(sh infra/smoke-check.sh "$2" "$api" 2>&1) && code=0 || code=$?
   lines=$(grep "^Smoke check failed: " <<< "$output")
   if [ -z "${3:-}" ] && [ "$code" = 0 ] && [ -z "$lines" ]; then echo "ok   $1: pass"; return; fi
-  if [ -n "${3:-}" ] && [ "$code" != 0 ] && [ "$(wc -l <<< "$lines")" = 1 ] && [[ "$lines" == "Smoke check failed: $3"* ]]; then
+  if [ -n "${3:-}" ] && [ "$code" != 0 ] && [ "$(wc -l <<< "$lines")" = 1 ] && [[ "$lines" =~ ^Smoke\ check\ failed:\ $3$ ]]; then
     echo "ok   $1: exit $code, $lines"
     return
   fi
@@ -46,34 +46,38 @@ broken_web() {
 # All the rows of all the tables, without the random key that pg_dump writes.
 rows() { compose exec -T postgres pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" --data-only | grep -v -E '^.(un)?restrict '; }
 
-before=$(rows)
+before=$(rows) || { echo "FAIL pg_dump before the smoke check"; status=1; }
 expect "all images up" "$web" || status=1
-if [ "$(wc -l <<< "$before")" -gt 100 ] && [ "$(rows)" = "$before" ]; then
+after=$(rows) || { echo "FAIL pg_dump after the smoke check"; status=1; }
+if [ "$(wc -l <<< "$before")" -gt 100 ] && [ "$after" = "$before" ]; then
   echo "ok   the smoke check changes no row of the database ($(wc -l <<< "$before") lines)"
 else echo "FAIL the smoke check changed the database, or the database has no rows"; status=1; fi
+# The browse page without data from the API: it has no Demo label and no campaign card.
+no_campaign='(does not contain .*demo-label.*|has no campaign.*)'
 
 compose stop api >/dev/null 2>&1
-expect "API stopped" "$web" "GET $api/health did not answer with 200" || status=1
+expect "API stopped" "$web" "GET $api/health .*200.*" || status=1
 compose start api >/dev/null 2>&1; wait_card
 
 compose stop postgres >/dev/null 2>&1
-expect "database stopped" "$web" "the browse page $web/en " || status=1
+expect "database stopped" "$web" "the browse page $web/en $no_campaign" || status=1
 compose start postgres >/dev/null 2>&1; wait_card
 
 # These cases use web containers of their own, thus they run at the same time as the case "web stopped".
 compose stop web >/dev/null 2>&1
 broken_port=$((WEB_IMAGE_PORT + 3))
 jobs=()
-expect "web stopped" "$web" "GET $web/en did not answer with 200" & jobs+=($!)
+expect "web stopped" "$web" "GET $web/en .*200.*" & jobs+=($!)
 broken_web no-api "" "http://api:9"
 no_api=$broken
-expect "web with API_URL on a closed port" "$broken" "the browse page $broken/en " & jobs+=($!)
+expect "web with API_URL on a closed port" "$broken" "the browse page $broken/en $no_campaign" & jobs+=($!)
 for kind in css js; do
+  if [ $kind = css ]; then type=text/css; else type=javascript; fi
   broken_web "no-$kind" "rm -f apps/web/.next/static/chunks/*.$kind;"
-  expect "web without its $kind files" "$broken" "GET $broken/_next/static/chunks/" & jobs+=($!)
+  expect "web without its $kind files" "$broken" "GET $broken/_next/static/chunks/[^ ]+\.$kind gave 404 .*$type.*" & jobs+=($!)
 done
 broken_web no-public "rm -rf apps/web/public/*;"
-expect "web without its public images" "$broken" "GET $broken/" & jobs+=($!)
+expect "web without its public images" "$broken" "GET $broken/[^ ]+\.(svg|png|jpe?g|webp|avif) gave 404 .*image/.*" & jobs+=($!)
 for job in "${jobs[@]}"; do wait "$job" || status=1; done
 compose start web >/dev/null 2>&1; wait_card
 

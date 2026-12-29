@@ -6,14 +6,18 @@ of the case. The proxy breaks one page of the case and gives all other requests 
 WEB_WITHOUT_API_URL is a web app that cannot reach the API: its pages show their real load errors.
 """
 
+import os
 import re
+import shutil
 import subprocess
 import sys
+import tempfile
 import threading
 import urllib.error
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 
 WEB, API, WEB_WITHOUT_API, PORT = sys.argv[1:5]
 SCRIPT = sys.argv[5] if len(sys.argv) > 5 else "infra/smoke-check.sh"
@@ -73,6 +77,13 @@ def created(path):
     return 201, *works(path)[1:]
 
 
+def only_a_comment(path):
+    """A page that shows an error. The page that works is there only in a comment, thus a visitor does not see it."""
+    status, kind, body = works(path)
+    hidden = re.sub(r"<!--|-->", "", body.decode())
+    return status, kind, f"<!DOCTYPE html><html><body><h1>Something went wrong</h1><!-- {hidden} --></body></html>".encode()
+
+
 def cut_short(path):
     return *works(path), "cut"
 
@@ -119,6 +130,7 @@ def cases_of(page, parts):
     yield f"{page}: a redirect to the page that works", page, redirect, " gave 302 "
     yield f"{page}: empty, with 200", page, empty_page, missing
     yield f"{page}: the error page, with 200", page, error_page, missing
+    yield f"{page}: its parts only in a comment", page, only_a_comment, missing
     if page in NEED_API:
         yield f"{page}: its load error, with 200", page, load_error, missing
     for part in parts:
@@ -141,6 +153,7 @@ CASES = [
 # Each address must give 200. A different status of success is also a fault.
 for an_address in ("/health", "/en", *PAGES):
     CASES.append((f"{an_address}: status 201", an_address, created, " .*200"))
+CASES.append(("/en: its parts only in a comment", "/en", only_a_comment, " (does not contain|has no|links no) "))
 for a_page, its_parts in PAGES.items():
     CASES += cases_of(a_page, its_parts)
 
@@ -173,10 +186,41 @@ class Proxy(BaseHTTPRequestHandler):
         pass
 
 
+# Each curl call of the script goes to a log. Only these options are permitted, because they only read. The number is the
+# number of values of the option.
+READ_OPTIONS = {"--silent": 0, "--show-error": 0, "--fail": 0, "--location": 0, "--retry-all-errors": 0, "--output": 1}
+READ_OPTIONS |= {"--write-out": 1, "--retry": 1, "--retry-delay": 1, "--max-time": 1}
+BIN = tempfile.TemporaryDirectory()
+(CURL := Path(BIN.name, "curl")).write_text(f"""#!/bin/sh
+printf '%s\\037' "$@" >> "$CURL_LOG"
+echo >> "$CURL_LOG"
+exec {shutil.which("curl")} "$@"
+""")
+CURL.chmod(0o755)
+
+
+def not_a_read(call, web):
+    """The parts of a curl call that are not a permitted option or an address of the test proxy."""
+    args, wrong = call.split("\037")[:-1], []
+    while args:
+        arg = args.pop(0)
+        if arg in READ_OPTIONS:
+            del args[: READ_OPTIONS[arg]]
+        elif not arg.startswith(f"{web}/"):
+            wrong.append(arg)
+    return wrong
+
+
 def run(number):
     name, page, _, want = CASES[number]
     web = f"http://127.0.0.1:{PORT}/{number}"
-    result = subprocess.run(["sh", SCRIPT, web, web], capture_output=True, text=True)
+    log = Path(BIN.name, str(number))
+    env = {**os.environ, "PATH": f"{BIN.name}:{os.environ['PATH']}", "CURL_LOG": str(log)}
+    result = subprocess.run(["sh", SCRIPT, web, web], capture_output=True, text=True, env=env)
+    calls = log.read_text().splitlines() if log.exists() else []
+    writes.extend(f"curl {part}" for call in calls for part in not_a_read(call, web))
+    if not calls:
+        writes.append("no curl call in the log")
     failures = [line for line in result.stderr.splitlines() if line.startswith("Smoke check failed: ")]
     if want is None:
         good = result.returncode == 0 and not failures
@@ -192,5 +236,5 @@ threading.Thread(target=server.serve_forever, daemon=True).start()
 with ThreadPoolExecutor(16) as pool:
     results = list(pool.map(run, range(len(CASES))))
 print(f"{sum(results)} of {len(results)} page cases are correct")
-print("FAIL the smoke check sent requests that do not only read: " + "; ".join(writes[:3]) if writes else "ok   each request is GET with no body")
+print("FAIL the smoke check sent requests that do not only read: " + "; ".join(writes[:3]) if writes else "ok   each request is GET with no body, and goes to the test proxy")
 sys.exit(0 if all(results) and not writes else 1)
