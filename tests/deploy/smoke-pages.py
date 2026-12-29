@@ -145,6 +145,10 @@ CASES = [
 # Each address must give 200. A different status of success is also a fault.
 for an_address in ("/health", "/en", *PAGES):
     CASES.append((f"{an_address}: status 201", an_address, created, " .*200"))
+# These two addresses can redirect. The final answer must have the status 200.
+CASES.append(("/health and /en: a redirect to the address that works", "/health|/en", first(redirect, works), None))
+for an_address in ("/health", "/en"):
+    CASES.append((f"{an_address}: a redirect to status 201", an_address, first(redirect, created), r" gave 201 \(expected 200\)"))
 for a_page, its_parts in PAGES.items():
     CASES += cases_of(a_page, its_parts)
 
@@ -169,7 +173,7 @@ class Proxy(BaseHTTPRequestHandler):
         self.send_header("Content-Type", kind)
         self.send_header("Content-Length", str(len(body) + len(cut)))
         if status == 302:
-            self.send_header("Location", WEB + path)
+            self.send_header("Location", self.path if path in ("/health", "/en") else WEB + path)
         self.end_headers()
         self.wfile.write(body)
 
