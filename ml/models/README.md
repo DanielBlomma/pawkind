@@ -32,10 +32,10 @@ Each error gives the path of the manifest or of the model file. Only the errors 
 name, a wrong SHA-256 and a different version also show the expected and the actual value. There
 is no fallback: a caller with no error handler stops.
 
-Notebook 04 needs a valid photo model file to calculate the photo scores, and also to use saved
-scores again. It checks the model file before it reads the saved scores, and it has no error
-handler. Thus the cell stops when the manifest or the model file is missing or not valid. Run
-notebook 03 first.
+Notebook 04 needs a valid photo model file (a file that passes the checks above) to calculate the
+photo scores, and also to use saved scores again. The cell checks the file before it reads the
+saved scores, and it has no error handler. Thus the cell stops when it cannot read the manifest or
+when `load_model` refuses the file. Run notebook 03 first.
 
 The web app does not use the photo model for its photo tips. It shows the same fixed tips for each
 photo (`apps/web/lib/photoTips.ts`).
