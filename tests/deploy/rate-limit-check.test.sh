@@ -53,7 +53,14 @@ echo 'curl: secret 192.0.2.1' >&2
 printf '%s\n%s' "$body" "${code:0:3}"
 exit $status
 FAKE
-chmod +x "$work/bin/curl"
+# With FAKE_NOW, the time is fixed.
+REAL_DATE=$(command -v date)
+cat > "$work/bin/date" << 'FAKE'
+#!/usr/bin/env bash
+if [ "$*" = +%s ] && [ -n "${FAKE_NOW:-}" ]; then echo "$FAKE_NOW"; else exec "$REAL_DATE" "$@"; fi
+FAKE
+chmod +x "$work/bin/curl" "$work/bin/date"
+export REAL_DATE
 export PATH="$work/bin:$PATH"
 web=https://web.example
 api=https://api.example
@@ -84,52 +91,59 @@ check() {
 answers() { export FAKE_WEB=$1 FAKE_SECOND=$2 FAKE_DIRECT=$3 FAKE_LEFT=${4-3600} FAKE_DELAY=${5:-0}; }
 
 answers "$sixty 429" 422 429
-check "two counts" 0 "PASS: " 63 $web $api
-check "a slash at the end of the URLs" 0 "PASS: " 63 $web/ $api/
-check "--local with local URLs" 0 "PASS: " 63 --local http://127.0.0.1:1000 http://localhost:2000
-check "--local with a URL that is not local" 2 "NOT PROVEN: a URL" 0 --local http://127.0.0.1:1000 $api
-check "--local with a name that only starts as a local one" 2 "NOT PROVEN: a URL" 0 --local http://127.0.0.1:1000 http://localhost:2@api.example
-check "a URL with two alternatives" 2 "NOT PROVEN: a URL" 0 "https://{web,web}.example" $api
-check "an argument that is not a URL" 2 "NOT PROVEN: a URL" 0 192.0.2.1 $api
-check "no API URL" 2 "NOT PROVEN: give the web URL" 0 $web
+check "two counts" 0 "PASS: " 63 --exclusive $web $api
+check "a slash at the end of the URLs" 0 "PASS: " 63 --exclusive $web/ $api/
+check "--local with local URLs" 0 "PASS: " 63 --local --exclusive http://127.0.0.1:1000 http://localhost:2000
+check "--local with a URL that is not local" 2 "NOT PROVEN: a URL" 0 --local --exclusive http://127.0.0.1:1000 $api
+check "--local with a name that only starts as a local one" 2 "NOT PROVEN: a URL" 0 --local --exclusive http://127.0.0.1:1000 http://localhost:2@api.example
+check "a URL with two alternatives" 2 "NOT PROVEN: a URL" 0 --exclusive "https://{web,web}.example" $api
+check "an argument that is not a URL" 2 "NOT PROVEN: a URL" 0 --exclusive 192.0.2.1 $api
+check "no --exclusive" 2 "NOT PROVEN: confirm with --exclusive" 0 $web $api
+check "an unknown option" 2 "NOT PROVEN: an option" 0 --exclusive --other $web $api
+check "no API URL" 2 "NOT PROVEN: give the web URL" 0 --exclusive $web
 check "no argument" 2 "NOT PROVEN: give the web URL" 0
 
 answers "$sixty 429" 429 422
-check "one count for all web users" 1 "FAIL: the second address got 429" 63 $web $api
+check "one count for all web users" 1 "FAIL: the second address got 429" 63 --exclusive $web $api
 answers "$sixty 429" 422 422
-check "only the direct request finds the fault" 1 "FAIL: the API does not refuse" 63 $web $api
+check "only the direct request finds the fault" 1 "FAIL: the API does not refuse" 63 --exclusive $web $api
 
 answers 422 422 429
-check "no 429 after 65 requests" 2 "NOT PROVEN: the first address got no 429" 65 $web $api
+check "no 429 after 65 requests" 2 "NOT PROVEN: the first address got no 429" 65 --exclusive $web $api
 answers "$sixty 429" 422 429 1800
-check "an old count of the direct client" 2 "NOT PROVEN: the first address had a count" 63 $web $api
+check "an old count of the direct client" 2 "NOT PROVEN: the first address had a count" 63 --exclusive $web $api
 answers "$sixty 429" 422 429 old 8
-check "an old count and a late answer" 2 "NOT PROVEN: the first address had a count" 63 $web $api
+check "an old count and a late answer" 2 "NOT PROVEN: the first address had a count" 63 --exclusive $web $api
 answers "${sixty#422 } 429" 422 422
-check "an old count of the web app that ends before the direct request" 2 "NOT PROVEN: the first address had a count" 60 $web $api
-for left in "" 0 0800 3601 5000 999999999999999999999999999999 secret; do
+check "an old count of the web app that ends before the direct request" 2 "NOT PROVEN: the first address got 429 after 59 requests" 60 --exclusive $web $api
+answers "$sixty 422 422 422 422 429" 422 429
+check "429 after 64 requests" 2 "NOT PROVEN: the first address got 429 after 64 requests" 65 --exclusive $web $api
+for left in "" 0 0800 3601 5000 999999999999999999999999999999 secret "3598 secret" $'3600\r\nretry-after: 3600'; do
   answers "$sixty 429" 422 429 "$left"
-  check "Retry-After '$left' in the last headers" 2 "NOT PROVEN: the API gave no correct Retry-After" 63 $web $api
+  check "Retry-After ${left@Q} in the last headers" 2 "NOT PROVEN: the API gave no correct Retry-After" 63 --exclusive $web $api
 done
+answers "$sixty 429" 422 429 $'3600 \t'
+check "Retry-After with spaces at the end" 0 "PASS: " 63 --exclusive $web $api
 answers "$sixty 429" 000 429
-year=$(date -u +%Y)
-check "no second address" 2 "NOT PROVEN: no second address. Steps 1 and 3 are correct. Do step 2 from a different computer before $year-" 63 $web $api
+export FAKE_NOW=1767225000 # 2025-12-31 23:50 UTC
+check "no second address" 2 "NOT PROVEN: no second address. Steps 1 and 3 are correct. Do step 2 from a different computer before 2026-01-01 00:48 UTC." 63 --exclusive $web $api
+unset FAKE_NOW
 answers "$sixty 429" 000 429 1800
-check "no second address, and an old count" 2 "NOT PROVEN: the first address had a count" 63 $web $api
+check "no second address, and an old count" 2 "NOT PROVEN: the first address had a count" 63 --exclusive $web $api
 answers "$sixty 429" 000 422
-check "no second address, and the direct request is not refused" 2 "NOT PROVEN: no second address. Step 3 is not" 63 $web $api
+check "no second address, and the direct request is not refused" 2 "NOT PROVEN: no second address. Step 3 is not" 63 --exclusive $web $api
 answers "$sixty 429" 429 502
-check "the second address gets 429, and the direct request 502" 2 "NOT PROVEN: the API did not" 63 $web $api
+check "the second address gets 429, and the direct request 502" 2 "NOT PROVEN: the API did not" 63 --exclusive $web $api
 for code in 000 200 403 422list 422other 429cloud 429other 429cut 500 502; do
   answers "422 $code" 422 429
-  check "the first address gets $code" 2 "NOT PROVEN: the web app did not" 2 $web $api
+  check "the first address gets $code" 2 "NOT PROVEN: the web app did not" 2 --exclusive $web $api
   answers "$sixty 429" 422 $code
-  check "the direct request gets $code" 2 "NOT PROVEN: the API did not" 63 $web $api
+  check "the direct request gets $code" 2 "NOT PROVEN: the API did not" 63 --exclusive $web $api
   answers $code 422 429
   check "--second gets $code" 2 "NOT PROVEN: the web app did not" 1 --second $web
   [ $code != 000 ] || continue
   answers "$sixty 429" $code 429
-  check "the second address gets $code" 2 "NOT PROVEN: the web app did not" 63 $web $api
+  check "the second address gets $code" 2 "NOT PROVEN: the web app did not" 63 --exclusive $web $api
 done
 answers 422 422 429
 check "--second gets 422" 3 "ONLY STEP 2 IS CORRECT" 1 --second $web

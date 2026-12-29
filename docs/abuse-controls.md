@@ -120,13 +120,14 @@ change a campaign.
 **Caution: do not run the check from an address that must use the photo suggestion. The check blocks the photo
 suggestion for the first address for up to 1 hour.**
 
-During the check, no other person or program can use the photo suggestion from the first address. Its requests
-would change the count. If you are not sure, the result is not proven.
+During the check, no other person or program can use the photo suggestion from the first address, because such
+requests change the count. Confirm this with `--exclusive`. If you are not sure, do not run the check. Without the
+option, the script sends no request and gives `NOT PROVEN`.
 
 Give the URLs of the web app and the API:
 
 ```sh
-bash infra/rate-limit-check.sh WEB_URL API_URL
+bash infra/rate-limit-check.sh --exclusive WEB_URL API_URL
 ```
 
 The first address is the IPv4 address of the computer. The second address is its IPv6 address.
@@ -143,7 +144,7 @@ The first address is the IPv4 address of the computer. The second address is its
 | `FAIL`       | 1         | The second address got 429, or the API does not refuse the direct request. |
 | `NOT PROVEN` | 2         | The script could not do the check. The line gives the reason. This result is not a PASS. |
 
-The first address must get 60 answers with 422 before the 429, and the time in the direct 429 (`Retry-After`) must
+The first address must get exactly 60 answers with 422 before the 429, and the time in the direct 429 (`Retry-After`) must
 show that the count started in this run. A new run in less than 1 hour gives `NOT PROVEN`, because the first address
 has an old count. If the second address gets 429, the cause is one count for the two addresses, or an old count of
 the second address.
@@ -162,7 +163,7 @@ bash rate-limit-check.sh --second WEB_URL
 - `FAIL` (exit code 1): the second address got 429.
 - `NOT PROVEN` (exit code 2): the web app gave a different answer or no answer.
 
-On a local stack, `--local` before the URLs sets `X-Forwarded-For` to give two addresses. Do not use it for
+On a local stack, `--local` sets `X-Forwarded-For` to give two addresses. Do not use it for
 staging: Google adds the true address after it, thus the script refuses a URL that is not local. The local
 API must have `K_SERVICE` set, because it then reads `X-Forwarded-For` of a direct client. Two tests are not in
 the CI:

@@ -50,7 +50,7 @@ check() { # check NAME EXIT_CODE RESULT: from empty counts, the check gives this
   local out code problem=""
   docker exec "$db" psql -qU postgres -c "delete from rate_limit_counts"
   data > "$work/before"
-  out=$(bash infra/rate-limit-check.sh --local "$web" "$api" 2>&1)
+  out=$(bash infra/rate-limit-check.sh --local --exclusive "$web" "$api" 2>&1)
   code=$?
   data > "$work/after"
   echo "--- $1"

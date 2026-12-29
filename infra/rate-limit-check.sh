@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Does the API count each user of the web app apart (SR-01)? docs/abuse-controls.md, "The check of the two addresses".
-#   bash infra/rate-limit-check.sh WEB_URL API_URL
+#   bash infra/rate-limit-check.sh --exclusive WEB_URL API_URL
 #   bash rate-limit-check.sh --second WEB_URL    only step 2, from a different computer
 # The first address is the IPv4 address of this computer, and the second address is its IPv6 address. With --second, it
-# is the IPv4 address of the different computer. With --local before the other arguments, the script sets
-# X-Forwarded-For to give two addresses, on a local stack only.
-# During the check, no other person or program can use the photo suggestion from the first address. If you are not sure,
-# the result is NOT PROVEN.
+# is the IPv4 address of the different computer. With --local, the script sets X-Forwarded-For to give two addresses, on
+# a local stack only.
+# --exclusive: you confirm that no other person or program uses the photo suggestion from the first address during the
+# check. Without it, the result is NOT PROVEN, because such requests change the count.
 # Exit code: 0 PASS, 1 FAIL, 2 NOT PROVEN, 3 only step 2 is correct. The output never shows an address, a URL or the
 # text of an answer.
 set -uo pipefail
@@ -23,26 +23,31 @@ clock() { # clock SECONDS_SINCE_1970: with the date of GNU, else with the date o
 }
 
 shared="FAIL: the second address got 429. The cause is one count for the two addresses, or an old count of the second address."
-old="NOT PROVEN: the first address had a count before this run. Wait 1 hour, and run the check again."
 first=(-4)
 second=(-6)
 host='^https?://[A-Za-z0-9.-]+(:[0-9]+)?/?$'
 urls=2
-if [ "${1:-}" = --local ]; then
+exclusive=no
+while [[ ${1:-} == --* ]]; do
+  case $1 in
+    --exclusive) exclusive=yes ;;
+    --second) urls=1 ;;
+    --local)
+      host='^http://(127\.0\.0\.1|localhost):[0-9]+/?$'
+      first=(-4 -H "X-Forwarded-For: 198.51.100.7")
+      second=(-4 -H "X-Forwarded-For: 2001:db8::7")
+      ;;
+    *) result 2 "NOT PROVEN: an option is not correct." ;;
+  esac
   shift
-  host='^http://(127\.0\.0\.1|localhost):[0-9]+/?$'
-  first=(-4 -H "X-Forwarded-For: 198.51.100.7")
-  second=(-4 -H "X-Forwarded-For: 2001:db8::7")
-fi
-if [ "${1:-}" = --second ]; then
-  shift
-  urls=1
-  [ "${second[0]}" = -4 ] || second=(-4)
-fi
+done
+[ $urls = 2 ] || [ "${second[0]}" = -4 ] || second=(-4)
 [ $# = $urls ] || result 2 "NOT PROVEN: give the web URL and the API URL, or --second and the web URL."
 for url in "$@"; do
   [[ $url =~ $host ]] || result 2 "NOT PROVEN: a URL is not correct. --local permits only 127.0.0.1 and localhost with a port."
 done
+[ $urls = 1 ] || [ $exclusive = yes ] ||
+  result 2 "NOT PROVEN: confirm with --exclusive that nobody else uses the photo suggestion from the first address."
 web=${1%/}
 api=${2:-}
 api=${api%/}
@@ -83,7 +88,8 @@ done
 echo "First address, web app: requests $count, the last answer is $code"
 [ "$code" != 422 ] || result 2 "NOT PROVEN: the first address got no 429 after $max requests."
 [ "$code" = 429 ] || result 2 "NOT PROVEN: the web app did not give 422 or 429 to the first address."
-[ "$count" -gt "$limit" ] || result 2 "$old"
+[ "$count" = $((limit + 1)) ] ||
+  result 2 "NOT PROVEN: the first address got 429 after $((count - 1)) requests, not after $limit. Wait 1 hour, and run the check again."
 
 ask "$web/api/species/suggestion" "${second[@]}"
 other=$code
@@ -94,9 +100,16 @@ now=$(date +%s)
 ask "$api/species/suggestion" "${first[@]}"
 direct=$code
 echo "First address, direct to the API: requests 1, the answer is $direct"
-# Retry-After of the last answer. The API rounds it up, and the times here are full seconds. Thus the count of the direct
-# client started in this run only when Retry-After is at least this value.
-left=$(tr -d '\r' < "$headers" | awk '/^HTTP\// { left = "" } tolower($1) == "retry-after:" { left = $2 } END { print left }')
+# The full Retry-After of the last answer. Two of them give a value that is not correct.
+left=$(tr -d '\r' < "$headers" | awk '
+  /^HTTP\// { left = "" }
+  tolower($0) ~ /^retry-after:/ {
+    gsub(/^[^:]*:[ \t]*|[ \t]+$/, "")
+    left = left == "" ? $0 : left "," $0
+  }
+  END { print left }')
+# The API rounds Retry-After up, and the times here are full seconds. Thus the count of the direct client started in
+# this run only when Retry-After is at least this value.
 needed=$((window + 2 - (before - start)))
 
 case $other in 422 | 429 | 000*) ;; *) result 2 "NOT PROVEN: the web app did not give 422 or 429 to the second address." ;; esac
@@ -108,7 +121,8 @@ case $other$direct in
 esac
 { [[ $left =~ ^[1-9][0-9]{0,3}$ ]] && [ "$left" -le "$window" ]; } ||
   result 2 "NOT PROVEN: the API gave no correct Retry-After to the direct request."
-[ "$left" -ge "$needed" ] || result 2 "$old"
+[ "$left" -ge "$needed" ] ||
+  result 2 "NOT PROVEN: the first address had a count before this run. Wait 1 hour, and run the check again."
 # One minute less than the end of the count, because the clocks of two computers can be different.
 [ "$other" = 422 ] ||
   result 2 "NOT PROVEN: no second address. Steps 1 and 3 are correct. Do step 2 from a different computer before $(clock $((now + left - 61)))."
