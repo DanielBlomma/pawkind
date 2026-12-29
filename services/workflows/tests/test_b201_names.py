@@ -23,7 +23,6 @@ from tests.translations import (
     stub_tools,
     texts,
 )
-from workflows.translations.check import adds_a_fact
 
 PARTS = {"en": SOURCE, "ms": GOOD_MS}
 # (the locale of the source, the source, the translation, the changed name, the name).
@@ -44,6 +43,34 @@ NAMES = {
         "Kucing kami May mungkin perlu rumah.",
         "May",
         "Mei",
+    ),
+    "Mei to May after kepada": (
+        "ms",
+        "Kami berterima kasih kepada Mei.",
+        "We thank May.",
+        "May",
+        "Mei",
+    ),
+    "May to Mei after thank": (
+        "en",
+        "We thank May.",
+        "Kami berterima kasih kepada Mei.",
+        "Mei",
+        "May",
+    ),
+    "June to Jun after thank": (
+        "en",
+        "We thank June.",
+        "Kami berterima kasih kepada Jun.",
+        "Jun",
+        "June",
+    ),
+    "Khamis to Thursday after bantu": (
+        "ms",
+        "Kami bantu Khamis.",
+        "We help Thursday.",
+        "Thursday",
+        "Khamis",
     ),
     "a first word": ("ms", "Mei perlu rehat.", "May needs rest.", "May", "Mei"),
 }
@@ -84,44 +111,6 @@ def test_a_changed_name_is_refused(
         assert len(stub.requests) == 2, key
         assert found.data["translation"]["error"] == "rejected", key
         assert about_of(engine, shelter) == (source, locale, None), key
-
-
-# A name after "thank" or "kepada" is clear: the rules refuse the change, with no meaning check.
-CLEAR = {
-    "Mei to May": ("ms", "Kami berterima kasih kepada Mei.", "We thank May."),
-    "May to Mei": ("en", "We thank May.", "Kami berterima kasih kepada Mei."),
-    "June to Jun": ("en", "We thank June.", "Kami berterima kasih kepada Jun."),
-    "Khamis to Thursday": ("ms", "Kami bantu Khamis.", "We help Thursday."),
-    "a month to a cat with a name": (
-        "ms",
-        "Kami memberi makan kucing sepanjang April.",
-        "We feed a cat named April.",
-    ),
-    "a month to a person": (
-        "en",
-        "We plan with April as our first month.",
-        "Kami merancang bersama April.",
-    ),
-}
-
-
-@pytest.mark.parametrize(("locale", "source", "reply"), CLEAR.values(), ids=CLEAR.keys())
-def test_the_rules_refuse_a_changed_clear_name(
-    engine: Engine, shelter: uuid.UUID, locale: str, source: str, reply: str
-) -> None:
-    target = "ms" if locale == "en" else "en"
-    parts = {**PARTS[locale], "story": source}
-    campaign = add_campaign(engine, shelter, parts, locale)
-    job = save_about(engine, shelter, source, locale)
-    story, about = stub_of({**PARTS[target], "story": reply}), stub_of({"about": reply})
-
-    run_translation(engine, shelter, campaign, stub_tools(story), parts, locale)
-    run(engine, stub_tools(about), job)
-
-    assert adds_a_fact(source, reply)  # Else an other rule refuses, for example the language.
-    assert (len(story.requests), len(about.requests)) == (1, 1)
-    assert texts(engine, campaign) == only_original(parts, locale)
-    assert about_of(engine, shelter) == (source, locale, None)
 
 
 # The source has the same letters for an other use: a month and a person. The entries of the model
@@ -193,29 +182,54 @@ USES = {
         "April memberi makan kucing kami.",
         [("April", "April", True)],
     ),
-    "a month to a person after bantu": (
-        "en",
-        "We help the cats all April.",
-        "Kami bantu April.",
-        [("April", "April", True)],
-    ),
-    "a month to a cat with a name": (
-        "en",
-        "We feed the cats all April.",
-        "Kami memberi makan kucing bernama April.",
-        [("April", "April", True)],
-    ),
-    "a month after dengan to a person": (
-        "ms",
-        "Kami merancang dengan April sebagai bulan pertama.",
-        "We plan with April.",
-        [("April", "April", True)],
-    ),
     "a month in capital letters": (
         "en",
         "We love APRIL.",
         "Kami sayang April.",
         [("April", "APRIL", True)],
+    ),
+    "a month to a cat with a name": (
+        "ms",
+        "Kami memberi makan kucing sepanjang April.",
+        "We feed a cat named April.",
+        [("April", "April", True)],
+    ),
+    "a month to a person after bantu": (
+        "en",
+        "We feed the cats in April.",
+        "Kami bantu April.",
+        [("April", "April", True)],
+    ),
+    "a month to a new person": (
+        "en",
+        "We help the cats in June.",
+        "Kami bantu Jun.",
+        [("Jun", "June", True)],
+    ),
+    "a person for an other month": (
+        "en",
+        "We thank June for help in July.",
+        "Kami berterima kasih atas bantuan pada bulan Jun.",
+        [("Jun", "June", True)],
+    ),
+    "a person for an other month with the same letters": (
+        "en",
+        "We thank April for help in September.",
+        "Kami berterima kasih atas bantuan pada bulan April.",
+        [("April", "April", True)],
+    ),
+    "a person for an other month to en": (
+        "ms",
+        "Kami bantu April pada bulan September.",
+        "We help the cats in April.",
+        [("April", "April", True)],
+    ),
+    # A safe refusal of a correct text: no rule reads which Jun is the month.
+    "a name and the same month": (
+        "en",
+        "We thank Jun for the plan, with June as our first month.",
+        "Kami berterima kasih kepada Jun atas rancangan itu, dengan Jun sebagai bulan pertama.",
+        [("Jun", "Jun", True), ("Jun", "June", False)],
     ),
     "a person to a month": (
         "en",
@@ -255,6 +269,11 @@ KEPT = {
     "April one time for two": ("April loves the bed of April.", "April suka katil itu."),
     "after helping": ("Thanks for helping June.", "Terima kasih kerana membantu June."),
     "with days": ("April is here most days.", "April berada di sini hampir setiap hari."),
+    "bernama for no sign": (
+        "Our dog Mei needs a home.",
+        "Anjing kami yang bernama Mei perlu rumah.",
+    ),
+    "bantu for no sign": ("Give April a home.", "Bantu April mendapat rumah."),
     "after named": ("We feed a cat named April.", "Kami memberi makan kucing bernama April."),
     "after feed": ("We feed June each day.", "Kami memberi makan June setiap hari."),
     "April inside": ("We love April.", "Kami sayang April."),

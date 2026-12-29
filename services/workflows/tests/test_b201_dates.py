@@ -156,24 +156,6 @@ SAVED = {
         "May we help in May?",
         [("May", "Boleh"), ("May", "Mei")],
     ),
-    "a name that stays the same and a month": (
-        "en",
-        "We thank June for the help in July.",
-        "Pada bulan Julai kami berterima kasih kepada June atas bantuan.",
-        [("Julai", "July")],
-    ),
-    "a name that moves after an ordinary May": (
-        "ms",
-        "Boleh kami beri makan kepada June pada bulan Mei?",
-        "May we, in May, feed June?",
-        [("May", "Boleh"), ("May", "Mei")],
-    ),
-    "a name that moves after an ordinary March": (
-        "ms",
-        "Berarak bersama June pada bulan Mac.",
-        "March together in March with June.",
-        [("March", "Berarak"), ("March", "Mac")],
-    ),
     "a verb after in": (
         "ms",
         "Kucing yang masuk mungkin perlu bantuan pada bulan Jun.",
@@ -209,12 +191,6 @@ SAVED = {
         "Kami tukar hari lawatan daripada Isnin kepada Jumaat.",
         "We change the visit day from Monday to Friday.",
         [("Monday", "Isnin"), ("Friday", "Jumaat")],
-    ),
-    "a name and the same month": (
-        "en",
-        "We thank Jun for the plan, with June as our first month.",
-        "Kami berterima kasih kepada Jun atas rancangan itu, dengan Jun sebagai bulan pertama.",
-        [("Jun", "June")],
     ),
     "a wish with a name and a month": (
         "ms",
@@ -340,31 +316,6 @@ def test_a_correct_date_is_saved(
     assert [found["word"] for found in asked] == [word for word, _ in pairs]
 
 
-# Each source word that such a word can translate has its letters, so the meaning check gets no word
-# to confirm.
-SAME_NAME = {
-    "June moves": (
-        "We thank June for help in April.",
-        "Pada bulan April kami berterima kasih kepada June atas bantuan.",
-    ),
-    "April moves": (
-        "We thank April for help in September.",
-        "Pada bulan September kami berterima kasih kepada April atas bantuan.",
-    ),
-}
-
-
-@pytest.mark.parametrize(("source", "reply"), SAME_NAME.values(), ids=SAME_NAME.keys())
-def test_a_name_that_is_a_month_stays_the_same(
-    engine: Engine, shelter: uuid.UUID, source: str, reply: str
-) -> None:
-    job = save_about(engine, shelter, source, "en")
-
-    run(engine, stub_tools(stub_of({"about": reply})), job)
-
-    assert about_of(engine, shelter)[2] == reply
-
-
 # (the source, the translation, the wrong source word of the first word).
 WRONG_SOURCE = {
     "a day": ("Kami tutup pada hari Ahad.", "Sunday is a day when we are closed.", "Kami"),
@@ -460,6 +411,37 @@ OTHER = {
         "We are open to you from Monday to Friday.",
         "Kami buka untuk anda dari Jumaat hingga Isnin.",
     ),
+    "months that are the same in en and ms change places": (
+        "en",
+        "We open after April, then close before September.",
+        "Kami buka selepas September, kemudian tutup sebelum April.",
+    ),
+    "months that are the same change places, to en": (
+        "ms",
+        "Kami buka selepas April, kemudian tutup sebelum September.",
+        "We open after September, then close before April.",
+    ),
+    "months that change places and one stays in ms": (
+        "ms",
+        "Kami buka selepas Jun, kemudian tutup sebelum April.",
+        "We open after April, then close before Jun.",
+    ),
+    # Safe refusals: the rules cannot know that June or April is a person here.
+    "a person June and a month change places": (
+        "en",
+        "We thank June for help in April.",
+        "Pada bulan April kami berterima kasih kepada June atas bantuan.",
+    ),
+    "a person June and the month May change places": (
+        "ms",
+        "Boleh kami beri makan kepada June pada bulan Mei?",
+        "May we, in May, feed June?",
+    ),
+    "a person April and a month change places": (
+        "en",
+        "We thank April for help in September.",
+        "Pada bulan September kami berterima kasih kepada April atas bantuan.",
+    ),
     "a day two times": (
         "en",
         "We are open to you from Monday to Friday.",
@@ -528,27 +510,6 @@ OTHER = {
         "With June 3 as our start date, we finish on July 4.",
         "Pada 4 Julai kami mula, dengan June 3 sebagai tarikh akhir.",
     ),
-    "a name for the other month": (
-        "en",
-        "We thank June for help in July.",
-        "Kami berterima kasih atas bantuan pada bulan Jun.",
-    ),
-    "a name for an other month with the same letters": (
-        "en",
-        "We thank April for help in September.",
-        "Kami berterima kasih atas bantuan pada bulan April.",
-    ),
-    "a name for an other month to en": (
-        "ms",
-        "Kami bantu April pada bulan September.",
-        "We help the cats in April.",
-    ),
-    "a month for a name with the same letters": (
-        "en",
-        "We feed the cats in April.",
-        "Kami bantu April.",
-    ),
-    "a month for a new name": ("en", "We help the cats in June.", "Kami bantu Jun."),
     # A safe refusal: "may" in lower case can be a verb.
     "a month in lower case in the source": (
         "en",

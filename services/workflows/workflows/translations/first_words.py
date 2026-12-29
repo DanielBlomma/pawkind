@@ -18,7 +18,7 @@ from dataclasses import dataclass
 from itertools import count
 from typing import Any
 
-from workflows.translations.dates import Dates, date_pair, is_proven, is_unclear, starts_ordinary
+from workflows.translations.dates import Dates, date_pair, is_unclear, starts_ordinary
 from workflows.translations.lists import (
     ABBREVIATION,
     CLAIM_END,
@@ -135,12 +135,6 @@ def claim_dates(source: Claim, claim: Claim) -> Dates:
     return date_pair(source.text, first_word(source), claim.text, first_word(claim))
 
 
-def start_of(claim: Claim) -> int:
-    """The place of the first word of the sentence, or -1."""
-    first = first_word(claim)
-    return -1 if first is None else claim.text.index(first)
-
-
 def unsure_words(source: Claim, claim: Claim) -> list[FirstWord]:
     """Each word that the model must confirm, in the sequence of the text: the first word, each day
     and month that is not proven, and each unclear "may". A day or a month can translate only the
@@ -156,13 +150,12 @@ def unsure_words(source: Claim, claim: Claim) -> list[FirstWord]:
     first = unsure_word(source, claim)
     if first is not None:
         found[claim.text.index(first)] = (first, ordinary)
-    at_start = (start_of(source), start_of(claim))
     # A day or a month as the first word replaces the entry of the first word.
     for word in pair.found:
         found.pop(word.start, None)
-        if not is_proven(pair.known, word, at_start):
-            words = frozenset(known.word for known in pair.known if known.supports(word))
-            found[word.start] = (word.word, words)
+    for word in pair.asked:
+        words = frozenset(known.word for known in pair.known if known.date == word.date)
+        found[word.start] = (word.word, words)
     return [
         FirstWord(word, source.text, claim.text, words)
         for _, (word, words) in sorted(found.items())

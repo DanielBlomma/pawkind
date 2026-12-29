@@ -14,7 +14,7 @@ before an other word than a name ("May visits") is ordinary only when the source
 """
 
 import re
-from typing import Literal, NamedTuple
+from typing import NamedTuple
 
 from workflows.translations.lists import DAYS, LETTERS, MONTHS
 
@@ -68,46 +68,17 @@ DATE_USE = re.compile(
 )
 # "June 3" and "3 Jun".
 DAY_NUMBER = re.compile(rf"\b({DATE})(?=\s*\d)|(?<=\d)\s*({DATE})\b", re.IGNORECASE)
-# "April as our first month", "called June our first month", "Jun sebagai bulan pertama": the text
-# says that the word is a date. But "April is here most days" does not.
-MONTH_OR_DAY = r"\s+(?:a|the|our|your|my|their|its)\s+(?:\w+\s+){0,2}(?:month|day)\b"
-CALLED_DATE = re.compile(
-    rf"\b({DATE})\s+(?:as|is|was){MONTH_OR_DAY}|\b(?:call|called)\s+({DATE}){MONTH_OR_DAY}"
-    rf"|\b({DATE})\s+(?:sebagai|ialah|adalah)\s+(?:bulan|hari)\b",
-    re.IGNORECASE,
-)
-# "We thank June", "bantu June", "named June": the word is clearly a name.
-NAME_USE = re.compile(
-    r"\b(?:thank|thanks|help|feed|named|called|bersama|bantu|membantu|bernama"
-    r"|kasih\s+(?:ke)?pada)\s+$",
-    re.IGNORECASE,
-)
-# After these words, it is a name only when the other text shows it: "helping June flood victims" is
-# a month.
-WEAK_NAME_USE = re.compile(
-    r"\b(?:with|thanked|thanking|helps|helped|helping|feeds|fed|feeding|kepada|tolong|makan)\s+$",
-    re.IGNORECASE,
-)
-Use = Literal["name", "weak name", "date", "unclear"]
 
 
 class DateWord(NamedTuple):
     word: str
     start: int
-    use: Use
+    # True for a clear date. Else it can be a date, a name or an ordinary word.
+    is_date: bool
 
     @property
     def date(self) -> str:
         return DATES[self.word.lower()]
-
-    def supports(self, other: "DateWord") -> bool:
-        """True when the other word can translate this word. A clear name must keep its letters, and
-        it is no clear date.
-        """
-        uses = {self.use, other.use}
-        if "name" in uses and ("date" in uses or self.word != other.word):
-            return False
-        return self.date == other.date
 
 
 def starts(pattern: re.Pattern[str], text: str) -> set[int]:
@@ -116,21 +87,11 @@ def starts(pattern: re.Pattern[str], text: str) -> set[int]:
     return {match.start(group) for match in pattern.finditer(text) for group in groups}
 
 
-def use_of(text: str, match: re.Match[str]) -> Use:
-    start = match.start()
-    if start in starts(DAY_NUMBER, text) | starts(RANGE, text) | starts(CALLED_DATE, text):
-        return "date"
-    if NAME_USE.search(text, 0, start) and not match[0].islower():
-        return "name"
-    if start in starts(DATE_USE, text):
-        return "date"
-    return "weak name" if WEAK_NAME_USE.search(text, 0, start) else "unclear"
-
-
 def date_words(text: str) -> list[DateWord]:
     """The words of the lists in a claim, in any letter case."""
+    clear = starts(DAY_NUMBER, text) | starts(RANGE, text) | starts(DATE_USE, text)
     return [
-        DateWord(match[0], match.start(), use_of(text, match))
+        DateWord(match[0], match.start(), match.start() in clear)
         for match in LETTERS.finditer(text)
         if match[0].lower() in DATES
     ]
@@ -178,39 +139,40 @@ def is_wish(text: str, word: DateWord) -> bool:
     return after is not None and after[1][0].isupper() and after[1].lower() not in DATES
 
 
-def by_kind(words: list[DateWord]) -> tuple[list[DateWord], list[DateWord]]:
+def dates(words: list[DateWord]) -> list[list[str]]:
     """The days, and the months. The two languages can write the day and the month in a different
     sequence.
     """
-    return [w for w in words if w.date in DAYS], [w for w in words if w.date in MONTHS]
-
-
-def dates(words: list[DateWord]) -> list[list[str]]:
-    return [[word.date for word in kind] for kind in by_kind(words)]
-
-
-def without_same_names(
-    known: list[DateWord], found: list[DateWord]
-) -> tuple[list[DateWord], list[DateWord]]:
-    """The words without each name that is the same in the two texts, because a name can change its
-    place. Each name goes out with one name of the other text, and first with a clear name.
-    """
-    left, right = list(known), list(found)
-    for uses in (("name", "name"), ("name", "weak name"), ("weak name", "name")):
-        for name in [word for word in left if word.use == uses[0]]:
-            same = [word for word in right if (word.word, word.use) == (name.word, uses[1])]
-            if same:
-                left.remove(name)
-                right.remove(same[0])
-    return left, right
+    return [[word.date for word in words if word.date in kind] for kind in (DAYS, MONTHS)]
 
 
 class Dates(NamedTuple):
     # The days and the months of the source claim, and of its translation.
     known: list[DateWord]
     found: list[DateWord]
+    # The words of the translation that the source does not prove.
+    asked: list[DateWord]
     # Each "may" and "march" that the rules read as an ordinary word.
     unclear: list[DateWord]
+
+
+def start_of(text: str, first: str | None) -> int:
+    """The place of the first word of the sentence, or -1."""
+    return -1 if first is None else text.index(first)
+
+
+def is_proven(known: list[DateWord], word: DateWord, at_start: tuple[int, int]) -> bool:
+    """True when the word needs no question to the model: each word of the source that it can
+    translate has the same letters. A clear date is no proof for a name, and a name for no date.
+    "April" is the same in the two languages, so there the place must agree too: a month at the end
+    is no proof for a person at the start. at_start: the start of the two sentences.
+    """
+    same = [w for w in known if (w.date, w.is_date) == (word.date, word.is_date)]
+    if not same or any(w.word != word.word for w in same):
+        return False
+    if word.is_date or word.word.lower() not in SAME:
+        return True
+    return any((w.start == at_start[0]) == (word.start == at_start[1]) for w in same)
 
 
 def date_pair(source: str, source_first: str | None, text: str, first: str | None) -> Dates:
@@ -219,40 +181,25 @@ def date_pair(source: str, source_first: str | None, text: str, first: str | Non
     """
     known = source_dates(source, source_first)
     found = [word for word in date_words(text) if not is_ordinary(text, first, word)]
-    known, found = without_same_names(known, found)
     clear = [word for word in found if not is_unclear(text, first, word)]
     unclear = [word for word in found if word not in clear]
     first_words = [word for word in unclear if not word.word.islower()]
     ordinary = not known or all(is_wish(text, word) for word in first_words)
-    if not ordinary or dates(clear) != dates(known):
-        return Dates(known, found, [])
-    return Dates(known, clear, [word for word in unclear if word.word.islower()])
+    if ordinary and dates(clear) == dates(known):
+        found = clear
+    else:
+        unclear = []
+    at_start = start_of(source, source_first), start_of(text, first)
+    asked = [word for word in found if not is_proven(known, word, at_start)]
+    return Dates(known, found, asked, [word for word in unclear if word.word.islower()])
 
 
-def is_proven(known: list[DateWord], word: DateWord, at_start: tuple[int, int]) -> bool:
-    """True when the word needs no question to the model: each word of the source that it can
-    translate has the same letters. A clear date is no proof for a name, and a name for no date. An
-    unclear use is no proof for a clear name.
-    "April" is the same in the two languages, so there the place must agree too: a month at the end
-    is no proof for a person at the start. at_start: the start of the two sentences.
-    """
-    is_date = word.use == "date"
-    same = [w for w in known if w.date == word.date and (w.use == "date") == is_date]
-    if not same or any(w.word != word.word for w in same):
-        return False
-    if word.use == "name" and all(w.use == "unclear" for w in same):
-        return False
-    if is_date or word.word.lower() not in SAME:
-        return True
-    return any((w.start == at_start[0]) == (word.start == at_start[1]) for w in same)
-
-
-def in_sequence(known: list[DateWord], found: list[DateWord]) -> bool:
-    """True when a word of the source supports each word, in the same sequence, one time each."""
+def in_sequence(known: list[str], found: list[str]) -> bool:
+    """True when each date is in the source, in the same sequence, and not more times."""
     rest = iter(known)
-    return all(any(source.supports(word) for source in rest) for word in found)
+    return all(date in rest for date in found)
 
 
 def dates_agree(pair: Dates) -> bool:
     """True when the translation has no other day or month than the source claim."""
-    return all(map(in_sequence, by_kind(pair.known), by_kind(pair.found)))
+    return all(map(in_sequence, dates(pair.known), dates(pair.found)))
