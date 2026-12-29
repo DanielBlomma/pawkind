@@ -191,6 +191,24 @@ SAVED = {
         "In June we may help.",
         [("June", "Jun")],
     ),
+    "a month after with": (
+        "en",
+        "We plan with June as our first month.",
+        "Kami merancang dengan Jun sebagai bulan pertama kami.",
+        [("Jun", "June")],
+    ),
+    "a month after dengan": (
+        "ms",
+        "Kami merancang dengan Jun sebagai bulan pertama kami.",
+        "We plan with June as our first month.",
+        [("June", "Jun")],
+    ),
+    "a day after kepada": (
+        "ms",
+        "Kami tukar hari lawatan daripada Isnin kepada Jumaat.",
+        "We change the visit day from Monday to Friday.",
+        [("Monday", "Isnin"), ("Friday", "Jumaat")],
+    ),
     "a wish with a name": (
         "ms",
         "Semoga Milo mendapat rumah.",
@@ -378,6 +396,21 @@ OTHER = {
         "en",
         "We thank June for help in July.",
         "Kami berterima kasih atas bantuan pada bulan Jun.",
+    ),
+    "a name for an other month with the same letters": (
+        "en",
+        "We thank April for help in September.",
+        "Kami berterima kasih atas bantuan pada bulan April.",
+    ),
+    "a name for an other month to en": (
+        "ms",
+        "Kami bantu April pada bulan September.",
+        "We help the cats in April.",
+    ),
+    "a month for a name with the same letters": (
+        "en",
+        "We feed the cats in April.",
+        "Kami bantu April.",
     ),
     "a month for a new name": ("en", "We help the cats in June.", "Kami bantu Jun."),
     # A safe refusal: "may" in lower case can be a verb.

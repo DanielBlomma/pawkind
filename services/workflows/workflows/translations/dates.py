@@ -9,7 +9,7 @@ months of the source without it.
 """
 
 import re
-from typing import NamedTuple
+from typing import Literal, NamedTuple
 
 from workflows.translations.lists import DAYS, LETTERS, MONTHS
 
@@ -28,36 +28,68 @@ ORDINARY_USE = re.compile(
     r"may\s+(?:i|we|you|he|she|it|they|the|our|your|all|each|every)\b|march\s+(?:with|together)\b",
     re.IGNORECASE,
 )
-# "We thank June", "kepada June": the word after one of these words is clearly a name. But "with
-# June 3" is a date.
-NAME_USE = re.compile(
-    r"\b(?:thank|thanks|help|feed|with|kepada|bersama|bantu|membantu)\s+([^\W\d_]+)(?!\w|\s+\d)",
+# "in June", "bulan Jun", "June 3" and "3 Jun" are clearly dates.
+DATE_USE = re.compile(
+    r"\b(?:in|on|since|until|every|each|bulan|hari|pada|sejak|hingga|setiap)\s+$|\d\s*$",
     re.IGNORECASE,
 )
+DAY_NUMBER = re.compile(r"\s*\d")
+# "We thank June", "bantu June": the word is clearly a name. After "with" or "kepada", it is a name
+# only when the other text shows it: "with June as our first month" is a month.
+NAME_USE = re.compile(
+    r"\b(?:thank|thanks|help|feed|bersama|bantu|membantu|kasih\s+(?:ke)?pada)\s+$", re.IGNORECASE
+)
+WEAK_NAME_USE = re.compile(r"\b(?:with|kepada)\s+$", re.IGNORECASE)
+Use = Literal["name", "weak name", "date", "unclear"]
 
 
 class DateWord(NamedTuple):
     word: str
     start: int
-    is_name: bool
+    use: Use
 
     @property
     def date(self) -> str:
         return DATES[self.word.lower()]
 
     def supports(self, other: "DateWord") -> bool:
-        """True when the other word can translate this word. A name must keep its letters."""
-        same = self.word == other.word or not (self.is_name or other.is_name)
-        return same and self.date == other.date
+        """True when the other word can translate this word. A clear name must keep its letters, and
+        it is no clear date.
+        """
+        uses = {self.use, other.use}
+        if "name" in uses and ("date" in uses or self.word != other.word):
+            return False
+        return self.date == other.date
+
+
+def use_of(text: str, match: re.Match[str]) -> Use:
+    def after(pattern: re.Pattern[str]) -> bool:
+        return pattern.search(text, 0, match.start()) is not None
+
+    if DAY_NUMBER.match(text, match.end()):
+        return "date"
+    if after(NAME_USE) and not match[0].islower():
+        return "name"
+    if after(DATE_USE):
+        return "date"
+    return "weak name" if after(WEAK_NAME_USE) else "unclear"
 
 
 def date_words(text: str) -> list[DateWord]:
     """The words of the lists in a claim, in any letter case."""
-    names = {match.start(1) for match in NAME_USE.finditer(text) if not match[1].islower()}
     return [
-        DateWord(match[0], match.start(), match.start() in names)
+        DateWord(match[0], match.start(), use_of(text, match))
         for match in LETTERS.finditer(text)
         if match[0].lower() in DATES
+    ]
+
+
+def with_names(words: list[DateWord], others: list[DateWord]) -> list[DateWord]:
+    """The words, where each weak name is a name when the other text has the same clear name."""
+    names = {word.date for word in others if word.use == "name"}
+    return [
+        word._replace(use="name") if word.use == "weak name" and word.date in names else word
+        for word in words
     ]
 
 
@@ -106,11 +138,12 @@ def date_pair(
     """
     known = source_dates(source, source_first)
     found = [word for word in date_words(text) if not is_ordinary(text, first, word)]
+    known, found = with_names(known, found), with_names(found, known)
     # A clear name that is the same in the two texts can change its place.
-    names = [{word.word for word in side if word.is_name} for side in (known, found)]
+    names = [{word.word for word in side if word.use == "name"} for side in (known, found)]
     same = names[0] & names[1]
     known, found = (
-        [word for word in side if not (word.is_name and word.word in same)]
+        [word for word in side if word.use != "name" or word.word not in same]
         for side in (known, found)
     )
     clear = [word for word in found if not is_unclear(text, first, word)]
