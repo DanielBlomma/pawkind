@@ -161,11 +161,29 @@ SAVED = {
         "Pada bulan Julai kami berterima kasih kepada June atas bantuan.",
         [("Julai", "July")],
     ),
-    "a month in lower case in the source": (
+    "a name that moves after an ordinary May": (
+        "ms",
+        "Boleh kami beri makan kepada June pada bulan Mei?",
+        "May we, in May, feed June?",
+        [("May", "Boleh"), ("May", "Mei")],
+    ),
+    "a name that moves after an ordinary March": (
+        "ms",
+        "Berarak bersama June pada bulan Mac.",
+        "March together in March with June.",
+        [("March", "Berarak"), ("March", "Mac")],
+    ),
+    "a verb after in": (
+        "ms",
+        "Kucing yang masuk mungkin perlu bantuan pada bulan Jun.",
+        "The cats that come in may need help in June.",
+        [("June", "Jun")],
+    ),
+    "an ordinary May in the source": (
         "en",
-        "We are open in may.",
-        "Kami buka pada bulan Mei.",
-        [("Mei", "may")],
+        "May Milo find a home.",
+        "Moga Milo akan mendapat rumah.",
+        [("Moga", "May")],
     ),
     "a month and may in lower case": (
         "ms",
@@ -213,9 +231,12 @@ def test_a_correct_date_is_saved(
     assert [found["word"] for found in asked] == [word for word, _ in pairs]
 
 
-def test_a_name_that_is_a_month_can_change_its_place(engine: Engine, shelter: uuid.UUID) -> None:
-    source = "We thank June for help in April."
-    reply = "Pada bulan April kami berterima kasih kepada June atas bantuan."
+@pytest.mark.parametrize(("name", "month"), [("June", "April"), ("April", "September")])
+def test_a_name_that_is_a_month_can_change_its_place(
+    engine: Engine, shelter: uuid.UUID, name: str, month: str
+) -> None:
+    source = f"We thank {name} for help in {month}."
+    reply = f"Pada bulan {month} kami berterima kasih kepada {name} atas bantuan."
     job = save_about(engine, shelter, source, "en")
 
     run(engine, stub_tools(stub_of({"about": reply})), job)
@@ -226,6 +247,7 @@ def test_a_name_that_is_a_month_can_change_its_place(engine: Engine, shelter: uu
 # (the source, the translation, the wrong source word of the first word).
 WRONG_SOURCE = {
     "a day": ("Kami tutup pada hari Ahad.", "Sunday is a day when we are closed.", "Kami"),
+    "a month for an ordinary May": ("Jun kami buka.", "May we open.", "Jun"),
     "a month": ("Kami tutup pada bulan Mei.", "May is a month when we are closed.", "Kami"),
 }
 
@@ -315,6 +337,37 @@ OTHER = {
         "ms",
         "Kami buka untuk anda pada bulan Jun.",
         "May is when we open to you in June.",
+    ),
+    "a month for a verb after in": (
+        "en",
+        "The cats that come in may need help in June.",
+        "Kucing yang masuk mungkin perlu bantuan pada bulan Mei.",
+    ),
+    "a new month before an ordinary word": (
+        "ms",
+        "Kami buka pada bulan Jun.",
+        "In early may we prepare to open in June.",
+    ),
+    "days that change places and one stays": (
+        "en",
+        "We open from Monday to Friday.",
+        "Kami buka dari Jumaat hingga Monday.",
+    ),
+    "days that change places and one stays to en": (
+        "ms",
+        "Kami buka dari Isnin hingga Jumaat.",
+        "We open from Friday to Isnin.",
+    ),
+    "months that change places and one stays": (
+        "en",
+        "We open from June to July.",
+        "Kami buka dari Julai hingga June.",
+    ),
+    # A safe refusal: "may" in lower case can be a verb.
+    "a month in lower case in the source": (
+        "en",
+        "We are open in may.",
+        "Kami buka pada bulan Mei.",
     ),
     "may in lower case": ("en", "We may help the cats.", "Kami membantu kucing pada Mei."),
 }

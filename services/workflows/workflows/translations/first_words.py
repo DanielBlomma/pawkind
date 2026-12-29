@@ -16,7 +16,7 @@ from dataclasses import dataclass
 from itertools import count
 from typing import Any
 
-from workflows.translations.dates import DateWord, date_pair
+from workflows.translations.dates import ORDINARY, DateWord, date_pair
 from workflows.translations.lists import (
     ABBREVIATION,
     CLAIM_END,
@@ -147,7 +147,10 @@ def unsure_words(source: Claim, claim: Claim) -> list[FirstWord]:
     ]
     first = unsure_word(source, claim)
     if first is not None and claim.text.index(first) not in [date.start for date in dates]:
-        found.insert(0, (first, ordinary_words(source)))
+        # A day or a month of the source is not the source word of an ordinary word. But an unclear
+        # "May" can be: "May Milo find a home".
+        dated = {word.word for word in known if word.word.lower() not in ORDINARY}
+        found.insert(0, (first, ordinary_words(source) - dated))
     return [FirstWord(word, source.text, claim.text, words) for word, words in found]
 
 

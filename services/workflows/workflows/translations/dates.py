@@ -2,30 +2,35 @@
 the name rule cannot read them. These rules refuse an other day or month. They cannot know if "Mei"
 is a month or a person: the meaning check confirms that (first_words.py).
 
-"May" and "March" are ordinary words too, in lower case and as the first word of a sentence. Two
-small patterns read the clear uses. Else such a word of the translation is an ordinary word only
-when the claim has all the days and the months of the source without it.
+"May" and "March" are ordinary words too, in lower case and as the first word of a sentence. Small
+patterns read the clear uses. An unclear use is no proof: in lower case, the source has no month
+there. In the translation, it is an ordinary word only when the claim has all the days and the
+months of the source without it.
 """
 
 import re
-from collections import Counter
 from typing import NamedTuple
 
 from workflows.translations.lists import DAYS, LETTERS, MONTHS
 
 DATES = DAYS | MONTHS
-SPELLINGS = Counter(DATES.values())
 ORDINARY = frozenset({"may", "march"})
-# "open in may", "May is a month": a month, also in lower case.
+# A clear month, also in lower case: "open in may.", "in early may we open", "May is a month". But
+# "the cats that come in may need help" is no month.
 MONTH_USE = re.compile(
-    r"(?<=\bin )(?:may|march)\b|(?<=\b(?:since|until) )(?:may|march)\b"
-    r"|\b(?:may|march)(?=\s+(?:\d|(?:is|was|has|will)\b))",
+    r"\b(?:in|since|until)\s+(?:(?:early|mid|late)\s+)?(?P<after>may|march)"
+    r"(?=\s*(?:$|[^\w\s])|\s+(?:\d|(?:i|we|you|he|she|it|they|the|our)\b))"
+    r"|\b(?P<before>may|march)(?=\s+(?:\d|(?:is|was|has|will)\b))",
     re.IGNORECASE,
 )
-# "May we help?", "March with us": the first word is no month.
+# "May we help?", "March with us": the first word is clearly no month.
 ORDINARY_USE = re.compile(
     r"may\s+(?:i|we|you|he|she|it|they|the|our|your|all|each|every)\b|march\s+(?:with|together)\b",
     re.IGNORECASE,
+)
+# "We thank June", "kepada June": a word after one of these words is clearly a name.
+NAME_USE = re.compile(
+    r"\b(?:thank|thanks|help|feed|with|kepada|dengan|bersama|bantu|membantu)\s+$", re.IGNORECASE
 )
 
 
@@ -44,29 +49,30 @@ def date_words(text: str) -> list[DateWord]:
     return [word for word in words if word.word.lower() in DATES]
 
 
-def clear_dates(text: str, first: str | None) -> list[DateWord]:
-    """The words that are a day, a month or a name, and no ordinary word. first: the first word of
-    the sentence.
-    """
-    months = {match.start() for match in MONTH_USE.finditer(text)}
-    start = None if first is None else text.index(first)
-    return [
-        word
-        for word in date_words(text)
-        if word.word.lower() not in ORDINARY
-        or word.start in months
-        or not (word.word.islower() or word.start == start)
-    ]
+def is_ordinary(text: str, first: str | None, word: DateWord) -> bool:
+    """True for a clear ordinary first word. first: the first word of the sentence."""
+    at_start = first is not None and word.start == text.index(first)
+    return at_start and ORDINARY_USE.match(text, word.start) is not None
+
+
+def is_unclear(text: str, first: str | None, word: DateWord) -> bool:
+    """True for a "may" or "march" that can be a month or an ordinary word."""
+    if word.word.lower() not in ORDINARY:
+        return False
+    months = {max(m.start("after"), m.start("before")) for m in MONTH_USE.finditer(text)}
+    at_start = first is not None and word.start == text.index(first)
+    return (word.word.islower() or at_start) and word.start not in months
 
 
 def source_dates(text: str, first: str | None) -> list[DateWord]:
     """The dates of the source claim. An unclear first word ("May visits") is here too: the meaning
     check must confirm its translation.
     """
-    clear = clear_dates(text, first)
-    unclear = [word for word in date_words(text) if word not in clear]
-    kept = [w for w in unclear if not (w.word.islower() or ORDINARY_USE.match(text, w.start))]
-    return kept + clear
+    return [
+        word
+        for word in date_words(text)
+        if not is_ordinary(text, first, word) and word.word not in ORDINARY
+    ]
 
 
 def by_kind(words: list[DateWord]) -> tuple[list[str], list[str]]:
@@ -77,19 +83,9 @@ def by_kind(words: list[DateWord]) -> tuple[list[str], list[str]]:
     return [d for d in dates if d in DAYS], [d for d in dates if d in MONTHS]
 
 
-def translated(words: list[DateWord], others: list[DateWord]) -> list[DateWord]:
-    """The words without each one that the other text has with the same letters ("June" in ms). Such
-    a word is a name that stays the same. "April" is the same in the two languages, so the rules
-    cannot know, and it stays in the list.
-    """
-    same = Counter(word.word for word in others if SPELLINGS[word.date] > 1)
-    found = []
-    for word in words:
-        if same[word.word] > 0:
-            same[word.word] -= 1
-        else:
-            found.append(word)
-    return found
+def names(text: str, words: list[DateWord]) -> set[DateWord]:
+    """The words that are clearly a name."""
+    return {word for word in words if NAME_USE.search(text, 0, word.start)}
 
 
 def date_pair(
@@ -98,10 +94,15 @@ def date_pair(
     """The dates of the source claim, and the dates of its translation. first and source_first: the
     first words of the sentences.
     """
-    known, found = source_dates(source, source_first), clear_dates(text, first)
-    if by_kind(found) != by_kind(known):
-        found = date_words(text)
-    return translated(known, found), translated(found, known)
+    known = source_dates(source, source_first)
+    found = [word for word in date_words(text) if not is_ordinary(text, first, word)]
+    # A name that is the same in the two texts is no date.
+    sides = names(source, known), names(text, found)
+    same = set.intersection(*({name.word for name in side} for side in sides))
+    known = [word for word in known if word not in sides[0] or word.word not in same]
+    found = [word for word in found if word not in sides[1] or word.word not in same]
+    clear = [word for word in found if not is_unclear(text, first, word)]
+    return known, clear if by_kind(clear) == by_kind(known) else found
 
 
 def in_sequence(found: list[str], source: list[str]) -> bool:
