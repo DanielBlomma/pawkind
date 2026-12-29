@@ -119,3 +119,28 @@ def test_a_separate_conjunction_on_one_side_is_refused(
 
     assert len(stub.requests) == 1
     assert texts(engine, campaign) == only_original(parts, locale)
+
+
+# A known limit: without a dictionary, the rules cannot separate the correct reply from the reply
+# that adds dogs. Thus they refuse the two.
+@pytest.mark.parametrize(("locale", "target"), DIRECTIONS)
+@pytest.mark.parametrize(
+    "separate",
+    [
+        {"en": "We care for black and white cats.", "ms": "Kami menjaga kucing hitam dan putih."},
+        {"en": "We care for cats and dogs.", "ms": "Kami menjaga kucing hitam dan anjing."},
+    ],
+    ids=["correct", "added"],
+)
+def test_separate_words_for_a_hyphen_word_are_refused_by_the_rules(
+    engine: Engine, shelter: uuid.UUID, separate: dict[str, str], locale: str, target: str
+) -> None:
+    source = {"en": HYPHENATED["en"], "ms": "Kami menjaga kucing hitam-dan-putih."}[locale]
+    job = save_about(engine, shelter, source, locale)
+    stub = stub_of({"about": separate[target]})
+
+    found = run(engine, stub_tools(stub), job)
+
+    assert found.data["translation"]["error"] == "rejected"
+    assert len(stub.requests) == 1
+    assert about_of(engine, shelter) == (source, locale, None)
