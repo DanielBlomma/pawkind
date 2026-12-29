@@ -206,8 +206,10 @@ def read_manifest(manifest_path: Path) -> dict:
 def load_model(path: Path) -> dict:
     """Return the weights only when the file agrees with manifest.json in the same folder.
 
-    The file name, the SHA-256 and the version must be those of the manifest. Each load of the
-    photo model uses this function. The caller catches ModelFileError and uses the fallback advice.
+    Raise ModelFileError and return no weights when the manifest is missing or not valid (see
+    read_manifest), when the model file is missing, when its name or its SHA-256 is not that of the
+    manifest, or when the weights have no version or a different version. Each load of the photo
+    model uses this function. There is no fallback: a caller that does not catch the error stops.
     """
     path = Path(path)
     manifest_path = path.parent / "manifest.json"
