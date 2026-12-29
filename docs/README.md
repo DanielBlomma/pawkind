@@ -4,6 +4,7 @@ Project documentation.
 
 | File | Content |
 |---|---|
+| [architecture.md](architecture.md) | The parts of PawKind and how they work together: the web app, the API, the workflows, the models and the deploy |
 | [competition.md](competition.md) | The official Kaggle competition facts, rules and data restrictions |
 | [event-log.md](event-log.md) | The anonymous event log of the bot model: each field, why the API keeps it, and the retention of 30 days |
 | [personas.md](personas.md) | The four personas, their P0 journeys and the P1 items that wait |

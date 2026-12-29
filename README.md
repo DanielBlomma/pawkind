@@ -4,7 +4,8 @@ PawKind is a mobile-first, accessible, multilingual fundraising web app for anim
 rescuers, donors and company sponsors. PawKind is a working name. All payments are simulated.
 
 To start the app on your computer, follow [Local setup](#local-setup) from the first step to the
-last step.
+last step. To see the parts of PawKind and how they work together, read
+[docs/architecture.md](docs/architecture.md).
 
 ## Repository layout
 
