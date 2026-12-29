@@ -173,14 +173,14 @@ The API reads the files one time, when it starts. It uses a model only when the 
 agrees with the manifest. Else it writes one line in the log and continues.
 
 The file of the bot model is in git and in the API image, because its training data is synthetic. The
-files of the photo model, the adoption-wait model and the cat or dog model are not in git, because they
-are trained on the competition data. [competition.md](competition.md) has the rules for that data.
+weights files of the three other models are private and not in git. The reason is that the competition data
+trained them. [competition.md](competition.md) has the rules for that data.
 
 ## The deploy
 
 **CI.** [`ci.yml`](../.github/workflows/ci.yml) runs on each pull request and on each push to `main`.
-Its eight jobs check the web app, the API, the workflows, the ML code, the dependencies, the secrets,
-the database backup and the private model files. The CI does not run the browser tests in `tests/e2e`.
+Four of its eight jobs check the web app, the API, the workflows and the ML code. The other four check the
+dependencies, the secrets, the database backup and the private model files. The CI does not run the browser tests in `tests/e2e`.
 
 **Images.** The app has two container images:
 
