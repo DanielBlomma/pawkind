@@ -7,6 +7,7 @@ from fastapi.responses import JSONResponse
 
 from app.auth.routes import router as auth_router
 from app.auth.signup import router as signup_router
+from app.body_limit import BodyLimit
 from app.campaigns.routes import router as campaigns_router
 from app.donations.routes import router as donations_router
 from app.donors.routes import router as donors_router
@@ -27,6 +28,7 @@ from app.species.routes import router as species_router
 from app.sponsorships.routes import router as sponsorships_router
 
 app = FastAPI(title="PawKind API")
+app.add_middleware(BodyLimit)
 app.include_router(auth_router)
 app.include_router(signup_router)
 app.include_router(campaigns_router)
