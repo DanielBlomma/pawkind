@@ -165,7 +165,7 @@ def test_k3_a_changed_name_is_refused(
 
 
 # A name can come after a word that often comes before a date: "setiap hari" (every day), "on" and
-# "pada". (the source in en, the translation with the changed name, the correct answers of the model).
+# "pada". (the source in en, the translation with the changed name, the correct answers).
 AFTER_A_DATE_WORD: dict[str, tuple[str, str, Answers]] = {
     "every day Mei Ling": (
         "Every day Mei Ling helps us in May.",
