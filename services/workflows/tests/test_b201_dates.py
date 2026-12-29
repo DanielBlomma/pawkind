@@ -1,0 +1,277 @@
+"""B-201: a translation with the same day or month is saved. The rules refuse an other day or month.
+The names that look like a day or a month are in test_b201_names.py.
+"""
+
+import json
+import uuid
+
+import pytest
+from sqlalchemy import Engine
+
+from tests.dates import DAYS, INSIDE, MONTHS, dated
+from tests.shelter_texts import about_of, add_person, card_of, run, save_about, save_card
+from tests.translations import (
+    GOOD_MS,
+    SOURCE,
+    add_campaign,
+    only_original,
+    run_translation,
+    stub_of,
+    stub_tools,
+    texts,
+)
+from workflows.translations.check import adds_a_fact
+
+PARTS = {"en": SOURCE, "ms": GOOD_MS}
+ROLES = {"en": "Cat carer", "ms": "Penjaga kucing"}
+DIRECTIONS = [("en", "ms"), ("ms", "en")]
+ALL = [pair[0] for pair in DAYS + MONTHS]
+
+
+@pytest.mark.parametrize(("locale", "target"), DIRECTIONS)
+def test_a_campaign_with_each_day_and_month_is_saved(
+    engine: Engine, shelter: uuid.UUID, locale: str, target: str
+) -> None:
+    saved = []
+    for sentence in INSIDE:
+        (source, source_word), (reply, word) = sentence[locale], sentence[target]
+        parts = {**PARTS[locale], "story": source}
+        campaign = add_campaign(engine, shelter, parts, locale)
+        stub = dated({**PARTS[target], "story": reply}, (word, source_word))
+        run_translation(engine, shelter, campaign, stub_tools(stub), parts, locale)
+        if texts(engine, campaign)["story"] == {locale: source, target: reply}:
+            saved.append(sentence["en"][1])
+    assert saved == ALL
+
+
+@pytest.mark.parametrize(("locale", "target"), DIRECTIONS)
+def test_an_about_text_with_each_day_and_month_is_saved(
+    engine: Engine, shelter: uuid.UUID, locale: str, target: str
+) -> None:
+    saved = []
+    for sentence in INSIDE:
+        (source, source_word), (reply, word) = sentence[locale], sentence[target]
+        job = save_about(engine, shelter, source, locale)
+        run(engine, stub_tools(dated({"about": reply}, (word, source_word))), job)
+        if about_of(engine, shelter) == (source, locale, reply):
+            saved.append(sentence["en"][1])
+    assert saved == ALL
+
+
+@pytest.mark.parametrize(("locale", "target"), DIRECTIONS)
+def test_a_team_card_with_each_day_and_month_is_saved(
+    engine: Engine, shelter: uuid.UUID, locale: str, target: str
+) -> None:
+    person = add_person(engine, shelter)
+    saved = []
+    for sentence in INSIDE:
+        (source, source_word), (reply, word) = sentence[locale], sentence[target]
+        card = {"role": ROLES[target], "text": reply}
+        job = save_card(engine, shelter, person, {"role": ROLES[locale], "text": source}, locale)
+        run(engine, stub_tools(dated(card, (word, source_word))), job)
+        if card_of(engine, person)[4] == card:
+            saved.append(sentence["en"][1])
+    assert saved == ALL
+
+
+# (the locale of the source, the source, the translation, (word, source word) of each new date).
+SAVED = {
+    "a day as the first word": (
+        "en",
+        "Sunday is the best day for a visit.",
+        "Ahad ialah hari terbaik untuk lawatan.",
+        [("Ahad", "Sunday")],
+    ),
+    "a day that moves to the start": (
+        "ms",
+        "Kami tutup pada hari Ahad.",
+        "Sunday is a day when we are closed.",
+        [("Sunday", "Ahad")],
+    ),
+    "a month that moves to the start": (
+        "ms",
+        "Kami tutup pada bulan Mei.",
+        "May is a month when we are closed.",
+        [("May", "Mei")],
+    ),
+    "a plural day": (
+        "en",
+        "We are open on Sundays.",
+        "Kami buka pada hari Ahad.",
+        [("Ahad", "Sundays")],
+    ),
+    "a plural day in the translation": (
+        "ms",
+        "Kami buka pada hari Ahad.",
+        "We are open on Sundays.",
+        [("Sundays", "Ahad")],
+    ),
+    "days from and to": (
+        "en",
+        "We are open from Monday to Friday.",
+        "Kami buka dari Isnin hingga Jumaat.",
+        [("Isnin", "Monday"), ("Jumaat", "Friday")],
+    ),
+    "days with a hyphen": (
+        "en",
+        "We are open Monday-Friday.",
+        "Kami buka Isnin-Jumaat.",
+        [("Isnin", "Monday"), ("Jumaat", "Friday")],
+    ),
+    "days in two claims": (
+        "en",
+        "We are open on Saturday and Sunday.",
+        "Kami buka pada hari Sabtu dan Ahad.",
+        [("Sabtu", "Saturday"), ("Ahad", "Sunday")],
+    ),
+    "a day and a month in an other sequence": (
+        "en",
+        "In May we are open each Sunday.",
+        "Kami buka setiap Ahad pada bulan Mei.",
+        [("Ahad", "Sunday"), ("Mei", "May")],
+    ),
+    "a day in lower case in the source": (
+        "ms",
+        "Kami buka pada hari ahad.",
+        "We are open on Sunday.",
+        [("Sunday", "ahad")],
+    ),
+    "a full date": (
+        "en",
+        "We are open on Sunday, 3 May 2026.",
+        "Kami buka pada hari Ahad, 3 Mei 2026.",
+        [("Ahad", "Sunday"), ("Mei", "May")],
+    ),
+    "May as an ordinary word": ("ms", "Boleh kami bantu?", "May we help?", [("May", "Boleh")]),
+    "May as an ordinary word with a month": (
+        "ms",
+        "Boleh kami bantu pada bulan Jun?",
+        "May we help in June?",
+        [("May", "Boleh"), ("June", "Jun")],
+    ),
+    "May as an ordinary word with the month May": (
+        "ms",
+        "Boleh kami bantu pada bulan Mei?",
+        "May we help in May?",
+        [("May", "Boleh"), ("May", "Mei")],
+    ),
+    "March as an ordinary word": (
+        "ms",
+        "Berarak bersama kami pada hari Ahad.",
+        "March with us on Sunday.",
+        [("March", "Berarak"), ("Sunday", "Ahad")],
+    ),
+}
+
+
+@pytest.mark.parametrize(("locale", "source", "reply", "pairs"), SAVED.values(), ids=SAVED.keys())
+def test_a_correct_date_is_saved(
+    engine: Engine,
+    shelter: uuid.UUID,
+    locale: str,
+    source: str,
+    reply: str,
+    pairs: list[tuple[str, str]],
+) -> None:
+    job = save_about(engine, shelter, source, locale)
+    stub = dated({"about": reply}, *pairs)
+
+    run(engine, stub_tools(stub), job)
+
+    assert about_of(engine, shelter) == (source, locale, reply)
+    asked = json.loads(stub.requests[1].user)["first_words"]
+    assert [found["word"] for found in asked] == [word for word, _ in pairs]
+
+
+def test_may_in_the_source_asks_nothing_new(engine: Engine, shelter: uuid.UUID) -> None:
+    job = save_about(engine, shelter, "May we help?", "en")
+    stub = stub_of({"about": "Boleh kami bantu?"})
+
+    run(engine, stub_tools(stub), job)
+
+    assert "first_words" not in json.loads(stub.requests[1].user)
+    assert about_of(engine, shelter)[2] == "Boleh kami bantu?"
+
+
+@pytest.mark.parametrize("words", [DAYS, MONTHS], ids=["days", "months"])
+def test_the_rules_refuse_each_other_day_and_month(words: list[tuple[str, str]]) -> None:
+    for (en, ms), (other_en, other_ms) in ((a, b) for a in words for b in words if a != b):
+        assert adds_a_fact(f"We are open in {en}.", f"Kami buka pada {other_ms}.")
+        assert adds_a_fact(f"Kami buka pada {ms}.", f"We are open in {other_en}.")
+        assert adds_a_fact(f"{en} is busy.", f"{other_ms} sibuk.")
+        assert adds_a_fact(f"{ms} sibuk.", f"{other_en} is busy.")
+        assert adds_a_fact(f"Kami buka pada {ms}.", f"{other_en} is busy.")
+
+
+# The rules refuse these texts, so the meaning check does not run.
+OTHER = {
+    "an other day": ("en", "We are open on Sunday.", "Kami buka pada hari Isnin."),
+    "an other day to en": ("ms", "Kami buka pada hari Isnin.", "We are open on Sunday."),
+    "an other first day": ("en", "Sunday is a day for you.", "Isnin ialah hari untuk anda."),
+    "an other first month": ("ms", "Jun ialah bulan untuk anda.", "May is a month for you."),
+    "a month for a day": ("ms", "Ahad ialah hari untuk anda.", "May is a day for you."),
+    "a new day": ("en", "We are open for you.", "Kami buka untuk anda pada hari Ahad."),
+    "days that change places": (
+        "en",
+        "We are open to you from Monday to Friday.",
+        "Kami buka untuk anda dari Jumaat hingga Isnin.",
+    ),
+    "a day two times": (
+        "en",
+        "We are open to you from Monday to Friday.",
+        "Kami buka untuk anda dari Isnin hingga Isnin.",
+    ),
+    "the day of an other claim": (
+        "en",
+        "We feed cats on Sunday and we feed dogs on Monday.",
+        "Kami memberi makan kucing pada Isnin dan kami memberi makan anjing pada Ahad.",
+    ),
+    "an other day in lower case": ("ms", "Kami buka pada hari Ahad.", "We are open on monday."),
+    "a short form": ("en", "We are open on Mon.", "Kami buka pada hari Isnin."),
+    "may in lower case": ("en", "We may help the cats.", "Kami membantu kucing pada Mei."),
+}
+
+
+@pytest.mark.parametrize(("locale", "source", "reply"), OTHER.values(), ids=OTHER.keys())
+def test_an_other_date_is_refused_before_the_meaning_check(
+    engine: Engine, shelter: uuid.UUID, locale: str, source: str, reply: str
+) -> None:
+    target = "ms" if locale == "en" else "en"
+    parts = {**PARTS[locale], "story": source}
+    campaign = add_campaign(engine, shelter, parts, locale)
+    job = save_about(engine, shelter, source, locale)
+    story, about = stub_of({**PARTS[target], "story": reply}), stub_of({"about": reply})
+
+    found = run_translation(engine, shelter, campaign, stub_tools(story), parts, locale)
+    run(engine, stub_tools(about), job)
+
+    assert adds_a_fact(source, reply)  # Else an other rule refuses, for example the language.
+    assert found.data["translation"]["error"] == "rejected"
+    assert (len(story.requests), len(about.requests)) == (1, 1)
+    assert texts(engine, campaign) == only_original(parts, locale)
+    assert about_of(engine, shelter) == (source, locale, None)
+
+
+# (the source role in ms, the role in en, the source word, True when it is saved).
+CARDS = {
+    "the same day": ("Pembantu Ahad", "Sunday helper", "Ahad", True),
+    "the same month": ("Pembantu Mei", "May helper", "Mei", True),
+    "an other month": ("Pembantu Jun", "May helper", "Jun", False),
+    "an other day": ("Pembantu Ahad", "Monday helper", "Ahad", False),
+}
+
+
+@pytest.mark.parametrize(
+    ("source", "role", "source_word", "saved"), CARDS.values(), ids=CARDS.keys()
+)
+def test_a_role_with_a_date(
+    engine: Engine, shelter: uuid.UUID, source: str, role: str, source_word: str, saved: bool
+) -> None:
+    person = add_person(engine, shelter)
+    job = save_card(engine, shelter, person, {"role": source, "text": ""}, "ms")
+    stub = dated({"role": role}, (role.split()[0], source_word))
+
+    run(engine, stub_tools(stub), job)
+
+    assert len(stub.requests) == (2 if saved else 1)
+    assert card_of(engine, person)[4] == ({"role": role, "text": ""} if saved else None)

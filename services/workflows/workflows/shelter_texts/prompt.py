@@ -17,7 +17,7 @@ from workflows.translations.prompt import (
     meaning_check,
 )
 
-PROMPT_VERSION = "shelter-translation-v2"
+PROMPT_VERSION = "shelter-translation-v3"
 SYSTEM = (
     "You translate a text of the public page of an animal shelter from {source} to {target}: "
     "the about text of the shelter, or the role and the short text of a person of the team. "
