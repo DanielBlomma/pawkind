@@ -186,7 +186,8 @@ agrees with the manifest. Else it writes one line in the log and continues.
 
 The file of the bot model is in git and in the API image, because its training data is synthetic. The
 weights files of the three other models are private and not in git. The reason is that the competition data
-trained them. [competition.md](competition.md) has the rules for that data.
+trained them. [competition.md](competition.md) has the rules for that data. [licenses.md](licenses.md) has the
+source and the license of each dataset, model and asset.
 
 ## The deploy
 
@@ -290,6 +291,7 @@ when a model was called.
 | Setup, tests and container images | [README.md](../README.md) |
 | Roles, endpoints and login | [authz.md](authz.md) |
 | Job queue, AI jobs and translation checks | [services/workflows/README.md](../services/workflows/README.md) |
+| Sources and licenses of the data, the models and the assets | [licenses.md](licenses.md) |
 | Model files and settings | [ml/models/README.md](../ml/models/README.md) |
 | Notebooks and training | [ml/notebooks/README.md](../ml/notebooks/README.md) |
 | Staging on Google Cloud | [deploy.md](deploy.md) |
