@@ -7,7 +7,7 @@ import { expectAbout } from "../../b148t/visitor";
 import { pictures } from "../../b75t/proof";
 
 // B-201 edge cases. "month": June becomes July. "meiLing": the person Mei Ling becomes May Ling, and the text also has
-// the month May. The visitor reads the original text with the note.
+// the month May. "everyDay": the same, after "setiap hari". The visitor reads the original text with the note.
 for (const [source, other] of directions) {
   test.describe(source, () => {
     test.use({ source });

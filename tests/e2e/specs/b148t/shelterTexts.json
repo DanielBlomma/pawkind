@@ -243,6 +243,15 @@
         "ms": { "about": "May Ling membantu kami pada bulan Mei." }
       },
       "ordinary": { "Mei": "May" }
+    },
+    "everyDay": {
+      "en": { "about": "Every day Mei Ling helps us in May." },
+      "ms": { "about": "Setiap hari Mei Ling membantu kami pada bulan Mei." },
+      "bad": {
+        "en": { "about": "Every day May Ling helps us in May." },
+        "ms": { "about": "Setiap hari May Ling membantu kami pada bulan Mei." }
+      },
+      "ordinary": { "Mei": "May" }
     }
   }
 }

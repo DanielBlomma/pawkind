@@ -162,3 +162,44 @@ def test_k3_a_changed_name_is_refused(
 ) -> None:
     assert donor_reads(engine, shelter, locale, source, right, answers) == (right, 2)
     assert donor_reads(engine, shelter, locale, source, wrong, wrong_answers)[0] is None
+
+
+# A name can come after a word that often comes before a date: "setiap hari" (every day), "on" and
+# "pada". (the source in en, the translation with the changed name, the correct answers of the model).
+AFTER_A_DATE_WORD: dict[str, tuple[str, str, Answers]] = {
+    "every day Mei Ling": (
+        "Every day Mei Ling helps us in May.",
+        "Setiap hari May Ling membantu kami pada bulan Mei.",
+        {"May": ("Mei", True), "Mei": ("May", False)},
+    ),
+    "every day Jun Ling": (
+        "Every day Jun Ling helps us in June.",
+        "Setiap hari June Ling membantu kami pada bulan Jun.",
+        {"June": ("Jun", True), "Jun": ("June", False)},
+    ),
+    "rely on Mei": (
+        "We rely on Mei in May.",
+        "Kami bergantung pada May pada bulan Mei.",
+        {"May": ("Mei", True), "Mei": ("May", False)},
+    ),
+}
+
+
+@pytest.mark.parametrize(
+    ("source", "wrong", "answers"), AFTER_A_DATE_WORD.values(), ids=AFTER_A_DATE_WORD.keys()
+)
+def test_k3_a_changed_name_after_a_date_word_is_refused(
+    engine: Engine, shelter: uuid.UUID, source: str, wrong: str, answers: Answers
+) -> None:
+    assert donor_reads(engine, shelter, "en", source, wrong, answers)[0] is None
+
+
+# Before B-201, the check saved these texts: they have no date, and the name stays the same.
+@pytest.mark.parametrize("name", ["Mei Ling", "Jun Ling"])
+def test_edge_a_name_that_stays_the_same_after_every_day_is_saved(
+    engine: Engine, shelter: uuid.UUID, name: str
+) -> None:
+    source, reply = f"Every day {name} helps us.", f"Setiap hari {name} membantu kami."
+    word = name.split()[0]
+    answers: Answers = {word: (word, True)}
+    assert donor_reads(engine, shelter, "en", source, reply, answers) == (reply, 2)
