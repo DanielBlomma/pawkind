@@ -21,14 +21,21 @@ from tests.translations import (
     stub_tools,
     texts,
 )
+from workflows.translations.check import adds_a_fact
 
 PARTS = {"en": SOURCE, "ms": GOOD_MS}
 # (the locale of the source, the source, the translation, the changed name, the name).
 NAMES = {
-    "Mei to May": ("ms", "Kami berterima kasih kepada Mei.", "We thank May.", "May", "Mei"),
-    "May to Mei": ("en", "We thank May.", "Kami berterima kasih kepada Mei.", "Mei", "May"),
-    "June to Jun": ("en", "We thank June.", "Kami berterima kasih kepada Jun.", "Jun", "June"),
-    "Khamis to Thursday": ("ms", "Kami bantu Khamis.", "We help Thursday.", "Thursday", "Khamis"),
+    "Mei to May": ("ms", "Kami sayang Mei.", "We love May.", "May", "Mei"),
+    "May to Mei": ("en", "We love May.", "Kami sayang Mei.", "Mei", "May"),
+    "June to Jun": (
+        "en",
+        "Each day June needs food.",
+        "Setiap hari Jun perlu makan.",
+        "Jun",
+        "June",
+    ),
+    "Khamis to Thursday": ("ms", "Kami cari Khamis.", "We find Thursday.", "Thursday", "Khamis"),
     "a first word": ("ms", "Mei perlu rehat.", "May needs rest.", "May", "Mei"),
 }
 
@@ -68,6 +75,34 @@ def test_a_changed_name_is_refused(
         assert len(stub.requests) == 2, key
         assert found.data["translation"]["error"] == "rejected", key
         assert about_of(engine, shelter) == (source, locale, None), key
+
+
+# A name after "thank" or "kepada" is clear: the rules refuse the change, with no meaning check.
+CLEAR = {
+    "Mei to May": ("ms", "Kami berterima kasih kepada Mei.", "We thank May."),
+    "May to Mei": ("en", "We thank May.", "Kami berterima kasih kepada Mei."),
+    "June to Jun": ("en", "We thank June.", "Kami berterima kasih kepada Jun."),
+    "Khamis to Thursday": ("ms", "Kami bantu Khamis.", "We help Thursday."),
+}
+
+
+@pytest.mark.parametrize(("locale", "source", "reply"), CLEAR.values(), ids=CLEAR.keys())
+def test_the_rules_refuse_a_changed_clear_name(
+    engine: Engine, shelter: uuid.UUID, locale: str, source: str, reply: str
+) -> None:
+    target = "ms" if locale == "en" else "en"
+    parts = {**PARTS[locale], "story": source}
+    campaign = add_campaign(engine, shelter, parts, locale)
+    job = save_about(engine, shelter, source, locale)
+    story, about = stub_of({**PARTS[target], "story": reply}), stub_of({"about": reply})
+
+    run_translation(engine, shelter, campaign, stub_tools(story), parts, locale)
+    run(engine, stub_tools(about), job)
+
+    assert adds_a_fact(source, reply)  # Else an other rule refuses, for example the language.
+    assert (len(story.requests), len(about.requests)) == (1, 1)
+    assert texts(engine, campaign) == only_original(parts, locale)
+    assert about_of(engine, shelter) == (source, locale, None)
 
 
 def test_a_name_that_stays_the_same_is_saved(engine: Engine, shelter: uuid.UUID) -> None:

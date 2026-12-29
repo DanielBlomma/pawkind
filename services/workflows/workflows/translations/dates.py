@@ -28,25 +28,37 @@ ORDINARY_USE = re.compile(
     r"may\s+(?:i|we|you|he|she|it|they|the|our|your|all|each|every)\b|march\s+(?:with|together)\b",
     re.IGNORECASE,
 )
-# "We thank June", "kepada June": a word after one of these words is clearly a name.
+# "We thank June", "kepada June": the word after one of these words is clearly a name. But "with
+# June 3" is a date.
 NAME_USE = re.compile(
-    r"\b(?:thank|thanks|help|feed|with|kepada|dengan|bersama|bantu|membantu)\s+$", re.IGNORECASE
+    r"\b(?:thank|thanks|help|feed|with|kepada|bersama|bantu|membantu)\s+([^\W\d_]+)(?!\w|\s+\d)",
+    re.IGNORECASE,
 )
 
 
 class DateWord(NamedTuple):
     word: str
     start: int
+    is_name: bool
 
     @property
     def date(self) -> str:
         return DATES[self.word.lower()]
 
+    def supports(self, other: "DateWord") -> bool:
+        """True when the other word can translate this word. A name must keep its letters."""
+        same = self.word == other.word or not (self.is_name or other.is_name)
+        return same and self.date == other.date
+
 
 def date_words(text: str) -> list[DateWord]:
     """The words of the lists in a claim, in any letter case."""
-    words = [DateWord(match[0], match.start()) for match in LETTERS.finditer(text)]
-    return [word for word in words if word.word.lower() in DATES]
+    names = {match.start(1) for match in NAME_USE.finditer(text) if not match[1].islower()}
+    return [
+        DateWord(match[0], match.start(), match.start() in names)
+        for match in LETTERS.finditer(text)
+        if match[0].lower() in DATES
+    ]
 
 
 def is_ordinary(text: str, first: str | None, word: DateWord) -> bool:
@@ -75,17 +87,15 @@ def source_dates(text: str, first: str | None) -> list[DateWord]:
     ]
 
 
-def by_kind(words: list[DateWord]) -> tuple[list[str], list[str]]:
+def by_kind(words: list[DateWord]) -> tuple[list[DateWord], list[DateWord]]:
     """The days, and the months. The two languages can write the day and the month in a different
     sequence.
     """
-    dates = [word.date for word in words]
-    return [d for d in dates if d in DAYS], [d for d in dates if d in MONTHS]
+    return [w for w in words if w.date in DAYS], [w for w in words if w.date in MONTHS]
 
 
-def names(text: str, words: list[DateWord]) -> set[DateWord]:
-    """The words that are clearly a name."""
-    return {word for word in words if NAME_USE.search(text, 0, word.start)}
+def dates(words: list[DateWord]) -> list[list[str]]:
+    return [[word.date for word in kind] for kind in by_kind(words)]
 
 
 def date_pair(
@@ -96,21 +106,23 @@ def date_pair(
     """
     known = source_dates(source, source_first)
     found = [word for word in date_words(text) if not is_ordinary(text, first, word)]
-    # A name that is the same in the two texts is no date.
-    sides = names(source, known), names(text, found)
-    same = set.intersection(*({name.word for name in side} for side in sides))
-    known = [word for word in known if word not in sides[0] or word.word not in same]
-    found = [word for word in found if word not in sides[1] or word.word not in same]
+    # A clear name that is the same in the two texts can change its place.
+    names = [{word.word for word in side if word.is_name} for side in (known, found)]
+    same = names[0] & names[1]
+    known, found = (
+        [word for word in side if not (word.is_name and word.word in same)]
+        for side in (known, found)
+    )
     clear = [word for word in found if not is_unclear(text, first, word)]
-    return known, clear if by_kind(clear) == by_kind(known) else found
+    return known, clear if dates(clear) == dates(known) else found
 
 
-def in_sequence(found: list[str], source: list[str]) -> bool:
-    """True when each item is in the source, in the same sequence, and not more times."""
-    rest = iter(source)
-    return all(item in rest for item in found)
+def in_sequence(known: list[DateWord], found: list[DateWord]) -> bool:
+    """True when a word of the source supports each word, in the same sequence, one time each."""
+    rest = iter(known)
+    return all(any(source.supports(word) for source in rest) for word in found)
 
 
 def dates_agree(known: list[DateWord], found: list[DateWord]) -> bool:
     """True when the translation has no other day or month than the source claim."""
-    return all(map(in_sequence, by_kind(found), by_kind(known)))
+    return all(map(in_sequence, by_kind(known), by_kind(found)))

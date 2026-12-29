@@ -247,6 +247,12 @@ def test_a_name_that_is_a_month_can_change_its_place(
 # (the source, the translation, the wrong source word of the first word).
 WRONG_SOURCE = {
     "a day": ("Kami tutup pada hari Ahad.", "Sunday is a day when we are closed.", "Kami"),
+    "a clear May for an ordinary word": (
+        "May is the month when we open.",
+        "Moga kami buka.",
+        "May",
+    ),
+    "a clear March for an ordinary word": ("March is when we open.", "Moga kami buka.", "March"),
     "a month for an ordinary May": ("Jun kami buka.", "May we open.", "Jun"),
     "a month": ("Kami tutup pada bulan Mei.", "May is a month when we are closed.", "Kami"),
 }
@@ -258,13 +264,13 @@ WRONG_SOURCE = {
 def test_a_date_with_an_ordinary_source_word_is_refused(
     engine: Engine, shelter: uuid.UUID, source: str, reply: str, wrong: str
 ) -> None:
-    job = save_about(engine, shelter, source, "ms")
+    job = save_about(engine, shelter, source, "en" if "Moga" in reply else "ms")
     stub = dated({"about": reply}, (reply.split()[0], wrong))
 
     run(engine, stub_tools(stub), job)
 
     assert len(stub.requests) == 2
-    assert about_of(engine, shelter) == (source, "ms", None)
+    assert about_of(engine, shelter)[2] is None
 
 
 def test_may_in_the_source_asks_nothing_new(engine: Engine, shelter: uuid.UUID) -> None:
@@ -363,6 +369,17 @@ OTHER = {
         "We open from June to July.",
         "Kami buka dari Julai hingga June.",
     ),
+    "dates that change places after with": (
+        "en",
+        "With June 3 as our start date, we finish on July 4.",
+        "Pada 4 Julai kami mula, dengan June 3 sebagai tarikh akhir.",
+    ),
+    "a name for the other month": (
+        "en",
+        "We thank June for help in July.",
+        "Kami berterima kasih atas bantuan pada bulan Jun.",
+    ),
+    "a month for a new name": ("en", "We help the cats in June.", "Kami bantu Jun."),
     # A safe refusal: "may" in lower case can be a verb.
     "a month in lower case in the source": (
         "en",
