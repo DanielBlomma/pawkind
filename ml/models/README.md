@@ -18,9 +18,27 @@ gave the metrics. The `verdict` in the manifest tells if the photo model is bett
 baseline.
 
 Load the photo model only with `load_model` (or `predict_from_file`) of
-`ml/notebooks/photo_model.py`. It refuses the file with a `ModelFileError` when the file is
-missing, or when its name, SHA-256 or version does not agree with `manifest.json`. The error
-names the file and the expected and actual values. The caller then uses the fallback advice.
+`ml/notebooks/photo_model.py`. `load_model` compares the model file with `manifest.json` in the
+same folder. In each of these cases it raises a `ModelFileError` and gives no weights:
+
+- The manifest is missing, is not valid JSON, is not a JSON object, or has no `file`, `sha256` or
+  `version` field.
+- The name of the model file is not the `file` of the manifest.
+- The model file is missing.
+- The SHA-256 of the model file is not the `sha256` of the manifest.
+- The weights have no version, or their version is not the `version` of the manifest.
+
+Each error gives the path of the manifest or of the model file. Only the errors for a wrong file
+name, a wrong SHA-256 and a different version also show the expected and the actual value. There
+is no fallback: a caller with no error handler stops.
+
+Notebook 04 needs a valid photo model file to calculate the photo scores, and also to use saved
+scores again. It checks the model file before it reads the saved scores, and it has no error
+handler. Thus the cell stops when the manifest or the model file is missing or not valid. Run
+notebook 03 first.
+
+The web app does not use the photo model for its photo tips. It shows the same fixed tips for each
+photo (`apps/web/lib/photoTips.ts`).
 
 ## The adoption-wait model
 
