@@ -270,6 +270,12 @@ SAVED = {
         "Mei membawa kucing ke rumah kami.",
         [("Mei", "May")],
     ),
+    "a month after helping": (
+        "en",
+        "We are helping June flood victims.",
+        "Kami membantu mangsa banjir bulan Jun.",
+        [("Jun", "June")],
+    ),
     "a verb after this": (
         "ms",
         "Ini, sebagai contoh, boleh membantu kucing.",

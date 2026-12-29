@@ -68,14 +68,24 @@ DATE_USE = re.compile(
 )
 # "June 3" and "3 Jun".
 DAY_NUMBER = re.compile(rf"\b({DATE})(?=\s*\d)|(?<=\d)\s*({DATE})\b", re.IGNORECASE)
-# "We thank June", "bantu June": the word is clearly a name. After "with" or "kepada", it is a name
-# only when the other text shows it: "with June as our first month" is a month.
-NAME_USE = re.compile(
-    r"\b(?:thank(?:s|ed|ing)?|help(?:s|ed|ing)?|feed(?:s|ing)?|fed|bersama|bantu|membantu|tolong"
-    r"|makan|(?:makan|kasih)\s+(?:ke)?pada)\s+$",
+# "April as our first month", "Jun sebagai bulan pertama": the text says that the word is a date.
+CALLED_DATE = re.compile(
+    rf"\b({DATE})\s+(?:as|is|was|sebagai|ialah|adalah)(?:\s+\w+){{0,3}}?"
+    r"\s+(?:months?|days?|bulan|hari)\b",
     re.IGNORECASE,
 )
-WEAK_NAME_USE = re.compile(r"\b(?:with|kepada)\s+$", re.IGNORECASE)
+# "We thank June", "bantu June", "named June": the word is clearly a name.
+NAME_USE = re.compile(
+    r"\b(?:thank|thanks|help|feed|named|called|bersama|bantu|membantu|bernama"
+    r"|kasih\s+(?:ke)?pada)\s+$",
+    re.IGNORECASE,
+)
+# After these words, it is a name only when the other text shows it: "helping June flood victims" is
+# a month.
+WEAK_NAME_USE = re.compile(
+    r"\b(?:with|thanked|thanking|helps|helped|helping|feeds|fed|feeding|kepada|tolong|makan)\s+$",
+    re.IGNORECASE,
+)
 Use = Literal["name", "weak name", "date", "unclear"]
 
 
@@ -110,7 +120,7 @@ def use_of(text: str, match: re.Match[str]) -> Use:
         return "date"
     if NAME_USE.search(text, 0, start) and not match[0].islower():
         return "name"
-    if start in starts(DATE_USE, text):
+    if start in starts(DATE_USE, text) | starts(CALLED_DATE, text):
         return "date"
     return "weak name" if WEAK_NAME_USE.search(text, 0, start) else "unclear"
 

@@ -92,6 +92,16 @@ CLEAR = {
     "May to Mei": ("en", "We thank May.", "Kami berterima kasih kepada Mei."),
     "June to Jun": ("en", "We thank June.", "Kami berterima kasih kepada Jun."),
     "Khamis to Thursday": ("ms", "Kami bantu Khamis.", "We help Thursday."),
+    "a month to a cat with a name": (
+        "ms",
+        "Kami memberi makan kucing sepanjang April.",
+        "We feed a cat named April.",
+    ),
+    "a month to a person": (
+        "en",
+        "We plan with April as our first month.",
+        "Kami merancang bersama April.",
+    ),
 }
 
 
@@ -189,6 +199,18 @@ USES = {
         "Kami bantu April.",
         [("April", "April", True)],
     ),
+    "a month to a cat with a name": (
+        "en",
+        "We feed the cats all April.",
+        "Kami memberi makan kucing bernama April.",
+        [("April", "April", True)],
+    ),
+    "a month after dengan to a person": (
+        "ms",
+        "Kami merancang dengan April sebagai bulan pertama.",
+        "We plan with April.",
+        [("April", "April", True)],
+    ),
     "a month in capital letters": (
         "en",
         "We love APRIL.",
@@ -232,6 +254,7 @@ KEPT = {
     "April at the start": ("April is a calm cat.", "April ialah kucing yang tenang."),
     "April one time for two": ("April loves the bed of April.", "April suka katil itu."),
     "after helping": ("Thanks for helping June.", "Terima kasih kerana membantu June."),
+    "after named": ("We feed a cat named April.", "Kami memberi makan kucing bernama April."),
     "after feed": ("We feed June each day.", "Kami memberi makan June setiap hari."),
     "April inside": ("We love April.", "Kami sayang April."),
 }
