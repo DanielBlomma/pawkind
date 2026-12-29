@@ -3,6 +3,7 @@ import { useLocale, useTranslations } from "next-intl";
 import type { Locale } from "../i18n/routing";
 import { formatMoney } from "../lib/money";
 import type { SponsoredCampaign } from "../lib/sponsorDashboard";
+import { originalLang } from "../lib/translationState";
 import { CampaignProgress } from "./CampaignProgress";
 import { CardPhoto } from "./CardPhoto";
 
@@ -14,7 +15,7 @@ export function SponsoredCampaignCard({ sponsored }: { sponsored: SponsoredCampa
   return (
     <li className="pk-card browse-card">
       <CardPhoto image={animal.image} />
-      <h2>{campaign.name[locale]}</h2>
+      <h2 lang={originalLang(campaign, locale)}>{campaign.name[locale]}</h2>
       <p>{shelter.name}</p>
       <dl className="donate-summary">
         <div>

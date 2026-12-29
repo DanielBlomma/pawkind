@@ -3,6 +3,7 @@ import { useFormatter, useLocale, useTranslations } from "next-intl";
 import type { Locale } from "../../i18n/routing";
 import { formatMoney } from "../../lib/money";
 import type { PublicView } from "../../lib/publicCampaign";
+import { originalLang } from "../../lib/translationState";
 
 /** One published campaign of the selected shelter: the title, the percent, a bar and the amounts. */
 export function MapEntry({ view: { campaign } }: { view: PublicView }) {
@@ -14,7 +15,7 @@ export function MapEntry({ view: { campaign } }: { view: PublicView }) {
   return (
     <li className="map-entry">
       <p className="map-entry-head">
-        <span className="map-entry-title" data-pk-mask="map-title">
+        <span className="map-entry-title" lang={originalLang(campaign, locale)} data-pk-mask="map-title">
           {campaign.name[locale]}
         </span>
         <span className="map-entry-percent" data-pk-mask="map-percent">
