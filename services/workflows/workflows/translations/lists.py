@@ -16,7 +16,14 @@ CITIES = (
     "kuching",
     "singapore",
 )
-CLAIM_END = re.compile(r"[.!?;:](?!\d)|\n|\b(?:and|but|or|dan|tetapi|atau|serta)\b", re.IGNORECASE)
+# The hyphens inside a word: "-", the Unicode hyphen and the non-breaking hyphen.
+HYPHEN = r"[-\u2010\u2011]"
+# A conjunction that is a part of a word with hyphens ("black-and-white") does not end a claim.
+CLAIM_END = re.compile(
+    rf"[.!?;:](?!\d)|\n|(?<![^\W\d_]{HYPHEN})"
+    rf"\b(?:and|but|or|dan|tetapi|atau|serta)\b(?!{HYPHEN}[^\W\d_])",
+    re.IGNORECASE,
+)
 LETTERS = re.compile(r"[^\W\d_]+")
 # A period after a title or a short form of an address does not end a sentence: "Dr. Tan" and
 # "Kg. Baru" have a name after the period. Only "kg" in small letters is the unit ("5 kg.").
@@ -56,6 +63,39 @@ NUMBER_PHRASE = frozenset(
     seribu sejuta lusin setengah separuh
     """.split()
 )
+# The days and the months in en and ms, in lower case, each with one id for the two languages. The
+# plural of an English day ("on Sundays") is the same day.
+DAYS = {
+    word: en
+    for en, ms in (
+        ("monday", "isnin"),
+        ("tuesday", "selasa"),
+        ("wednesday", "rabu"),
+        ("thursday", "khamis"),
+        ("friday", "jumaat"),
+        ("saturday", "sabtu"),
+        ("sunday", "ahad"),
+    )
+    for word in (en, f"{en}s", ms)
+}
+MONTHS = {
+    word: en
+    for en, ms in (
+        ("january", "januari"),
+        ("february", "februari"),
+        ("march", "mac"),
+        ("april", "april"),
+        ("may", "mei"),
+        ("june", "jun"),
+        ("july", "julai"),
+        ("august", "ogos"),
+        ("september", "september"),
+        ("october", "oktober"),
+        ("november", "november"),
+        ("december", "disember"),
+    )
+    for word in (en, ms)
+}
 # Common words that can start a sentence or a title in en and ms. They are no name and no place.
 COMMON = frozenset(
     """

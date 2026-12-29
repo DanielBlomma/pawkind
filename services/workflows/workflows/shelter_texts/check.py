@@ -3,12 +3,14 @@ check (translations/check.py) and accepts only a reply that it can confirm:
 
 - The reply is a JSON object with the parts of the source, each field name one time, and each
   part 1 to LIMITS characters after the strip. It must not repeat all the source parts.
-- Each part is in the target language, as in the campaign check. A role often has no common word
-  of either language (for example "Founder", "Pengasas"). Such a role passes here, and the
-  meaning check of the model confirms its language.
+- Each part is in the target language, as in the campaign check. A part with no word of
+  LANGUAGE_WORDS (for example "Haiwan tidur.") passes here, and the meaning check of the model must
+  confirm its language. For a role, the words of the source names do not count: "Pengasas The Dog
+  House" passes too.
 - Each part adds no fact to the same source part (adds_a_fact), so a fact cannot move from the
   text to the role. A role is a label that starts with a capital letter, so the check reads its
-  first letter in lower case: "Pengasas" is no new name.
+  first letter in lower case: "Pengasas" is no new name. A day or a month at the start ("May
+  helper") keeps its capital letter, because "may" is an ordinary word.
 """
 
 import json
@@ -17,8 +19,9 @@ from typing import Any
 from app.campaigns.schemas import Locale
 from app.shelter_pages.translation_contract import LIMITS
 
-from workflows.translations.check import adds_a_fact, in_language, unique
-from workflows.translations.lists import LANGUAGE_WORDS, LETTERS
+from workflows.translations.check import adds_a_fact, in_language, no_list_word, unique
+from workflows.translations.dates import DATES
+from workflows.translations.lists import LETTERS
 
 Parts = dict[str, str]
 
@@ -57,8 +60,7 @@ def same_text(source: Parts, parts: Parts) -> bool:
 def no_common_word(source: str, text: str) -> bool:
     """True when the text has no common word of en or ms (the words of the source names apart)."""
     kept = {word for word in LETTERS.findall(source) if not word.islower()}
-    words = {word.lower() for word in LETTERS.findall(text) if word not in kept}
-    return not any(words & found for found in LANGUAGE_WORDS.values())
+    return no_list_word(word for word in LETTERS.findall(text) if word not in kept)
 
 
 def in_target(source: str, key: str, text: str, target: Locale) -> bool:
@@ -68,8 +70,12 @@ def in_target(source: str, key: str, text: str, target: Locale) -> bool:
 
 
 def as_label(key: str, text: str) -> str:
-    """The text of a part for the fact check, with the role as a label in lower case."""
-    return text[:1].lower() + text[1:] if key == "role" else text
+    """The text of a part for the fact check, with the role as a label in lower case. A day or a
+    month keeps its capital letter.
+    """
+    first = LETTERS.match(text)
+    is_date = first is not None and first[0].lower() in DATES
+    return text if key != "role" or is_date else text[:1].lower() + text[1:]
 
 
 def fact_texts(source: Parts, parts: Parts) -> list[tuple[str, str]]:
