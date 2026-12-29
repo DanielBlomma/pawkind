@@ -116,8 +116,8 @@ You see: `Application startup complete.` Two lines tell that there is no adoptio
 species model. This is correct, because these model files are not in git
 ([ml/models/README.md](ml/models/README.md)). The app works without them.
 
-Keep this terminal open. Open http://localhost:8000/campaigns in a browser. You see a list that
-starts with `milo-vaccines`. This proves that the API reads the demo data.
+Keep this terminal open. Open http://localhost:8000/campaigns in a browser (or the address in
+`API_URL`, with `/campaigns`). You see a list that starts with `milo-vaccines`. This proves that the API reads the demo data.
 
 ### Step 7: Start the web app
 
@@ -133,9 +133,9 @@ You see: `Ready in`, and the address `http://localhost:3000`. Keep this terminal
 
 ### Step 8: Open the app
 
-Open **http://localhost:3000/en**. You see the Discover page with the demo campaigns, for example
+Open **http://localhost:3000/en** (or the address of step 7, with `/en`). You see the Discover page with the demo campaigns, for example
 "Vaccines for Milo" and "Leg surgery for Bella", each with the label "Demo". The button "See all 8
-campaigns" shows all of them. The page in Bahasa Melayu is http://localhost:3000/ms.
+campaigns" shows all of them. For the page in Bahasa Melayu, change `/en` to `/ms`.
 
 The setup is complete. To stop the API and the web app, push Ctrl+C in each terminal. To stop
 PostgreSQL, run `docker compose down` in the root folder. The data stays for the next start. The next
@@ -179,7 +179,7 @@ After each change in `.env`, load it again in each terminal, and start the progr
 | `connection failed` with `Connection refused` | PostgreSQL does not run, or the port in `DATABASE_URL` is wrong | Do step 3 again. Compare the port with `POSTGRES_PORT` |
 | `password authentication failed` | `DATABASE_URL` has a different user or password, or you changed `POSTGRES_USER` or `POSTGRES_PASSWORD` after the first start | Correct `DATABASE_URL`. Or make a new database: run `docker compose down -v`, which deletes all the data, and do steps 3 to 5 again |
 | `The database schema is missing.` | You did not do step 4 | Do step 4, then step 5 |
-| The web app shows "Sorry, we cannot show the campaigns now." | The API does not run, `API_URL` is empty or wrong, or the database has no schema | Open http://localhost:8000/campaigns. When it shows no list, do steps 3 to 6 again. When it shows the list, correct `API_URL` and do step 7 again |
+| The web app shows "Sorry, we cannot show the campaigns now." | The API does not run, `API_URL` is empty or wrong, or the database has no schema | Open the address in `API_URL`, with `/campaigns`. When it shows no list, do steps 3 to 6 again. When it shows the list, correct `API_URL` and do step 7 again |
 | Discover shows "No campaigns found" | The database has no demo data | Do step 5 |
 
 ## Work with the database
@@ -206,23 +206,24 @@ test. Without `DATABASE_URL`, `uv run pytest` skips them on your computer. In CI
 
 ## Try the API
 
-Start the API first (steps 1 to 6 of [Local setup](#local-setup)). The API documentation is at
-http://localhost:8000/docs, and the OpenAPI schema is at http://localhost:8000/openapi.json. The
+Start the API first (steps 1 to 6 of [Local setup](#local-setup)). Run the commands in a second
+terminal that loaded `.env`, because they use the address in `API_URL`. The API documentation is at
+this address with `/docs`, and the OpenAPI schema is at this address with `/openapi.json`. The
 contract tests in `services/api/tests/api` check the responses against this schema.
 
 - **Check that the API runs.** The answer is `{"status":"ok"}`. This check does not read the
   database.
 
   ```sh
-  curl "http://localhost:8000/health"
+  curl "$API_URL/health"
   ```
 
 - **Get the published campaigns.** The API never shows a draft campaign or a campaign in review.
 
   ```sh
-  curl "http://localhost:8000/campaigns"
-  curl "http://localhost:8000/campaigns?q=vaksin&locale=ms&species=cat"
-  curl "http://localhost:8000/campaigns/milo-vaccines"
+  curl "$API_URL/campaigns"
+  curl "$API_URL/campaigns?q=vaksin&locale=ms&species=cat"
+  curl "$API_URL/campaigns/milo-vaccines"
   ```
 
   The list accepts a search text `q`, the search language `locale` (`en` or `ms`) and the
@@ -234,7 +235,7 @@ contract tests in `services/api/tests/api` check the responses against this sche
   details. Send a new uuid in `Idempotency-Key` for each donation:
 
   ```sh
-  curl -X POST "http://localhost:8000/donations" \
+  curl -X POST "$API_URL/donations" \
     -H "Content-Type: application/json" -H "Idempotency-Key: $(uuidgen)" \
     -d '{"campaign_id": "milo-vaccines", "amount": 25}'
   ```
@@ -248,7 +249,7 @@ contract tests in `services/api/tests/api` check the responses against this sche
   No money moves, and the request has no company name and no card data:
 
   ```sh
-  curl -X POST "http://localhost:8000/sponsorships" \
+  curl -X POST "$API_URL/sponsorships" \
     -H "Content-Type: application/json" -H "Idempotency-Key: $(uuidgen)" \
     -d '{"campaign_ids": ["milo-vaccines", "bella-leg-surgery"], "amount": 500}'
   ```
@@ -312,7 +313,7 @@ use the same ports. To use other ports, set `API_IMAGE_PORT` and `WEB_IMAGE_PORT
    ```
 
 3. Check the API with `curl http://localhost:8000/health`, and open the browse page at
-   http://localhost:3000/en.
+   http://localhost:3000/en. When you set `API_IMAGE_PORT` or `WEB_IMAGE_PORT`, use these ports.
 4. Stop the containers with `docker compose --profile images down`.
 
 ## Checks
@@ -363,16 +364,28 @@ uv run ruff format --check
 uv run pytest
 ```
 
-End-to-end and accessibility tests (from the repository root). The CI does not run them. The first
-command installs Chromium one time. The tests build the web app and start it on port `E2E_PORT_BASE`,
+End-to-end and accessibility tests (from the repository root). The CI does not run them. The
+tests build the web app and start it on port `E2E_PORT_BASE`,
 else 11000. They start the API on the next port, after they upgrade the database and load the demo
-data. They use more ports, up to `E2E_PORT_BASE` + 8, for the test servers of some specs. They also
-start the worker of `services/workflows` without a model key, thus no test calls the paid model.
-PostgreSQL must run, and the terminal must have the variables of `.env` (steps 3 and 4 of
-[Local setup](#local-setup)). The tests change the database of `DATABASE_URL`:
+data. The other test servers use ports up to `E2E_PORT_BASE` + 8, and the stub of the Gemini API uses
+`E2E_PORT_BASE` + 20. The tests also start the worker of `services/workflows` without a model key,
+thus no test calls the paid model.
+
+Use a separate database for these tests, because they delete simulated donations, sponsorships,
+donor accounts and uploaded photos. PostgreSQL must run. Open a new terminal in the root folder of
+the repository, and make the database one time:
 
 ```sh
+set -a; . ./.env; set +a
+docker compose exec postgres createdb -U "$POSTGRES_USER" pawkind_e2e
 pnpm --filter @pawkind/e2e exec playwright install chromium
+```
+
+Then select this database in the terminal, and run the tests:
+
+```sh
+set -a; . ./.env; set +a
+export DATABASE_URL="${DATABASE_URL%/*}/pawkind_e2e"
 pnpm e2e
 ```
 
@@ -391,7 +404,7 @@ in this sequence:
    the rows that it adds.
 4. The global teardown does the same as the global setup.
 
-To run only one file, add `--no-deps`, for example
+To run only one file, use the same terminal and add `--no-deps`, for example
 `pnpm --filter @pawkind/e2e exec playwright test --no-deps specs/donate/journey`. With `--no-deps`,
 the two projects can run at the same time. The `donations` project still runs one test at a time,
 and the global setup and teardown still run only before and after all tests.
@@ -413,9 +426,10 @@ jobs:
 - `secrets`: `tests/ci/secret-scan.sh` looks for secrets in the git history and in the files.
 - `db-backup`: `tests/ci/db-backup-restore.sh` proves the backup, the restore and the rollback of the
   database.
-- `model-file`: builds the two images and runs `tests/deploy/no-model-file.py`. It fails when a
-  private model file (a `.weights.json` name, or the SHA-256 of a manifest in `ml/models`) is in
-  the git history or in an image layer.
+- `model-file`: builds the two images and runs `tests/deploy/no-model-file.py`. It fails when
+  a file name in the newest commit or in an image layer ends in `.weights.json`. It also fails when a
+  file in the git history or in an image layer has the SHA-256 of a private model file in the
+  manifests of `ml/models`.
 
 A job fails when a step fails, for example a lint error or a failing test.
 [docs/security-review.md](docs/security-review.md) tells how to run and read `audit`, `secrets` and
