@@ -21,12 +21,13 @@ for (const locale of locales) {
     const [cat, dog] = [await bigPhoto(page, "cat"), await bigPhoto(page, "dog")];
     const status = page.locator("#edit-photo-status");
 
-    expect((await selectPhoto(page, locale, grow(cat, 5 * MB - 1000)))[0]).toBe(200);
+    expect((await selectPhoto(page, locale, grow(cat, 5 * MB - 1000))).status()).toBe(200);
     await expect(status).toHaveText(savedText[locale]);
     await expectOwnPhoto(page, cat, dog);
     await shoot(page, locale === "en" ? "k3" : "k3-ms", page.locator(".shelter-hero-photo"));
 
-    expect(await selectPhoto(page, locale, grow(dog, 5.5 * MB))).toEqual([413, "File too large: the maximum is 5 MB"]);
+    const refused = await selectPhoto(page, locale, grow(dog, 5.5 * MB));
+    expect([refused.status(), await refused.json()]).toEqual([413, { detail: "File too large: the maximum is 5 MB" }]);
     await expect(status).toHaveText(fileText[locale]);
     await shoot(page, `k3-refused-${locale}`, status);
     await expectOwnPhoto(page, cat, dog);
