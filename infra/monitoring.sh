@@ -71,6 +71,8 @@ save_check() {
 # save_alarm PART CHECK_ID CHANNEL SUBJECT < TEXT: make or update the alarm of a check.
 # The alarm starts when the newest result of more than 1 region is a failure for 360 seconds. This is longer than the
 # 5 minutes between two requests of a region. Thus one failed request or one slow start sends no e-mail.
+# alignmentPeriod: a result counts for 360 seconds. When a later result is absent, an old failure thus cannot start the
+# alarm alone. With only 300 seconds, a result that comes some seconds late would start the 360 seconds again.
 save_alarm() {
   local name file="$work/$1.yaml"
   cat > "$file" << YAML
@@ -83,7 +85,7 @@ conditions:
     conditionThreshold:
       filter: metric.type="monitoring.googleapis.com/uptime_check/check_passed" AND metric.label.check_id="$2" AND resource.type="uptime_url"
       aggregations:
-        - alignmentPeriod: 1200s
+        - alignmentPeriod: 360s
           perSeriesAligner: ALIGN_NEXT_OLDER
           crossSeriesReducer: REDUCE_COUNT_FALSE
           groupByFields: ["resource.label.*"]
@@ -144,11 +146,20 @@ budgets() {
     name,budgetFilter.projects.list(separator=","),notificationsRule.monitoringNotificationChannels.list(separator=","))'
 }
 
+project_number() { google "read the project" projects describe "$PROJECT_ID" --format='value(projectNumber)'; }
+# other_channels CHANNELS CHANNEL NUMBER: CHANNELS without CHANNEL. Google can write the project of a channel as its id or
+# as its number. A channel of a different project can have the same last part, and it stays.
+other_channels() {
+  local id=${2##*/}
+  tr , '\n' <<< "$1" | grep -vxF -e "projects/$PROJECT_ID/notificationChannels/$id" -e "projects/$3/notificationChannels/$id" \
+    | paste -sd , - || true
+}
+
 setup() {
   need BILLING_ACCOUNT ALERT_EMAIL
   local number all name projects channels budget="" budget_channels="" channel api web id
   # Read all the values first. Thus an error here changes nothing.
-  number=$(google "read the project" projects describe "$PROJECT_ID" --format='value(projectNumber)')
+  number=$(project_number)
   all=$(budgets)
   while IFS='|' read -r name projects channels; do
     case $projects in
@@ -183,10 +194,9 @@ setup() {
   browse_text "$web/en" | save_alarm browse "$id" "$channel" "PawKind demo alarm: the browse page shows no campaigns"
   echo "ok   the check and the alarm of $web/en"
 
-  # The budget keeps its other channels. Google can write the project of a channel as its id or as its number.
-  if [[ "$budget_channels," != *"/notificationChannels/${channel##*/},"* ]]; then
-    budget_channels="${budget_channels:+$budget_channels,}$channel"
-  fi
+  # The budget keeps its other channels.
+  budget_channels=$(other_channels "$budget_channels" "$channel" "$number")
+  budget_channels="${budget_channels:+$budget_channels,}$channel"
   google "connect the budget to the e-mail channel" billing budgets update "$budget" --display-name="$budget_name" \
     --notifications-rule-monitoring-notification-channels="$budget_channels" > /dev/null
   echo "ok   the budget uses the e-mail channel. Its name is now: $budget_name"
@@ -224,11 +234,12 @@ drill_stop() {
 
 # unlink CHANNEL: remove the channel from each budget that has it. The budget and its other channels stay.
 unlink() {
-  local all name projects channels rest
+  local number all name projects channels rest
+  number=$(project_number)
   all=$(budgets)
   while IFS='|' read -r name projects channels; do
-    [[ "$channels," == *"/notificationChannels/${1##*/},"* ]] || continue
-    rest=$(tr , '\n' <<< "$channels" | grep -v "/notificationChannels/${1##*/}\$" | paste -sd , -) || true
+    rest=$(other_channels "$channels" "$1" "$number")
+    [ "$rest" != "$channels" ] || continue
     google "remove the e-mail channel from the budget" billing budgets update "$name" \
       --notifications-rule-monitoring-notification-channels="$rest" > /dev/null
   done <<< "$all"
@@ -241,7 +252,7 @@ remove() {
   delete_parts policies drill health browse
   delete_parts uptime drill health browse
   delete_parts channels channel
-  echo "ok   all the monitoring parts are removed. The budget stays, and Google sends its e-mail only to the billing administrators."
+  echo "ok   all the monitoring parts of this script and their links to a budget are removed. The budget and its other recipients stay."
 }
 
 command=${1:-}

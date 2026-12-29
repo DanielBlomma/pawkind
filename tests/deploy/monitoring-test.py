@@ -37,6 +37,10 @@ EMPTY = {
     "policies": {"projects/p-demo/alertPolicies/9": {"policy": "displayName: other"}},
 }
 failures = []
+# One fake gcloud for all the runs. With one file for each run, a parallel run can get "Text file busy".
+BIN = tempfile.TemporaryDirectory()
+(GCLOUD := Path(BIN.name) / "gcloud").write_text(f'#!/bin/sh\nexec "{sys.executable}" -I "{ROOT}/tests/deploy/monitoring-gcloud.py" "$@"\n')
+GCLOUD.chmod(0o755)
 
 
 def check(name, passed, detail=""):
@@ -49,13 +53,11 @@ def run(command, state, fail=None, **values):
     """Run one command. It gives the exit code, the output, the new state and the gcloud commands."""
     with tempfile.TemporaryDirectory() as folder:
         work = Path(folder)
-        (work / "gcloud").write_text(f'#!/bin/sh\nexec "{sys.executable}" -I "{ROOT}/tests/deploy/monitoring-gcloud.py" "$@"\n')
-        (work / "gcloud").chmod(0o755)
         (work / "state").write_text(json.dumps(state))
         (work / "log").touch()
         (work / "tmp").mkdir()
         env = {**VALUES, **values, "FAKE_STATE": f"{work}/state", "FAKE_LOG": f"{work}/log", "FAKE_FAIL": str(fail)}
-        env |= {"PATH": f"{work}:{os.environ['PATH']}", "TMPDIR": f"{work}/tmp"}
+        env |= {"PATH": f"{BIN.name}:{os.environ['PATH']}", "TMPDIR": f"{work}/tmp"}
         done = subprocess.run(["bash", ROOT / "infra/monitoring.sh", *command.split()], env=env, capture_output=True, text=True)
         assert not list((work / "tmp").iterdir()), "the script left a temporary file"
         return done.returncode, done.stdout + done.stderr, json.loads((work / "state").read_text()), (work / "log").read_text().splitlines()
@@ -153,8 +155,15 @@ shared_setup = good("setup", shared)
 check("setup keeps the other channel of the budget", shared_setup["budgets"][MINE]["channels"] == [OTHER, channel])
 # Google can write the number of the project in the name of the channel.
 shared_setup["budgets"][MINE]["channels"][1] = channel.replace("p-demo", "4242")
-check("setup knows the channel with the project number", good("setup", shared_setup) == shared_setup)
+check("setup knows the channel with the project number", good("setup", shared_setup)["budgets"][MINE]["channels"] == [OTHER, channel])
 check("remove keeps the other channel of the budget", good("remove", shared_setup)["budgets"][MINE]["channels"] == [OTHER])
+# A channel of a different project with the same last part is not the channel of the script.
+foreign, every = channel.replace("p-demo", "p-other"), f"billingAccounts/{BILLING}/budgets/all"
+shared["budgets"][MINE]["channels"] = shared["budgets"][every]["channels"] = [foreign]
+foreign_setup = good("setup", shared)
+check("setup adds the channel next to a channel of a different project", foreign_setup["budgets"][MINE]["channels"] == [foreign, channel])
+check("remove keeps the channel of a different project", good("remove", foreign_setup)["budgets"] == {
+    **shared["budgets"], MINE: {**budget, "channels": [foreign]}})
 
 
 # 6. Each gcloud command fails one time. The script stops there, with one line and without private values.
@@ -188,11 +197,15 @@ def seconds(field):
 PERIOD, WINDOW = int(checks["/health"][1]["period"]) * 60, seconds("alignmentPeriod")
 
 
-def alarm(starts, bad):
-    """The time of the alarm, or None. A region sends a request each PERIOD. bad(region, time) is a failed request."""
+def alarm(starts, bad, end=9999, late=0):
+    """The time of the alarm, or None. A region sends a request each PERIOD. bad(region, time) is a failed request.
+
+    After the time end, no result comes. Each second result comes late.
+    """
     since = None
     for now in range(0, 1800, 30):
-        newest = [max((t for t in range(s - PERIOD, now + 1, PERIOD) if t > now - WINDOW), default=None) for s in starts]
+        results = [[t + late * (n % 2) for n, t in enumerate(range(s - PERIOD, now + 1, PERIOD)) if t < end] for s in starts]
+        newest = [max((t for t in row if now - WINDOW < t <= now), default=None) for row in results]
         failed = sum(t is not None and bad(r, t) for r, t in enumerate(newest))
         since = (now if since is None else since) if failed > seconds("thresholdValue") else None
         if since is not None and now - since >= seconds("duration"):
@@ -205,7 +218,10 @@ check("one failed request sends no alarm", not any(alarm(o, lambda r, t, o=o: r 
 check("one region that always fails sends no alarm", not any(alarm(o, lambda r, t: r == 0) for o in orders))
 check("one slow start of 60 seconds sends no alarm, also when all the regions fail",
       not any(alarm(o, lambda r, t, b=b: b <= t < b + 60) for o in orders for b in (0, 90, 240)))
+check("one slow start sends no alarm, also when the later results are absent",
+      not any(alarm(o, lambda r, t: 0 <= t < 60, end=60) for o in orders))
 times = [alarm(o, lambda r, t: t >= 0) for o in orders]
-check("a real failure starts the alarm in 6 to 11 minutes", None not in times and 360 <= min(times) and max(times) <= 660, times)
+times += [alarm(o, lambda r, t: t >= 0, late=30) for o in orders]
+check("a real failure starts the alarm in 6 to 11 minutes, also when results come 30 seconds late", None not in times and 360 <= min(times) and max(times) <= 660, times)
 print(f"     a real failure starts the alarm after {min(times)} to {max(times)} seconds")
 sys.exit(f"{len(failures)} checks failed" if failures else 0)

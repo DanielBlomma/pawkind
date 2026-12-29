@@ -602,14 +602,26 @@ bash infra/monitoring.sh remove
 
 ### 14f. The cost of the alarms
 
-The estimate is approximately 0.40 USD per month (prices of 2026-12-29):
+The estimate is approximately 0.40 USD per month, when the free credit of Cloud Run covers the requests. Without
+the free credit, it is approximately 3.50 USD per month. The prices are those of 2026-12-29.
 
-- The two checks make approximately 52,600 requests per month. Google gives 1,000,000 free requests of uptime checks
-  per project. The e-mails are free, and Google does not charge for alarms on uptime checks.
-- The browse page has 124 kB, and the check opens it 26,300 times per month. This is approximately 3.3 GB of data from
-  Singapore at 0.12 USD per GB, thus maximum 0.40 USD.
-- Cloud Run needs maximum 66,000 CPU seconds for these requests. The free tier has 180,000 CPU seconds per month
-  for each billing account. If other projects use all of the free tier, the CPU costs approximately 2 USD more.
+| Cost per month                  | Quantity                                              | Price before the free credit |
+| ------------------------------- | ----------------------------------------------------- | ---------------------------- |
+| Uptime checks                   | 52,560 of 1,000,000 free requests                     | 0 USD                        |
+| Alarms and e-mails              | Google does not charge for alarms on uptime checks    | 0 USD                        |
+| Data of the browse page         | 26,280 times 124 kB, thus 3.0 GiB at 0.12 USD         | 0.36 USD                     |
+| Cloud Run CPU, the two services | 85,600 vCPU-seconds at 0.0000336 USD (Singapore)      | 2.88 USD                     |
+| Cloud Run memory                | 66,800 GiB-seconds at 0.0000035 USD (Singapore)       | 0.23 USD                     |
+| Cloud Run requests              | 105,120 at 0.40 USD per million                       | 0.04 USD                     |
+
+The CPU time uses measurements of the live demo with 25 requests of each address: `/en` 1.2 seconds and `/health`
+0.4 seconds, with the network time. The API works for the full time of `/en`, because the page reads it two times. A slow start took 8 to 9
+seconds. The estimate has 10 slow starts per day, each with 20 seconds for each service, also for the stop. The web app
+has 512 MiB and the API has 1 GiB.
+
+The free credit of a billing account is 4.32 USD for CPU, 0.90 USD for memory and 0.80 USD for requests per month.
+The checks use approximately two thirds of the CPU credit. The total stays below 1 USD when 2.60 USD of the
+free credit is left for the checks. If other projects or many visitors use the credit, the checks cost more.
 
 `tests/deploy/monitoring-test.py` tests the script with a fake `gcloud`.
 
