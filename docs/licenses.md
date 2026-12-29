@@ -13,7 +13,7 @@ for a judge or a developer who wants to know what PawKind uses, and what is perm
 
 ## The code
 
-The human owner has not selected the license of the code yet, so the repository has no `LICENSE` file. The
+License: not selected yet. The repo has no LICENSE file. The human owner selects the license. The
 competition needs a license that OSI approves and that permits commercial use
 ([competition.md](competition.md), section 5).
 
