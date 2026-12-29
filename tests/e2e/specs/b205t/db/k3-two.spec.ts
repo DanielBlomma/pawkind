@@ -4,12 +4,10 @@ import { expect } from "@playwright/test";
 
 import { openEdit } from "../../b75/edit";
 import { apiPage, texts } from "../../b75/shelter";
-import { expectOwnPhoto } from "../animal";
 import { test } from "../members";
 import { bigPhoto } from "../photo";
+import { expectOwnPhoto } from "../same";
 import { expectSameTime, expectStatus, send } from "../upload";
-
-const animals = ["cat", "dog"] as const;
 
 // B-205 criterion 3: two members upload a different photo of 25 million pixels at the same time. Each member sees the
 // own photo after a reload, at the two widths.
@@ -29,7 +27,7 @@ test("two members upload a large photo at the same time, and each sees the own p
     await expectStatus(page, texts.en.ShelterEdit.saved);
     for (const width of [1280, 390]) {
       await page.setViewportSize({ width, height: 900 });
-      await expectOwnPhoto(page, animals[i]);
+      await expectOwnPhoto(page, photos[i], photos[1 - i]);
       const name = i ? "k3-second" : "k3";
       if (process.env.BEVIS_DIR) await page.screenshot({ path: path.join(process.env.BEVIS_DIR, `${name}-${width}.png`) });
     }

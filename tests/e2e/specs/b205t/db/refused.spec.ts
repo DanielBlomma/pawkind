@@ -2,10 +2,10 @@ import { expect } from "@playwright/test";
 
 import { openEdit } from "../../b75/edit";
 import { texts } from "../../b75/shelter";
-import { expectOwnPhoto } from "../animal";
 import { faults } from "../faults";
 import { test } from "../members";
 import { bigPhoto } from "../photo";
+import { expectOwnPhoto } from "../same";
 import { expectSameTime, expectStatus, send } from "../upload";
 
 const t = texts.en.ShelterEdit;
@@ -23,12 +23,12 @@ for (const { name, make, status, text } of faults) {
     expectSameTime(sent);
     await expectStatus(first.page, text);
     await expectStatus(second.page, t.saved);
-    await expectOwnPhoto(second.page, "dog");
+    await expectOwnPhoto(second.page, dog, cat);
 
     expect((await send(first.page, cat)).status).toBe(200);
     await expectStatus(first.page, t.saved);
-    await expectOwnPhoto(first.page, "cat");
-    await expectOwnPhoto(second.page, "dog");
+    await expectOwnPhoto(first.page, cat, dog);
+    await expectOwnPhoto(second.page, dog, cat);
     expect(first.errors().map((error) => /status of (\d+) /.exec(error)?.[1])).toEqual([String(status)]);
     expect(second.errors()).toEqual([]);
   });
