@@ -23,10 +23,10 @@ for (const locale of locales) {
     await openEdit(page, `/${locale}/shelter/${own}?edit=1`, locale);
     const status = page.locator("#edit-photo-status");
     for (const size of [7 * MB, 30 * MB]) {
-      expect((await selectPhoto(page, locale, grow(cat, size))).status()).toBe(413);
+      expect(await selectPhoto(page, locale, grow(cat, size))).toEqual({ status: 413, json: { detail: "Too large" } });
       await expect(status).toHaveText(fileText[locale]);
       await shoot(page, `k3-above-${locale}`, status);
-      expect((await selectPhoto(page, locale, cat)).status()).toBe(200);
+      expect((await selectPhoto(page, locale, cat)).status).toBe(200);
       await expect(status).toHaveText(savedText[locale]);
     }
     expect(errors().map((error) => /status of (\d+) .*\/photo$/.exec(error)?.[1])).toEqual(["413", "413"]);
