@@ -177,7 +177,7 @@ SAVED = {
         "ms",
         "Kucing yang masuk mungkin perlu bantuan pada bulan Jun.",
         "The cats that come in may need help in June.",
-        [("June", "Jun")],
+        [("may", "mungkin"), ("June", "Jun")],
     ),
     "an ordinary May in the source": (
         "en",
@@ -189,7 +189,7 @@ SAVED = {
         "ms",
         "Pada bulan Jun kami boleh bantu.",
         "In June we may help.",
-        [("June", "Jun")],
+        [("June", "Jun"), ("may", "boleh")],
     ),
     "a month after with": (
         "en",
@@ -243,7 +243,7 @@ SAVED = {
         "ms",
         "Kami tunggu hingga Jun untuk berarak.",
         "We wait until June to march.",
-        [("June", "Jun")],
+        [("June", "Jun"), ("march", "berarak")],
     ),
     "a name and the same month to en": (
         "ms",
@@ -297,7 +297,7 @@ def test_a_correct_date_is_saved(
     assert [found["word"] for found in asked] == [word for word, _ in pairs]
 
 
-# Each word has the same letters and the same use in the source, so the meaning check gets no word
+# Each source word that such a word can translate has its letters, so the meaning check gets no word
 # to confirm.
 SAME_NAME = {
     "June moves": (
@@ -349,6 +349,24 @@ def test_a_date_with_an_ordinary_source_word_is_refused(
 
     assert len(stub.requests) == 2
     assert about_of(engine, shelter)[2] is None
+
+
+@pytest.mark.parametrize("word", ["may", "march"])
+def test_a_lower_case_month_next_to_a_month_is_a_question(
+    engine: Engine, shelter: uuid.UUID, word: str
+) -> None:
+    source, reply = (
+        "Kami tutup pada bulan Jun.",
+        f"We are closed all of {word}, then again in June.",
+    )
+    job = save_about(engine, shelter, source, "ms")
+    stub = dated({"about": reply}, ("June", "Jun"))
+
+    found = run(engine, stub_tools(stub), job)
+
+    asked = json.loads(stub.requests[1].user)["first_words"]
+    assert [entry["word"] for entry in asked] == [word, "June"]
+    assert found.data["translation"]["error"] == "rejected"
 
 
 def test_may_in_the_source_asks_nothing_new(engine: Engine, shelter: uuid.UUID) -> None:
@@ -500,6 +518,11 @@ OTHER = {
         "We are open June\u2013march.",
     ),
     "a new month after the month": ("ms", "Kami buka dari Jun.", "We are open from June to may."),
+    "a new month after this, alone": (
+        "ms",
+        "Kami tutup untuk anda.",
+        "We are closed to you this may.",
+    ),
     "a new month alone": ("ms", "Kami buka untuk anda.", "We are open to you from may."),
     "a new first month before the month": (
         "ms",

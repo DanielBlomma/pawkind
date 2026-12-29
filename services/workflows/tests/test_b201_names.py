@@ -153,6 +153,36 @@ USES = {
         "April memberi makan kucing kami pada bulan Jun.",
         [("April", "April", True), ("Jun", "June", False)],
     ),
+    "Mei Ling after every day": (
+        "en",
+        "Every day Mei Ling helps us in May.",
+        "Setiap hari May Ling membantu kami pada bulan Mei.",
+        [("May", "Mei", True), ("Mei", "May", False)],
+    ),
+    "Mei Ling in early May": (
+        "en",
+        "Mei Ling helps us in early May.",
+        "May Ling membantu kami pada awal Mei.",
+        [("May", "Mei", True), ("Mei", "May", False)],
+    ),
+    "a person and a month change places": (
+        "en",
+        "Mei helps us throughout May.",
+        "Sepanjang Mei, kami dibantu oleh May.",
+        [("Sepanjang", "throughout", False), ("Mei", "May", False), ("May", "Mei", True)],
+    ),
+    "a month to a person after throughout": (
+        "en",
+        "We feed the cats throughout April.",
+        "April memberi makan kucing kami.",
+        [("April", "April", True)],
+    ),
+    "a month to a person with no sign": (
+        "en",
+        "We feed the cats all April.",
+        "April memberi makan kucing kami.",
+        [("April", "April", True)],
+    ),
     "a person to a month": (
         "en",
         "April feeds our cats.",
@@ -182,8 +212,21 @@ def test_the_same_letters_with_an_other_use_are_no_proof(
     assert about_of(engine, shelter) == (source, locale, None)
 
 
-def test_a_name_that_stays_the_same_is_saved(engine: Engine, shelter: uuid.UUID) -> None:
-    source, reply = "We thank May for the help.", "Kami berterima kasih kepada May atas bantuan."
+KEPT = {
+    "after thank": ("We thank May for the help.", "Kami berterima kasih kepada May atas bantuan."),
+    "after every day": ("Every day Mei Ling helps us.", "Setiap hari Mei Ling membantu kami."),
+    "at an other place": ("Every day Mei Ling helps us.", "Mei Ling membantu kami setiap hari."),
+    "after in": ("We believe in Mei.", "Kami percaya pada Mei."),
+    "April at the start": ("April is a calm cat.", "April ialah kucing yang tenang."),
+    "April one time for two": ("April loves the bed of April.", "April suka katil itu."),
+    "April inside": ("We love April.", "Kami sayang April."),
+}
+
+
+@pytest.mark.parametrize(("source", "reply"), KEPT.values(), ids=KEPT.keys())
+def test_a_name_that_stays_the_same_is_saved(
+    engine: Engine, shelter: uuid.UUID, source: str, reply: str
+) -> None:
     job = save_about(engine, shelter, source, "en")
 
     run(engine, stub_tools(stub_of({"about": reply})), job)
