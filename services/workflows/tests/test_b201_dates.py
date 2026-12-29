@@ -209,6 +209,18 @@ SAVED = {
         "We change the visit day from Monday to Friday.",
         [("Monday", "Isnin"), ("Friday", "Jumaat")],
     ),
+    "a name and the same month": (
+        "en",
+        "We thank Jun for the plan, with June as our first month.",
+        "Kami berterima kasih kepada Jun atas rancangan itu, dengan Jun sebagai bulan pertama.",
+        [("Jun", "June")],
+    ),
+    "a wish with a name and a month": (
+        "ms",
+        "Semoga Milo akan mendapat rumah pada bulan Jun.",
+        "May Milo find a home in June.",
+        [("May", "Semoga"), ("June", "Jun")],
+    ),
     "a name and the same month to en": (
         "ms",
         "Kami berterima kasih kepada Jun atas rancangan itu, dengan Jun sebagai bulan pertama.",
@@ -261,7 +273,8 @@ def test_a_correct_date_is_saved(
     assert [found["word"] for found in asked] == [word for word, _ in pairs]
 
 
-# The letters of each word are in the source, so the meaning check gets no word to confirm.
+# Each word has the same letters and the same use in the source, so the meaning check gets no word
+# to confirm.
 SAME_NAME = {
     "June moves": (
         "We thank June for help in April.",
@@ -270,10 +283,6 @@ SAME_NAME = {
     "April moves": (
         "We thank April for help in September.",
         "Pada bulan September kami berterima kasih kepada April atas bantuan.",
-    ),
-    "a name and the same month": (
-        "We thank Jun for the plan, with June as our first month.",
-        "Kami berterima kasih kepada Jun atas rancangan itu, dengan Jun sebagai bulan pertama.",
     ),
 }
 
@@ -445,6 +454,28 @@ OTHER = {
         "en",
         "We are open in may.",
         "Kami buka pada bulan Mei.",
+    ),
+    "a new month may before the month": (
+        "ms",
+        "Kami buka hingga Jun.",
+        "We are open from may to June.",
+    ),
+    "a new month march before the month": (
+        "ms",
+        "Kami buka hingga Jun.",
+        "We are open march to June.",
+    ),
+    "a new month after the month": ("ms", "Kami buka dari Jun.", "We are open from June to may."),
+    "a new month alone": ("ms", "Kami buka untuk anda.", "We are open to you from may."),
+    "a new first month before the month": (
+        "ms",
+        "Lawatan ada pada bulan Jun.",
+        "May visits are in June.",
+    ),
+    "a new first month before a day": (
+        "ms",
+        "Lawatan ada pada hari Ahad.",
+        "May visits are on Sunday.",
     ),
     "may in lower case": ("en", "We may help the cats.", "Kami membantu kucing pada Mei."),
 }

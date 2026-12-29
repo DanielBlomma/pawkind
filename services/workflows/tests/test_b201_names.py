@@ -2,6 +2,7 @@
 name, and a changed name is refused.
 """
 
+import json
 import uuid
 from typing import Any
 
@@ -9,6 +10,7 @@ import pytest
 from sqlalchemy import Engine
 
 from tests.dates import dated
+from tests.first_words import confirming, entry
 from tests.shelter_texts import about_of, run, save_about
 from tests.translations import (
     GOOD_MS,
@@ -36,6 +38,13 @@ NAMES = {
         "June",
     ),
     "Khamis to Thursday": ("ms", "Kami cari Khamis.", "We find Thursday.", "Thursday", "Khamis"),
+    "the verb may in the source": (
+        "en",
+        "Our cat Mei may need a home.",
+        "Kucing kami May mungkin perlu rumah.",
+        "May",
+        "Mei",
+    ),
     "a first word": ("ms", "Mei perlu rehat.", "May needs rest.", "May", "Mei"),
 }
 
@@ -102,6 +111,62 @@ def test_the_rules_refuse_a_changed_clear_name(
     assert adds_a_fact(source, reply)  # Else an other rule refuses, for example the language.
     assert (len(story.requests), len(about.requests)) == (1, 1)
     assert texts(engine, campaign) == only_original(parts, locale)
+    assert about_of(engine, shelter) == (source, locale, None)
+
+
+# The source has the same letters for an other use: a month and a person. The entries of the model
+# are (word, source word, True for a name).
+USES = {
+    "Mei Ling in May": (
+        "en",
+        "Mei Ling helps us in May.",
+        "May Ling membantu kami pada bulan Mei.",
+        [("May", "Mei", True), ("Mei", "May", False)],
+    ),
+    "May Ling in Mei": (
+        "ms",
+        "Mei Ling membantu kami pada bulan Mei.",
+        "May Ling helps us in May.",
+        [("May", "Mei", True), ("May", "Mei", False)],
+    ),
+    "Jun Ling in June": (
+        "en",
+        "Jun Ling helps us in June.",
+        "June Ling membantu kami pada bulan Jun.",
+        [("June", "Jun", True), ("Jun", "June", False)],
+    ),
+    "a month to a person": (
+        "en",
+        "We feed the cats in April.",
+        "April memberi makan kucing kami.",
+        [("April", "April", True)],
+    ),
+    "a person to a month": (
+        "en",
+        "April feeds our cats.",
+        "Kami memberi makan kucing pada bulan April.",
+        [("April", "April", True)],
+    ),
+}
+
+
+@pytest.mark.parametrize(("locale", "source", "reply", "words"), USES.values(), ids=USES.keys())
+def test_the_same_letters_with_an_other_use_are_no_proof(
+    engine: Engine,
+    shelter: uuid.UUID,
+    locale: str,
+    source: str,
+    reply: str,
+    words: list[tuple[str, str, bool]],
+) -> None:
+    job = save_about(engine, shelter, source, locale)
+    entries = [entry(*word, position=n) for n, word in enumerate(words, 1)]
+    stub = confirming({"about": reply}, *entries)
+
+    run(engine, stub_tools(stub), job)
+
+    asked = json.loads(stub.requests[1].user)["first_words"]
+    assert [found["word"] for found in asked] == [word for word, _, _ in words]
     assert about_of(engine, shelter) == (source, locale, None)
 
 
