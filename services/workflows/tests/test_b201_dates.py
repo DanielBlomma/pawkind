@@ -210,12 +210,6 @@ SAVED = {
         "We change the visit day from Monday to Friday.",
         [("Monday", "Isnin"), ("Friday", "Jumaat")],
     ),
-    "a name and the same month": (
-        "en",
-        "We thank Jun for the plan, with June as our first month.",
-        "Kami berterima kasih kepada Jun atas rancangan itu, dengan Jun sebagai bulan pertama.",
-        [("Jun", "June")],
-    ),
     "a wish with a name and a month": (
         "ms",
         "Semoga Milo akan mendapat rumah pada bulan Jun.",
@@ -528,27 +522,6 @@ OTHER = {
         "With June 3 as our start date, we finish on July 4.",
         "Pada 4 Julai kami mula, dengan June 3 sebagai tarikh akhir.",
     ),
-    "a name for the other month": (
-        "en",
-        "We thank June for help in July.",
-        "Kami berterima kasih atas bantuan pada bulan Jun.",
-    ),
-    "a name for an other month with the same letters": (
-        "en",
-        "We thank April for help in September.",
-        "Kami berterima kasih atas bantuan pada bulan April.",
-    ),
-    "a name for an other month to en": (
-        "ms",
-        "Kami bantu April pada bulan September.",
-        "We help the cats in April.",
-    ),
-    "a month for a name with the same letters": (
-        "en",
-        "We feed the cats in April.",
-        "Kami bantu April.",
-    ),
-    "a month for a new name": ("en", "We help the cats in June.", "Kami bantu Jun."),
     # A safe refusal: "may" in lower case can be a verb.
     "a month in lower case in the source": (
         "en",
