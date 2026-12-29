@@ -203,7 +203,7 @@ def test_the_api_answers_during_many_large_requests(
             assert wire(False).health() == (200, {"status": "ok"})
             times.append(time.monotonic() - start)
         assert [one.result() for one in running] == [REFUSED] * 20
-    assert len(times) > 3 and max(times) < 5
+    assert len(times) > 3 and max(times) < 2
     assert temporary_sizes(server.process.pid) == []
 
 
