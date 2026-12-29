@@ -103,7 +103,7 @@ def agrees(source: Claim, claim: Claim) -> bool:
         or numbers(text) - numbers(source.text)
         or places(text) - places(source.text)
         or any(name.lower() not in DATES for name in names)
-        or not dates_agree(*claim_dates(source, claim))
+        or not dates_agree(claim_dates(source, claim))
         or medical(text) != medical(source.text)
         or len(NEGATION.findall(text)) != len(NEGATION.findall(source.text))
     )

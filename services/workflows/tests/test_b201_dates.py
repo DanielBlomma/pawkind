@@ -9,6 +9,7 @@ import pytest
 from sqlalchemy import Engine
 
 from tests.dates import DAYS, INSIDE, MONTHS, dated
+from tests.first_words import confirming, entry
 from tests.shelter_texts import about_of, add_person, card_of, run, save_about, save_card
 from tests.translations import (
     GOOD_MS,
@@ -177,7 +178,7 @@ SAVED = {
         "ms",
         "Kucing yang masuk mungkin perlu bantuan pada bulan Jun.",
         "The cats that come in may need help in June.",
-        [("June", "Jun")],
+        [("may", "mungkin"), ("June", "Jun")],
     ),
     "an ordinary May in the source": (
         "en",
@@ -189,7 +190,7 @@ SAVED = {
         "ms",
         "Pada bulan Jun kami boleh bantu.",
         "In June we may help.",
-        [("June", "Jun")],
+        [("June", "Jun"), ("may", "boleh")],
     ),
     "a month after with": (
         "en",
@@ -243,7 +244,7 @@ SAVED = {
         "ms",
         "Kami tunggu hingga Jun untuk berarak.",
         "We wait until June to march.",
-        [("June", "Jun")],
+        [("June", "Jun"), ("march", "berarak")],
     ),
     "a name and the same month to en": (
         "ms",
@@ -268,6 +269,48 @@ SAVED = {
         "May brings the cats to our home.",
         "Mei membawa kucing ke rumah kami.",
         [("Mei", "May")],
+    ),
+    "a month after called": (
+        "en",
+        "We called June our first month.",
+        "Kami anggap Jun sebagai bulan pertama kami.",
+        [("Jun", "June")],
+    ),
+    "a month after called, to en": (
+        "ms",
+        "Kami anggap Jun sebagai bulan pertama kami.",
+        "We called June our first month.",
+        [("June", "Jun")],
+    ),
+    "a month after helping": (
+        "en",
+        "We are helping June flood victims.",
+        "Kami membantu mangsa banjir bulan Jun.",
+        [("Jun", "June")],
+    ),
+    "a verb after this": (
+        "ms",
+        "Ini, sebagai contoh, boleh membantu kucing.",
+        "This may, for example, help the cats.",
+        [("may", "boleh")],
+    ),
+    "a verb after this and a month": (
+        "ms",
+        "Ini, pada bulan Jun, boleh membantu kucing.",
+        "This may, in June, help the cats.",
+        [("may", "boleh"), ("June", "Jun")],
+    ),
+    "a verb with no date": (
+        "ms",
+        "Kucing boleh tidur di pejabat.",
+        "The cats may sleep in the office.",
+        [("may", "boleh")],
+    ),
+    "an ordinary May and the month May": (
+        "en",
+        "May we open in May?",
+        "Bolehkah kami buka pada bulan Mei?",
+        [("Bolehkah", "May"), ("Mei", "May")],
     ),
     "March as an ordinary word": (
         "ms",
@@ -297,7 +340,7 @@ def test_a_correct_date_is_saved(
     assert [found["word"] for found in asked] == [word for word, _ in pairs]
 
 
-# Each word has the same letters and the same use in the source, so the meaning check gets no word
+# Each source word that such a word can translate has its letters, so the meaning check gets no word
 # to confirm.
 SAME_NAME = {
     "June moves": (
@@ -349,6 +392,39 @@ def test_a_date_with_an_ordinary_source_word_is_refused(
 
     assert len(stub.requests) == 2
     assert about_of(engine, shelter)[2] is None
+
+
+@pytest.mark.parametrize("word", ["may", "march"])
+def test_a_lower_case_month_with_no_date_is_a_question(
+    engine: Engine, shelter: uuid.UUID, word: str
+) -> None:
+    source, reply = "Kami tutup untuk anda.", f"We are closed for the whole of {word}."
+    job = save_about(engine, shelter, source, "ms")
+    # The model says that the word is a month: its reply has no ordinary source word.
+    stub = confirming({"about": reply}, entry(word, word))
+
+    found = run(engine, stub_tools(stub), job)
+
+    assert [w["word"] for w in json.loads(stub.requests[1].user)["first_words"]] == [word]
+    assert found.data["translation"]["error"] == "rejected"
+
+
+@pytest.mark.parametrize("word", ["may", "march"])
+def test_a_lower_case_month_next_to_a_month_is_a_question(
+    engine: Engine, shelter: uuid.UUID, word: str
+) -> None:
+    source, reply = (
+        "Kami tutup pada bulan Jun.",
+        f"We are closed all of {word}, then again in June.",
+    )
+    job = save_about(engine, shelter, source, "ms")
+    stub = dated({"about": reply}, ("June", "Jun"))
+
+    found = run(engine, stub_tools(stub), job)
+
+    asked = json.loads(stub.requests[1].user)["first_words"]
+    assert [w["word"] for w in asked] == [word, "June"]
+    assert found.data["translation"]["error"] == "rejected"
 
 
 def test_may_in_the_source_asks_nothing_new(engine: Engine, shelter: uuid.UUID) -> None:
@@ -500,6 +576,11 @@ OTHER = {
         "We are open June\u2013march.",
     ),
     "a new month after the month": ("ms", "Kami buka dari Jun.", "We are open from June to may."),
+    "a new month after this, alone": (
+        "ms",
+        "Kami tutup untuk anda.",
+        "We are closed to you this may.",
+    ),
     "a new month alone": ("ms", "Kami buka untuk anda.", "We are open to you from may."),
     "a new first month before the month": (
         "ms",

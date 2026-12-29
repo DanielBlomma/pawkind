@@ -8,8 +8,9 @@ translates, and that it is no name. Code checks the reply (confirmed): a missing
 a source word that the source writes as a name, refuses the translation.
 
 A new day or month goes to the meaning check in the same way, at each place in a sentence: "Mei" to
-"May" is a month or a changed name. It is new when the source claim has no word with the same
-letters and the same use (dates.py). Its source word must be the same day or month.
+"May" is a month or a changed name. It is new when a word of the source claim that it can translate
+has other letters or an other use (is_proven in dates.py). Its source word must be the same day or
+month. A "may" in lower case is a question too: it can be a new month.
 """
 
 import re
@@ -17,7 +18,7 @@ from dataclasses import dataclass
 from itertools import count
 from typing import Any
 
-from workflows.translations.dates import DateWord, changed, date_pair, is_unclear
+from workflows.translations.dates import Dates, date_pair, is_proven, is_unclear, starts_ordinary
 from workflows.translations.lists import (
     ABBREVIATION,
     CLAIM_END,
@@ -130,28 +131,42 @@ def without_first(text: str, word: str | None) -> str:
     return text if word is None else text.replace(word, " ", 1)
 
 
-def claim_dates(source: Claim, claim: Claim) -> tuple[list[DateWord], list[DateWord]]:
-    """The days and the months of the source claim, and of its translation."""
+def claim_dates(source: Claim, claim: Claim) -> Dates:
     return date_pair(source.text, first_word(source), claim.text, first_word(claim))
 
 
+def start_of(claim: Claim) -> int:
+    """The place of the first word of the sentence, or -1."""
+    first = first_word(claim)
+    return -1 if first is None else claim.text.index(first)
+
+
 def unsure_words(source: Claim, claim: Claim) -> list[FirstWord]:
-    """The first word of the claim, and each new day and month, in the sequence of the text. A day
-    or a month can translate only the same day or month.
+    """Each word that the model must confirm, in the sequence of the text: the first word, each day
+    and month that is not proven, and each unclear "may". A day or a month can translate only the
+    same day or month, and an ordinary word only a word that is no clear date.
     """
-    known, dates = claim_dates(source, claim)
-    found = [
-        (date.word, frozenset(word.word for word in known if word.supports(date)))
-        for date in changed(known, dates)
-    ]
+    pair = claim_dates(source, claim)
+    start = first_word(source)
+    clear = {word.word for word in pair.known if not is_unclear(source.text, start, word)}
+    ordinary = ordinary_words(source) - clear
+    if start is not None and starts_ordinary(source.text, start):
+        ordinary |= {start}
+    found = {word.start: (word.word, ordinary) for word in pair.unclear}
     first = unsure_word(source, claim)
-    if first is not None and claim.text.index(first) not in [date.start for date in dates]:
-        # A day or a month of the source is not the source word of an ordinary word. But an unclear
-        # "May" can be: "May Milo find a home".
-        start = first_word(source)
-        dated = {word.word for word in known if not is_unclear(source.text, start, word)}
-        found.insert(0, (first, ordinary_words(source) - dated))
-    return [FirstWord(word, source.text, claim.text, words) for word, words in found]
+    if first is not None:
+        found[claim.text.index(first)] = (first, ordinary)
+    at_start = (start_of(source), start_of(claim))
+    # A day or a month as the first word replaces the entry of the first word.
+    for word in pair.found:
+        found.pop(word.start, None)
+        if not is_proven(pair.known, word, at_start):
+            words = frozenset(known.word for known in pair.known if known.supports(word))
+            found[word.start] = (word.word, words)
+    return [
+        FirstWord(word, source.text, claim.text, words)
+        for _, (word, words) in sorted(found.items())
+    ]
 
 
 def first_words(texts: list[tuple[str, str]]) -> list[FirstWord]:
