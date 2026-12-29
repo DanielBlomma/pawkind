@@ -17,9 +17,9 @@ claim of the translation must agree with the claim of the source at the same pos
 - Days and months: they have a capital letter in the two languages, for example "Sunday" and
   "Ahad". Each day and month of the claim is in the source claim, and they have the same sequence
   (dates.py). An other day or month is refused, also as the first word of a sentence. "Mei" and
-  "May" are names too, so the meaning check must confirm that a new day or month is no name. As the
-  first word, "May" and "March" can be ordinary words ("May we help?"): then they are checked as
-  each other first word.
+  "May" are names too, so the meaning check must confirm that a new day or month is no name. "May"
+  and "March" can be ordinary words ("May we help?"): then the rule for days and months does not
+  apply to them.
 - Medical facts: the claim has the same medical groups, each with or without a negation before
   it, so that "needs surgery without an injection" cannot become "needs an injection without
   surgery".
@@ -47,6 +47,7 @@ from workflows.translations.dates import DATES, dates_agree
 from workflows.translations.first_words import (
     Claim,
     FirstWord,
+    claim_dates,
     claims,
     confirmed,
     new_names,
@@ -97,7 +98,7 @@ def agrees(source: Claim, claim: Claim) -> bool:
         or numbers(text) - numbers(source.text)
         or places(text) - places(source.text)
         or any(name.lower() not in DATES for name in names)
-        or not dates_agree(source.text, text, word)
+        or not dates_agree(*claim_dates(source, claim))
         or medical(text) != medical(source.text)
         or len(NEGATION.findall(text)) != len(NEGATION.findall(source.text))
     )

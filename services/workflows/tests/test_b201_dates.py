@@ -155,6 +155,36 @@ SAVED = {
         "May we help in May?",
         [("May", "Boleh"), ("May", "Mei")],
     ),
+    "a name that stays the same and a month": (
+        "en",
+        "We thank June for the help in July.",
+        "Pada bulan Julai kami berterima kasih kepada June atas bantuan.",
+        [("Julai", "July")],
+    ),
+    "a month in lower case in the source": (
+        "en",
+        "We are open in may.",
+        "Kami buka pada bulan Mei.",
+        [("Mei", "may")],
+    ),
+    "a month and may in lower case": (
+        "ms",
+        "Pada bulan Jun kami boleh bantu.",
+        "In June we may help.",
+        [("June", "Jun")],
+    ),
+    "a wish with a name": (
+        "ms",
+        "Semoga Milo mendapat rumah.",
+        "May Milo find a home.",
+        [("May", "Semoga")],
+    ),
+    "a first month that is unclear": (
+        "en",
+        "May brings the cats to our home.",
+        "Mei membawa kucing ke rumah kami.",
+        [("Mei", "May")],
+    ),
     "March as an ordinary word": (
         "ms",
         "Berarak bersama kami pada hari Ahad.",
@@ -181,6 +211,38 @@ def test_a_correct_date_is_saved(
     assert about_of(engine, shelter) == (source, locale, reply)
     asked = json.loads(stub.requests[1].user)["first_words"]
     assert [found["word"] for found in asked] == [word for word, _ in pairs]
+
+
+def test_a_name_that_is_a_month_can_change_its_place(engine: Engine, shelter: uuid.UUID) -> None:
+    source = "We thank June for help in April."
+    reply = "Pada bulan April kami berterima kasih kepada June atas bantuan."
+    job = save_about(engine, shelter, source, "en")
+
+    run(engine, stub_tools(stub_of({"about": reply})), job)
+
+    assert about_of(engine, shelter)[2] == reply
+
+
+# (the source, the translation, the wrong source word of the first word).
+WRONG_SOURCE = {
+    "a day": ("Kami tutup pada hari Ahad.", "Sunday is a day when we are closed.", "Kami"),
+    "a month": ("Kami tutup pada bulan Mei.", "May is a month when we are closed.", "Kami"),
+}
+
+
+@pytest.mark.parametrize(
+    ("source", "reply", "wrong"), WRONG_SOURCE.values(), ids=WRONG_SOURCE.keys()
+)
+def test_a_date_with_an_ordinary_source_word_is_refused(
+    engine: Engine, shelter: uuid.UUID, source: str, reply: str, wrong: str
+) -> None:
+    job = save_about(engine, shelter, source, "ms")
+    stub = dated({"about": reply}, (reply.split()[0], wrong))
+
+    run(engine, stub_tools(stub), job)
+
+    assert len(stub.requests) == 2
+    assert about_of(engine, shelter) == (source, "ms", None)
 
 
 def test_may_in_the_source_asks_nothing_new(engine: Engine, shelter: uuid.UUID) -> None:
@@ -228,6 +290,32 @@ OTHER = {
     ),
     "an other day in lower case": ("ms", "Kami buka pada hari Ahad.", "We are open on monday."),
     "a short form": ("en", "We are open on Mon.", "Kami buka pada hari Isnin."),
+    "a month for an ordinary May": (
+        "en",
+        "May we open in June?",
+        "Bolehkah kami buka pada bulan Mei?",
+    ),
+    "a month for an ordinary May alone": (
+        "en",
+        "May we help you?",
+        "Kami membantu anda pada bulan Mei.",
+    ),
+    "a month for an ordinary March": (
+        "en",
+        "March with us and help the cats.",
+        "Mac bersama kami dan bantu kucing.",
+    ),
+    "an other month in lower case": (
+        "ms",
+        "Kami hanya buka pada bulan Jun.",
+        "We are only open in may.",
+    ),
+    "a new month in lower case": ("ms", "Kami hanya buka untuk anda.", "We are only open in may."),
+    "a new month before the month": (
+        "ms",
+        "Kami buka untuk anda pada bulan Jun.",
+        "May is when we open to you in June.",
+    ),
     "may in lower case": ("en", "We may help the cats.", "Kami membantu kucing pada Mei."),
 }
 

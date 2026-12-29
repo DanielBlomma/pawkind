@@ -191,10 +191,13 @@ moderator adds the job (`services/api/app/shelter_campaigns/translations.py`). I
   as the first word of a sentence. Two days that change places ("Monday to Friday" and "Jumaat
   hingga Isnin") are refused, also when the meaning is the same. The rules cannot know if "Mei" is a
   month or a person. Thus each new day or month is in `first_words` of the meaning check, and its
-  `source_word` must be the same day or month. "May" and "March" are ordinary words too: in lower
-  case, and as a first word ("May we help?") when the claim keeps all the days and months of the
-  source without it. Then the rule of a first word applies. Short forms such as "Mon" are not in the
-  lists, so the check refuses them.
+  `source_word` must be the same day or month. "May" and "March" are ordinary words too, in lower
+  case and as a first word. Two small patterns read the clear uses ("May we help?" and "open in
+  may"). Else such a word of the translation is ordinary only when the claim has all the days and
+  months of the source without it. An ordinary first word has the rule of a first word above. A name
+  that stays the same ("June" in ms) does not count in the sequence. "April", "September" and
+  "November" are the same in the two languages, so they always count: the safe result. Short forms
+  such as "Mon" are not in the lists, so the check refuses them.
 - `data["translation"]` has `parts` (the checked parts, or null), `error` (null, `rejected`,
   `failed`, `timeout` or `unavailable`), `prompt_version`, `model` and `tokens` (of both calls).
 - The `save` of the node adds the checked parts to `name`, `story` and `purpose` of a campaign in

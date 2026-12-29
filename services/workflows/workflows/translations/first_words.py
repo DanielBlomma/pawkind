@@ -16,7 +16,7 @@ from dataclasses import dataclass
 from itertools import count
 from typing import Any
 
-from workflows.translations.dates import date_words, same_date
+from workflows.translations.dates import DateWord, date_pair
 from workflows.translations.lists import (
     ABBREVIATION,
     CLAIM_END,
@@ -129,14 +129,25 @@ def without_first(text: str, word: str | None) -> str:
     return text if word is None else text.replace(word, " ", 1)
 
 
+def claim_dates(source: Claim, claim: Claim) -> tuple[list[DateWord], list[DateWord]]:
+    """The days and the months of the source claim, and of its translation."""
+    return date_pair(source.text, first_word(source), claim.text, first_word(claim))
+
+
 def unsure_words(source: Claim, claim: Claim) -> list[FirstWord]:
-    """The first word of the claim, and then each new day and month, in the sequence of the text."""
+    """The first word of the claim, and each new day and month, in the sequence of the text. A day
+    or a month can translate only the same day or month.
+    """
+    known, dates = claim_dates(source, claim)
+    new = new_names(source.text, claim.text)
+    found = [
+        (date.word, frozenset(word.word for word in known if word.date == date.date))
+        for date in dates
+        if date.word in new
+    ]
     first = unsure_word(source, claim)
-    rest = without_first(claim.text, first)
-    new = new_names(source.text, rest)
-    found = [(word, same_date(source.text, word)) for word in date_words(rest) if word in new]
-    if first is not None:
-        found.insert(0, (first, ordinary_words(source) | same_date(source.text, first)))
+    if first is not None and claim.text.index(first) not in [date.start for date in dates]:
+        found.insert(0, (first, ordinary_words(source)))
     return [FirstWord(word, source.text, claim.text, words) for word, words in found]
 
 
