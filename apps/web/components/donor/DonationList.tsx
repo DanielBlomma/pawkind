@@ -4,12 +4,18 @@ import { Link } from "../../i18n/navigation";
 import type { Locale } from "../../i18n/routing";
 import { formatDate, malaysiaDate } from "../../lib/date";
 import { formatMoney } from "../../lib/money";
-import type { DonorDonation } from "../../lib/myAnimals";
+import type { MyAnimals } from "../../lib/myAnimals";
+import { originalLang } from "../../lib/translationState";
 
 /** The donation history of the donor, newest first: the labelled Malaysia date, the amount, the campaign and Simulated. */
-export function DonationList({ donations }: { donations: DonorDonation[] }) {
+export function DonationList({ donations, campaigns }: MyAnimals) {
   const t = useTranslations("Donor");
   const locale = useLocale() as Locale;
+  /** The lang of the campaign name. A campaign that a moderator rejected later is not in the list: no lang. */
+  const nameLang = (id: string) => {
+    const campaign = campaigns.find((item) => item.id === id);
+    return campaign && originalLang(campaign, locale);
+  };
   return (
     <section aria-labelledby="donor-donations" className="donor-section">
       <h2 id="donor-donations">{t("donationsTitle")}</h2>
@@ -25,7 +31,7 @@ export function DonationList({ donations }: { donations: DonorDonation[] }) {
               {t.rich("donationRow", {
                 amount: formatMoney(donation.amount, locale),
                 campaign: () => (
-                  <Link href={`/campaigns/${donation.campaign_id}`} className="pk-link">
+                  <Link href={`/campaigns/${donation.campaign_id}`} className="pk-link" lang={nameLang(donation.campaign_id)}>
                     {donation.campaign_name[locale]}
                   </Link>
                 ),

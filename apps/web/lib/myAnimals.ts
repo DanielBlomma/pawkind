@@ -1,5 +1,6 @@
 import { apiGet } from "./apiGet";
 import { sessionHeaders } from "./session";
+import type { TextSource } from "./translationState";
 
 /** A text in each language of the app, as the API gives it. */
 export type LocalText = { en: string; ms: string };
@@ -15,7 +16,7 @@ export interface DonorDonation {
 }
 
 /** A published campaign with a donation or a follow of the donor, and its newest progress update or null. */
-export interface DonorCampaign {
+export interface DonorCampaign extends TextSource {
   id: string;
   name: LocalText;
   animal: { name: string };
