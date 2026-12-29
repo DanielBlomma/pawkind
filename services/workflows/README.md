@@ -153,8 +153,14 @@ moderator adds the job (`services/api/app/shelter_campaigns/translations.py`). I
   `translations/lists.py`. It refuses a reply with the wrong structure (not the JSON of title,
   story and need; an empty part; a part longer than 1,000 characters), a reply that repeats all
   three source parts, and a part that is not in the target language (a part with only names,
-  codes or amounts is permitted). It splits each source part and its translation into claims, at
-  the end of a sentence and at a conjunction ("and", "dan"). A conjunction inside a word with
+  codes or amounts is permitted). The rules know a language only by the words of `LANGUAGE_WORDS`.
+  They do not refuse a part with none of these words ("Haiwan tidur."): then the meaning check must
+  confirm the target language. Do not add a word to `LANGUAGE_WORDS` to repair a refused
+  translation. A capital word of the list counts too ("The haiwan tidur." is refused). A known
+  limit: a name with such a word ("Sukarelawan suka The Dog House.") can refuse a good translation.
+  Only the role of a team card does not count the words of the source names. The check splits each
+  source part and its translation into claims, at the end of a sentence and at a conjunction ("and",
+  "dan"). A conjunction inside a word with
   hyphens ("black-and-white") does not split a claim. The check refuses a translation with an
   other number of claims, or with a claim that adds a fact to its source claim: a new number, an other known place (in any letter case; a city is not its state),
   a word with a capital letter inside a sentence that is not in the source claim and not a common
@@ -165,8 +171,9 @@ moderator adds the job (`services/api/app/shelter_campaigns/translations.py`). I
   When the numbers differ, the check refuses the translation. Without a dictionary, the rules cannot
   separate this from an added claim ("kucing hitam dan anjing").
 - The rules find only the words of their lists. Thus, after the rules pass, a second call of the
-  model checks the meaning: it gets the source and the translation as JSON data. When the request
-  has no `first_words`, the model must reply exactly `{"all_supported": true}`. Each other reply
+  model checks the meaning and the target language: it gets the source and the translation as JSON
+  data. The prompt permits `true` only when each part is in the target language and the source
+  supports each claim. When the request has no `first_words`, the model must reply exactly `{"all_supported": true}`. Each other reply
   refuses the translation (`rejected`), and a failure of this call gives its code. The two calls take
   a maximum of 2 x 20 seconds, less than the lease of 1 minute.
 - The first word of a sentence always has a capital letter. Thus the rules cannot know if it is a

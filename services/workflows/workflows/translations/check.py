@@ -3,7 +3,11 @@
 The reply must be the JSON of the parts (title, story and need), each 1 to 1,000 characters
 (Parts of services/api), with each field name one time. It must not repeat all three source
 parts, and each part must be in the target language (a part with only names, codes or amounts
-is permitted). Then the check splits each source part and its translation into claims (at the end
+is permitted). The rules know a language only by the words of LANGUAGE_WORDS. They do not refuse a
+part with none of these words, for example "Haiwan tidur.": then the meaning check must confirm the
+target language (prompt.py). A capital word of the list counts too, so "The haiwan tidur." is
+refused. A known limit: a name with such a word ("Sukarelawan suka The Dog House.") can refuse a
+good translation. Then the check splits each source part and its translation into claims (at the end
 of a sentence, and at "and", "but", "or", "dan", "tetapi", "atau" and "serta", but not inside a word
 with hyphens, for example "black-and-white"). Both must have the same number of claims, and each
 claim of the translation must agree with the claim of the source at the same position:
@@ -31,12 +35,13 @@ separate words with a conjunction on the other side, can give different numbers 
 translation. Without a dictionary, the rules cannot separate this from an added claim ("kucing hitam
 dan anjing").
 The rules find only the words of their lists. Thus a second model call then checks the meaning of
-each claim (supported), and the workflow saves the translation only when that check confirms each
-claim, each new day and month, and each first word that the rules do not know.
+each claim (supported), and the workflow saves the translation only when that check confirms the
+target language, each claim, each new day and month, and each first word that the rules do not know.
 """
 
 import json
 from collections import Counter
+from collections.abc import Iterable
 from typing import Any
 
 from app.campaigns.schemas import Locale
@@ -109,10 +114,19 @@ def adds_a_fact(source: str, text: str) -> bool:
     return len(pairs[0]) != len(pairs[1]) or not all(map(agrees, *pairs))
 
 
+def no_list_word(words: Iterable[str]) -> bool:
+    """True when no word is in LANGUAGE_WORDS: then the rules cannot know the language."""
+    lower = {word.lower() for word in words}
+    return not any(lower & found for found in LANGUAGE_WORDS.values())
+
+
 def in_language(source: str, text: str, target: Locale) -> bool:
     """True when the part is in the target language, or has only names, codes and amounts. A name
-    or a code is a word with a capital letter that the source has too.
+    or a code is a word with a capital letter that the source has too. Also True when the part has
+    no word of the lists: then the meaning check must confirm the language.
     """
+    if no_list_word(LETTERS.findall(text)):
+        return True
     kept = {word for word in LETTERS.findall(source) if not word.islower()}
     words = [word.lower() for word in LETTERS.findall(text) if word not in kept]
     hits = {locale: sum(w in found for w in words) for locale, found in LANGUAGE_WORDS.items()}
@@ -143,7 +157,7 @@ def fact_texts(source: Parts, parts: Parts) -> list[tuple[str, str]]:
 
 def checked(source: Parts, reply: str, target: Locale) -> Parts | None:
     """The translated parts, or None when the reply has the wrong structure, repeats the source,
-    is not in the target language or adds a fact.
+    is not in the target language (in_language) or adds a fact.
     """
     try:
         parts = Parts.model_validate(json.loads(reply, object_pairs_hook=unique))
