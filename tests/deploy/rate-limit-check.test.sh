@@ -71,7 +71,7 @@ one() { # one NAME EXIT_CODE LINE REQUESTS ARGUMENT...
   [[ "$(tail -n 1 <<< "$out")" == "$line"* ]] || problem="last line '$(tail -n 1 <<< "$out")'"
   [ "$(grep -c -e '^PASS' -e '^FAIL' -e '^NOT PROVEN' -e '^ONLY' <<< "$out")" = 1 ] || problem="not one result line"
   [ "$sent" -eq "$requests" ] || problem="$sent requests"
-  ! grep -q -e secret -e example -e 192.0 -e 198.51 -e 2001: <<< "$out" || problem="an address or an answer in the output"
+  ! grep -q -e secret -e example -e 192.0 -e 198.51 -e 2001: -e 99999 <<< "$out" || problem="an address or an answer in the output"
   [ "$(grep -c -e '^-q .*--globoff --noproxy \* ' "$FAKE_LOG")" -eq "$sent" ] || problem="curl without the safe options"
   if [ -z "$problem" ]; then echo "ok   $name"; else echo "FAIL $name: $problem"; fi
 }
@@ -95,7 +95,7 @@ check "no API URL" 2 "NOT PROVEN: give the web URL" 0 $web
 check "no argument" 2 "NOT PROVEN: give the web URL" 0
 
 answers "$sixty 429" 429 422
-check "one count for all web users" 1 "FAIL: the API counts the two" 63 $web $api
+check "one count for all web users" 1 "FAIL: the second address got 429" 63 $web $api
 answers "$sixty 429" 422 422
 check "only the direct request finds the fault" 1 "FAIL: the API does not refuse" 63 $web $api
 
@@ -105,10 +105,15 @@ answers "$sixty 429" 422 429 1800
 check "an old count of the direct client" 2 "NOT PROVEN: the first address had a count" 63 $web $api
 answers "$sixty 429" 422 429 old 8
 check "an old count and a late answer" 2 "NOT PROVEN: the first address had a count" 63 $web $api
-answers "$sixty 429" 422 429 ""
-check "no Retry-After in the last headers" 2 "NOT PROVEN: the first address had a count" 63 $web $api
+answers "${sixty#422 } 429" 422 422
+check "an old count of the web app that ends before the direct request" 2 "NOT PROVEN: the first address had a count" 60 $web $api
+for left in "" 0 0800 3601 5000 999999999999999999999999999999 secret; do
+  answers "$sixty 429" 422 429 "$left"
+  check "Retry-After '$left' in the last headers" 2 "NOT PROVEN: the API gave no correct Retry-After" 63 $web $api
+done
 answers "$sixty 429" 000 429
-check "no second address" 2 "NOT PROVEN: no second address. Steps 1 and 3 are correct. Do step 2" 63 $web $api
+year=$(date -u +%Y)
+check "no second address" 2 "NOT PROVEN: no second address. Steps 1 and 3 are correct. Do step 2 from a different computer before $year-" 63 $web $api
 answers "$sixty 429" 000 429 1800
 check "no second address, and an old count" 2 "NOT PROVEN: the first address had a count" 63 $web $api
 answers "$sixty 429" 000 422
@@ -129,7 +134,7 @@ done
 answers 422 422 429
 check "--second gets 422" 3 "ONLY STEP 2 IS CORRECT" 1 --second $web
 answers 429 422 429
-check "--second gets 429" 1 "FAIL: the API counts the two" 1 --second $web
+check "--second gets 429" 1 "FAIL: the second address got 429" 1 --second $web
 check "--second with two URLs" 2 "NOT PROVEN: give the web URL" 0 --second $web $api
 
 wait

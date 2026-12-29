@@ -120,6 +120,9 @@ change a campaign.
 **Caution: do not run the check from an address that must use the photo suggestion. The check blocks the photo
 suggestion for the first address for up to 1 hour.**
 
+During the check, no other person or program can use the photo suggestion from the first address. Its requests
+would change the count. If you are not sure, the result is not proven.
+
 Give the URLs of the web app and the API:
 
 ```sh
@@ -137,14 +140,16 @@ The first address is the IPv4 address of the computer. The second address is its
 | Result       | Exit code | Meaning |
 | ------------ | --------- | ------- |
 | `PASS`       | 0         | The three answers are correct. |
-| `FAIL`       | 1         | The API counts the two addresses together, or it does not refuse the direct request. |
+| `FAIL`       | 1         | The second address got 429, or the API does not refuse the direct request. |
 | `NOT PROVEN` | 2         | The script could not do the check. The line gives the reason. This result is not a PASS. |
 
-The time in the direct 429 (`Retry-After`) shows that the count started in this run. A new run in less than 1 hour
-gives `NOT PROVEN`, because the first address has an old count.
+The first address must get 60 answers with 422 before the 429, and the time in the direct 429 (`Retry-After`) must
+show that the count started in this run. A new run in less than 1 hour gives `NOT PROVEN`, because the first address
+has an old count. If the second address gets 429, the cause is one count for the two addresses, or an old count of
+the second address.
 
 If the computer has no IPv6, the script gives `NOT PROVEN: no second address`. When steps 1 and 3 are correct, the
-line also gives a time limit. Before this time, do step 2 from a different computer. This computer must use a
+line also gives a time limit with the date (UTC). Before this time, do step 2 from a different computer. This computer must use a
 different network, for example a mobile network. It needs only a copy of the file `rate-limit-check.sh`, not the
 repo:
 
@@ -153,8 +158,8 @@ bash rate-limit-check.sh --second WEB_URL
 ```
 
 - `ONLY STEP 2 IS CORRECT` (exit code 3): the second address got 422. The full check is a PASS only when steps 1 and
-  3 are correct and the time of this answer is before the time limit. After the time limit, it is not proven.
-- `FAIL` (exit code 1): the second address got 429. The API counts the two addresses together.
+  3 are correct, and the date and the time of this answer are before the time limit. After the time limit, it is not proven.
+- `FAIL` (exit code 1): the second address got 429.
 - `NOT PROVEN` (exit code 2): the web app gave a different answer or no answer.
 
 On a local stack, `--local` before the URLs sets `X-Forwarded-For` to give two addresses. Do not use it for

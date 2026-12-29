@@ -5,18 +5,25 @@
 # The first address is the IPv4 address of this computer, and the second address is its IPv6 address. With --second, it
 # is the IPv4 address of the different computer. With --local before the other arguments, the script sets
 # X-Forwarded-For to give two addresses, on a local stack only.
+# During the check, no other person or program can use the photo suggestion from the first address. If you are not sure,
+# the result is NOT PROVEN.
 # Exit code: 0 PASS, 1 FAIL, 2 NOT PROVEN, 3 only step 2 is correct. The output never shows an address, a URL or the
 # text of an answer.
 set -uo pipefail
 max=65
-window=3600 # The seconds of LIMITS["species_suggestion"] in services/api/app/rate_limit.py.
+limit=60    # The count and
+window=3600 # the seconds of LIMITS["species_suggestion"] in services/api/app/rate_limit.py.
 
 result() { # result EXIT_CODE LINE
   echo "$2"
   exit "$1"
 }
-clock() { printf '%02d:%02d UTC' $(($1 / 3600 % 24)) $(($1 / 60 % 60)); } # clock SECONDS_SINCE_1970
+clock() { # clock SECONDS_SINCE_1970: with the date of GNU, else with the date of macOS.
+  date -u -d "@$1" '+%Y-%m-%d %H:%M UTC' 2> /dev/null || date -u -r "$1" '+%Y-%m-%d %H:%M UTC'
+}
 
+shared="FAIL: the second address got 429. The cause is one count for the two addresses, or an old count of the second address."
+old="NOT PROVEN: the first address had a count before this run. Wait 1 hour, and run the check again."
 first=(-4)
 second=(-6)
 host='^https?://[A-Za-z0-9.-]+(:[0-9]+)?/?$'
@@ -60,7 +67,7 @@ ask() {
 if [ $urls = 1 ]; then
   ask "$web/api/species/suggestion" "${second[@]}"
   echo "Second address, web app: requests 1, the answer is $code, at $(clock "$(date +%s)")"
-  [ "$code" != 429 ] || result 1 "FAIL: the API counts the two addresses together."
+  [ "$code" != 429 ] || result 1 "$shared"
   [ "$code" = 422 ] || result 2 "NOT PROVEN: the web app did not give 422 or 429 to the second address."
   result 3 "ONLY STEP 2 IS CORRECT: the full check also needs steps 1 and 3, and an answer before their time limit."
 fi
@@ -76,6 +83,7 @@ done
 echo "First address, web app: requests $count, the last answer is $code"
 [ "$code" != 422 ] || result 2 "NOT PROVEN: the first address got no 429 after $max requests."
 [ "$code" = 429 ] || result 2 "NOT PROVEN: the web app did not give 422 or 429 to the first address."
+[ "$count" -gt "$limit" ] || result 2 "$old"
 
 ask "$web/api/species/suggestion" "${second[@]}"
 other=$code
@@ -89,18 +97,18 @@ echo "First address, direct to the API: requests 1, the answer is $direct"
 # Retry-After of the last answer. The API rounds it up, and the times here are full seconds. Thus the count of the direct
 # client started in this run only when Retry-After is at least this value.
 left=$(tr -d '\r' < "$headers" | awk '/^HTTP\// { left = "" } tolower($1) == "retry-after:" { left = $2 } END { print left }')
-[[ $left =~ ^[0-9]+$ ]] || left=0
 needed=$((window + 2 - (before - start)))
 
 case $other in 422 | 429 | 000*) ;; *) result 2 "NOT PROVEN: the web app did not give 422 or 429 to the second address." ;; esac
 case $direct in 422 | 429) ;; *) result 2 "NOT PROVEN: the API did not give 422 or 429 to the direct request." ;; esac
 case $other$direct in
   000*422) result 2 "NOT PROVEN: no second address. Step 3 is not correct: the API does not refuse the direct request." ;;
-  429*) result 1 "FAIL: the API counts the two addresses together." ;;
+  429*) result 1 "$shared" ;;
   *422) result 1 "FAIL: the API does not refuse the direct request, so it did not count the first address." ;;
 esac
-[ "$left" -ge "$needed" ] ||
-  result 2 "NOT PROVEN: the first address had a count before this run. Wait 1 hour, and run the check again."
+{ [[ $left =~ ^[1-9][0-9]{0,3}$ ]] && [ "$left" -le "$window" ]; } ||
+  result 2 "NOT PROVEN: the API gave no correct Retry-After to the direct request."
+[ "$left" -ge "$needed" ] || result 2 "$old"
 # One minute less than the end of the count, because the clocks of two computers can be different.
 [ "$other" = 422 ] ||
   result 2 "NOT PROVEN: no second address. Steps 1 and 3 are correct. Do step 2 from a different computer before $(clock $((now + left - 61)))."
