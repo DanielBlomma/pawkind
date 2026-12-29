@@ -31,7 +31,7 @@ def test_the_sign_up_makes_an_active_donor_account_and_logs_it_in(client: TestCl
         "shelter_reason": None,
     }
     assert "pawkind_session" in response.cookies
-    assert client.get("/auth/me").json()["role"] == "donor"
+    assert client.get("/auth/me").json() == response.json()
     # Active at once: no review.
     assert animals(client) == {"donations": [], "campaigns": []}
 
