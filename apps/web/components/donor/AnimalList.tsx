@@ -3,6 +3,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Link } from "../../i18n/navigation";
 import type { Locale } from "../../i18n/routing";
 import type { DonorCampaign } from "../../lib/myAnimals";
+import { originalLang } from "../../lib/translationState";
 import { UpdateItem } from "../UpdateItem";
 
 /**
@@ -16,10 +17,10 @@ export function AnimalList({ campaigns }: { campaigns: DonorCampaign[] }) {
     <section aria-labelledby="donor-animals" className="donor-section">
       <h2 id="donor-animals">{t("animalsTitle")}</h2>
       <ul className="donor-list">
-        {campaigns.map(({ id, name, followed, newest_update: update }) => (
+        {campaigns.map(({ id, name, followed, newest_update: update, ...source }) => (
           <li key={id} className="donor-item">
             <h3>
-              <Link href={`/campaigns/${id}`} className="pk-link">
+              <Link href={`/campaigns/${id}`} className="pk-link" lang={originalLang(source, locale)}>
                 {name[locale]}
               </Link>
             </h3>
