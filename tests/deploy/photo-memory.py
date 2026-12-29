@@ -6,7 +6,7 @@ decreases. With --models (a folder with the four files of step 12f), suggestions
 
 The peak is the sum of the VmHWM values (the exact peak of each process) of the API and the AI draft worker, set to
 zero before the upload. A file page that two processes share counts two times. The files in /tmp, which Cloud Run
-keeps in memory, are not in the peak: an upload has max 5 MB there.
+keeps in memory, are not in the peak: each photo of a case is max 5 MiB.
 """
 
 import argparse

@@ -425,8 +425,8 @@ An upload that waits holds no database connection, thus the other pages answer. 
 15 MiB below 512 MiB with the model off, and 244 MiB below 1 GiB with the model on.
 
 The values are the sum of the memory peaks of all processes in the container. They are a measurement
-with no real limit. They do not include the memory of the bucket mount, or the uploaded files in `/tmp`
-(max 5 MB for each upload), which Cloud Run keeps in memory.
+with no real limit. They do not include the memory of the bucket mount, or the uploaded files in `/tmp`,
+which Cloud Run keeps in memory. Each photo of this measurement is max 5 MiB.
 
 To measure again, run these commands from the repo root. `MODELS` is a folder with the four files of
 12f. The script uses the ports 11000 to 11013 (`--port` changes the first one) and takes

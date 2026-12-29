@@ -7,7 +7,6 @@ uploads never wait for the same database row.
 
 import io
 import threading
-import time
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
@@ -17,7 +16,10 @@ from fastapi.testclient import TestClient
 from PIL import Image
 from sqlalchemy import Engine
 
+from app.evidence import routes as evidence_routes
 from app.photos import clean
+from app.photos import routes as photo_routes
+from app.shelter_pages import edit, team
 from tests.api import evidence, pages, photos
 from tests.api.shelter_campaigns import create, member
 
@@ -117,9 +119,38 @@ class PausedDecode:
         return self.decode(data)
 
 
+class WatchedLock:
+    """The lock of a route. It tells the test when an upload finds the lock held and waits."""
+
+    def __init__(self, lock: threading.Lock, waits: threading.Event) -> None:
+        self.lock = lock
+        self.waits = waits
+
+    def __enter__(self) -> None:
+        if not self.lock.acquire(blocking=False):
+            self.waits.set()
+            self.lock.acquire()
+
+    def __exit__(self, *_: object) -> None:
+        self.lock.release()
+
+
+@pytest.fixture
+def waits(monkeypatch: pytest.MonkeyPatch) -> threading.Event:
+    event = threading.Event()
+    for module in (photo_routes, evidence_routes, edit, team):
+        monkeypatch.setattr(module, "ONE_UPLOAD", WatchedLock(module.ONE_UPLOAD, event))
+    return event
+
+
 @pytest.mark.parametrize(("one", "two"), PAIRS)
 def test_a_second_upload_waits_for_the_first_and_both_photos_are_saved(
-    client: TestClient, engine: Engine, monkeypatch: pytest.MonkeyPatch, one: Make, two: Make
+    client: TestClient,
+    engine: Engine,
+    monkeypatch: pytest.MonkeyPatch,
+    waits: threading.Event,
+    one: Make,
+    two: Make,
 ) -> None:
     first = one(member(client, engine), pages.SHELTER)
     second = two(member(client, engine, pages.OTHER), pages.OTHER)
@@ -131,7 +162,7 @@ def test_a_second_upload_waits_for_the_first_and_both_photos_are_saved(
             red = pool.submit(first.send, png("red"))
             assert decode.reached.wait(10)
             blue = pool.submit(second.send, png("blue"))
-            time.sleep(0.5)
+            assert waits.wait(5), "The second upload did not wait for the first."
 
             assert (decode.calls, blue.done()) == (1, False)
             # The upload that waits has no database connection, and a public page answers.
