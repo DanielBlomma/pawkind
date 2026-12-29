@@ -1,5 +1,6 @@
 """B-201 (tester), criterion 3: a translation with a new or changed name of a person, an animal or
-a place is refused, also next to a day or a month. Each correct translation of the same source is saved.
+a place is refused, also next to a day or a month. Each correct translation of the same
+source is saved.
 """
 
 import uuid

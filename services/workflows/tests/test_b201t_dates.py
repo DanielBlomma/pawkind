@@ -58,7 +58,8 @@ def test_k1_a_campaign_with_the_date_is_saved(
 
 
 # (the locale, the source, the correct translation, the wrong translation, the answers of the
-# model). The model says that each wrong date is the date of the source, so only the rules can refuse it.
+# model). The model says that each wrong date is the date of the source, so only the rules can
+# refuse it.
 OTHER: dict[str, tuple[str, str, str, str, Answers]] = {
     "a day": (
         "en",
