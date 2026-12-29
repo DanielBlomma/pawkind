@@ -19,6 +19,7 @@ What the setup makes, all in `asia-southeast1` (Singapore):
 | Service accounts                   | `pawkind-deployer`, `pawkind-run`, `pawkind-model-upload` (step 12) | free |
 | Workload Identity Federation       | pool and provider `github`                  | free                   |
 | Budget alarm                       | 30 USD/month, e-mail at 50 %, 90 % and 100 % | free                   |
+| E-mail alarms of the demo (step 14) | 1 e-mail channel, 2 checks, 2 alarms       | about 0.40 USD/month   |
 
 No step writes a secret to the screen or to the repo. Only step 12c writes a key to a
 temporary file, and deletes it. GitHub gets no key file: it
@@ -70,6 +71,7 @@ gcloud billing budgets create --billing-account="$BILLING_ACCOUNT" \
 
 The billing account administrators get an e-mail at each threshold. A budget does not stop
 the services: when the costs are too high, stop them with step "Stop staging" below.
+Step 14 also sends this e-mail to the address that you select, and gives the budget a clear name.
 
 ## 4. Artifact Registry and the bucket
 
@@ -488,6 +490,128 @@ gh variable set WEB_SERVER_PROOF_EXISTS --repo "$REPO" --body true
 The next green CI run of `main` deploys the secret. The deploy gives the API and the web app
 version 1 of the secret, so that the two services always have the same value. Do not add a new
 version: the deploy does not use it.
+
+## 14. The e-mail alarms of the demo
+
+You get an e-mail when the demo fails between two deploys, and when the cost comes near the budget. The
+script `infra/monitoring.sh` makes the parts in Google Cloud Monitoring with your own Google login. It
+uses no secret and no key, and the deploy account gets no new access.
+
+| Part            | What it does                                                                            |
+| --------------- | --------------------------------------------------------------------------------------- |
+| E-mail channel  | sends the alarms to your address                                                        |
+| Check of the API | opens `/health` of the API each 5 minutes from each of 3 regions of the world          |
+| Check of the browse page | opens `/en` in the same way and looks for a campaign card, which comes from the database |
+| Two alarms      | send an e-mail when a check fails from 2 or more regions for 6 minutes                  |
+| Budget          | the budget of step 3 gets a clear name and also uses the channel. The script makes no budget |
+
+One failed request or one slow start sends no e-mail. A real failure starts the alarm in approximately
+6 to 11 minutes, and Google can need some more minutes to send the e-mail.
+
+### 14a. Turn on the alarms
+
+You need the Google login that did steps 1 to 3. Do these steps in this sequence, in Bash:
+
+1. Go to a clone of the repo and get the newest `main`: `git checkout main && git pull`.
+2. Install the beta commands of gcloud, because the e-mail channel needs them: `gcloud components install beta`.
+   If gcloud says that the component manager is disabled, go to the next step.
+3. Set the values. Use your own values, and do not write them in a file of the repo:
+
+   ```sh
+   gcloud auth login
+   export PROJECT_ID=pawkind-staging-XXXX        # the project id of step 1
+   export BILLING_ACCOUNT=XXXXXX-XXXXXX-XXXXXX   # from gcloud billing accounts list
+   export ALERT_EMAIL=you@example.org            # the address that gets the alarms
+   ```
+
+4. Run the script. The last line must be `ok   setup done`:
+
+   ```sh
+   bash infra/monitoring.sh setup
+   ```
+
+5. Do the drill of 14b one time.
+
+When a step fails, the script stops with one line that starts with `FAIL` and tells what failed. Correct
+the cause and run the same command again. A second run makes no duplicates. To use a new address, set
+`ALERT_EMAIL` and run `setup` again. If the Monitoring API was off before, wait 2 minutes and run it again.
+
+### 14b. Do a safe drill
+
+The drill checks an address of the API that does not exist, with its own check and its own alarm. The demo and
+the two real alarms do not change.
+
+```sh
+bash infra/monitoring.sh drill        # the e-mail comes in approximately 6 to 15 minutes
+bash infra/monitoring.sh drill-stop   # run this after the e-mail came
+```
+
+The subject of the e-mail starts with `DRILL`. If no e-mail came after 20 minutes, look in the spam folder for
+a mail of `alerting-noreply@google.com`. Then open **Monitoring → Alerting** in the Google Cloud console: an
+incident there shows that the alarm works, and that only the e-mail address is wrong.
+
+### 14c. What each e-mail means
+
+| E-mail                                                       | What it means                                       | What you do first |
+| ------------------------------------------------------------ | --------------------------------------------------- | ----------------- |
+| `PawKind demo alarm: the API does not answer`                | `/health` of the API gives no correct answer        | Open the address in the e-mail. If you do not see `{"status":"ok"}`, send the e-mail to the factory. |
+| `PawKind demo alarm: the browse page shows no campaigns`     | The page `/en` does not open or shows no campaign. When the first alarm did not come, the database is a possible cause. | Open the address in the e-mail. If you see no campaign, send the e-mail to the factory. |
+| `DRILL: PawKind demo alarm: …`                               | A drill runs. The demo works.                       | Run `drill-stop`. |
+| An e-mail of Google Cloud Billing about the budget `PawKind demo cost alarm (help: docs/deploy.md, step 14)` | The cost of this month passed 50 %, 90 % or 100 % of the budget | See the text below. |
+
+Google sends a second e-mail when an alarm ends. Then you do not have to do more. If you stop the database with
+"Stop staging" below, the alarm of the browse page is correct.
+
+Google writes the text of the budget e-mail, and the script can change only the name of the budget. The e-mail
+does not say that the demo failed, and Google does not stop the services. The cost data can be some hours late.
+
+- **50 %**: open **Billing → Reports** and look at the date. After the middle of the month, this is usual. Before
+  the middle of the month, send the e-mail to the factory.
+- **90 %**: open **Billing → Reports**, group the cost by service, and send the largest service to the factory.
+- **100 %**: decide if the demo must continue. To stop the largest fixed cost, use "Stop staging" below.
+
+The billing administrators continue to get the budget e-mail. Thus you can get it two times.
+
+### 14d. Examine that the budget uses the channel
+
+This command shows the name of the budget and its channels:
+
+```sh
+gcloud billing budgets list --billing-account="$BILLING_ACCOUNT" \
+  --format='table(displayName,notificationsRule.monitoringNotificationChannels.list())'
+```
+
+The line of `PawKind demo cost alarm` must show `projects/…/notificationChannels/…`. This command must show your
+address for the channel with the same number:
+
+```sh
+gcloud beta monitoring channels list --project="$PROJECT_ID" --format='table(name,labels.email_address)'
+```
+
+You can also open **Billing → Budgets & alerts** in the console, select the budget, and look at **Manage
+notifications**: the channel `PawKind demo alarms` is selected. You cannot send a test e-mail of the budget.
+
+### 14e. Remove the alarms
+
+This command deletes the two alarms, the two checks, a drill and the e-mail channel. The budget stays, and
+its other channels do not change:
+
+```sh
+bash infra/monitoring.sh remove
+```
+
+### 14f. The cost of the alarms
+
+The estimate is approximately 0.40 USD per month (prices of 2026-12-29):
+
+- The two checks make approximately 52,600 requests per month. Google gives 1,000,000 free requests of uptime checks
+  per project. The e-mails are free, and Google does not charge for alarms on uptime checks.
+- The browse page has 124 kB, and the check opens it 26,300 times per month. This is approximately 3.3 GB of data from
+  Singapore at 0.12 USD per GB, thus maximum 0.40 USD.
+- Cloud Run needs maximum 66,000 CPU seconds for these requests. The free tier has 180,000 CPU seconds per month
+  for each billing account. If other projects use all of the free tier, the CPU costs approximately 2 USD more.
+
+`tests/deploy/monitoring-test.py` tests the script with a fake `gcloud`.
 
 ## What each deploy does
 
