@@ -44,7 +44,8 @@ The manifests in `ml/models` and the result files in `ml/notebooks` have only co
 
 ### Photos of the cat or dog gate
 
-The gate is the small model that refuses a photo with no cat or dog. Its 942 photos come from
+The gate is the small model that finds a photo with no cat or dog. The API then gives no suggestion of the type, and
+the shelter can still select the type. Its 942 photos come from
 [Wikimedia Commons](https://commons.wikimedia.org/). [`photos.csv`](../ml/species-gate/photos.csv) gives the source
 page, the author and the license of each photo. The [README](../ml/species-gate/README.md) tells how we
 selected them.
@@ -100,7 +101,7 @@ trained.
 | Two baselines of the photo model: the mean score, and a ridge on the photo metadata | The comparison with the photo model | [Notebook 02](../ml/notebooks/02-baselines.ipynb), from the Pawpularity data | License of the code, for the code only | Code: yes. The notebook saves no model file | Code and metrics: yes |
 | Adoption-wait model, `adoption-ridge-1.0.0` | The label "Needs extra help" | [Notebook 04](../ml/notebooks/04-adoption.ipynb), from the Adoption Prediction data and the photo model | No open license: the competition data trained it | [Manifest](../ml/models/adoption-manifest.json): yes. Weights: no | Manifest: yes. Weights: no. The live demo can use a private copy |
 | Cat or dog model, `species-logreg-1.0.0` | Suggests the type of animal for a photo | [Notebook 06](../ml/notebooks/06-species.ipynb), from the Adoption Prediction data and DINOv2 small | No open license: the competition data trained it | [Manifest](../ml/models/species-manifest.json): yes. Weights: no | Manifest: yes. Weights: no. The live demo can use a private copy |
-| Gate of the cat or dog model, `species-gate-1.0.0` | Refuses a photo with no cat or dog | [Notebook 06](../ml/notebooks/06-species.ipynb), from the Commons photos and DINOv2 small. No Kaggle data trained it | License of the code. The file has only numbers and no photo | [Yes](../ml/models/species-gate-1.0.0.json) | Yes |
+| Gate of the cat or dog model, `species-gate-1.0.0` | Stops the suggestion of the type for a photo with no cat or dog. The shelter can still select the type | [Notebook 06](../ml/notebooks/06-species.ipynb), from the Commons photos and DINOv2 small. No Kaggle data trained it | License of the code. The file has only numbers and no photo | [Yes](../ml/models/species-gate-1.0.0.json) | Yes |
 | Bot model, `bot-logreg-1.2.0` | Flags a visit that looks like a bot, for the moderator | [Notebook 05](../ml/notebooks/05-bots.ipynb), from the synthetic log | License of the code | Yes: the [model](../ml/models/bot-logreg-1.2.0.model.json) and the [manifest](../ml/models/bot-manifest.json), with a copy in [`services/api/app/bot`](../services/api/app/bot) | Yes |
 
 ### Models from other sources
@@ -155,11 +156,38 @@ All these items are in git.
 | Item | Use in PawKind | Source | Author | License | Can publish |
 | --- | --- | --- | --- | --- | --- |
 | Dog and cat drawings, [`dog.svg`](../apps/web/public/demo/dog.svg) and [`cat.svg`](../apps/web/public/demo/cat.svg) | The pictures of the demo animals | PawKind drew them as code. See [design.md](design.md), "Demo drawings" | PawKind | License of the code | Yes |
-| Map drawing, [`mapShapes.ts`](../apps/web/components/discover/mapShapes.ts) | The map of the shelters on Discover | The [design artifact](design/artifact/README.md). The app loads no map from a different service | The design artifact of the human owner | License of the code. The origin of the outline is [not confirmed](#not-confirmed) | Yes, as a part of the artifact |
+| Map drawing, [`mapShapes.ts`](../apps/web/components/discover/mapShapes.ts) | The map of the shelters on Discover | The [design artifact](design/artifact/README.md). The app loads no map from a different service | Not confirmed | [Not confirmed](#not-confirmed): the origin of the outline is not known | Not confirmed. The app shows the map now |
 | Paw of the brand, [`pawShapes.ts`](../apps/web/lib/pawShapes.ts), and the play and shield [icons](../apps/web/components/discover/icons.tsx) | The header, the QR code, the share pictures and Discover | The design artifact | The design artifact of the human owner | License of the code | Yes |
-| Pencil icon in [`EditBar.tsx`](../apps/web/components/shelterPage/EditBar.tsx) | The edit bar of a shelter page | The same shape as [edit-3 of Feather Icons](https://github.com/feathericons/feather/blob/main/icons/edit-3.svg) | Copyright (c) 2013-2023 Cole Bemis | [MIT](https://github.com/feathericons/feather/blob/main/LICENSE) | Yes, with the copyright and the license |
-| [Label icons](../apps/web/components/labelIcons.tsx), the [camera](../apps/web/components/shelterPage/PhotoInput.tsx) and [bin](../apps/web/components/shelterPage/PersonPhoto.tsx) icons, and the [status icons](../packages/design-system/src/components.tsx) | Small icons next to a text or in a button | Simple shapes in the code | PawKind | License of the code | Yes |
+| Pencil icon in [`EditBar.tsx`](../apps/web/components/shelterPage/EditBar.tsx) | The edit bar of a shelter page | The design artifact of the shelter page, which is not in git. The shape is the same as [edit-3 of Feather Icons](https://github.com/feathericons/feather/blob/main/icons/edit-3.svg) | Cole Bemis | MIT. The text is [below](#license-of-the-pencil-icon) | Yes, with the license text |
+| The [camera](../apps/web/components/shelterPage/PhotoInput.tsx) and [bin](../apps/web/components/shelterPage/PersonPhoto.tsx) icons | The buttons for a photo on a shelter page | The design artifact of the shelter page, which is not in git | The design artifact of the human owner | License of the code | Yes |
+| [Label icons](../apps/web/components/labelIcons.tsx) and [status icons](../packages/design-system/src/components.tsx) | Small icons next to a text | Simple shapes in the code | PawKind | License of the code | Yes |
 | Demo QR code, [`DemoQrCode.tsx`](../apps/web/components/DemoQrCode.tsx) | The simulated payment | The app makes it with the package [qr](https://github.com/paulmillr/qr), which has the license MIT or Apache-2.0 | PawKind | License of the code | Yes |
+
+#### License of the pencil icon
+
+```text
+The MIT License (MIT)
+
+Copyright (c) 2013-2023 Cole Bemis
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
 
 ### Test photos
 
@@ -172,14 +200,23 @@ The app does not show these photos. The tests use them, or a person used them to
 | Two edge photos | e2e tests | [`b173t/photos`](../tests/e2e/specs/b173t/photos/README.md): made from two photos of the row above, CC BY-SA 3.0 and CC BY 4.0 | Yes | Yes, with the authors and the licenses |
 | Seven small files, `camera-mpf.jpg` and `photo.*` | e2e tests of the file types | [`b94t/files`](../tests/e2e/specs/b94t/files): simple colour pictures that PawKind made. License of the code | Yes | Yes |
 
-### Pictures in docs/design
+### Files in docs/design
 
-All these pictures are in git, and PawKind can publish them.
+All these files are in git.
 
-| Pictures | Use in PawKind | Source | Author | License |
-| --- | --- | --- | --- | --- |
-| [`discover-1280.png`, `discover-390.png`](design/artifact/README.md) | The reference of the picture tests | Pictures of the design snapshot. They show the hero photo and the story photo | The design artifact of the human owner | The same as the photos and the fonts in them |
-| [Six preview pictures](design/previews/README.md) | The three earlier looks | Pictures of the app with the demo drawings. They show the fonts Nunito, Lora and Atkinson Hyperlegible (SIL OFL 1.1). The font files are not in git | PawKind | License of the code |
+| Files | Use in PawKind | Source | Author | License | Can publish |
+| --- | --- | --- | --- | --- | --- |
+| [`discover-1280.png`, `discover-390.png`](design/artifact/README.md) | The reference of the picture tests | Pictures of the design snapshot. They show the hero photo, the story photo and the map | The design artifact of the human owner | The same as the photos, the fonts and the map in them | Yes, but the map outline in them is [not confirmed](#not-confirmed) |
+| [`discover.html`](design/artifact/discover.html), [`Main.dc.html`](design/artifact/source/Main.dc.html) (the design snapshot, not pictures) | The source of the design of Discover | The design artifact on claude.ai. The link has a share key, so it is not in git | The design artifact of the human owner | License of the code, but not for the photos, the fonts and the map in them | Yes, but the map outline in them is not confirmed |
+| [Six preview pictures](design/previews/README.md) | The three earlier looks | Pictures of the app with the demo drawings. They show the three fonts below | PawKind | License of the code | Yes |
+
+The preview pictures show three fonts with the license SIL OFL 1.1. The font files are not in git.
+
+| Font | Source | Author |
+| --- | --- | --- |
+| Nunito | [googlefonts/nunito](https://github.com/googlefonts/nunito), [license](https://github.com/google/fonts/blob/main/ofl/nunito/OFL.txt) | The Nunito Project Authors |
+| Lora | [cyrealtype/Lora-Cyrillic](https://github.com/cyrealtype/Lora-Cyrillic), [license](https://github.com/google/fonts/blob/main/ofl/lora/OFL.txt) | The Lora Project Authors |
+| Atkinson Hyperlegible | [Google Fonts](https://github.com/google/fonts/tree/main/ofl/atkinsonhyperlegible), [license](https://github.com/google/fonts/blob/main/ofl/atkinsonhyperlegible/OFL.txt) | Braille Institute of America, Inc. |
 
 ## Not confirmed
 
@@ -189,5 +226,5 @@ All these pictures are in git, and PawKind can publish them.
 | Hero photo and story photo, and the four shelter photos from them | They are AI-made. The human owner confirmed that PawKind can publish them | The name of the AI tool, and its terms |
 | ONNX export of DINOv2 small | The original model has the license Apache-2.0. The page of the export names the original model | The page of the export gives no license. The manifests in `ml/models` give the license of the original model |
 | `other-398.jpg` and `other-401.jpg` of the gate photos | `photos.csv` has the license that Commons gave at the time of the download. They are in the set `fit` of the gate. They are not in git | The source pages are gone, so the license is not confirmed now. Commons deleted the photos on 27 December 2026. The requests ([398](https://commons.wikimedia.org/wiki/Commons:Deletion_requests/File:Black_and_Blue_Zhu_Zhu_Pet_Hamster.jpg), [401](https://commons.wikimedia.org/wiki/Commons:Deletion_requests/File:Bop-bag_punching_target.JPG)) give the rule about [photos of toys](https://commons.wikimedia.org/wiki/Commons:TOYS) as the reason. Do not publish the photos |
-| Outline of the map | It comes from the design artifact | The origin of the shape: drawn for the artifact, or taken from map data |
+| Outline of the map | It comes from the design artifact. It is in the app, in the design snapshot and in the two reference pictures | The origin of the shape (drawn for the artifact, or taken from map data), and thus its license |
 | Weights of the photo model | The rules do not clearly tell if a trained model can be public ([competition.md](competition.md), section 9) | The answer of Kaggle or the human owner. The weights stay private |
