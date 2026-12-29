@@ -10,7 +10,7 @@ a source word that the source writes as a name, refuses the translation.
 A new day or month goes to the meaning check in the same way, at each place in a sentence: "Mei" to
 "May" is a month or a changed name. It is new when a word of the source claim that it can translate
 has other letters or an other use (is_proven in dates.py). Its source word must be the same day or
-month. A "may" in lower case next to a date is a question too: it can be a new month.
+month. A "may" in lower case is a question too: it can be a new month.
 """
 
 import re
@@ -18,7 +18,7 @@ from dataclasses import dataclass
 from itertools import count
 from typing import Any
 
-from workflows.translations.dates import Dates, date_pair, is_proven, is_unclear
+from workflows.translations.dates import Dates, date_pair, is_proven, is_unclear, starts_ordinary
 from workflows.translations.lists import (
     ABBREVIATION,
     CLAIM_END,
@@ -150,6 +150,8 @@ def unsure_words(source: Claim, claim: Claim) -> list[FirstWord]:
     start = first_word(source)
     clear = {word.word for word in pair.known if not is_unclear(source.text, start, word)}
     ordinary = ordinary_words(source) - clear
+    if start is not None and starts_ordinary(source.text, start):
+        ordinary |= {start}
     found = {word.start: (word.word, ordinary) for word in pair.unclear}
     first = unsure_word(source, claim)
     if first is not None:

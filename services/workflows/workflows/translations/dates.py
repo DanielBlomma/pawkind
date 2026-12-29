@@ -9,7 +9,7 @@ question to the model.
 "May" and "March" are ordinary words too, in lower case and as the first word of a sentence. Small
 patterns read the clear uses. An unclear use is no proof: in lower case, the source has no month
 there. In the translation, it is an ordinary word only when the claim has all the days and the
-months of the source without it. Next to a date, the model must confirm that too. A first word
+months of the source without it. The model must confirm that too. A first word
 before an other word than a name ("May visits") is ordinary only when the source has no date.
 """
 
@@ -22,11 +22,12 @@ DATES = DAYS | MONTHS
 DATE = "|".join(DATES)
 ORDINARY = frozenset({"may", "march"})
 # A clear month, also in lower case: "open in may.", "from march to June", "May is a month". But
-# "the cats that come in may need help" is no month.
+# "the cats that come in may need help" is no month, and a comma shows nothing: "this may, for
+# example, help".
 MONTH_USE = re.compile(
     r"\b(?:(?:in|since|until|till|from|by|before|after|during|between|for)\s+"
     r"(?:(?:early|mid|late|next|last|this)\s+)?|(?:early|mid|late|next|last|this|to(?=\s+may))\s+)"
-    r"(may|march)(?=\s*(?:$|[^\w\s])"
+    r"(may|march)(?=\s*(?:$|[^\w\s,])"
     r"|\s+(?:\d|(?:i|we|you|he|she|it|they|the|our|to|until|till|onwards?)\b))"
     r"|\b(may|march)(?=\s+(?:\d|(?:is|was|has|will)\b)"
     rf"|\s*(?:to\b|until\b|till\b|[-\u2010-\u2014])\s*(?:{DATE})\b)",
@@ -70,7 +71,9 @@ DAY_NUMBER = re.compile(rf"\b({DATE})(?=\s*\d)|(?<=\d)\s*({DATE})\b", re.IGNOREC
 # "We thank June", "bantu June": the word is clearly a name. After "with" or "kepada", it is a name
 # only when the other text shows it: "with June as our first month" is a month.
 NAME_USE = re.compile(
-    r"\b(?:thank|thanks|help|feed|bersama|bantu|membantu|kasih\s+(?:ke)?pada)\s+$", re.IGNORECASE
+    r"\b(?:thank(?:s|ed|ing)?|help(?:s|ed|ing)?|feed(?:s|ing)?|fed|bersama|bantu|membantu|tolong"
+    r"|makan|(?:makan|kasih)\s+(?:ke)?pada)\s+$",
+    re.IGNORECASE,
 )
 WEAK_NAME_USE = re.compile(r"\b(?:with|kepada)\s+$", re.IGNORECASE)
 Use = Literal["name", "weak name", "date", "unclear"]
@@ -136,6 +139,12 @@ def is_unclear(text: str, first: str | None, word: DateWord) -> bool:
     return (word.word.islower() or at_start) and word.start not in months
 
 
+def starts_ordinary(text: str, first: str) -> bool:
+    """True when the first word is "May" or "March" and no clear month: "May we open in May"."""
+    words = [word for word in date_words(text) if word.start == text.index(first)]
+    return any(is_unclear(text, first, word) for word in words)
+
+
 def source_dates(text: str, first: str | None) -> list[DateWord]:
     """The dates of the source claim. An unclear first word ("May visits") is here too: the meaning
     check must confirm its translation.
@@ -188,7 +197,7 @@ class Dates(NamedTuple):
     # The days and the months of the source claim, and of its translation.
     known: list[DateWord]
     found: list[DateWord]
-    # Each "may" and "march" that the rules read as an ordinary word, next to a date.
+    # Each "may" and "march" that the rules read as an ordinary word.
     unclear: list[DateWord]
 
 
@@ -205,19 +214,24 @@ def date_pair(source: str, source_first: str | None, text: str, first: str | Non
     ordinary = not known or all(is_wish(text, word) for word in first_words)
     if not ordinary or dates(clear) != dates(known):
         return Dates(known, found, [])
-    return Dates(known, clear, [word for word in unclear if known and word.word.islower()])
+    return Dates(known, clear, [word for word in unclear if word.word.islower()])
 
 
 def is_proven(known: list[DateWord], word: DateWord, at_start: tuple[int, int]) -> bool:
     """True when the word needs no question to the model: each word of the source that it can
-    translate has the same letters. A clear date is no proof for a name, and a name for no date.
+    translate has the same letters. A clear date is no proof for a name, and a name for no date. An
+    unclear use is no proof for a clear name.
     "April" is the same in the two languages, so there the place must agree too: a month at the end
     is no proof for a person at the start. at_start: the start of the two sentences.
     """
     is_date = word.use == "date"
     same = [w for w in known if w.date == word.date and (w.use == "date") == is_date]
+    if not same or any(w.word != word.word for w in same):
+        return False
+    if word.use == "name" and all(w.use == "unclear" for w in same):
+        return False
     if is_date or word.word.lower() not in SAME:
-        return bool(same) and all(w.word == word.word for w in same)
+        return True
     return any((w.start == at_start[0]) == (word.start == at_start[1]) for w in same)
 
 

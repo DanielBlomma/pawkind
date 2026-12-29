@@ -183,6 +183,18 @@ USES = {
         "April memberi makan kucing kami.",
         [("April", "April", True)],
     ),
+    "a month to a person after bantu": (
+        "en",
+        "We help the cats all April.",
+        "Kami bantu April.",
+        [("April", "April", True)],
+    ),
+    "a month in capital letters": (
+        "en",
+        "We love APRIL.",
+        "Kami sayang April.",
+        [("April", "APRIL", True)],
+    ),
     "a person to a month": (
         "en",
         "April feeds our cats.",
@@ -219,6 +231,8 @@ KEPT = {
     "after in": ("We believe in Mei.", "Kami percaya pada Mei."),
     "April at the start": ("April is a calm cat.", "April ialah kucing yang tenang."),
     "April one time for two": ("April loves the bed of April.", "April suka katil itu."),
+    "after helping": ("Thanks for helping June.", "Terima kasih kerana membantu June."),
+    "after feed": ("We feed June each day.", "Kami memberi makan June setiap hari."),
     "April inside": ("We love April.", "Kami sayang April."),
 }
 

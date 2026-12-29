@@ -9,6 +9,7 @@ import pytest
 from sqlalchemy import Engine
 
 from tests.dates import DAYS, INSIDE, MONTHS, dated
+from tests.first_words import confirming, entry
 from tests.shelter_texts import about_of, add_person, card_of, run, save_about, save_card
 from tests.translations import (
     GOOD_MS,
@@ -269,6 +270,30 @@ SAVED = {
         "Mei membawa kucing ke rumah kami.",
         [("Mei", "May")],
     ),
+    "a verb after this": (
+        "ms",
+        "Ini, sebagai contoh, boleh membantu kucing.",
+        "This may, for example, help the cats.",
+        [("may", "boleh")],
+    ),
+    "a verb after this and a month": (
+        "ms",
+        "Ini, pada bulan Jun, boleh membantu kucing.",
+        "This may, in June, help the cats.",
+        [("may", "boleh"), ("June", "Jun")],
+    ),
+    "a verb with no date": (
+        "ms",
+        "Kucing boleh tidur di pejabat.",
+        "The cats may sleep in the office.",
+        [("may", "boleh")],
+    ),
+    "an ordinary May and the month May": (
+        "en",
+        "May we open in May?",
+        "Bolehkah kami buka pada bulan Mei?",
+        [("Bolehkah", "May"), ("Mei", "May")],
+    ),
     "March as an ordinary word": (
         "ms",
         "Berarak bersama kami pada hari Ahad.",
@@ -352,6 +377,21 @@ def test_a_date_with_an_ordinary_source_word_is_refused(
 
 
 @pytest.mark.parametrize("word", ["may", "march"])
+def test_a_lower_case_month_with_no_date_is_a_question(
+    engine: Engine, shelter: uuid.UUID, word: str
+) -> None:
+    source, reply = "Kami tutup untuk anda.", f"We are closed for the whole of {word}."
+    job = save_about(engine, shelter, source, "ms")
+    # The model says that the word is a month: its reply has no ordinary source word.
+    stub = confirming({"about": reply}, entry(word, word))
+
+    found = run(engine, stub_tools(stub), job)
+
+    assert [w["word"] for w in json.loads(stub.requests[1].user)["first_words"]] == [word]
+    assert found.data["translation"]["error"] == "rejected"
+
+
+@pytest.mark.parametrize("word", ["may", "march"])
 def test_a_lower_case_month_next_to_a_month_is_a_question(
     engine: Engine, shelter: uuid.UUID, word: str
 ) -> None:
@@ -365,7 +405,7 @@ def test_a_lower_case_month_next_to_a_month_is_a_question(
     found = run(engine, stub_tools(stub), job)
 
     asked = json.loads(stub.requests[1].user)["first_words"]
-    assert [entry["word"] for entry in asked] == [word, "June"]
+    assert [w["word"] for w in asked] == [word, "June"]
     assert found.data["translation"]["error"] == "rejected"
 
 
