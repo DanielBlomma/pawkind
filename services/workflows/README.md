@@ -160,9 +160,10 @@ moderator adds the job (`services/api/app/shelter_campaigns/translations.py`). I
   a word with a capital letter inside a sentence that is not in the source claim and not a common
   word (a new name), an other medical fact or a medical fact with an other negation before it, or
   an other number of negations. A good translation that the check cannot confirm is refused too.
-  A known limit: the check refuses a word with hyphens on one side when the other side has separate
-  words with a conjunction ("black-and-white cats" and "kucing hitam dan putih"). Without a
-  dictionary, the rules cannot separate this from an added claim ("kucing hitam dan anjing").
+  A known limit: a word with hyphens on one side, and separate words with a conjunction on the other
+  side, can give different numbers of claims ("black-and-white cats" and "kucing hitam dan putih").
+  When the numbers differ, the check refuses the translation. Without a dictionary, the rules cannot
+  separate this from an added claim ("kucing hitam dan anjing").
 - The rules find only the words of their lists. Thus, after the rules pass, a second call of the
   model checks the meaning: it gets the source and the translation as JSON data. When the request
   has no `first_words`, the model must reply exactly `{"all_supported": true}`. Each other reply
