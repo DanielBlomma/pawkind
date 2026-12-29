@@ -185,10 +185,11 @@ def date_pair(source: str, source_first: str | None, text: str, first: str | Non
     at_start = start_of(source, source_first), start_of(text, first)
     proven = {word: proofs(known, word, at_start) for word in found}
     asked = [word for word in found if not proven[word]]
-    # A name that stays the same can change its place, so it is not in the sequence.
+    # A name that stays the same can change its place, so it is not in the sequence. But "April" can
+    # be a month in the two texts, so it stays.
     for word, same in proven.items():
         left = [w for w in same if w in known and not w.is_date]
-        if left:
+        if left and word.word.lower() not in SAME:
             known.remove(left[0])
             found.remove(word)
     clear = [word for word in found if not is_unclear(text, first, word)]

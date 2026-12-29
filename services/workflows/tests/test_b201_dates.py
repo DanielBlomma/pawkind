@@ -341,10 +341,6 @@ SAME_NAME = {
         "We thank June for help in April.",
         "Pada bulan April kami berterima kasih kepada June atas bantuan.",
     ),
-    "April moves": (
-        "We thank April for help in September.",
-        "Pada bulan September kami berterima kasih kepada April atas bantuan.",
-    ),
 }
 
 
@@ -453,6 +449,22 @@ OTHER = {
         "en",
         "We are open to you from Monday to Friday.",
         "Kami buka untuk anda dari Jumaat hingga Isnin.",
+    ),
+    "months that are the same in en and ms change places": (
+        "en",
+        "We open after April, then close before September.",
+        "Kami buka selepas September, kemudian tutup sebelum April.",
+    ),
+    "months that are the same change places, to en": (
+        "ms",
+        "Kami buka selepas April, kemudian tutup sebelum September.",
+        "We open after September, then close before April.",
+    ),
+    # A safe refusal: the rules cannot know that April is a person here.
+    "a person April and a month change places": (
+        "en",
+        "We thank April for help in September.",
+        "Pada bulan September kami berterima kasih kepada April atas bantuan.",
     ),
     "a day two times": (
         "en",
