@@ -52,7 +52,7 @@ class Wire:
         view = memoryview(data)  # Many clients send the same body, so none of them copies it.
         for start in range(0, len(view), PIECE):
             piece = view[start : start + PIECE]
-            self.socket.sendall(b"%x\r\n%b\r\n" % (len(piece), piece) if chunks else piece)
+            self.socket.sendall(b"%x\r\n%b\r\n" % (len(piece), bytes(piece)) if chunks else piece)
 
     def end(self) -> None:
         """The end of a body in chunks."""
