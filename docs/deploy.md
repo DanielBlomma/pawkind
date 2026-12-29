@@ -394,38 +394,42 @@ more memory than its limit. Each photo format has a limit of pixels that keeps t
 memory limits (`MAX_MEGAPIXELS` in `services/api/app/photos/clean.py`): JPEG 25 million, PNG
 35 million and WebP 13 million. A larger photo gets 413 before the API decodes it.
 
-These are the measured values of the API image with the AI draft worker (B-197, 2026-12-26). Each row
-is one upload of the largest permitted photo. With the model, the API also reads photos of 4 million
-pixels for the suggestion at the same time. Each value is the highest of two runs. With the model, two
-runs can be different by approximately 60 MiB, because the suggestion does not always come at the peak
-of the upload:
+These are the measured values of the API image with the AI draft worker (B-205, 2026-12-29). Each row
+is one upload of the largest permitted photo, and the last two rows are two uploads at the same time.
+With the model, the API also reads photos of 4 million pixels for the suggestion at the same time.
+Each value is the highest of two runs. With the model, two runs can be different by approximately
+60 MiB, because the suggestion does not always come at the peak of the upload:
 
 | Upload                                               | Million pixels | Peak, model off | Peak, model on |
 | ---------------------------------------------------- | -------------- | --------------- | -------------- |
-| Before the upload                                    |                | 187 MiB         | 402 MiB        |
-| JPEG                                                 | 25             | 380 MiB         | 659 MiB        |
-| JPEG, EXIF rotation                                  | 25             | 380 MiB         | 616 MiB        |
-| JPEG, progressive                                    | 25             | 431 MiB         | 678 MiB        |
-| JPEG, progressive, CMYK, EXIF rotation               | 25             | 480 MiB         | 767 MiB        |
-| JPEG of a phone (4032 x 3024)                        | 12.2           | 282 MiB         | 569 MiB        |
-| PNG                                                  | 35             | 464 MiB         | 743 MiB        |
-| PNG with transparency                                | 35             | 458 MiB         | 745 MiB        |
-| WebP                                                 | 13             | 389 MiB         | 630 MiB        |
-| WebP without loss                                    | 13             | 392 MiB         | 615 MiB        |
-| WebP with transparency                               | 13             | 463 MiB         | 742 MiB        |
-| WebP with transparency, without loss                 | 13             | 462 MiB         | 741 MiB        |
-| WebP, refused with 413                               | 40             | 198 MiB         | 475 MiB        |
-| Two at the same time: PNG and WebP with transparency | 35 and 13      | 712 MiB         | 1011 MiB       |
+| Before the upload                                    |                | 202 MiB         | 417 MiB        |
+| JPEG                                                 | 25             | 402 MiB         | 617 MiB        |
+| JPEG, EXIF rotation                                  | 25             | 395 MiB         | 634 MiB        |
+| JPEG, progressive                                    | 25             | 445 MiB         | 686 MiB        |
+| JPEG, progressive, CMYK, EXIF rotation               | 25             | 497 MiB         | 772 MiB        |
+| JPEG of a phone (4032 x 3024)                        | 12.2           | 302 MiB         | 582 MiB        |
+| PNG                                                  | 35             | 477 MiB         | 761 MiB        |
+| PNG with transparency                                | 35             | 477 MiB         | 759 MiB        |
+| WebP                                                 | 13             | 404 MiB         | 675 MiB        |
+| WebP without loss                                    | 13             | 406 MiB         | 630 MiB        |
+| WebP with transparency                               | 13             | 474 MiB         | 756 MiB        |
+| WebP with transparency, without loss                 | 13             | 480 MiB         | 740 MiB        |
+| WebP, refused with 413                               | 40             | 212 MiB         | 490 MiB        |
+| Two at the same time: PNG and WebP with transparency | 35 and 13      | 475 MiB         | 761 MiB        |
+| Two at the same time: two JPEG, progressive, CMYK    | 25 and 25      | 497 MiB         | 780 MiB        |
 
-The last row is above 512 MiB, and it is almost at 1 GiB: two large uploads at the same time can stop
-the API. The API has no lock for this case.
+Two large uploads at the same time need approximately the same memory as one: the API cleans one
+photo at a time, and the second upload waits (`ONE_UPLOAD` in `services/api/app/photos/clean.py`).
+The campaign photos, the photos of the shelter page and the evidence images use this lock together.
+An upload that waits holds no database connection, thus the other pages answer. The highest peak is
+15 MiB below 512 MiB with the model off, and 244 MiB below 1 GiB with the model on.
 
 The values are the sum of the memory peaks of all processes in the container. They are a measurement
-with no real limit. They do not include the memory of the bucket mount, or the uploaded file in `/tmp`
-(max 5 MB), which Cloud Run keeps in memory.
+with no real limit. They do not include the memory of the bucket mount, or the uploaded files in `/tmp`,
+which Cloud Run keeps in memory. Each photo of this measurement is max 5 MiB.
 
 To measure again, run these commands from the repo root. `MODELS` is a folder with the four files of
-12f. The script uses the ports 11000 to 11012 (`--port` changes the first one) and takes
+12f. The script uses the ports 11000 to 11013 (`--port` changes the first one) and takes
 approximately one minute for each run:
 
 ```sh

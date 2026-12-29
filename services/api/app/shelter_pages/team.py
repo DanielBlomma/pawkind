@@ -10,6 +10,7 @@ from fastapi import APIRouter, HTTPException, Request, UploadFile
 from app import rate_limit
 from app.auth.scope import ShelterScope
 from app.db.models import Shelter, TeamMember
+from app.photos.clean import ONE_UPLOAD, cleaned
 from app.photos.routes import ERRORS, StorageDep
 from app.shelter_campaigns.routes import WRITE, Responses, SessionDep, Writer
 from app.shelter_pages import queries, translations
@@ -114,9 +115,11 @@ def set_person_photo(
 ) -> PersonOut:
     """Upload the photo of a person (JPEG, PNG or WebP). It replaces the photo of before."""
     rate_limit.check(session, request, "photo_upload", member=writer.email)
-    found = queries.by_slug(session, shelter, lock=True)
-    person = person_found(session, found, person_id)
+    with ONE_UPLOAD:
+        found = queries.by_slug(session, shelter, lock=True)
+        person = person_found(session, found, person_id)
+        new = cleaned(file.file)
     base = photo_base(found, public=False)
     return replace_photo(
-        session, storage, found, person, file.file, lambda p: person_out(person, base, p)
+        session, storage, found, person, new, lambda p: person_out(person, base, p)
     )
