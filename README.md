@@ -134,8 +134,8 @@ You see: `Ready in`, and the address `http://localhost:3000`. Keep this terminal
 ### Step 8: Open the app
 
 Open **http://localhost:3000/en**. You see the Discover page with the demo campaigns, for example
-"Vaccines for Milo" and "Leg surgery for Bella", each with the label "Demo". The page in Bahasa
-Melayu is http://localhost:3000/ms.
+"Vaccines for Milo" and "Leg surgery for Bella", each with the label "Demo". The button "See all 8
+campaigns" shows all of them. The page in Bahasa Melayu is http://localhost:3000/ms.
 
 The setup is complete. To stop the API and the web app, push Ctrl+C in each terminal. To stop
 PostgreSQL, run `docker compose down` in the root folder. The data stays for the next start. The next
@@ -180,7 +180,7 @@ After each change in `.env`, load it again in each terminal, and start the progr
 | `password authentication failed` | `DATABASE_URL` has a different user or password, or you changed `POSTGRES_USER` or `POSTGRES_PASSWORD` after the first start | Correct `DATABASE_URL`. Or make a new database: run `docker compose down -v`, which deletes all the data, and do steps 3 to 5 again |
 | `The database schema is missing.` | You did not do step 4 | Do step 4, then step 5 |
 | The web app shows "Sorry, we cannot show the campaigns now." | The API does not run, `API_URL` is empty or wrong, or the database has no schema | Open http://localhost:8000/campaigns. When it shows no list, do steps 3 to 6 again. When it shows the list, correct `API_URL` and do step 7 again |
-| Discover shows no campaigns and no error | The database has no demo data | Do step 5 |
+| Discover shows "No campaigns found" | The database has no demo data | Do step 5 |
 
 ## Work with the database
 
