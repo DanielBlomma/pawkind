@@ -12,12 +12,13 @@ from pathlib import Path
 
 LIST = {"filter", "format"}
 FLAGS = {
+    "auth login": set(),
     "projects describe": {"format"},
     "run services describe": {"region", "format"},
     "services enable": set(),
     "billing budgets list": {"billing-account", "format"},
     "billing budgets update": {"display-name", "notifications-rule-monitoring-notification-channels"},
-    "beta monitoring channels list": LIST,
+    "beta monitoring channels list": {*LIST, "project"},
     "beta monitoring channels create": {"type", "display-name", "channel-labels", "user-labels", "format"},
     "beta monitoring channels update": {"update-channel-labels"},
     "beta monitoring channels delete": set(),
@@ -44,8 +45,11 @@ names = [a for a in rest if not a.startswith("--")]
 log.write_text(log.read_text() + " ".join([command, *names]) + "\n")
 if unknown := set(flags) - FLAGS[command]:
     sys.exit(f"ERROR: (gcloud) unrecognized arguments: {unknown}")
-if os.environ["CLOUDSDK_CORE_PROJECT"] != "p-demo":
+project = flags.get("project", os.environ.get("CLOUDSDK_CORE_PROJECT"))
+if project != "p-demo" and command not in ("auth login", "billing budgets list"):
     sys.exit("ERROR: (gcloud) a wrong project")
+if command == "billing budgets list" and flags.get("billing-account") != "0A0A0A-0B0B0B-0C0C0C":
+    sys.exit("ERROR: (gcloud) a wrong billing account")
 if os.environ.get("FAKE_FAIL") == str(number):
     sys.exit("ERROR: (gcloud) User [daniel@example.org] cannot use [p-demo] or [0A0A0A-0B0B0B-0C0C0C]: denied\n- second line")
 
@@ -64,7 +68,14 @@ def label(part):
     return found[1] if found else pairs(part.get("user-labels", "none=")).get("pawkind_monitoring")
 
 
-if command == "projects describe":
+if command == "auth login":
+    pass
+elif flags.get("format") == "table(displayName,notificationsRule.monitoringNotificationChannels.list())":
+    print("\n".join(["DISPLAY_NAME  CHANNELS", *(f"{b['title']}  {','.join(b['channels'])}" for b in state["budgets"].values())]))
+elif flags.get("format") == "table(name,labels.email_address)":
+    rows = (f"{name}  {pairs(c.get('channel-labels', 'none=')).get('email_address', '')}" for name, c in state[kind].items())
+    print("\n".join(["NAME  EMAIL_ADDRESS", *rows]))
+elif command == "projects describe":
     print("4242")
 elif command == "run services describe":
     print(state["urls"][names[0]])

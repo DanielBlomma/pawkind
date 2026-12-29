@@ -1,19 +1,23 @@
 """B-136: infra/smoke-check.sh fails when one main page is broken, and names the address and the missing part.
 
 k2-smoke.sh runs this test. A small proxy stands before the running web app. The first part of the path is the number
-of the case. The proxy breaks one page of the case and gives all other requests to the web app. It accepts only GET.
+of the case. The proxy breaks one page of the case and gives all other requests to the web app or the API. It accepts only GET.
   python3 -I tests/deploy/smoke-pages.py WEB_URL API_URL WEB_WITHOUT_API_URL PROXY_PORT [SMOKE_SCRIPT]
 WEB_WITHOUT_API_URL is a web app that cannot reach the API: its pages show their real load errors.
 """
 
+import os
 import re
+import shutil
 import subprocess
 import sys
+import tempfile
 import threading
 import urllib.error
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 
 WEB, API, WEB_WITHOUT_API, PORT = sys.argv[1:5]
 SCRIPT = sys.argv[5] if len(sys.argv) > 5 else "infra/smoke-check.sh"
@@ -66,7 +70,11 @@ def load_error(path):
 
 
 def works(path):
-    return fetch(WEB + path)
+    return fetch((API if path == "/health" else WEB) + path)
+
+
+def created(path):
+    return 201, *works(path)[1:]
 
 
 def cut_short(path):
@@ -134,11 +142,28 @@ CASES = [
         " has no campaign card with a link",
     ),
 ]
+# Each address must give 200. A different status of success is also a fault.
+for an_address in ("/health", "/en", *PAGES):
+    CASES.append((f"{an_address}: status 201", an_address, created, " .*200"))
+# These two addresses can redirect. The final answer must have the status 200.
+CASES.append(("/health and /en: a redirect to the address that works", "/health|/en", first(redirect, works), None))
+for an_address in ("/health", "/en"):
+    CASES.append((f"{an_address}: a redirect to status 201", an_address, first(redirect, created), r" gave 201 \(expected 200\)"))
 for a_page, its_parts in PAGES.items():
     CASES += cases_of(a_page, its_parts)
 
 
+# Each request that does not only read: a different method than GET, or a request with a body.
+writes = []
+
+
 class Proxy(BaseHTTPRequestHandler):
+    def parse_request(self):
+        good = super().parse_request()
+        if good and (self.command != "GET" or self.headers.get("Content-Length") or self.headers.get("Transfer-Encoding")):
+            writes.append(self.requestline)
+        return good
+
     def do_GET(self):
         number, path = re.fullmatch(r"/(\d+)(/.*)", self.path).groups()
         _, page, fault, _ = CASES[int(number)]
@@ -148,7 +173,7 @@ class Proxy(BaseHTTPRequestHandler):
         self.send_header("Content-Type", kind)
         self.send_header("Content-Length", str(len(body) + len(cut)))
         if status == 302:
-            self.send_header("Location", WEB + path)
+            self.send_header("Location", self.path if path in ("/health", "/en") else WEB + path)
         self.end_headers()
         self.wfile.write(body)
 
@@ -156,10 +181,41 @@ class Proxy(BaseHTTPRequestHandler):
         pass
 
 
+# Each curl call of the script goes to a log. Only these options are permitted, because they only read. The number is the
+# number of values of the option.
+READ_OPTIONS = {"--silent": 0, "--show-error": 0, "--fail": 0, "--location": 0, "--retry-all-errors": 0, "--output": 1}
+READ_OPTIONS |= {"--write-out": 1, "--retry": 1, "--retry-delay": 1, "--max-time": 1}
+BIN = tempfile.TemporaryDirectory()
+(CURL := Path(BIN.name, "curl")).write_text(f"""#!/bin/sh
+printf '%s\\037' "$@" >> "$CURL_LOG"
+echo >> "$CURL_LOG"
+exec {shutil.which("curl")} "$@"
+""")
+CURL.chmod(0o755)
+
+
+def not_a_read(call, web):
+    """The parts of a curl call that are not a permitted option or an address of the test proxy."""
+    args, wrong = call.split("\037")[:-1], []
+    while args:
+        arg = args.pop(0)
+        if arg in READ_OPTIONS:
+            del args[: READ_OPTIONS[arg]]
+        elif not arg.startswith(f"{web}/"):
+            wrong.append(arg)
+    return wrong
+
+
 def run(number):
     name, page, _, want = CASES[number]
     web = f"http://127.0.0.1:{PORT}/{number}"
-    result = subprocess.run(["sh", SCRIPT, web, API], capture_output=True, text=True)
+    log = Path(BIN.name, str(number))
+    env = {**os.environ, "PATH": f"{BIN.name}:{os.environ['PATH']}", "CURL_LOG": str(log)}
+    result = subprocess.run(["sh", SCRIPT, web, web], capture_output=True, text=True, env=env)
+    calls = log.read_text().splitlines() if log.exists() else []
+    writes.extend(f"curl {part}" for call in calls for part in not_a_read(call, web))
+    if not calls:
+        writes.append("no curl call in the log")
     failures = [line for line in result.stderr.splitlines() if line.startswith("Smoke check failed: ")]
     if want is None:
         good = result.returncode == 0 and not failures
@@ -172,7 +228,8 @@ def run(number):
 server = ThreadingHTTPServer(("127.0.0.1", int(PORT)), Proxy)
 threading.Thread(target=server.serve_forever, daemon=True).start()
 # A case with status 500 or a page that is cut short takes 25 s, because the script tries again. Thus the cases run at the same time.
-with ThreadPoolExecutor(8) as pool:
+with ThreadPoolExecutor(16) as pool:
     results = list(pool.map(run, range(len(CASES))))
 print(f"{sum(results)} of {len(results)} page cases are correct")
-sys.exit(0 if all(results) else 1)
+print("FAIL the smoke check sent requests that do not only read: " + "; ".join(writes[:3]) if writes else "ok   each request is GET with no body, and goes to the test proxy")
+sys.exit(0 if all(results) and not writes else 1)
