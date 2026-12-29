@@ -6,6 +6,11 @@ a sentence always has a capital letter: "Volunteers" to "Sukarelawan" is a good 
 word to the meaning check (first_words). For each word, the model must reply which source word it
 translates, and that it is no name. Code checks the reply (confirmed): a missing or wrong reply, or
 a source word that the source writes as a name, refuses the translation.
+
+A new day or month goes to the meaning check in the same way, at each place in a sentence: "Mei" to
+"May" is a month or a changed name. It is new when a word of the source claim that it can translate
+has other letters or an other use (is_proven in dates.py). Its source word must be the same day or
+month. A "may" in lower case is a question too: it can be a new month.
 """
 
 import re
@@ -13,17 +18,19 @@ from dataclasses import dataclass
 from itertools import count
 from typing import Any
 
+from workflows.translations.dates import Dates, date_pair, is_unclear, starts_ordinary
 from workflows.translations.lists import (
     ABBREVIATION,
     CLAIM_END,
     COMMON,
+    HYPHEN,
     LETTERS,
     PLACE_PATTERN,
     VITAMIN,
 )
 
 # A word with its hyphens, for example "Kanak-kanak".
-WORD = re.compile(r"[^\W\d_]+(?:[-\u2010\u2011][^\W\d_]+)*")
+WORD = re.compile(rf"[^\W\d_]+(?:{HYPHEN}[^\W\d_]+)*")
 # The signs and one list mark before the first word: "- ", "1) " or "a) ", also with a quotation
 # mark after it.
 MARK = re.compile(r"\W*(?:(?:\d+|[^\W\d_])\)\W*)?")
@@ -39,12 +46,14 @@ class Claim:
 
 @dataclass(frozen=True)
 class FirstWord:
-    """A first word that the model must confirm, with its claim and its source claim."""
+    """A first word, a day or a month that the model must confirm, with its claim and its source
+    claim.
+    """
 
     word: str
     source: str
     translation: str
-    # The words of the source claim that it can translate (ordinary_words).
+    # The words of the source claim that it can translate.
     source_words: frozenset[str]
 
 
@@ -78,7 +87,7 @@ def claims(text: str) -> list[Claim]:
 
 def new_names(source: str, text: str) -> set[str]:
     """The words with a capital letter outside the known places that are not in the source and
-    not common words.
+    not common words. A day or a month is here too.
     """
     known = {word.lower() for word in LETTERS.findall(source)} | COMMON
     rest = PLACE_PATTERN.sub(" ", text)
@@ -117,15 +126,51 @@ def ordinary_words(source: Claim) -> frozenset[str]:
     return frozenset(found)
 
 
+def without_first(text: str, word: str | None) -> str:
+    """The claim without its first word, when the model must confirm that word."""
+    return text if word is None else text.replace(word, " ", 1)
+
+
+def claim_dates(source: Claim, claim: Claim) -> Dates:
+    return date_pair(source.text, first_word(source), claim.text, first_word(claim))
+
+
+def unsure_words(source: Claim, claim: Claim) -> list[FirstWord]:
+    """Each word that the model must confirm, in the sequence of the text: the first word, each day
+    and month that is not proven, and each unclear "may". A day or a month can translate only the
+    same day or month, and an ordinary word only a word that is no clear date.
+    """
+    pair = claim_dates(source, claim)
+    start = first_word(source)
+    clear = {word.word for word in pair.known if not is_unclear(source.text, start, word)}
+    ordinary = ordinary_words(source) - clear
+    if start is not None and starts_ordinary(source.text, start):
+        ordinary |= {start}
+    found = {word.start: (word.word, ordinary) for word in pair.unclear}
+    first = unsure_word(source, claim)
+    if first is not None:
+        found[claim.text.index(first)] = (first, ordinary)
+    # A day or a month as the first word replaces the entry of the first word.
+    for word in pair.found:
+        found.pop(word.start, None)
+    for word in pair.asked:
+        words = frozenset(known.word for known in pair.known if known.date == word.date)
+        found[word.start] = (word.word, words)
+    return [
+        FirstWord(word, source.text, claim.text, words)
+        for _, (word, words) in sorted(found.items())
+    ]
+
+
 def first_words(texts: list[tuple[str, str]]) -> list[FirstWord]:
     """Each word that the model must confirm. The texts are the pairs that passed the fact check, so
     the source and the translation have the same number of claims.
     """
     return [
-        FirstWord(word, source.text, claim.text, ordinary_words(source))
+        word
         for pair in texts
         for source, claim in zip(*map(claims, pair), strict=True)
-        if (word := unsure_word(source, claim)) is not None
+        for word in unsure_words(source, claim)
     ]
 
 
