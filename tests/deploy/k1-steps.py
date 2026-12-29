@@ -26,17 +26,20 @@ flow = yaml.safe_load(Path(".github/workflows/deploy.yml").read_text(encoding="u
 job = flow["jobs"]["deploy"]
 GATE = "steps.newest.outputs.deploy == 'true'"
 MOCKS = {
-    "gh": 'echo "gh $*" >> "$CALLS"; exec python3 "$GH" "$@"',
+    "gh": 'echo "gh $*" >> "$CALLS"; case "gh $*" in "$MOCK_FAIL"*) exit 1 ;; esac; exec python3 "$GH" "$@"',
     # B-86: "docker save" gives an archive with one layer, as tests/deploy/no-model-file.py reads it. The layer of the
     # image MOCK_BAD_IMAGE has a private model file.
-    "docker": 'echo "docker $*" >> "$CALLS"; [ "$1" != save ] || exec python3 "$SAVE" "$2"',
+    "docker": 'echo "docker $*" >> "$CALLS"; case "docker $*" in "$MOCK_FAIL"*) exit 1 ;; esac; [ "$1" != save ] || exec python3 "$SAVE" "$2"',
     # B-86, B-166: infra/adoption-model.sh and infra/species-model.sh ask the private bucket: 403, and no network. Other
     # URLs (the smoke check) go to the real curl.
     "curl": f"""case "$*" in
   *storage.googleapis.com*) echo "curl $*" >> "$CALLS"; printf 403 ;;
+  # B-136: this page of the web app gives 404.
+  *"$MOCK_BAD_PAGE") printf '404 text/html'; exit 22 ;;
   *) exec {shutil.which("curl")} "$@" ;;
 esac""",
     "gcloud": """echo "gcloud $*" >> "$CALLS"
+case "gcloud $*" in "$MOCK_FAIL"*) exit 1 ;; esac
 case "$*" in
   # B-166: the bucket has only the models of MODELS.
   "storage objects describe"*) for model in $MODELS; do case "$4" in */"$model"/*) exit 0 ;; esac; done; exit 1 ;;
@@ -119,7 +122,9 @@ if command != "api" or not path.startswith(repo + "/") or (fail and fail in path
 path, store = path[len(repo):], Path(os.environ["TAGS"])
 tags = json.loads(store.read_text())
 if path == "/commits/main" and not fields:
-    answer = {"sha": os.environ["MAIN_SHA"]}
+    # B-136: main can get a newer commit after the first question.
+    asked = Path(os.environ["CALLS"]).read_text().count("/commits/main")
+    answer = {"sha": os.environ["MAIN_SHA" if asked == 1 else "GITHUB_SHA"]}
 elif path.startswith("/git/matching-refs/tags/") and not fields:
     prefix = path.removeprefix("/git/matching-refs/tags/")
     answer = [{"ref": f"refs/tags/{t}", "object": {"sha": sha}} for t, sha in sorted(tags.items()) if t.startswith(prefix)]
@@ -148,6 +153,8 @@ def run_steps(job, env, files, known, printed):
         if "uses" in step:
             with open(files["calls"], "a") as log:
                 log.write(f"uses {step['uses']} {expand(step.get('with', {}).get('ref', ''))}\n")
+            if f"uses {step['uses']}".startswith(env["MOCK_FAIL"]):
+                return False
             continue
         files["GITHUB_OUTPUT"].write_text("")
         step_env = {**env, **read_pairs(files["GITHUB_ENV"])}
@@ -162,12 +169,15 @@ def run_steps(job, env, files, known, printed):
 
 
 def run_job(tmp, main_sha=SHA, gh_fail="", migrate_exit="0", web=WEB, gemini="", proxy="", bad_image="", first="", models="",
-            tags=None, old_outputs=None):
+            tags=None, old_outputs=None, main_later=None, fail="no command", bad_page="no page"):
     """Runs the job deploy and then the job release. Gives (success, the logged commands, the step summary, the output).
     tags: the tags on GitHub ({name: commit}); the run changes them. old_outputs: run only the job release again, with
-    these outputs of the job deploy."""
+    these outputs of the job deploy. main_later: the newest commit of main after the first question. fail: the start of
+    the command or the action that fails. bad_page: the end of the address that gives 404."""
     EXPR["vars.GEMINI_SECRET_EXISTS"] = gemini
     EXPR["vars.WEB_SERVER_PROOF_EXISTS"] = proxy
+    # In a workflow_run event, github.sha is the newest commit of main, not the commit that CI tested.
+    EXPR["github.sha"] = main_later or main_sha
     tmp = Path(tmp)
     mock = tmp / "bin"
     mock.mkdir(exist_ok=True)
@@ -185,6 +195,7 @@ def run_job(tmp, main_sha=SHA, gh_fail="", migrate_exit="0", web=WEB, gemini="",
     env = {**host, "PATH": f"{mock}:{os.environ['PATH']}", "CALLS": str(files["calls"])}
     env |= {k: str(v) for k, v in files.items() if k.startswith("GITHUB")}
     env |= {"GITHUB_REPOSITORY": "Danielblomma/pawkind", "MAIN_SHA": main_sha, "GH_FAIL": gh_fail}
+    env |= {"GITHUB_SHA": main_later or main_sha, "MOCK_FAIL": fail, "MOCK_BAD_PAGE": bad_page}
     env |= {"MIGRATE_EXIT": migrate_exit, "MOCK_API": API, "MOCK_WEB": web}
     env |= {"GH": str(tmp / "gh.py"), "TAGS": str(files["TAGS"])}
     env |= {"SAVE": str(tmp / "save.py"), "MOCK_BAD_IMAGE": bad_image}
@@ -200,7 +211,9 @@ def run_job(tmp, main_sha=SHA, gh_fail="", migrate_exit="0", web=WEB, gemini="",
     if release and ok and outputs.get("release_tag"):
         ok = run_steps(release, env, files, {"needs.deploy": outputs}, printed)
     if tags is not None:
-        tags |= json.loads(files["TAGS"].read_text())
+        now = json.loads(files["TAGS"].read_text())
+        tags.clear()  # A tag that the run deleted must not stay in the result.
+        tags.update(now)
     calls = files["calls"].read_text().splitlines()
     return ok, calls, files["GITHUB_STEP_SUMMARY"].read_text(), "\n".join(printed)
 
@@ -343,6 +356,9 @@ def release_cases():
     first, start = {}, datetime.now(timezone.utc)
     yield case("B-136: a deploy makes one release tag at the deployed commit", True,
                lambda c, s: check_full(c, s) + new_tag(s, first, start), tags=first)
+    moved, start_moved = {}, datetime.now(timezone.utc)
+    yield case("B-136: main gets a newer commit during the deploy: the tag points to the deployed commit", True,
+               lambda c, s: check_full(c, s) + new_tag(s, moved, start_moved), tags=moved, main_later=OTHER)
     kept = {"release-20260101-000000": SHA, "release-20260102-000000": OTHER}
     yield case("B-136: a second deploy of the same commit keeps its tag and makes no new tag", True,
                lambda c, s: check_full(c, s) + shown(s, "release-20260101-000000")
@@ -364,6 +380,43 @@ def release_cases():
                    lambda c, s, none=none: no_summary(c, s) + same(none, {}),
                    messages=(f"{error} {request} for the deployed commit {SHA}.", "HTTP 403"),
                    tags=none, gh_fail=part, old_outputs=old)
+
+
+REGISTRY = "asia-southeast1-docker.pkg.dev/proj-x/pawkind"
+DEPLOY_COMMANDS = (
+    "uses actions/checkout", "uses google-github-actions/auth", "uses google-github-actions/setup-gcloud",
+    "gcloud auth configure-docker", "docker build -f apps/web/Dockerfile", "docker build --build-context",
+    f"docker push {REGISTRY}/web", f"docker push {REGISTRY}/api", "gcloud run jobs deploy pawkind-migrate",
+    "gcloud run deploy pawkind-api", "gcloud run services describe pawkind-api", "gcloud run deploy pawkind-web",
+    "gcloud run services describe pawkind-web",
+)
+
+
+def stopped_at(command):
+    """The run stopped at this command, and it sent no request for a tag."""
+    def check(calls, _):
+        problems = [] if calls[-1].startswith(command) else [f"the last command is {calls[-1]}"]
+        return problems + [c for c in calls if "/git/" in c]
+
+    return check
+
+
+def failed_deploys():
+    """B-136: each command of the deploy fails one time, and one main page fails in the smoke check. No run makes a tag."""
+    for command in DEPLOY_COMMANDS:
+        yield case(f"B-136: a failure of: {command}: the job fails and makes no tag", False,
+                   **no_release(stopped_at(command), fail=command))
+    yield case("B-136: one main page fails in the smoke check: the job fails and makes no tag", False,
+               **no_release(stopped_at("gcloud run services describe pawkind-web"), bad_page="/en/sponsors",
+                            messages=(f"Smoke check failed: GET {WEB}/en/sponsors did not give a complete page",)))
+
+
+def stops_at_an_error():
+    """B-136: no job and no step continues after an error. The other cases stop at the first error, as GitHub does then."""
+    parts = [(name, part) for name, j in flow["jobs"].items() for part in (j, *j["steps"])]
+    wrong = [f"{name}: {part.get('name', '')}" for name, part in parts if part.get("continue-on-error", False) is not False]
+    print(f"FAIL B-136: these parts continue after an error: {wrong}" if wrong else "ok   B-136: no part continues after an error")
+    return not wrong
 
 
 def access_rights():
@@ -443,6 +496,8 @@ results = [
     case("B-86: a private model file in the web image: the job fails, no push and no deploy", False, no_push,
          bad_image=f"asia-southeast1-docker.pkg.dev/proj-x/pawkind/web:{SHA}"),
     *release_cases(),
+    *failed_deploys(),
+    stops_at_an_error(),
     access_rights(),
 ]
 print("ok   trigger: workflow_run of CI, completed" if results[0] else "FAIL trigger: not workflow_run of CI")

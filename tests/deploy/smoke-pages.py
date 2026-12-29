@@ -1,7 +1,7 @@
 """B-136: infra/smoke-check.sh fails when one main page is broken, and names the address and the missing part.
 
 k2-smoke.sh runs this test. A small proxy stands before the running web app. The first part of the path is the number
-of the case. The proxy breaks one page of the case and gives all other requests to the web app. It accepts only GET.
+of the case. The proxy breaks one page of the case and gives all other requests to the web app or the API. It accepts only GET.
   python3 -I tests/deploy/smoke-pages.py WEB_URL API_URL WEB_WITHOUT_API_URL PROXY_PORT [SMOKE_SCRIPT]
 WEB_WITHOUT_API_URL is a web app that cannot reach the API: its pages show their real load errors.
 """
@@ -66,7 +66,11 @@ def load_error(path):
 
 
 def works(path):
-    return fetch(WEB + path)
+    return fetch((API if path == "/health" else WEB) + path)
+
+
+def created(path):
+    return 201, *works(path)[1:]
 
 
 def cut_short(path):
@@ -134,12 +138,20 @@ CASES = [
         " has no campaign card with a link",
     ),
 ]
+# Each address must give 200. A different status of success is also a fault.
+for an_address in ("/health", "/en", *PAGES):
+    CASES.append((f"{an_address}: status 201", an_address, created, " .*200"))
 for a_page, its_parts in PAGES.items():
     CASES += cases_of(a_page, its_parts)
 
 
 class Proxy(BaseHTTPRequestHandler):
+    """It has only do_GET. Thus each other method gets 501, and the case "no broken page" fails."""
+
     def do_GET(self):
+        if self.headers.get("Content-Length") or self.headers.get("Transfer-Encoding"):
+            self.send_error(400, "a request to read a page has no body")
+            return
         number, path = re.fullmatch(r"/(\d+)(/.*)", self.path).groups()
         _, page, fault, _ = CASES[int(number)]
         broken = page and re.fullmatch(page, path)
@@ -159,7 +171,7 @@ class Proxy(BaseHTTPRequestHandler):
 def run(number):
     name, page, _, want = CASES[number]
     web = f"http://127.0.0.1:{PORT}/{number}"
-    result = subprocess.run(["sh", SCRIPT, web, API], capture_output=True, text=True)
+    result = subprocess.run(["sh", SCRIPT, web, web], capture_output=True, text=True)
     failures = [line for line in result.stderr.splitlines() if line.startswith("Smoke check failed: ")]
     if want is None:
         good = result.returncode == 0 and not failures
@@ -172,7 +184,7 @@ def run(number):
 server = ThreadingHTTPServer(("127.0.0.1", int(PORT)), Proxy)
 threading.Thread(target=server.serve_forever, daemon=True).start()
 # A case with status 500 or a page that is cut short takes 25 s, because the script tries again. Thus the cases run at the same time.
-with ThreadPoolExecutor(8) as pool:
+with ThreadPoolExecutor(16) as pool:
     results = list(pool.map(run, range(len(CASES))))
 print(f"{sum(results)} of {len(results)} page cases are correct")
 sys.exit(0 if all(results) else 1)
