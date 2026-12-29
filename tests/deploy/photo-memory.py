@@ -82,12 +82,13 @@ def photo(form: str, size: tuple[int, int], mode: str = "RGB", rotated: bool = F
 JPEG, PNG, WEBP = (5000, 5000), (5000, 7000), (5000, 2600)  # The limits of app/photos/clean.py.
 FULL = {"form": "JPEG", "size": JPEG, "subsampling": 0}
 FAST = {"form": "WEBP", "size": WEBP, "method": 0}
+CMYK = {**FULL, "progressive": True, "mode": "CMYK", "rotated": True}
 REFUSED = "WebP of 40 million pixels (refused)"
 CASES = {
     "JPEG": [FULL],
     "JPEG, EXIF rotation": [{**FULL, "rotated": True}],
     "JPEG, progressive": [{**FULL, "progressive": True}],
-    "JPEG, progressive, CMYK, EXIF rotation": [{**FULL, "progressive": True, "mode": "CMYK", "rotated": True}],
+    "JPEG, progressive, CMYK, EXIF rotation": [CMYK],
     "JPEG of a phone, 4032 x 3024": [{"form": "JPEG", "size": (4032, 3024)}],
     "PNG": [{"form": "PNG", "size": PNG, "rotated": True}],
     "PNG with transparency": [{"form": "PNG", "size": PNG, "mode": "RGBA", "rotated": True}],
@@ -100,6 +101,7 @@ CASES = {
         {"form": "PNG", "size": PNG, "mode": "RGBA"},
         {**FAST, "mode": "RGBA", "alpha_quality": 20},
     ],
+    "Two at the same time: JPEG, progressive, CMYK, EXIF rotation": [CMYK, CMYK],
 }
 
 

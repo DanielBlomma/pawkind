@@ -1,14 +1,12 @@
 """The shelter page and its parts in the shape of the response models, and the photo upload."""
 
 from collections.abc import Callable
-from typing import BinaryIO
 
 from sqlalchemy.orm import Session
 
 from app.campaigns.queries import card_fields
 from app.campaigns.schemas import CampaignCard
 from app.db.models import MediaAsset, Shelter, TeamMember
-from app.photos.clean import cleaned
 from app.photos.storage import Storage
 from app.shelter_pages import queries
 from app.shelter_pages.schemas import PersonOut, PersonTranslation, ShelterPage
@@ -72,18 +70,19 @@ def replace_photo[Answer](
     storage: Storage,
     shelter: Shelter,
     person: TeamMember | None,
-    file: BinaryIO,
+    new: tuple[bytes, str, str],
     answer: Callable[[MediaAsset], Answer],
 ) -> Answer:
     """Store a new photo of the shelter (person None) or of the person, and delete the older ones.
 
-    The checks and the storage are the same as for a campaign photo (B-23). The caller counts the
-    rate limit first, because the count commits. Then it locks the shelter row until the commit
-    here, so two uploads do not both stay. A demo photo has no file: its uri is a file of the web.
+    new: the result of cleaned, thus the checks are the same as for a campaign photo (B-23). The
+    caller counts the rate limit first, because the count commits. Then it takes ONE_UPLOAD, locks
+    the shelter row until the commit here, so two uploads do not both stay, and cleans the photo.
+    A demo photo has no file: its uri is a file of the web.
     The answer is made before the commit, while the lock holds, because another request can change
     the rows after the commit.
     """
-    data, content_type, extension = cleaned(file)
+    data, content_type, extension = new
     older = queries.photos_of(session, shelter, person)
     keys = [old.uri for old in older if not old.is_demo]
     photo = queries.add_photo(session, shelter, person, content_type, extension)

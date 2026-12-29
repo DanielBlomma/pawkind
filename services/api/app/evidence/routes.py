@@ -19,7 +19,7 @@ from app.evidence.schemas import EvidenceStatus
 from app.moderation.queries import first_evidence, target_id
 from app.moderation.routes import ACCESS
 from app.moderation.scope import ModeratorOnly
-from app.photos.clean import TOO_LARGE_ANSWER
+from app.photos.clean import ONE_UPLOAD, TOO_LARGE_ANSWER
 from app.photos.routes import Member, StorageDep
 from app.photos.storage import Storage
 from app.shelter_campaigns.routes import (
@@ -87,11 +87,12 @@ def upload_evidence(
     """
     found(session, shelter, campaign_id)
     rate_limit.check(session, request, "evidence_upload", member=writer.email)
-    campaign: Campaign = found(session, shelter, campaign_id, lock=True)
-    if campaign.status != "draft":
-        raise HTTPException(status_code=409, detail=NOT_A_DRAFT)
-    evidence = evidence_of(session, campaign.id)
-    data, content_type = checked(file.file)
+    with ONE_UPLOAD:
+        campaign: Campaign = found(session, shelter, campaign_id, lock=True)
+        if campaign.status != "draft":
+            raise HTTPException(status_code=409, detail=NOT_A_DRAFT)
+        evidence = evidence_of(session, campaign.id)
+        data, content_type = checked(file.file)
     stored = storage.read(evidence.storage_key) if evidence.storage_key else None
     if stored is not None:
         if stored != data:
