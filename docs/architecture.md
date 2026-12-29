@@ -31,7 +31,7 @@ flowchart LR
 
 These rules apply in all parts:
 
-- The browser never calls the API. Only the server of the web app calls it.
+- In the app, the browser sends its requests to the web server. The web server calls the API for the browser.
 - A new campaign of a shelter becomes public only after a moderator approves it.
 - A model only helps a person. It never publishes, hides, rejects or moves a campaign, and it never
   stops a donation.
@@ -69,11 +69,17 @@ ways, and each of them sends the session cookie when the API needs it:
 - Files, visit events and some other browser requests go through the route handlers in
   `apps/web/app/api`.
 
-**Data that stays in the browser.** The demo shelter and the demo moderator need no login. Their new
-campaigns, updates and decisions stay in the browser and never go into the database. Some parts of the
-demo do use the API: the donations, the Share kit and the suggestion of cat or dog. The dashboard cards
-of the demo campaigns come from fixed data in `apps/web/lib`. A shelter that waits for its approval keeps
-its new campaigns in the browser tab. The receipt of a donation also stays in the browser tab.
+**Data that stays in the browser.** The demo shelter and the demo moderator need no login. The dashboard of
+the demo shelter shows two groups of campaigns:
+
+- The fixed demo campaigns. Their cards come from data in `apps/web/lib`, and their donations and Share kit
+  come from the API.
+- The new campaigns that a person makes in the demo. They stay in the demo store of the browser, with the
+  updates and the decisions, and never go into the database. They have no Share kit.
+
+The new campaign form of the demo asks the API for the suggestion of cat or dog. A shelter that waits for
+its approval keeps its new campaigns in the browser tab. The receipt of a donation also stays in the
+browser tab.
 
 ## The API
 
@@ -139,15 +145,15 @@ is the call to the model, and no text of a shelter can select a tool.
 | Job | It starts when | What the model does | When the model gives no good answer |
 | --- | --- | --- | --- |
 | Campaign draft | A member opens a new draft | Selects one of the fixed templates | The standard template |
-| Share kit | A person opens the Share kit of a published campaign for the first time | Selects one fixed template for each network | The standard templates |
+| Share kit | The API gets the first permitted request for the Share kit of a published campaign | Selects one fixed template for each network | The standard templates |
 | Campaign translation | A member sends a campaign to the moderator | Translates the title, the story and the need | Only the original text |
-| Shelter text translation | A member adds or changes the about text, adds a team card, or changes its role or text | Translates the about text, or the role and the text of the card. The name of the person does not go to the model | Only the original text |
+| Shelter text translation | A member saves a new about text that is not empty, adds a team card, or changes its role or text | Translates the about text, or the role and the text of the card. The name of the person does not go to the model | Only the original text |
 
 **AI drafts and share texts.** The model does not write these texts. Code puts the facts of the shelter
 into the selected template, so a text cannot have an invented fact. The Share kit has six texts:
 Facebook, Instagram and TikTok, each in the two languages. The shelter copies them. PawKind posts
-nothing. A member can open the Share kit for the published campaigns of its shelter. The demo shelter has
-it for its published demo campaigns, with no login.
+nothing. A member can open the Share kit for the published campaigns of its shelter. With no login,
+the demo shelter has it only for its published seed campaigns.
 
 **Translations.** Here the model writes text, so two checks follow:
 
