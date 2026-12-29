@@ -62,7 +62,7 @@ Open `.env` in an editor and give a value to each necessary variable:
 | ------------------- | --------- | ----------------------------------------------------------------- |
 | `POSTGRES_USER`     | Yes       | A name, for example `pawkind`                                     |
 | `POSTGRES_PASSWORD` | Yes       | A new local password. Use only letters and digits                 |
-| `POSTGRES_DB`       | Yes       | A name, for example `pawkind`                                     |
+| `POSTGRES_DB`       | Yes       | A name, for example `pawkind`. Do not use `pawkind_e2e`, because the [e2e tests](#checks) delete data in it |
 | `POSTGRES_PORT`     | Yes       | `5432`                                                            |
 | `DATABASE_URL`      | Yes       | `postgresql+psycopg://USER:PASSWORD@localhost:PORT/DB`, with the four values above |
 | `API_URL`           | Yes       | `http://localhost:8000`                                           |
@@ -179,7 +179,7 @@ After each change in `.env`, load it again in each terminal, and start the progr
 | `connection failed` with `Connection refused` | PostgreSQL does not run, or the port in `DATABASE_URL` is wrong | Do step 3 again. Compare the port with `POSTGRES_PORT` |
 | `password authentication failed` | `DATABASE_URL` has a different user or password, or you changed `POSTGRES_USER` or `POSTGRES_PASSWORD` after the first start | Correct `DATABASE_URL`. Or make a new database: run `docker compose down -v`, which deletes all the data, and do steps 3 to 5 again |
 | `The database schema is missing.` | You did not do step 4 | Do step 4, then step 5 |
-| The web app shows "Sorry, we cannot show the campaigns now." | The API does not run, `API_URL` is empty or wrong, or the database has no schema | Open the address in `API_URL`, with `/campaigns`. When it shows no list, do steps 3 to 6 again. When it shows the list, correct `API_URL` and do step 7 again |
+| The web app shows "Sorry, we cannot show the campaigns now." | The API does not run, `API_URL` is empty or wrong, or the database has no schema | Open the address that the API terminal shows after `Uvicorn running on`, with `/campaigns`. When it shows no list, do steps 3 to 6 again. When it shows the list, set `API_URL` to this address and do step 7 again |
 | Discover shows "No campaigns found" | The database has no demo data | Do step 5 |
 
 ## Work with the database
@@ -368,12 +368,13 @@ End-to-end and accessibility tests (from the repository root). The CI does not r
 tests build the web app and start it on port `E2E_PORT_BASE`,
 else 11000. They start the API on the next port, after they upgrade the database and load the demo
 data. The other test servers use ports up to `E2E_PORT_BASE` + 8, and the stub of the Gemini API uses
-`E2E_PORT_BASE` + 20. The tests also start the worker of `services/workflows` without a model key,
+`E2E_PORT_BASE` + 20. Without `E2E_PORT_BASE`, the stub uses a free port. The tests also start the worker of `services/workflows` without a model key,
 thus no test calls the paid model.
 
 Use a separate database for these tests, because they delete simulated donations, sponsorships,
 donor accounts and uploaded photos. PostgreSQL must run. Open a new terminal in the root folder of
-the repository, and make the database one time:
+the repository, and make the database `pawkind_e2e` one time. When `POSTGRES_DB` in your `.env` is
+already `pawkind_e2e`, use a different name in the two commands with this name:
 
 ```sh
 set -a; . ./.env; set +a
