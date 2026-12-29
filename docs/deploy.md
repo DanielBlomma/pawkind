@@ -19,7 +19,7 @@ What the setup makes, all in `asia-southeast1` (Singapore):
 | Service accounts                   | `pawkind-deployer`, `pawkind-run`, `pawkind-model-upload` (step 12) | free |
 | Workload Identity Federation       | pool and provider `github`                  | free                   |
 | Budget alarm                       | 30 USD/month, e-mail at 50 %, 90 % and 100 % | free                   |
-| E-mail alarms of the demo (step 14) | 1 e-mail channel, 2 checks, 2 alarms       | about 0.40 USD/month with the free CPU credit of Cloud Run, else about 3.50 |
+| E-mail alarms of the demo (step 14) | 1 e-mail channel, 2 checks, 2 alarms       | about 0.40 USD/month when the free credits of Cloud Run cover it, else maximum about 3.50 (step 14f) |
 
 No step writes a secret to the screen or to the repo. Only step 12c writes a key to a
 temporary file, and deletes it. GitHub gets no key file: it
@@ -524,11 +524,15 @@ You need the Google login that did steps 1 to 3. Do these steps in this sequence
    export ALERT_EMAIL=you@example.org            # the address that gets the alarms
    ```
 
-4. Examine the free credit of Cloud Run, because the checks need approximately two thirds of the free CPU credit
-   (step 14f). Open **Billing → Reports** in the Google Cloud console, select the last month and all the projects of
-   the billing account, and group the cost by service. If the cost of Cloud Run after the savings is 0, the credit is
-   not used up. If it is more than 0, the alarms can cost up to approximately 3.50 USD per month. Then decide if you
-   want them.
+4. Examine the free CPU credit of Cloud Run, because the checks use approximately 2.60 to 2.90 USD of it each month
+   (step 14f). Google gives 4.32 USD of CPU credit per month to a billing account:
+   - Open **Billing → Reports** in the Google Cloud console. Select the last full month, all the projects of the
+     billing account and the service Cloud Run. Group the cost by **SKU**.
+   - Add the **Free tier** savings of the CPU lines. This is the credit that you use now. A cost of 0 does not
+     show it, because the savings are already subtracted.
+   - If the sum is 1.70 USD or less, 2.60 USD or more is left, and the alarms cost less than 1 USD per month.
+   - If the sum is more than 1.70 USD, the alarms can cost up to approximately 3.50 USD per month. Decide first if you
+     want them.
 5. Run the script. The last line must be `ok   setup done`:
 
    ```sh
@@ -607,8 +611,9 @@ bash infra/monitoring.sh remove
 
 ### 14f. The cost of the alarms
 
-The estimate is approximately 0.40 USD per month, when the free CPU credit of Cloud Run covers the checks. Without
-free credit, it is approximately 3.50 USD per month. The prices are those of 2026-12-29.
+The estimate is approximately 0.40 USD per month, when the three free credits of Cloud Run (CPU, memory and requests)
+cover the checks. With only the CPU credit, it is approximately 0.65 USD. Without free credit, it is approximately
+3.50 USD. The prices are those of 2026-12-29.
 
 | Cost per month                  | Quantity                                              | Price before the free credit |
 | ------------------------------- | ----------------------------------------------------- | ---------------------------- |
