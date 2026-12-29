@@ -7,6 +7,7 @@ The new image has only the pixels, so EXIF, GPS, ICC, XMP and text chunks do not
 import io
 import math
 import struct
+import threading
 import zlib
 from typing import BinaryIO
 
@@ -37,6 +38,10 @@ SIGNATURES = {b"\xff\xd8\xff": "JPEG", b"RIFF": "WEBP"}
 PNG_START = b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR"
 # A small PNG can have compressed text of 64 MB, which the new image does not keep (B-197).
 PngImagePlugin.MAX_TEXT_MEMORY = 1024 * 1024
+# The API cleans one uploaded photo at a time, because two large photos need more memory than Cloud
+# Run gives (B-205). Each route takes this lock before it locks a database row, so an upload that
+# waits holds no database connection. It releases the lock before it saves the photo.
+ONE_UPLOAD = threading.Lock()
 
 TOO_LARGE = "File too large: the maximum is 5 MB"
 # The shelter page editor compares the start of this text (apps/web/lib/shelterPage/store.ts).
@@ -130,7 +135,7 @@ def cleaned(file: BinaryIO) -> tuple[bytes, str, str]:
     """The photo encoded again with only its pixels: (bytes, content type, extension).
 
     A photo of 35 million pixels needs 140 MB for each copy, thus this keeps as few copies as
-    possible in memory (B-166).
+    possible in memory (B-166). The caller holds ONE_UPLOAD.
     """
     image = opened(read_limited(file))
     form = form_of(image)

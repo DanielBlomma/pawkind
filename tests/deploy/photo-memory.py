@@ -6,7 +6,7 @@ decreases. With --models (a folder with the four files of step 12f), suggestions
 
 The peak is the sum of the VmHWM values (the exact peak of each process) of the API and the AI draft worker, set to
 zero before the upload. A file page that two processes share counts two times. The files in /tmp, which Cloud Run
-keeps in memory, are not in the peak: an upload has max 5 MB there.
+keeps in memory, are not in the peak: each photo of a case is max 5 MiB.
 """
 
 import argparse
@@ -82,12 +82,13 @@ def photo(form: str, size: tuple[int, int], mode: str = "RGB", rotated: bool = F
 JPEG, PNG, WEBP = (5000, 5000), (5000, 7000), (5000, 2600)  # The limits of app/photos/clean.py.
 FULL = {"form": "JPEG", "size": JPEG, "subsampling": 0}
 FAST = {"form": "WEBP", "size": WEBP, "method": 0}
+CMYK = {**FULL, "progressive": True, "mode": "CMYK", "rotated": True}
 REFUSED = "WebP of 40 million pixels (refused)"
 CASES = {
     "JPEG": [FULL],
     "JPEG, EXIF rotation": [{**FULL, "rotated": True}],
     "JPEG, progressive": [{**FULL, "progressive": True}],
-    "JPEG, progressive, CMYK, EXIF rotation": [{**FULL, "progressive": True, "mode": "CMYK", "rotated": True}],
+    "JPEG, progressive, CMYK, EXIF rotation": [CMYK],
     "JPEG of a phone, 4032 x 3024": [{"form": "JPEG", "size": (4032, 3024)}],
     "PNG": [{"form": "PNG", "size": PNG, "rotated": True}],
     "PNG with transparency": [{"form": "PNG", "size": PNG, "mode": "RGBA", "rotated": True}],
@@ -100,6 +101,7 @@ CASES = {
         {"form": "PNG", "size": PNG, "mode": "RGBA"},
         {**FAST, "mode": "RGBA", "alpha_quality": 20},
     ],
+    "Two at the same time: JPEG, progressive, CMYK, EXIF rotation": [CMYK, CMYK],
 }
 
 

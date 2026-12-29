@@ -16,7 +16,7 @@ from app.auth.scope import CurrentMe, ShelterScope
 from app.campaigns.schemas import ErrorOut
 from app.db.models import Campaign, MediaAsset
 from app.photos import queries
-from app.photos.clean import TOO_LARGE_ANSWER, cleaned
+from app.photos.clean import ONE_UPLOAD, TOO_LARGE_ANSWER, cleaned
 from app.photos.storage import Storage, get_storage
 from app.shelter_campaigns.routes import LIMITED, READ, WRITE, SessionDep, Writer, found
 
@@ -94,13 +94,14 @@ def upload_photo(
     """
     found(session, shelter, campaign_id)
     rate_limit.check(session, request, "photo_upload", member=writer.email)
-    campaign: Campaign = found(session, shelter, campaign_id, lock=True)
-    photos = queries.campaign_photos(session, campaign)
-    if first and photos:
-        return out(photos[0])
-    if len(photos) >= queries.MAX_CAMPAIGN_PHOTOS:
-        raise HTTPException(status_code=409, detail=TOO_MANY)
-    data, content_type, extension = cleaned(file.file)
+    with ONE_UPLOAD:
+        campaign: Campaign = found(session, shelter, campaign_id, lock=True)
+        photos = queries.campaign_photos(session, campaign)
+        if first and photos:
+            return out(photos[0])
+        if len(photos) >= queries.MAX_CAMPAIGN_PHOTOS:
+            raise HTTPException(status_code=409, detail=TOO_MANY)
+        data, content_type, extension = cleaned(file.file)
     photo = queries.add_photo(session, campaign, content_type, extension)
     if first:
         # The duplicate check of the moderator uses the hash of this photo (B-33), never of a file
