@@ -19,7 +19,8 @@ Each of the 8 photos got to Published in en and in ms (16 of 16 runs). No tip bl
 
 ## The test photos
 
-The photos are not in the repo. Each photo is open-licensed. Get it again from its source page.
+The original photos are not in the repo. Git has small copies of photos 4, 5 and 7 for the e2e tests
+([README](../tests/e2e/specs/b122t/photos/README.md)). Each photo is open-licensed. Get it again from its source page.
 
 | # | Photo | Source | Author | Licence |
 |---|-------|--------|--------|---------|
