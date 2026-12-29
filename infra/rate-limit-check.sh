@@ -100,12 +100,12 @@ now=$(date +%s)
 ask "$api/species/suggestion" "${first[@]}"
 direct=$code
 echo "First address, direct to the API: requests 1, the answer is $direct"
-# The full Retry-After of the last answer. Two of them give a value that is not correct.
+# The full Retry-After of the last answer. Two of them, also when one is empty, give a value that is not correct.
 left=$(tr -d '\r' < "$headers" | awk '
-  /^HTTP\// { left = "" }
+  /^HTTP\// { left = ""; n = 0 }
   tolower($0) ~ /^retry-after:/ {
     gsub(/^[^:]*:[ \t]*|[ \t]+$/, "")
-    left = left == "" ? $0 : left "," $0
+    left = n++ ? left "," $0 : $0
   }
   END { print left }')
 # The API rounds Retry-After up, and the times here are full seconds. Thus the count of the direct client started in
@@ -114,13 +114,13 @@ needed=$((window + 2 - (before - start)))
 
 case $other in 422 | 429 | 000*) ;; *) result 2 "NOT PROVEN: the web app did not give 422 or 429 to the second address." ;; esac
 case $direct in 422 | 429) ;; *) result 2 "NOT PROVEN: the API did not give 422 or 429 to the direct request." ;; esac
+[ "$direct" = 422 ] || { [[ $left =~ ^[1-9][0-9]{0,3}$ ]] && [ "$left" -le "$window" ]; } ||
+  result 2 "NOT PROVEN: the API gave no correct Retry-After to the direct request."
 case $other$direct in
   000*422) result 2 "NOT PROVEN: no second address. Step 3 is not correct: the API does not refuse the direct request." ;;
   429*) result 1 "$shared" ;;
   *422) result 1 "FAIL: the API does not refuse the direct request, so it did not count the first address." ;;
 esac
-{ [[ $left =~ ^[1-9][0-9]{0,3}$ ]] && [ "$left" -le "$window" ]; } ||
-  result 2 "NOT PROVEN: the API gave no correct Retry-After to the direct request."
 [ "$left" -ge "$needed" ] ||
   result 2 "NOT PROVEN: the first address had a count before this run. Wait 1 hour, and run the check again."
 # One minute less than the end of the count, because the clocks of two computers can be different.

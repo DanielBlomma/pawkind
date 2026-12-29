@@ -118,10 +118,14 @@ answers "${sixty#422 } 429" 422 422
 check "an old count of the web app that ends before the direct request" 2 "NOT PROVEN: the first address got 429 after 59 requests" 60 --exclusive $web $api
 answers "$sixty 422 422 422 422 429" 422 429
 check "429 after 64 requests" 2 "NOT PROVEN: the first address got 429 after 64 requests" 65 --exclusive $web $api
-for left in "" 0 0800 3601 5000 999999999999999999999999999999 secret "3598 secret" $'3600\r\nretry-after: 3600'; do
+for left in "" 0 0800 3601 5000 999999999999999999999999999999 secret "3598 secret" $'3600\r\nretry-after: 3600' $'\r\nretry-after: 3600'; do
   answers "$sixty 429" 422 429 "$left"
   check "Retry-After ${left@Q} in the last headers" 2 "NOT PROVEN: the API gave no correct Retry-After" 63 --exclusive $web $api
 done
+answers "$sixty 429" 429 429 $'3600\r\nretry-after: 3600'
+check "the second address gets 429, and two Retry-After" 2 "NOT PROVEN: the API gave no correct Retry-After" 63 --exclusive $web $api
+answers "$sixty 429" 429 429
+check "the two addresses and the direct request get 429" 1 "FAIL: the second address got 429" 63 --exclusive $web $api
 answers "$sixty 429" 422 429 $'3600 \t'
 check "Retry-After with spaces at the end" 0 "PASS: " 63 --exclusive $web $api
 answers "$sixty 429" 000 429
