@@ -149,11 +149,12 @@ have `Cache-Control: private, no-store`.
   `Wrong email or password`.
 - The answer sets the cookie `pawkind_session`: HttpOnly, Secure, SameSite=Lax, Path=/, for
   12 hours. The cookie has a random token. The database has only the SHA-256 hash of the token.
-- `GET /auth/me` gives `{"email", "role", "shelter_id", "shelter_name", "shelter_status",
-  "shelter_reason"}`. The role is `shelter_member`, `moderator` or `donor`. The `shelter_status` is
-  `waiting_for_review`, `approved` or `rejected`. The `shelter_reason` is the reason of the newest
-  rejection of a rejected shelter, else `null`. The four shelter fields of the moderator and of a
-  donor are `null`.
+- `GET /auth/me` gives `{"email", "role", "shelter_id", "shelter_name", "shelter_place",
+  "shelter_status", "shelter_reason"}`. The role is `shelter_member`, `moderator` or `donor`. The
+  `shelter_place` is the place of the shelter, `null` before a member sets it. The
+  `shelter_status` is `waiting_for_review`, `approved` or `rejected`. The `shelter_reason` is the
+  reason of the newest rejection of a rejected shelter, else `null`. The five shelter fields of the
+  moderator and of a donor are `null`.
 - `POST /auth/logout` deletes the session in the database and removes the cookie.
 - The passwords are argon2id hashes. No password and no session token is in the logs or in an
   API answer. On `/auth`, a 422 answer does not show the input.
@@ -278,11 +279,12 @@ A donor account is optional (#3113): a donation without login works as before (#
 ## Campaigns of a shelter (B-22)
 
 A member of an approved shelter makes, edits and publishes the campaigns of its shelter in the
-API (#2715). The demo shelter without login keeps its campaigns in the browser tab (#2682).
+API (#2715). The demo shelter without login keeps its campaigns in the demo store of the browser
+(localStorage key `pawkind-demo`). Tabs on the same site in the same browser profile share them.
 
 - `POST /shelters/{shelter_id}/campaigns` with `{"locale": "en" | "ms", "facts": {...}}` makes a
   draft. The facts are the facts of step 2 of a new campaign: `animal_name` (1 to 100
-  characters), `species` (`cat`, `dog` or `other`), `age` (optional, 0 to 50), `care_need` (1 to
+  characters), `species` (`cat` or `dog`), `age` (optional, 0 to 50), `care_need` (1 to
   300), `target` (RM 50 to RM 50,000) and `evidence` (`{"name", "type"}`, an image or a PDF). This
   request has only the name and the type of the evidence file. The file comes in its own upload
   ("Evidence file (B-156)"). Revision 1 is the text of the
