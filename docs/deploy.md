@@ -529,7 +529,7 @@ max 1 instance, so that the draft requests go to the instance of the worker that
 The name of a release tag is `release-` and the UTC time of the deploy, for example
 `release-20270115-093000`. Thus the names sort in the sequence of the releases. The tag points to the
 commit that the workflow deployed. The workflow never moves or deletes a tag. A second deploy of the
-same commit keeps its first tag. A deploy that is skipped or that fails makes no tag.
+same commit keeps its first tag. A deploy that is skipped or that fails makes no new tag.
 
 To find the newest release tag, run these commands in a clone of the repo. They show the tag and its commit:
 
@@ -543,12 +543,12 @@ To see the tag of one deploy, open its run of **Deploy staging**. The summary of
 the tag, the commit and the staging address. A run that skipped the deploy has no job summary.
 
 Each image in Artifact Registry has the full SHA of its commit as its tag. To compare the release tag with
-the images that run on Cloud Run, set `PROJECT_ID` as in step 1. Then run these commands after the commands
+the images that run on Cloud Run, set `PROJECT_ID` as in step 1. Then run these commands in Bash after the commands
 above. They use `docker` and `jq`. For each revision that gets traffic, they look for the digest of its image
 in the release image. The image of a release can be an index with more than one digest, and Cloud Run
 shows only the digest of the part that it runs. Thus the commands look in the list of all the digests:
 
-```sh
+```bash
 SHA=$(git rev-list -n 1 "$TAG")
 REGION=asia-southeast1
 gcloud auth configure-docker "$REGION-docker.pkg.dev" --quiet
@@ -570,9 +570,9 @@ done
 When a revision does not run the release, look at the last run of **Deploy staging** that did a deploy:
 
 - The job `deploy` is not done: wait, and compare again.
-- The job `deploy` failed: staging can run a version that did not pass the smoke check. That version has
-  no tag. Correct the fault and deploy again.
-- The job `release` failed: the deployed commit has no tag. The log of the job shows the error of GitHub.
+- The job `deploy` failed: staging can run a version that did not pass the smoke check. The failed deploy
+  makes no new tag. Correct the fault and deploy again.
+- The job `release` failed: the job could not look for the tag or could not make it. The log of the job shows the error of GitHub.
   Select **Re-run failed jobs** to try again. One possible cause of HTTP 403 is a change of a workflow file on
   `main` during the deploy. GitHub then refuses the tag each time, and the deploy of the newer commit makes
   its own tag.

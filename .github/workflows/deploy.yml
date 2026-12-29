@@ -206,7 +206,7 @@ jobs:
           WEB_URL: ${{ needs.deploy.outputs.web_url }}
         run: |
           # gh writes its own error to the log.
-          no_tag() { echo "::error title=No release tag::GitHub refused to $1 for the deployed commit $SHA. The log of this job has the error of GitHub. See The release tags in docs/deploy.md."; exit 1; }
+          no_tag() { echo "::error title=Release tag request failed::GitHub refused to $1 for the deployed commit $SHA. The log of this job has the error of GitHub. See The release tags in docs/deploy.md."; exit 1; }
           git_api="repos/$GITHUB_REPOSITORY/git"
           # A second deploy of the same commit keeps the tag of the first deploy.
           tags=$(gh api --paginate "$git_api/matching-refs/tags/release-" --jq ".[] | select(.object.sha == \"$SHA\") | .ref") ||

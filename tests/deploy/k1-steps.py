@@ -351,7 +351,7 @@ def release_cases():
     yield case("B-136: only the job release of an old run again: its tag sorts before the tag of the newer deploy", True,
                lambda c, s: no_cloud(c, s) + shown(s, "release-20260101-000000")
                + same(late, {"release-20260101-000000": SHA, "release-20260102-000000": OTHER}), tags=late, old_outputs=old)
-    error = "::error title=No release tag::GitHub refused to"
+    error = "::error title=Release tag request failed::GitHub refused to"
     taken = {"release-20260101-000000": OTHER}
     yield case("B-136: the name of the tag exists at another commit: an error, and the tag does not move", False,
                lambda c, s: no_summary(c, s) + same(taken, {"release-20260101-000000": OTHER}),
