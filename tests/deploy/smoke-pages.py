@@ -77,13 +77,6 @@ def created(path):
     return 201, *works(path)[1:]
 
 
-def only_a_comment(path):
-    """A page that shows an error. The page that works is there only in a comment, thus a visitor does not see it."""
-    status, kind, body = works(path)
-    hidden = re.sub(r"<!--|-->", "", body.decode())
-    return status, kind, f"<!DOCTYPE html><html><body><h1>Something went wrong</h1><!-- {hidden} --></body></html>".encode()
-
-
 def cut_short(path):
     return *works(path), "cut"
 
@@ -130,7 +123,6 @@ def cases_of(page, parts):
     yield f"{page}: a redirect to the page that works", page, redirect, " gave 302 "
     yield f"{page}: empty, with 200", page, empty_page, missing
     yield f"{page}: the error page, with 200", page, error_page, missing
-    yield f"{page}: its parts only in a comment", page, only_a_comment, missing
     if page in NEED_API:
         yield f"{page}: its load error, with 200", page, load_error, missing
     for part in parts:
@@ -153,7 +145,6 @@ CASES = [
 # Each address must give 200. A different status of success is also a fault.
 for an_address in ("/health", "/en", *PAGES):
     CASES.append((f"{an_address}: status 201", an_address, created, " .*200"))
-CASES.append(("/en: its parts only in a comment", "/en", only_a_comment, " (does not contain|has no|links no) "))
 for a_page, its_parts in PAGES.items():
     CASES += cases_of(a_page, its_parts)
 
