@@ -8,9 +8,9 @@ without a record fails here, so that it gets a source and a license.
 import csv
 import re
 import subprocess
-from collections import Counter
 from collections.abc import Iterator
-from fnmatch import fnmatchcase
+from html.parser import HTMLParser
+from itertools import count
 from pathlib import Path, PurePosixPath
 from posixpath import normpath
 from urllib.parse import unquote, urlsplit
@@ -32,12 +32,8 @@ ASSETS = IMAGES | FONTS | DATA | MODELS | {".html"}  # The HTML files are the de
 # JSON files that are not data: the settings of the tools, and the texts of the app.
 NOT_DATA = re.compile(r"(^|/)(package|tsconfig[^/]*)\.json$|^apps/web/messages/[^/]+\.json$")
 
-# The names that Google Fonts gives to the files of Outfit, Inter and JetBrains Mono.
-FONT_FILES = ["QGYvz_*.woff2", "UcC[57]3FwrK3iLT*.woff2", "tDb[Yav]2o-flEEny0FZ*.woff2"]
 # The folders that docs/licenses.md describes as one group, with no file list in the folder.
 GROUPS = {
-    "apps/web/app/fonts": FONT_FILES,
-    "docs/design/artifact/fonts": FONT_FILES,
     "docs/design/artifact/images": ["hero.jpg", "story.jpg"],
     "apps/web/public/photos/shelters": [
         "island-animal-rescue.jpg",
@@ -69,9 +65,9 @@ def tokens(text: str) -> Iterator[Token]:
         yield from block.children or []
 
 
-def links(document: str, text: str) -> list[tuple[str, str]]:
-    """The path from the repo root and the anchor of each link and picture in this repo."""
-    addresses = [str(t.attrs.get("href") or t.attrs.get("src") or "") for t in tokens(text)]
+def links(document: str, text: str, names: tuple[str, ...] = ("href", "src")) -> list[tuple]:
+    """The path from the repo root and the anchor of each link (href) and picture (src)."""
+    addresses = [str(t.attrs[name]) for t in tokens(text) for name in names if name in t.attrs]
     found = []
     for url in map(urlsplit, filter(None, addresses)):
         if url.scheme or url.netloc:
@@ -83,17 +79,31 @@ def links(document: str, text: str) -> list[tuple[str, str]]:
     return found
 
 
+class Anchors(HTMLParser):
+    """The id of each element and the name of each <a>. A comment is not an element."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.found: set[str] = set()
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        self.found |= {v for k, v in attrs if v and (k == "id" or (tag, k) == ("a", "name"))}
+
+
 def anchors(text: str) -> set[str]:
-    """The anchors that GitHub makes from the headings, and the anchors in HTML tags."""
-    blocks, seen, found = MARKDOWN.parse(text), Counter[str](), set()
+    """The anchors of the page. Each heading gets the id that GitHub makes: the first free one."""
+    blocks, used = MARKDOWN.parse(text), set()
     for heading, inline in zip(blocks, blocks[1:], strict=False):
         if heading.type == "heading_open":
             parts = [t.content for t in inline.children or [] if t.type in ("text", "code_inline")]
             slug = re.sub(r"[^\w\- ]", "", "".join(parts).lower()).replace(" ", "-")
-            found.add(f"{slug}-{seen[slug]}" if seen[slug] else slug)
-            seen[slug] += 1
-    html = " ".join(t.content for t in tokens(text) if t.type in ("html_inline", "html_block"))
-    return found | set(re.findall(r"""<[^>]*\s(?:id|name)=["']([^"']+)["']""", html))
+            free = (f"{slug}-{number}" if number else slug for number in count())
+            anchor = next(name for name in free if name not in used)
+            used.add(anchor)
+            heading.attrSet("id", anchor)
+    page = Anchors()
+    page.feed(MARKDOWN.renderer.render(blocks, MARKDOWN.options, {}))
+    return page.found
 
 
 def dead_links(document: str, text: str, files: set[str]) -> list[str]:
@@ -108,20 +118,30 @@ def dead_links(document: str, text: str, files: set[str]) -> list[str]:
     return dead
 
 
-def listed(folder: str, files: set[str]) -> list[str]:
-    """The file names of a folder that have a record: in GROUPS, photos.csv or its README.md."""
+def listed(folder: str, files: set[str]) -> set[str]:
+    """The files of a folder that have a record in GROUPS, photos.csv, fonts.css or README.md."""
+    readme, fonts, pictures = f"{folder}/README.md", f"{folder}/fonts.css", set()
     if folder in GROUPS:
-        return GROUPS[folder]
-    if folder == "ml/species-gate/test":
+        names = GROUPS[folder]
+    elif folder == "ml/species-gate/test":
         rows = csv.DictReader((REPO / "ml/species-gate/photos.csv").read_text().splitlines())
-        return [row["file"] for row in rows if row["set"] == "test"]
-    readme = f"{folder}/README.md"
-    if readme not in files:
-        return []
-    text = (REPO / readme).read_text()
-    first_cells = [line.split("|")[1] for line in text.splitlines() if line.startswith("|")]
-    names = [name for cell in first_cells for name in re.findall(r"[\w.-]+\.\w+", cell)]
-    return names + [str(t.attrs["src"]).split("/")[-1] for t in tokens(text) if t.type == "image"]
+        names = [row["file"] for row in rows if row["set"] == "test"]
+    elif fonts in files:
+        names = re.findall(r"url\(([^)]+)\)", (REPO / fonts).read_text())
+    elif readme in files:
+        text = (REPO / readme).read_text()
+        names = [name for cell in first_cells(text) for name in re.findall(r"[\w./-]+\.\w+", cell)]
+        pictures = {path for path, _ in links(readme, text, ("src",))}
+    else:
+        names = []
+    return {f"{folder}/{name}" for name in names} | pictures
+
+
+def first_cells(text: str) -> list[str]:
+    """The first cell of each row in the body of each table."""
+    blocks = MARKDOWN.parse(text)
+    rows = zip(blocks, blocks[1:], blocks[2:], strict=False)
+    return [c.content for a, b, c in rows if (a.type, b.type) == ("tr_open", "td_open")]
 
 
 def without_source(text: str, files: set[str]) -> list[str]:
@@ -135,8 +155,7 @@ def without_source(text: str, files: set[str]) -> list[str]:
         folder = str(path.parent)
         # The README.md of a folder gives the sources of pictures only.
         readme = {f"{folder}/README.md"} if path.suffix.lower() in IMAGES else set()
-        names = listed(folder, files) if ({folder} | readme) & linked else []
-        if not any(fnmatchcase(path.name, name) for name in names):
+        if not ({folder} | readme) & linked or file not in listed(folder, files):
             missing.append(file)
     return missing
 
@@ -153,14 +172,22 @@ def test_the_license_list_has_a_source_for_each_asset() -> None:
 def test_the_link_check_reads_markdown_as_github_does() -> None:
     text = """# Two `words`
 ## Same
+## Same-1
 ## Same
-<a id="own"></a>
-[`code`](/README.md) [b](#two-words) [c](#same-1) [d](#own) [e](x.md "title") [f][ref] [g](#same-2)
+<a id="own"></a> <!-- <a id="hidden"></a> -->
+[`code`](/README.md) [b](#two-words) [c](#same-2) [d](#own) [e](x.md "title") [f][ref] [g](#same-3)
+[h](#hidden)
 
 [ref]: y.md
 """
     assert dead_links("docs/a.md", text, {"README.md", "docs/a.md"}) == [
         "docs/x.md",
         "docs/y.md",
-        "docs/a.md#same-2",
+        "docs/a.md#same-3",
+        "docs/a.md#hidden",
     ]
+
+
+def test_a_file_name_in_a_code_example_is_not_a_record() -> None:
+    text = "| File |\n|---|\n| `a.jpg` |\n\n```\n| b.jpg |\n```\n"
+    assert first_cells(text) == ["`a.jpg`"]
