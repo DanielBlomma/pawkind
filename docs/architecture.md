@@ -7,7 +7,8 @@ on your computer, follow [Local setup](../README.md#local-setup).
 ## Overview
 
 PawKind is a fundraising web app for animal shelters. A shelter makes a campaign for one cat or dog,
-a moderator approves it, and donors give a simulated donation. No real money moves.
+a moderator approves it, and donors give a simulated donation. No real money moves. The demo data also has
+campaigns that are public from the start.
 
 PawKind has three programs. The web app makes the pages. The API keeps the data and checks the access.
 The worker does the slow jobs, for example the AI drafts and the translations. The API and the worker
@@ -31,7 +32,7 @@ flowchart LR
 These rules apply in all parts:
 
 - The browser never calls the API. Only the server of the web app calls it.
-- A campaign is public only after a moderator approved it.
+- A new campaign of a shelter becomes public only after a moderator approves it.
 - A model only helps a person. It never publishes, hides, rejects or moves a campaign, and it never
   stops a donation.
 - Each model is optional. When its file or its key is missing, the app works without it.
@@ -52,7 +53,7 @@ components of [`packages/design-system`](../packages/design-system/README.md).
 | For shelters | `/shelters/…` | Sign-up, login, dashboard, new campaign, draft editor and the demo shelter |
 | For sponsors | `/sponsors/…` | The choice of campaigns, the review, the confirmation and the dashboard |
 | Moderation | `/moderation/…` | The review queue, the decision history and the demo queue |
-| AI and approval history | `/provenance/…` | The AI drafts and the approvals of one campaign, for its shelter and the moderator |
+| AI and approval history | `/provenance/…` | The state of the AI draft job, the approvals and the decisions of one campaign, for its shelter and the moderator |
 | Help and settings | `/help`, `/settings` | The explanations and the accessibility settings |
 
 **Languages.** The app has English (`en`) and Bahasa Melayu (`ms`). The language is the first part
@@ -91,10 +92,11 @@ Folder: [`services/api`](../services/api). It uses Python 3.12, FastAPI and SQLA
 | `db`, `seed` | The database models and the demo data |
 
 **Database.** The API keeps its data in PostgreSQL 16. The Alembic migrations in
-`services/api/migrations` make the schema, also the job table of the worker. Each table with the data
-of one shelter has a `shelter_id`. A test fails when a shelter endpoint has no check of its isolation.
+`services/api/migrations` make the schema, also the job table of the worker. The main records of a
+shelter, such as campaigns and audit events, have a `shelter_id`. The reason of a decision has a link to
+its audit event. A test fails when a shelter endpoint has no check of its isolation.
 
-**Roles.** The API checks the role on each request. The web app only shows or hides pages.
+**Roles.** The API checks the access to private data and actions. The public endpoints need no login.
 
 | Role | Login | Can do |
 | --- | --- | --- |
@@ -111,8 +113,9 @@ and a link to the campaign. The API has no payment provider and accepts no card 
 amount of a campaign is always the sum of its donation rows. A sponsorship splits one amount over the
 selected campaigns, and it does not change the raised amounts.
 
-**Protection.** The API counts the requests of each client on the login, the public forms and the
-shelter editor. Above a limit, it gives the status 429. See [abuse-controls.md](abuse-controls.md).
+**Protection.** The API limits the number of requests from one address on the login, the public forms and
+the shelter editor. Above a limit, it gives the status 429. It uses the address of the browser only when it
+accepts the proof of the web server. Else it uses the address of the direct caller. See [abuse-controls.md](abuse-controls.md).
 
 ## The workflows
 
@@ -121,12 +124,14 @@ its own. It uses the database models of the API.
 
 **The job queue** is the PostgreSQL table `workflow_runs`. There is no Redis.
 
-1. The API adds a job in the table. An idempotency key prevents a second job for the same work.
-2. The worker takes the oldest job that is ready and gets a lease of 1 minute.
+1. The API adds a job in the table. A key prevents a second job for the same work of the same shelter.
+2. The worker takes the ready job with the earliest scheduled time and gets a lease of 1 minute. When the
+   scheduled times are equal, the older job is first.
 3. The worker saves the result and the end state in the same table. When a worker stops, a different
    worker continues the job after the lease ends.
-4. A job that fails runs again, with a maximum of three tries and a deadline. A bad answer of the model is
-   not a failed job: the job then ends with the safe result in the table below.
+4. A job that fails can run again before its deadline, when it has tries left. The four jobs below start
+   with three tries. "Try again" in the Share kit gives a failed job three more tries.
+5. A bad answer of the model is not a failed job. The job then ends with the safe result in the table below.
 
 **The jobs.** Each job can call only the tools on its list in the code. The only tool of these four jobs
 is the call to the model, and no text of a shelter can select a tool.
@@ -134,14 +139,15 @@ is the call to the model, and no text of a shelter can select a tool.
 | Job | It starts when | What the model does | When the model gives no good answer |
 | --- | --- | --- | --- |
 | Campaign draft | A member opens a new draft | Selects one of the fixed templates | The standard template |
-| Share kit | A person opens the Share kit of a published campaign | Selects one fixed template for each network | The standard templates |
+| Share kit | A person opens the Share kit of a published campaign for the first time | Selects one fixed template for each network | The standard templates |
 | Campaign translation | A member sends a campaign to the moderator | Translates the title, the story and the need | Only the original text |
-| Shelter text translation | A member saves the about text or a team card | Translates that text | Only the original text |
+| Shelter text translation | A member adds or changes the about text, adds a team card, or changes its role or text | Translates the about text, or the role and the text of the card. The name of the person does not go to the model | Only the original text |
 
 **AI drafts and share texts.** The model does not write these texts. Code puts the facts of the shelter
 into the selected template, so a text cannot have an invented fact. The Share kit has six texts:
 Facebook, Instagram and TikTok, each in the two languages. The shelter copies them. PawKind posts
-nothing.
+nothing. A member can open the Share kit for the published campaigns of its shelter. The demo shelter has
+it for its published demo campaigns, with no login.
 
 **Translations.** Here the model writes text, so two checks follow:
 
@@ -218,16 +224,17 @@ The setup, the costs and the model bucket are in [deploy.md](deploy.md).
    request comes again, the key prevents a second row, and the API gives the same receipt.
 5. The API answers with a receipt that has `"simulated": true`. The browser tab keeps the receipt and shows
    it.
-6. After the answer, the API adds an anonymous visit event for the bot model. An error there does not
-   change the donation. See [event-log.md](event-log.md).
+6. After the answer, the API tries to record an anonymous visit event for the bot model. It does this only for
+   a new donation with a valid visit session. An error there does not change the donation. See [event-log.md](event-log.md).
 7. The raised amount of the campaign is now higher on each page that reads it.
 8. The donor can make an account and put the receipt into it. With a login before the donation, the
    donation goes into the account at once.
 
 ## The path of one campaign
 
-This is the path for a member of an approved shelter. The demo shelter shows the same steps, but keeps its
-campaigns in the browser and calls no AI for the draft or the translation.
+This is the path for a member of an approved shelter. The demo shelter and the demo moderator show the
+review steps, but the result stays in the browser. A demo approval does not make a campaign public. The demo
+calls no AI for the draft or the translation.
 
 1. The member adds a photo, the facts and an evidence file. The API can suggest cat or dog for the photo.
 2. The API saves a draft campaign with the text of the standard template. The editor then uploads the photo
@@ -245,7 +252,8 @@ campaigns in the browser and calls no AI for the draft or the translation.
    campaign goes back to the queue but stays public until the moderator decides.
 
 The API keeps each approval and each decision in an audit table. The page "AI and approval history" shows
-the AI draft, the approvals and the decisions to the shelter and the moderator.
+them to the shelter and the moderator. It also shows the state of the AI draft job, and the name of the model
+when a model was called.
 
 ## What is simulated, and what the MVP does not have
 
@@ -261,7 +269,8 @@ the AI draft, the approvals and the decisions to the shelter and the moderator.
 
 - Real payments, card data, accounting and tax receipts.
 - Apps for iOS or Android.
-- AI that acts alone, and automatic decisions about fraud. A person approves each campaign.
+- AI that acts alone, and automatic decisions about fraud. A moderator approves each new campaign of a
+  shelter.
 - A connection to social networks, and emails to users.
 - Animals other than cats and dogs.
 - Recurring sponsorship, voice capture, bulk campaigns and employee matching.
