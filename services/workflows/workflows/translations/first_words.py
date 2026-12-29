@@ -9,7 +9,7 @@ a source word that the source writes as a name, refuses the translation.
 
 A new day or month goes to the meaning check in the same way, at each place in a sentence: "Mei" to
 "May" is a month or a changed name. It is new when a word of the source claim that it can translate
-has other letters or an other use (proofs in dates.py). Its source word must be the same day or
+has other letters or an other use (is_proven in dates.py). Its source word must be the same day or
 month. A "may" in lower case is a question too: it can be a new month.
 """
 

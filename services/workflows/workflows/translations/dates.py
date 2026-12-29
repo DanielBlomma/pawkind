@@ -3,7 +3,7 @@ the name rule cannot read them. These rules refuse an other day or month. They c
 is a month or a person: the meaning check confirms that (first_words.py).
 
 The patterns below can read the use of a word in a wrong way. Thus a word is proven only when each
-word of the source that it can translate has the same letters (proofs). All other words are a
+word of the source that it can translate has the same letters (is_proven). All other words are a
 question to the model.
 
 "May" and "March" are ordinary words too, in lower case and as the first word of a sentence. Small
@@ -161,19 +161,18 @@ def start_of(text: str, first: str | None) -> int:
     return -1 if first is None else text.index(first)
 
 
-def proofs(known: list[DateWord], word: DateWord, at_start: tuple[int, int]) -> list[DateWord]:
-    """The words of the source that prove the word, so that it needs no question to the model. Each
-    word of the source that it can translate must have the same letters. A clear date is no proof
-    for a name, and a name for no date. "April" is the same in the two languages, so there the place
-    must agree too: a month at the end is no proof for a person at the start. at_start: the start of
-    the two sentences.
+def is_proven(known: list[DateWord], word: DateWord, at_start: tuple[int, int]) -> bool:
+    """True when the word needs no question to the model: each word of the source that it can
+    translate has the same letters. A clear date is no proof for a name, and a name for no date.
+    "April" is the same in the two languages, so there the place must agree too: a month at the end
+    is no proof for a person at the start. at_start: the start of the two sentences.
     """
     same = [w for w in known if (w.date, w.is_date) == (word.date, word.is_date)]
-    if any(w.word != word.word for w in same):
-        return []
+    if not same or any(w.word != word.word for w in same):
+        return False
     if word.is_date or word.word.lower() not in SAME:
-        return same
-    return [w for w in same if (w.start == at_start[0]) == (word.start == at_start[1])]
+        return True
+    return any((w.start == at_start[0]) == (word.start == at_start[1]) for w in same)
 
 
 def date_pair(source: str, source_first: str | None, text: str, first: str | None) -> Dates:
@@ -182,25 +181,16 @@ def date_pair(source: str, source_first: str | None, text: str, first: str | Non
     """
     known = source_dates(source, source_first)
     found = [word for word in date_words(text) if not is_ordinary(text, first, word)]
-    at_start = start_of(source, source_first), start_of(text, first)
-    proven = {word: proofs(known, word, at_start) for word in found}
-    asked = [word for word in found if not proven[word]]
-    # A name that stays the same can change its place, so it is not in the sequence. But "April" can
-    # be a month in the two texts, so it stays.
-    for word, same in proven.items():
-        left = [w for w in same if w in known and not w.is_date]
-        if left and word.word.lower() not in SAME:
-            known.remove(left[0])
-            found.remove(word)
     clear = [word for word in found if not is_unclear(text, first, word)]
     unclear = [word for word in found if word not in clear]
     first_words = [word for word in unclear if not word.word.islower()]
     ordinary = not known or all(is_wish(text, word) for word in first_words)
     if ordinary and dates(clear) == dates(known):
         found = clear
-        asked = [word for word in asked if word in clear]
     else:
         unclear = []
+    at_start = start_of(source, source_first), start_of(text, first)
+    asked = [word for word in found if not is_proven(known, word, at_start)]
     return Dates(known, found, asked, [word for word in unclear if word.word.islower()])
 
 

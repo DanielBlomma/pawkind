@@ -206,13 +206,11 @@ moderator adds the job (`services/api/app/shelter_campaigns/translations.py`). I
   In the translation, an unclear use is an ordinary word only when the claim has all the days and
   months of the source without it. A first "May" before an other word than a name or a pronoun ("May
   visits") is ordinary only when the source claim has no day and no month. An ordinary first word
-  has the rule of a first word above. A name that keeps its letters can change its place, but only
-  when it is no clear date in the two texts and needs no question. "April", "September" and
-  "November" are the same in the two languages, so they always count in the sequence. All other
-  words count in the sequence: the safe result. A known limit: when the letters are the same and the
-  rules can read the use in no text, the word has no question ("We love April"). A question would
-  refuse each correct text with an animal called April. Short forms such as "Mon" are not in the
-  lists, so the check refuses them.
+  has the rule of a first word above. All the words of the lists count in the sequence, also a name
+  such as June. Thus a name and a month that change places are refused: the safe result. A known
+  limit: when the letters are the same and the rules can read the use in no text, the word has no
+  question ("We love April"). A question would refuse each correct text with an animal called April.
+  Short forms such as "Mon" are not in the lists, so the check refuses them.
 - `data["translation"]` has `parts` (the checked parts, or null), `error` (null, `rejected`,
   `failed`, `timeout` or `unavailable`), `prompt_version`, `model` and `tokens` (of both calls).
 - The `save` of the node adds the checked parts to `name`, `story` and `purpose` of a campaign in

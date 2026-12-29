@@ -156,24 +156,6 @@ SAVED = {
         "May we help in May?",
         [("May", "Boleh"), ("May", "Mei")],
     ),
-    "a name that stays the same and a month": (
-        "en",
-        "We thank June for the help in July.",
-        "Pada bulan Julai kami berterima kasih kepada June atas bantuan.",
-        [("Julai", "July")],
-    ),
-    "a name that moves after an ordinary May": (
-        "ms",
-        "Boleh kami beri makan kepada June pada bulan Mei?",
-        "May we, in May, feed June?",
-        [("May", "Boleh"), ("May", "Mei")],
-    ),
-    "a name that moves after an ordinary March": (
-        "ms",
-        "Berarak bersama June pada bulan Mac.",
-        "March together in March with June.",
-        [("March", "Berarak"), ("March", "Mac")],
-    ),
     "a verb after in": (
         "ms",
         "Kucing yang masuk mungkin perlu bantuan pada bulan Jun.",
@@ -334,27 +316,6 @@ def test_a_correct_date_is_saved(
     assert [found["word"] for found in asked] == [word for word, _ in pairs]
 
 
-# Each source word that such a word can translate has its letters, so the meaning check gets no word
-# to confirm.
-SAME_NAME = {
-    "June moves": (
-        "We thank June for help in April.",
-        "Pada bulan April kami berterima kasih kepada June atas bantuan.",
-    ),
-}
-
-
-@pytest.mark.parametrize(("source", "reply"), SAME_NAME.values(), ids=SAME_NAME.keys())
-def test_a_name_that_is_a_month_stays_the_same(
-    engine: Engine, shelter: uuid.UUID, source: str, reply: str
-) -> None:
-    job = save_about(engine, shelter, source, "en")
-
-    run(engine, stub_tools(stub_of({"about": reply})), job)
-
-    assert about_of(engine, shelter)[2] == reply
-
-
 # (the source, the translation, the wrong source word of the first word).
 WRONG_SOURCE = {
     "a day": ("Kami tutup pada hari Ahad.", "Sunday is a day when we are closed.", "Kami"),
@@ -460,7 +421,22 @@ OTHER = {
         "Kami buka selepas April, kemudian tutup sebelum September.",
         "We open after September, then close before April.",
     ),
-    # A safe refusal: the rules cannot know that April is a person here.
+    "months that change places and one stays in ms": (
+        "ms",
+        "Kami buka selepas Jun, kemudian tutup sebelum April.",
+        "We open after April, then close before Jun.",
+    ),
+    # Safe refusals: the rules cannot know that June or April is a person here.
+    "a person June and a month change places": (
+        "en",
+        "We thank June for help in April.",
+        "Pada bulan April kami berterima kasih kepada June atas bantuan.",
+    ),
+    "a person June and the month May change places": (
+        "ms",
+        "Boleh kami beri makan kepada June pada bulan Mei?",
+        "May we, in May, feed June?",
+    ),
     "a person April and a month change places": (
         "en",
         "We thank April for help in September.",
