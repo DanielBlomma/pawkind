@@ -77,6 +77,10 @@ def plain_text(path):
     return 200, "text/plain; charset=utf-8", works(path)[2]
 
 
+def other_html_type(path):
+    return 200, "Text/HTML\t; charset=utf-8", works(path)[2]
+
+
 def unavailable(_):
     return 503, HTML, b"Service Unavailable"
 
@@ -122,6 +126,7 @@ CASES = [
     ("no broken page", None, None, None),
     ("each page gives 503 one time, then works", "|".join(PAGES), first(unavailable, works), None),
     ("each page is cut short one time, then works", "|".join(PAGES), first(cut_short, works), None),
+    ("each page has its HTML type in capital letters and with a tab", "|".join(PAGES), other_html_type, None),
     (
         "/en: cut short, then no campaign card",
         "/en",

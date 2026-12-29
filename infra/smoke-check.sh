@@ -50,7 +50,8 @@ check_page() {
     fail "GET $url did not give a complete page with 200 (the last status is ${answer%% *})"
   code=${answer%% *}
   [ "$code" = 200 ] || fail "GET $url gave $code (expected 200)"
-  type=$(printf '%s' "${answer#* }" | cut -d ';' -f 1 | tr -d ' ' | tr '[:upper:]' '[:lower:]')
+  type=$(printf '%s' "${answer#* }" | cut -d ';' -f 1 | tr '[:upper:]' '[:lower:]' |
+    sed -E 's/^[[:blank:]]+//; s/[[:blank:]]+$//')
   [ "$type" = text/html ] || fail "GET $url gave the content type '$type' (expected text/html)"
   for part in "$@"; do
     grep -q -F "$part" "$body" || fail "the page $url does not contain $part"
