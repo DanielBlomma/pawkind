@@ -140,19 +140,22 @@ The first address is the IPv4 address of the computer. The second address is its
 | `FAIL`       | 1         | The API counts the two addresses together, or it does not refuse the direct request. |
 | `NOT PROVEN` | 2         | The script could not do the check. The line gives the reason. This result is not a PASS. |
 
-A new run in less than 1 hour gives `NOT PROVEN`, because the first address has an old count.
+The time in the direct 429 (`Retry-After`) shows that the count started in this run. A new run in less than 1 hour
+gives `NOT PROVEN`, because the first address has an old count.
 
-If the computer has no IPv6, the script does steps 1 and 3 and gives `NOT PROVEN: no second address`. Then do
-step 2 from a different computer in less than 1 hour. This computer must use a different network, for example a
-mobile network. It does not need the repo. Replace `WEB_URL` two times, with no slash at the end:
+If the computer has no IPv6, the script gives `NOT PROVEN: no second address`. When steps 1 and 3 are correct, the
+line also gives a time limit. Before this time, do step 2 from a different computer. This computer must use a
+different network, for example a mobile network. It needs only a copy of the file `rate-limit-check.sh`, not the
+repo:
 
 ```sh
-curl -s -w " %{http_code}" -H "Origin: WEB_URL" -F "file=x;filename=x.txt" WEB_URL/api/species/suggestion | grep -oE "(Not a valid image|Too many requests).*"
+bash rate-limit-check.sh --second WEB_URL
 ```
 
-- `Not a valid image"} 422`: step 2 is correct. With the correct steps 1 and 3, the full check is a PASS.
-- `Too many requests"} 429`: the API counts the two addresses together. The full check is a FAIL.
-- No line: the check is not proven.
+- `ONLY STEP 2 IS CORRECT` (exit code 3): the second address got 422. The full check is a PASS only when steps 1 and
+  3 are correct and the time of this answer is before the time limit. After the time limit, it is not proven.
+- `FAIL` (exit code 1): the second address got 429. The API counts the two addresses together.
+- `NOT PROVEN` (exit code 2): the web app gave a different answer or no answer.
 
 On a local stack, `--local` before the URLs sets `X-Forwarded-For` to give two addresses. Do not use it for
 staging: Google adds the true address after it, thus the script refuses a URL that is not local. The local

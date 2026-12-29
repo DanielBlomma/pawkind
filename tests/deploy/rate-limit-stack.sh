@@ -24,7 +24,9 @@ clean() {
 trap clean EXIT
 give_up() {
   echo "The stack did not start: $1" >&2
-  tail -20 "$work"/*.log >&2
+  for log in "$work"/*.log; do
+    [ ! -f "$log" ] || { echo "--- ${log##*/}" && tail -n 20 "$log"; } >&2
+  done
   exit 1
 }
 answers() { # answers URL: wait until the URL gives 200.
@@ -61,12 +63,10 @@ check() { # check NAME EXIT_CODE RESULT: from empty counts, the check gives this
   if [ -z "$problem" ]; then echo "ok   $1: exit code $code"; else echo "FAIL $1: $problem"; status=1; fi
 }
 
-# The command of docs/abuse-controls.md for a different computer. Here its address is 127.0.0.1.
-by_hand() { # by_hand LINE
-  local command out
-  command=$(grep '^curl .*species/suggestion' docs/abuse-controls.md)
-  out=$(bash -c "${command//WEB_URL/$web}")
-  if [ "$out" = "$1" ]; then echo "ok   the command by hand: $out"; else echo "FAIL the command by hand: '$out'"; status=1; fi
+by_hand() { # by_hand EXIT_CODE: step 2 alone, as from a different computer, gives this exit code.
+  bash infra/rate-limit-check.sh --local --second "$web"
+  local code=$?
+  if [ $code = "$1" ]; then echo "ok   step 2 alone: exit code $code"; else echo "FAIL step 2 alone: exit code $code"; status=1; fi
 }
 
 for used in "$port" "$((port + 1))"; do
@@ -87,12 +87,12 @@ web_pid=$!
 start_api "$proof"
 answers "$web/en"
 check "the web app and the API have the shared value" 0 PASS
-by_hand 'Not a valid image"} 422'
+by_hand 3
 start_api ""
 check "the API does not have the shared value" 1 FAIL
-by_hand 'Too many requests"} 429'
+by_hand 1
 stop "$web_pid"
 web_pid=""
 check "the web app is stopped" 2 "NOT PROVEN"
-by_hand ""
+by_hand 2
 exit $status
