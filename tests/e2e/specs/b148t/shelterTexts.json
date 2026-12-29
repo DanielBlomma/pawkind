@@ -134,5 +134,182 @@
       },
       "ordinary": { "Anak": "Kittens", "Kittens": "Anak" }
     }
+  },
+  "b199t": {
+    "good": {
+      "en": { "about": "We care for black-and-white cats." },
+      "ms": { "about": "Kami menjaga kucing hitam putih." }
+    },
+    "card": {
+      "en": { "role": "Cat carer", "text": "She feeds the black-and-white cats." },
+      "ms": { "role": "Penjaga kucing", "text": "Dia memberi makan kucing hitam putih." }
+    },
+    "separate": {
+      "en": { "about": "We care for black-and-white cats and brown dogs." },
+      "ms": { "about": "Kami menjaga kucing hitam putih dan anjing perang." }
+    },
+    "dash": {
+      "en": { "about": "We care for black-and-white cats - and brown dogs." },
+      "ms": { "about": "Kami menjaga kucing hitam putih - dan anjing perang." }
+    },
+    "oneSide": {
+      "en": { "about": "We have a lost-and-found board." },
+      "ms": { "about": "Kami ada papan hilang dan jumpa." }
+    },
+    "refused": {
+      "en": { "about": "We feed black-and-white cats." },
+      "ms": { "about": "Kami memberi makan kucing hitam putih." },
+      "bad": {
+        "en": { "about": "We sell black-and-white cats." },
+        "ms": { "about": "Kami menjual kucing hitam putih." }
+      },
+      "refused": true
+    },
+    "added": {
+      "en": { "about": "We wash black-and-white cats." },
+      "ms": { "about": "Kami memandikan kucing hitam putih." },
+      "bad": {
+        "en": { "about": "We wash black-and-white cats and sell brown dogs." },
+        "ms": { "about": "Kami memandikan kucing hitam putih dan menjual anjing perang." }
+      }
+    }
+  },
+  "b201tGood": {
+    "about": {
+      "en": { "about": "We wash the dogs in early June." },
+      "ms": { "about": "Kami memandikan anjing pada awal Jun." },
+      "ordinary": { "Jun": "June", "June": "Jun" }
+    },
+    "card": {
+      "en": { "role": "Dog walker", "text": "She walks the dogs every Sunday." },
+      "ms": { "role": "Pembantu anjing", "text": "Dia membawa anjing berjalan setiap Ahad." },
+      "ordinary": { "Ahad": "Sunday", "Sunday": "Ahad" }
+    }
+  },
+  "b201tDate": {
+    "about": {
+      "en": { "about": "Sunday is our day of rest." },
+      "ms": { "about": "Ahad ialah hari rehat kami." },
+      "bad": {
+        "en": { "about": "Monday is our day of rest." },
+        "ms": { "about": "Isnin ialah hari rehat kami." }
+      },
+      "ordinary": { "Isnin": "Sunday", "Monday": "Ahad" }
+    },
+    "card": {
+      "en": { "role": "Cat carer", "text": "She feeds the cats from Monday to Friday." },
+      "ms": { "role": "Penjaga kucing", "text": "Dia memberi makan kucing dari Isnin hingga Jumaat." },
+      "bad": {
+        "en": { "role": "Cat carer", "text": "She feeds the cats from Monday to Thursday." },
+        "ms": { "role": "Penjaga kucing", "text": "Dia memberi makan kucing dari Isnin hingga Khamis." }
+      },
+      "ordinary": { "Isnin": "Monday", "Khamis": "Friday", "Monday": "Isnin", "Thursday": "Jumaat" }
+    }
+  },
+  "b201tName": {
+    "about": {
+      "en": { "about": "We wash the dogs on Sunday." },
+      "ms": { "about": "Kami memandikan anjing pada hari Ahad." },
+      "bad": {
+        "en": { "about": "We wash the dogs on Sunday Bella." },
+        "ms": { "about": "Kami memandikan anjing pada hari Ahad Bella." }
+      },
+      "ordinary": { "Ahad": "Sunday", "Sunday": "Ahad" }
+    },
+    "card": {
+      "en": { "role": "Cat carer", "text": "She looks after Mei." },
+      "ms": { "role": "Penjaga kucing", "text": "Dia menjaga Mei." },
+      "bad": {
+        "en": { "role": "Cat carer", "text": "She looks after May." },
+        "ms": { "role": "Penjaga kucing", "text": "Dia menjaga May." }
+      }
+    }
+  },
+  "b201tEdge": {
+    "month": {
+      "en": { "about": "We take the dogs to the beach in June." },
+      "ms": { "about": "Kami membawa anjing ke pantai pada bulan Jun." },
+      "bad": {
+        "en": { "about": "We take the dogs to the beach in July." },
+        "ms": { "about": "Kami membawa anjing ke pantai pada bulan Julai." }
+      },
+      "ordinary": { "Julai": "June", "July": "Jun" }
+    },
+    "meiLing": {
+      "en": { "about": "Mei Ling helps us in May." },
+      "ms": { "about": "Mei Ling membantu kami pada bulan Mei." },
+      "bad": {
+        "en": { "about": "May Ling helps us in May." },
+        "ms": { "about": "May Ling membantu kami pada bulan Mei." }
+      },
+      "ordinary": { "Mei": "May" }
+    },
+    "everyDay": {
+      "en": { "about": "Every day Mei Ling helps us in May." },
+      "ms": { "about": "Setiap hari Mei Ling membantu kami pada bulan Mei." },
+      "bad": {
+        "en": { "about": "Every day May Ling helps us in May." },
+        "ms": { "about": "Setiap hari May Ling membantu kami pada bulan Mei." }
+      },
+      "ordinary": { "Mei": "May" }
+    }
+  },
+  "b202tGood": {
+    "about": {
+      "en": { "about": "The animals sleep." },
+      "ms": { "about": "Haiwan tidur." },
+      "ordinary": { "Haiwan": "animals" }
+    },
+    "card": {
+      "en": { "role": "Cat carer", "text": "Volunteers love animals." },
+      "ms": { "role": "Penjaga kucing", "text": "Sukarelawan suka haiwan." },
+      "ordinary": { "Sukarelawan": "Volunteers", "Volunteers": "Sukarelawan" }
+    }
+  },
+  "b202tListed": {
+    "about": {
+      "en": { "about": "The animals rest." },
+      "ms": { "about": "Haiwan berehat." },
+      "bad": { "en": { "about": "Haiwan sedang berehat." }, "ms": { "about": "The animals relax." } }
+    },
+    "card": {
+      "en": { "role": "Cat carer", "text": "Students love animals." },
+      "ms": { "role": "Penjaga kucing", "text": "Pelajar suka haiwan." },
+      "bad": {
+        "en": { "role": "Cat carer", "text": "Students sangat suka animals." },
+        "ms": { "role": "Penjaga kucing", "text": "Pelajar love the haiwan." }
+      },
+      "ordinary": { "Pelajar": "Students", "Students": "Pelajar" }
+    }
+  },
+  "b202tUnlisted": {
+    "about": {
+      "en": { "about": "Visitors love animals." },
+      "ms": { "about": "Pelawat suka haiwan." },
+      "bad": { "en": { "about": "Pelawat sayang haiwan." }, "ms": { "about": "Visitors adore animals." } },
+      "refused": true
+    },
+    "card": {
+      "en": { "role": "Cat carer", "text": "We have a cat." },
+      "ms": { "role": "Penjaga kucing", "text": "Kami ada seekor kucing." },
+      "bad": {
+        "en": { "role": "Cat carer", "text": "We have a kucing." },
+        "ms": { "role": "Penjaga kucing", "text": "Kami ada seekor cat." }
+      },
+      "refused": true
+    }
+  },
+  "b202tEdge": {
+    "newName": {
+      "en": { "about": "The animals wait." },
+      "ms": { "about": "Haiwan menunggu." },
+      "bad": { "en": { "about": "Bella waits." }, "ms": { "about": "Bella menunggu." } }
+    },
+    "notConfirmed": {
+      "en": { "about": "The animals eat." },
+      "ms": { "about": "Haiwan makan." },
+      "refused": true,
+      "ordinary": { "Haiwan": "animals" }
+    }
   }
 }

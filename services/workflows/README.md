@@ -153,15 +153,27 @@ moderator adds the job (`services/api/app/shelter_campaigns/translations.py`). I
   `translations/lists.py`. It refuses a reply with the wrong structure (not the JSON of title,
   story and need; an empty part; a part longer than 1,000 characters), a reply that repeats all
   three source parts, and a part that is not in the target language (a part with only names,
-  codes or amounts is permitted). It splits each source part and its translation into claims, and
-  refuses a translation with an other number of claims, or with a claim that adds a fact to its
-  source claim: a new number, an other known place (in any letter case; a city is not its state),
+  codes or amounts is permitted). The rules know a language only by the words of `LANGUAGE_WORDS`.
+  They do not refuse a part with none of these words ("Haiwan tidur."): then the meaning check must
+  confirm the target language. Do not add a word to `LANGUAGE_WORDS` to repair a refused
+  translation. A capital word of the list counts too ("The haiwan tidur." is refused). A known
+  limit: a name with such a word ("Sukarelawan suka The Dog House.") can refuse a good translation.
+  Only the role of a team card does not count the words of the source names. The check splits each
+  source part and its translation into claims, at the end of a sentence and at a conjunction ("and",
+  "dan"). A conjunction inside a word with
+  hyphens ("black-and-white") does not split a claim. The check refuses a translation with an
+  other number of claims, or with a claim that adds a fact to its source claim: a new number, an other known place (in any letter case; a city is not its state),
   a word with a capital letter inside a sentence that is not in the source claim and not a common
   word (a new name), an other medical fact or a medical fact with an other negation before it, or
   an other number of negations. A good translation that the check cannot confirm is refused too.
+  A known limit: a word with hyphens on one side, and separate words with a conjunction on the other
+  side, can give different numbers of claims ("black-and-white cats" and "kucing hitam dan putih").
+  When the numbers differ, the check refuses the translation. Without a dictionary, the rules cannot
+  separate this from an added claim ("kucing hitam dan anjing").
 - The rules find only the words of their lists. Thus, after the rules pass, a second call of the
-  model checks the meaning: it gets the source and the translation as JSON data. When the request
-  has no `first_words`, the model must reply exactly `{"all_supported": true}`. Each other reply
+  model checks the meaning and the target language: it gets the source and the translation as JSON
+  data. The prompt permits `true` only when each part is in the target language and the source
+  supports each claim. When the request has no `first_words`, the model must reply exactly `{"all_supported": true}`. Each other reply
   refuses the translation (`rejected`), and a failure of this call gives its code. The two calls take
   a maximum of 2 x 20 seconds, less than the lease of 1 minute.
 - The first word of a sentence always has a capital letter. Thus the rules cannot know if it is a
@@ -179,6 +191,26 @@ moderator adds the job (`services/api/app/shelter_campaigns/translations.py`). I
   initial, but not after "vitamin". No list has the ordinary words: do not add a word to `COMMON`
   to repair a refused translation. The shelter texts (B-148, `workflows/shelter_texts/`) use the
   same rule.
+- A day or a month has a capital letter in the two languages ("Sunday" and "Ahad"), so it is no new
+  name when the source claim has the same day or month. `translations/dates.py` has the rules, and
+  `DAYS` and `MONTHS` in `translations/lists.py` have the words. The days of the claim must be in
+  the source claim in the same sequence, and the months too. Thus an other day or month is refused,
+  also as the first word of a sentence. Two days that change places ("Monday to Friday" and "Jumaat
+  hingga Isnin") are refused, also when the meaning is the same. The rules cannot know if "Mei" is a
+  month or a person. Thus each new day or month is in `first_words` of the meaning check, and its
+  `source_word` must be the same day or month. It has no question only when each source word that it
+  can translate has the same letters: "in April" is no proof for a person April. A "may" or "march"
+  in lower case is a question too, because it can be a new month. "May" and "March" are ordinary
+  words too, in lower case and as a first word. Small patterns read the clear uses ("May we help?"
+  and "open in may."). An unclear use is no proof: a "may" in lower case in the source is no month.
+  In the translation, an unclear use is an ordinary word only when the claim has all the days and
+  months of the source without it. A first "May" before an other word than a name or a pronoun ("May
+  visits") is ordinary only when the source claim has no day and no month. An ordinary first word
+  has the rule of a first word above. All the words of the lists count in the sequence, also a name
+  such as June. Thus a name and a month that change places are refused: the safe result. A known
+  limit: when the letters are the same and the rules can read the use in no text, the word has no
+  question ("We love April"). A question would refuse each correct text with an animal called April.
+  Short forms such as "Mon" are not in the lists, so the check refuses them.
 - `data["translation"]` has `parts` (the checked parts, or null), `error` (null, `rejected`,
   `failed`, `timeout` or `unavailable`), `prompt_version`, `model` and `tokens` (of both calls).
 - The `save` of the node adds the checked parts to `name`, `story` and `purpose` of a campaign in
