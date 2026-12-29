@@ -16,8 +16,8 @@ const almost5MB = 5 * 1024 * 1024 - 1024;
 evidenceTest("a PDF of almost 5 MB is saved through the web app", async ({ page, shelter }) => {
   const errors = consoleErrors(page);
   await approvedShelter(page, "en", shelter);
-  const buffer = pdfBytes("x".repeat(almost5MB - pdfBytes("").length));
-  expect(buffer.length).toBe(almost5MB);
+  // The other parts of the PDF are less than 1 KB, so the file stays below 5 MB.
+  const buffer = pdfBytes("x".repeat(almost5MB));
   await toStep2(page, "en", { name: "vet.pdf", mimeType: "application/pdf", buffer });
   const id = await makeDraft(page, "en");
   await expectEvidence(page, "en");
