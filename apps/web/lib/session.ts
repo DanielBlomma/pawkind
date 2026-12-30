@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { cache } from "react";
 
 import type { Account } from "./account";
+import { readTimeoutMs } from "./apiGet";
 
 /** The session cookie of the API (app/auth/sessions.py). The web app keeps the same cookie. */
 export const sessionCookie = "pawkind_session";
@@ -26,7 +27,7 @@ export const sessionAccount = cache(async (): Promise<Account | null | "unavaila
   const headers = await sessionHeaders();
   if (!headers) return null;
   try {
-    const init = { headers, cache: "no-store", signal: AbortSignal.timeout(5000) } as const;
+    const init = { headers, cache: "no-store", signal: AbortSignal.timeout(readTimeoutMs) } as const;
     const response = await fetch(`${process.env.API_URL}/auth/me`, init);
     if (response.status === 401) return null;
     return response.ok ? ((await response.json()) as Account) : "unavailable";
