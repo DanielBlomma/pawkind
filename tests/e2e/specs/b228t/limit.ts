@@ -2,6 +2,8 @@ import { randomUUID } from "node:crypto";
 
 import { expect, type Locator, type Page } from "@playwright/test";
 
+import { expectSeen } from "../axeStates/seen";
+
 /** readTimeoutMs of apps/web/lib/apiGet.ts. For a run on the code before B-228, set it to 5000. */
 const limitMs = Number(process.env.B228_LIMIT_MS ?? 20_000);
 /** The latest time: one limit, and the time to make and show the page. */
@@ -20,7 +22,7 @@ export async function expectOneLimit(page: Page, path: string, shown: Locator[],
   await page.goto(path, { waitUntil: "commit" });
   const times = await Promise.all(
     shown.map(async (item) => {
-      await expect(item).toBeVisible({ timeout: latestMs });
+      await expectSeen(item, latestMs);
       return Date.now() - begin;
     }),
   );
