@@ -1,0 +1,148 @@
+#!/usr/bin/env python3
+"""Checks docs/submission-checklist.md, the status of each part of the Kaggle submission (B-137).
+
+The script fails (exit 1) when the file is missing or in these cases:
+- An item of plan section 11 has no row, or an item has more than one row.
+- A row does not have five filled cells: item, status, official rule, proof and next step.
+- A status is not done, not done or Daniel confirms.
+- A row has no link to an official Fur Good page in the cell of the official rule.
+- A done row has no link to its proof. An official Kaggle page is a rule, not a proof.
+- A link to a file in the repo has no file, or its heading does not exist.
+
+Run from the repository root: python3 tests/docs/check_submission.py [path]
+It uses no network. A person opens the web links and compares each status with its proof.
+"""
+
+from __future__ import annotations
+
+import re
+import sys
+from pathlib import Path
+
+HEADER = ["Item", "Status", "Official rule", "Proof", "Next step"]
+STATUSES = {"done", "not done", "Daniel confirms"}
+OFFICIAL_LINK = re.compile(r"^https://www\.kaggle\.com/competitions/petfinder-ai-fur-good/(overview|rules|data)$")
+LINK = re.compile(r"\[[^\]]+\]\(([^)\s]*)\)")
+
+# Each line of the checklist in plan section 11, word for word, and the items in it. Each item has its own row.
+PLAN_SECTION_11 = {
+    "One Kaggle write-up (reported maximum 1,500 words)": ["Kaggle write-up"],
+    "Cover image and product screenshots": ["Cover image", "Product screenshots"],
+    "Demo video (reported maximum 3 minutes, hosted on YouTube)": ["Demo video"],
+    "Public Kaggle notebook, runs end to end, metrics/baselines/error analysis": [
+        "Public Kaggle notebook",
+        "Notebook runs end to end",
+        "Notebook metrics",
+        "Notebook baselines",
+        "Notebook error analysis",
+    ],
+    "Working judge-accessible live demo kept available during required judging period": [
+        "Working live demo for the judges",
+        "Live demo available during judging",
+    ],
+    "Public GitHub repository for non-notebook code, setup/architecture documentation and allowed licenses": [
+        "Public GitHub repository",
+        "Setup documentation",
+        "Architecture documentation",
+        "Allowed licenses",
+    ],
+    "Explicit payment simulation, funding flow, model validation and costs per 1,000 active users": [
+        "Payment simulation",
+        "Funding flow",
+        "Model validation",
+        "Cost for each 1,000 active users",
+    ],
+    "Dataset and asset provenance, compliance with no-scraping restrictions and any licensing/disclosure rules": [
+        "Dataset provenance",
+        "Asset provenance",
+        "No scraping",
+        "Licensing rules",
+        "Disclosure rules",
+    ],
+    "Final submission status confirmed and release version recorded": ["Final submission status", "Release version"],
+}
+
+
+def cells(line: str) -> list[str]:
+    return [c.strip() for c in line.strip().strip("|").split("|")]
+
+
+def item_rows(lines: list[str]) -> list[tuple[int, list[str]]]:
+    """The line number and the cells of each row in the tables with the header of the checklist."""
+    rows = []
+    in_table = False
+    for number, line in enumerate(lines, start=1):
+        if not line.startswith("|"):
+            in_table = False
+        elif cells(line) == HEADER:
+            in_table = True
+        elif in_table and not set(line) <= set("|-: "):
+            rows.append((number, cells(line)))
+    return rows
+
+
+def check_row(row: list[str]) -> list[str]:
+    if len(row) != len(HEADER):
+        return [f"{len(row)} cells, expected {len(HEADER)}"]
+    errors = [f"the cell {name!r} is empty" for name, cell in zip(HEADER, row, strict=True) if not cell]
+    _, status, rule, proof, _ = row
+    if status not in STATUSES:
+        errors.append(f"status {status!r} is not one of {sorted(STATUSES)}")
+    if not any(OFFICIAL_LINK.match(link) for link in LINK.findall(rule)):
+        errors.append("no link to the official rule")
+    if status == "done" and all(OFFICIAL_LINK.match(link) for link in LINK.findall(proof)):
+        errors.append("done, but no link to the proof")
+    return errors
+
+
+def anchors(path: Path) -> set[str]:
+    """The anchors that GitHub makes from the headings of a Markdown file."""
+    headings = re.findall(r"^#+ (.+?)\s*$", path.read_text(encoding="utf-8"), re.M)
+    return {re.sub(r"[^\w\- ]", "", heading.lower()).replace(" ", "-") for heading in headings}
+
+
+def check_repo_link(document: Path, link: str) -> str | None:
+    """The error of a link to a file in the repo, or None when the link works or goes to a web page."""
+    if link.startswith("https://"):
+        return None
+    name, _, anchor = link.partition("#")
+    target = document.parent / name if name else document
+    if not target.exists():
+        return f"the link {link!r} has no file"
+    if anchor and anchor not in anchors(target):
+        return f"the link {link!r} has no heading"
+    return None
+
+
+def check(document: Path) -> list[str]:
+    lines = document.read_text(encoding="utf-8").splitlines()
+    rows = item_rows(lines)
+    names = [row[0] for _, row in rows]
+    errors = []
+    for source, items in PLAN_SECTION_11.items():
+        errors += [f"item {item!r} is missing (plan section 11: {source!r})" for item in items if item not in names]
+    errors += [f"item {name!r} has {names.count(name)} rows" for name in sorted(set(names)) if names.count(name) > 1]
+    for number, row in rows:
+        errors += [f"line {number} ({row[0]!r}): {error}" for error in check_row(row)]
+    for number, line in enumerate(lines, start=1):
+        broken = [check_repo_link(document, link) for link in LINK.findall(line)]
+        errors += [f"line {number}: {error}" for error in broken if error]
+    return errors
+
+
+def main() -> int:
+    path = Path(sys.argv[1] if len(sys.argv) > 1 else "docs/submission-checklist.md")
+    if not path.is_file():
+        print(f"FAIL: {path} does not exist")
+        return 1
+    errors = check(path)
+    for error in errors:
+        print(f"FAIL: {error}")
+    if errors:
+        return 1
+    print(f"ok: {path}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
