@@ -11,7 +11,11 @@ import re
 from collections import Counter
 from pathlib import Path
 
+import pandas as pd
 import pytest
+
+from baselines import SEED
+from species_gate import gate_split
 
 ROOT = Path(__file__).resolve().parents[2]
 ROWS = list(csv.DictReader((ROOT / "ml/species-gate/photos.csv").read_text("utf-8").splitlines()))
@@ -50,6 +54,7 @@ def table(text: str, *header: str) -> dict[str, list[str]]:
     for cells in lines[start + 2 :]:
         if len(cells) != len(lines[start]):
             break
+        assert cells[0] not in rows, f"The table has two rows for {cells[0]}"
         rows[cells[0]] = cells[1:]
     return rows
 
@@ -103,14 +108,21 @@ def test_the_gate_file_in_the_documents_is_that_of_the_manifest() -> None:
 
 
 def test_the_split_and_the_threshold_in_the_report_are_those_of_the_manifest() -> None:
-    split = {name: int(cells[-1]) for name, cells in table(REPORT, "Photos", "Cat").items()}
-    photos = GATE["photos"]
-    assert split == {
-        "Training": photos["train"],
-        "Validation": photos["validation"],
-        "Held out": photos["test"],
-    }
-    assert photos["train"] + photos["validation"] == SETS["fit"] and photos["test"] == SETS["test"]
+    labels = pd.Series({row["file"]: row["label"] for row in ROWS if row["set"] == "fit"})
+    split = gate_split(labels, SEED)
+    counts = Counter((split[file], label) for file, label in labels.items())
+    counts.update(("test", row["label"]) for row in ROWS if row["set"] == "test")
+    expected = {}
+    for name, part in (("Training", "train"), ("Validation", "validation"), ("Held out", "test")):
+        by_label = [counts[part, label] for label in ("cat", "dog", "other")]
+        assert sum(by_label) == GATE["photos"][part]
+        expected[name] = [str(count) for count in (*by_label, sum(by_label))]
+    assert table(REPORT, "Photos", "Cat", "Dog", "Other", "All") == expected
+
+    cat, dog, other, _ = expected["Validation"]
+    header = f'| Validation "other" photos that pass (of {other}) '
+    header += f"| Validation cat or dog photos that pass (of {int(cat) + int(dog)}) |"
+    assert header in REPORT
     assert f"Selected alpha: {GATE['alpha']:g}." in REPORT
     assert f"**The limit of the gate is {GATE['threshold']:g}.**" in REPORT
     assert re.findall(r"^\| \*\*([\d.]+)\*\*", REPORT, re.M) == [f"{GATE['threshold']:g}"]
@@ -123,10 +135,14 @@ def test_the_results_in_the_report_are_those_of_the_manifest() -> None:
     other, pets, kaggle = GATE["held_out_other"], GATE["held_out_cat_dog"], GATE["kaggle_test"]
     sentence = "of the {n} held-out photos that are not cats or dogs got a suggestion**"
     assert f"**{other['suggested']} {sentence.format(n=other['n'])}" in flat(REPORT)
-    held_out = re.findall(r"^\| `[^`]+` \| (\w+) \| [\d.]+ \| [\d.]+ \| (\w+) \|", REPORT, re.M)
-    suggested = Counter(label != "other" for label, answer in held_out if answer == "yes")
-    assert len(held_out) == other["n"] + pets["n"]
-    assert (suggested[False], suggested[True]) == (other["suggested"], pets["suggested"])
+    held_out = re.findall(
+        r"^\| `([^`]+)` \| (\w+) \| [\d.]+ \| [\d.]+ \| (yes|no) \|", REPORT, re.M
+    )
+    labels = sorted((row["file"], row["label"]) for row in ROWS if row["set"] == "test")
+    assert sorted((file, label) for file, label, _ in held_out) == labels
+    for group, is_other in ((other, True), (pets, False)):
+        answers = [answer for _, label, answer in held_out if (label == "other") == is_other]
+        assert (len(answers), answers.count("yes")) == (group["n"], group["suggested"])
 
     before, after = kaggle["suggested_before"], kaggle["suggested_after"]
     assert table(REPORT, "Measure", "Value") == {
