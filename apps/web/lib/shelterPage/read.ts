@@ -1,5 +1,6 @@
 import { cache } from "react";
 
+import { apiDown } from "../apiDown";
 import { apiGet } from "../apiGet";
 import type { ShelterPageData } from "./types";
 
@@ -8,11 +9,14 @@ function segment(id: string) {
   return id === "." || id === ".." ? null : encodeURIComponent(id);
 }
 
-/** The public page of an approved shelter, "not-found", or null when the API fails. One request per render (cache). */
-export const fetchShelterPage = cache(async (id: string) => {
+/** The public page of an approved shelter, "not-found", or null when the API fails. The proxy uses it. */
+export async function readShelterPage(id: string) {
   const path = segment(id);
   return path ? apiGet<ShelterPageData>(`/shelter-pages/${path}`) : "not-found";
-});
+}
+
+/** The shelter for a page. One request per render (cache), and none after the proxy got no data. */
+export const fetchShelterPage = cache(async (id: string) => ((await apiDown()) ? null : readShelterPage(id)));
 
 /** The page with each person, for a member of the shelter (the session cookie in headers). */
 export async function fetchOwnShelterPage(id: string, headers?: HeadersInit) {
