@@ -2,33 +2,37 @@ import { expect, type Page } from "@playwright/test";
 
 import { apiURL } from "../../b20t/api";
 import { messages, type Locale } from "../../campaignText";
-import type { Visit } from "../limit";
 import { seeAll } from "../seen";
 
-const steps = ["", "/donate", "/donate/review?amount=20", "/donate/receipt?ref=SIM-PAGE-TEST", "/sponsor"];
 const shelter = "/shelter-pages/paws-haven-kl";
 
-/** The campaign page, its public steps and the shelter page, each with its read and the check of its load error. */
-export function visitsOf(locale: Locale, viewport: Visit["viewport"], id: string, fault: string): Visit[] {
+/** The campaign page and its public steps for a campaign id, and the shelter page. */
+export const paths = [
+  { name: "campaign", path: (id: string) => `/campaigns/${id}` },
+  { name: "donate", path: (id: string) => `/campaigns/${id}/donate` },
+  { name: "review", path: (id: string) => `/campaigns/${id}/donate/review?amount=20` },
+  { name: "receipt", path: (id: string) => `/campaigns/${id}/donate/receipt?ref=SIM-PAGE-TEST` },
+  { name: "sponsor", path: (id: string) => `/campaigns/${id}/sponsor` },
+  { name: "shelter", path: () => "/shelter/paws-haven-kl" },
+];
+
+/** The read of the page from the API. */
+export const readOf = (name: string, id: string) => (name === "shelter" ? shelter : `/campaigns/${id}`);
+
+/** The load error of the page, and its Try again: a button on the shelter page, a link on the others. */
+export function errorOf(page: Page, name: string, locale: Locale) {
   const t = messages(locale);
-  const visit = (path: string, name: string, read: string, error: string) => ({
-    path: `/${locale}${path}`,
-    viewport,
-    name: `page-${fault}-${locale}-${name}`,
-    reads: [read],
-    error,
-    check: (page: Page) => seeAll(page.getByRole("main").getByText(error, { exact: true }), 1),
-  });
-  const campaign = steps.map((step) => {
-    const name = `campaign${step.replace(/\?.*/, "").replaceAll("/", "-")}`;
-    return visit(`/campaigns/${id}${step}`, name, `/campaigns/${id}`, t.Campaign.loadErrorTitle);
-  });
-  return [...campaign, visit("/shelter/paws-haven-kl", "shelter", shelter, t.Browse.loadError)];
+  const main = page.getByRole("main");
+  if (name === "shelter") return [main.getByText(t.Browse.loadError), main.getByRole("button", { name: t.Browse.tryAgain })];
+  return [main.getByRole("heading", { name: t.Campaign.loadErrorTitle }), main.getByRole("link", { name: t.Campaign.tryAgain })];
 }
 
-/** The API gives the campaign and the shelter, so only the fault can make the errors. */
-export async function healthy(page: Page, id: string) {
-  for (const path of [`/campaigns/${id}`, shelter]) {
-    expect((await page.request.get(`${apiURL}${path}`)).status()).toBe(200);
-  }
+/** The user sees the load error and its Try again. */
+export async function seeError(page: Page, name: string, locale: Locale) {
+  for (const item of errorOf(page, name, locale)) await seeAll(item, 1);
+}
+
+/** The API gives the data of the page, so only the fault can make the error. */
+export async function healthy(page: Page, read: string) {
+  expect((await page.request.get(`${apiURL}${read}`)).status()).toBe(200);
 }
