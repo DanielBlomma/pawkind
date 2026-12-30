@@ -7,7 +7,9 @@ The script fails (exit 1) when the file is missing or in these cases:
 - A status is not done, not done or Daniel confirms.
 - A row has no link to an official Fur Good page in the cell of the official rule.
 - A done row has no link to its proof. An official Kaggle page is a rule, not a proof.
-- A link to a file in the repo has no file, or its heading does not exist.
+- A link is empty, a web link has no host, or a link to a file has no file in the repo or no such heading.
+
+A table, a link or a heading in code or in a comment does not count, because a reader does not see it as one.
 
 Run from the repository root: python3 tests/docs/check_submission.py [path]
 It uses no network. A person opens the web links and compares each status with its proof.
@@ -18,6 +20,7 @@ from __future__ import annotations
 import re
 import sys
 from pathlib import Path
+from urllib.parse import urlsplit
 
 HEADER = ["Item", "Status", "Official rule", "Proof", "Next step"]
 STATUSES = {"done", "not done", "Daniel confirms"}
@@ -63,21 +66,55 @@ PLAN_SECTION_11 = {
 }
 
 
+def visible_lines(text: str) -> list[str]:
+    """The lines of a Markdown text. The lines of a code block or a comment are empty, so the line numbers stay."""
+    text = re.sub(r"<!--.*?(-->|\Z)", lambda match: "\n" * match.group().count("\n"), text, flags=re.S)
+    lines = []
+    fence = ""
+    for line in text.splitlines():
+        mark = re.match(r" {0,3}(`{3,}|~{3,})", line)
+        if fence:
+            if line.strip().startswith(fence) and not line.strip().strip(fence[0]):
+                fence = ""
+            lines.append("")
+        elif mark:
+            fence = mark.group(1)
+            lines.append("")
+        else:
+            lines.append(line)
+    return lines
+
+
+def links(text: str) -> list[str]:
+    """The destination of each link that is not in inline code."""
+    return LINK.findall(re.sub(r"(`+).*?\1", "code", text))
+
+
+def is_official(link: str) -> bool:
+    """True for an official Fur Good page, also with a query or a fragment."""
+    return bool(OFFICIAL_LINK.match(re.split(r"[?#]", link)[0].rstrip("/")))
+
+
 def cells(line: str) -> list[str]:
-    return [c.strip() for c in line.strip().strip("|").split("|")]
+    return [c.strip() for c in line.strip().removeprefix("|").removesuffix("|").split("|")]
+
+
+def is_separator(line: str) -> bool:
+    row = cells(line)
+    return len(row) == len(HEADER) and all(re.fullmatch(r":?-+:?", cell) for cell in row)
 
 
 def item_rows(lines: list[str]) -> list[tuple[int, list[str]]]:
-    """The line number and the cells of each row in the tables with the header of the checklist."""
+    """The line number and the cells of each row in the tables with the header and the separator of the checklist."""
     rows = []
     in_table = False
-    for number, line in enumerate(lines, start=1):
+    for index, line in enumerate(lines):
         if not line.startswith("|"):
             in_table = False
         elif cells(line) == HEADER:
-            in_table = True
-        elif in_table and not set(line) <= set("|-: "):
-            rows.append((number, cells(line)))
+            in_table = is_separator("".join(lines[index + 1 : index + 2]))
+        elif in_table and not is_separator(line):
+            rows.append((index + 1, cells(line)))
     return rows
 
 
@@ -88,34 +125,38 @@ def check_row(row: list[str]) -> list[str]:
     _, status, rule, proof, _ = row
     if status not in STATUSES:
         errors.append(f"status {status!r} is not one of {sorted(STATUSES)}")
-    if not any(OFFICIAL_LINK.match(link) for link in LINK.findall(rule)):
+    if not any(is_official(link) for link in links(rule)):
         errors.append("no link to the official rule")
-    if status == "done" and all(OFFICIAL_LINK.match(link) for link in LINK.findall(proof)):
+    if status == "done" and all(is_official(link) for link in links(proof)):
         errors.append("done, but no link to the proof")
     return errors
 
 
 def anchors(path: Path) -> set[str]:
     """The anchors that GitHub makes from the headings of a Markdown file."""
-    headings = re.findall(r"^#+ (.+?)\s*$", path.read_text(encoding="utf-8"), re.M)
+    text = "\n".join(visible_lines(path.read_text(encoding="utf-8")))
+    headings = re.findall(r"^#+ (.+?)\s*$", text, re.M)
     return {re.sub(r"[^\w\- ]", "", heading.lower()).replace(" ", "-") for heading in headings}
 
 
-def check_repo_link(document: Path, link: str) -> str | None:
-    """The error of a link to a file in the repo, or None when the link works or goes to a web page."""
+def check_link(document: Path, link: str) -> str | None:
+    """The error of a link, or None. The document is in a folder in the root of the repo."""
     if link.startswith("https://"):
-        return None
+        return None if urlsplit(link).hostname else f"the link {link!r} has no host"
+    if not link:
+        return "a link is empty"
     name, _, anchor = link.partition("#")
-    target = document.parent / name if name else document
-    if not target.exists():
-        return f"the link {link!r} has no file"
+    document = document.resolve()
+    target = (document.parent / name).resolve() if name else document
+    if not target.is_file() or not target.is_relative_to(document.parent.parent):
+        return f"the link {link!r} has no file in the repo"
     if anchor and anchor not in anchors(target):
         return f"the link {link!r} has no heading"
     return None
 
 
 def check(document: Path) -> list[str]:
-    lines = document.read_text(encoding="utf-8").splitlines()
+    lines = visible_lines(document.read_text(encoding="utf-8"))
     rows = item_rows(lines)
     names = [row[0] for _, row in rows]
     errors = []
@@ -125,7 +166,7 @@ def check(document: Path) -> list[str]:
     for number, row in rows:
         errors += [f"line {number} ({row[0]!r}): {error}" for error in check_row(row)]
     for number, line in enumerate(lines, start=1):
-        broken = [check_repo_link(document, link) for link in LINK.findall(line)]
+        broken = [check_link(document, link) for link in links(line)]
         errors += [f"line {number}: {error}" for error in broken if error]
     return errors
 
