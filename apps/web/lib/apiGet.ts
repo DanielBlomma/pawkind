@@ -2,7 +2,7 @@
 
 /**
  * The limit of a read from the API, also of the session (lib/session.ts). Cloud Run stops the API after a pause, and
- * the first request starts it again. The slowest start that we measured took 6.1 seconds (B-228).
+ * the first request starts it again. The slowest start that we measured took 7.1 seconds (B-228).
  */
 export const readTimeoutMs = 15_000;
 
