@@ -5,7 +5,7 @@ The script fails (exit 1) when the file is missing or in these cases:
 - One of the five cells of a row is empty: item, status, official rule, proof and next step.
 - A status is not done, not done or Daniel confirms.
 - A row has no link to an official Fur Good page in the cell of the official rule.
-- A done row has no link to its proof. An official Kaggle page is a rule, not a proof.
+- A done row has no link to its proof. An official Kaggle page and the checklist itself are not a proof.
 - A link is not a valid https address or a file in the repo, or its heading does not exist.
 
 Run from the repository root: uv run --locked --project ml python tests/docs/check_submission.py [path]
@@ -122,25 +122,6 @@ def is_rule_page(link: str) -> bool:
     return address is not None and address.hostname in hosts and address.path.rstrip("/") in OFFICIAL_PATHS
 
 
-def check_row(row: list[Token]) -> list[str]:
-    texts = [visible_text(cell.children) for cell in row]
-    errors = [f"the cell {name!r} is empty" for name, text in zip(HEADER, texts, strict=True) if not text]
-    status = texts[1]
-    if status not in STATUSES:
-        errors.append(f"status {status!r} is not one of {sorted(STATUSES)}")
-    if OFFICIAL_PAGES.isdisjoint(links([row[2]])):
-        errors.append("no link to the official rule")
-    if status == "done" and all(is_rule_page(link) for link in links([row[3]])):
-        errors.append("done, but no link to the proof")
-    return errors
-
-
-def anchors(path: Path) -> set[str]:
-    """The anchors that GitHub makes from the headings of a Markdown file."""
-    headings = [visible_text(after.children) for token, after in pairwise(parse(path)) if token.type == "heading_open"]
-    return {re.sub(r"[^\w\- ]", "", heading.lower()).replace(" ", "-") for heading in headings}
-
-
 def repo_file(document: Path, path: str) -> Path | None:
     """The file of a relative path, or None. The document is in a folder in the root of the repo."""
     document = document.resolve()
@@ -150,6 +131,33 @@ def repo_file(document: Path, path: str) -> Path | None:
     except (OSError, ValueError):
         return None
     return target if in_repo and not path.startswith("/") else None
+
+
+def is_proof(document: Path, link: str) -> bool:
+    """False for an official page, and for a link to the checklist itself without a heading, for example #."""
+    address = split_address(link)
+    if address is None or address.netloc or address.fragment:
+        return not is_rule_page(link)
+    return repo_file(document, unquote(address.path)) != document.resolve()
+
+
+def check_row(document: Path, row: list[Token]) -> list[str]:
+    texts = [visible_text(cell.children) for cell in row]
+    errors = [f"the cell {name!r} is empty" for name, text in zip(HEADER, texts, strict=True) if not text]
+    status = texts[1]
+    if status not in STATUSES:
+        errors.append(f"status {status!r} is not one of {sorted(STATUSES)}")
+    if OFFICIAL_PAGES.isdisjoint(links([row[2]])):
+        errors.append("no link to the official rule")
+    if status == "done" and not any(is_proof(document, link) for link in links([row[3]])):
+        errors.append("done, but no link to the proof")
+    return errors
+
+
+def anchors(path: Path) -> set[str]:
+    """The anchors that GitHub makes from the headings of a Markdown file."""
+    headings = [visible_text(after.children) for token, after in pairwise(parse(path)) if token.type == "heading_open"]
+    return {re.sub(r"[^\w\- ]", "", heading.lower()).replace(" ", "-") for heading in headings}
 
 
 def check_link(document: Path, link: str) -> str | None:
@@ -176,7 +184,7 @@ def check(document: Path) -> list[str]:
         errors += [f"item {item!r} is missing (plan section 11: {source!r})" for item in items if item not in names]
     errors += [f"item {name!r} has {names.count(name)} rows" for name in sorted(set(names)) if names.count(name) > 1]
     for name, row in zip(names, rows, strict=True):
-        errors += [f"item {name!r}: {error}" for error in check_row(row)]
+        errors += [f"item {name!r}: {error}" for error in check_row(document, row)]
     errors += [error for link in links(tokens) if (error := check_link(document, link))]
     return errors
 
