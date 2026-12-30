@@ -23,9 +23,9 @@ STATUS, RULE, PROOF = 1, 2, 3
 
 @pytest.fixture
 def repo(tmp_path: Path) -> Path:
-    """A folder with the Markdown files that the checklist can link to, at the same paths as in the repo."""
-    names = subprocess.run(["git", "ls-files", "*.md"], cwd=ROOT, capture_output=True, text=True, check=True).stdout
-    for name in names.splitlines():
+    """A copy of all tracked files, because the checklist can link to each of them."""
+    names = subprocess.run(["git", "ls-files", "-z"], cwd=ROOT, capture_output=True, text=True, check=True).stdout
+    for name in names.split("\0")[:-1]:
         (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(ROOT / name, tmp_path / name)
     return tmp_path
