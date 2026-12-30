@@ -26,8 +26,8 @@ from markdown_it.token import Token
 
 HEADER = ["Item", "Status", "Official rule", "Proof", "Next step"]
 STATUSES = {"done", "not done", "Daniel confirms"}
-OFFICIAL_HOSTS = {"www.kaggle.com", "kaggle.com"}
-OFFICIAL_PATH = re.compile(r"/competitions/petfinder-ai-fur-good/(overview|rules|data)/?")
+OFFICIAL_PATHS = {f"/competitions/petfinder-ai-fur-good/{page}" for page in ("overview", "rules", "data")}
+OFFICIAL_PAGES = {f"https://www.kaggle.com{path}" for path in OFFICIAL_PATHS}
 HOST = re.compile(r"[a-z0-9-]+(\.[a-z0-9-]+)+")
 MARKDOWN = MarkdownIt("commonmark").enable("table")
 
@@ -74,18 +74,19 @@ def parse(path: Path) -> list[Token]:
     return MARKDOWN.parse(path.read_text(encoding="utf-8", errors="replace"))
 
 
-def visible_text(cell: Token) -> str:
-    return "".join(part.content for part in cell.children or [] if part.type in ("text", "code_inline")).strip()
+def visible_text(parts: list[Token] | None) -> str:
+    return "".join(part.content for part in parts or [] if part.type in ("text", "code_inline")).strip()
 
 
 def links(tokens: list[Token]) -> list[str]:
-    """The address of each link that has a text."""
-    return [
-        str(part.attrs["href"])
-        for token in tokens
-        for part, following in pairwise(token.children or [])
-        if part.type == "link_open" and following.type != "link_close"
-    ]
+    """The address of each link that has a visible text."""
+    found = []
+    for parts in [token.children or [] for token in tokens]:
+        starts = [index for index, part in enumerate(parts) if part.type == "link_open"]
+        ends = [index for index, part in enumerate(parts) if part.type == "link_close"]
+        pairs = zip(starts, ends, strict=True)
+        found += [str(parts[start].attrs["href"]) for start, end in pairs if visible_text(parts[start:end])]
+    return found
 
 
 def item_rows(tokens: list[Token]) -> list[list[Token]]:
@@ -100,51 +101,66 @@ def item_rows(tokens: list[Token]) -> list[list[Token]]:
             tables[-1].append([])
         elif in_table and token.type == "inline":
             tables[-1][-1].append(token)
-    return [row for header, *rows in tables if [visible_text(cell) for cell in header] == HEADER for row in rows]
+    return [
+        row for header, *rows in tables if [visible_text(cell.children) for cell in header] == HEADER for row in rows
+    ]
 
 
 def split_address(link: str) -> SplitResult | None:
+    """The parts of an address, or None when the address or its port is not valid."""
     try:
-        return urlsplit(link)
+        address = urlsplit(link)
+        return address if address.port is None or address.port else None
     except ValueError:
         return None
 
 
-def is_official(link: str) -> bool:
-    """True for an official Fur Good page, also with a query or a fragment."""
+def is_rule_page(link: str) -> bool:
+    """True for an official Fur Good page, also when its address has a different form."""
     address = split_address(link)
-    return bool(address and address.hostname in OFFICIAL_HOSTS and OFFICIAL_PATH.fullmatch(address.path))
+    hosts = ("www.kaggle.com", "kaggle.com")
+    return address is not None and address.hostname in hosts and address.path.rstrip("/") in OFFICIAL_PATHS
 
 
 def check_row(row: list[Token]) -> list[str]:
-    errors = [f"the cell {name!r} is empty" for name, cell in zip(HEADER, row, strict=True) if not visible_text(cell)]
-    _, status, rule, proof, _ = row
-    if visible_text(status) not in STATUSES:
-        errors.append(f"status {visible_text(status)!r} is not one of {sorted(STATUSES)}")
-    if not any(is_official(link) for link in links([rule])):
+    texts = [visible_text(cell.children) for cell in row]
+    errors = [f"the cell {name!r} is empty" for name, text in zip(HEADER, texts, strict=True) if not text]
+    status = texts[1]
+    if status not in STATUSES:
+        errors.append(f"status {status!r} is not one of {sorted(STATUSES)}")
+    if OFFICIAL_PAGES.isdisjoint(links([row[2]])):
         errors.append("no link to the official rule")
-    if visible_text(status) == "done" and all(is_official(link) for link in links([proof])):
+    if status == "done" and all(is_rule_page(link) for link in links([row[3]])):
         errors.append("done, but no link to the proof")
     return errors
 
 
 def anchors(path: Path) -> set[str]:
     """The anchors that GitHub makes from the headings of a Markdown file."""
-    headings = [visible_text(after) for token, after in pairwise(parse(path)) if token.type == "heading_open"]
+    headings = [visible_text(after.children) for token, after in pairwise(parse(path)) if token.type == "heading_open"]
     return {re.sub(r"[^\w\- ]", "", heading.lower()).replace(" ", "-") for heading in headings}
 
 
+def repo_file(document: Path, path: str) -> Path | None:
+    """The file of a relative path, or None. The document is in a folder in the root of the repo."""
+    document = document.resolve()
+    try:
+        target = (document.parent / (path or document.name)).resolve()
+        in_repo = target.is_file() and target.is_relative_to(document.parent.parent)
+    except (OSError, ValueError):
+        return None
+    return target if in_repo and not path.startswith("/") else None
+
+
 def check_link(document: Path, link: str) -> str | None:
-    """The error of a link, or None. The document is in a folder in the root of the repo."""
+    """The error of a link, or None."""
     address = split_address(link)
     if address and address.scheme == "https" and HOST.fullmatch(address.hostname or ""):
         return None
     if not link or address is None or address.scheme or address.netloc:
         return f"the link {link!r} is not a valid https address or a file"
-    path = unquote(address.path)
-    document = document.resolve()
-    target = (document.parent / path).resolve() if path else document
-    if path.startswith("/") or not target.is_file() or not target.is_relative_to(document.parent.parent):
+    target = repo_file(document, unquote(address.path))
+    if target is None:
         return f"the link {link!r} has no file in the repo"
     if address.fragment and (target.suffix != ".md" or unquote(address.fragment) not in anchors(target)):
         return f"the link {link!r} has no heading"
@@ -154,7 +170,7 @@ def check_link(document: Path, link: str) -> str | None:
 def check(document: Path) -> list[str]:
     tokens = parse(document)
     rows = item_rows(tokens)
-    names = [visible_text(row[0]) for row in rows]
+    names = [visible_text(row[0].children) for row in rows]
     errors = []
     for source, items in PLAN_SECTION_11.items():
         errors += [f"item {item!r} is missing (plan section 11: {source!r})" for item in items if item not in names]
