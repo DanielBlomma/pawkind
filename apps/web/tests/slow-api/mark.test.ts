@@ -44,7 +44,7 @@ test("a server action and Discover get no mark and do not ask the API", async ()
   expect(fetchMock).not.toHaveBeenCalled();
 });
 
-// The donor and the member of a shelter keep the full limit of the account check there.
+// The account check keeps its full limit there.
 test.each(["/en/campaigns/kiki-1a2b/update", "/ms/campaigns/kiki-1a2b/update/"])("%s gets no mark for a 503", async (path) => {
   const fetchMock = stubFetch(503);
   expect(await mark(path)).toBeNull();
