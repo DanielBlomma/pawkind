@@ -7,6 +7,9 @@ the Kaggle competition. The team uses it before it builds on a competition fact.
   login. Each page was opened one time in a browser. No page was scraped.
   On 20 December 2026, the Fur Good rules and data pages and the Adoption
   Prediction rules and data pages were read again for section 10 (B-86).
+  On 30 December 2026, the Fur Good overview, rules and data pages were read
+  again for the [submission checklist](submission-checklist.md) (B-137). No
+  recorded fact changed. The pages still give no date for the entry deadline.
 - **Status `confirmed`:** an official Kaggle page shows the value, or the value
   is converted from a confirmed UTC time (the Swedish time). The source column
   links to that page.
