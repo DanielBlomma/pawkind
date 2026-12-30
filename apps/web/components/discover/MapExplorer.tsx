@@ -11,7 +11,7 @@ import { MapDrawing, MapHead } from "./MapDrawing";
 import { NowShowing } from "./NowShowing";
 import { ShelterRows } from "./ShelterRows";
 
-type Props = { shelters: ShelterSummary[]; list: PublicView[] };
+type Props = { shelters: ShelterSummary[]; list: PublicView[] | null };
 
 /**
  * The map, the numbered list and the "Now showing" card. A dot and a row are native buttons that select the same
