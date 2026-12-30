@@ -16,7 +16,7 @@ export interface StepView {
 /**
  * The campaign of a step, or null when the page shows its load error. The API decides if the campaign is public. When it
  * does not answer, a demo campaign keeps its steps. The proxy gives the 404 page for an unknown campaign, so a 404 here
- * (the API failed for the proxy) is also a load error, as on the campaign page.
+ * (the campaign closed after the check of the proxy) is also a load error, as on the campaign page.
  */
 export async function fetchStepView(id: string): Promise<StepView | null> {
   const view = await fetchCampaign(id);

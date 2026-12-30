@@ -1,6 +1,6 @@
 import { useTranslations } from "next-intl";
 
-import { photoSrc } from "../../lib/shelterPage/read";
+import { photoSrc } from "../../lib/shelterPage/photoSrc";
 import { isDemoPhoto } from "./PagePhoto";
 
 /**

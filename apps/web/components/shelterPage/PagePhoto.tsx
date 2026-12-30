@@ -1,7 +1,7 @@
 import { useTranslations } from "next-intl";
 import Image from "next/image";
 
-import { photoSrc } from "../../lib/shelterPage/read";
+import { photoSrc } from "../../lib/shelterPage/photoSrc";
 
 /** A demo photo is a file of the web app (#2127, #3248). */
 export const isDemoPhoto = (photo: string) => photo.startsWith("/photos/");
