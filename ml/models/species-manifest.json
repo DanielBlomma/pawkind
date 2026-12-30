@@ -49,14 +49,14 @@
     "test": 812
   },
   "gate": {
-    "version": "1.0.0",
-    "file": "species-gate-1.0.0.json",
-    "sha256": "9a96db2a0cb55a9a47c9f89da8058fa33f27cc3314c11d9b12cde5dc39513697",
-    "threshold": 0.8,
-    "alpha": 1.0,
+    "version": "1.1.0",
+    "file": "species-gate-1.1.0.json",
+    "sha256": "d07a196b3b71dbdb072ecdcc5f962b2a3f074ca3c280408e30116e03e07d5618",
+    "threshold": 0.7,
+    "alpha": 3.1622776601683795,
     "photos": {
-      "train": 687,
-      "validation": 229,
+      "train": 684,
+      "validation": 228,
       "test": 26
     },
     "held_out_other": {
@@ -69,10 +69,10 @@
     },
     "kaggle_test": {
       "n": 2186,
-      "gate_pass": 0.9561,
+      "gate_pass": 0.9666,
       "suggested_before": 2146,
-      "suggested_after": 2054,
-      "kept": 0.9571,
+      "suggested_after": 2077,
+      "kept": 0.9678,
       "accuracy_of_suggestions": 0.9995
     }
   }

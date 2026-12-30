@@ -45,35 +45,36 @@ The manifests in `ml/models` and the result files in `ml/notebooks` have only co
 ### Photos of the cat or dog gate
 
 The gate is the small model that finds a photo with no cat or dog. The API then gives no suggestion of the type, and
-the shelter can still select the type. Its 942 photos come from
+the shelter can still select the type. Its 938 photos come from
 [Wikimedia Commons](https://commons.wikimedia.org/). [`photos.csv`](../ml/species-gate/photos.csv) gives the source
 page, the author and the license of each photo. The [README](../ml/species-gate/README.md) tells how we
 selected them.
 
 | Group | Use in PawKind | In git | Can publish |
 | --- | --- | --- | --- |
-| 916 photos of the set `fit` | Train and tune the gate | No. Notebook 06 downloads them | Yes, with the author and the license of each photo. Two photos are [not confirmed](#not-confirmed) |
+| 912 photos of the set `fit` | Train and tune the gate | No. Notebook 06 downloads them | Yes, with the author and the license of each photo |
 | 26 photos of the set `test` | Test the gate, and the API tests | Yes, in [`ml/species-gate/test`](../ml/species-gate/test) | Yes, with the author and the license of each photo |
 
 The count of photos for each license in `photos.csv`:
 
 | License | `fit` | `test` | All |
 | --- | --- | --- | --- |
-| [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | 336 | 10 | 346 |
-| [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) | 130 | 6 | 136 |
+| [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | 335 | 10 | 345 |
+| [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) | 128 | 6 | 134 |
 | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) | 118 | 2 | 120 |
 | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 107 | 4 | 111 |
 | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/) | 77 | 1 | 78 |
 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | 63 | 1 | 64 |
-| Public domain | 52 | 2 | 54 |
+| Public domain | 51 | 2 | 53 |
 | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | 24 | 0 | 24 |
 | [CC BY 2.5](https://creativecommons.org/licenses/by/2.5/) | 6 | 0 | 6 |
 | [CC BY-SA 2.5](https://creativecommons.org/licenses/by-sa/2.5/) | 3 | 0 | 3 |
-| **All** | **916** | **26** | **942** |
+| **All** | **912** | **26** | **938** |
 
-On 29 December 2026, Commons gave the same license as `photos.csv` for 940 of the 942 photos, also for all the 26
-photos in git. Commons does not have the other two photos now, `other-398.jpg` and `other-401.jpg`. The table counts
-them with the license in `photos.csv` (CC BY-SA 4.0 and CC BY 2.0).
+On 30 December 2026, we checked each photo with the Commons API. Commons confirmed the source page, the author and the
+license of all the 938 photos, and no photo had an open deletion request. Before the new run of the gate, we removed
+four photos of the set `fit`: Commons deleted two of them, and two had an open deletion request. The
+[results of the gate](../ml/notebooks/results-species-gate.md#the-removed-photos) give the reasons.
 
 ### Data that PawKind made
 
@@ -101,7 +102,7 @@ trained.
 | Two baselines of the photo model: the mean score, and a ridge on the photo metadata | The comparison with the photo model | [Notebook 02](../ml/notebooks/02-baselines.ipynb), from the Pawpularity data | License of the code, for the code only | Code: yes. The notebook saves no model file | Code and metrics: yes |
 | Adoption-wait model, `adoption-ridge-1.0.0` | The label "Needs extra help" | [Notebook 04](../ml/notebooks/04-adoption.ipynb), from the Adoption Prediction data and the photo model | No open license: the competition data trained it | [Manifest](../ml/models/adoption-manifest.json): yes. Weights: no | Manifest: yes. Weights: no. The live demo can use a private copy |
 | Cat or dog model, `species-logreg-1.0.0` | Suggests the type of animal for a photo | [Notebook 06](../ml/notebooks/06-species.ipynb), from the Adoption Prediction data and DINOv2 small | No open license: the competition data trained it | [Manifest](../ml/models/species-manifest.json): yes. Weights: no | Manifest: yes. Weights: no. The live demo can use a private copy |
-| Gate of the cat or dog model, `species-gate-1.0.0` | Stops the suggestion of the type for a photo with no cat or dog. The shelter can still select the type | [Notebook 06](../ml/notebooks/06-species.ipynb), from the Commons photos and DINOv2 small. No Kaggle data trained it | License of the code. The file has only numbers and no photo | [Yes](../ml/models/species-gate-1.0.0.json) | Yes |
+| Gate of the cat or dog model, `species-gate-1.1.0` | Stops the suggestion of the type for a photo with no cat or dog. The shelter can still select the type | [Notebook 06](../ml/notebooks/06-species.ipynb), from the Commons photos and DINOv2 small. No Kaggle data trained it | License of the code. The file has only numbers and no photo | [Yes](../ml/models/species-gate-1.1.0.json) | Yes |
 | Bot model, `bot-logreg-1.2.0` | Flags a visit that looks like a bot, for the moderator | [Notebook 05](../ml/notebooks/05-bots.ipynb), from the synthetic log | License of the code | Yes: the [model](../ml/models/bot-logreg-1.2.0.model.json) and the [manifest](../ml/models/bot-manifest.json), with a copy in [`services/api/app/bot`](../services/api/app/bot) | Yes |
 
 ### Models from other sources
@@ -225,6 +226,5 @@ The preview pictures show three fonts with the license SIL OFL 1.1. The font fil
 | License of the code | The competition needs a license that OSI approves | The choice of the human owner |
 | Hero photo and story photo, and the four shelter photos from them | They are AI-made. The human owner confirmed that PawKind can publish them | The name of the AI tool, and its terms |
 | ONNX export of DINOv2 small | The original model has the license Apache-2.0. The page of the export names the original model | The page of the export gives no license. The manifests in `ml/models` give the license of the original model |
-| `other-398.jpg` and `other-401.jpg` of the gate photos | `photos.csv` has the license that Commons gave at the time of the download. They are in the set `fit` of the gate. They are not in git | The source pages are gone, so the license is not confirmed now. Commons deleted the photos on 27 December 2026. The requests ([398](https://commons.wikimedia.org/wiki/Commons:Deletion_requests/File:Black_and_Blue_Zhu_Zhu_Pet_Hamster.jpg), [401](https://commons.wikimedia.org/wiki/Commons:Deletion_requests/File:Bop-bag_punching_target.JPG)) give the rule about [photos of toys](https://commons.wikimedia.org/wiki/Commons:TOYS) as the reason. Do not publish the photos |
 | Outline of the map | It comes from the design artifact. It is in the app, in the design snapshot and in the two reference pictures | The origin of the shape (drawn for the artifact, or taken from map data), and thus its license |
 | Weights of the photo model | The rules do not clearly tell if a trained model can be public ([competition.md](competition.md), section 9) | The answer of Kaggle or the human owner. The weights stay private |
