@@ -213,8 +213,11 @@ dependencies, the secrets, the database backup and the private model files. The 
 4. It deploys the API and then the web app to Cloud Run. The database is Cloud SQL, the uploaded files are
    in a Cloud Storage bucket, and the secrets come from Secret Manager.
 5. It runs the smoke check, [`infra/smoke-check.sh`](../infra/smoke-check.sh). The check reads the health
-   address of the API, then the Discover page with its campaigns, styles, scripts and pictures. The
-   workflow fails when the check fails.
+   address of the API, then the Discover page with its campaigns, styles, scripts and pictures. Then it
+   reads the Malay Discover page, one campaign page and its donation page, the demo shelter, the demo
+   moderator and the sponsor page. The workflow fails when the check fails.
+6. A separate job makes a release tag on GitHub, for example `release-20270115-093000`. The tag points to the
+   deployed commit. Only this job can write to the repo, and it has no access to Google Cloud.
 
 On Cloud Run, the container of the API and the worker has processor time only during a request. Thus the
 API waits up to 3 seconds for a new job before it answers, and the worker can do the job in that time.
