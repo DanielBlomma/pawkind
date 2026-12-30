@@ -1,10 +1,8 @@
 import { expect } from "@playwright/test";
 
-import { apiURL } from "../../b20t/api";
 import { downPort } from "../../b20t/down";
-import { sql } from "../../b28/db";
 import { messages } from "../../campaignText";
-import { newEmail, password } from "../../donate/b119/donor";
+import { withDonor } from "../account";
 import { test } from "../api";
 import { expectCampaigns } from "../campaigns";
 import { seeAll } from "../seen";
@@ -18,10 +16,7 @@ const startMs = 7000;
 for (const { locale, viewport } of [views[0], views[3]]) {
   test(`/${locale} at ${viewport.width}: the header of a logged-in donor shows My animals`, async ({ page, startApi }) => {
     await page.setViewportSize(viewport);
-    const data = { email: newEmail(), password };
-    try {
-      expect((await page.request.post(`${apiURL}/auth/donor-signup`, { data })).status()).toBe(201);
-      expect((await page.request.post(`${apiURL}/auth/login`, { data })).status()).toBe(200);
+    await withDonor(page, async () => {
       const api = await startApi(() => "ok", startMs);
       const waited = await timedVisit(page, `/${locale}`, async () => {
         await seeAll(page.getByRole("banner").getByRole("link", { name: messages(locale).Nav.myAnimals }), 1);
@@ -31,8 +26,6 @@ for (const { locale, viewport } of [views[0], views[3]]) {
       await picture(page, "first-donor");
       expect(waited, "the visit waited for the start").toBeGreaterThanOrEqual(startMs);
       expect(api.log).toContain("GET /auth/me 200");
-    } finally {
-      sql("DELETE FROM donors WHERE email = :email", { email: data.email });
-    }
+    });
   });
 }
