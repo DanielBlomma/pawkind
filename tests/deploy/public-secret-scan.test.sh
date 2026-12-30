@@ -80,6 +80,10 @@ change_fetch() { local t; t=$(git rev-parse 'refs/pull/7/head^{tree}') && rm -f 
 change_scanner() {
   mkdir ../bin && printf '#!/bin/sh\necho "ERR [git] error: /private/%s" >&2\n' "$name" > ../bin/docker && chmod +x ../bin/docker
 }
+# A stub docker: the container of the scanner does not start, and the error has a private text.
+change_not_started() {
+  mkdir ../bin && printf '#!/bin/sh\necho "docker: error /private/%s" >&2; exit 125\n' "$name" > ../bin/docker && chmod +x ../bin/docker
+}
 # A stub wc: the count fails with a text that can be private.
 change_count() { mkdir ../bin && printf '#!/bin/sh\necho "%s" >&2; exit 128\n' "$name" > ../bin/wc && chmod +x ../bin/wc; }
 # A stub docker: the scan of the files reports an error with exit 0, in a text that starts as a status line.
@@ -136,7 +140,8 @@ cd "$root" || exit 1
   wait
   case_ link 0 "PASS: no secret in the public repo" "ok   KAGGLE_API_TOKEN: 0 hits in the tree" "commits: 4" &
   case_ count 1 "FAIL git cannot count the branches, tags, pull requests and commits" &
+  case_ not_started 1 "FAIL gitleaks did not complete the scan of the history (exit 125)" &
   case_ files_scanner 1 "$no_history" "FAIL gitleaks found a secret in the work tree, or the scan did not complete" &
   wait
 } | tee "$work/result"
-[ "$(grep -c '^ok ' "$work/result")" = 24 ] && ! grep -q '^FAIL' "$work/result"
+[ "$(grep -c '^ok ' "$work/result")" = 25 ] && ! grep -q '^FAIL' "$work/result"
