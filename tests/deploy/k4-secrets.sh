@@ -6,11 +6,14 @@
 set -uo pipefail
 status=0
 fail() { echo "FAIL $1"; status=1; }
-# gitleaks ARGS...: the repo is /repo (the history and the config). --quiet: no download messages of the image.
-gitleaks() { docker run --rm --quiet -v "$PWD:/repo:ro" zricethezav/gitleaks:latest \
+image=zricethezav/gitleaks:v8.30.1
+# box ARGS...: one container with a unique name. SCAN_NAME changes the start of the name. --quiet: no download messages.
+box() { docker run --rm --quiet --name "${SCAN_NAME:-secret-scan}-$$-$RANDOM$RANDOM" -v "$PWD:/repo:ro" "$@"; }
+# gitleaks ARGS...: the repo is /repo (the history and the config).
+gitleaks() { box -i "$image" \
   "$@" --config /repo/tests/deploy/gitleaks.toml --redact --no-banner --log-level warn; }
 # gitleaks on a tar stream from stdin. The Docker daemon cannot see each folder of the host (for example /tmp).
-gitleaks_tar() { docker run -i --rm -v "$PWD:/repo:ro" --entrypoint sh zricethezav/gitleaks:latest -c \
+gitleaks_tar() { box -i --entrypoint sh "$image" -c \
   'mkdir /scan && tar -xf - -C /scan && gitleaks dir /scan --config /repo/tests/deploy/gitleaks.toml --redact --no-banner --log-level warn'; }
 
 # The work tree: the tracked files and the untracked files that git does not ignore.
@@ -30,15 +33,22 @@ LOG_DIR=${1:-}
 shallow=$(git rev-parse --is-shallow-repository 2> /dev/null)
 [ "$shallow" != true ] || fail "the git clone is shallow: the check cannot check the full git history"
 
-# 1. gitleaks (keys, tokens, private keys, passwords) on each commit of all branches and on the work tree.
+# The messages of all commits and of all annotated tags. gitleaks git reads only the changes of the files.
+messages() { git log --all --format=%B && git for-each-ref --format='%(contents)'; }
+
+# 1. gitleaks (keys, tokens, private keys, passwords) on each commit of all refs, on the messages and on the work tree.
+# --diff-merges=first-parent (also below): the scan includes the changes that only a merge commit adds.
 # gitleaks exits 0 also when git cannot read the history (for example in a linked worktree, where .git points outside
 # /repo). Thus a pass needs exit 0 and no output. The git error can hold private text, thus only fixed text is printed.
 if [ "$shallow" != true ]; then
-  out=$(gitleaks git /repo --log-opts=--all 2>&1); rc=$?
+  out=$(gitleaks git /repo --log-opts="--all --diff-merges=first-parent" 2>&1 < /dev/null); rc=$?
   if grep -q 'fatal: ' <<< "$out"; then fail "gitleaks cannot read the git history: git gave a fatal error"
   elif [ "$rc" = 0 ] && [ -z "$out" ]; then echo "ok   gitleaks: no secret in the commits of all branches"
   elif [ "$rc" = 1 ] && grep -q 'leaks found' <<< "$out"; then printf '%s\n' "$out"; fail "gitleaks found a secret in the history"
   else fail "gitleaks did not complete the scan of the history (exit $rc)"; fi
+  if out=$(messages 2> /dev/null | gitleaks stdin 2>&1) && [ -z "$out" ]; then
+    echo "ok   gitleaks: no secret in the commit and tag messages"
+  else fail "gitleaks found a secret in the commit and tag messages, or the scan did not complete"; fi
 fi
 if files | tar --null --ignore-failed-read -T - -cf - 2>/dev/null | gitleaks_tar; then echo "ok   gitleaks: no secret in the work tree"
 else fail "gitleaks found a secret in the work tree"; fi
@@ -77,7 +87,7 @@ history_file=""
 trap 'rm -f -- "$history_file"' EXIT
 if [ "$shallow" != true ]; then
   history_file=$(mktemp 2> /dev/null) &&
-    git log --all -p --no-color --no-ext-diff 2> /dev/null | sed '/^@@ /d' 2> /dev/null > "$history_file"
+    git log --all --diff-merges=first-parent -p --no-color --no-ext-diff 2> /dev/null | sed '/^@@ /d' 2> /dev/null > "$history_file"
   history_rc=$?
   secrets history
   urls history

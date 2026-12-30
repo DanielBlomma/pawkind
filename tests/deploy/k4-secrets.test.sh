@@ -17,8 +17,8 @@ mkdir "$work/bin"
 cat > "$work/bin/docker" << 'EOF'
 #!/bin/sh
 case " $* " in
-  *" -i "*) cat > /dev/null;;
   *" git /repo "*) [ -z "${GIT_OUT:-}" ] || echo "$GIT_OUT" >&2; exit "${GIT_RC:-0}";;
+  *" -i "*) cat > /dev/null;;
 esac
 exit 0
 EOF
@@ -103,16 +103,19 @@ exact_case() {
     echo "ok   $name (exit $got)"
   else echo "FAIL $name: exit $got"; cat "$work/out" "$work/err"; status=1; fi
 }
-# hist_case NAME TREE: git log cannot read the history. TREE is the KAGGLE_API_TOKEN line of the tree.
+msg_ok="ok   gitleaks: no secret in the commit and tag messages"
+msg_bad="FAIL gitleaks found a secret in the commit and tag messages, or the scan did not complete"
+# hist_case NAME TREE [MESSAGES]: git log cannot read the history. TREE is the KAGGLE_API_TOKEN line of the tree, and
+# MESSAGES is the line of the messages (default: a pass, because git log reads the messages without the files).
 hist_case() {
-  exact_case "$1" "ok   $step1" "ok   gitleaks: no secret in the work tree" \
+  exact_case "$1" "ok   $step1" "${3:-$msg_ok}" "ok   gitleaks: no secret in the work tree" \
     "FAIL secrets in the history: git log cannot read the git history" \
     "FAIL database URLs in the history: git log cannot read the git history" "$2"
 }
 tree_ok="ok   KAGGLE_API_TOKEN: 0 hits in the tree"
 mkdir -p .git/refs/heads/private && echo "missing object" > .git/refs/heads/private/path
-KAGGLE_API_TOKEN=$token hist_case "git log cannot read the history (a broken ref)" "$tree_ok"
-hist_case "a broken ref with no secret in the environment" "skip KAGGLE_API_TOKEN: not in the environment"
+KAGGLE_API_TOKEN=$token hist_case "git log cannot read the history (a broken ref)" "$tree_ok" "$msg_bad"
+hist_case "a broken ref with no secret in the environment" "skip KAGGLE_API_TOKEN: not in the environment" "$msg_bad"
 rm -r .git/refs/heads/private
 oid=$(git rev-parse HEAD:.github/workflows/deploy.yml)
 rm "$(git rev-parse --git-path "objects/${oid:0:2}/${oid:2}")"
