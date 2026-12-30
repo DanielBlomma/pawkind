@@ -425,8 +425,14 @@ An upload that waits holds no database connection, thus the other pages answer. 
 15 MiB below 512 MiB with the model off, and 244 MiB below 1 GiB with the model on.
 
 The values are the sum of the memory peaks of all processes in the container. They are a measurement
-with no real limit. They do not include the memory of the bucket mount, or the uploaded files in `/tmp`,
-which Cloud Run keeps in memory. Each photo of this measurement is max 5 MiB.
+with no real limit. They do not include the memory of the bucket mount, or the uploaded files in `/tmp`.
+Each photo of this measurement is max 5 MiB.
+
+The maximum size of a request to the API is 6 MiB (`MAX_BODY_BYTES` in
+`services/api/app/body_limit.py`), the same value as in the web app. A larger request gets 413. The API
+puts an upload above 1 MiB in a temporary file in `/tmp`, and Cloud Run keeps `/tmp` in memory. Thus
+these files use the memory of the API until the request ends. The risk that stays: many requests just
+below 6 MiB at the same time can possibly use more memory than the API has.
 
 To measure again, run these commands from the repo root. `MODELS` is a folder with the four files of
 12f. The script uses the ports 11000 to 11013 (`--port` changes the first one) and takes
