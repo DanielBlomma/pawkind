@@ -1,31 +1,35 @@
-#!/usr/bin/env python3
 """Checks docs/submission-checklist.md, the status of each part of the Kaggle submission (B-137).
 
 The script fails (exit 1) when the file is missing or in these cases:
 - An item of plan section 11 has no row, or an item has more than one row.
-- A row does not have five filled cells: item, status, official rule, proof and next step.
+- One of the five cells of a row is empty: item, status, official rule, proof and next step.
 - A status is not done, not done or Daniel confirms.
 - A row has no link to an official Fur Good page in the cell of the official rule.
 - A done row has no link to its proof. An official Kaggle page is a rule, not a proof.
-- A link is empty, a web link has no host, or a link to a file has no file in the repo or no such heading.
+- A link is not a valid https address or a file in the repo, or its heading does not exist.
 
-A table, a link or a heading in code or in a comment does not count, because a reader does not see it as one.
-
-Run from the repository root: python3 tests/docs/check_submission.py [path]
-It uses no network. A person opens the web links and compares each status with its proof.
+Run from the repository root: uv run --locked --project ml python tests/docs/check_submission.py [path]
+The Markdown parser of the ML environment reads the document, so only the tables and links that a reader sees count.
+The check uses no network. A person opens the web links and compares each status with its proof.
 """
 
 from __future__ import annotations
 
 import re
 import sys
+from itertools import pairwise
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import SplitResult, unquote, urlsplit
+
+from markdown_it import MarkdownIt
+from markdown_it.token import Token
 
 HEADER = ["Item", "Status", "Official rule", "Proof", "Next step"]
 STATUSES = {"done", "not done", "Daniel confirms"}
-OFFICIAL_LINK = re.compile(r"^https://www\.kaggle\.com/competitions/petfinder-ai-fur-good/(overview|rules|data)$")
-LINK = re.compile(r"\[[^\]]+\]\(([^)\s]*)\)")
+OFFICIAL_HOSTS = {"www.kaggle.com", "kaggle.com"}
+OFFICIAL_PATH = re.compile(r"/competitions/petfinder-ai-fur-good/(overview|rules|data)/?")
+HOST = re.compile(r"[a-z0-9-]+(\.[a-z0-9-]+)+")
+MARKDOWN = MarkdownIt("commonmark").enable("table")
 
 # Each line of the checklist in plan section 11, word for word, and the items in it. Each item has its own row.
 PLAN_SECTION_11 = {
@@ -66,108 +70,98 @@ PLAN_SECTION_11 = {
 }
 
 
-def visible_lines(text: str) -> list[str]:
-    """The lines of a Markdown text. The lines of a code block or a comment are empty, so the line numbers stay."""
-    text = re.sub(r"<!--.*?(-->|\Z)", lambda match: "\n" * match.group().count("\n"), text, flags=re.S)
-    lines = []
-    fence = ""
-    for line in text.splitlines():
-        mark = re.match(r" {0,3}(`{3,}|~{3,})", line)
-        if fence:
-            if line.strip().startswith(fence) and not line.strip().strip(fence[0]):
-                fence = ""
-            lines.append("")
-        elif mark:
-            fence = mark.group(1)
-            lines.append("")
-        else:
-            lines.append(line)
-    return lines
+def parse(path: Path) -> list[Token]:
+    return MARKDOWN.parse(path.read_text(encoding="utf-8", errors="replace"))
 
 
-def links(text: str) -> list[str]:
-    """The destination of each link that is not in inline code."""
-    return LINK.findall(re.sub(r"(`+).*?\1", "code", text))
+def visible_text(cell: Token) -> str:
+    return "".join(part.content for part in cell.children or [] if part.type in ("text", "code_inline")).strip()
+
+
+def links(tokens: list[Token]) -> list[str]:
+    """The address of each link that has a text."""
+    return [
+        str(part.attrs["href"])
+        for token in tokens
+        for part, following in pairwise(token.children or [])
+        if part.type == "link_open" and following.type != "link_close"
+    ]
+
+
+def item_rows(tokens: list[Token]) -> list[list[Token]]:
+    """The cells of each row in the tables with the header of the checklist."""
+    tables: list[list[list[Token]]] = []
+    in_table = False
+    for token in tokens:
+        if token.type in ("table_open", "table_close"):
+            in_table = token.type == "table_open"
+            tables += [[]] if in_table else []
+        elif token.type == "tr_open":
+            tables[-1].append([])
+        elif in_table and token.type == "inline":
+            tables[-1][-1].append(token)
+    return [row for header, *rows in tables if [visible_text(cell) for cell in header] == HEADER for row in rows]
+
+
+def split_address(link: str) -> SplitResult | None:
+    try:
+        return urlsplit(link)
+    except ValueError:
+        return None
 
 
 def is_official(link: str) -> bool:
     """True for an official Fur Good page, also with a query or a fragment."""
-    return bool(OFFICIAL_LINK.match(re.split(r"[?#]", link)[0].rstrip("/")))
+    address = split_address(link)
+    return bool(address and address.hostname in OFFICIAL_HOSTS and OFFICIAL_PATH.fullmatch(address.path))
 
 
-def cells(line: str) -> list[str]:
-    return [c.strip() for c in line.strip().removeprefix("|").removesuffix("|").split("|")]
-
-
-def is_separator(line: str) -> bool:
-    row = cells(line)
-    return len(row) == len(HEADER) and all(re.fullmatch(r":?-+:?", cell) for cell in row)
-
-
-def item_rows(lines: list[str]) -> list[tuple[int, list[str]]]:
-    """The line number and the cells of each row in the tables with the header and the separator of the checklist."""
-    rows = []
-    in_table = False
-    for index, line in enumerate(lines):
-        if not line.startswith("|"):
-            in_table = False
-        elif cells(line) == HEADER:
-            in_table = is_separator("".join(lines[index + 1 : index + 2]))
-        elif in_table and not is_separator(line):
-            rows.append((index + 1, cells(line)))
-    return rows
-
-
-def check_row(row: list[str]) -> list[str]:
-    if len(row) != len(HEADER):
-        return [f"{len(row)} cells, expected {len(HEADER)}"]
-    errors = [f"the cell {name!r} is empty" for name, cell in zip(HEADER, row, strict=True) if not cell]
+def check_row(row: list[Token]) -> list[str]:
+    errors = [f"the cell {name!r} is empty" for name, cell in zip(HEADER, row, strict=True) if not visible_text(cell)]
     _, status, rule, proof, _ = row
-    if status not in STATUSES:
-        errors.append(f"status {status!r} is not one of {sorted(STATUSES)}")
-    if not any(is_official(link) for link in links(rule)):
+    if visible_text(status) not in STATUSES:
+        errors.append(f"status {visible_text(status)!r} is not one of {sorted(STATUSES)}")
+    if not any(is_official(link) for link in links([rule])):
         errors.append("no link to the official rule")
-    if status == "done" and all(is_official(link) for link in links(proof)):
+    if visible_text(status) == "done" and all(is_official(link) for link in links([proof])):
         errors.append("done, but no link to the proof")
     return errors
 
 
 def anchors(path: Path) -> set[str]:
     """The anchors that GitHub makes from the headings of a Markdown file."""
-    text = "\n".join(visible_lines(path.read_text(encoding="utf-8")))
-    headings = re.findall(r"^#+ (.+?)\s*$", text, re.M)
+    headings = [visible_text(after) for token, after in pairwise(parse(path)) if token.type == "heading_open"]
     return {re.sub(r"[^\w\- ]", "", heading.lower()).replace(" ", "-") for heading in headings}
 
 
 def check_link(document: Path, link: str) -> str | None:
     """The error of a link, or None. The document is in a folder in the root of the repo."""
-    if link.startswith("https://"):
-        return None if urlsplit(link).hostname else f"the link {link!r} has no host"
-    if not link:
-        return "a link is empty"
-    name, _, anchor = link.partition("#")
+    address = split_address(link)
+    if address and address.scheme == "https" and HOST.fullmatch(address.hostname or ""):
+        return None
+    if not link or address is None or address.scheme or address.netloc:
+        return f"the link {link!r} is not a valid https address or a file"
+    path = unquote(address.path)
     document = document.resolve()
-    target = (document.parent / name).resolve() if name else document
-    if not target.is_file() or not target.is_relative_to(document.parent.parent):
+    target = (document.parent / path).resolve() if path else document
+    if path.startswith("/") or not target.is_file() or not target.is_relative_to(document.parent.parent):
         return f"the link {link!r} has no file in the repo"
-    if anchor and anchor not in anchors(target):
+    if address.fragment and (target.suffix != ".md" or unquote(address.fragment) not in anchors(target)):
         return f"the link {link!r} has no heading"
     return None
 
 
 def check(document: Path) -> list[str]:
-    lines = visible_lines(document.read_text(encoding="utf-8"))
-    rows = item_rows(lines)
-    names = [row[0] for _, row in rows]
+    tokens = parse(document)
+    rows = item_rows(tokens)
+    names = [visible_text(row[0]) for row in rows]
     errors = []
     for source, items in PLAN_SECTION_11.items():
         errors += [f"item {item!r} is missing (plan section 11: {source!r})" for item in items if item not in names]
     errors += [f"item {name!r} has {names.count(name)} rows" for name in sorted(set(names)) if names.count(name) > 1]
-    for number, row in rows:
-        errors += [f"line {number} ({row[0]!r}): {error}" for error in check_row(row)]
-    for number, line in enumerate(lines, start=1):
-        broken = [check_link(document, link) for link in links(line)]
-        errors += [f"line {number}: {error}" for error in broken if error]
+    for name, row in zip(names, rows, strict=True):
+        errors += [f"item {name!r}: {error}" for error in check_row(row)]
+    errors += [error for link in links(tokens) if (error := check_link(document, link))]
     return errors
 
 

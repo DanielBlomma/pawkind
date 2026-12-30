@@ -16,7 +16,7 @@ Kaggle. The agents do not submit.
 | `Daniel confirms` | Only Daniel can know or decide it |
 
 When you change a row, open its proof first. Then change the date above, and run
-`python3 tests/docs/check_submission.py` from the root folder of the repo.
+`uv run --locked --project ml python tests/docs/check_submission.py` from the root folder of the repo.
 
 ## The items of the plan
 
