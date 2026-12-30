@@ -25,7 +25,14 @@ history() { cat -- "$history_file"; }
 # unread SOURCE: SOURCE is the history and git log could not read it.
 unread() { [ "$1" = history ] && [ "$history_rc" != 0 ]; }
 # shellcheck disable=SC2329
-tree() { files | xargs -0 cat 2>/dev/null; }
+tree() {
+  local file plain=()
+  while IFS= read -r -d '' file; do
+    # A link can point outside the repo, thus only its own text is a part of the work tree.
+    if [ -L "$file" ]; then readlink -- "$file"; elif [ -f "$file" ]; then plain+=("$file"); fi
+  done < <(files)
+  printf '%s\0' "${plain[@]}" | xargs -0 cat -- 2> /dev/null
+}
 # shellcheck disable=SC2329
 logs() { find "$LOG_DIR" -type f -exec cat {} +; }
 LOG_DIR=${1:-}
@@ -64,10 +71,11 @@ scan_tree() { files | tar --null --ignore-failed-read -T - -cf - 2> /dev/null | 
 
 # 1. gitleaks (keys, tokens, private keys, passwords) on each commit of all refs, on the messages and on the work tree.
 # --diff-merges=first-parent (also below): the scan includes the changes that only a merge commit adds.
+# --text (also below): a git attribute cannot hide the changes of a file.
 # gitleaks exits 0 also when git cannot read the history (for example in a linked worktree, where .git points outside
 # /repo). Thus a pass needs exit 0 and no output. The git error can hold private text, thus only fixed text is printed.
 if [ "$shallow" != true ]; then
-  out=$(gitleaks git /repo --log-opts="--all --diff-merges=first-parent" 2>&1 < /dev/null); rc=$?
+  out=$(gitleaks git /repo --log-opts="--all --text --diff-merges=first-parent" 2>&1 < /dev/null); rc=$?
   if grep -q 'fatal: ' <<< "$out"; then fail "gitleaks cannot read the git history: git gave a fatal error"
   elif [ "$rc" = 0 ] && [ -z "$out" ]; then echo "ok   gitleaks: no secret in the commits of all branches"
   elif [ "$rc" = 1 ] && grep -q 'leaks found' <<< "$out"; then fail "gitleaks found a secret in the history"
@@ -112,7 +120,7 @@ history_file=""
 trap 'rm -f -- "$history_file"' EXIT
 if [ "$shallow" != true ]; then
   history_file=$(mktemp 2> /dev/null) && {
-    git log --all --diff-merges=first-parent -p --no-color --no-ext-diff | sed '/^@@ /d' && outside
+    git log --all --text --diff-merges=first-parent -p --no-color --no-ext-diff | sed '/^@@ /d' && outside
   } 2> /dev/null > "$history_file"
   history_rc=$?
   secrets history

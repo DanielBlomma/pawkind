@@ -29,13 +29,15 @@ main=$(git rev-parse -q --verify 'refs/public/heads/main^{commit}' 2> /dev/null)
 # The work tree and the rules are those of main, also when the default branch is a different one.
 git checkout -q --detach "$main" > /dev/null 2>&1 || stop "git cannot check out the commit of main"
 
-count() { git for-each-ref --format=x "$1" | wc -l; }
-commits=$(git rev-list --all --count 2> /dev/null) || stop "git cannot count the commits"
-echo "scanner: $(sed -n 's/^image=//p' "$check")"
+count() { git for-each-ref --format=x "$1" 2> /dev/null | wc -l 2> /dev/null; }
+branches=$(count refs/public/heads) && tags=$(count refs/public/tags) && pulls=$(count 'refs/public/pull/*/head') &&
+  commits=$(git rev-list --all --count 2> /dev/null) || stop "git cannot count the branches, tags, pull requests and commits"
+scanner=$(sed -n 's/^image=//p' "$check" 2> /dev/null) || stop "cannot read the version of the scanner"
+echo "scanner: $scanner"
 echo "commit of main: $main"
-echo "branches: $(count refs/public/heads)"
-echo "tags: $(count refs/public/tags)"
-echo "pull requests: $(count 'refs/public/pull/*/head')"
+echo "branches: $branches"
+echo "tags: $tags"
+echo "pull requests: $pulls"
 echo "commits: $commits"
 
 bash "$check" 2> /dev/null | grep -E '^(ok  |FAIL|skip) '

@@ -61,6 +61,10 @@ change_allow_mark() {
 change_ignore_file() {
   change_removed && echo "$(git rev-parse HEAD~1):$name:aws-access-token:1" > .gitleaksignore && save "ignore the key"
 }
+# An attribute of main tells git to show no changes of the text files.
+change_attribute() { change_branch && echo '*.txt -diff' > .gitattributes && save "an attribute"; }
+# Only a file outside the repo has the value. The repo has a link to it.
+change_link() { echo "$value" > ../outside.txt && ln -s "$PWD/../outside.txt" link && save "a link"; }
 # The default branch has no rules, and main has them.
 change_default() { git checkout -q -b other && git rm -q tests/deploy/gitleaks.toml && save "no rules"; }
 # The git config of the caller sends the URL of the scan to the clean repo, but the source has a key.
@@ -76,6 +80,8 @@ change_fetch() { local t; t=$(git rev-parse 'refs/pull/7/head^{tree}') && rm -f 
 change_scanner() {
   mkdir ../bin && printf '#!/bin/sh\necho "ERR [git] error: /private/%s" >&2\n' "$name" > ../bin/docker && chmod +x ../bin/docker
 }
+# A stub wc: the count fails with a text that can be private.
+change_count() { mkdir ../bin && printf '#!/bin/sh\necho "%s" >&2; exit 128\n' "$name" > ../bin/wc && chmod +x ../bin/wc; }
 # A stub docker: the scan of the files reports an error with exit 0, in a text that starts as a status line.
 change_files_scanner() {
   mkdir ../bin && printf '#!/bin/sh\ncase "$*" in *"tar -xf"*) echo "ok   /private/%s";; esac\n' "$name" > ../bin/docker &&
@@ -126,7 +132,11 @@ cd "$root" || exit 1
   case_ ignore_file 1 "FAIL a .gitleaksignore file can hide a secret: use tests/deploy/gitleaks.toml" &
   case_ default 0 "PASS: no secret in the public repo" "branches: 3" &
   case_ config 1 "$in_history" "commits: 4" &
+  case_ attribute 1 "$in_history" "commits: 5" &
+  wait
+  case_ link 0 "PASS: no secret in the public repo" "ok   KAGGLE_API_TOKEN: 0 hits in the tree" "commits: 4" &
+  case_ count 1 "FAIL git cannot count the branches, tags, pull requests and commits" &
   case_ files_scanner 1 "$no_history" "FAIL gitleaks found a secret in the work tree, or the scan did not complete" &
   wait
 } | tee "$work/result"
-[ "$(grep -c '^ok ' "$work/result")" = 21 ] && ! grep -q '^FAIL' "$work/result"
+[ "$(grep -c '^ok ' "$work/result")" = 24 ] && ! grep -q '^FAIL' "$work/result"
