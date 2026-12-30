@@ -121,9 +121,9 @@ bash tests/deploy/public-secret-scan.sh
 - The output has only fixed status lines and counts. It never shows a secret or a file name.
 - A `skip` line shows that a key (for example `GEMINI_API_KEY`) is not in your environment. Then the command does
   not compare the repo with the value of that key.
-- Limits: gitleaks does not read binary files (for example images) or the paths that its default rules ignore (for
-  example `pnpm-lock.yaml`). The texts and comments of the pull requests on GitHub are not in the git repo, thus the
-  command does not read them.
+- A git attribute cannot hide a file from the check: it reads the changes of each file as text.
+- Limits: gitleaks does not scan the paths that its default rules ignore (for example images and `pnpm-lock.yaml`).
+  The texts and comments of the pull requests on GitHub are not in the git repo, thus the command does not read them.
 - The test `bash tests/deploy/public-secret-scan.test.sh` puts a false key on a branch, on a tag and in a pull
   request of a temporary repo. The command must find each one.
 
@@ -131,7 +131,7 @@ Recorded scan:
 
 | Fact | Value |
 | --- | --- |
-| Date | 2026-12-30, 02:51 UTC |
+| Date | 2026-12-30, 02:59 UTC |
 | Commit of `main` | `46f6527249bb5a781914fcce8f6b5ebd2dfd12f4` |
 | Scanner | gitleaks v8.30.1 (`zricethezav/gitleaks:v8.30.1`) |
 | Command | `bash tests/deploy/public-secret-scan.sh` |
