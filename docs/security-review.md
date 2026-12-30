@@ -98,6 +98,48 @@ bash tests/ci/secret-scan.sh
   code.
 - `tests/deploy/k4-secrets.sh` is a larger check of the deploy. It also scans all branches and the logs.
 
+### Secret scan of the full public repo (B-137)
+
+```sh
+bash tests/deploy/public-secret-scan.sh
+```
+
+- All people can run this command from the repo root. It needs git, Docker, bash and the internet, and no GitHub
+  token.
+- The command makes a new, full clone of <https://github.com/DanielBlomma/pawkind> and removes it at the end. It
+  gets all branches, all tags and the commits of all pull requests (`refs/pull/*/head`).
+- Then it runs `tests/deploy/k4-secrets.sh` in the clone, with gitleaks v8.30.1 and the rules in
+  `tests/deploy/gitleaks.toml` of the clone. The check reads the changes of each commit (also of each merge
+  commit), the commit and tag messages, and the files of `main`. It also looks for database URLs with a password.
+- The last line is `PASS: no secret in the public repo`, with exit code 0. The command prints a `FAIL` line and
+  ends with exit code 1 in these cases: it finds a secret, the clone is shallow, the clone or the fetch fails, or
+  gitleaks does not complete the scan.
+- The output has only fixed status lines and counts. It never shows a secret or a file name.
+- A `skip` line shows that a key (for example `GEMINI_API_KEY`) is not in your environment. Then the command does
+  not compare the repo with the value of that key.
+- Limits: gitleaks does not read binary files (for example images) or the paths that its default rules ignore (for
+  example `pnpm-lock.yaml`). The texts and comments of the pull requests on GitHub are not in the git repo, thus the
+  command does not read them.
+- The test `bash tests/deploy/public-secret-scan.test.sh` puts a false key on a branch, on a tag and in a pull
+  request of a temporary repo. The command must find each one.
+
+Recorded scan:
+
+| Fact | Value |
+| --- | --- |
+| Date | 2026-12-30, 02:29 UTC |
+| Commit of `main` | `46f6527249bb5a781914fcce8f6b5ebd2dfd12f4` |
+| Scanner | gitleaks v8.30.1 (`zricethezav/gitleaks:v8.30.1`) |
+| Command | `bash tests/deploy/public-secret-scan.sh` |
+| Branches | 85 |
+| Tags | 1 |
+| Pull requests | 85 |
+| Commits | 2029 |
+| Result | `PASS: no secret in the public repo` (exit code 0) |
+
+In this scan, the environment had the three project keys `KAGGLE_API_TOKEN`, `OPENAI_API_KEY` and `GEMINI_API_KEY`.
+Their values had 0 hits in the history and in the files of `main`.
+
 ### Backup, restore and migration rollback (job `db-backup`)
 
 ```sh

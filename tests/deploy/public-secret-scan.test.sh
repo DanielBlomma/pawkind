@@ -55,7 +55,7 @@ change_scanner() {
 case_() {
   local id=$1 want=$2 dir=$work/case-$1 got line bad=""
   shift 2
-  mkdir -p "$dir/run" && cp -r "$work/clean" "$dir/source" && ln -s "$root/tests" "$dir/run/tests"
+  mkdir -p "$dir/run" && cp -R "$work/clean" "$dir/source" && ln -s "$root/tests" "$dir/run/tests"
   (cd "$dir/source" && "change_$id") > "$dir/change.out" 2>&1 || bad="the change did not work"
   (cd "$dir/run" && PATH="$dir/bin:$PATH" bash tests/deploy/public-secret-scan.sh "file://$dir/source") > "$dir/out" 2>&1
   got=$?
