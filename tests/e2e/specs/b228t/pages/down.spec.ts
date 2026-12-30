@@ -3,10 +3,10 @@ import { expect, mergeTests } from "@playwright/test";
 import { downPort } from "../../b20t/down";
 import { test as memberTest } from "../../b194/member";
 import { test as apiTest } from "../api";
-import { expectOneLimit } from "../limit";
 import { expectRefused } from "../refused";
 import { picture, timedVisit, views } from "../visit";
-import { healthy, reads, visitsOf } from "./visits";
+import { visitSilentApi } from "../visits";
+import { healthy, visitsOf } from "./visits";
 
 // B-228: the pages that read the API in the proxy and in the page. The reads have one limit together.
 const test = mergeTests(memberTest, apiTest);
@@ -18,8 +18,7 @@ for (const { locale, viewport } of views) {
     const { id } = member.campaign;
     await healthy(page, id);
     const api = await startApi(() => "silent");
-    await expectOneLimit(browser, visitsOf(locale, viewport, id, "silent"), true);
-    expect(api.log).toEqual(expect.arrayContaining(reads(id, "silent")));
+    await visitSilentApi(browser, api, visitsOf(locale, viewport, id, "silent"), true);
   });
 
   for (const fault of ["refused", "503"]) {
@@ -28,11 +27,12 @@ for (const { locale, viewport } of views) {
       await healthy(page, id);
       await page.setViewportSize(viewport);
       const api = fault === "503" ? await startApi(() => "fail") : await expectRefused();
-      for (const { path, name, check } of visitsOf(locale, viewport, id, fault)) {
+      for (const { path, name, reads, check } of visitsOf(locale, viewport, id, fault)) {
+        if (api) api.log.length = 0;
         expect(await timedVisit(page, path, () => check(page)), path).toBeLessThan(3000);
         await picture(page, name);
+        if (api) expect(api.log).toEqual(expect.arrayContaining(reads.map((read) => `GET ${read} 503`)));
       }
-      if (api) expect(api.log).toEqual(expect.arrayContaining(reads(id, "503")));
     });
   }
 }

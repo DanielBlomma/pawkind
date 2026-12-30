@@ -1,11 +1,12 @@
-import { expect, type Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
 
 import { downPort } from "../../b20t/down";
+import { messages } from "../../campaignText";
 import { test } from "../api";
 import { expectNoCampaigns } from "../campaigns";
-import { expectOneLimit } from "../limit";
 import { expectNoShelters } from "../shelters";
 import { views } from "../visit";
+import { visitSilentApi } from "../visits";
 
 // B-228 criterion 2: the API accepts the connection and never answers. The errors come after the limit of a read, not
 // later, also for a visitor with a session.
@@ -20,15 +21,13 @@ for (const session of [false, true]) {
       path: `/${locale}`,
       viewport,
       name: `silent-${visitor}-${locale}`,
+      reads: [`/campaigns?locale=${locale}`, "/shelter-pages", ...(session ? ["/auth/me"] : [])],
+      error: messages(locale).Browse.loadError,
       check: async (page: Page) => {
         await expectNoShelters(page, locale);
         await expectNoCampaigns(page, locale);
       },
     }));
-    await expectOneLimit(browser, visits, session);
-    for (const read of ["/campaigns?locale=en", "/campaigns?locale=ms", "/shelter-pages", ...(session ? ["/auth/me"] : [])]) {
-      expect(api.log).toContain(`GET ${read} silent`);
-    }
-    expect(api.log.filter((read) => !read.endsWith(" silent"))).toEqual([]);
+    await visitSilentApi(browser, api, visits, session);
   });
 }

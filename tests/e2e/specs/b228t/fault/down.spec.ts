@@ -5,7 +5,7 @@ import type { Locale } from "../../campaignText";
 import { test } from "../api";
 import { expectCampaigns, expectNoCampaigns } from "../campaigns";
 import { expectRefused } from "../refused";
-import { tryAgain } from "../seen";
+import { pushTryAgain } from "../seen";
 import { expectNoShelters, expectShelters } from "../shelters";
 import { discoverReads, picture, timedVisit, views } from "../visit";
 
@@ -22,14 +22,14 @@ async function expectErrors(page: Page, locale: Locale, name: string) {
 }
 
 async function expectTryAgain(page: Page, locale: Locale, part: "#map" | "#campaigns", name: string) {
-  await tryAgain(page, locale, part).click();
+  await pushTryAgain(page, locale, part);
   await expectShelters(page, locale);
   await expectCampaigns(page, locale);
   await picture(page, `${name}-again-${locale}`);
 }
 
 for (const { locale, viewport } of views) {
-  test(`/${locale} at ${viewport.width}: a refused connection`, async ({ page, startApi }) => {
+  test(`/${locale} at ${viewport.width}: refused`, async ({ page, startApi }) => {
     await page.setViewportSize(viewport);
     await expectRefused();
     await expectErrors(page, locale, "refused");
@@ -37,7 +37,7 @@ for (const { locale, viewport } of views) {
     await expectTryAgain(page, locale, "#map", "refused");
   });
 
-  test(`/${locale} at ${viewport.width}: a status 503`, async ({ page, startApi }) => {
+  test(`/${locale} at ${viewport.width}: 503`, async ({ page, startApi }) => {
     await page.setViewportSize(viewport);
     const api = await startApi(() => "fail");
     await expectErrors(page, locale, "503");

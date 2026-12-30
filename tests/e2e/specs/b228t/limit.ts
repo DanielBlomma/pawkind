@@ -7,32 +7,37 @@ import { picture, timedVisit } from "./visit";
 
 /** readTimeoutMs of apps/web/lib/apiGet.ts. For a run on the code before B-228, set it to 5000. */
 const limitMs = Number(process.env.B228_LIMIT_MS ?? 20_000);
-/** The time to make and show the pages of all visits after the limit. */
-const showMs = 3000;
+/** The latest time: one limit, and the time to make and show the page. */
+const latestMs = limitMs + 3000;
 
-type Viewport = { width: number; height: number };
-/** check examines the errors of the page, and name is the name of the picture. */
-type Visit = { path: string; viewport: Viewport; name: string; check: (page: Page) => Promise<void> };
-const cookie = () => ({ name: "pawkind_session", value: randomUUID(), domain: "127.0.0.1", path: "/" });
+/** reads: the paths that the page reads. error: one text that check examines with the other errors. */
+export type Visit = {
+  path: string;
+  viewport: { width: number; height: number };
+  name: string;
+  reads: string[];
+  error: string;
+  check: (page: Page) => Promise<void>;
+};
 
-/**
- * The API never answers: the visits start together, and each page shows its errors after one limit, not before and not
- * later. Each visit has its own context, because Chromium holds a second request for the same URL in one context.
- * With a session cookie, the header also reads the account from the API.
- */
-export async function expectOneLimit(browser: Browser, visits: Visit[], session: boolean) {
-  const waits = visits.map(async ({ path, viewport, name, check }) => {
-    const context = await browser.newContext({ viewport, baseURL: test.info().project.use.baseURL });
-    if (session) await context.addCookies([cookie()]);
-    const page = await context.newPage();
-    const errors = consoleErrors(page);
-    const waited = await timedVisit(page, path, () => check(page));
-    await picture(page, name);
-    expect(errors()).toEqual([]);
-    await context.close();
-    return { path: `${path} at ${viewport.width}`, waited };
+/** A new context, because Chromium holds a second request for the same URL in one context. */
+export async function openPage(browser: Browser, viewport: Visit["viewport"], session: boolean) {
+  const context = await browser.newContext({ viewport, baseURL: test.info().project.use.baseURL });
+  const cookie = { name: "pawkind_session", value: randomUUID(), domain: "127.0.0.1", path: "/" };
+  if (session) await context.addCookies([cookie]);
+  return context.newPage();
+}
+
+/** The API never answers: the page shows its errors after one limit, not before and not later. */
+export async function expectOneLimit(page: Page, { path, name, error, check }: Visit) {
+  const errors = consoleErrors(page);
+  const waited = await timedVisit(page, path, async () => {
+    await expect(page.getByText(error, { exact: true }).first()).toBeVisible({ timeout: latestMs });
+    await check(page);
   });
-  const times = await Promise.all(waits);
-  console.info(times.map(({ path, waited }) => `${path}: ${waited} ms`).join("\n"));
-  expect(times.filter(({ waited }) => waited < limitMs || waited > limitMs + showMs)).toEqual([]);
+  console.info(`${path} ${name}: ${waited} ms`);
+  expect(waited, path).toBeGreaterThanOrEqual(limitMs);
+  expect(waited, path).toBeLessThanOrEqual(latestMs);
+  await picture(page, name);
+  expect(errors()).toEqual([]);
 }
