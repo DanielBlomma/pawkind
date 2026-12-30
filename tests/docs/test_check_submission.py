@@ -21,14 +21,22 @@ OVERVIEW = "https://www.kaggle.com/competitions/petfinder-ai-fur-good/overview"
 STATUS, RULE, PROOF = 1, 2, 3
 
 
-@pytest.fixture
-def repo(tmp_path: Path) -> Path:
+@pytest.fixture(scope="module")
+def copy(tmp_path_factory: pytest.TempPathFactory) -> Path:
     """A copy of all tracked files, because the checklist can link to each of them."""
+    folder = tmp_path_factory.mktemp("repo")
     names = subprocess.run(["git", "ls-files", "-z"], cwd=ROOT, capture_output=True, text=True, check=True).stdout
     for name in names.split("\0")[:-1]:
-        (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy(ROOT / name, tmp_path / name)
-    return tmp_path
+        (folder / name).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(ROOT / name, folder / name)
+    return folder
+
+
+@pytest.fixture
+def repo(copy: Path) -> Path:
+    """The copy with the real checklist, thus no change of an earlier case stays."""
+    shutil.copy(ROOT / CHECKLIST, copy / CHECKLIST)
+    return copy
 
 
 def run_check(repo: Path) -> tuple[int, str]:
