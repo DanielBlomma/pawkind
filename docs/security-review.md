@@ -107,13 +107,17 @@ bash tests/deploy/public-secret-scan.sh
 - All people can run this command from the repo root. It needs git, Docker, bash and the internet, and no GitHub
   token.
 - The command makes a new, full clone of <https://github.com/DanielBlomma/pawkind> and removes it at the end. It
-  gets all branches, all tags and the commits of all pull requests (`refs/pull/*/head`).
+  gets all branches, all tags and the commits of all pull requests (`refs/pull/*/head`). It does not use your git
+  config, your stored passwords or your git variables.
 - Then it runs `tests/deploy/k4-secrets.sh` in the clone, with gitleaks v8.30.1 and the rules in
-  `tests/deploy/gitleaks.toml` of the clone. The check reads the changes of each commit (also of each merge
-  commit), the commit and tag messages, and the files of `main`. It also looks for database URLs with a password.
+  `tests/deploy/gitleaks.toml` of `main` in the clone. The check reads the changes of each commit (also of each
+  merge commit), the commit and tag messages, the files that only a tag holds, and the files of `main`. It also
+  looks for database URLs with a password.
+- Only the rules file can allow a value. The check ignores the allow comments of gitleaks in the files, and it fails
+  when `main` has a `.gitleaksignore` file in its root folder.
 - The last line is `PASS: no secret in the public repo`, with exit code 0. The command prints a `FAIL` line and
   ends with exit code 1 in these cases: it finds a secret, the clone is shallow, the clone or the fetch fails, or
-  gitleaks does not complete the scan.
+  gitleaks does not complete a scan.
 - The output has only fixed status lines and counts. It never shows a secret or a file name.
 - A `skip` line shows that a key (for example `GEMINI_API_KEY`) is not in your environment. Then the command does
   not compare the repo with the value of that key.
@@ -127,7 +131,7 @@ Recorded scan:
 
 | Fact | Value |
 | --- | --- |
-| Date | 2026-12-30, 02:29 UTC |
+| Date | 2026-12-30, 02:51 UTC |
 | Commit of `main` | `46f6527249bb5a781914fcce8f6b5ebd2dfd12f4` |
 | Scanner | gitleaks v8.30.1 (`zricethezav/gitleaks:v8.30.1`) |
 | Command | `bash tests/deploy/public-secret-scan.sh` |
