@@ -1,15 +1,16 @@
 import type { Page } from "@playwright/test";
 
-/** Each test of a state runs in each language at each width of the proof pictures. */
+/** Each language at each width of the proof pictures. */
 export const views = (["en", "ms"] as const).flatMap((locale) => [
   { locale, viewport: { width: 1280, height: 800 } },
   { locale, viewport: { width: 390, height: 844 } },
 ]);
 
-/** Opens the path, and gives the time in ms until the page is complete. */
-export async function timedVisit(page: Page, path: string) {
+/** Opens the path, and gives the time in ms from the navigation until the user sees all that check examines. */
+export async function timedVisit(page: Page, path: string, check: () => Promise<void>) {
   const begin = Date.now();
   await page.goto(path);
+  await check();
   return Date.now() - begin;
 }
 

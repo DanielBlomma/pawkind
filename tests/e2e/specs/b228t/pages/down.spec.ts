@@ -1,42 +1,38 @@
-import { expect, type Page } from "@playwright/test";
+import { expect, mergeTests } from "@playwright/test";
 
-import { expectSeen } from "../../axeStates/seen";
 import { downPort } from "../../b20t/down";
-import { messages } from "../../campaignText";
-import { test } from "../api";
-import { expectOneLimit } from "../tabs";
+import { test as memberTest } from "../../b194/member";
+import { test as apiTest } from "../api";
+import { expectOneLimit } from "../limit";
+import { expectRefused } from "../refused";
 import { picture, timedVisit, views } from "../visit";
+import { healthy, reads, visitsOf } from "./visits";
 
-// B-228: the other pages that read the API in the proxy and in the page. The two reads have one limit together.
+// B-228: the pages that read the API in the proxy and in the page. The reads have one limit together.
+const test = mergeTests(memberTest, apiTest);
 test.skip(!downPort, "Only for the API down run (down.config.ts).");
 
-const id = "a-campaign-that-is-no-demo";
-const steps = ["", "/donate", "/donate/review?amount=20", "/sponsor"].map((step) => `campaigns/${id}${step}`);
-
-for (const { locale, viewport } of views.slice(0, 2)) {
-  const t = messages(locale);
-  const error = async (page: Page, path: string) => {
-    const text = path.startsWith("shelter/") ? t.Browse.loadError : t.Campaign.loadErrorTitle;
-    await expectSeen(page.getByRole("main").getByText(text, { exact: true }));
-    await picture(page, `error-${path.replace(/\W+/g, "-")}`);
-  };
-  const paths = [...steps, "shelter/paws-haven-kl"];
-  const visits = paths.map((path) => ({ path: `/${locale}/${path}`, viewport, check: (page: Page) => error(page, path) }));
-
-  test(`the API never answers at ${viewport.width}: each page shows its error after one limit`, async ({ browser, startApi }) => {
+for (const { locale, viewport } of views) {
+  test(`/${locale} at ${viewport.width}, no answer: each page shows its error after one limit`, async ({ browser, page, member, startApi }) => {
     test.setTimeout(120_000);
-    await startApi(() => "silent");
-    await expectOneLimit(browser, visits, true);
+    const { id } = member.campaign;
+    await healthy(page, id);
+    const api = await startApi(() => "silent");
+    await expectOneLimit(browser, visitsOf(locale, viewport, id, "silent"), true);
+    expect(api.log).toEqual(expect.arrayContaining(reads(id, "silent")));
   });
 
   for (const fault of ["refused", "503"]) {
-    test(`${fault} at ${viewport.width}: each page shows its error at once`, async ({ page, startApi }) => {
-      if (fault === "503") await startApi(() => "fail");
+    test(`/${locale} at ${viewport.width}, ${fault}: each page shows its error at once`, async ({ page, member, startApi }) => {
+      const { id } = member.campaign;
+      await healthy(page, id);
       await page.setViewportSize(viewport);
-      for (const { path, check } of visits) {
-        expect(await timedVisit(page, path), path).toBeLessThan(3000);
-        await check(page);
+      const api = fault === "503" ? await startApi(() => "fail") : await expectRefused();
+      for (const { path, name, check } of visitsOf(locale, viewport, id, fault)) {
+        expect(await timedVisit(page, path, () => check(page)), path).toBeLessThan(3000);
+        await picture(page, name);
       }
+      if (api) expect(api.log).toEqual(expect.arrayContaining(reads(id, "503")));
     });
   }
 }

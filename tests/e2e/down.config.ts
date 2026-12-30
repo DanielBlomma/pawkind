@@ -7,7 +7,7 @@ import { worker } from "./worker";
 
 // The API down run: API_URL of the web app is a closed port. Run it with
 // "pnpm exec playwright test -c down.config.ts". Its ports come after those of playwright.config.ts.
-// The API of playwright.config.ts also runs, only for the login of the logged-in pages (B-138).
+// The API of playwright.config.ts also runs, for the login (B-138) and the data after a fault or a start (B-228).
 const port = Number(process.env.E2E_PORT_BASE ?? 11000) + 20;
 process.env.B20_API_DOWN_PORT = String(port + 1);
 // A second web app on the same build. Its API answers only the session check (authOnlyApi.ts).
