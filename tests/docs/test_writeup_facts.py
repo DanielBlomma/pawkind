@@ -17,7 +17,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from check_submission import MARKDOWN, item_rows, parse, visible_text
+from check_submission import MARKDOWN, item_rows, links, parse, visible_text
 
 ROOT = Path(__file__).resolve().parents[2]
 DRAFT, SOURCES = ROOT / "docs/writeup.md", ROOT / "docs/writeup-sources.md"
@@ -49,8 +49,10 @@ def manifest(name: str) -> dict[str, Any]:
     return json.loads((ROOT / "ml/models" / name).read_text(encoding="utf-8"))
 
 
-def numbers(cells: list[str]) -> list[float]:
-    return [float(number.replace(",", "")) for number in re.findall(r"\d[\d,]*(?:\.\d+)?", " ".join(cells))]
+def section(heading: str) -> str:
+    """The Markdown under a heading of the draft. The first section has the title of the draft."""
+    parts = DRAFT.read_text(encoding="utf-8").removeprefix("# ").split("\n## ")
+    return next(" ".join(body.split()) for name, _, body in (part.partition("\n") for part in parts) if name == heading)
 
 
 def test_a_second_count_of_the_words_agrees_with_the_script() -> None:
@@ -61,19 +63,25 @@ def test_a_second_count_of_the_words_agrees_with_the_script() -> None:
     assert result.stdout.startswith(f"words: {words} of 1500\n"), result.stdout
 
 
-def test_the_validation_table_has_the_numbers_of_the_manifests() -> None:
+def sizes(manifest: dict[str, Any], unit: str) -> str:
+    return " / ".join(f"{manifest['sizes'][name]:,}" for name in ("train", "validation", "test")) + f" {unit}"
+
+
+def test_the_validation_table_agrees_with_the_manifests() -> None:
     photo, adoption = manifest("manifest.json"), manifest("adoption-manifest.json")
     species, bot = manifest("species-manifest.json"), manifest("bot-manifest.json")
     mean, ridge = (photo["test_metrics"][name]["rmse"] for name in ("mean score", "photo model (DINOv2 + ridge)"))
     rule, model = (adoption["test_metrics"][name] for name in ("species and age rule", "adoption model (ridge)"))
     fixed, bots = (bot["test_metrics"][name] for name in ("rule baseline", "model"))
-    assert [numbers(row) for row in table(DRAFT, RESULTS)] == [
-        [*photo["sizes"].values(), mean, ridge],
-        [*adoption["sizes"].values(), rule["qwk"], model["qwk"]],
-        [rule["accuracy"], model["accuracy"]],
-        [*species["sizes"].values(), species["goal_accuracy"], species["test_metrics"]["accuracy"]],
-        [*bot["sizes"].values(), fixed["precision"], bots["precision"]],
-        [fixed["recall"], bots["recall"]],
+    goal, accuracy = species["goal_accuracy"], species["test_metrics"]["accuracy"]
+    animals, visits = sizes(adoption, "animals"), sizes(bot, "synthetic visits")
+    assert table(DRAFT, RESULTS) == [
+        ["Photo", sizes(photo, "photos"), "RMSE (lower is better)", f"{mean}, mean score", f"{ridge}"],
+        ["Adoption-wait", animals, "QWK (higher is better)", f"{rule['qwk']}, species and age rule", f"{model['qwk']}"],
+        ["Adoption-wait", "the same", "Accuracy", f"{rule['accuracy']}, the same rule", f"{model['accuracy']}"],
+        ["Cat or dog", sizes(species, "animals"), "Accuracy", f"no baseline, goal {goal}", f"{accuracy}"],
+        ["Bot", visits, "Precision", f"{fixed['precision']}, fixed rules", f"{bots['precision']}"],
+        ["Bot", "the same", "Recall", f"{fixed['recall']}, fixed rules", f"{bots['recall']}"],
     ]
 
 
@@ -85,27 +93,75 @@ def test_the_long_wait_numbers_agree_with_the_manifest() -> None:
 
 
 def test_each_open_mark_has_one_row_in_the_list_of_open_marks() -> None:
-    marks = [mark.casefold() for mark in re.findall(r"\[TO DO: ([^\]]+)\]", draft_text())]
-    rows = [name.casefold() for name, _ in table(SOURCES, ["Open mark", "Who or what gives the fact"])]
-    assert [sum(mark.startswith(row) for row in rows) for mark in marks] == [1] * len(marks)
-    assert [sum(mark.startswith(row) for mark in marks) for row in rows] == [1] * len(rows)
+    marks = re.findall(r"\[TO DO: ([^\]]+)\]", draft_text())
+    rows = [name for name, _ in table(SOURCES, ["Open mark", "Who or what gives the fact"])]
+    # The row of the expected funds has a shorter name than its mark.
+    funds = "expected funds for each 1,000 active users"
+    names = [funds if mark == f"{funds}, to compare with the cost" else mark for mark in marks]
+    assert sorted(name.casefold() for name in names) == sorted(row.casefold() for row in rows)
 
 
-@pytest.mark.parametrize("fact", ["verified need", "no Gemini call"])
-def test_the_list_of_sources_has_a_row_for_the_fact(fact: str) -> None:
-    assert fact in draft_text()
-    assert any(fact in row[0] for row in table(SOURCES, ["Fact", "Section", "Source"]))
+TITLE = "PawKind: small gifts for shelter animals with a verified need"
+LICENSES = "licenses.md#models-that-pawkind-trained"
+NOTEBOOKS = "../ml/notebooks/"
+API = "../services/api/app/"
 
 
+# The four faults that the tester found: the section, the complete correct statement, and its rows with their links.
 @pytest.mark.parametrize(
-    "statement",
+    ("heading", "statement", "rows"),
     [
-        # The gate only stops the suggestion of the type. The shelter can use each photo.
-        pytest.param(r"\brefuses photos\b", id="the gate refuses a photo"),
-        # QWK and the accuracy do not measure the order of the animals.
-        pytest.param(r"\border of the animals is better\b|\bbetter order\b", id="a better order of the animals"),
+        pytest.param(
+            TITLE,
+            "The need of a new campaign is verified when a moderator approves it with a stored evidence file.",
+            {
+                "PawKind is for a verified need of an animal": ["personas.md#4-shelter-or-rescuer"],
+                "A new campaign has a verified need when a moderator approves it with a stored evidence file": [
+                    f"{API}moderation/decisions.py"
+                ],
+            },
+            id="a verified need",
+        ),
+        pytest.param(
+            "The models",
+            "- **Cat or dog model.** It suggests the type of animal for a new campaign photo. A second small model, the "
+            "gate, stops the suggestion when it finds no cat or dog. The shelter can always select the type. - **Bot",
+            {
+                "The cat or dog model suggests the type. The gate stops the suggestion when it finds no cat or dog": [
+                    LICENSES,
+                    f"{API}species/routes.py",
+                ],
+                "The shelter can always select the type": [
+                    LICENSES,
+                    f"{NOTEBOOKS}results-species-gate.md#the-method",
+                ],
+            },
+            id="the gate stops only the suggestion",
+        ),
+        pytest.param(
+            "The validation",
+            "- **The adoption-wait model has almost the same accuracy as the simple rule.** Its agreement on the ordered "
+            "wait classes is better. Of the test animals",
+            {
+                "The adoption-wait model has almost the same accuracy as the rule, and a better agreement on the ordered "
+                "wait classes": [f"{NOTEBOOKS}results-real-data.md#notebook-04-adoption-wait-model"],
+            },
+            id="the agreement on the wait classes",
+        ),
+        pytest.param(
+            "The cost",
+            "- A public campaign page reads saved data and makes no Gemini call. - The app",
+            {
+                "A public campaign page reads saved data and makes no Gemini call": [
+                    f"{API}campaigns/routes.py",
+                    "architecture.md#the-workflows",
+                ],
+            },
+            id="no Gemini call",
+        ),
     ],
 )
-def test_the_draft_and_its_sources_do_not_have_the_incorrect_statement(statement: str) -> None:
-    facts = [row[0] for row in table(SOURCES, ["Fact", "Section", "Source"])]
-    assert [text for text in [draft_text(), *facts] if re.search(statement, text)] == []
+def test_the_corrected_statement_and_its_rows(heading: str, statement: str, rows: dict[str, list[str]]) -> None:
+    found = item_rows(parse(SOURCES), ["Fact", "Section", "Source"])
+    assert statement in section(heading)
+    assert {fact: links([row[2]]) for row in found if (fact := visible_text(row[0].children)) in rows} == rows
