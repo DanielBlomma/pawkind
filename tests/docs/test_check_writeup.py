@@ -59,6 +59,17 @@ def test_1500_words_pass_and_1501_words_fail(repo: Path) -> None:
     assert run_check(repo) == (1, f"words: 1501 of 1500\n{MARK_LINE}{error}")
 
 
+def test_the_words_in_html_blocks_count_separately(repo: Path) -> None:
+    (repo / DRAFT).write_text(DRAFT_TEXT + "\n" + "<p>word</p>" * 1487 + "\n", encoding="utf-8")
+    error = f"FAIL: {DRAFT} has 1501 words, the maximum is 1500\n"
+    assert run_check(repo) == (1, f"words: 1501 of 1500\n{MARK_LINE}{error}")
+
+
+def test_a_sign_alone_is_not_a_word(repo: Path) -> None:
+    (repo / DRAFT).write_text(DRAFT_TEXT + "\n" + "word\n" * 1486 + "/\n", encoding="utf-8")
+    assert run_check(repo) == (0, f"words: 1500 of 1500\n{MARK_LINE}{OK}")
+
+
 @pytest.mark.parametrize("name", [DRAFT, SOURCES])
 @pytest.mark.parametrize("text", [None, "", " \n"], ids=["missing", "empty", "only spaces"])
 def test_a_missing_or_empty_file_fails(repo: Path, name: str, text: str | None) -> None:
@@ -106,6 +117,13 @@ NO_SOURCE = "fact 'A fact': no link to a repo file"
             "no-such-file.md",
             f"{DRAFT}: the link 'no-such-file.md' has no file in the repo",
             id="a file that the draft links to does not exist",
+        ),
+        pytest.param(
+            DRAFT,
+            "[three](https://example.org/a)",
+            '<a href="no-such-file.md">three</a>',
+            f"{DRAFT}: the link 'no-such-file.md' has no file in the repo",
+            id="an HTML link goes to a file that does not exist",
         ),
     ],
 )
