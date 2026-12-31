@@ -34,8 +34,8 @@ calls no AI for its draft or translation.
 
 - **Donations.** The DuitNow QR code is a demo code, and the card method accepts no card data. There is no payment
   provider. The app marks the receipt as simulated.
-- **Company sponsorships.** One amount is split in equal parts over the selected campaigns. It does not change the
-  raised amounts.
+- **Company sponsorships.** One amount is split as evenly as possible, in whole sen, over the selected campaigns. It does
+  not change the raised amounts.
 
 The raised amount of a campaign is the sum of its simulated donations. All donations are simulated, so we have no
 evidence that PawKind increases real donations. We do not claim it.
@@ -49,7 +49,7 @@ to one or more campaigns.
 
 ## The models
 
-We trained four models. A model only helps a person. It never publishes, hides, rejects or moves a campaign, and it
+A model only helps a person. It never publishes, hides, rejects or moves a campaign, and it
 never stops a donation.
 
 - **Adoption-wait model.** It predicts if an animal waits a long time for an adoption. The app uses it only for the
@@ -57,8 +57,8 @@ never stops a donation.
 - **Cat or dog model.** It suggests the type of animal for a new campaign photo. A second small model, the gate, first
   refuses photos with no cat or dog. The shelter can always change the type.
 - **Bot model.** It flags visits that look like a bot, for the moderator.
-- **Photo model.** It predicts a photo score. The app does not use it. Its score only helped to train the
-  adoption-wait model.
+- **Photo model.** It predicts a photo score. The app does not use this model. The notebook of the adoption-wait
+  model uses the score as an input.
 
 The photo model, the cat or dog model and the gate are small linear models on the frozen image model DINOv2 small.
 
@@ -88,7 +88,7 @@ suggestion.
   the test animals that it marks as a long wait, 46.8 % truly had one. It finds 54.1 % of the animals with a long wait.
 - **The app gives this model less data than the test did.** The app gives it no age and no photo score, so the model uses
   fixed values. We did not measure its quality with these values.
-- **For animals of 0 to 3 months**, the mean error of the model is larger than the error of the rule.
+- **For animals of 0 to 3 months**, the mean absolute error of the model is larger than that of the rule.
 - **The photo model pulls its predictions to the middle**, away from very high and very low scores.
 - **The training data of the bot model is synthetic.** Its results do not prove the quality on real visits.
 - **The test of the gate is small.** An animal that looks like a cat or a dog can still pass.
@@ -100,7 +100,8 @@ suggestion.
 - The API limits the requests for each address, for example 60 donations in 10 minutes. We did not yet prove on the live
   demo that each web visitor has a separate limit.
 - The same donation request, sent again, adds no second donation.
-- The bot model reads anonymous visit events. We keep them for 30 days. A flag never blocks a donation.
+- The bot model reads anonymous visit events. A flag never blocks a donation. Each deploy runs a purge, which deletes
+  events older than 30 days.
 - Each person can report a campaign. The moderator then decides again.
 - The API keeps an audit record of each decision of a moderator.
 
@@ -115,13 +116,14 @@ These prices are estimates for our staging environment, which is also the live d
 | Database (Cloud SQL) | USD 10 to 12 each month |
 | Web app and API (Cloud Run) | Low, pay per request |
 | Container images | USD 0.10 for each GB |
-| Demo alarms | USD 0.40 each month with free credits, maximum USD 3.50 |
+| Demo alarms | About USD 0.40 each month with free credits, about USD 3.50 without them |
 
 We have a budget alarm at USD 30 each month.
 
 The app models run in our API, so they need no paid model service. Only Gemini is a paid model. We limit its cost:
 
-- A campaign has one draft job, and only the first request for the share texts starts a job.
+- A campaign has one draft job and one job for the share texts. A retry of a failed share job, or a change of its links,
+  can run that job again.
 - Each job starts with a maximum of three tries.
 - The database keeps the results, so a view of a campaign makes no Gemini call.
 - The app also works without Gemini. It then uses the standard templates and the original text.
@@ -135,12 +137,13 @@ The app models run in our API, so they need no paid model service. Only Gemini i
 - **PetFinder.my data.** We use the Pawpularity and Adoption Prediction datasets from Kaggle, only for this
   competition. We did not scrape PetFinder.my. The data and the model weights that it trained are not in the public
   repo.
-- **Wikimedia Commons.** 938 photos with open licenses train and test the gate. The repo lists the author and the
-  license of each photo.
+- **Wikimedia Commons.** 938 photos, with open licenses or in the public domain, train and test the gate. The repo
+  lists the author and the license of each photo.
 - **Synthetic data.** Our code made the 6,000 visits for the bot model.
 - **Demo data.** The demo shelters, animals, campaigns and donations are invented. The app shows the label "Demo".
 - **AI photos.** The two large photos on the first page and the demo shelter photos are made with AI.
-- **Other models.** We use DINOv2 small from Meta AI, and Google Gemini. No Kaggle data goes to Gemini.
+- **Other models.** We use the ONNX Community export of DINOv2 small from Meta AI, and Google Gemini. No Kaggle data
+  goes to Gemini.
 - **Live demo.** The cat or dog suggestion works only after we install its private model files.
   [TO DO: the models that run on the live demo at the submission]
 
