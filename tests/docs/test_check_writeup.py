@@ -70,6 +70,27 @@ def test_a_sign_alone_is_not_a_word(repo: Path) -> None:
     assert run_check(repo) == (0, f"words: 1500 of 1500\n{MARK_LINE}{OK}")
 
 
+@pytest.mark.parametrize(
+    "html",
+    ["<p hidden>two words</p>", "<div hidden><p>two</p> <img> words</div>", "<script>two words</script>"],
+)
+def test_hidden_text_does_not_count_but_the_text_after_it_does(repo: Path, html: str) -> None:
+    (repo / DRAFT).write_text(DRAFT_TEXT + f"\n{html}\n\nword\n", encoding="utf-8")
+    assert run_check(repo) == (0, f"words: 15 of 1500\n{MARK_LINE}{OK}")
+
+
+def test_a_hidden_paragraph_with_no_end_tag_hides_only_itself(repo: Path) -> None:
+    (repo / DRAFT).write_text(DRAFT_TEXT + "\n<p hidden>two words\n\nword\n", encoding="utf-8")
+    assert run_check(repo) == (0, f"words: 15 of 1500\n{MARK_LINE}{OK}")
+
+
+def test_an_html_link_is_a_source(repo: Path) -> None:
+    html = SOURCES_TEXT.replace("[facts.md](facts.md#the-heading)", '<a href="facts.md#the-heading">facts.md</a>')
+    assert html != SOURCES_TEXT
+    (repo / SOURCES).write_text(html, encoding="utf-8")
+    assert run_check(repo) == (0, f"words: 14 of 1500\n{MARK_LINE}{OK}")
+
+
 @pytest.mark.parametrize("name", [DRAFT, SOURCES])
 @pytest.mark.parametrize("text", [None, "", " \n"], ids=["missing", "empty", "only spaces"])
 def test_a_missing_or_empty_file_fails(repo: Path, name: str, text: str | None) -> None:
@@ -96,6 +117,13 @@ NO_SOURCE = "fact 'A fact': no link to a repo file"
             "no-such-file.md",
             f"{SOURCES}: the link 'no-such-file.md' has no file in the repo",
             id="a source file does not exist",
+        ),
+        pytest.param(
+            SOURCES,
+            "facts.md#the-heading",
+            "facts%00.md",
+            f"{SOURCES}: the link 'facts%00.md' has no file in the repo",
+            id="the path of a source is not valid",
         ),
         pytest.param(
             SOURCES,
