@@ -12,3 +12,5 @@ Staging runs on GCP Cloud Run, Cloud SQL and Cloud Storage in `asia-southeast1`.
   own Google login: `bash infra/monitoring.sh setup`. The commands `drill` and `drill-stop` make and remove a safe
   test alarm, and `remove` deletes all the parts ([docs/deploy.md](../docs/deploy.md), step 14).
   `python3 -I tests/deploy/monitoring-test.py` tests it with a fake `gcloud`.
+- `rate-limit-check.sh`: shows if the API counts each user of the web app apart (`docs/abuse-controls.md`,
+  "The check of the two addresses"): `bash infra/rate-limit-check.sh --exclusive WEB_URL API_URL`.
