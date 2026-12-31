@@ -110,6 +110,68 @@ Both Cloud Run services get `WEB_SERVER_PROOF` from version 1 of the Secret Mana
 
 Locally, without the value, all requests come from one address.
 
+### The check of the two addresses (SR-01)
+
+`infra/rate-limit-check.sh` shows if the API counts each user of the web app apart. It uses the limit
+`species_suggestion` (60 requests in 1 hour) and sends a very small file that is not an image. The API counts
+each request and then refuses the file. The check needs no login, saves no photo and no record, and does not
+change a campaign.
+
+**Caution: do not run the check from an address that must use the photo suggestion. The check blocks the photo
+suggestion for the first address for up to 1 hour.**
+
+During the check, no other person or program can use the photo suggestion from the first address, because such
+requests change the count. Confirm this with `--exclusive`. If you are not sure, do not run the check. Without the
+option, the script sends no request and gives `NOT PROVEN`.
+
+Give the URLs of the web app and the API:
+
+```sh
+bash infra/rate-limit-check.sh --exclusive WEB_URL API_URL
+```
+
+The first address is the IPv4 address of the computer. The second address is its IPv6 address.
+
+1. The script sends requests from the first address through the web app until the answer is 429 (maximum 65).
+2. It sends one request from the second address through the web app. The answer must be 422.
+3. It sends one request from the first address directly to the API. The answer must be 429. This step is
+   necessary, because the address of the web server can change on Cloud Run. Then steps 1 and 2 can be correct
+   by chance.
+
+| Result       | Exit code | Meaning |
+| ------------ | --------- | ------- |
+| `PASS`       | 0         | The three answers are correct. |
+| `FAIL`       | 1         | The second address got 429, or the API does not refuse the direct request. |
+| `NOT PROVEN` | 2         | The script could not do the check. The line gives the reason. This result is not a PASS. |
+
+The first address must get exactly 60 answers with 422 before the 429, and the time in the direct 429 (`Retry-After`) must
+show that the count started in this run. A new run in less than 1 hour gives `NOT PROVEN`, because the first address
+has an old count. If the second address gets 429, the cause is one count for the two addresses, or an old count of
+the second address.
+
+If the computer has no IPv6, the script gives `NOT PROVEN: no second address`. When steps 1 and 3 are correct, the
+line also gives a time limit with the date (UTC). Before this time, do step 2 from a different computer. This computer must use a
+different network, for example a mobile network. It needs only a copy of the file `rate-limit-check.sh`, not the
+repo:
+
+```sh
+bash rate-limit-check.sh --second WEB_URL
+```
+
+- `ONLY STEP 2 IS CORRECT` (exit code 3): the second address got 422. The full check is a PASS only when steps 1 and
+  3 are correct, and the date and the time of this answer are before the time limit. After the time limit, it is not proven.
+- `FAIL` (exit code 1): the second address got 429.
+- `NOT PROVEN` (exit code 2): the web app gave a different answer or no answer.
+
+On a local stack, `--local` sets `X-Forwarded-For` to give two addresses. Do not use it for
+staging: Google adds the true address after it, thus the script refuses a URL that is not local. The local
+API must have `K_SERVICE` set, because it then reads `X-Forwarded-For` of a direct client. Two tests are not in
+the CI:
+
+- `bash tests/deploy/rate-limit-stack.sh` starts a local stack. It shows PASS with the shared value, FAIL when
+  the API does not have it, and NOT PROVEN with the web app stopped.
+- `bash tests/deploy/rate-limit-check.test.sh` shows the result for each group of answers. It needs no app.
+
 ## The bot check of the moderator queue (SR-03)
 
 The bot model (B-72) scores the visit events of each session when the moderator opens the queue.
