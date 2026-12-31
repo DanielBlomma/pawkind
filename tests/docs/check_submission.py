@@ -89,8 +89,8 @@ def links(tokens: list[Token]) -> list[str]:
     return found
 
 
-def item_rows(tokens: list[Token]) -> list[list[Token]]:
-    """The cells of each row in the tables with the header of the checklist."""
+def item_rows(tokens: list[Token], header: list[str] = HEADER) -> list[list[Token]]:
+    """The cells of each row in the tables with this header."""
     tables: list[list[list[Token]]] = []
     in_table = False
     for token in tokens:
@@ -101,9 +101,7 @@ def item_rows(tokens: list[Token]) -> list[list[Token]]:
             tables[-1].append([])
         elif in_table and token.type == "inline":
             tables[-1][-1].append(token)
-    return [
-        row for header, *rows in tables if [visible_text(cell.children) for cell in header] == HEADER for row in rows
-    ]
+    return [row for first, *rows in tables if [visible_text(cell.children) for cell in first] == header for row in rows]
 
 
 def split_address(link: str) -> SplitResult | None:
