@@ -36,3 +36,7 @@ of at least 400 px. A person looked at each photo and removed the photos with a 
 label (for example a dog in a photo of a sofa, a painted dog, or a cat that is too small to see).
 The test set is one random photo (seed 2024) from each of 20 random "other" categories, and the
 six named photos above.
+
+**Removed photos:** on 2026-12-30, before the gate version 1.1.0, we removed four fit photos. Commons
+deleted two of them, and two had an open deletion request. No new photos took their place. The list
+and the reasons are in `ml/notebooks/results-species-gate.md`.
