@@ -1,8 +1,8 @@
 # PawKind: small gifts for shelter animals with a verified need
 
 PawKind is a mobile-first fundraising web app for animal shelters. A shelter makes a campaign for one cat or dog, a
-moderator approves it, and donors give a simulated donation. Malaysia is the first market. The app has English and
-Bahasa Melayu.
+moderator approves it, and donors give a simulated donation. The need of a new campaign is verified when a moderator
+approves it with a stored evidence file. Malaysia is the first market. The app has English and Bahasa Melayu.
 
 ## The problem and the users
 
@@ -57,8 +57,8 @@ never stops a donation.
 
 - **Adoption-wait model.** It predicts if an animal waits a long time for an adoption. The app uses it only for the
   label "Needs extra help".
-- **Cat or dog model.** It suggests the type of animal for a new campaign photo. A second small model, the gate, first
-  refuses photos with no cat or dog. The shelter can always change the type.
+- **Cat or dog model.** It suggests the type of animal for a new campaign photo. A second small model, the gate, stops
+  the suggestion when it finds no cat or dog. The shelter can always select the type.
 - **Bot model.** It flags visits that look like a bot, for the moderator.
 - **Photo model.** It predicts a photo score. The app does not use this model. The notebook of the adoption-wait
   model uses the score as an input.
@@ -87,8 +87,9 @@ suggestion.
 
 ### The limits
 
-- **The adoption-wait model has almost the same accuracy as the simple rule.** Its order of the animals is better. Of
-  the test animals that it marks as a long wait, 46.8 % truly had one. It finds 54.1 % of the animals with a long wait.
+- **The adoption-wait model has almost the same accuracy as the simple rule.** Its agreement on the ordered wait
+  classes is better. Of the test animals that it marks as a long wait, 46.8 % truly had one. It finds 54.1 % of the
+  animals with a long wait.
 - **The app gives this model less data than the test did.** The app gives it no age and no photo score, so the model uses
   fixed values. We did not measure its quality with these values.
 - **For animals of 0 to 3 months**, the mean absolute error of the model is larger than that of the rule.
@@ -128,7 +129,7 @@ The app models run in our API, so they need no paid model service. Only Gemini i
 - A campaign has one draft job and one job for the share texts. A retry of a failed share job, or a change of its links,
   can run that job again.
 - Each job starts with a maximum of three tries.
-- The database keeps the results, so a view of a campaign makes no Gemini call.
+- A public campaign page reads saved data and makes no Gemini call.
 - The app also works without Gemini. It then uses the standard templates and the original text.
 
 [TO DO: measured hosting and AI cost for each 1,000 active users]
