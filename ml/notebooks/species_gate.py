@@ -26,7 +26,7 @@ from sklearn.pipeline import Pipeline
 from photo_model import PRETRAINED, sha256_of
 from species_predict import cat_or_dog, cat_probability
 
-GATE_VERSION = "1.0.0"
+GATE_VERSION = "1.1.0"
 GATE_FILE = f"species-gate-{GATE_VERSION}.json"
 CATALOG = "photos.csv"
 COLUMNS = ["set", "label", "category", "title", "source", "url", "sha256", "author", "licence"]

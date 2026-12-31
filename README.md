@@ -446,7 +446,9 @@ A job fails when a step fails, for example a lint error or a failing test.
 
 Each green CI run of a push to `main` deploys the web app and the API to Cloud Run
 (`.github/workflows/deploy.yml`). A smoke check then proves that `GET /health` of the API and
-the browse page work. See [the deployment guide](docs/deploy.md) for the Google Cloud
+the main pages work: the browse page in English and Malay, one campaign page and its donation page, the
+demo shelter, the demo moderator and the sponsor page. Then the workflow makes a release tag
+(`release-` and the UTC time of the deploy) that points to the deployed commit. See [the deployment guide](docs/deploy.md) for the Google Cloud
 setup, GitHub variables and instructions for stopping staging.
 
 ## Branch protection (Daniel sets this on GitHub)

@@ -19,6 +19,7 @@ What the setup makes, all in `asia-southeast1` (Singapore):
 | Service accounts                   | `pawkind-deployer`, `pawkind-run`, `pawkind-model-upload` (step 12) | free |
 | Workload Identity Federation       | pool and provider `github`                  | free                   |
 | Budget alarm                       | 30 USD/month, e-mail at 50 %, 90 % and 100 % | free                   |
+| E-mail alarms of the demo (step 14) | 1 e-mail channel, 2 checks, 2 alarms       | about 0.40 USD/month when the free credits of Cloud Run cover it, else maximum about 3.50 (step 14f) |
 
 No step writes a secret to the screen or to the repo. Only step 12c writes a key to a
 temporary file, and deletes it. GitHub gets no key file: it
@@ -70,6 +71,7 @@ gcloud billing budgets create --billing-account="$BILLING_ACCOUNT" \
 
 The billing account administrators get an e-mail at each threshold. A budget does not stop
 the services: when the costs are too high, stop them with step "Stop staging" below.
+Step 14 also sends this e-mail to the address that you select, and gives the budget a clear name.
 
 ## 4. Artifact Registry and the bucket
 
@@ -495,6 +497,155 @@ The next green CI run of `main` deploys the secret. The deploy gives the API and
 version 1 of the secret, so that the two services always have the same value. Do not add a new
 version: the deploy does not use it.
 
+## 14. The e-mail alarms of the demo
+
+You get an e-mail when the demo fails between two deploys, and when the cost comes near the budget. The
+script `infra/monitoring.sh` makes the parts in Google Cloud Monitoring with your own Google login. It
+uses no secret and no key, and the deploy account gets no new access.
+
+| Part            | What it does                                                                            |
+| --------------- | --------------------------------------------------------------------------------------- |
+| E-mail channel  | sends the alarms to your address                                                        |
+| Check of the API | opens `/health` of the API each 5 minutes from each of 3 regions of the world          |
+| Check of the browse page | opens `/en` in the same way and looks for a campaign card, which comes from the database |
+| Two alarms      | send an e-mail when a check fails from 2 or more regions for 6 minutes                  |
+| Budget          | the budget of step 3 gets a clear name and also uses the channel. The script makes no budget |
+
+One failed request or one slow start sends no e-mail. A real failure starts the alarm in approximately
+6 to 11 minutes, and Google can need some more minutes to send the e-mail.
+
+### 14a. Turn on the alarms
+
+You need the Google login that did steps 1 to 3. Do these steps in this sequence, in Bash:
+
+1. Go to a clone of the repo and get the newest `main`: `git checkout main && git pull`.
+2. Install the beta commands of gcloud, because the e-mail channel needs them: `gcloud components install beta`.
+   If gcloud says that the component manager is disabled, go to the next step.
+3. Set the values. Use your own values, and do not write them in a file of the repo:
+
+   ```sh
+   gcloud auth login
+   export PROJECT_ID=pawkind-staging-XXXX        # the project id of step 1
+   export BILLING_ACCOUNT=XXXXXX-XXXXXX-XXXXXX   # from gcloud billing accounts list
+   export ALERT_EMAIL=you@example.org            # the address that gets the alarms
+   ```
+
+4. Examine the free CPU credit of Cloud Run, because the checks use approximately 2.90 USD of it each month
+   (step 14f). Google gives 4.32 USD of CPU credit per month to a billing account:
+   - Open **Billing → Reports** in the Google Cloud console. Select the last full month, all the projects of the
+     billing account and the service Cloud Run. Group the cost by **SKU**.
+   - In the savings filter, select only the **Free tier** credits. Clear the other credits, for example promotions.
+   - Add the values of the column **Other savings** in the CPU lines. Google shows them with a minus sign. Ignore the
+     minus sign: a sum of -1.20 USD means that you use 1.20 USD of the credit. A subtotal of 0 does not show this,
+     because Google already subtracted the savings.
+   - If you expect more visitors this month than in the last month, use a larger sum.
+   - If your account uses kronor, 1 USD is approximately 10.50 SEK. Then 1.70 USD below is approximately 18 SEK.
+   - If the sum without the minus sign is 1.70 USD or less, 2.60 USD or more is left, and the alarms cost less than 1 USD per month.
+   - If the sum without the minus sign is more than 1.70 USD, the alarms can cost up to approximately 3.50 USD per month. Decide first if you
+     want them.
+5. Run the script. The last line must be `ok   setup done`:
+
+   ```sh
+   bash infra/monitoring.sh setup
+   ```
+
+6. Do the drill of 14b one time.
+
+When a step fails, the script stops with one line that starts with `FAIL` and tells what failed. Correct
+the cause and run the same command again. A second run makes no duplicates. To use a new address, set
+`ALERT_EMAIL` and run `setup` again. If the Monitoring API was off before, wait 2 minutes and run it again.
+
+### 14b. Do a safe drill
+
+The drill checks an address of the API that does not exist, with its own check and its own alarm. The demo and
+the two real alarms do not change.
+
+```sh
+bash infra/monitoring.sh drill        # the e-mail comes in approximately 6 to 15 minutes
+bash infra/monitoring.sh drill-stop   # run this after the e-mail came
+```
+
+The subject of the e-mail starts with `DRILL`. If no e-mail came after 20 minutes, look in the spam folder for
+a mail of `alerting-noreply@google.com`. Then open **Monitoring → Alerting** in the Google Cloud console: an
+incident there shows that the alarm works, and that only the e-mail address is wrong.
+
+### 14c. What each e-mail means
+
+| E-mail                                                       | What it means                                       | What you do first |
+| ------------------------------------------------------------ | --------------------------------------------------- | ----------------- |
+| `PawKind demo alarm: the API does not answer`                | `/health` of the API gives no correct answer        | Open the address in the e-mail. If you do not see `{"status":"ok"}`, send the e-mail to the factory. |
+| `PawKind demo alarm: the browse page shows no campaigns`     | The page `/en` does not open or shows no campaign. When the first alarm did not come, the database is a possible cause. | Open the address in the e-mail. If you see no campaign, send the e-mail to the factory. |
+| `DRILL: PawKind demo alarm: …`                               | A drill runs. The demo works.                       | Run `drill-stop`. |
+| An e-mail of Google Cloud Billing about the budget `PawKind demo cost alarm (help: docs/deploy.md, step 14)` | The cost of this month passed 50 %, 90 % or 100 % of the budget | See the text below. |
+
+Google sends a second e-mail when an alarm ends. Then you do not have to do more. If you stop the database with
+"Stop staging" below, the alarm of the browse page is correct.
+
+Google writes the text of the budget e-mail, and the script can change only the name of the budget. The e-mail
+does not say that the demo failed, and Google does not stop the services. The cost data can be some hours late.
+
+- **50 %**: open **Billing → Reports** and look at the date. After the middle of the month, this is usual. Before
+  the middle of the month, send the e-mail to the factory.
+- **90 %**: open **Billing → Reports**, group the cost by service, and send the largest service to the factory.
+- **100 %**: decide if the demo must continue. To stop the largest fixed cost, use "Stop staging" below.
+
+The billing administrators continue to get the budget e-mail. Thus you can get it two times.
+
+### 14d. Examine that the budget uses the channel
+
+This command shows the name of the budget and its channels:
+
+```sh
+gcloud billing budgets list --billing-account="$BILLING_ACCOUNT" \
+  --format='table(displayName,notificationsRule.monitoringNotificationChannels.list())'
+```
+
+The line of `PawKind demo cost alarm` must show `projects/…/notificationChannels/…`. This command must show your
+address for the channel with the same number:
+
+```sh
+gcloud beta monitoring channels list --project="$PROJECT_ID" --format='table(name,labels.email_address)'
+```
+
+You can also open **Billing → Budgets & alerts** in the console, select the budget, and look at **Manage
+notifications**: the channel `PawKind demo alarms` is selected. You cannot send a test e-mail of the budget.
+
+### 14e. Remove the alarms
+
+This command deletes the two alarms, the two checks, a drill and the e-mail channel. The budget stays, and
+its other channels do not change:
+
+```sh
+bash infra/monitoring.sh remove
+```
+
+### 14f. The cost of the alarms
+
+The estimate is approximately 0.40 USD per month, when the three free credits of Cloud Run (CPU, memory and requests)
+cover the checks. With only the CPU credit, it is approximately 0.65 USD. Without free credit, it is approximately
+3.50 USD. The prices are those of 2026-12-29.
+
+| Cost per month                  | Quantity                                              | Price before the free credit |
+| ------------------------------- | ----------------------------------------------------- | ---------------------------- |
+| Uptime checks                   | 52,560 of 1,000,000 free requests                     | 0 USD                        |
+| Alarms and e-mails              | Google does not charge for alarms on uptime checks    | 0 USD                        |
+| Data of the browse page         | 26,280 times 124 kB, thus 3.0 GiB at 0.12 USD         | 0.36 USD                     |
+| Cloud Run CPU, the two services | 85,600 vCPU-seconds at 0.0000336 USD (Singapore)      | 2.88 USD                     |
+| Cloud Run memory                | 66,800 GiB-seconds at 0.0000035 USD (Singapore)       | 0.23 USD                     |
+| Cloud Run requests              | 105,120 at 0.40 USD per million                       | 0.04 USD                     |
+
+The CPU time uses measurements of the live demo with 25 requests of each address: `/en` 1.2 seconds and `/health`
+0.4 seconds, with the network time. The API works for the full time of `/en`, because the page reads it two times. A slow start took 8 to 9
+seconds. The estimate has 10 slow starts per day, each with 20 seconds for each service, also for the stop. The web app
+has 512 MiB and the API has 1 GiB.
+
+The free credit of a billing account is 4.32 USD for CPU, 0.90 USD for memory and 0.80 USD for requests per month.
+Google gives each credit only for its own part. The checks use approximately two thirds of the CPU credit. The total
+stays below 1 USD when 2.60 USD of the **CPU** credit is left for the checks, also without the two other credits. If
+other projects or many visitors use the CPU credit, the checks cost more.
+
+`tests/deploy/monitoring-test.py` tests the script with a fake `gcloud`.
+
 ## What each deploy does
 
 1. Builds the two images of the tested commit and pushes them to Artifact Registry. The API image
@@ -509,8 +660,18 @@ version: the deploy does not use it.
    there and private (`infra/adoption-model.sh`). Else it gets no model and shows no label.
    The API gets the cat-or-dog model only when the four files of step 12f are there and private
    (`infra/species-model.sh`, step 12g). Else it suggests no type.
-4. Runs `infra/smoke-check.sh`: `GET /health` of the API, and the English browse page must show
-   campaigns, the Demo label and the simulation notice. The workflow fails when the check fails.
+4. Runs `infra/smoke-check.sh`. The script only reads pages. The workflow fails when a check fails, and
+   the last line of the script gives the address and the missing part. The script checks:
+   - `GET /health` of the API.
+   - The English browse page (`/en`): campaigns, the Demo label, the simulation notice, and each CSS,
+     JavaScript and image file of the page.
+   - The Malay browse page (`/ms`): a campaign card and the Malay simulation notice.
+   - The page of the first campaign on `/en`: the link to its donation page.
+   - The donation page of the same campaign: the amount field and the link to the campaign.
+   - The demo shelter (`/en/shelters/demo`): the donations from the API.
+   - The demo moderator (`/en/moderation/demo`): an item in the review queue.
+   - The sponsor page (`/en/sponsors`): the list of campaigns.
+5. Makes the release tag on GitHub, only after the smoke check passed. The next section tells more.
 
 Cloud Run gets the database password (`PGPASSWORD`), the model key (`GEMINI_API_KEY`) and the
 proxy secret (`WEB_SERVER_PROOF`) only from Secret Manager. The workflow never reads them.
@@ -519,6 +680,59 @@ The API service has no extra paid CPU (request-based billing, 0–1 instance). C
 gives the container CPU only while it handles a request. Thus the draft requests of the editor
 wait (max 3 s) while the worker does the job, and a new draft shows in a few seconds. The API has
 max 1 instance, so that the draft requests go to the instance of the worker that has the job.
+
+## The release tags
+
+The name of a release tag is `release-` and the UTC time of the deploy, for example
+`release-20270115-093000`. Thus the names sort in the sequence of the releases. The tag points to the
+commit that the workflow deployed. The workflow never moves or deletes a tag. A second deploy of the
+same commit keeps its first tag. A deploy that is skipped or that fails makes no new tag.
+
+To find the newest release tag, run these commands in a clone of the repo. They show the tag and its commit:
+
+```sh
+git fetch --tags origin
+TAG=$(git tag --list 'release-*' --sort=-refname | head -n 1)
+echo "$TAG" && git rev-list -n 1 "$TAG"
+```
+
+To see the tag of one deploy, open its run of **Deploy staging**. The summary of the job `release` shows
+the tag, the commit and the staging address. A run that skipped the deploy has no job summary.
+
+Each image in Artifact Registry has the full SHA of its commit as its tag. To compare the release tag with
+the images that run on Cloud Run, set `PROJECT_ID` as in step 1. Then run these commands in Bash after the commands
+above. They use `docker` and `jq`. For each revision that gets traffic, they look for the digest of its image
+in the release image. The image of a release can be an index with more than one digest, and Cloud Run
+shows only the digest of the part that it runs. Thus the commands look in the list of all the digests:
+
+```bash
+SHA=$(git rev-list -n 1 "$TAG")
+REGION=asia-southeast1
+gcloud auth configure-docker "$REGION-docker.pkg.dev" --quiet
+for app in web api; do
+  release=$(docker buildx imagetools inspect "$REGION-docker.pkg.dev/$PROJECT_ID/pawkind/$app:$SHA") || continue
+  for revision in $(gcloud run services describe "pawkind-$app" --project "$PROJECT_ID" --region "$REGION" \
+    --format json | jq -r '.status.traffic[] | select(.percent > 0) | .revisionName'); do
+    running=$(gcloud run revisions describe "$revision" --project "$PROJECT_ID" --region "$REGION" \
+      --format 'value(status.imageDigest)')
+    case $running in
+      *@sha256:*) if grep -q -F "${running##*@}" <<< "$release"; then echo "$revision runs $TAG"
+        else echo "$revision does not run $TAG: $running"; fi ;;
+      *) echo "Cloud Run gave no digest for $revision" ;;
+    esac
+  done
+done
+```
+
+When a revision does not run the release, look at the last run of **Deploy staging** that did a deploy:
+
+- The job `deploy` is not done: wait, and compare again.
+- The job `deploy` failed: staging can run a version that did not pass the smoke check. The failed deploy
+  makes no new tag. Correct the fault and deploy again.
+- The job `release` failed: the job could not look for the tag or could not make it. The log of the job shows the error of GitHub.
+  Select **Re-run failed jobs** to try again. One possible cause of HTTP 403 is a change of a workflow file on
+  `main` during the deploy. GitHub then refuses the tag each time, and the deploy of the newer commit makes
+  its own tag.
 
 ## Stop staging
 
