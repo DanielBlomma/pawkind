@@ -32,6 +32,7 @@ check the draft before he submits it. When you change a fact in the draft, chang
 | The raised amount is the sum of the simulated donations | [What is simulated](writeup.md#what-is-simulated) | [architecture.md, The API](architecture.md#the-api) |
 | All donations are simulated, so no evidence of an increase in real donations exists | [What is simulated](writeup.md#what-is-simulated) | [architecture.md, What is simulated](architecture.md#what-is-simulated-and-what-the-mvp-does-not-have) |
 | Donors and company sponsors pay in the simulated flow. A donation goes to one campaign, and a sponsorship to one or more | [The funding flow](writeup.md#the-funding-flow) | [architecture.md, The API](architecture.md#the-api), [personas.md, Company sponsor](personas.md#5-company-sponsor) |
+| Plan for a later version, not built: the full gift goes directly to the shelter, and company sponsors pay the running cost | [The funding flow](writeup.md#the-funding-flow) | [architecture.md, The plan for real money](architecture.md#the-plan-for-real-money) |
 | A model only helps a person. It never publishes, hides, rejects or moves a campaign, and never stops a donation | [The models](writeup.md#the-models) | [architecture.md, The models](architecture.md#the-models), [architecture.md, Overview](architecture.md#overview) |
 | The adoption-wait model predicts a long wait, only for the label "Needs extra help" | [The models](writeup.md#the-models) | [architecture.md, The models](architecture.md#the-models), [ml/models/README.md, The adoption-wait model](../ml/models/README.md#the-adoption-wait-model) |
 | The cat or dog model suggests the type. The gate first refuses photos with no cat or dog | [The models](writeup.md#the-models) | [architecture.md, The models](architecture.md#the-models) |
@@ -100,9 +101,8 @@ the submission, and add a row for the new fact to the table above.
 
 | Open mark | Who or what gives the fact |
 | --- | --- |
-| How real money gets to the shelters in a later version, and who pays the running cost | Daniel decides. Then the coder records the answer in [architecture.md](architecture.md) |
 | Measured hosting and AI cost for each 1,000 active users | The cost measurement, when the app is done (B-35) |
-| Expected funds for each 1,000 active users | No source exists. Daniel decides how to estimate them, together with the funding flow |
+| Expected funds for each 1,000 active users | No source exists. Daniel decides how to estimate them |
 | The models that run on the live demo at the submission | The tester checks the live demo. The cat or dog model also needs the approval of Daniel ([deploy.md](deploy.md#12f-upload-the-cat-or-dog-model)) |
 | Link to the public Kaggle notebook | The coder makes the notebook (B-38), and Daniel publishes it |
 | Link to the demo video | The coder makes the video (B-135, B-142, B-146), and Daniel uploads it |

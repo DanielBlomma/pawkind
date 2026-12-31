@@ -287,6 +287,14 @@ when a model was called.
 - The button "Write update" for a new campaign of a shelter. The API accepts updates for each published
   campaign, but the web app shows the button only for the demo campaigns.
 
+## The plan for real money
+
+This is a plan for a later version. No part of it is built, and the MVP moves no real money. The product owner
+decided it on 31 December 2026:
+
+- **Gifts:** the full gift of a donor goes directly to the shelter. PawKind keeps no part of it.
+- **Running cost:** company sponsors pay the running cost of PawKind.
+
 ## More details
 
 | Topic | Document |

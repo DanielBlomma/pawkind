@@ -45,7 +45,10 @@ evidence that PawKind increases real donations. We do not claim it.
 In the simulated flow, donors and company sponsors pay. A donation goes to one campaign of a shelter. A sponsorship goes
 to one or more campaigns.
 
-[TO DO: how real money gets to the shelters in a later version, and who pays the running cost]
+This is our plan for real money in a later version. It is not built:
+
+- The full gift of a donor goes directly to the shelter. PawKind keeps no part of it.
+- Company sponsors pay the running cost of PawKind.
 
 ## The models
 
