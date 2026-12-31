@@ -59,36 +59,34 @@ def test_1500_words_pass_and_1501_words_fail(repo: Path) -> None:
     assert run_check(repo) == (1, f"words: 1501 of 1500\n{MARK_LINE}{error}")
 
 
-def test_the_words_in_html_blocks_count_separately(repo: Path) -> None:
-    (repo / DRAFT).write_text(DRAFT_TEXT + "\n" + "<p>word</p>" * 1487 + "\n", encoding="utf-8")
-    error = f"FAIL: {DRAFT} has 1501 words, the maximum is 1500\n"
-    assert run_check(repo) == (1, f"words: 1501 of 1500\n{MARK_LINE}{error}")
-
-
 def test_a_sign_alone_is_not_a_word(repo: Path) -> None:
     (repo / DRAFT).write_text(DRAFT_TEXT + "\n" + "word\n" * 1486 + "/\n", encoding="utf-8")
     assert run_check(repo) == (0, f"words: 1500 of 1500\n{MARK_LINE}{OK}")
 
 
-@pytest.mark.parametrize(
-    "html",
-    ["<p hidden>two words</p>", "<div hidden><p>two</p> <img> words</div>", "<script>two words</script>"],
-)
-def test_hidden_text_does_not_count_but_the_text_after_it_does(repo: Path, html: str) -> None:
-    (repo / DRAFT).write_text(DRAFT_TEXT + f"\n{html}\n\nword\n", encoding="utf-8")
-    assert run_check(repo) == (0, f"words: 15 of 1500\n{MARK_LINE}{OK}")
+HTML = {
+    "blocks with no space between them": "<p>word</p><p>word</p>",
+    "a hidden block": "<div hidden>two words</div>",
+    "a list item with no end tag": "<ul><li hidden>one<li>two</ul>",
+    "a tag in a text": "one <em>two",
+    "a hidden image": 'one <img hidden alt="two" src="no-such-file.png">',
+    "a link": 'one <a href="no-such-file.md">two</a>',
+    "a comment": "<!-- one -->",
+}
 
 
-def test_a_hidden_paragraph_with_no_end_tag_hides_only_itself(repo: Path) -> None:
-    (repo / DRAFT).write_text(DRAFT_TEXT + "\n<p hidden>two words\n\nword\n", encoding="utf-8")
-    assert run_check(repo) == (0, f"words: 15 of 1500\n{MARK_LINE}{OK}")
+@pytest.mark.parametrize("name", [DRAFT, SOURCES])
+@pytest.mark.parametrize("html", HTML.values(), ids=HTML.keys())
+def test_raw_html_fails(repo: Path, name: str, html: str) -> None:
+    path = repo / name
+    path.write_text(path.read_text(encoding="utf-8") + f"\n{html}\n", encoding="utf-8")
+    assert run_check(repo) == (1, f"FAIL: {name} has raw HTML, use only Markdown\n")
 
 
-def test_an_html_link_is_a_source(repo: Path) -> None:
-    html = SOURCES_TEXT.replace("[facts.md](facts.md#the-heading)", '<a href="facts.md#the-heading">facts.md</a>')
-    assert html != SOURCES_TEXT
-    (repo / SOURCES).write_text(html, encoding="utf-8")
-    assert run_check(repo) == (0, f"words: 14 of 1500\n{MARK_LINE}{OK}")
+def test_a_web_address_in_angle_brackets_and_html_in_code_pass(repo: Path) -> None:
+    text = DRAFT_TEXT + "\n<https://example.org> `<p>` word\n\n```\n<p>word</p>\n```\n"
+    (repo / DRAFT).write_text(text, encoding="utf-8")
+    assert run_check(repo) == (0, f"words: 18 of 1500\n{MARK_LINE}{OK}")
 
 
 @pytest.mark.parametrize("name", [DRAFT, SOURCES])
@@ -109,6 +107,7 @@ NO_SOURCE = "fact 'A fact': no link to a repo file"
         pytest.param(SOURCES, FACT_ROW, "", f"{SOURCES} has no row in the source table", id="the table has no row"),
         pytest.param(SOURCES, "[facts.md](facts.md#the-heading)", "facts.md", NO_SOURCE, id="a row has no link"),
         pytest.param(SOURCES, "facts.md#the-heading", "https://example.org", NO_SOURCE, id="only a web link"),
+        pytest.param(SOURCES, "[facts.md](facts", "![facts.md](facts", NO_SOURCE, id="an image is not a source"),
         pytest.param(SOURCES, "facts.md#the-heading", "writeup.md", NO_SOURCE, id="the draft is not a source"),
         pytest.param(SOURCES, "facts.md#the-heading", "#sources", NO_SOURCE, id="the list is not a source"),
         pytest.param(
@@ -145,13 +144,6 @@ NO_SOURCE = "fact 'A fact': no link to a repo file"
             "no-such-file.md",
             f"{DRAFT}: the link 'no-such-file.md' has no file in the repo",
             id="a file that the draft links to does not exist",
-        ),
-        pytest.param(
-            DRAFT,
-            "[three](https://example.org/a)",
-            '<a href="no-such-file.md">three</a>',
-            f"{DRAFT}: the link 'no-such-file.md' has no file in the repo",
-            id="an HTML link goes to a file that does not exist",
         ),
     ],
 )
