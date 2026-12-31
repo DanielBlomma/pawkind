@@ -2,11 +2,16 @@ import { cookies } from "next/headers";
 import { cache } from "react";
 
 import type { Account } from "./account";
+import { apiDown } from "./apiDown";
+import { readTimeoutMs } from "./apiGet";
 
 /** The session cookie of the API (app/auth/sessions.py). The web app keeps the same cookie. */
 export const sessionCookie = "pawkind_session";
 
 export type { Account } from "./account";
+
+/** The limit after the proxy got no data (B-228). The session check can work when a campaign read fails. */
+const shortMs = 1000;
 
 /** The Cookie header with the session of this request for the API, or none without a session. */
 export async function sessionHeaders(): Promise<HeadersInit | undefined> {
@@ -25,8 +30,9 @@ export async function sessionHeaders(): Promise<HeadersInit | undefined> {
 export const sessionAccount = cache(async (): Promise<Account | null | "unavailable"> => {
   const headers = await sessionHeaders();
   if (!headers) return null;
+  const limit = (await apiDown()) ? shortMs : readTimeoutMs;
   try {
-    const init = { headers, cache: "no-store", signal: AbortSignal.timeout(5000) } as const;
+    const init = { headers, cache: "no-store", signal: AbortSignal.timeout(limit) } as const;
     const response = await fetch(`${process.env.API_URL}/auth/me`, init);
     if (response.status === 401) return null;
     return response.ok ? ((await response.json()) as Account) : "unavailable";
