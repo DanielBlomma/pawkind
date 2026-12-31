@@ -51,7 +51,7 @@ def manifest(name: str) -> dict[str, Any]:
 
 def section(heading: str) -> str:
     """The Markdown under a heading of the draft. The first section has the title of the draft."""
-    parts = DRAFT.read_text(encoding="utf-8").removeprefix("# ").split("\n## ")
+    parts = re.split(r"^#+ ", DRAFT.read_text(encoding="utf-8"), flags=re.MULTILINE)
     return next(" ".join(body.split()) for name, _, body in (part.partition("\n") for part in parts) if name == heading)
 
 
@@ -107,7 +107,7 @@ NOTEBOOKS = "../ml/notebooks/"
 API = "../services/api/app/"
 
 
-# The four faults that the tester found: the section, the complete correct statement, and its rows with their links.
+# The four faults that the tester found: the section, the complete correct statement, and the source links of its rows.
 @pytest.mark.parametrize(
     ("heading", "statement", "rows"),
     [
@@ -139,7 +139,7 @@ API = "../services/api/app/"
             id="the gate stops only the suggestion",
         ),
         pytest.param(
-            "The validation",
+            "The limits",
             "- **The adoption-wait model has almost the same accuracy as the simple rule.** Its agreement on the ordered "
             "wait classes is better. Of the test animals",
             {
@@ -162,6 +162,10 @@ API = "../services/api/app/"
     ],
 )
 def test_the_corrected_statement_and_its_rows(heading: str, statement: str, rows: dict[str, list[str]]) -> None:
+    anchor = re.sub(r"[^\w\- ]", "", heading.lower()).replace(" ", "-")
+    expected = {fact: ([f"writeup.md#{anchor}"], sources) for fact, sources in rows.items()}
     found = item_rows(parse(SOURCES), ["Fact", "Section", "Source"])
     assert statement in section(heading)
-    assert {fact: links([row[2]]) for row in found if (fact := visible_text(row[0].children)) in rows} == rows
+    assert {
+        fact: (links([row[1]]), links([row[2]])) for row in found if (fact := visible_text(row[0].children)) in rows
+    } == expected
