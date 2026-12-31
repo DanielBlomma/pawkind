@@ -31,18 +31,21 @@ change_B() { echo "$key_line" > config.txt && save "a key on a usual line"; }
 change_C() { echo "$key_line # gitleaks"":allow" > config.txt && save "a key on a line with the allow comment"; }
 change_D() { change_B && git rm -q config.txt && echo '*.txt -diff' > .gitattributes && save "remove the key, add an attribute"; }
 change_E() { echo "# no finding" > .gitleaksignore && save "an ignore file"; }
+change_F() { change_C && git rm -q config.txt && save "remove the key with the allow comment"; }
+change_G() { change_B && git rm -q config.txt && echo '*.txt binary' > .gitattributes && save "remove the key, add binary"; }
 
 # case_ ID WANT LINE...: change a copy of the clean repo and scan it. The scan must exit WANT and print only the LINEs.
+# The output of a failed case stays in the temporary folder, because it can show the key or a file name.
 case_() {
-  local id=$1 want=$2 repo=$work/$1 out got bad=""
+  local id=$1 want=$2 repo=$work/$1 out=$work/$1.out got bad=""
   shift 2
-  cp -R "$work/clean" "$repo" && (cd "$repo" && "change_$id") || bad="the change did not work"
-  out=$(cd "$repo" && bash "$root/tests/ci/secret-scan.sh" 2>&1); got=$?
+  printf '%s\n' "$@" > "$work/$id.want"
+  cp -R "$work/clean" "$repo" && (cd "$repo" && "change_$id") || bad+=" [the change did not work]"
+  (cd "$repo" && bash "$root/tests/ci/secret-scan.sh") > "$out" 2>&1; got=$?
   [ "$got" = "$want" ] || bad+=" [exit $got, not $want]"
-  [ "$out" = "$(printf '%s\n' "$@")" ] || bad+=" [the status lines are different]"
-  [[ $out != *"$key"* ]] || bad+=" [the output shows the key]"
-  if [ -z "$bad" ]; then echo "ok   case $id (exit $got)"
-  else echo "FAIL case $id:$bad"; echo "${out//"$key"/KEY}"; status=1; fi
+  cmp -s "$out" "$work/$id.want" || bad+=" [the status lines are different]"
+  ! grep -qF "$key" "$out" || bad+=" [the output shows the key]"
+  if [ -z "$bad" ]; then echo "ok   case $id (exit $got)"; else echo "FAIL case $id:$bad"; status=1; fi
 }
 
 git init -q "$work/clean" && mkdir -p "$work/clean/tests/deploy" &&
@@ -52,4 +55,6 @@ case_ B 1 "$commits_fail" "$files_fail"
 case_ C 1 "$commits_fail" "$files_fail"
 case_ D 1 "$commits_fail" "$files_ok"
 case_ E 1 "$ignore_fail"
+case_ F 1 "$commits_fail" "$files_ok"
+case_ G 1 "$commits_fail" "$files_ok"
 exit $status
