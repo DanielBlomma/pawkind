@@ -9,6 +9,9 @@ status=0
 # Below the repo root, because the Docker daemon cannot see each folder of the host (for example /tmp).
 work=$(mktemp -d "$root/.secret-scan-test.XXXXXX") || exit 1
 trap 'rm -rf "$work"' EXIT
+# A stop also runs the EXIT trap, thus it removes the folder.
+trap 'exit 143' TERM
+trap 'exit 130' INT
 export GIT_CONFIG_GLOBAL=$work/gitconfig
 git config --file "$GIT_CONFIG_GLOBAL" user.email t@example.com
 git config --file "$GIT_CONFIG_GLOBAL" user.name t
