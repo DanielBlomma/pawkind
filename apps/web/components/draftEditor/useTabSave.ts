@@ -14,8 +14,8 @@ import type { DraftText } from "./useDraftText";
 import { useOnce } from "./useOnce";
 
 /**
- * The automatic save and the send of a campaign in the browser. isNew: step 3 of a new campaign; its first save gives the
- * page the address of the draft.
+ * The automatic save and the send of a campaign in the browser. isNew: step 3 of a new campaign. The
+ * page gets its address when a reload can open it.
  */
 export function useTabSave(campaign: EditorCampaign, text: DraftText, queue: TextQueue, isNew: boolean) {
   const router = useRouter();
@@ -26,14 +26,11 @@ export function useTabSave(campaign: EditorCampaign, text: DraftText, queue: Tex
   const showAddress = useDraftAddress();
 
   async function save(value: DraftText) {
-    try {
-      await browser.save(value);
-    } catch {
-      return false; // The storage is blocked or full: the status shows the error, and the text stays.
-    }
-    confirmCopy(campaign.id, value.saved);
-    if (isNew) showAddress(campaign.id);
-    return true;
+    // False: the storage is blocked or full.
+    const saved = await browser.save(value).then(() => true, () => false);
+    if (saved) confirmCopy(campaign.id, value.saved);
+    if (isNew && (saved || browser.keepUnsaved(value))) showAddress(campaign.id);
+    return saved;
   }
   const auto = useAutoSave(text, isNew ? null : text.opened, save, queue);
 

@@ -24,7 +24,7 @@ export function useDraftText(campaign: EditorCampaign, edits: Edits, setEdits: S
   const opened = trimParts(campaign.parts ?? template);
   const kept = campaign.parts || !sameParts(saved, trimParts(template)) ? saved : undefined;
   const setPart = (name: DraftPartName, value: string) => setEdits((current) => ({ ...current, [name]: value }));
-  return { draft, parts, saved, kept, opened, setPart };
+  return { draft, parts, edits, saved, kept, opened, setPart };
 }
 
 export type DraftText = ReturnType<typeof useDraftText>;

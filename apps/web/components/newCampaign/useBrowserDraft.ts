@@ -1,17 +1,18 @@
 import { useState } from "react";
 
+import type { UnsavedDemo } from "../../lib/demo/openUnsaved";
 import { textQueue } from "../draftEditor/textQueue";
 import type { Edits } from "../draftEditor/useDraftText";
 
 /**
  * The one draft of the form in the browser (B-180): its id, its saves and the edits of step 3. The form keeps them when
- * Back opens step 2, so a corrected fact changes the same draft.
+ * Back opens step 2, so a corrected fact changes the same draft. unsaved: the draft before a reload (B-196).
  */
-export function useBrowserDraft() {
-  const [id] = useState(() => crypto.randomUUID());
+export function useBrowserDraft(unsaved?: UnsavedDemo) {
+  const [id] = useState(() => unsaved?.id ?? crypto.randomUUID());
   const [queue] = useState(textQueue);
-  const [edits, setEdits] = useState<Edits>({});
-  return { id, queue, edits, setEdits };
+  const [edits, setEdits] = useState<Edits>(unsaved?.edits ?? {});
+  return { id, locale: unsaved?.locale, factsLocale: unsaved?.factsLocale, queue, edits, setEdits };
 }
 
 export type BrowserDraft = ReturnType<typeof useBrowserDraft>;
