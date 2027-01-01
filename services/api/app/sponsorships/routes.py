@@ -1,12 +1,24 @@
-from fastapi import APIRouter, HTTPException, Request
+import uuid
+from typing import Annotated
+
+from fastapi import APIRouter, Header, HTTPException, Request
 
 from app import rate_limit
 from app.campaigns.schemas import ErrorOut
-from app.donations.routes import IdempotencyKey, SessionDep
+from app.donations.routes import SessionDep
 from app.sponsorships import queries
 from app.sponsorships.schemas import Sponsorship, SponsorshipIn
 
 router = APIRouter(prefix="/sponsorships", tags=["sponsorships"])
+SponsorshipKey = Annotated[
+    uuid.UUID,
+    Header(
+        alias="Idempotency-Key",
+        description=(
+            "Use a new UUID for each sponsorship. Use the same UUID to repeat the same request."
+        ),
+    ),
+]
 
 
 @router.post(
@@ -19,7 +31,7 @@ router = APIRouter(prefix="/sponsorships", tags=["sponsorships"])
     },
 )
 def sponsor(
-    body: SponsorshipIn, key: IdempotencyKey, session: SessionDep, request: Request
+    body: SponsorshipIn, key: SponsorshipKey, session: SessionDep, request: Request
 ) -> Sponsorship:
     """Record the total amount and the campaign IDs of one simulated sponsorship.
 
