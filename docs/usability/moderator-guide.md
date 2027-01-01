@@ -260,8 +260,10 @@ photo tips.
 - On the sponsor dashboard, the test person can say which campaigns get the
   money, and that the values are illustrative and not verified impact.
 
-**The observer records:** if the test person understood the equal split of the
-amount, and if the test person thought that an illustrative value was a real
+**The observer records:** if the test person understood that the web app splits
+the amount as evenly as possible, in whole sen, over the selected campaigns. For
+example, RM 500 for three campaigns gives RM 166.67, RM 166.67 and RM 166.66.
+Also record if the test person thought that an illustrative value was a real
 result.
 
 ## 4. Accessibility scenarios
