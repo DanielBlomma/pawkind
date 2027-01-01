@@ -27,9 +27,9 @@ for (const locale of locales) {
 
   test(`${locale}: free storage and a change after the reload make one Draft, and the error goes away`, async ({ page }) => {
     const { field } = await failFirstSave(page, locale);
+    const id = addressId(page);
     await page.reload();
     await expectNotSaved(page, locale);
-    const id = addressId(page);
     await freeStorage(page, "localStorage");
     await field("story").fill(`${story} 2`);
     await expectOneDraft(page, locale, `${story} 2`, id);
