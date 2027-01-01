@@ -179,7 +179,7 @@ and its test results. The models of the API run in the API process, not in the w
 | Photo model | Predicts a photo score. The training of the adoption-wait model uses this score | Only in the notebooks. The app does not use it | The app does not change. It always shows the same fixed [photo tips](photo-tips.md) |
 | Adoption-wait model | Predicts a long wait for an adoption, for the label "Needs extra help" | API | No campaign gets the label |
 | Bot model | Flags a visit that looks like a bot, for the moderator | API | The review queue shows no flagged visits |
-| Cat or dog model | Suggests the type of animal for a photo in the new campaign form. A second small model, the gate, first refuses photos with no cat or dog | API | No suggestion. The shelter selects the type |
+| Cat or dog model | Suggests the type of animal for a photo in the new campaign form. A second small model, the gate, stops the suggestion when it finds no cat or dog in the photo. The shelter can still select the type | API | No suggestion. The shelter selects the type |
 
 The API reads the files one time, when it starts. It uses a model only when the SHA-256 of the file
 agrees with the manifest. Else it writes one line in the log and continues.

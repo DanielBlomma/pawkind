@@ -130,8 +130,9 @@ seed 2024):
 
 Verdict of the notebook: the model is better than the best baseline (the species and age rule).
 Its test QWK is 0.375 against 0.171, and the 95 % intervals of the two QWK values do not overlap.
-The accuracy is almost the same (0.358 against 0.354). Thus the model puts the animals in a
-better order of wait, but it does not find the exact class more often.
+A higher QWK is a better agreement on the ordered wait classes. It does not measure the order of
+individual animals. The observed accuracy is almost the same: 0.358 for the model and 0.354 for
+the species and age rule.
 
 Errors on the test set (accuracy and mean absolute error in classes):
 
