@@ -64,17 +64,18 @@ The API has a copy of `ml/notebooks/adoption_predict.py`, because its image has 
 API test keeps the two files the same. For the same reason, the image has no manifest and no model
 file of this model. A deploy gives the paths of the two files to the API with these settings:
 
-| Setting                  | Default                                                   |
-| ------------------------ | --------------------------------------------------------- |
-| `ADOPTION_MANIFEST_PATH` | `adoption-manifest.json` in this folder (`ml/models`)     |
-| `ADOPTION_MODEL_PATH`    | the `file` of the manifest, in the folder of the manifest |
+| Setting                  | Default                                                                           |
+| ------------------------ | --------------------------------------------------------------------------------- |
+| `ADOPTION_MANIFEST_PATH` | from the repo: `adoption-manifest.json` in `ml/models`; in the API image: no file |
+| `ADOPTION_MODEL_PATH`    | the `file` of the manifest, in the folder of the manifest                         |
 
 Each setting is the path of a file, not of a folder. An empty value has the same result as no value.
 
 - With only `ADOPTION_MANIFEST_PATH`, the API reads the manifest at that path. It reads the model
-  file from the folder of that manifest, not from `ml/models`.
-- With only `ADOPTION_MODEL_PATH`, the API reads the manifest in `ml/models` and the model file at
-  that path.
+  file that this manifest names, from the folder that contains this manifest.
+- With only `ADOPTION_MODEL_PATH`, the API reads the default manifest first, and then the model file
+  at that path. In the API image, this setting alone gives no model, because the image has no default
+  manifest. Set both settings for the API image.
 - With both settings, the API reads each file at its own path.
 
 On staging, the deploy sets both settings to the files of the private bucket
