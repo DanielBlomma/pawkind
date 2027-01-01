@@ -2,6 +2,7 @@
 # B-232 and B-234: tests/ci/secret-scan.sh with temporary git repos and the real gitleaks image (Docker is necessary).
 # Each case starts from the clean repo of case A, which passes. Thus only the change of the case can be the cause.
 # The linked worktree (I) and the shallow clone (J) come from the repo of case H, where the script finds the key.
+# The cases M, N and O scan copies of J: the script must not say "ok" when git of the host cannot tell it that J is shallow.
 # The false key is made at run time and is never in a file of the repo. Run from the repo root:
 #   bash tests/ci/secret-scan.test.sh
 set -uo pipefail
@@ -77,4 +78,14 @@ scan_ J 1 "$shallow_fail" "$files_ok"
 (cd "$work/clean" && echo text > file.txt && save "second") && git clone -q "file://$work/clean" "$work/K" || exit 1
 scan_ K 0 "$commits_ok" "$files_ok"
 case_ L 1 "$scan_fail" "$files_fail"
+for id in M N O; do cp -R "$work/J" "$work/$id" || exit 1; done
+# M: git cannot read the file that makes J shallow, and answers "false". A root user can read each file, thus M is not possible.
+chmod 000 "$work/M/.git/shallow"
+if [ -r "$work/M/.git/shallow" ]; then echo "skip case M: this user can read a file with the mode 000"
+else scan_ M 1 "$scan_fail" "$files_ok"; fi
+# N: git gives an error and no answer, because the global git config is not valid. Thus git also cannot list the files.
+echo '[' > "$work/bad-gitconfig"
+GIT_CONFIG_GLOBAL=$work/bad-gitconfig scan_ N 1 "$scan_fail" "$files_fail"
+# O: GIT_DIR points to a full clone, but gitleaks scans the shallow clone.
+GIT_DIR=$work/K/.git scan_ O 1 "$shallow_fail" "$files_ok"
 exit $status
