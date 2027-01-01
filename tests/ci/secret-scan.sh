@@ -12,12 +12,14 @@ if [ -e .gitleaksignore ] || [ -L .gitleaksignore ]; then
   echo "FAIL a .gitleaksignore file can hide a secret: use tests/deploy/gitleaks.toml"; exit 1
 fi
 status=0
+# Only the repo of this folder: when git cannot read .git here, it must not use the repo of a parent folder.
+git_here=(git --git-dir=.git --work-tree=.)
 incomplete="FAIL gitleaks did not complete the scan of the commits of HEAD"
 # B-234: a shallow clone has only the newest commits, thus a scan of its commits proves nothing. The scan needs the clear
 # answer "false" of git. A git variable of the caller (for example GIT_DIR) can give the answer of a different repo.
 # shellcheck disable=SC2086 # git gives a list of names.
 vars=$(git rev-parse --local-env-vars 2>/dev/null) && unset $vars &&
-  shallow=$(git rev-parse --is-shallow-repository 2>/dev/null) || shallow=unknown
+  shallow=$("${git_here[@]}" rev-parse --is-shallow-repository 2>/dev/null) || shallow=unknown
 # git says "false" also when it cannot read this file.
 if [ -e .git/shallow ] && [ ! -r .git/shallow ]; then shallow=unknown; fi
 if [ "$shallow" = true ]; then
@@ -37,7 +39,7 @@ else
 fi
 # The tracked files go as a tar stream, because the Docker daemon cannot see each folder of the host.
 # The group has no output, because a tar error can also show a file name.
-if { git ls-files -z | tar --null -T - -cf - | docker run -i --rm -v "$PWD:/repo:ro" --entrypoint sh "$image" -c \
+if { "${git_here[@]}" ls-files -z | tar --null -T - -cf - | docker run -i --rm -v "$PWD:/repo:ro" --entrypoint sh "$image" -c \
   "mkdir /scan && tar -xf - -C /scan && gitleaks dir /scan ${opts[*]}"; } >/dev/null 2>&1
 then echo "ok   no secret in the tracked files"
 else echo "FAIL gitleaks found a secret in the tracked files, or the scan of the files did not work"; status=1; fi
