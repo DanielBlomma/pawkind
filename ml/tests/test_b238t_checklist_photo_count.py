@@ -9,10 +9,10 @@ import re
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
-sys.path.append(str(ROOT / "tests/docs"))
+sys.path.append(str(Path(__file__).resolve().parents[2] / "tests/docs"))
 from check_submission import item_rows, parse, visible_text
 
+ROOT = Path(__file__).resolve().parents[2]
 ROWS = list(csv.DictReader((ROOT / "ml/species-gate/photos.csv").read_text("utf-8").splitlines()))
 
 
