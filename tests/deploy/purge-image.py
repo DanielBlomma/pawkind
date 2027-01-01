@@ -33,8 +33,10 @@ SEED_ROW = "milo-vaccines"
 KEPT_EVENTS = ["before-the-limit", "future", "now"]
 
 
-def docker(*args, check=True, timeout=None):
-    return subprocess.run(["docker", *args], check=check, capture_output=True, text=True, timeout=timeout)
+def docker(*args, check=True, timeout=None, login=LOGIN):
+    """Docker reads the password from its environment, thus no command and no failure report shows it."""
+    env = {**os.environ, "PGPASSWORD": login, "POSTGRES_PASSWORD": login}
+    return subprocess.run(["docker", *args], check=check, capture_output=True, text=True, timeout=timeout, env=env)
 
 
 def job_settings():
@@ -53,12 +55,12 @@ COMMAND, SETTINGS, CONNECTION = job_settings()
 
 def in_image(command, login=LOGIN, timeout=None):
     """Runs a command in the API image as Cloud Run does: --command replaces the entrypoint."""
-    env = [part for value in (*SETTINGS, f"PGPASSWORD={login}") for part in ("-e", value)]
+    env = [part for value in (*SETTINGS, "PGPASSWORD") for part in ("-e", value)]
     socket = f"type=volume,source={SOCKET},target=/cloudsql/{CONNECTION}"
     name = f"{DB}-run"
     try:
         return docker("run", "--rm", "--name", name, "--network", "none", "--mount", socket, *env, "--entrypoint",
-                      command[0], IMAGE, *command[1:], check=False, timeout=timeout)
+                      command[0], IMAGE, *command[1:], check=False, timeout=timeout, login=login)
     finally:
         docker("rm", "-f", name, check=False)
 
@@ -73,7 +75,7 @@ def wait_for_database():
 
 def start_database():
     docker("run", "-d", "--name", DB, "-p", f"127.0.0.1:{PORT}:5432", "-v", f"{SOCKET}:/var/run/postgresql",
-           "-e", "POSTGRES_USER=pawkind", "-e", f"POSTGRES_PASSWORD={LOGIN}",
+           "-e", "POSTGRES_USER=pawkind", "-e", "POSTGRES_PASSWORD",
            "-e", "POSTGRES_INITDB_ARGS=--auth-local=scram-sha-256", "postgres:16")
     wait_for_database()
 
