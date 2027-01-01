@@ -72,19 +72,41 @@ bash tests/ci/dependency-audit.sh
 bash tests/ci/secret-scan.sh
 ```
 
-- Run it in a full clone (not shallow). The script runs gitleaks v8.30.1 with the rules in
+- Run it from the root folder of a full, stand-alone clone. The script runs gitleaks v8.30.1 with the rules in
   `tests/deploy/gitleaks.toml`.
+- The script fails (exit 1) in a shallow clone and in a linked worktree (`git worktree add`), because gitleaks cannot
+  read the full git history there. The log shows one of these lines, and scan 2 still runs:
+  - `FAIL the git clone is shallow: the check cannot check the full git history`
+  - `FAIL gitleaks cannot read the git history: git gave a fatal error`
+- The script also fails when git cannot tell it if the clone is shallow, or when gitleaks does not complete scan 1.
+  The log shows `FAIL gitleaks did not complete the scan of the commits of HEAD`.
+- To run the script for the last commit of a linked worktree, make a stand-alone clone below its root folder. Run
+  these commands from the root folder of the worktree:
+
+  ```sh
+  (
+    clone=$(mktemp -d "$PWD/.secret-scan-clone.XXXXXX") || exit 1
+    trap 'rm -rf "$clone"' EXIT
+    git clone "file://$PWD" "$clone" && cd "$clone" && bash tests/ci/secret-scan.sh
+  )
+  ```
 - Scan 1: each commit of `HEAD`, also the changes that a merge commit adds. On a pull request, `HEAD` is the merge
   commit, thus the scan includes each commit of the pull request.
 - Scan 2: the files that git tracks.
-- The job fails (exit 1) when a scan finds a secret. The log shows only `ok` or `FAIL` for each scan, because a
-  finding can show a secret also in a file name, and the CI log is public.
+- Only the rules file can allow a value. The two scans ignore the allow comments of gitleaks in the files. The
+  script fails before the scans when the repo has a `.gitleaksignore` file in its root folder.
+- A git attribute cannot hide a file from scan 1: it reads the changes of each file as text.
+- The job first runs `bash tests/ci/secret-scan.test.sh`. This test scans temporary git repos with false keys, which
+  it makes at run time.
+- The job fails (exit 1) when a scan finds a secret or does not complete. The log shows only `ok` or `FAIL` for each
+  scan, because a finding can show a secret also in a file name, and the CI log is public.
 - To find the place of a finding, run gitleaks on your computer, not in the CI. It shows the rule, the file, the
   line (and the commit), with the value redacted. For a finding in the commits of `HEAD`:
 
   ```sh
   docker run --rm -v "$PWD:/repo:ro" zricethezav/gitleaks:v8.30.1 git /repo \
-    --log-opts="HEAD --diff-merges=first-parent" --config /repo/tests/deploy/gitleaks.toml --redact --verbose
+    --log-opts="HEAD --text --diff-merges=first-parent" --config /repo/tests/deploy/gitleaks.toml \
+    --ignore-gitleaks-allow --redact --verbose
   ```
 
   For a finding in the tracked files (the same archive as the CI, also with your local changes):
@@ -92,7 +114,7 @@ bash tests/ci/secret-scan.sh
   ```sh
   git ls-files -z | tar --null -T - -cf - | docker run -i --rm -v "$PWD:/repo:ro" --entrypoint sh \
     zricethezav/gitleaks:v8.30.1 -c "mkdir /scan && tar -xf - -C /scan && gitleaks dir /scan \
-    --config /repo/tests/deploy/gitleaks.toml --redact --verbose"
+    --config /repo/tests/deploy/gitleaks.toml --ignore-gitleaks-allow --redact --verbose"
   ```
 - If the scan finds a real secret, revoke the secret first, because the repo is public. Then remove it from the
   code.
