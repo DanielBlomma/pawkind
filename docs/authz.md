@@ -436,10 +436,11 @@ The photos of a campaign are files in the storage of the API. The database keeps
 `media_assets` row for each photo: the shelter, the campaign, the storage key and the type.
 
 - `POST /shelters/{shelter_id}/campaigns/{campaign_id}/photos` with a multipart field `file`
-  uploads one photo. Only a member of an approved shelter uploads (else 403, as for the
-  campaigns). The API reads the content of the file, not the name or the Content-Type. It
-  accepts JPEG, PNG and WebP up to 5 MB (`MAX_PHOTO_BYTES` in `app/photos/clean.py`). Each format
-  has a limit of pixels, because each format needs a different quantity of memory
+  uploads one photo. Only a member of the approved shelter that owns the campaign uploads. A
+  request with no session or an invalid session gets 401, and an account without access gets 403.
+  The API reads the content of the file, not the name or the Content-Type. It accepts JPEG, PNG
+  and WebP up to 5 MB (`MAX_PHOTO_BYTES` in `app/photos/clean.py`). Each format has a limit
+  of pixels, because each format needs a different quantity of memory
   (`MAX_MEGAPIXELS`, docs/deploy.md, step 12g): JPEG 25 million, PNG 35 million and WebP
   13 million. The errors are 413 `File too large: the maximum is 5 MB`, 413
   `Image too large: the maximum for WebP is 13 million pixels` (with the name and the limit of the
@@ -448,16 +449,21 @@ The photos of a campaign are files in the storage of the API. The database keeps
   start `Image too large:` to show a different message (`apps/web/lib/shelterPage/store.ts`).
 - The API keeps the size of the photo. Only a WebP with transparency that has more than 8 million
   pixels becomes smaller, with the same shape (B-197). A PNG with more than 1 MiB of text gets 422.
-- The editor sends `first=true` with the first photo of a campaign (B-180), and `photo_sha256` (the
-  hash of the selected file) for the duplicate check. When the campaign has a photo already, for
-  example after a lost answer, the API gives that photo and stores nothing.
+- The draft page of an own campaign, `/{locale}/shelters/drafts/{campaign_id}?dashboard=own`,
+  uploads the first photo with this endpoint (`uploadOwnPhoto` in `apps/web/lib/ownPhoto.ts`). It
+  sends a small JPEG copy as `file`, and `first=true` (B-180). When the browser has the hash of the
+  selected file, it also sends `photo_sha256` for the duplicate check. When the campaign has a photo
+  already, for example after a lost answer, the API gives the `id` and the `content_type` of that
+  photo and stores nothing.
+- The demo shelter keeps the photo in the browser. A shelter that waits for review also keeps it
+  there. After the approval, the first save of the draft makes the campaign in the API and uploads
+  the photo.
 - One campaign has at most 10 photos (`MAX_CAMPAIGN_PHOTOS` in `app/photos/queries.py`, SR-12).
-  At the maximum, the upload gets 409 `Too many photos`, and the API stores no file and no
-  record. The web app does not use this endpoint now: the new campaign form keeps one photo in
-  the browser and sends only its hash. The API counts the photos after the rate limit and
-  before it reads the image, so a refused upload decodes nothing. It locks the campaign row
-  until the commit, so two uploads cannot both take the last free place. A delete of a photo
-  makes space for a new upload again.
+  At the maximum, an upload that would add a photo gets 409 `Too many photos`, and the API stores
+  no file and no record. A request with `first=true` gets the first photo, also at the maximum.
+  The API counts the photos after the rate limit and before it reads the image, so a refused
+  upload decodes nothing. It locks the campaign row until the commit, so two uploads cannot both
+  take the last free place. A delete of a photo makes space for a new upload again.
 - Pillow decodes the photo and encodes only its pixels again, in the same type. The stored file
   has no EXIF, GPS, ICC, XMP or text metadata. A camera JPEG with MPF (a hidden second picture,
   for example an HDR gain map) is a JPEG: the API keeps only the first picture, upright, as a
