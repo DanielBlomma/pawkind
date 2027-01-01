@@ -90,8 +90,9 @@ suggestion.
 - **The adoption-wait model has almost the same accuracy as the simple rule.** Its agreement on the ordered wait
   classes is better. Of the test animals that it marks as a long wait, 46.8 % truly had one. It finds 54.1 % of the
   animals with a long wait.
-- **The app gives this model less data than the test did.** The app gives it no age and no photo score, so the model uses
-  fixed values. We did not measure its quality with these values.
+- **The app gives this model less data than the test did.** The app gives it no photo score, and it gives an age
+  only when the shelter wrote a clear one. The model uses a fixed value for each missing one. We did not measure its
+  quality in the app.
 - **For animals of 0 to 3 months**, the mean absolute error of the model is larger than that of the rule.
 - **The photo model pulls its predictions to the middle**, away from very high and very low scores.
 - **The training data of the bot model is synthetic.** Its results do not prove the quality on real visits.
