@@ -78,6 +78,8 @@ bash tests/ci/secret-scan.sh
   read the full git history there. The log shows one of these lines, and scan 2 still runs:
   - `FAIL the git clone is shallow: the check cannot check the full git history`
   - `FAIL gitleaks cannot read the git history: git gave a fatal error`
+- The script also fails when git cannot tell it if the clone is shallow, or when gitleaks does not complete scan 1.
+  The log shows `FAIL gitleaks did not complete the scan of the commits of HEAD`.
 - To run the script for the last commit of a linked worktree, make a stand-alone clone below its root folder. Run
   these commands from the root folder of the worktree:
 
