@@ -19,6 +19,7 @@ from markdown_it.tree import SyntaxTreeNode
 ROOT = Path(__file__).resolve().parents[2]
 CODE = ROOT / "services/api/app/shelter_campaigns/share_kit.py"
 HEADING = "The Share kit of a campaign (B-139)"
+ENDPOINT = "`GET /shelters/{shelter_id}/campaigns/{campaign_id}/share-kit`"
 
 
 def fields(model: str) -> dict[str, ast.expr]:
@@ -38,16 +39,17 @@ def section() -> list[SyntaxTreeNode]:
 
 
 def label(item: SyntaxTreeNode) -> str:
-    """The one code span before the colon of a list item."""
+    """The one code span before the colon in the plain text of a list item."""
     words = item.children[0].children[0].children
-    before = takewhile(lambda word: ":" not in word.content, words)
+    before = takewhile(lambda word: word.type != "text" or ":" not in word.content, words)
     [name] = [word.content for word in before if word.type == "code_inline"]
     return name
 
 
 def test_the_answer_has_each_field_of_the_model_and_no_other() -> None:
-    spans = [node.content for node in section() if node.type == "code_inline"]
-    [answer] = [span for span in spans if span.startswith("{") and '"state"' in span]
+    texts = [node.children for node in section() if node.type == "inline" and node.content.startswith(ENDPOINT)]
+    # The list item of the endpoint: its first code span is the endpoint, and the next one is the answer.
+    [[_, answer, *_]] = [[word.content for word in words if word.type == "code_inline"] for words in texts]
     assert sorted(json.loads(f"[{answer[1:-1]}]")) == sorted(fields("ShareKitOut"))
 
 
