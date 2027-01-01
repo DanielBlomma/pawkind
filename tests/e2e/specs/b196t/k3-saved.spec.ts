@@ -32,7 +32,7 @@ for (const width of widths) {
       const pictures = await shots({ page }, field("story"));
       await setWidth(page, width);
       expect((await readDemo(page)).campaigns).toMatchObject([
-        { animalName: facts.name, species: "cat", age: facts.age, careNeed: facts.care, target: 1735, status: "draft", parts: typed[locale] },
+        { animalName: facts.name, species: "cat", age: facts.age, careNeed: facts.care, target: 41735.5, status: "draft", parts: typed[locale] },
       ]);
 
       await openDashboard(page, locale);

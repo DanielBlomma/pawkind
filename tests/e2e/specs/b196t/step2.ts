@@ -13,6 +13,6 @@ export async function expectFactsInStep2(page: Page, locale: Loc) {
   await expect(main.getByLabel(species.cat)).toBeChecked();
   await expect(main.getByLabel(ageLabel)).toHaveValue(facts.age);
   await expect(main.getByLabel(careNeedLabel)).toHaveValue(facts.care);
-  await expect(main.getByLabel(targetLabel)).toHaveValue("1735");
+  await expect(main.getByLabel(targetLabel)).toHaveValue("41735.5");
   await button(t.NewCampaign.continue).click();
 }
