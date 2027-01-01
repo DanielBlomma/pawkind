@@ -415,8 +415,10 @@ Then do these steps on the test device:
    receipts, the sponsorships, the texts of drafts, a demo campaign that the
    browser could not save, and the anonymous session id (the sessionStorage
    keys `pawkind-receipts`, `pawkind-sponsorships`,
-   `pawkind-draft-copy-{id}`, `pawkind-demo-unsaved` and `pawkind-visit`). The
-   API deletes the anonymous events of the session after 30 days
+   `pawkind-draft-copy-{id}`, `pawkind-demo-unsaved` and `pawkind-visit`). An
+   automatic daily run deletes the anonymous events of the session after they
+   are 30 days old. This is normally not later than 31 days after the event. If
+   a daily run fails, the next run that works deletes them
    ([event-log.md](../event-log.md)).
 3. Ask the test person if you can remove the preferences and the follows of the
    prototype from the device. If the test person agrees, remove the
