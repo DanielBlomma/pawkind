@@ -25,8 +25,9 @@ def hash_of(engine: Engine, campaign: str) -> str | None:
         return session.scalar(select(Campaign.photo_sha256).where(Campaign.slug == campaign))
 
 
-def files_in(media: Path) -> int:
-    return len([file for file in media.rglob("*") if file.is_file()])
+def files_in(media: Path) -> dict[Path, bytes]:
+    """The path and the content of each stored file."""
+    return {file: file.read_bytes() for file in media.rglob("*") if file.is_file()}
 
 
 @pytest.mark.parametrize("sent", [{"photo_sha256": A}, {"photo_sha256": B}, {}])
@@ -36,11 +37,12 @@ def test_a_second_first_photo_gives_the_stored_photo_and_changes_nothing(
     staff = member(client, engine)
     campaign = create(staff)["id"]
     first = upload(staff, campaign, first="true", photo_sha256=A)
+    files = files_in(media)
     again = upload(staff, campaign, "JPEG", first="true", **sent)
     assert (first.status_code, again.status_code) == (201, 201)
     assert again.json() == first.json()
     assert staff.get(path(campaign, end="/photos")).json() == [first.json()]
-    assert (hash_of(engine, campaign), files_in(media)) == (A, 1)
+    assert (hash_of(engine, campaign), len(files), files_in(media)) == (A, 1, files)
 
 
 def test_the_first_photo_without_a_hash_removes_the_hash_of_a_refused_file(
@@ -69,7 +71,7 @@ def test_a_bad_hash_stores_nothing(client: TestClient, engine: Engine, media: Pa
     staff = member(client, engine)
     campaign = create(staff)["id"]
     assert upload(staff, campaign, first="true", photo_sha256="no-hash").status_code == 422
-    assert (hash_of(engine, campaign), files_in(media)) == (None, 0)
+    assert (hash_of(engine, campaign), files_in(media)) == (None, {})
 
 
 def test_a_first_photo_at_the_maximum_gives_the_first_stored_photo_and_stores_nothing(
@@ -81,9 +83,11 @@ def test_a_first_photo_at_the_maximum_gives_the_first_stored_photo_and_stores_no
     assert [upload(staff, campaign).status_code for _ in range(9)] == [201] * 9
     photos = staff.get(path(campaign, end="/photos")).json()
     assert (len(photos), photos[0]) == (10, first.json())
+    files = files_in(media)
     assert upload(staff, campaign).status_code == 409  # The campaign is at the maximum.
+    assert (len(files), files_in(media)) == (10, files)
 
     again = upload(staff, campaign, first="true", photo_sha256=B)
     assert (again.status_code, again.json()) == (201, first.json())
     assert staff.get(path(campaign, end="/photos")).json() == photos
-    assert (hash_of(engine, campaign), files_in(media)) == (A, 10)
+    assert (hash_of(engine, campaign), files_in(media)) == (A, files)
