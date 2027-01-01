@@ -53,10 +53,13 @@ def test_the_old_endpoint_keeps_a_complete_draft_and_the_campaign_endpoint_sends
     campaign = campaigns.create(member)["id"]
     campaigns.add_photo(member, campaign)
     before = campaigns.counts(engine)
+    draft = member.get(campaigns.path(campaign))
+    assert (draft.status_code, draft.json()["status"]) == (200, "draft")
 
     assert publish(member, campaigns.SHELTER) == (204, None)
+    after = member.get(campaigns.path(campaign))
+    assert (after.status_code, after.json()) == (200, draft.json())
     assert campaigns.counts(engine) == before
-    assert campaigns.status_of(engine, campaign) == "draft"
 
     # The draft was complete: the endpoint with the campaign id sends it to the moderator.
     assert campaigns.publish(member, campaign, 1).status_code == 200
