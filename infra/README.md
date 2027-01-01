@@ -12,8 +12,9 @@ Staging runs on GCP Cloud Run, Cloud SQL and Cloud Storage in `asia-southeast1`.
   `python3 -I infra/record-visit.py WEB_URL/en --save visit-1.html`. Use `/ms` for the Malay page. It sends exactly
   one GET, and it does not try again. It prints one line of JSON: the UTC time, the address, the HTTP status, the
   duration in seconds, the number of campaigns and shelters, the load errors that a visitor sees, and the cause of a
-  failed request. `--save` keeps the HTML in a new file. The exit status is 0 only when the page shows campaigns and
-  shelters and no load error. `python3 -I tests/deploy/record-visit-test.py` tests it with a local server.
+  failed request. `--save` keeps the HTML in a new file, and `file_error` tells why it could not. The exit status is 0
+  only when the page shows campaigns and shelters and no load error, and the file is correct. `python3 -I tests/deploy/record-visit-test.py` tests it with a local server.
+  Run the two commands from the repo root.
 - `monitoring.sh`: the e-mail alarms of the live demo and of the budget. Daniel runs it one time with his
   own Google login: `bash infra/monitoring.sh setup`. The commands `drill` and `drill-stop` make and remove a safe
   test alarm, and `remove` deletes all the parts ([docs/deploy.md](../docs/deploy.md), step 14).
