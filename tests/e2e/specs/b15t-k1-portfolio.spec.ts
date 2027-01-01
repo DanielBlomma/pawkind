@@ -11,7 +11,7 @@ function checkParts(table: string[][]) {
   expect(table.at(-1)).toEqual(["Jumlah keseluruhan", "RM 100"]);
 }
 
-test("in ms, a portfolio of 7 campaigns splits RM 100 in equal parts, and the sum is RM 100 on each page", async ({ page }) => {
+test("in ms, a portfolio of 7 campaigns splits RM 100 as evenly as possible, and the sum is RM 100 on each page", async ({ page }) => {
   await page.goto("/ms/sponsors");
   await expect(page.getByRole("main").getByRole("button").last()).toBeEnabled(); // Enabled after hydration.
   for (const box of await page.getByRole("checkbox").all()) await box.check();

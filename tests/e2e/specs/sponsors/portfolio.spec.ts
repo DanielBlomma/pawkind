@@ -4,7 +4,7 @@ import { rows, test } from "./steps";
 
 const query = "campaigns=milo-vaccines,bella-leg-surgery,lucky-rescue&amount=100";
 
-test("a portfolio of three campaigns splits RM 100 in equal parts with the sum RM 100, and Back keeps the choice", async ({ page }) => {
+test("a portfolio of three campaigns splits RM 100 as evenly as possible with the sum RM 100, and Back keeps the choice", async ({ page }) => {
   await page.goto("/en/sponsors");
   for (const name of ["Vaccines for Milo", "Leg surgery for Bella", "A safe place for Lucky"]) {
     await page.getByRole("checkbox", { name }).check();
