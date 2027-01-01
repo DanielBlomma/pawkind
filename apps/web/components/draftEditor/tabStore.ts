@@ -4,6 +4,7 @@ import { saveDemoCampaign, sendDemoCampaign } from "../../lib/demo/demoCampaigns
 import { keepUnsaved } from "../../lib/demo/unsavedDemo";
 import { ownDraftsKey } from "../../lib/newCampaignStore";
 import type { EditorCampaign } from "../../lib/ownCampaignMap";
+import type { NewDraft } from "../../lib/pendingRecord";
 import { saveNewCampaign } from "../../lib/saveNewCampaign";
 import type { DraftText } from "./useDraftText";
 
@@ -20,7 +21,7 @@ export function tabStore(campaign: EditorCampaign, isNew: boolean, dashboard: Da
     saveNewCampaign({ ...draft, parts: kept, locale: kept && locale }, ownDraftsKey(dashboard.shelterId));
   return {
     save: (text: DraftText) => (isDemo(dashboard) ? saveDemoCampaign(draft, text.kept, locale) : saveInTab(text)),
-    keepUnsaved: (text: DraftText) => isNew && isDemo(dashboard) && keepUnsaved(campaign, text),
+    keepUnsaved: (text: DraftText, facts?: NewDraft) => isNew && isDemo(dashboard) && keepUnsaved({ ...campaign, ...facts }, text),
     send: (text: DraftText) => sendDemoCampaign(draft, text.saved, locale),
   };
 }

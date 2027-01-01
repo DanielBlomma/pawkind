@@ -8,7 +8,7 @@ vi.mock("next/navigation", async (original) => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
   usePathname: () => location.pathname,
 }));
-vi.mock("../../lib/photoDataUrl", () => ({ photoDataUrl: async () => photoUrl }));
+vi.mock("../../lib/photoDataUrl", () => ({ photoDataUrl: vi.fn(async () => photoUrl) }));
 vi.mock("../../lib/photoHash", () => ({ photoSha256: async () => "hash" }));
 
 /** Each test starts with empty storages that have space. */

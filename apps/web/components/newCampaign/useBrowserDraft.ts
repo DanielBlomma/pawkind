@@ -1,6 +1,8 @@
 import { useState } from "react";
 
 import type { UnsavedDemo } from "../../lib/demo/openUnsaved";
+import { updateUnsaved } from "../../lib/demo/updateUnsaved";
+import type { NewDraft } from "../../lib/pendingRecord";
 import { textQueue } from "../draftEditor/textQueue";
 import type { Edits } from "../draftEditor/useDraftText";
 
@@ -12,7 +14,12 @@ export function useBrowserDraft(unsaved?: UnsavedDemo) {
   const [id] = useState(() => unsaved?.id ?? crypto.randomUUID());
   const [queue] = useState(textQueue);
   const [edits, setEdits] = useState<Edits>(unsaved?.edits ?? {});
-  return { id, locale: unsaved?.locale, factsLocale: unsaved?.factsLocale, queue, edits, setEdits };
+  /** Step 2 accepted the facts and the photo. */
+  function accept(facts: NewDraft) {
+    queue.accept(facts);
+    updateUnsaved(id, facts);
+  }
+  return { id, accept, locale: unsaved?.locale, factsLocale: unsaved?.factsLocale, queue, edits, setEdits };
 }
 
 export type BrowserDraft = ReturnType<typeof useBrowserDraft>;

@@ -14,7 +14,7 @@ export function useTabKeep(id: string, browser: TabStore, queue: TextQueue, isNe
     // False: the storage is blocked or full.
     const saved = await browser.save(text).then(() => true, () => false);
     if (saved) confirmCopy(id, text.saved);
-    const reloads = saved || (!queue.stored() && browser.keepUnsaved(text));
+    const reloads = saved || (!queue.stored() && browser.keepUnsaved(text, queue.facts()));
     if (isNew && reloads) showAddress(id);
     return saved;
   };
