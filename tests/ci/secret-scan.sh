@@ -12,9 +12,17 @@ if [ -e .gitleaksignore ] || [ -L .gitleaksignore ]; then
   echo "FAIL a .gitleaksignore file can hide a secret: use tests/deploy/gitleaks.toml"; exit 1
 fi
 status=0
-# B-234: a shallow clone has only the newest commits, thus a scan of its commits proves nothing.
-if [ "$(git rev-parse --is-shallow-repository 2>/dev/null)" = true ]; then
+incomplete="FAIL gitleaks did not complete the scan of the commits of HEAD"
+# B-234: a shallow clone has only the newest commits, thus a scan of its commits proves nothing. The scan needs the clear
+# answer "false" of git. A git variable of the caller (for example GIT_DIR) can give the answer of a different repo.
+# shellcheck disable=SC2086 # git gives a list of names.
+vars=$(git rev-parse --local-env-vars 2>/dev/null) && unset $vars &&
+  shallow=$(git rev-parse --is-shallow-repository 2>/dev/null) || shallow=unknown
+# git says "false" also when it cannot read this file.
+if [ -e .git/shallow ] && [ ! -r .git/shallow ]; then shallow=unknown; fi
+if [ "$shallow" = true ]; then
   echo "FAIL the git clone is shallow: the check cannot check the full git history"; status=1
+elif [ "$shallow" != false ]; then echo "$incomplete"; status=1
 else
   # --text: a git attribute cannot hide the changes of a file. --quiet: no download messages of the image.
   # gitleaks exits 0 also when git cannot read the history (for example in a linked worktree, where .git points outside
@@ -25,7 +33,7 @@ else
   elif [ "$rc" = 0 ] && [ -z "$out" ]; then echo "ok   no secret in the commits of HEAD"
   elif [ "$rc" = 1 ] && grep -q 'leaks found' <<< "$out"; then
     echo "FAIL gitleaks found a secret in the commits of HEAD"; status=1
-  else echo "FAIL gitleaks did not complete the scan of the commits of HEAD"; status=1; fi
+  else echo "$incomplete"; status=1; fi
 fi
 # The tracked files go as a tar stream, because the Docker daemon cannot see each folder of the host.
 # The group has no output, because a tar error can also show a file name.
