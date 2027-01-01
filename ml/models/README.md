@@ -50,14 +50,21 @@ photo (`apps/web/lib/photoTips.ts`).
 Notebook 04 writes both files, with the same rules as the photo model. When the API starts, it
 reads both files from this folder (`services/api/app/adoption`). It uses the model only when the
 SHA-256 and the `version` of the file agree with the manifest. Else it logs one message and gives
-no campaign the label. PawKind has no age of an animal, thus the API uses the mean age of the
-model, and the story in English. The API has a copy of `ml/notebooks/adoption_predict.py`,
-because its image has no `ml` folder; an API test keeps the two files the same. The API image has
-no model file. A deploy can give the file at another path with the setting
-`ADOPTION_MODEL_PATH`, and the manifest with `ADOPTION_MANIFEST_PATH` (default: the manifest in
-this folder). On staging, the deploy gives the API the files of the private bucket
-`gs://PROJECT_ID-models/adoption/SHA256/` (`docs/deploy.md`, step 12). The model file is not in
-git or in the images.
+no campaign the label. The API gives the model the story in English. It gives no photo score, thus
+the model uses the fixed value of its file.
+
+A campaign can have an optional age, which the shelter writes as free text. The API reads whole
+numbers of years, months and weeks, in English or Malay, for example "2 years" or "1 tahun 6 bulan"
+(`services/api/app/adoption/age.py`). When the text is clear, the model uses this age in months. When
+the age is empty, missing or unclear, for example "3" or "2-3 years", the model uses its mean age. An
+age of more than 30 years is also unclear. The demo campaigns of the seed have no age.
+
+The API has a copy of `ml/notebooks/adoption_predict.py`, because its image has no `ml` folder; an
+API test keeps the two files the same. The API image has no model file. A deploy can give the file
+at another path with the setting `ADOPTION_MODEL_PATH`, and the manifest with
+`ADOPTION_MANIFEST_PATH` (default: the manifest in this folder). On staging, the deploy gives the
+API the files of the private bucket `gs://PROJECT_ID-models/adoption/SHA256/` (`docs/deploy.md`,
+step 12). The model file is not in git or in the images.
 
 A high predicted wait is the class in `high_wait` (4, no adoption after 100 days). PawKind uses it
 only for the label "Needs extra help". The model never hides a campaign and never moves a campaign

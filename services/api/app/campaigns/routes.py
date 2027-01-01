@@ -35,7 +35,7 @@ def list_campaigns(
     """
     cards = []
     for row in queries.published_cards(session, species, location, cause):
-        campaign, animal, shelter, _ = row
+        campaign, animal, shelter, _, _ = row
         name, purpose = (
             queries.both(text or {})[locale] for text in (campaign.name, campaign.purpose)
         )

@@ -11,6 +11,7 @@ import os
 from pathlib import Path
 from typing import Any
 
+from app.adoption.age import age_months
 from app.adoption.predict import Model, is_high_wait, load_model
 
 MANIFEST = "adoption-manifest.json"
@@ -53,14 +54,26 @@ MODEL = load(*paths())
 
 
 def neutral_age(model: Model) -> float:
-    """The animal records have no age, so use the mean age of the model: it adds nothing."""
+    """The mean age of the model, in months: it adds nothing to the score.
+
+    A campaign can have an optional age, which is free text of the shelter. The model uses that
+    age when age_months can read it. When the age is empty, missing or unclear, it uses this one.
+    """
     dense: list[str] = model["dense"]
     return math.expm1(model["mean"][dense.index("log_age")]) if "log_age" in dense else 0.0
 
 
-def needs_extra_help(species: str, story: dict[str, Any] | None, image: str | None) -> bool:
-    """True when the model predicts a high wait for the animal. False with no model."""
+def needs_extra_help(
+    species: str, story: dict[str, Any] | None, image: str | None, age: str | None
+) -> bool:
+    """True when the model predicts a high wait for the animal. False with no model.
+
+    age: the age text of the shelter, or None when the campaign has no age.
+    """
     if MODEL is None:
         return False
     text = (story or {}).get("en", "")
-    return is_high_wait(MODEL, species, neutral_age(MODEL), text, 1 if image else 0)
+    months = age_months(age)
+    if months is None:
+        months = neutral_age(MODEL)
+    return is_high_wait(MODEL, species, months, text, 1 if image else 0)

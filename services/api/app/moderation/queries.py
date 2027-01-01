@@ -8,7 +8,7 @@ from sqlalchemy import ColumnElement, Select, exists, func, select
 from sqlalchemy.orm import Session
 
 from app.adoption import needs_extra_help
-from app.campaigns.queries import first_image
+from app.campaigns.queries import first_image, stated_age
 from app.db.models import (
     Animal,
     AuditEvent,
@@ -89,9 +89,9 @@ def _campaign_item(
     session: Session,
     storage: Storage,
     found: dict[uuid.UUID, list[dict[str, Any]]],
-    row: tuple[Campaign, Animal, Shelter, str | None, WorkflowRun | None, datetime],
+    row: tuple[Campaign, Animal, Shelter, str | None, str | None, WorkflowRun | None, datetime],
 ) -> dict[str, Any]:
-    campaign, animal, shelter, image, job, now = row
+    campaign, animal, shelter, image, age, job, now = row
     return {
         "id": campaign.slug,
         "status": campaign.status,
@@ -105,7 +105,7 @@ def _campaign_item(
         "purpose": campaign.purpose,
         "verification": campaign.verification,
         "story": campaign.story,
-        "needs_extra_help": needs_extra_help(animal.species, campaign.story, image),
+        "needs_extra_help": needs_extra_help(animal.species, campaign.story, image, age),
         "evidence": _evidence(session, storage, campaign),
         "reports": _reports(session, campaign),
         "duplicates": found.get(campaign.id, []),
@@ -120,7 +120,7 @@ def campaigns(
     come from one statement, thus from one snapshot of the database.
     """
     query = (
-        select(Campaign, Animal, Shelter, first_image(), WorkflowRun, func.now())
+        select(Campaign, Animal, Shelter, first_image(), stated_age(), WorkflowRun, func.now())
         .join(Animal, Campaign.animal_id == Animal.id)
         .join(Shelter, Campaign.shelter_id == Shelter.id)
         .outerjoin(WorkflowRun, translations.job_of_campaign())
