@@ -18,8 +18,9 @@ from tests.api.moderation import moderator_of
 from tests.api.test_campaign_list import PUBLISHED
 
 API = Path(__file__).resolve().parents[2]
-# A small test model: each dog (not a cat) of the neutral age is high wait, each cat is not.
-# The big age coefficient makes a dog of another age not high wait.
+# A small test model. At the neutral age (1.7 months), a dog is high wait and a cat is not.
+# The big age coefficient changes this: a dog below 1.2 months is not high wait, and a cat above
+# 2.4 months is high wait.
 TEST_MODEL: dict[str, Any] = {
     "version": "1.0.0",
     "terms": {},
@@ -173,5 +174,5 @@ def test_a_story_without_en_text_has_a_prediction(
 ) -> None:
     monkeypatch.setattr(adoption, "MODEL", TEST_MODEL)
 
-    assert adoption.needs_extra_help("dog", story, "/demo/dog.svg") is True
-    assert adoption.needs_extra_help("cat", story, None) is False
+    assert adoption.needs_extra_help("dog", story, "/demo/dog.svg", None) is True
+    assert adoption.needs_extra_help("cat", story, None, None) is False

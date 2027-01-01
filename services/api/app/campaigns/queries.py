@@ -7,10 +7,17 @@ from sqlalchemy.orm import Session
 
 from app.adoption import needs_extra_help
 from app.campaigns.schemas import Cause, Location, Species
-from app.db.models import Animal, Campaign, MediaAsset, ProgressUpdate, Shelter
+from app.db.models import (
+    Animal,
+    Campaign,
+    CampaignRevision,
+    MediaAsset,
+    ProgressUpdate,
+    Shelter,
+)
 from app.shelter_campaigns.translation_contract import OTHER
 
-CardRow = Row[Campaign, Animal, Shelter, str]
+CardRow = Row[Campaign, Animal, Shelter, str, str]
 
 
 def first_image() -> ScalarSelect[str]:
@@ -27,21 +34,36 @@ def first_image() -> ScalarSelect[str]:
     )
 
 
-def cards() -> Select[Campaign, Animal, Shelter, str]:
-    """The campaigns of each status with the animal, the shelter and the first image of the animal.
+def stated_age() -> ScalarSelect[str]:
+    """The age text that the shelter gave for the Campaign of the query, for the adoption-wait
+    model (B-237). NULL when the campaign has no revision, as a seed campaign. The facts do not
+    change after the create, so the first revision has them.
+    """
+    return (
+        select(CampaignRevision.content[("facts", "age")].astext)
+        .where(CampaignRevision.campaign_id == Campaign.id)
+        .order_by(CampaignRevision.number)
+        .limit(1)
+        .scalar_subquery()
+    )
+
+
+def cards() -> Select[Campaign, Animal, Shelter, str, str]:
+    """The campaigns of each status with the animal, the shelter, the first image of the animal
+    and the age text of the shelter.
 
     The sequence is the creation sequence. It never uses a photo score (ModelResult) or the
     adoption-wait model.
     """
     return (
-        select(Campaign, Animal, Shelter, first_image())
+        select(Campaign, Animal, Shelter, first_image(), stated_age())
         .join(Animal, Campaign.animal_id == Animal.id)
         .join(Shelter, Campaign.shelter_id == Shelter.id)
         .order_by(Campaign.created_at, Campaign.id)
     )
 
 
-def _published() -> Select[Campaign, Animal, Shelter, str]:
+def _published() -> Select[Campaign, Animal, Shelter, str, str]:
     return cards().where(Campaign.status == "published")
 
 
@@ -104,7 +126,7 @@ def source(text: dict[str, str]) -> str | None:
 
 def card_fields(row: CardRow) -> dict[str, Any]:
     """The fields of a browse card, in the shape of CampaignCard."""
-    campaign, animal, shelter, image = row
+    campaign, animal, shelter, image, age = row
     return {
         "id": campaign.slug,
         "name": public_text(campaign.name),
@@ -113,7 +135,7 @@ def card_fields(row: CardRow) -> dict[str, Any]:
         "target": campaign.target_amount,
         "raised": campaign.raised_amount,
         "verified": campaign.verification is not None,
-        "needs_extra_help": needs_extra_help(animal.species, campaign.story, image),
+        "needs_extra_help": needs_extra_help(animal.species, campaign.story, image, age),
         "published_at": campaign.published_at,
         "animal": {
             "id": str(animal.id),
