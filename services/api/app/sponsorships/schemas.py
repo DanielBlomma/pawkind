@@ -44,7 +44,7 @@ CampaignIds = Annotated[
 
 
 class SponsorshipIn(Strict):
-    """One amount that splits in equal parts over the campaigns. No company name, no card data."""
+    """The total amount and the campaign IDs to record. No company name, no card data."""
 
     campaign_ids: CampaignIds  # The slugs of published campaigns.
     amount: Amount

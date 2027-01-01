@@ -38,7 +38,7 @@ class DonationSimulation(TenantRecord):
 
 
 class SponsorPreference(Record):
-    """A simulated sponsorship: one amount that splits in equal parts over the campaigns.
+    """A simulated sponsorship: one total amount and the campaign IDs. The API does not split it.
 
     It is not tenant-scoped, because the campaigns can belong to different shelters.
     """
