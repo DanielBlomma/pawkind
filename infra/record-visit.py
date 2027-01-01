@@ -22,6 +22,7 @@ The exit status is 0 only when the page shows campaigns and shelters and no load
 import argparse
 import http.client
 import json
+import os
 import re
 import signal
 import sys
@@ -163,16 +164,20 @@ def time_limit(text):
 def keep(file, path, body):
     """Write the page to the new file, and remove an empty or partial file. It gives the causes of the errors, or None."""
     errors = []
+    own = os.fstat(file.fileno())
     try:
         with file:
             file.write(body or b"")
     except OSError as error:
         errors.append(f"{type(error).__name__}: {error}")
-    if errors or body is None:
-        try:
-            path.unlink(missing_ok=True)
-        except OSError as error:
-            errors.append(f"{type(error).__name__}: {error}")
+    try:
+        # Something can move or replace the file during the visit. Then the path has no proof, or it has a strange file.
+        if not os.path.samestat(own, path.lstat()):
+            errors.append(f"a different file replaced {path}")
+        elif errors or body is None:
+            path.unlink()
+    except OSError as error:
+        errors.append(f"{type(error).__name__}: {error}")
     return "; ".join(errors) or None
 
 

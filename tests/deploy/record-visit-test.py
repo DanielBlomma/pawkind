@@ -215,31 +215,42 @@ with serve((200, page("en"), 0, 0)) as (server, root), tempfile.TemporaryDirecto
 
 
 
-def bad_file(name, missing, file_limit, file_errors, change=None):
-    """The file of --save has a fault. change(file) runs during the visit. The record of the visit must stay."""
+def bad_file(name, missing, file_errors, change=None, file_limit=None, left=None):
+    """The file of --save has a fault. change(file) runs during the visit. The record of the visit must stay.
+
+    left is the text of the file after the visit, or None for no file.
+    """
     with tempfile.TemporaryDirectory() as folder:
         file = Path(folder, "page.html")
         with serve((200, page("en"), missing, 0), lambda: change and change(file)) as (server, root):
             code, output, errors = record(f"{root}/en", "--save", str(file), file_limit=file_limit)
-        got = json.loads(output) if output else {"file_error": None}
+        got = json.loads(output) if output else {}
         values = [got.get(key) for key in ("status", "campaigns", "shelters", "load_errors")]
         kept = code == 1 and values == ([200, None, None, None] if missing else [200, 3, 2, []])
-        kept = kept and bool(got["failure"]) == bool(missing) and bool(got["file_error"]) == bool(file_errors)
-        check(f"{name}: the record", kept and all(text in got["file_error"] for text in file_errors), output + errors)
-        check(f"{name}: no file", not file.is_file())
+        kept = kept and bool(got["failure"]) == bool(missing)
+        check(f"{name}: the record", kept and all(text in (got["file_error"] or "") for text in file_errors), output + errors)
+        text = file.read_text() if file.exists() else None
+        check(f"{name}: the file", text == left, text)
         check(f"{name}: one GET", server.requests == ["GET /en"], server.requests)
 
 
 def replace(file):
-    """Put a folder in the place of the file. Thus the command cannot remove it."""
     file.unlink()
-    file.mkdir()
+    file.write_text("a different file")
 
 
-bad_file("a file that cannot be complete", 0, 64, ["File too large"])
-bad_file("no page, and the file is not there", 9, None, [], Path.unlink)
-bad_file("no page, and the file cannot be removed", 9, None, ["page.html"], replace)
-bad_file("a partial file that cannot be removed", 0, 64, ["File too large", "page.html"], replace)
+def lock(file):
+    """The command cannot remove a file from this folder. The user root can, thus do not run the test as root."""
+    file.parent.chmod(0o500)
+
+
+bad_file("a file that cannot be complete", 0, ["File too large"], file_limit=64)
+bad_file("a partial file that cannot be removed", 0, ["File too large", "PermissionError"], lock, 64, page("en").decode()[:64])
+# 9 bytes of the page are missing in the answer.
+for name, missing in ("a complete page", 0), ("an incomplete page", 9):
+    bad_file(f"{name}, and the file disappears", missing, ["FileNotFoundError"], Path.unlink)
+    bad_file(f"{name}, and a different file replaces it", missing, ["a different file replaced"], replace, left="a different file")
+bad_file("an incomplete page, and the file cannot be removed", 9, ["PermissionError"], lock, left="")
 
 server = ThreadingHTTPServer(("127.0.0.1", PORT), Server)
 server.server_close()
