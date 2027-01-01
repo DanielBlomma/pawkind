@@ -9,6 +9,9 @@ test("splitAmount gives equal parts in sen, and the first parts get the rest", (
   expect(splitAmount(500, 2)).toEqual([250, 250]);
   expect(splitAmount(100, 1)).toEqual([100]);
   expect(splitAmount(100.01, 2)).toEqual([50.01, 50]);
+  // 2 sen and 4 sen stay: each of the first parts gets 1 sen.
+  expect(splitAmount(100.01, 3)).toEqual([33.34, 33.34, 33.33]);
+  expect(splitAmount(100, 7)).toEqual([14.29, 14.29, 14.29, 14.29, 14.28, 14.28, 14.28]);
 });
 
 test("the sum of the parts is equal to the amount for each count of campaigns", () => {
