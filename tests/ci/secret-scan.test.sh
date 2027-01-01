@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# B-232: tests/ci/secret-scan.sh with temporary git repos and the real gitleaks image (Docker is necessary).
+# B-232 and B-234: tests/ci/secret-scan.sh with temporary git repos and the real gitleaks image (Docker is necessary).
 # Each case starts from the clean repo of case A, which passes. Thus only the change of the case can be the cause.
+# The linked worktree (I) and the shallow clone (J) come from the repo of case H, where the script finds the key.
 # The false key is made at run time and is never in a file of the repo. Run from the repo root:
 #   bash tests/ci/secret-scan.test.sh
 set -uo pipefail
@@ -21,6 +22,9 @@ commits_ok="ok   no secret in the commits of HEAD"
 commits_fail="FAIL gitleaks found a secret in the commits of HEAD"
 files_ok="ok   no secret in the tracked files"
 files_fail="FAIL gitleaks found a secret in the tracked files, or the scan of the files did not work"
+git_fail="FAIL gitleaks cannot read the git history: git gave a fatal error"
+shallow_fail="FAIL the git clone is shallow: the check cannot check the full git history"
+scan_fail="FAIL gitleaks did not complete the scan of the commits of HEAD"
 ignore_fail="FAIL a .gitleaksignore file can hide a secret: use tests/deploy/gitleaks.toml"
 
 save() { git add -A && git commit -q -m "$1"; }
@@ -33,19 +37,26 @@ change_D() { change_B && git rm -q config.txt && echo '*.txt -diff' > .gitattrib
 change_E() { echo "# no finding" > .gitleaksignore && save "an ignore file"; }
 change_F() { change_C && git rm -q config.txt && save "remove the key with the allow comment"; }
 change_G() { change_B && git rm -q config.txt && echo '*.txt binary' > .gitattributes && save "remove the key, add binary"; }
+change_H() { change_B && git rm -q config.txt && save "remove the key"; }
+change_L() { echo '[' > tests/deploy/gitleaks.toml; }
 
-# case_ ID WANT LINE...: change a copy of the clean repo and scan it. The scan must exit WANT and print only the LINEs.
+# scan_ ID WANT LINE...: scan the repo ID of the temporary folder. The scan must exit WANT and print only the LINEs.
 # The output of a failed case stays in the temporary folder, because it can show the key or a file name.
-case_() {
+scan_() {
   local id=$1 want=$2 repo=$work/$1 out=$work/$1.out got bad=""
   shift 2
   printf '%s\n' "$@" > "$work/$id.want"
-  cp -R "$work/clean" "$repo" && (cd "$repo" && "change_$id") || bad+=" [the change did not work]"
   (cd "$repo" && bash "$root/tests/ci/secret-scan.sh") > "$out" 2>&1; got=$?
   [ "$got" = "$want" ] || bad+=" [exit $got, not $want]"
   cmp -s "$out" "$work/$id.want" || bad+=" [the status lines are different]"
   ! grep -qF "$key" "$out" || bad+=" [the output shows the key]"
   if [ -z "$bad" ]; then echo "ok   case $id (exit $got)"; else echo "FAIL case $id:$bad"; status=1; fi
+}
+# case_ ID WANT LINE...: change a copy of the clean repo and scan it.
+case_() {
+  cp -R "$work/clean" "$work/$1" && (cd "$work/$1" && "change_$1") ||
+    { echo "FAIL case $1: the change did not work"; status=1; }
+  scan_ "$@"
 }
 
 git init -q "$work/clean" && mkdir -p "$work/clean/tests/deploy" &&
@@ -57,4 +68,13 @@ case_ D 1 "$commits_fail" "$files_ok"
 case_ E 1 "$ignore_fail"
 case_ F 1 "$commits_fail" "$files_ok"
 case_ G 1 "$commits_fail" "$files_ok"
+case_ H 1 "$commits_fail" "$files_ok"
+git -C "$work/H" worktree add -q --detach "$work/I" || exit 1
+scan_ I 1 "$git_fail" "$files_ok"
+git clone -q --depth 1 "file://$work/H" "$work/J" || exit 1
+scan_ J 1 "$shallow_fail" "$files_ok"
+# K: a full, stand-alone clone of a clean repo with two commits.
+(cd "$work/clean" && echo text > file.txt && save "second") && git clone -q "file://$work/clean" "$work/K" || exit 1
+scan_ K 0 "$commits_ok" "$files_ok"
+case_ L 1 "$scan_fail" "$files_fail"
 exit $status

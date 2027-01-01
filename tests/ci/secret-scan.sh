@@ -3,7 +3,7 @@
 # 1. Each commit of HEAD, also the changes that a merge commit adds. 2. The tracked files.
 # The scans print nothing: a finding can show a secret also in a file name. Only fixed status lines go to the log.
 # Test: bash tests/ci/secret-scan.test.sh
-# Run from the repo root of a full clone (not shallow): bash tests/ci/secret-scan.sh
+# Run from the repo root of a full, stand-alone clone (not shallow, not a linked worktree): bash tests/ci/secret-scan.sh
 set -uo pipefail
 image=zricethezav/gitleaks:v8.30.1
 # Only the rules file can allow a value: an allow comment in a file or a .gitleaksignore file cannot.
@@ -12,10 +12,21 @@ if [ -e .gitleaksignore ] || [ -L .gitleaksignore ]; then
   echo "FAIL a .gitleaksignore file can hide a secret: use tests/deploy/gitleaks.toml"; exit 1
 fi
 status=0
-# --text: a git attribute cannot hide the changes of a file.
-if docker run --rm -v "$PWD:/repo:ro" "$image" git /repo --log-opts="HEAD --text --diff-merges=first-parent" "${opts[@]}" >/dev/null 2>&1
-then echo "ok   no secret in the commits of HEAD"
-else echo "FAIL gitleaks found a secret in the commits of HEAD"; status=1; fi
+# B-234: a shallow clone has only the newest commits, thus a scan of its commits proves nothing.
+if [ "$(git rev-parse --is-shallow-repository 2>/dev/null)" = true ]; then
+  echo "FAIL the git clone is shallow: the check cannot check the full git history"; status=1
+else
+  # --text: a git attribute cannot hide the changes of a file. --quiet: no download messages of the image.
+  # gitleaks exits 0 also when git cannot read the history (for example in a linked worktree, where .git points outside
+  # /repo). Thus a pass needs exit 0 and no output (--log-level warn). The output can hold private text: never print it.
+  out=$(docker run --rm --quiet -v "$PWD:/repo:ro" "$image" git /repo --log-level warn \
+    --log-opts="HEAD --text --diff-merges=first-parent" "${opts[@]}" 2>&1); rc=$?
+  if grep -q 'fatal: ' <<< "$out"; then echo "FAIL gitleaks cannot read the git history: git gave a fatal error"; status=1
+  elif [ "$rc" = 0 ] && [ -z "$out" ]; then echo "ok   no secret in the commits of HEAD"
+  elif [ "$rc" = 1 ] && grep -q 'leaks found' <<< "$out"; then
+    echo "FAIL gitleaks found a secret in the commits of HEAD"; status=1
+  else echo "FAIL gitleaks did not complete the scan of the commits of HEAD"; status=1; fi
+fi
 # The tracked files go as a tar stream, because the Docker daemon cannot see each folder of the host.
 # The group has no output, because a tar error can also show a file name.
 if { git ls-files -z | tar --null -T - -cf - | docker run -i --rm -v "$PWD:/repo:ro" --entrypoint sh "$image" -c \
