@@ -36,8 +36,8 @@ test("a later save error of a saved campaign does not replace the unsaved campai
 test("a text copy that is older than the unsaved campaign does not come back", async () => {
   fillStorage();
   await failFirstSave("en");
-  const { campaign, parts, edits } = readUnsaved()!;
-  keepCopy(campaign.id, { parts: { ...parts, story: "Old" }, count: (edits.count ?? 0) - 1 });
+  const { campaign, edits } = readUnsaved()!;
+  keepCopy(campaign.id, { parts: { title: "", story: "Old", need: "" }, edits: { story: "Old", count: (edits.count ?? 0) - 1 }, locale: "en" });
   openAddress("en");
   expect(field(d.parts.story).value).toBe(story);
 });

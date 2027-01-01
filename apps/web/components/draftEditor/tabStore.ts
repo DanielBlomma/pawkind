@@ -20,7 +20,7 @@ export function tabStore(campaign: EditorCampaign, isNew: boolean, dashboard: Da
     saveNewCampaign({ ...draft, parts: kept, locale: kept && locale }, ownDraftsKey(dashboard.shelterId));
   return {
     save: (text: DraftText) => (isDemo(dashboard) ? saveDemoCampaign(draft, text.kept, locale) : saveInTab(text)),
-    keepUnsaved: (text: DraftText) => isNew && isDemo(dashboard) && keepUnsaved(campaign, text, page),
+    keepUnsaved: (text: DraftText) => isNew && isDemo(dashboard) && keepUnsaved(campaign, text),
     send: (text: DraftText) => sendDemoCampaign(draft, text.saved, locale),
   };
 }

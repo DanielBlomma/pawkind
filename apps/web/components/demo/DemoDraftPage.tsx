@@ -8,7 +8,7 @@ import { useDemoStore } from "../../lib/demo/useDemoStore";
 import { DraftEditor } from "../draftEditor/DraftEditor";
 import { DraftNotFound } from "../draftEditor/DraftNotFound";
 import { PublishedView } from "../draftEditor/PublishedView";
-import { UnsavedDraft } from "./UnsavedDraft";
+import { NewCampaignForm } from "../newCampaign/NewCampaignForm";
 
 /**
  * campaign: of the demo store. Without it, the unsaved campaign of the tab opens step 3 again (B-196). The form then stays
@@ -16,7 +16,7 @@ import { UnsavedDraft } from "./UnsavedDraft";
  */
 function DemoDraft({ id, campaign }: { id: string; campaign?: DemoCampaign }) {
   const [unsaved] = useState(() => (campaign ? null : openUnsaved(id)));
-  if (unsaved) return <UnsavedDraft unsaved={unsaved} />;
+  if (unsaved) return <NewCampaignForm unsaved={unsaved} />;
   if (!campaign) return <DraftNotFound />;
   const { status, parts } = campaign;
   if ((status === "waiting" || status === "published") && parts) {

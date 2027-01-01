@@ -1,11 +1,16 @@
-import { useLocale, useTranslations } from "next-intl";
+import { createTranslator, useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 
 import type { Locale } from "../../i18n/routing";
-import { loadTranslate } from "../../lib/loadTranslate";
 import { otherLang } from "../../lib/otherLang";
 import type { EditorCampaign } from "../../lib/ownCampaignMap";
 import { storyTexts, type DraftTranslate } from "../../lib/storyTexts";
+
+async function loadTranslate(locale: Locale): Promise<DraftTranslate> {
+  const { default: messages } = await import(`../../messages/${locale}.json`);
+  const t = createTranslator({ locale, messages, namespace: "CampaignDraft" });
+  return (key, values) => t(key, values);
+}
 
 /**
  * The fixed story texts in the language of the saved text, or in the page language for a new text. The page has only the

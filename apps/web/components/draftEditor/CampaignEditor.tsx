@@ -1,6 +1,5 @@
 import type { OwnCampaign } from "../../lib/ownCampaign";
 import type { EditorCampaign } from "../../lib/ownCampaignMap";
-import type { DraftTranslate } from "../../lib/storyTexts";
 import { useDashboard } from "../DashboardContext";
 import type { Errors } from "../newCampaign/types";
 import { OwnEditor } from "./OwnEditor";
@@ -17,8 +16,6 @@ export interface EditorProps {
   queue: TextQueue;
   edits: Edits;
   setEdits: SetEdits;
-  /** The template in the language of the campaign, when the page has another language (B-196). */
-  translate?: DraftTranslate;
   errors: Errors;
   showErrors: (errors: Errors) => void;
   /** To step 2: only in step 3 of a new campaign, which the browser keeps. */
