@@ -24,16 +24,17 @@ REGION = "--region asia-southeast1"
 IMAGE = "asia-southeast1-docker.pkg.dev/proj-x/pawkind/api@sha256:" + "a" * 64
 # As Cloud Run gives it: an entry with only a tag has no percent.
 PREVIEW, LIVE = {"revisionName": "api-preview", "tag": "new"}, {"revisionName": "api-live", "percent": 100}
-# The fake gcloud writes each command to CALLS. It fails at the command that starts with MOCK_FAIL.
+# The fake gcloud writes each command to CALLS. At the command that starts with MOCK_FAIL it gives its normal data and
+# then fails, thus only its exit status shows the failure.
 GCLOUD = """#!/bin/sh
 echo "gcloud $*" >> "$CALLS"
-case "gcloud $*" in "$MOCK_FAIL"*) echo "fake gcloud: failed" >&2; exit 1 ;; esac
 case "$*" in
   "run services describe pawkind-api "*"--format json") echo "$MOCK_SERVICE" ;;
   "run revisions describe api-live "*"--format value(status.imageDigest)") echo "$MOCK_IMAGE" ;;
   "run jobs deploy pawkind-purge "*) ;;
   *) echo "fake gcloud: unknown command $*" >&2; exit 2 ;;
 esac
+case "gcloud $*" in "$MOCK_FAIL"*) echo "fake gcloud: failed" >&2; exit 42 ;; esac
 """
 LOGIN = ["uses google-github-actions/auth@v3", "uses google-github-actions/setup-gcloud@v3"]
 SERVICE = f"gcloud run services describe pawkind-api {REGION} --format json"

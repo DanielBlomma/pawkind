@@ -44,6 +44,23 @@ def test_the_purge_deletes_only_the_events_older_than_30_days(engine: Engine) ->
     assert kept(engine) == ["29 days", "now"]
 
 
+def test_an_event_that_is_exactly_30_days_old_stays(engine: Engine) -> None:
+    exact = VisitEvent(
+        session_id=uuid.uuid4(),
+        kind="click",
+        campaign="30 days",
+        ua_class="browser",
+        created_at=NOW - timedelta(days=30),
+    )
+    with Session(engine) as session, session.begin():
+        session.add(exact)
+
+    with Session(engine) as session, session.begin():
+        assert purge.purge(session, NOW) == 0
+
+    assert kept(engine) == ["30 days"]
+
+
 def test_the_purge_command_uses_the_current_time(
     migrated_db: URL,
     engine: Engine,

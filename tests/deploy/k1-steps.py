@@ -472,8 +472,10 @@ def no_release(check, **kwargs):
 
 on = flow.get("on") or flow.get(True)
 results = [
-    set(on) == {"workflow_run", "schedule"} and on["workflow_run"] == {"workflows": ["CI"], "types": ["completed"]}
-    and yaml.safe_load(Path(".github/workflows/ci.yml").read_text())["name"] == "CI",
+    # B-236: purge-steps.py tests the other trigger, the daily schedule.
+    set(on) <= {"workflow_run", "schedule"} and on["workflow_run"] == {"workflows": ["CI"], "types": ["completed"]}
+    and yaml.safe_load(Path(".github/workflows/ci.yml").read_text())["name"] == "CI"
+    and flow["concurrency"]["cancel-in-progress"] is False,
     case("newest commit: build, push, migrate, deploy API, deploy web, smoke check", True, check_full),
     case("GEMINI_SECRET_EXISTS=true: the API and the worker get GEMINI_API_KEY from Secret Manager", True,
          lambda c, s: check_full(c, s, f"{DB_SECRET},{KEY_SECRET}"), gemini="true"),
@@ -503,5 +505,6 @@ results = [
     stops_at_an_error(),
     access_rights(),
 ]
-print("ok   trigger: workflow_run of CI, completed" if results[0] else "FAIL trigger: not workflow_run of CI")
+print("ok   trigger: workflow_run of CI, completed, and no new run stops an active deploy" if results[0]
+      else "FAIL trigger: not workflow_run of CI, completed, or a new run stops an active deploy")
 sys.exit(0 if all(results) else 1)
