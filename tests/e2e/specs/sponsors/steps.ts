@@ -2,7 +2,7 @@ import { expect, test as base, type Locator, type Page } from "@playwright/test"
 
 /**
  * B-15, task 1: a company sponsor filters the sponsor opportunities by type of help, selects one campaign or a portfolio,
- * enters one amount and confirms a simulated sponsorship. The amount splits in equal parts, and the sum is the amount.
+ * enters one amount and confirms a simulated sponsorship. The amount splits as evenly as possible, and the sum is the amount.
  */
 
 // The test fails on a page error, a console error or a dialog.

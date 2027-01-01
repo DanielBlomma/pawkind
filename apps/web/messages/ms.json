@@ -222,7 +222,7 @@
     "noticeTitle": "Tajaan simulasi – tiada wang sebenar berpindah",
     "noticeText": "Anda tidak perlu akaun atau nama syarikat. Demo ini tidak pernah meminta butiran kad.",
     "campaignsLegend": "Pilih satu kempen atau lebih",
-    "campaignsHint": "Jumlah dibahagi sama rata antara kempen yang anda pilih.",
+    "campaignsHint": "Aplikasi web ini membahagikan jumlah itu sama rata sedapat mungkin, dalam unit satu sen, antara kempen yang anda pilih.",
     "why": "Sebab ia ditunjukkan: {cause}, dan ia masih memerlukan {amount}",
     "recommendedTitle": "Disyorkan untuk anda",
     "recommendedIntro": "Sehingga 3 kempen, disusun mengikut peraturan tetap. Senarai penuh kempen ada di bawah.",

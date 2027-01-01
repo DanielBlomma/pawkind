@@ -4,7 +4,7 @@ import { parseAmount } from "../../lib/donation";
 import { splitAmount, sponsorOpportunities, sponsorshipLimits } from "../../lib/sponsorship";
 import { cents } from "./helpers";
 
-test("splitAmount gives equal parts in sen, and the first parts get the rest", () => {
+test("splitAmount splits as evenly as possible in whole sen, and the first parts get the rest", () => {
   expect(splitAmount(100, 3)).toEqual([33.34, 33.33, 33.33]);
   expect(splitAmount(500, 2)).toEqual([250, 250]);
   expect(splitAmount(100, 1)).toEqual([100]);
