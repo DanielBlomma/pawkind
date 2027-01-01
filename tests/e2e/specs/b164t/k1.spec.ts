@@ -5,7 +5,7 @@ import { expectPageInLocale } from "../not-found/locale";
 import { affected, edges, title } from "./paths";
 import { seeAtWidths } from "./seen";
 
-// K1: each unknown /api path gives status 404 and the English 404 page, with JavaScript on and off.
+// K1: each /api path with no route handler gives status 404 and the English 404 page, with JavaScript on and off.
 test.use({ document404: true });
 const cases = [...affected.map((path) => ({ path, url: path, redirect: undefined })), ...edges];
 

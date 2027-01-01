@@ -4,7 +4,7 @@ import { test } from "../consoleErrors";
 import { affected, title } from "./paths";
 import { seeAtWidths } from "./seen";
 
-// K2: the server HTML of each unknown /api path has lang="en" and the title of the English 404 page.
+// K2: the server HTML of each /api path with no route handler has lang="en" and the title of the English 404 page.
 test.use({ document404: true });
 const googlebot = "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)";
 const agents = { Googlebot: googlebot, Chrome: devices["Desktop Chrome"].userAgent };

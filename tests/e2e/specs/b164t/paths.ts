@@ -1,4 +1,4 @@
-// B-164: the eight unknown /api paths with the shape of a locale page (/api/help is /[locale]/help).
+// B-164: the seven unknown /api paths with the shape of a locale page (/api/help is /[locale]/help).
 export const affected = [
   "/api/help",
   "/api/settings",
@@ -7,8 +7,13 @@ export const affected = [
   "/api/moderation",
   "/api/my-animals",
   "/api/shelters/login",
-  "/api/campaigns/no-such-campaign",
 ];
+
+/**
+ * An unknown campaign gives JSON, not the 404 page: B-143 added the route handler GET /api/campaigns/{id}. The share
+ * images read it, and its status 404 tells them that the campaign is not published.
+ */
+export const unknownCampaigns = ["/api/campaigns/no-such-campaign", "/api/campaigns/no-such-campaign?ref=x"];
 
 /** The fixed title of the English 404 page, not read from the message file. */
 export const title = "Page not found – PawKind demo";
@@ -22,7 +27,6 @@ export const edges: { path: string; url: string; redirect?: [number, string] }[]
   { path: "/api/help/a/b", url: "/api/help/a/b" },
   { path: "/api/shelters/login/deep", url: "/api/shelters/login/deep" },
   { path: "/api/help?x=1", url: "/api/help?x=1" },
-  { path: "/api/campaigns/no-such-campaign?ref=x", url: "/api/campaigns/no-such-campaign?ref=x" },
   { path: "/api/HELP", url: "/api/HELP" },
   { path: "/api/en", url: "/api/en" },
   { path: "/api/xx", url: "/api/xx" },
