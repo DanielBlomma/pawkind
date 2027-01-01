@@ -33,14 +33,24 @@ The table `visit_events` keeps these fields and no other data.
 
 ## Retention: 30 days
 
-The API deletes each event and its hash 30 days after `created_at`. Run the deletion with this
-command in `services/api`:
+When the purge runs, it deletes each event, with its hash, that is older than 30 days. The age of
+an event starts at `created_at`. On staging, the purge runs at these times:
+
+- One time each day, by the schedule of the job `purge` in `.github/workflows/deploy.yml`
+  ([The daily purge](deploy.md#the-daily-purge)).
+- In each deploy, after the migration and the demo data (`services/api/migrate-and-seed.sh`).
+
+A person can also run the purge by hand, with this command in `services/api`. It uses the database
+of `DATABASE_URL`:
 
 ```sh
 uv run python -m app.events.purge
 ```
 
-The deploy runs the same command after each migration (`services/api/migrate-and-seed.sh`).
+Thus an event can stay for more than 30 days, until the next purge run. With the daily run, the
+purge normally deletes it not later than 31 days after the event. If a run is late or fails, the
+event can stay longer. The next run that works deletes each event that is then older than 30 days.
+
 The retention of 30 days is a decision of the orchestrator. Daniel can change it.
 
 ## The salt
