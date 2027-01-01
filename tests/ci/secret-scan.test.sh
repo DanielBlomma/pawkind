@@ -2,7 +2,7 @@
 # B-232 and B-234: tests/ci/secret-scan.sh with temporary git repos and the real gitleaks image (Docker is necessary).
 # Each case starts from the clean repo of case A, which passes. Thus only the change of the case can be the cause.
 # The linked worktree (I) and the shallow clone (J) come from the repo of case H, where the script finds the key.
-# The cases M, N and O scan copies of J: the script must not say "ok" when git of the host cannot tell it that J is shallow.
+# The cases M, N, O and P scan copies of J: the script must not say "ok" when git of the host cannot tell it that J is shallow.
 # The false key is made at run time and is never in a file of the repo. Run from the repo root:
 #   bash tests/ci/secret-scan.test.sh
 set -uo pipefail
@@ -88,4 +88,8 @@ echo '[' > "$work/bad-gitconfig"
 GIT_CONFIG_GLOBAL=$work/bad-gitconfig scan_ N 1 "$scan_fail" "$files_fail"
 # O: GIT_DIR points to a full clone, but gitleaks scans the shallow clone.
 GIT_DIR=$work/K/.git scan_ O 1 "$shallow_fail" "$files_ok"
+# P: the shallow clone is below the full clone K, and git cannot read its HEAD. Thus git examines K, but gitleaks scans P.
+cp -R "$work/J" "$work/K/P" && chmod 000 "$work/K/P/.git/HEAD" || exit 1
+if [ -r "$work/K/P/.git/HEAD" ]; then echo "skip case P: this user can read a file with the mode 000"
+else scan_ K/P 1 "$scan_fail" "$files_fail"; fi
 exit $status
