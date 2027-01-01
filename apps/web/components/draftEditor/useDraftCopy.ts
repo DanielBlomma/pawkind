@@ -14,7 +14,7 @@ interface Props {
   show?: (parts: DraftParts) => void;
   /** The revision that the page opened with. None for the browser stores. */
   opened?: number;
-  /** Step 3 of a new campaign: the form already has the edits, so the copy does not come back. */
+  /** Step 3 of a new campaign: the form already has the edits, so the copy does not come back here. openUnsaved reads its edits. */
   isNew?: boolean;
 }
 
@@ -30,6 +30,8 @@ export function useDraftCopy({ id, status, text, setEdits, show = setEdits, open
     if (copy.revision) show(copy.parts);
     else setEdits(copy.parts);
   }, [id, opened, setEdits, show, isNew]);
+  const { locale } = text;
+  const edits = isNew ? text.edits : undefined;
   const { title, story, need } = text.parts;
   const changed = useRef(false);
   useEffect(() => {
@@ -37,6 +39,6 @@ export function useDraftCopy({ id, status, text, setEdits, show = setEdits, open
     // Before the first change, the copy can still be newer than the opened text.
     if (status === null && !changed.current) return;
     changed.current = true;
-    keepCopy(id, status === null ? null : { parts: { title, story, need } });
-  }, [id, status, title, story, need]);
+    keepCopy(id, status === null ? null : { parts: { title, story, need }, edits, locale });
+  }, [id, status, title, story, need, edits, locale]);
 }

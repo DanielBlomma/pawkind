@@ -1,5 +1,6 @@
 import { parseDemo } from "./demoParse";
 import type { DemoData } from "./demoTypes";
+import { resetUnsaved } from "./unsavedDemo";
 
 /**
  * The one demo store of the browser (#3517): the demo campaigns and the demo updates in localStorage, so each tab of the
@@ -38,5 +39,9 @@ export function changeDemo<T>(change: () => T): Promise<T> {
   return locks.request(demoKey, async () => change());
 }
 
-/** Removes all demo data, so the demo shows its start state. It rejects when the storage is not allowed. */
-export const resetDemo = () => changeDemo(() => writeDemo(null));
+/** Removes all demo data, also the unsaved campaign of this tab: the demo shows its start state. It rejects when the storage is not allowed. */
+export const resetDemo = () =>
+  changeDemo(() => {
+    writeDemo(null);
+    resetUnsaved();
+  });

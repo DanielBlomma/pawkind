@@ -1,9 +1,12 @@
-import { isSavedParts, sameParts, trimParts, type DraftParts } from "./draftParts";
+import type { Locale } from "../i18n/routing";
+import { isSavedParts, sameParts, trimParts, type DraftEdits, type DraftParts } from "./draftParts";
 
-/** revision: the revision of the API that has this text, or none while no store confirms the text. */
+/** revision: the revision of the API that has this text, or none while no store confirms the text. locale: of the text. */
 export interface DraftCopy {
   parts: DraftParts;
   revision?: number;
+  edits?: DraftEdits;
+  locale?: Locale;
 }
 
 const keyOf = (id: string) => `pawkind-draft-copy-${id}`;

@@ -1,8 +1,7 @@
 import { useState } from "react";
 
-import { emptyFacts, type FactsInput } from "../../lib/newCampaign";
-import type { PendingDraft } from "../../lib/pendingRecord";
-import { factsOf, photoOf } from "../../lib/pendingForm";
+import type { FactsInput } from "../../lib/newCampaign";
+import { formStart, type BeforeReload } from "../../lib/pendingForm";
 import { ErrorSummary } from "./ErrorSummary";
 import { FactsStep } from "./FactsStep";
 import { PhotoStep } from "./PhotoStep";
@@ -17,15 +16,15 @@ import { useSteps } from "./useSteps";
 
 /**
  * Screen 5: 1 photo, 2 facts, 3 text. The data is state of this page, so Back keeps it.
- * found: a create request before a reload. Step 2 opens with it.
  */
-export function NewCampaignForm({ found }: { found?: PendingDraft }) {
-  const { heading, summary, step, errors, setErrors, showErrors, goTo } = useSteps(found ? 2 : 1);
-  const [facts, setFacts] = useState<FactsInput>(found ? factsOf(found.draft) : emptyFacts);
-  const browser = useBrowserDraft();
+export function NewCampaignForm({ found, unsaved }: BeforeReload) {
+  const first = formStart({ found, unsaved });
+  const { heading, summary, step, errors, setErrors, showErrors, goTo } = useSteps(first.step);
+  const [facts, setFacts] = useState<FactsInput>(first.facts);
+  const { accept, ...browser } = useBrowserDraft(unsaved);
   const draft = useCreateDraft(found);
   const suggestion = useSpeciesSuggestion(setFacts, setErrors);
-  const state = usePhoto(setErrors, draft.locked ? undefined : suggestion.suggest, found && photoOf(found.draft));
+  const state = usePhoto(setErrors, draft.locked ? undefined : suggestion.suggest, first.photo);
 
   const steps = { errors, showErrors, goTo };
   const { photo } = state;
@@ -35,7 +34,7 @@ export function NewCampaignForm({ found }: { found?: PendingDraft }) {
       <SuggestionStatus suggested={suggestion.suggested} />
       <StepHeading ref={heading} step={step} />
       {step === 1 && <PhotoStep photo={state} {...steps} />}
-      {step === 2 && photo && <FactsStep {...{ facts, setFacts, suggestion, photo, draft }} {...steps} />}
+      {step === 2 && photo && <FactsStep {...{ facts, setFacts, suggestion, photo, draft, accept }} {...steps} />}
       {step === 3 && photo && <TextStep photo={photo} facts={facts} {...browser} {...steps} />}
     </div>
   );
