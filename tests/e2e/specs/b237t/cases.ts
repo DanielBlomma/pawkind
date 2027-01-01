@@ -4,11 +4,19 @@
  */
 export type Case = { species: "cat" | "dog"; age: string; label: boolean };
 
+/** A clear age, no age and an unclear age for each species. They are the first cards, for the proof pictures. */
+const first: Case[] = [
+  { species: "dog", age: "1 month", label: false },
+  { species: "dog", age: "", label: true },
+  { species: "dog", age: "old", label: true },
+  { species: "cat", age: "2 years", label: true },
+  { species: "cat", age: "", label: false },
+  { species: "cat", age: "old", label: false },
+];
+
 /** Texts that the code can read. "2 months 2 weeks" has the label only when the code adds the two units. */
 const clear: Case[] = [
-  { species: "dog", age: "1 month", label: false },
   { species: "dog", age: "2 years", label: true },
-  { species: "cat", age: "2 years", label: true },
   { species: "cat", age: "2 months", label: false },
   { species: "cat", age: "2 tahun", label: true },
   { species: "cat", age: "3 bulan", label: true },
@@ -17,12 +25,13 @@ const clear: Case[] = [
   { species: "cat", age: "2 months 2 weeks", label: true },
 ];
 
-/** No age and the unclear texts. The last text has 50 characters, the maximum. */
-const mean = ["", "3", "old", "2-3 years", "-2 years", "1200 years", "🐶🎂", "Maybe 2 years, we found this pet near the markets."];
+/** More unclear texts: each gives the mean age. The last text has 50 characters, the maximum. */
+const unclear = ["3", "2-3 years", "-2 years", "1200 years", "🐶🎂", "Maybe 2 years, we found this pet near the markets."];
 
 export const cases: Case[] = [
+  ...first,
   ...clear,
-  ...mean.flatMap((age): Case[] => [
+  ...unclear.flatMap((age): Case[] => [
     { species: "cat", age, label: false },
     { species: "dog", age, label: true },
   ]),

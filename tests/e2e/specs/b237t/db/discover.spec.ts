@@ -25,6 +25,8 @@ for (const { width, locale } of views) {
       await expectLabel(card, locale, label, title);
     }
     await expectNoScroll(page);
-    await picture(page, `k2${locale === "en" ? "" : "-ms"}-${width}`, page.locator(`li.browse-card[data-campaign="${ages.campaigns[0].id}"]`));
+    // The picture shows the first six cases: a clear age, no age and an unclear age, for a dog and for a cat.
+    const top = page.locator(`li.browse-card[data-campaign="${ages.campaigns[0].id}"]`);
+    await picture(page, `k2${locale === "en" ? "" : "-ms"}-${width}`, top, width === 390 ? 3700 : 1900);
   });
 }

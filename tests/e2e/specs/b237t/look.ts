@@ -17,9 +17,10 @@ export async function expectLabel(part: Locator, locale: Loc, shown: boolean, ab
 export const expectNoScroll = async (page: Page) =>
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
 
-/** A picture of the part of the page in BEVIS_DIR, only when it is set. */
-export async function picture(page: Page, name: string, top: Locator) {
+/** A picture of the page from the top element, in BEVIS_DIR, only when it is set. height: more cards in one picture. */
+export async function picture(page: Page, name: string, top: Locator, height = 900) {
   if (!process.env.BEVIS_DIR) return;
+  await page.setViewportSize({ width: page.viewportSize()!.width, height });
   await top.evaluate((element) => element.scrollIntoView({ block: "start" }));
   await page.waitForLoadState("networkidle");
   await page.screenshot({ path: `${process.env.BEVIS_DIR}/${name}.png` });
