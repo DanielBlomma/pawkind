@@ -65,13 +65,21 @@ OTHER += '<link rel="prefetch" class="browse-link" href="/en/campaigns/x">'
 # A shelter can write the same words in its own texts.
 WORDS = f'<p class="card-summary">{NO_CAMPAIGNS["en"]}</p><span class="map-row-name">{NO_SHELTERS["en"]}</span>'
 WORDS += f'<div class="map-error"></div><p role="status">{NO_SHELTERS["en"]}</p>'
+WORDS += f'<section class="map-error"><section></section></section><p role="status">{NO_SHELTERS["en"]}</p>'
+NESTED = f'<div class="map-error"><div></div><p role="status">{NO_SHELTERS["en"]}</p></div>'
 
 
 class Server(BaseHTTPRequestHandler):
     """Each request goes into the list, with its method and its path."""
 
+    def parse_request(self):
+        parsed = super().parse_request()
+        if parsed:
+            self.server.requests.append(f"{self.command} {self.path}")
+        return parsed
+
     def do_GET(self):
-        self.server.requests.append(f"{self.command} {self.path}")
+        self.server.during()
         answer = self.server.answer
         if answer == "silent":
             self.server.stop.wait()
@@ -90,17 +98,16 @@ class Server(BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(body)
 
-    do_HEAD = do_POST = do_GET
-
     def log_message(self, *_):
         pass
 
 
 @contextmanager
-def serve(answer):
+def serve(answer, during=lambda: None):
+    """A server that gives the answer. It runs the function during before each answer."""
     server = ThreadingHTTPServer(("127.0.0.1", PORT), Server)
     server.daemon_threads = True
-    server.requests, server.answer, server.stop = [], answer, threading.Event()
+    server.requests, server.answer, server.stop, server.during = [], answer, threading.Event(), during
     threading.Thread(target=server.serve_forever, args=(0.02,)).start()
     try:
         yield server, f"http://127.0.0.1:{server.server_port}"
@@ -168,6 +175,7 @@ shown("no shelter and no error", page("en", shelters=0), 3, 0)
 shown("hidden content", page("en", extra=HIDDEN), 3, 2)
 shown("an error after hidden content", page("en", extra=AFTER), 3, 2, ["Browse.loadError"])
 shown("links that are not campaign cards", page("en", extra=OTHER), 3, 2)
+shown("a map error after a different element", page("en", extra=NESTED), 3, 2, ["DiscoverMap.error"])
 shown("the error texts in the words of a shelter", page("en", extra=WORDS), 3, 2)
 shown("an address with a query", page("en"), 3, 2, path="/en?visit=1")
 slow = shown("an answer after 1 second", page("en"), 3, 2, wait=1)
@@ -205,15 +213,33 @@ with serve((200, page("en"), 0, 0)) as (server, root), tempfile.TemporaryDirecto
     code, output, errors = record(url, "--timeout", str(2**31 - 1))
     check("the same address is correct without the mistakes", code == 0 and server.requests == ["GET /en"], output + errors)
 
-# The page is complete, but the disk has no space for it. The record of the visit must stay.
-with serve((200, page("en"), 0, 0)) as (server, root), tempfile.TemporaryDirectory() as folder:
-    code, output, errors = record(f"{root}/en", "--save", f"{folder}/page.html", file_limit=64)
-    got = json.loads(output) if output else {}
-    values = [got.get(key) for key in ("status", "campaigns", "shelters", "load_errors", "failure")]
-    kept = code == 1 and values == [200, 3, 2, [], None] and "File too large" in (got.get("file_error") or "")
-    check("a file that cannot be complete: the record", kept, output + errors)
-    check("a file that cannot be complete: no partial file", not list(Path(folder).iterdir()))
-    check("a file that cannot be complete: one GET", server.requests == ["GET /en"], server.requests)
+
+
+def bad_file(name, missing, file_limit, file_errors, change=None):
+    """The file of --save has a fault. change(file) runs during the visit. The record of the visit must stay."""
+    with tempfile.TemporaryDirectory() as folder:
+        file = Path(folder, "page.html")
+        with serve((200, page("en"), missing, 0), lambda: change and change(file)) as (server, root):
+            code, output, errors = record(f"{root}/en", "--save", str(file), file_limit=file_limit)
+        got = json.loads(output) if output else {"file_error": None}
+        values = [got.get(key) for key in ("status", "campaigns", "shelters", "load_errors")]
+        kept = code == 1 and values == ([200, None, None, None] if missing else [200, 3, 2, []])
+        kept = kept and bool(got["failure"]) == bool(missing) and bool(got["file_error"]) == bool(file_errors)
+        check(f"{name}: the record", kept and all(text in got["file_error"] for text in file_errors), output + errors)
+        check(f"{name}: no file", not file.is_file())
+        check(f"{name}: one GET", server.requests == ["GET /en"], server.requests)
+
+
+def replace(file):
+    """Put a folder in the place of the file. Thus the command cannot remove it."""
+    file.unlink()
+    file.mkdir()
+
+
+bad_file("a file that cannot be complete", 0, 64, ["File too large"])
+bad_file("no page, and the file is not there", 9, None, [], Path.unlink)
+bad_file("no page, and the file cannot be removed", 9, None, ["page.html"], replace)
+bad_file("a partial file that cannot be removed", 0, 64, ["File too large", "page.html"], replace)
 
 server = ThreadingHTTPServer(("127.0.0.1", PORT), Server)
 server.server_close()

@@ -39,6 +39,25 @@ NOT_SHOWN = {"head", "script", "style", "template", "noscript"}
 VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
 
 
+class Region:
+    """One element of the page and all of its content. tag is None outside the element."""
+
+    def __init__(self):
+        # depth: how many elements with the same name are open, from the element itself.
+        self.tag, self.depth = None, 0
+
+    def start(self, tag, opens=False):
+        if self.tag:
+            self.depth += tag == self.tag
+        elif opens:
+            self.tag, self.depth = tag, 1
+
+    def end(self, tag):
+        self.depth -= tag == self.tag
+        if not self.depth:
+            self.tag = None
+
+
 class Page(HTMLParser):
     """The parts of the page that a visitor sees. The scripts have the error texts also when the page shows no error."""
 
@@ -47,55 +66,47 @@ class Page(HTMLParser):
         self.campaigns = self.shelters = 0
         # The text of each place that can show a load error (BrowsePage, StoryAmount and MapError in apps/web/components).
         self.messages = []
-        self.place, self.in_map_error = None, False
-        # The element that is not shown now, and how many elements with its name are open in it.
-        self.hidden, self.depth = None, 0
+        self.place = None
+        self.hidden, self.map_error = Region(), Region()
         self.feed(html)
         self.close()
 
     def handle_starttag(self, tag, attrs):
-        if self.hidden:
-            self.depth += tag == self.hidden
+        if self.hidden.tag:
+            self.hidden.start(tag)
             return
         attrs = dict(attrs)
         if tag in NOT_SHOWN or "hidden" in attrs:
-            if tag not in VOID:
-                self.hidden, self.depth = tag, 1
+            self.hidden.start(tag, tag not in VOID)
             return
         classes = (attrs.get("class") or "").split()
         # A campaign card, as in infra/smoke-check.sh. The link of Milo's story is there also when the API fails.
         card = tag == "a" and "browse-link" in classes
         self.campaigns += card and bool(CAMPAIGN.fullmatch(attrs.get("href") or ""))
         self.shelters += "map-row" in classes
-        if "map-error" in classes:
-            self.in_map_error = True
+        self.map_error.start(tag, "map-error" in classes)
         if tag == "p":
             self.open_message(classes, attrs.get("role"))
 
     def open_message(self, classes, role):
         if "browse-count" in classes or "story-error" in classes:
             self.place = "Browse.loadError"
-        elif self.in_map_error and role == "status":
+        elif self.map_error.tag and role == "status":
             self.place = "DiscoverMap.error"
         else:
             return
         self.messages.append((self.place, ""))
 
     def handle_endtag(self, tag):
-        if tag == self.hidden:
-            self.depth -= 1
-            if not self.depth:
-                self.hidden = None
-        elif self.hidden:
+        if self.hidden.tag:
+            self.hidden.end(tag)
             return
-        elif tag == "p":
+        self.map_error.end(tag)
+        if tag == "p":
             self.place = None
-        elif tag == "div":
-            # The map error has no other div in it.
-            self.in_map_error = False
 
     def handle_data(self, data):
-        if self.place and not self.hidden:
+        if self.place and not self.hidden.tag:
             place, text = self.messages[-1]
             self.messages[-1] = (place, text + data)
 
@@ -150,16 +161,19 @@ def time_limit(text):
 
 
 def keep(file, path, body):
-    """Write the page to the new file. It gives the cause of an error, or None. It leaves no empty or partial file."""
+    """Write the page to the new file, and remove an empty or partial file. It gives the causes of the errors, or None."""
+    errors = []
     try:
         with file:
             file.write(body or b"")
     except OSError as error:
-        path.unlink()
-        return f"{type(error).__name__}: {error}"
-    if body is None:
-        path.unlink()
-    return None
+        errors.append(f"{type(error).__name__}: {error}")
+    if errors or body is None:
+        try:
+            path.unlink(missing_ok=True)
+        except OSError as error:
+            errors.append(f"{type(error).__name__}: {error}")
+    return "; ".join(errors) or None
 
 
 def main():
