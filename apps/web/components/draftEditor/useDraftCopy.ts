@@ -30,6 +30,7 @@ export function useDraftCopy({ id, status, text, setEdits, show = setEdits, open
     if (copy.revision) show(copy.parts);
     else setEdits(copy.parts);
   }, [id, opened, setEdits, show, isNew]);
+  const { count } = text;
   const { title, story, need } = text.parts;
   const changed = useRef(false);
   useEffect(() => {
@@ -37,6 +38,6 @@ export function useDraftCopy({ id, status, text, setEdits, show = setEdits, open
     // Before the first change, the copy can still be newer than the opened text.
     if (status === null && !changed.current) return;
     changed.current = true;
-    keepCopy(id, status === null ? null : { parts: { title, story, need } });
-  }, [id, status, title, story, need]);
+    keepCopy(id, status === null ? null : { parts: { title, story, need }, count });
+  }, [id, status, title, story, need, count]);
 }

@@ -1,18 +1,15 @@
 import type { Locale } from "../../i18n/routing";
 import { keepCopy } from "../draftCopy";
-import type { DraftParts } from "../draftParts";
+import type { DraftEdits, DraftParts } from "../draftParts";
 import { isNewCampaign } from "../newCampaignStore";
 import type { EditorCampaign } from "../ownCampaignMap";
 import type { NewDraft } from "../pendingRecord";
 
-/** parts: the text of step 3. edits: the parts that the shelter changed. */
-interface UnsavedText {
-  parts: DraftParts;
-  edits: Partial<DraftParts>;
-}
-/** A new demo campaign that the demo store did not keep (B-196). locale: the language of the text. */
-interface Unsaved extends UnsavedText {
+/** A new demo campaign that the demo store did not keep (B-196). parts: the text of step 3, in locale. */
+interface Unsaved {
   campaign: NewDraft & { id: string; factsLocale: Locale };
+  parts: DraftParts;
+  edits: DraftEdits;
   locale: Locale;
 }
 
@@ -28,15 +25,17 @@ export function readUnsaved(): Unsaved | null {
   }
 }
 
-/** One write, in the tab only. False when the browser blocks the storage or it is full. */
-export function keepUnsaved(campaign: EditorCampaign, { parts, edits }: UnsavedText, page: Locale): boolean {
-  const { locale = page, factsLocale = page } = campaign;
+/** One write, in the tab only. The text copy of the campaign that it replaces goes too. False: the storage is blocked or full. */
+export function keepUnsaved(campaign: EditorCampaign, { parts, edits }: Pick<Unsaved, "parts" | "edits">, page: Locale): boolean {
+  const { id, locale = page, factsLocale = page } = campaign;
+  const before = readUnsaved()?.campaign.id;
   try {
     sessionStorage.setItem(unsavedKey, JSON.stringify({ campaign: { ...campaign, factsLocale }, parts, edits, locale }));
-    return true;
   } catch {
     return false;
   }
+  if (before && before !== id) keepCopy(before, null);
+  return true;
 }
 
 /** Removes the unsaved campaign with this id: the demo store has it. */

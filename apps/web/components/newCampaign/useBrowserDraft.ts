@@ -12,7 +12,8 @@ export function useBrowserDraft(unsaved?: UnsavedDemo) {
   const [id] = useState(() => unsaved?.id ?? crypto.randomUUID());
   const [queue] = useState(textQueue);
   const [edits, setEdits] = useState<Edits>(unsaved?.edits ?? {});
-  return { id, locale: unsaved?.locale, factsLocale: unsaved?.factsLocale, queue, edits, setEdits };
+  const { locale, factsLocale, translate } = unsaved ?? {};
+  return { id, locale, factsLocale, translate, queue, edits, setEdits };
 }
 
 export type BrowserDraft = ReturnType<typeof useBrowserDraft>;

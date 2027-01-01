@@ -25,7 +25,7 @@ test("a key just before the reload stays, and a corrected fact changes only the 
   expect(field(d.parts.story).value).toBe("Bobby runs.");
 });
 
-test("in the other page language, the edited text keeps its parts and its language", async () => {
+test("in the other page language, the text keeps its language, and a corrected fact changes only the template text", async () => {
   const makeSpace = fillStorage();
   await failFirstSave("en");
   const title = field(d.parts.title).value;
@@ -33,4 +33,9 @@ test("in the other page language, the edited text keeps its parts and its langua
   openAddress("ms", location.pathname.replace("/en/", "/ms/"));
   await screen.findByText(savedText("ms").saved);
   expect(demoCampaigns()).toMatchObject([{ locale: "en", factsLocale: "en", parts: { title, story } }]);
+  fireEvent.click(button(messages.ms.NewCampaign.back));
+  type(messages.ms.NewCampaign.careNeedLabel, "A new cast");
+  fireEvent.click(button(messages.ms.NewCampaign.continue));
+  expect(field(messages.ms.DraftEditor.parts.title).value).toBe(title.replace("Surgery on a broken leg", "A new cast"));
+  expect(field(messages.ms.DraftEditor.parts.story).value).toBe(story);
 });

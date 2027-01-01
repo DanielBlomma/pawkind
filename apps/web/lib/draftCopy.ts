@@ -1,9 +1,10 @@
 import { isSavedParts, sameParts, trimParts, type DraftParts } from "./draftParts";
 
-/** revision: the revision of the API that has this text, or none while no store confirms the text. */
+/** revision: the revision of the API that has this text, or none while no store confirms the text. count: of DraftEdits. */
 export interface DraftCopy {
   parts: DraftParts;
   revision?: number;
+  count?: number;
 }
 
 const keyOf = (id: string) => `pawkind-draft-copy-${id}`;

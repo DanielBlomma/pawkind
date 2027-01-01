@@ -2,6 +2,8 @@
 export const draftPartNames = ["title", "story", "need"] as const;
 export type DraftPartName = (typeof draftPartNames)[number];
 export type DraftParts = Record<DraftPartName, string>;
+/** The parts that the shelter changed, and the number of its changes: a higher count is a later text. */
+export type DraftEdits = Partial<DraftParts> & { count?: number };
 
 /** The maximum length of each part. Decision #2366 gives 1,000 characters for the story. */
 export const draftTextMax = 1000;
