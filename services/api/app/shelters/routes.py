@@ -56,10 +56,12 @@ def campaign_donations(
     },
 )
 def publish(shelter: ShelterScope, session: SessionDep) -> None:
-    """Let a member of the shelter publish a campaign. 204 when the moderator approved the shelter.
+    """Examine the review status of the shelter, for a member of it. 204 when it is approved.
 
-    A shelter that waits for review gets 403 (B-62), and a rejected shelter too (B-26). The campaign
-    itself stays in the browser tab (#2302, #2366), so the API keeps no campaign here.
+    A shelter that waits for review gets 403 (B-62), and a rejected shelter too (B-26). This
+    endpoint changes no data and publishes no campaign, and the web app does not use it (SR-08).
+    The own dashboard uses POST /shelters/{shelter_id}/campaigns/{campaign_id}/publish: the API
+    keeps that campaign and sends it to the review of the moderator.
     """
     status = queries.review_status(session, shelter)
     if status == "rejected":
