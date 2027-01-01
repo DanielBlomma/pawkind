@@ -70,3 +70,20 @@ def test_a_bad_hash_stores_nothing(client: TestClient, engine: Engine, media: Pa
     campaign = create(staff)["id"]
     assert upload(staff, campaign, first="true", photo_sha256="no-hash").status_code == 422
     assert (hash_of(engine, campaign), files_in(media)) == (None, 0)
+
+
+def test_a_first_photo_at_the_maximum_gives_the_first_stored_photo_and_stores_nothing(
+    client: TestClient, engine: Engine, media: Path
+) -> None:
+    staff = member(client, engine)
+    campaign = create(staff)["id"]
+    first = upload(staff, campaign, "JPEG", first="true", photo_sha256=A)
+    assert [upload(staff, campaign).status_code for _ in range(9)] == [201] * 9
+    photos = staff.get(path(campaign, end="/photos")).json()
+    assert (len(photos), photos[0]) == (10, first.json())
+    assert upload(staff, campaign).status_code == 409  # The campaign is at the maximum.
+
+    again = upload(staff, campaign, first="true", photo_sha256=B)
+    assert (again.status_code, again.json()) == (201, first.json())
+    assert staff.get(path(campaign, end="/photos")).json() == photos
+    assert (hash_of(engine, campaign), files_in(media)) == (A, 10)
