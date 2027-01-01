@@ -53,6 +53,11 @@ def test_each_combination_reads_its_files(
     assert adoption.paths() == (folder / MANIFEST, None)
     assert adoption.load(*adoption.paths()) == OWN
 
+    # From here, a file next to a manifest has a wrong SHA-256. Only the file at the path loads.
+    for name in ("default", "own"):
+        with (folder / name / "adoption-test.weights.json").open("a", encoding="utf-8") as file:
+            file.write("\n")
+
     set_paths(monkeypatch, folder, unset, "other/default.json")
     assert adoption.paths() == (default_manifest, folder / "other/default.json")
     assert adoption.load(*adoption.paths()) == DEFAULT
