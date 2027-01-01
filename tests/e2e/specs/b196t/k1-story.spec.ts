@@ -7,7 +7,7 @@ import { test } from "../consoleErrors";
 import { failFirstSave } from "./flow";
 import { expectStep3, shown } from "./screen";
 import { expectFactsInStep2 } from "./step2";
-import { facts, typed } from "./words";
+import { typed } from "./words";
 
 /** K1: the storage of the browser is full, so the first save fails. A reload shows step 3 with the photo, the facts and the text. */
 for (const width of widths) {
@@ -17,7 +17,6 @@ for (const width of widths) {
       const { field } = await failFirstSave(page, locale);
       const before = await shown(page, locale);
       expect(before.text).toEqual(Object.values(typed[locale]));
-      for (const fact of [facts.name, facts.age, facts.care]) expect(before.facts.join()).toContain(fact);
 
       await page.reload();
       await expectStep3(page, locale, typed[locale].story);

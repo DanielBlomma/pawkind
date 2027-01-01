@@ -3,7 +3,14 @@ import { expect, type Page } from "@playwright/test";
 import { expectSeen } from "../axeStates/seen";
 import { stepText, type Loc } from "../b12t";
 import { editor } from "../b180/editor";
-import { parts } from "./words";
+import { parts, shownFacts } from "./words";
+
+/** The user sees each fact of the campaign next to the three texts. */
+export async function expectFacts(page: Page, facts: string[]) {
+  const values = page.getByRole("main").locator(".draft-sources dd");
+  await expect(values).toHaveText(facts);
+  for (const value of await values.all()) await expectSeen(value);
+}
 
 /** What step 3 or the draft page shows of the campaign: the photo, the facts and the text. */
 export async function shown(page: Page, locale: Loc) {
@@ -14,6 +21,7 @@ export async function shown(page: Page, locale: Loc) {
   await expectSeen(image);
   const text: string[] = [];
   for (const part of parts) text.push(await field(part).inputValue());
+  await expectFacts(page, shownFacts[locale]);
   const facts = await main.locator(".draft-sources dl > div").allInnerTexts();
   return { photo: await image.getAttribute("src"), alt: await image.getAttribute("alt"), facts, text };
 }

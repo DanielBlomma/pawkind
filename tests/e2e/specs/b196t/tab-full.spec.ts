@@ -26,6 +26,7 @@ for (const locale of locales) {
 
     await freeStorage(page, "localStorage");
     await field("story").fill(`${story} 2`);
+    await expect(page).toHaveURL(/\/shelters\/drafts\//);
     await expectOneDraft(page, locale, `${story} 2`);
   });
 

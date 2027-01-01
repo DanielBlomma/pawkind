@@ -1,7 +1,11 @@
 import { createServer, request, type IncomingMessage, type ServerResponse } from "node:http";
 
 import { baseURL } from "../../webServers";
+import { locales, type Loc } from "../b12t";
 import { read, type Sent } from "./sent";
+
+/** A port of its own for each language, so that the two tests can run at the same time. */
+export const portOf = (locale: Loc) => Number(process.env.E2E_PORT_BASE ?? 11000) + 30 + locales.indexOf(locale);
 
 /** Sends the request to the web app, and its answer to the browser. */
 function forward(incoming: IncomingMessage, bytes: Buffer, answer: ServerResponse) {

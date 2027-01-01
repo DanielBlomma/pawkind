@@ -3,7 +3,7 @@ import { expect, type Page } from "@playwright/test";
 import { demoKey } from "../demoStore";
 
 type Kind = "localStorage" | "sessionStorage";
-const filler = "e2e-filler-";
+export const filler = "e2e-filler-";
 
 /** Runs in the page: real keys fill the storage, until it has no space for one more small key. Gives the name of the last error. */
 function addKeys({ kind, name }: { kind: Kind; name: string }) {

@@ -4,9 +4,9 @@ import { locales } from "../b12t";
 import { test } from "../consoleErrors";
 import { readDemo, setDemo } from "../demoStore";
 import { expectNotSaved, failFirstSave } from "./flow";
-import { expectStep3 } from "./screen";
+import { expectFacts, expectStep3 } from "./screen";
 import { addressId } from "./tab";
-import { facts, typed } from "./words";
+import { facts, shownFacts, typed } from "./words";
 
 for (const locale of locales) {
   const { title, story } = typed[locale];
@@ -20,7 +20,7 @@ for (const locale of locales) {
     await expectStep3(page, locale, story);
     await page.reload();
     await expectStep3(page, locale, story);
-    await expect(main.locator(".draft-sources dd", { hasText: "Vaksin kedua" }).first()).toBeVisible();
+    await expectFacts(page, shownFacts[locale].map((fact) => (fact === facts.care ? "Vaksin kedua" : fact)));
     await expect(main).not.toContainText(facts.care);
     await expect(preview.getByRole("heading", { level: 2 })).toHaveText(title);
   });

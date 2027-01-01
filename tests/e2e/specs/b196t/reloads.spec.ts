@@ -7,7 +7,7 @@ import { cards, openDashboard } from "./dashboard";
 import { expectNotSaved, failFirstSave } from "./flow";
 import { expectStep3 } from "./screen";
 import { freeStorage } from "./storage";
-import { expectOneDraft } from "./tab";
+import { addressId, expectOneDraft } from "./tab";
 import { typed } from "./words";
 
 for (const locale of locales) {
@@ -29,9 +29,10 @@ for (const locale of locales) {
     const { field } = await failFirstSave(page, locale);
     await page.reload();
     await expectNotSaved(page, locale);
+    const id = addressId(page);
     await freeStorage(page, "localStorage");
     await field("story").fill(`${story} 2`);
-    await expectOneDraft(page, locale, `${story} 2`);
+    await expectOneDraft(page, locale, `${story} 2`, id);
     await page.reload();
     await expect(field("story")).toHaveValue(`${story} 2`);
     await openDashboard(page, locale);
@@ -40,9 +41,10 @@ for (const locale of locales) {
 
   test(`${locale}: free storage and a reload with no change make one Draft`, async ({ page }) => {
     await failFirstSave(page, locale);
+    const id = addressId(page);
     await freeStorage(page, "localStorage");
     await page.reload();
     await expectStep3(page, locale, story);
-    await expectOneDraft(page, locale, story);
+    await expectOneDraft(page, locale, story, id);
   });
 }
