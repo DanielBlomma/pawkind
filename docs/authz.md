@@ -170,9 +170,16 @@ have `Cache-Control: private, no-store`.
 - An email that has an account (a member or the moderator) gives 409
   `An account with this email exists`, and the API makes no shelter and no member. This answer
   shows that the email has an account; B-62 asks for this clear error.
-- `POST /shelters/{shelter_id}/publish` is the publish of a campaign of the own dashboard. The
-  campaign stays in the browser tab (#2302, #2366), so the API keeps no campaign. The API gives
-  204 when the shelter is approved, and 403 `Waiting for review` when it is not.
+- `POST /shelters/{shelter_id}/publish` only examines the review status of the shelter, for a
+  member of that shelter. The API gives 204 when the shelter is approved, 403
+  `Waiting for review` when it waits for review, and 403 `Shelter rejected` when the moderator
+  rejected it. The endpoint changes no data and publishes no campaign. The web app does not use
+  it (SR-08 in [security-review.md](security-review.md)).
+- The own dashboard of an approved shelter uses
+  `POST /shelters/{shelter_id}/campaigns/{campaign_id}/publish`. The API keeps the campaign and
+  gives it the status `in_review`. The approval of the moderator makes it public. See
+  "Campaigns of a shelter (B-22)". A shelter that waits for review keeps its new campaigns in
+  the browser tab.
 - The seed shelters are approved. The moderator approves or rejects a new shelter in the review
   queue (see below). The moderator can also approve a shelter with a command, with the email of
   the moderator account. The command makes the same decision and audit event as the queue. In
