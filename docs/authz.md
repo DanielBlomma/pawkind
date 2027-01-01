@@ -356,12 +356,23 @@ API (#2715). The demo shelter without login keeps its campaigns in the demo stor
 
 ## The Share kit of a campaign (B-139)
 
-- `GET /shelters/{shelter_id}/campaigns/{campaign_id}/share-kit` gives `{"state", "texts"}` for a
-  published campaign. Each other status gives 409 `Only a published campaign has a Share kit`.
-  The first call adds the one job of the campaign (`share_kit:{campaign id}`); later calls add no
-  job. The state is `in_progress`, `ready` (`texts` has the 6 post texts: `network`, `locale`,
-  `text`, `link`) or `failed` (the job failed, or its deadline passed). Like the draft, the call
-  waits max 3 s while the job is in progress.
+- `GET /shelters/{shelter_id}/campaigns/{campaign_id}/share-kit` gives
+  `{"state", "texts", "facts_locale"}` for a published campaign. Each other status gives 409
+  `Only a published campaign has a Share kit`. The first call adds the one job of the campaign
+  (`share_kit:{campaign id}`); later calls add no job. The state is `in_progress`, `ready` or
+  `failed` (the job failed, or its deadline passed). Like the draft, the call waits max 3 s while
+  the job is in progress.
+- When the state is `ready`, `texts` has the 6 post texts (`network`, `locale`, `text`, `parts`,
+  `link`), and `facts_locale` (`en` or `ms`) is the language of the approved facts. In each other
+  state, `texts` and `facts_locale` are null.
+- `parts` has the parts of one text in sequence. Each part has a `kind` and a `text`, and the
+  parts together give the full `text` of the post. There are three kinds:
+  - `text`: the text of the template in the `locale` of the post, with the other facts in it (for
+    example the animal name and the target).
+  - `care_need`: the care need as the shelter wrote it. It keeps the language of the shelter
+    (`facts_locale`), also in a text of the other language. The `short` template of TikTok does not
+    use the care need, so its text has no `care_need` part.
+  - `link`: the campaign link of the post, the same as the field `link`.
 - The demo shelter is open to everyone only for its seed campaigns (no revision). A member of
   `paws-haven-kl` gets each published campaign of it. For a campaign that a member made, a call
   without login gets 401, and an account outside the shelter gets 403.
