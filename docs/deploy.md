@@ -714,12 +714,19 @@ gh run list --repo DanielBlomma/pawkind --workflow deploy.yml --event schedule
 GitHub sends the notifications of a scheduled workflow to one person only: the person who last changed the `cron` line.
 When a person disables and then enables the workflow, GitHub sends them to that person
 ([GitHub: notifications](https://docs.github.com/en/actions/concepts/workflows-and-actions/notifications-for-workflow-runs)).
-To get them, run these commands with your own GitHub login when no CI run and no deploy runs:
+To get an e-mail or a web notification about a failed run, do these two steps:
 
-```sh
-gh workflow disable deploy.yml --repo DanielBlomma/pawkind
-gh workflow enable deploy.yml --repo DanielBlomma/pawkind
-```
+1. Watch the repo on GitHub. Open <https://github.com/settings/notifications>, and find **Actions** in the part
+   **System**. In its menu, select **Email** or **On GitHub**. You can also select **Only notify for failed
+   workflows**. Then select **Save**
+   ([GitHub: the settings](https://docs.github.com/en/subscriptions-and-notifications/how-tos/managing-github-actions-notifications)).
+2. Make yourself the person that gets the notifications. Run these two commands with your own GitHub login, when no CI
+   run and no deploy runs. They change only the person, not the settings of step 1:
+
+   ```sh
+   gh workflow disable deploy.yml --repo DanielBlomma/pawkind
+   gh workflow enable deploy.yml --repo DanielBlomma/pawkind
+   ```
 
 ### Start the daily run again
 
