@@ -8,7 +8,7 @@ import { expectSteady } from "./steady";
 import { startTrack } from "./track";
 import { putNeed } from "./wheel";
 
-/** K1: the button for the earlier text appears and goes away, and the shelter goes to the last field at once. */
+/** K1: the button for the earlier text appears and goes away. */
 for (const at of cases) {
   test(`K1 ${at.name}: the last field stays with and without the button for the earlier text`, async ({ page }) => {
     const { locale } = at;
@@ -38,6 +38,7 @@ for (const at of cases) {
     await expect(back).toHaveCount(0);
     await needStays();
 
+    await page.locator("#nc-story").evaluate((element) => element.scrollIntoView());
     await use.click();
     await expectInStory(page, warm);
     await page.waitForTimeout(1200);

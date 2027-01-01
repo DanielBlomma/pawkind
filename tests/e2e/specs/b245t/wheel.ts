@@ -6,12 +6,12 @@ import { readTrack, startTrack } from "./track";
 export const putNeed = (page: Page, top: number) =>
   page.evaluate((to) => window.scrollBy(0, document.querySelector("#nc-need")!.getBoundingClientRect().top - to), top);
 
-/** Turns the wheel 12 times in 1.4 seconds, and gives the frames from before the first turn to after the last. */
+/** Turns the wheel 18 times in 2 seconds, and gives the frames from before the first turn to after the last. */
 export async function turn(page: Page, dy: number) {
   await page.mouse.move(150, 300);
   await startTrack(page);
   await page.waitForTimeout(50);
-  for (let count = 0; count < 12; count++) {
+  for (let count = 0; count < 18; count++) {
     await page.mouse.wheel(0, dy);
     await page.waitForTimeout(110);
   }

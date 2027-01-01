@@ -37,10 +37,10 @@ export async function retype(page: Page, part: "title" | "story" | "need", text:
   await expect(page.locator(`#nc-${part}`)).toHaveValue(text);
 }
 
-/** After a push: the text is in the story, and the story has the focus and is in the window. */
+/** After a push: the text is in the story, and the story has the focus and is fully in the window. */
 export async function expectInStory(page: Page, text: string) {
   const story = page.locator("#nc-story");
   await expect(story).toHaveValue(text);
   await expect(story).toBeFocused();
-  await expect(story).toBeInViewport({ ratio: 0.8 });
+  await expect(story).toBeInViewport({ ratio: 1 });
 }
