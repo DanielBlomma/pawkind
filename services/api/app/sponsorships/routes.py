@@ -21,7 +21,9 @@ router = APIRouter(prefix="/sponsorships", tags=["sponsorships"])
 def sponsor(
     body: SponsorshipIn, key: IdempotencyKey, session: SessionDep, request: Request
 ) -> Sponsorship:
-    """Record one simulated sponsorship. No money moves, and the raised amounts do not change.
+    """Record the total amount and the campaign IDs of one simulated sponsorship.
+
+    The API does not split the amount. No money moves, and the raised amounts do not change.
 
     A second request with the same Idempotency-Key adds no record and gives the same answer.
     The rate limit "sponsorship" (B-33) counts each request of one client.

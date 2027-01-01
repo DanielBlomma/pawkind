@@ -1,7 +1,7 @@
 import type { SponsorshipChoice } from "./sponsorshipChoice";
 
 /**
- * Splits an amount in equal parts. The parts are in whole sen (cents). When the amount does not split exactly,
+ * Splits an amount as evenly as possible, in whole sen (cents). When the amount does not split exactly,
  * the first parts get 1 sen more, so the sum of the parts is always equal to the amount.
  * For example, RM 100 in 3 parts gives RM 33.34, RM 33.33 and RM 33.33.
  */

@@ -57,6 +57,22 @@ def test_the_schema_makes_simulated_a_required_true() -> None:
     assert {"201", "404", "409", "422"} <= set(POST["responses"])
 
 
+def test_the_operation_says_that_the_api_records_the_total_and_the_campaign_ids() -> None:
+    assert " ".join(POST["description"].split()).startswith(
+        "Record the total amount and the campaign IDs of one simulated sponsorship. "
+        "The API does not split the amount. "
+        "No money moves, and the raised amounts do not change."
+    )
+
+
+def test_the_request_schema_agrees_with_the_operation() -> None:
+    ref = POST["requestBody"]["content"]["application/json"]["schema"]["$ref"]
+
+    assert SPEC["components"]["schemas"][ref.rsplit("/", 1)[1]]["description"] == (
+        "The total amount and the campaign IDs to record. No company name, no card data."
+    )
+
+
 def test_the_table_keeps_only_the_amount_the_campaigns_and_the_key(engine: Engine) -> None:
     columns = {column["name"] for column in inspect(engine).get_columns("sponsor_preferences")}
 

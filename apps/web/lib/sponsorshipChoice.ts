@@ -1,6 +1,6 @@
 /**
  * The choice of a simulated company sponsorship (B-15): one campaign or more and one amount.
- * The amount splits in equal parts over the selected campaigns (Daniel, memory #2329).
+ * The web app splits the amount as evenly as possible, in whole sen, over the selected campaigns (Daniel, memory #2329).
  */
 import { campaignViews, type CampaignView } from "./campaigns";
 

@@ -222,7 +222,7 @@
     "noticeTitle": "Simulated sponsorship – no real money moves",
     "noticeText": "You do not need an account or a company name. This demo never asks for card details.",
     "campaignsLegend": "Select one campaign or more",
-    "campaignsHint": "The amount splits in equal parts over the campaigns that you select.",
+    "campaignsHint": "This web app splits the amount as evenly as possible, in whole sen, over the campaigns that you select.",
     "why": "Why it shows: {cause}, and it still needs {amount}",
     "recommendedTitle": "Recommended for you",
     "recommendedIntro": "Up to 3 campaigns, ranked by fixed rules. The full list of campaigns is below.",
