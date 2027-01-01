@@ -21,6 +21,7 @@ from tests.api.shelter_campaigns import (
     member,
     publish,
 )
+from tests.api.test_adoption_age_api import statements
 from tests.api.test_adoption_model import TEST_MODEL
 
 # The mean log age of the test model is 1, thus the mean age is e - 1 months.
@@ -121,3 +122,26 @@ def test_each_place_reads_the_age_of_the_first_revision(client: TestClient, engi
     page, every = client.get(f"/campaigns/{campaign}"), client.get("/campaigns")
     assert labels_of(page, [page.json()]) == {campaign: True}
     assert labels_of(every, every.json())[campaign] is True
+
+
+@pytest.mark.usefixtures("given")
+def test_the_queue_reads_the_ages_in_the_same_statements(
+    client: TestClient, engine: Engine
+) -> None:
+    """Three more campaigns with an age in the queue: no more statements read the revisions."""
+    staff, moderator = member(client, engine), moderator_of(client, engine)
+    first = in_review(staff, engine, "2 years")
+
+    def queue_reads() -> tuple[dict[str, bool], int]:
+        with statements(engine) as seen:
+            queue = moderator.get("/moderation/queue")
+        reads = sum("campaign_revisions" in statement for statement in seen)
+        return labels_of(queue, queue.json()["campaigns"]), reads
+
+    before, few = queue_reads()
+    assert before[first] is True
+    added = {in_review(staff, engine, "2 years"): True for _ in range(3)}
+    after, more = queue_reads()
+
+    assert after == before | added
+    assert more == few > 0
