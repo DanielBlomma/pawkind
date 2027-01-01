@@ -1,10 +1,9 @@
 import "./mocks";
 
 import { act, fireEvent, screen } from "@testing-library/react";
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
 
 import { demoKey } from "../../lib/demo/demoStore";
-import { readUnsaved } from "../../lib/demo/unsavedDemo";
 import { button, messages, type } from "../new-campaign/helpers";
 import { later } from "../shelter-page/later";
 import { fillStorage } from "./fullStore";
@@ -23,11 +22,12 @@ test("a slow failed save from before Back does not replace the corrected facts o
   fireEvent.click(button(t.back));
   await act(async () => {});
   type(t.careNeedLabel, "A new cast");
+  const writes = vi.mocked(Storage.prototype.setItem).mock.calls;
+  const before = writes.length;
   fireEvent.click(button(t.continue));
-  const careNeeds: (string | undefined)[] = [];
-  const watch = setInterval(() => careNeeds.push(readUnsaved()?.campaign.careNeed), 0);
   await act(async () => lock.answer());
   await screen.findByText(savedText("en").failed);
-  clearInterval(watch);
-  expect(new Set(careNeeds)).toEqual(new Set(["A new cast"]));
+  const kept = writes.slice(before).filter(([key]) => key === "pawkind-demo-unsaved");
+  // Continue, the slow save from before Back, and the save after Continue.
+  expect(kept.map(([, text]) => JSON.parse(text).campaign.careNeed)).toEqual(Array(3).fill("A new cast"));
 });

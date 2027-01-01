@@ -6,7 +6,7 @@ import { expect, test } from "vitest";
 import { readUnsaved } from "../../lib/demo/unsavedDemo";
 import { demoCampaigns } from "../helpers/demoStore";
 import { fillToReview } from "../new-campaign/flow";
-import { field, messages, type } from "../new-campaign/helpers";
+import { messages, type } from "../new-campaign/helpers";
 import { fillStorage } from "./fullStore";
 import { resetUnsavedTests } from "./mocks";
 import { openAddress, openNew, savedText } from "./page";
@@ -23,7 +23,8 @@ test("a first edit in the other page language, just before a reload, keeps the l
   type(messages.ms.DraftEditor.parts.story, "Bobby suka berjalan.");
   expect(readUnsaved()?.locale).toBe("en");
   openAddress("ms");
-  expect(field(messages.ms.DraftEditor.parts.story).value).toBe("Bobby suka berjalan.");
+  const opened = (await screen.findByLabelText(messages.ms.DraftEditor.parts.story)) as HTMLTextAreaElement;
+  expect(opened.value).toBe("Bobby suka berjalan.");
   for (const text of screen.getAllByText("Bobby suka berjalan.")) expect(text.closest("[lang]")?.getAttribute("lang")).not.toBe("en");
   await screen.findByText(savedText("ms").failed);
   makeSpace();
