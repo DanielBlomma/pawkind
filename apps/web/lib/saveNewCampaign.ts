@@ -1,10 +1,11 @@
+import type { Locale } from "../i18n/routing";
 import { parseNewCampaigns, type NewCampaign } from "./newCampaignStore";
 
 /**
  * A campaign to keep. isNew: step 3 of the form has it. Then the first save adds it, and a later save also keeps the
- * facts that the shelter corrected. A campaign without an id is new too.
+ * facts that the shelter corrected. A campaign without an id is new too. factsLocale: the language of the facts.
  */
-export type KeptCampaign = Omit<NewCampaign, "id"> & { id?: string; isNew?: boolean };
+export type KeptCampaign = Omit<NewCampaign, "id"> & { id?: string; isNew?: boolean; factsLocale?: Locale };
 
 /**
  * Keeps a campaign in the list of the tab (key): a new one first, a saved one in its place. It throws when the storage is

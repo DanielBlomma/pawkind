@@ -412,8 +412,10 @@ Then do these steps on the test device:
    campaigns and the demo updates of the browser (the localStorage key
    `pawkind-demo`). They do not go away when the tab closes.
 2. Close each browser tab of the prototype. This removes the simulated
-   receipts, the sponsorships and the anonymous session id (the sessionStorage
-   keys `pawkind-receipts`, `pawkind-sponsorships` and `pawkind-visit`). The
+   receipts, the sponsorships, the texts of drafts, a demo campaign that the
+   browser could not save, and the anonymous session id (the sessionStorage
+   keys `pawkind-receipts`, `pawkind-sponsorships`,
+   `pawkind-draft-copy-{id}`, `pawkind-demo-unsaved` and `pawkind-visit`). The
    API deletes the anonymous events of the session after 30 days
    ([event-log.md](../event-log.md)).
 3. Ask the test person if you can remove the preferences and the follows of the
