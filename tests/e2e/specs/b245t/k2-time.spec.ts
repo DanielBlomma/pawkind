@@ -15,7 +15,7 @@ for (const at of cases) {
     const [warm, standard] = stories(locale);
     await expect(texts).toHaveText([warm]);
     await field("story").evaluate((element) => element.scrollIntoView({ block: "start" }));
-    await startTrack(page);
+    await startTrack(field("story"));
     await retype(page, "story", own[locale].story);
     await expect(texts).toHaveText([warm, standard], { timeout: 10_000 });
     await expectSeen(texts.last());
@@ -29,6 +29,6 @@ for (const at of cases) {
     process.stdout.write(`${info.title}: ${Math.round(time)} ms\n`);
     expect(time).toBeGreaterThan(0);
     expect(time).toBeLessThan(5000);
-    await page.screenshot({ path: info.outputPath("after.png") });
+    await page.screenshot({ path: info.outputPath(`k2-${at.size.width}-${locale}.png`) });
   });
 }

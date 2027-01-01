@@ -24,12 +24,11 @@ for (const at of cases) {
         await retype(page, "story", story);
         await retype(page, "need", need);
         await putNeed(page, top);
-        const frames = await turn(page, dy);
+        const frames = await turn(page, field("need"), dy);
         await expect(texts).toHaveText([warm, standard]);
         if (part === "scroll") await page.evaluate((y) => window.scrollTo(0, y), frames[0].scroll);
         else await putNeed(page, top);
-        expectOnlyWheel(frames, await turn(page, dy), part);
-        await expect(field("need")).toBeFocused();
+        expectOnlyWheel(frames, await turn(page, field("need"), dy), part);
       }
     });
   }

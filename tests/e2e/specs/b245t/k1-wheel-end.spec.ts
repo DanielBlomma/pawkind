@@ -29,9 +29,8 @@ for (const at of cases.filter(({ size }) => size.width === 1280)) {
     await retype(page, "story", standard.slice(0, -1));
     await toEnd(page);
     await expect(field("story")).toBeInViewport({ ratio: 1 });
-    const [frames] = await Promise.all([turn(page, -10), page.waitForTimeout(600).then(() => page.keyboard.type(standard.slice(-1)))]);
+    const [frames] = await Promise.all([turn(page, field("story"), -10), page.waitForTimeout(600).then(() => page.keyboard.type(standard.slice(-1)))]);
     await expect(texts).toHaveText([warm]);
-    expectOnlyWheel(frames, await turn(page, -10), "top");
-    await expect(field("story")).toBeFocused();
+    expectOnlyWheel(frames, await turn(page, field("story"), -10), "top");
   });
 }

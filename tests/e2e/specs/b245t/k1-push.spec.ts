@@ -27,10 +27,10 @@ for (const at of cases) {
 
     // Tab goes from the story to the button of the one suggestion.
     await page.keyboard.type(" 2");
-    await startTrack(page);
+    await startTrack(use);
     await page.keyboard.press("Tab");
     await expect(texts).toHaveText([warm, standard], { timeout: 5000 });
-    await expectSteady(page, "BUTTON", [standard], [warm, standard]);
+    await expectSteady(page, [standard], [warm, standard]);
     await expect(items.last().getByRole("button")).toBeFocused();
     await expect(back).toBeVisible();
   });

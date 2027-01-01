@@ -26,17 +26,17 @@ for (const { locale, size, name } of cases.slice(4)) {
         await expect(texts).toHaveCount(0);
         await link.focus();
         await expect(link).toBeInViewport({ ratio: 1 });
-        await startTrack(page);
+        await startTrack(link);
       });
       await expect(texts).toHaveText(one);
-      await expectSteady(page, "A", [], one);
+      await expectSteady(page, [], one);
 
       await expect(field("story")).toBeEnabled();
-      await startTrack(page);
+      await startTrack(field("need"));
       await retype(page, "story", own[locale].story);
       await retype(page, "need", own[locale].need);
       await expect(texts).toHaveText([warm, standard], { timeout: 5000 });
-      await expectSteady(page, "nc-need", one, [warm, standard]);
+      await expectSteady(page, one, [warm, standard]);
     });
   }
 }
