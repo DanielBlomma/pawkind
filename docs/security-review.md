@@ -82,9 +82,11 @@ bash tests/ci/secret-scan.sh
   these commands from the root folder of the worktree:
 
   ```sh
-  git clone "file://$PWD" .secret-scan-clone
-  (cd .secret-scan-clone && bash tests/ci/secret-scan.sh)
-  rm -rf .secret-scan-clone
+  (
+    clone=$(mktemp -d "$PWD/.secret-scan-clone.XXXXXX") || exit 1
+    trap 'rm -rf "$clone"' EXIT
+    git clone "file://$PWD" "$clone" && cd "$clone" && bash tests/ci/secret-scan.sh
+  )
   ```
 - Scan 1: each commit of `HEAD`, also the changes that a merge commit adds. On a pull request, `HEAD` is the merge
   commit, thus the scan includes each commit of the pull request.
