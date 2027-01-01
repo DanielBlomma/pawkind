@@ -10,6 +10,7 @@ Run from the repository root: uv run --locked --project ml pytest tests/docs/tes
 from __future__ import annotations
 
 import re
+import shlex
 from pathlib import Path
 
 import pytest
@@ -93,7 +94,10 @@ def test_k2_each_deploy_of_the_api_first_runs_the_migration_script() -> None:
     steps = FLOW["jobs"]["deploy"]["steps"]
     [migrate] = [step for step in steps if "gcloud run jobs deploy pawkind-migrate" in step.get("run", "")]
     [api] = [step for step in steps if "gcloud run deploy pawkind-api" in step.get("run", "")]
-    assert "--command /app/migrate-and-seed.sh" in migrate["run"] and "--execute-now --wait" in migrate["run"]
+    command = shlex.split(migrate["run"])
+    assert command[:5] == ["gcloud", "run", "jobs", "deploy", "pawkind-migrate"]
+    assert command[command.index("--command") + 1] == "/app/migrate-and-seed.sh"
+    assert {"--execute-now", "--wait"} <= set(command)
     assert migrate["if"] == api["if"] == "steps.newest.outputs.deploy == 'true'"
     assert "continue-on-error" not in migrate
     assert steps.index(migrate) < steps.index(api)
