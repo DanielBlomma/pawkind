@@ -23,11 +23,12 @@ function cutLines(element: Element) {
   return { lines: ends.length / 2, cut: ends.filter((end) => end !== element).length };
 }
 
-/** The user can read the full hint, and the page has no side scroll. */
+/** The user can read the full hint, the old hint is not on the page, and the page has no side scroll. */
 export async function expectFullHint(page: Page, locale: Loc) {
   const hint = group(page, locale).locator(".pk-hint");
   await expect(hint).toHaveText(words[locale].hint);
   await expectSeen(hint);
+  await expect(page.getByText(words[locale].old)).toHaveCount(0);
   await hint.evaluate((element) => element.scrollIntoView({ block: "center" }));
   const { lines, cut } = await hint.evaluate(cutLines);
   expect(lines).toBeGreaterThan(0);

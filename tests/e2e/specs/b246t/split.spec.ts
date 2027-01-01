@@ -24,7 +24,7 @@ for (const { locale, width } of views) {
       const values = (await rows(page)).map(([, value]) => value);
       expect(values).toEqual([...parts, `RM ${amount}`]);
       expect((await rows(page)).at(-1)?.[0]).toBe(words[locale].total);
-      for (const row of await page.locator(".donate-summary > div").all()) await expectSeen(row);
+      for (const cell of await page.locator(".donate-summary > div > *").all()) await expectSeen(cell);
       if (process.env.BEVIS_DIR) await page.screenshot({ path: `${process.env.BEVIS_DIR}/k1-split${count}-${locale}-${width}.png`, fullPage: true });
     });
   }
