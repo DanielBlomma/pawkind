@@ -58,6 +58,8 @@ UNCLEAR = [
     "1 year 12 months",
     "6 months 1 year",
     "2 years 3 years",
+    "6 months 0 years",
+    "2 years 0 years",
     "1 year 6",
     "and 6 months",
     "2 years and",

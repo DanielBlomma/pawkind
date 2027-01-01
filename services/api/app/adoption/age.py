@@ -34,9 +34,10 @@ def age_months(text: str | None) -> float | None:
         amount = AMOUNT.fullmatch(part)
         if amount is None or amount[2] not in UNITS:
             return None
-        months = int(amount[1]) * UNITS[amount[2]]
+        previous, unit = unit, UNITS[amount[2]]
+        months = int(amount[1]) * unit
         # "1 year 18 months" and "2 years 3 years" can be a range, so they are unclear.
-        if months >= unit:
+        if unit >= previous or months >= previous:
             return None
-        total, unit = total + months, UNITS[amount[2]]
+        total += months
     return total if total <= MAX_MONTHS else None
