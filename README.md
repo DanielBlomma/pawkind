@@ -247,8 +247,11 @@ contract tests in `services/api/tests/api` check the responses against this sche
   RM 5 or above RM 10,000 gives 422. The raised amount of a campaign is the sum of its donation
   records: the seed demo donations and the recorded simulated donations.
 
-- **Record a simulated sponsorship:** one amount that splits in equal parts over the campaigns.
-  No money moves, and the request has no company name and no card data:
+- **Record a simulated sponsorship:** one amount for one or more campaigns. The web app splits
+  the amount as evenly as possible in whole sen. If the amount does not divide exactly, the first
+  parts get one extra sen each. For example, RM 100 in 3 parts gives RM 33.34, RM 33.33 and
+  RM 33.33. The API records the full amount and the campaign ids. No money moves, and the request
+  has no company name and no card data:
 
   ```sh
   curl -X POST "$API_URL/sponsorships" \
