@@ -130,9 +130,11 @@ need and the target, never the evidence) and the campaign page in each language.
   allowlist. Only the facts go to the model, as JSON data; the links do not go.
 - Each text has its campaign link with the source tag of its network (`?src=facebook`,
   `?src=instagram`, `?src=tiktok`). The other query values and the fragment of the link stay.
-- Each item of `texts` has `network`, `locale`, `text`, `link`, `template`, `source` (`model` or
-  `template`) and `fallback` (null or the code). The texts in the language of the shelter come
-  first. The record also has `prompt_version`, `model` and `tokens`.
+- Each item of `texts` has `network`, `locale`, `text`, `parts`, `link`, `template`, `source`
+  (`model` or `template`) and `fallback` (null or the code). For `parts`, see
+  [The Share kit of a campaign (B-139)](../../docs/authz.md#the-share-kit-of-a-campaign-b-139).
+  The texts in the language of the shelter come first. The record also has `prompt_version`,
+  `model` and `tokens`.
 - The kind, the node, the tries, the deadline (30 seconds) and the idempotency key are in
   `services/api/app/shelter_campaigns/share_kit_contract.py`.
 - The API starts the job and reads its texts (`GET /shelters/{shelter_id}/campaigns/{campaign_id}/share-kit`,
