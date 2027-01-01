@@ -3,10 +3,10 @@ import { expect, type Page } from "@playwright/test";
 import { locales, photo, type Loc } from "../b12t";
 import { test } from "../consoleErrors";
 import { expectNotSaved, failFirstSave } from "./flow";
+import { leaks } from "./leaks";
 import { expectOnlyPhoto, sendLeaks } from "./onlyPhoto";
 import { portOf, recordRequests } from "./proxy";
 import { expectStep3 } from "./screen";
-import { leaks } from "./sent";
 import { campaignWords, typed } from "./words";
 
 /** A failed first save with a large photo, a reload, a new story and a second reload. */
