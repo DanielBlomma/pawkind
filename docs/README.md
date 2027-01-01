@@ -7,6 +7,7 @@ Project documentation.
 | [architecture.md](architecture.md) | The parts of PawKind and how they work together: the web app, the API, the workflows, the models and the deploy |
 | [competition.md](competition.md) | The official Kaggle competition facts, rules and data restrictions |
 | [submission-checklist.md](submission-checklist.md) | The parts of the Kaggle submission: the status, the official rule, the proof and the next step of each item |
+| [live-demo-check.md](live-demo-check.md) | The measurements of the first visit to the live demo after a pause: the time, the duration and the result |
 | [writeup.md](writeup.md) | The draft of the Kaggle write-up, with a maximum of 1,500 words. It has only the text for Kaggle |
 | [writeup-sources.md](writeup-sources.md) | The source of each fact in the draft of the write-up, and the list of the open marks |
 | [licenses.md](licenses.md) | The source, the author and the license of each dataset, model and asset, and the items that are not confirmed |
