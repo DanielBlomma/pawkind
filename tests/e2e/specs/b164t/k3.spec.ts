@@ -1,8 +1,10 @@
 import { expect, test } from "@playwright/test";
 
+import { unknownCampaigns } from "./paths";
 import { rows } from "./rows";
 
-// K3: each route handler in apps/web/app/api answers as before B-164, also for ids with the shape of a locale page.
+// K3: the route handlers of B-164 answer as before it, also for ids with the shape of a locale page. The handler of
+// GET /api/campaigns/{id} is newer (B-143).
 const ids = [
   ["help", "help"],
   ["settings", "login"],
@@ -19,6 +21,15 @@ test("POST /api/events gives 204 and GET gives 405, with no body and no Content-
   expect(read.headers()["content-type"]).toBeUndefined();
   expect(await read.text()).toBe("");
 });
+
+for (const path of unknownCampaigns) {
+  test(`GET ${path} gives 404 in JSON`, async ({ request }) => {
+    const answer = await request.get(path, { maxRedirects: 0 });
+    expect(answer.status()).toBe(404);
+    expect(answer.headers()["content-type"]).toBe("application/json");
+    expect(await answer.text()).toBe('{"detail":"Not found"}');
+  });
+}
 
 for (const [s, c] of ids) {
   for (const [method, path, origin, status, type, body] of rows(s, c)) {
