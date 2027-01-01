@@ -20,7 +20,8 @@ export function tabStore(campaign: EditorCampaign, isNew: boolean, dashboard: Da
   const saveInTab = async ({ kept }: DraftText) =>
     saveNewCampaign({ ...draft, parts: kept, locale: kept && locale }, ownDraftsKey(dashboard.shelterId));
   return {
-    save: (text: DraftText) => (isDemo(dashboard) ? saveDemoCampaign(draft, text.kept, locale) : saveInTab(text)),
+    save: (text: DraftText, old: () => boolean) =>
+      isDemo(dashboard) ? saveDemoCampaign(draft, text.kept, locale, old) : saveInTab(text),
     keepUnsaved: (text: DraftText, facts?: NewDraft) => isNew && isDemo(dashboard) && keepUnsaved({ ...campaign, ...facts }, text),
     send: (text: DraftText) => sendDemoCampaign(draft, text.saved, locale),
   };

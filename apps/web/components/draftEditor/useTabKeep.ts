@@ -1,3 +1,5 @@
+import { useState } from "react";
+
 import { confirmCopy } from "../../lib/draftCopy";
 import type { Save } from "./saveStatus";
 import type { TabStore } from "./tabStore";
@@ -10,9 +12,10 @@ import { useDraftAddress } from "./useDraftAddress";
  */
 export function useTabKeep(id: string, browser: TabStore, queue: TextQueue, isNew: boolean): Save {
   const showAddress = useDraftAddress();
+  const [facts] = useState(() => queue.facts());
   return async (text) => {
-    // False: the storage is blocked or full.
-    const saved = await browser.save(text).then(() => true, () => false);
+    // False: the storage is blocked or full, or step 2 accepted newer facts after this editor opened.
+    const saved = await browser.save(text, () => queue.facts() !== facts).then(() => true, () => false);
     if (saved) confirmCopy(id, text.saved);
     const reloads = saved || (!queue.stored() && browser.keepUnsaved(text, queue.facts()));
     if (isNew && reloads) showAddress(id);
