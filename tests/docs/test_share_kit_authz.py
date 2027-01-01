@@ -9,7 +9,8 @@ Run from the repository root: uv run --locked --project ml pytest tests/docs/tes
 from __future__ import annotations
 
 import ast
-import re
+import json
+from itertools import takewhile
 from pathlib import Path
 
 from check_submission import MARKDOWN
@@ -28,26 +29,32 @@ def fields(model: str) -> dict[str, ast.expr]:
     return {ast.unparse(field.target): field.annotation for field in typed}
 
 
-def items() -> list[SyntaxTreeNode]:
-    """The top list items of the section."""
+def section() -> list[SyntaxTreeNode]:
+    """Each node of the section, from its heading to the next heading of the same level."""
     blocks = SyntaxTreeNode(MARKDOWN.parse((ROOT / "docs/authz.md").read_text(encoding="utf-8"))).children
     [start] = [i for i, block in enumerate(blocks) if block.type == "heading" and block.children[0].content == HEADING]
-    [bullets] = [block for block in blocks[start + 1 : start + 2] if block.type == "bullet_list"]
-    return bullets.children
+    body = takewhile(lambda block: (block.type, block.tag) != ("heading", "h2"), blocks[start + 1 :])
+    return [node for block in body for node in block.walk()]
 
 
-def spans(node: SyntaxTreeNode) -> list[str]:
-    return [child.content for child in node.walk() if child.type == "code_inline"]
+def label(item: SyntaxTreeNode) -> str:
+    """The one code span before the colon of a list item."""
+    words = item.children[0].children[0].children
+    before = takewhile(lambda word: ":" not in word.content, words)
+    [name] = [word.content for word in before if word.type == "code_inline"]
+    return name
 
 
 def test_the_answer_has_each_field_of_the_model_and_no_other() -> None:
-    [answer] = [span for item in items() for span in spans(item) if span.startswith("{") and '"state"' in span]
-    assert sorted(re.findall(r'"(\w+)"', answer)) == sorted(fields("ShareKitOut"))
+    spans = [node.content for node in section() if node.type == "code_inline"]
+    [answer] = [span for span in spans if span.startswith("{") and '"state"' in span]
+    assert sorted(json.loads(f"[{answer[1:-1]}]")) == sorted(fields("ShareKitOut"))
 
 
 def test_the_list_of_kinds_has_each_kind_and_no_other() -> None:
-    nested = [block for item in items() for block in item.children if block.type == "bullet_list"]
-    listed = [spans(kind)[0] for block in nested for kind in block.children]
+    nested = [node for node in section() if node.type == "bullet_list" and node.parent.type == "list_item"]
+    # The list below the text that names the field `kind`.
+    lists = [node for node in nested if "`kind`" in node.parent.children[0].children[0].content]
     kind = fields("TextPart")["kind"]
     assert isinstance(kind, ast.Subscript)
-    assert sorted(listed) == sorted(ast.literal_eval(kind.slice))
+    assert sorted(label(item) for kinds in lists for item in kinds.children) == sorted(ast.literal_eval(kind.slice))
