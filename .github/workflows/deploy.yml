@@ -1,18 +1,24 @@
 name: Deploy staging
 
 # Deploys the web app and the API (with the AI draft worker) to Cloud Run after each green CI run of a push to main.
+# It also deletes the old visit events of staging one time each day (the job purge). The daily run is in this file,
+# because the Google login accepts only this file.
 # The one-time GCP setup and the repo variables are in docs/deploy.md.
 on:
   workflow_run:
     workflows: [CI]
     types: [completed]
+  # 03:17 in Malaysia. GitHub can delay or drop the runs at the start of an hour.
+  schedule:
+    - cron: "17 19 * * *"
 
 permissions:
   contents: read
 
 # One deploy at a time. A newer deploy waits and runs after the older one, so the newest commit stays.
+# The daily run has its own group: a new run in a group cancels the run that waits in the same group.
 concurrency:
-  group: deploy-staging
+  group: ${{ github.event_name == 'schedule' && 'purge-staging' || 'deploy-staging' }}
   cancel-in-progress: false
 
 env:
@@ -219,3 +225,56 @@ jobs:
               no_tag "make the tag $tag"
           fi
           echo "Release: $tag, commit $SHA, staging $WEB_URL" >> "$GITHUB_STEP_SUMMARY"
+
+  # B-236: delete the visit events that are older than 30 days, one time each day. The API has CPU only during a
+  # request, thus a Cloud Run job does it. The job uses no file of the repo, thus it has no checkout.
+  purge:
+    name: purge
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+    steps:
+      - name: Check the repo variables
+        id: setup
+        env:
+          PROVIDER: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          ACCOUNT: ${{ vars.GCP_SERVICE_ACCOUNT }}
+        run: |
+          if [ -n "$PROJECT_ID" ] && [ -n "$PROVIDER" ] && [ -n "$ACCOUNT" ]; then
+            echo "purge=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice title=Daily purge skipped::The repo variables GCP_PROJECT_ID, GCP_WORKLOAD_IDENTITY_PROVIDER and GCP_SERVICE_ACCOUNT are not all set. Do the steps in docs/deploy.md to turn on staging."
+          fi
+      - if: steps.setup.outputs.purge == 'true'
+        uses: google-github-actions/auth@v3
+        with:
+          project_id: ${{ vars.GCP_PROJECT_ID }}
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+      - if: steps.setup.outputs.purge == 'true'
+        uses: google-github-actions/setup-gcloud@v3
+      # The image of the revision that gets the traffic. The service itself can name the image of a failed deploy.
+      - if: steps.setup.outputs.purge == 'true'
+        name: Find the API image of staging
+        run: |
+          stop() { echo "::error title=Daily purge failed::$1 See The daily purge in docs/deploy.md."; exit 1; }
+          service=$(gcloud run services describe pawkind-api --region "$REGION" --format json)
+          revision=$(jq -r '[.status.traffic[]? | select(.percent > 0) | .revisionName] | if length == 1 then .[0] else "" end' <<< "$service")
+          [ -n "$revision" ] || stop "pawkind-api does not have exactly one revision with traffic."
+          image=$(gcloud run revisions describe "$revision" --region "$REGION" --format 'value(status.imageDigest)')
+          case $image in
+            *@sha256:*) echo "API_IMAGE=$image" >> "$GITHUB_ENV" ;;
+            *) stop "Cloud Run gave no image digest for $revision." ;;
+          esac
+      # The same account and database as pawkind-migrate in the job deploy.
+      - if: steps.setup.outputs.purge == 'true'
+        name: Delete the old visit events
+        run: |
+          connection="$PROJECT_ID:$REGION:pawkind-staging"
+          gcloud run jobs deploy pawkind-purge --region "$REGION" --image "$API_IMAGE" \
+            --command python --args=-m,app.events.purge \
+            --service-account "pawkind-run@$PROJECT_ID.iam.gserviceaccount.com" --set-cloudsql-instances "$connection" \
+            --set-env-vars "DATABASE_URL=postgresql+psycopg://,PGHOST=/cloudsql/$connection,PGUSER=pawkind,PGDATABASE=pawkind" \
+            --set-secrets "PGPASSWORD=pawkind-db-password:latest" \
+            --max-retries 0 --task-timeout 10m --execute-now --wait

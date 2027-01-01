@@ -423,12 +423,12 @@ def stops_at_an_error():
 
 
 def access_rights():
-    """B-136: only the job release can write to the repo, and it runs no action. Only the job deploy can log in to
-    Google Cloud."""
+    """B-136: only the job release can write to the repo, and it runs no action. Only the jobs deploy and purge (B-236,
+    purge-steps.py) can log in to Google Cloud."""
     jobs = flow["jobs"]
     given = {"workflow": flow["permissions"], **{name: j.get("permissions") for name, j in jobs.items()}}
     want = {"workflow": {"contents": "read"}, "skip": None, "deploy": {"contents": "read", "id-token": "write"},
-            "release": {"contents": "write"}}
+            "release": {"contents": "write"}, "purge": {"id-token": "write"}}
     good = given == want and not [s for s in jobs["release"]["steps"] if "uses" in s]
     print("ok   B-136: the access rights of each job" if good else f"FAIL B-136: the access rights of the jobs: {given}")
     return good
@@ -472,7 +472,7 @@ def no_release(check, **kwargs):
 
 on = flow.get("on") or flow.get(True)
 results = [
-    on == {"workflow_run": {"workflows": ["CI"], "types": ["completed"]}}
+    set(on) == {"workflow_run", "schedule"} and on["workflow_run"] == {"workflows": ["CI"], "types": ["completed"]}
     and yaml.safe_load(Path(".github/workflows/ci.yml").read_text())["name"] == "CI",
     case("newest commit: build, push, migrate, deploy API, deploy web, smoke check", True, check_full),
     case("GEMINI_SECRET_EXISTS=true: the API and the worker get GEMINI_API_KEY from Secret Manager", True,

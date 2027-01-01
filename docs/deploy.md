@@ -2,7 +2,8 @@
 
 The workflow `.github/workflows/deploy.yml` deploys the web app and the API to Cloud Run after
 each green CI run of a push to `main`. The API service also runs the AI draft worker of
-`services/workflows`. Before that works, Daniel does the one-time setup below.
+`services/workflows`. The same workflow deletes the old visit events of staging one time each day
+([The daily purge](#the-daily-purge)). Before that works, Daniel does the one-time setup below.
 Until the three repo variables of step 9 exist, the workflow skips with a notice and does not fail.
 
 What the setup makes, all in `asia-southeast1` (Singapore):
@@ -11,6 +12,7 @@ What the setup makes, all in `asia-southeast1` (Singapore):
 | ---------------------------------- | ------------------------------------------- | ---------------------- |
 | Cloud Run services                 | `pawkind-web` (0–2), `pawkind-api` (0–1 instances) | low, pay per request |
 | Cloud Run job (migrate and seed)   | `pawkind-migrate`                           | low, seconds per run   |
+| Cloud Run job (daily purge)        | `pawkind-purge`                             | low, seconds per run   |
 | Cloud SQL for PostgreSQL 16        | `pawkind-staging` (db-f1-micro, 10 GB)      | about 10–12 USD/month  |
 | Artifact Registry (Docker)         | `pawkind`                                   | about 0.10 USD/GB      |
 | Cloud Storage bucket               | `PROJECT_ID-media`                          | low                    |
@@ -680,6 +682,70 @@ The API service has no extra paid CPU (request-based billing, 0–1 instance). C
 gives the container CPU only while it handles a request. Thus the draft requests of the editor
 wait (max 3 s) while the worker does the job, and a new draft shows in a few seconds. The API has
 max 1 instance, so that the draft requests go to the instance of the worker that has the job.
+
+## The daily purge
+
+The job `purge` of `.github/workflows/deploy.yml` deletes the visit events that are older than 30 days
+([event-log.md](event-log.md)). It runs one time each day at 19:17 UTC, which is 03:17 in Malaysia. It needs no
+deploy and no visitor. The job does these steps:
+
+1. It checks the three repo variables of step 9. When one is not set, it gives the notice "Daily purge skipped", and
+   it does not fail.
+2. It logs in as `pawkind-deployer`, as the deploy does. The Google login accepts only the file `deploy.yml` on
+   `main`, thus the schedule is in this file.
+3. It finds the image of the `pawkind-api` revision that gets the traffic.
+4. It updates and starts the Cloud Run job `pawkind-purge` with this image. The first run makes the Cloud Run job.
+   The command is only `python -m app.events.purge`. It runs no migration, loads no demo data and deploys no service.
+5. It waits for the result. When a step fails, the run on GitHub fails.
+
+The daily run has its own concurrency group. Thus it does not cancel or replace a deploy that waits. GitHub can start
+a scheduled run late, and can drop it when the load is high. The next daily run then also deletes the events of the
+missed day. Each deploy also deletes the old events (`migrate-and-seed.sh`).
+
+### See a failed daily run
+
+Open **Actions → Deploy staging** on GitHub, and select the event `schedule` in the filter **Event**. A failed run has
+a red mark. Open the run and the job `purge` to see the step that failed and its error. This command shows the same list:
+
+```sh
+gh run list --repo DanielBlomma/pawkind --workflow deploy.yml --event schedule
+```
+
+GitHub sends the notifications of a scheduled workflow to one person only: the person who last changed the `cron` line.
+When a person disables and then enables the workflow, GitHub sends them to that person
+([GitHub: notifications](https://docs.github.com/en/actions/concepts/workflows-and-actions/notifications-for-workflow-runs)).
+To get them, run these commands with your own GitHub login when no CI run and no deploy runs:
+
+```sh
+gh workflow disable deploy.yml --repo DanielBlomma/pawkind
+gh workflow enable deploy.yml --repo DanielBlomma/pawkind
+```
+
+### Start the daily run again
+
+1. Read the error, and correct the cause. When Cloud SQL is stopped ("Stop staging" below), the daily run fails until
+   you start it.
+2. Open the failed run and select **Re-run jobs → Re-run failed jobs**. GitHub permits this for 30 days after the run.
+
+To delete the old events when no run failed, open the newest daily run and select **Re-run all jobs**. A second run is
+safe, because it deletes only the events that are older than 30 days at that time.
+
+### GitHub can stop the schedule after 60 days
+
+In a public repo, GitHub automatically disables a scheduled workflow after 60 days with no activity in the repo
+([GitHub: disable and enable a workflow](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/disable-and-enable-workflows)).
+The GitHub documents do not say which activity counts. GitHub disables the complete workflow. Thus the deploy
+also stops, and no run fails to show it. When the repo had no commit for some weeks, examine the state:
+
+```sh
+gh workflow list --all --repo DanielBlomma/pawkind
+```
+
+When the state of **Deploy staging** is `disabled_inactivity`, open **Actions → Deploy staging** and select
+**Enable workflow**, or run the `gh workflow enable` command above. Then start the newest daily run again. If that run
+is older than 30 days, wait for the next daily run.
+
+`tests/deploy/purge-steps.py` tests the job with a fake `gcloud`.
 
 ## The release tags
 

@@ -1,6 +1,7 @@
 """Delete the visit events after 30 days: uv run python -m app.events.purge
 
-The deploy runs it after each migration (migrate-and-seed.sh). See docs/event-log.md.
+Staging runs it one time each day (the job purge in .github/workflows/deploy.yml), and each deploy
+runs it after the migration (migrate-and-seed.sh). See docs/event-log.md.
 """
 
 from datetime import UTC, datetime, timedelta
