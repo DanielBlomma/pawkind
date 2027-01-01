@@ -23,9 +23,11 @@ export class KeepPlace extends Component<{ children: ReactNode }> {
   componentDidUpdate(_props: unknown, _state: unknown, before: Place | null) {
     if (!before?.element.isConnected) return;
     const moved = before.element.getBoundingClientRect().top - before.top;
+    if (!moved) return;
+    const target = window.scrollY + moved;
     // Next to a longer preview, the form grows but the page does not. The page must be long enough for the scroll.
-    document.body.style.minHeight = `${window.scrollY + moved + window.innerHeight}px`;
-    if (moved) window.scrollBy(0, moved);
+    document.body.style.minHeight = `${target + window.innerHeight}px`;
+    window.scrollTo(window.scrollX, target);
   }
 
   componentWillUnmount() {

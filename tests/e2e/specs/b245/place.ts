@@ -1,4 +1,4 @@
-import { expect, type Locator } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 
 /** The two windows of the task. */
 export const sizes = [
@@ -8,6 +8,10 @@ export const sizes = [
 
 /** The top of the field in the window, in CSS px. */
 export const topOf = (field: Locator) => field.evaluate((element) => element.getBoundingClientRect().top);
+
+/** Scrolls to the end of the page, or to this number of px above it. */
+export const toEnd = (page: Page, above = 0) =>
+  page.evaluate((px) => window.scrollTo(0, document.documentElement.scrollHeight - window.innerHeight - px), above);
 
 /** The element has the focus, and its top is at the same place as before. */
 export async function expectInPlace(element: Locator, before: number) {

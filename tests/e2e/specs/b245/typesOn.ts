@@ -31,6 +31,8 @@ export async function typesOn(page: Page, locale: Loc, scroll = async () => {}) 
   await go();
   await expect(texts).toHaveText(stories(locale), { timeout: 5000 });
   await expectSamePlace(need, before);
+  // The first frame that draws the two suggestions.
+  await page.waitForFunction((from) => window.panel.ready > from, start);
   expect((await page.evaluate(() => window.panel.ready)) - start).toBeLessThan(5000);
   await need.pressSequentially(" 2");
   await expectSamePlace(need, before);
