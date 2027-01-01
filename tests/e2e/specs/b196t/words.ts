@@ -16,4 +16,4 @@ export const shownFacts = {
 
 /** The facts and the texts that no request can have. */
 export const campaignWords = (locale: Loc) =>
-  [...Object.values(facts), "cat", "41735", "41735.5", "vet.pdf", ...Object.values(typed[locale])];
+  [...Object.values(facts), "cat", shownFacts[locale][3], "41735", "41735.5", "vet.pdf", ...Object.values(typed[locale])];

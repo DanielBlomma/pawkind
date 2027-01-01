@@ -39,7 +39,7 @@ for (const locale of locales) {
     await expectOnlyPhoto(page, locale, sent);
 
     await sendLeaks(context.request, story);
-    expect(leaks(sent, words)).toHaveLength(4);
+    expect(leaks(sent, words)).toHaveLength(6);
     await context.close();
     close();
   });

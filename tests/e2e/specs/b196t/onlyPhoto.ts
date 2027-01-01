@@ -18,10 +18,12 @@ export async function expectOnlyPhoto(page: Page, locale: Loc, sent: Sent[]) {
   expect(posts[0].file?.toString("base64")).toBe(small);
 }
 
-/** Four leaks on purpose, which the check must find: the story in a URL, in a body and in Base64, and the type of animal. */
+/** Six leaks on purpose, which the check must find: the story and the type of animal, as plain text and as Base64. */
 export async function sendLeaks(request: APIRequestContext, story: string) {
   await request.get(`/en?text=${encodeURIComponent(story)}`);
   await request.post("/en/leak", { data: { story } });
   await request.get(`/en?text=${Buffer.from(story).toString("base64url")}`);
   await request.get("/en?species=cat");
+  await request.get("/en?species=Y2F0");
+  await request.post("/en/leak", { data: { species: "Y2F0" } });
 }
