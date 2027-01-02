@@ -10,6 +10,7 @@ Project documentation.
 | [live-demo-check.md](live-demo-check.md) | The measurements of the first visit to the live demo after a pause: the time, the duration and the result |
 | [writeup.md](writeup.md) | The draft of the Kaggle write-up, with a maximum of 1,500 words. It has only the text for Kaggle |
 | [writeup-sources.md](writeup-sources.md) | The source of each fact in the draft of the write-up, and the list of the open marks |
+| [demo-video-script.md](demo-video-script.md) | The script of the demo video: the time, the page, the steps and the spoken text of each scene, with the source of each fact |
 | [licenses.md](licenses.md) | The source, the author and the license of each dataset, model and asset, and the items that are not confirmed |
 | [event-log.md](event-log.md) | The anonymous event log of the bot model: each field, why the API keeps it, and the retention of 30 days |
 | [personas.md](personas.md) | The four personas, their P0 journeys and the P1 items that wait |
