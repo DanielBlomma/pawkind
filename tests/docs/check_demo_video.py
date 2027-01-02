@@ -10,7 +10,7 @@ The script fails (exit 1) when the file is missing or in these cases:
 - A row of the timing table does not agree with plan section 11 and the times of the scenes.
 - The page of a scene does not exist in the web app. Only the public campaigns and the shelters of the demo data exist.
 - A scene has more than 140 spoken words for each minute.
-- A competition goal does not have exactly one row in the table of the goals.
+- A competition goal does not have exactly one row in the table of the goals, or a row has an unknown goal.
 - The word of a competition goal is not in the spoken text of each scene in the row of the goal.
 
 Run from the repository root: uv run --locked --project ml python tests/docs/check_demo_video.py [path]
@@ -105,8 +105,8 @@ def read_scene(number: str, tokens: list[Token]) -> Scene:
 
 
 def read_scenes(tokens: list[Token]) -> list[Scene]:
-    """Each scene goes from its heading to the next heading."""
-    starts = [index for index, token in enumerate(tokens) if token.type == "heading_open"]
+    """Each scene goes from its heading to the next heading. A heading in a list or a quote does not count."""
+    starts = [index for index, token in enumerate(tokens) if token.type == "heading_open" and token.level == 0]
     scenes = []
     for start, end in pairwise([*starts, len(tokens)]):
         heading = SCENE.fullmatch(visible_text(tokens[start + 1].children))
@@ -175,6 +175,7 @@ def check_goals(tokens: list[Token], scenes: list[Scene]) -> list[str]:
     table = cells(tokens, GOAL_HEADER)
     names = [goal for goal, _ in table]
     errors = [f"goal {goal!r} has {names.count(goal)} rows, not 1" for goal in GOALS if names.count(goal) != 1]
+    errors += [f"goal {goal!r} is not a goal of the competition" for goal in names if goal not in GOALS]
     if errors:
         return errors
     rows = dict(table)

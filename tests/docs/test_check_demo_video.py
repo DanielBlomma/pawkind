@@ -31,11 +31,15 @@ def test_the_real_script_passes() -> None:
     assert run_check(SCRIPT) == (0, f"ok: {SCRIPT}\n")
 
 
-def test_the_page_of_a_demo_shelter_is_correct(tmp_path: Path) -> None:
-    text = SCRIPT.read_text(encoding="utf-8")
-    assert text.count("- **Page:** `/en/settings`") == 1
-    path = tmp_path / "script.md"
-    path.write_text(text.replace("`/en/settings`", "`/en/shelter/paws-haven-kl`"), encoding="utf-8")
+@pytest.mark.parametrize(
+    "new",
+    [
+        pytest.param("- **Page:** `/en/shelter/paws-haven-kl`\n", id="the page of a demo shelter"),
+        pytest.param("- **Page:** `/en/settings`\n\n  ### More\n", id="a heading in the list"),
+    ],
+)
+def test_a_correct_change_passes(tmp_path: Path, new: str) -> None:
+    path = changed_script(tmp_path, [("- **Page:** `/en/settings`\n", new)])
     assert run_check(path) == (0, f"ok: {path}\n")
 
 
@@ -186,6 +190,12 @@ def test_the_page_of_a_demo_shelter_is_correct(tmp_path: Path) -> None:
             "goal 'Writeup & Demo Video' has 0 rows, not 1",
             id="a goal has no row",
         ),
+        pytest.param(
+            "| Writeup & Demo Video | 9 |\n",
+            "| Writeup & Demo Video | 9 |\n| Good music | 999 |\n",
+            "goal 'Good music' is not a goal of the competition",
+            id="a row has an unknown goal",
+        ),
     ],
 )
 def test_the_check_finds_the_fault(tmp_path: Path, old: str, new: str, error: str) -> None:
@@ -198,11 +208,29 @@ def test_the_check_finds_a_time_that_is_not_in_section_11(tmp_path: Path) -> Non
     check_change(tmp_path, changes, "no scene starts or ends at 0:25 (plan section 11)")
 
 
-def check_change(folder: Path, changes: list[tuple[str, str]], error: str) -> None:
+def test_the_check_finds_a_scene_in_a_quote(tmp_path: Path) -> None:
+    """Scene 5 is then a part of scene 4, which has two quotes."""
+    start, end = "### Scene 5:", "### Scene 6:"
+    text = SCRIPT.read_text(encoding="utf-8")
+    scene = text[text.index(start) : text.index(end)]
+    quoted = "".join(f"> {line}\n" for line in scene.splitlines()) + "\n"
+    path = changed_script(tmp_path, [(scene, quoted)])
+    errors = [
+        "scene 4 does not have one correct quote with spoken text",
+        "the numbers of the scenes are not 1, 2, 3 and so on",
+    ]
+    assert run_check(path) == (1, "".join(f"FAIL: {error}\n" for error in errors))
+
+
+def changed_script(folder: Path, changes: list[tuple[str, str]]) -> Path:
     text = SCRIPT.read_text(encoding="utf-8")
     for old, new in changes:
         assert text.count(old) == 1
         text = text.replace(old, new)
     path = folder / "script.md"
     path.write_text(text, encoding="utf-8")
-    assert run_check(path) == (1, f"FAIL: {error}\n")
+    return path
+
+
+def check_change(folder: Path, changes: list[tuple[str, str]], error: str) -> None:
+    assert run_check(changed_script(folder, changes)) == (1, f"FAIL: {error}\n")
