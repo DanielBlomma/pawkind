@@ -39,6 +39,7 @@ scene in a row names the goal.
 - Start each scene in a new browser profile. Scene 4 is the exception: it continues in the tab of scene 3, because the
   new campaign stays in that browser.
 - The steps show what the viewer sees. Move to the next step when the voice comes to it.
+- Before you push a button or fill a field, move the page until the viewer sees it.
 - The quoted text of a scene has only the words of the voice. Write each number in words, as the voice reads it.
 - A caption is a short text that the video shows on the picture. The voice does not read it.
 - A scene has a maximum of 140 spoken words for each minute.
@@ -71,7 +72,8 @@ scene in a row names the goal.
 2. The page moves down to "What the money pays for" and "Who verified the need". The raised amount is there too.
 3. Push "Donate to Milo".
 4. Select RM 50, and push "Continue to check".
-5. The page "Check your donation" shows the amount, the campaign and the shelter.
+5. The page "Check your donation" opens. The page moves down until the viewer sees the amount, the campaign and the
+   shelter.
 6. The page moves down to the demo QR code. Push "I have paid (simulated)".
 7. The receipt opens with "Simulated payment – no real money moves".
 8. Push "Follow this animal".
@@ -93,7 +95,8 @@ scene in a row names the goal.
 3. Enter the name Kopi, the type Cat, the care need "Dental care" and the target 600.
 4. Add the evidence file, and push "Continue".
 5. The page "Edit the campaign text" shows the text from the fixed template.
-6. Push "Send to the moderator". The dashboard shows the status "Waiting for review".
+6. Push "Send to the moderator". The dashboard opens, and the page moves down to "Your campaigns" and the status "Waiting
+   for review".
 
 > Now we are a shelter, in a demo with no login. We add a photo, the facts, a target and an evidence file. PawKind puts
 > the facts into a fixed template. This demo calls no AI for the text. We check the text, and we send it to the
@@ -150,7 +153,8 @@ scene in a row names the goal.
 1. The page "Sponsor animal campaigns" opens at "Recommended for you".
 2. Select "Vaccines for Milo" and "Sterilisation for Max".
 3. Enter the amount 500, and push "Continue to check".
-4. The page "Check your sponsorship" shows RM 250 for each campaign.
+4. The page "Check your sponsorship" opens, and moves directly down to "Where the money goes". The viewer sees RM 250 for
+   each campaign.
 
 > A company sponsor selects two campaigns. PawKind splits one simulated amount evenly between them.
 
