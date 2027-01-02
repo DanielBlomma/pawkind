@@ -63,19 +63,19 @@ def test_the_page_of_a_demo_shelter_is_correct(tmp_path: Path) -> None:
         pytest.param(
             "- **Time:** 1:45–2:10\n",
             "",
-            "scene 5 has no time",
+            "scene 5 does not have one correct time",
             id="a scene has no time",
         ),
         pytest.param(
             "- **Page:** `/en/settings`\n",
             "",
-            "scene 5 has no page",
+            "scene 5 does not have one correct page",
             id="a scene has no page",
         ),
         pytest.param(
             SPONSOR_TEXT,
             "",
-            "scene 7 has no single quote with spoken text",
+            "scene 7 does not have one correct quote with spoken text",
             id="a scene has no spoken text",
         ),
         pytest.param(
@@ -117,13 +117,13 @@ def test_the_page_of_a_demo_shelter_is_correct(tmp_path: Path) -> None:
         pytest.param(
             "- **Page:** `/en/settings`\n\n",
             "\n1. Page: `/en/settings`\n",
-            "scene 5 has no page",
+            "scene 5 does not have one correct page",
             id="the page is only in the steps",
         ),
         pytest.param(
             SPONSOR_TEXT,
             ">\n\nA step.\n\n>\n",
-            "scene 7 has no single quote with spoken text",
+            "scene 7 does not have one correct quote with spoken text",
             id="the text is between two empty quotes",
         ),
         pytest.param(
@@ -155,6 +155,36 @@ def test_the_page_of_a_demo_shelter_is_correct(tmp_path: Path) -> None:
             "| Functionality & User Experience | 2, 3 |",
             "goal 'Functionality & User Experience': 'user experience' is not in the spoken text of scene '3'",
             id="a scene does not name its goal",
+        ),
+        pytest.param(
+            "- **Page:** `/en/settings`\n",
+            "- **Page:** `/en/settings`\n- **Page:** `/en/no-such-page`\n",
+            "scene 5 does not have one correct page",
+            id="a scene has two pages",
+        ),
+        pytest.param(
+            "- **Time:** 1:45–2:10\n",
+            "- **Time:** 1:45–2:10\n- **Time:** 1:45–3:10\n",
+            "scene 5 does not have one correct time",
+            id="a scene has two times",
+        ),
+        pytest.param(
+            "- **Page:** `/en/settings`\n",
+            "  - **Page:** `/en/settings`\n",
+            "scene 5 does not have one correct page",
+            id="the page is in a nested list",
+        ),
+        pytest.param(
+            "| Writeup & Demo Video | 9 |",
+            "| Writeup & Demo Video | 999 |\n| Writeup & Demo Video | 9 |",
+            "goal 'Writeup & Demo Video' has 2 rows, not 1",
+            id="a goal has two rows",
+        ),
+        pytest.param(
+            "| Writeup & Demo Video | 9 |\n",
+            "",
+            "goal 'Writeup & Demo Video' has 0 rows, not 1",
+            id="a goal has no row",
         ),
     ],
 )

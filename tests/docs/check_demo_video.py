@@ -3,13 +3,14 @@
 The script fails (exit 1) when the file is missing or in these cases:
 - The document has raw HTML. HTML can hide text from this check.
 - The numbers of the scenes are not 1, 2, 3 and so on.
-- A scene has no time or no page in the list after its heading, or does not have one quote with spoken text.
+- A scene does not have exactly one time and one page in the list after its heading, or one quote with spoken text.
 - The video is longer than 3 minutes.
 - Two scenes overlap, or there is a gap between them.
 - A part of plan section 11 does not start or end at the limit of a scene.
 - A row of the timing table does not agree with plan section 11 and the times of the scenes.
 - The page of a scene does not exist in the web app. Only the public campaigns and the shelters of the demo data exist.
 - A scene has more than 140 spoken words for each minute.
+- A competition goal does not have exactly one row in the table of the goals.
 - The word of a competition goal is not in the spoken text of each scene in the row of the goal.
 
 Run from the repository root: uv run --locked --project ml python tests/docs/check_demo_video.py [path]
@@ -73,13 +74,25 @@ def clock(seconds: int) -> str:
     return f"{seconds // 60}:{seconds % 60:02}"
 
 
+def first_list(tokens: list[Token]) -> list[str]:
+    """The direct items of the list at the start of the scene. The text of a nested list has a higher level."""
+    if not tokens or tokens[0].type != "bullet_list_open":
+        return []
+    end = next(index for index, token in enumerate(tokens) if token.type == "bullet_list_close" and token.level == 0)
+    return [visible_text(token.children) for token in tokens[:end] if token.type == "inline" and token.level == 3]
+
+
+def only_match(pattern: re.Pattern[str], name: str, items: list[str]) -> re.Match[str] | None:
+    """The value of the field, or None when the field is missing, not correct or there more than one time."""
+    found = [item for item in items if item.startswith(f"{name}:")]
+    return pattern.fullmatch(found[0]) if len(found) == 1 else None
+
+
 def read_scene(number: str, tokens: list[Token]) -> Scene:
     """The time and the page are in the list directly after the heading. The spoken text is the only quote."""
     types = [token.type for token in tokens]
-    facts = tokens[: types.index("bullet_list_close")] if types[:1] == ["bullet_list_open"] else []
-    lines = [visible_text(token.children) for token in facts if token.type == "inline"]
-    time = next((match for line in lines if (match := TIME.fullmatch(line))), None)
-    page = next((match for line in lines if (match := PAGE.fullmatch(line))), None)
+    items = first_list(tokens)
+    time, page = only_match(TIME, "Time", items), only_match(PAGE, "Page", items)
     one_quote = types.count("blockquote_open") == 1
     quote = tokens[types.index("blockquote_open") : types.index("blockquote_close")] if one_quote else []
     start_minute, start, end_minute, end = map(int, time.groups()) if time else (0, 0, 0, 0)
@@ -103,8 +116,8 @@ def read_scenes(tokens: list[Token]) -> list[Scene]:
 
 
 def missing_fields(scene: Scene) -> list[str]:
-    fields = {"time": scene.time, "page": scene.page, "single quote with spoken text": count_words(scene.spoken)}
-    return [f"scene {scene.number} has no {name}" for name, value in fields.items() if not value]
+    fields = {"time": scene.time, "page": scene.page, "quote with spoken text": count_words(scene.spoken)}
+    return [f"scene {scene.number} does not have one correct {name}" for name, value in fields.items() if not value]
 
 
 def check_times(scenes: list[Scene]) -> list[str]:
@@ -159,12 +172,17 @@ def check_scene(scene: Scene) -> list[str]:
 
 
 def check_goals(tokens: list[Token], scenes: list[Scene]) -> list[str]:
-    rows = dict(cells(tokens, GOAL_HEADER))
+    table = cells(tokens, GOAL_HEADER)
+    names = [goal for goal, _ in table]
+    errors = [f"goal {goal!r} has {names.count(goal)} rows, not 1" for goal in GOALS if names.count(goal) != 1]
+    if errors:
+        return errors
+    rows = dict(table)
     spoken = {scene.number: scene.spoken for scene in scenes}
     return [
         f"goal {goal!r}: {word!r} is not in the spoken text of scene {number!r}"
         for goal, word in GOALS.items()
-        for number in rows.get(goal, "").split(", ")
+        for number in rows[goal].split(", ")
         if not re.search(rf"\b{word}\b", spoken.get(number, ""), re.IGNORECASE)
     ]
 
