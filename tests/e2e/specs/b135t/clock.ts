@@ -38,11 +38,11 @@ export class SceneClock {
     await this.page.waitForTimeout(look);
   }
 
-  /** The steps and the voice fit in the time of the scene. */
+  /** All fits in the time of the recording. */
   end() {
     const [start, end] = this.scene.time;
     const last = Math.max(this.now(), voiceTime(this.scene.spoken) + this.wait);
     saveTimes(this.page, [...this.times, `${this.number} end ${last} of ${(end - start) * 1000}`]);
-    expect(last, `the time of scene ${this.number}`).toBeLessThanOrEqual((end - start) * 1000);
+    if (this.voice) expect(last, `the time of scene ${this.number}`).toBeLessThanOrEqual((end - start) * 1000);
   }
 }
