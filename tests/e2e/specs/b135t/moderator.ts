@@ -12,6 +12,6 @@ export async function moderator(page: Page, clock: SceneClock) {
   await clock.step("and approves", async () => {
     await main.getByLabel("Type of help").first().selectOption({ label: "Medical care" });
     await push(page, main.getByRole("button", { name: "Approve" }).first());
-  });
+  }, main.getByText("You approved the campaign Help Kopi: Dental care."));
   await clock.step("Our bot model", () => show(main.getByRole("heading", { name: "Possible automated sessions" })), main.getByText("Session demo-7f3a"));
 }
