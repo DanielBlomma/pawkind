@@ -1,7 +1,5 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 
-import { expectSeen } from "../axeStates/seen";
-
 /** The time to see the result of a step, in ms. */
 export const look = 1000;
 const mouseMoves = 25;
@@ -21,12 +19,6 @@ export async function show(target: Locator) {
     return last - before;
   };
   await expect.poll(moved, { intervals: [100] }).toBe(0);
-}
-
-/** The viewer sees all of the element in the picture now. */
-export async function seen(target: Locator) {
-  await expectSeen(target);
-  await expect(target).toBeInViewport({ ratio: 0.99 });
 }
 
 async function point(page: Page, target: Locator) {

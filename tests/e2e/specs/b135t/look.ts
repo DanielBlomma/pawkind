@@ -10,16 +10,16 @@ export async function settings(page: Page, clock: SceneClock) {
   const size = () => html.evaluate((element) => getComputedStyle(element).fontSize);
   const contrast = main.getByLabel("High contrast");
   const larger = main.getByLabel("Larger text");
-  await clock.step("Each person can change", () => page.goto(clock.scene.page), main.getByRole("heading", { name: "Accessibility settings", level: 1 }));
+  await clock.step("5.1", "Each person can change", () => page.goto(clock.scene.page), main.getByRole("heading", { name: "Accessibility settings", level: 1 }));
   const before = await size();
-  await clock.step("We use the keyboard", async () => { await contrast.focus(); await page.keyboard.press("Space"); }, contrast);
+  await clock.step("5.2", "We use the keyboard", async () => { await contrast.focus(); await page.keyboard.press("Space"); }, contrast);
   await expect(contrast).toBeChecked();
-  await clock.step("and larger text", async () => { await page.keyboard.press("Tab"); await page.keyboard.press("Space"); }, larger);
+  await clock.step("5.3", "and larger text", async () => { await page.keyboard.press("Tab"); await page.keyboard.press("Space"); }, larger);
   await expect(larger).toBeChecked();
-  await clock.step("The change applies at once", () => push(page, page.getByRole("banner").getByRole("link", { name: "Discover" })), main.getByRole("heading", { level: 1 }));
+  await clock.step("5.4", "The change applies at once", () => push(page, page.getByRole("banner").getByRole("link", { name: "Discover" })), main.getByRole("heading", { level: 1 }));
   expect(await size()).not.toBe(before);
-  await clock.step("The app has two languages", () => push(page, page.getByRole("banner").getByRole("link", { name: /Bahasa Melayu/ })), main.getByRole("heading", { level: 1 }));
+  await clock.step("5.5", "The app has two languages", () => push(page, page.getByRole("banner").getByRole("link", { name: /Bahasa Melayu/ })), main.getByRole("heading", { level: 1 }));
   await expect(page).toHaveURL(/\/ms$/);
   expect(await size()).not.toBe(before);
-  await clock.step("One click", () => show(main.getByRole("heading", { name: "Cari haiwan untuk dibantu" })), main.getByRole("heading", { name: "Cari haiwan untuk dibantu" }));
+  await clock.step("5.6", "One click", () => show(main.getByRole("heading", { name: "Cari haiwan untuk dibantu" })), main.getByRole("heading", { name: "Cari haiwan untuk dibantu" }));
 }
