@@ -1,0 +1,60 @@
+{
+  "1": [
+    "The Discover page opens with the large photo and the label \"Demo\".",
+    "The page moves down to the map with four shelters.",
+    "The page moves down to the campaign \"Vaccines for Milo\".",
+    "The page moves down to the list \"Find an animal to help\"."
+  ],
+  "2": [
+    "The campaign page of Milo opens with the label \"Verified need\".",
+    "The page moves down to \"What the money pays for\" and \"Who verified the need\". The raised amount is there too.",
+    "Push \"Donate to Milo\".",
+    "Select RM 50, and push \"Continue to check\".",
+    "The page \"Check your donation\" opens. The page moves down until the viewer sees the amount, the campaign and the shelter.",
+    "The page moves down to the demo QR code. Push \"I have paid (simulated)\".",
+    "The receipt opens with \"Simulated payment – no real money moves\".",
+    "Push \"Follow this animal\".",
+    "Push \"Back to the campaign\", and move down. The raised amount is RM 50 higher."
+  ],
+  "3": [
+    "The dashboard of the demo shelter opens. Push \"New campaign\".",
+    "Add the photo, and push \"Continue\".",
+    "Enter the name Kopi, the type Cat, the care need \"Dental care\" and the target 600.",
+    "Add the evidence file, and push \"Continue\".",
+    "The page \"Edit the campaign text\" shows the text from the fixed template.",
+    "Push \"Send to the moderator\". The dashboard opens, and the page moves down to \"Your campaigns\" and the status \"Waiting for review\"."
+  ],
+  "4": [
+    "The review queue opens with \"Help Kopi: Dental care\" at the top.",
+    "The page moves down to the facts and the record of the evidence file. The demo shows \"The file is not available.\"",
+    "Select \"Medical care\", and push \"Approve\".",
+    "The page moves down to \"Possible automated sessions\" with the example session."
+  ],
+  "5": [
+    "The page \"Accessibility settings\" opens.",
+    "Turn on \"High contrast\" with the keyboard.",
+    "Turn on \"Larger text\" with the keyboard.",
+    "Push \"Discover\" in the menu. The page has the high contrast and the larger text.",
+    "Push \"BM\" in the menu. The page /ms opens in Bahasa Melayu.",
+    "The page moves down to the campaigns in Bahasa Melayu."
+  ],
+  "6": [
+    "The help page opens.",
+    "The page moves down to \"Labels on campaigns\" and the explanation of \"Needs extra help\".",
+    "The caption shows on the picture until the end of the scene."
+  ],
+  "7": [
+    "The page \"Sponsor animal campaigns\" opens at \"Recommended for you\".",
+    "Select \"Vaccines for Milo\" and \"Sterilisation for Max\".",
+    "Enter the amount 500, and push \"Continue to check\".",
+    "The page \"Check your sponsorship\" opens, and moves directly down to \"Where the money goes\". The viewer sees RM 250 for each campaign."
+  ],
+  "8": [
+    "The Discover page opens at the card \"Become a sponsor\"."
+  ],
+  "9": [
+    "The campaign page of Milo opens at \"Report this campaign\".",
+    "Open the report form, but do not send it.",
+    "The page moves up to the picture of Milo."
+  ]
+}
