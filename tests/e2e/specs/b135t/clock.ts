@@ -5,7 +5,7 @@ import { sceneOf } from "./script";
 import { look, seen } from "./viewer";
 import { cueOf, voiceTime } from "./voice";
 
-/** One scene. A step starts at its words, and the voice waits for a late page. */
+/** One scene. The voice starts each step, and waits for a late page. */
 export class SceneClock {
   readonly scene;
   private start = Date.now();
@@ -18,7 +18,7 @@ export class SceneClock {
 
   private readonly now = () => Date.now() - this.start;
 
-  /** The page is open at its place: the scene starts now. */
+  /** The scene starts now. */
   readonly restart = () => (this.start = Date.now());
 
   /** Does the step at these words. Then the viewer sees each result. */
