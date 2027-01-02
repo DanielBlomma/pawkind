@@ -31,6 +31,14 @@ def test_the_real_script_passes() -> None:
     assert run_check(SCRIPT) == (0, f"ok: {SCRIPT}\n")
 
 
+def test_the_page_of_a_demo_shelter_is_correct(tmp_path: Path) -> None:
+    text = SCRIPT.read_text(encoding="utf-8")
+    assert text.count("- **Page:** `/en/settings`") == 1
+    path = tmp_path / "script.md"
+    path.write_text(text.replace("`/en/settings`", "`/en/shelter/paws-haven-kl`"), encoding="utf-8")
+    assert run_check(path) == (0, f"ok: {path}\n")
+
+
 @pytest.mark.parametrize(
     ("old", "new", "error"),
     [
@@ -67,7 +75,7 @@ def test_the_real_script_passes() -> None:
         pytest.param(
             SPONSOR_TEXT,
             "",
-            "scene 7 has no spoken text",
+            "scene 7 has no single quote with spoken text",
             id="a scene has no spoken text",
         ),
         pytest.param(
@@ -91,8 +99,62 @@ def test_the_real_script_passes() -> None:
         pytest.param(
             "Our modeling predicts",
             "Our method predicts",
-            "goal 'Data Science & Modeling': 'modeling' is not in the spoken text of its scenes",
+            "goal 'Data Science & Modeling': 'modeling' is not in the spoken text of scene '6'",
             id="a competition goal is missing",
+        ),
+        pytest.param(
+            "| Donor flow | 0:25–1:05 | 2 |",
+            "| Donor flow | 0:25–1:04 | 2 |",
+            "the timing table has no correct row: Donor flow | 0:25–1:05 | 2",
+            id="the timing table has a wrong time",
+        ),
+        pytest.param(
+            "| Donor flow | 0:25–1:05 | 2 |",
+            "| Donor flow | 0:25–1:05 | 4 |",
+            "the timing table has no correct row: Donor flow | 0:25–1:05 | 2",
+            id="the timing table has a wrong scene",
+        ),
+        pytest.param(
+            "- **Page:** `/en/settings`\n\n",
+            "\n1. Page: `/en/settings`\n",
+            "scene 5 has no page",
+            id="the page is only in the steps",
+        ),
+        pytest.param(
+            SPONSOR_TEXT,
+            ">\n\nA step.\n\n>\n",
+            "scene 7 has no single quote with spoken text",
+            id="the text is between two empty quotes",
+        ),
+        pytest.param(
+            SPONSOR_TEXT,
+            "> <!-- A company sponsor selects two campaigns. -->\n",
+            "the document has raw HTML, use only Markdown",
+            id="the spoken text is an HTML comment",
+        ),
+        pytest.param(
+            "- **Page:** `/en/settings`",
+            "- **Page:** `/en/campaigns/gebu-dental-care`",
+            "scene 5: the page /en/campaigns/gebu-dental-care does not exist",
+            id="a campaign is not public",
+        ),
+        pytest.param(
+            "### Scene 5:",
+            "### Scene 4:",
+            "the numbers of the scenes are not 1, 2, 3 and so on",
+            id="two scenes have the same number",
+        ),
+        pytest.param(
+            "| Writeup & Demo Video | 9 |",
+            "| Writeup & Demo Video | 9, 999 |",
+            "goal 'Writeup & Demo Video': 'write-up' is not in the spoken text of scene '999'",
+            id="a goal has an unknown scene",
+        ),
+        pytest.param(
+            "| Functionality & User Experience | 2 |",
+            "| Functionality & User Experience | 2, 3 |",
+            "goal 'Functionality & User Experience': 'user experience' is not in the spoken text of scene '3'",
+            id="a scene does not name its goal",
         ),
     ],
 )

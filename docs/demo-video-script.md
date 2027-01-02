@@ -22,14 +22,14 @@ the plan can have more than one scene, but each part starts and ends at these ti
 
 ## The competition goals
 
-The goals are the five categories of the judges in [competition.md](competition.md#4-judging). The spoken text names
-each goal in a scene of its row.
+The goals are the five categories of the judges in [competition.md](competition.md#4-judging). The spoken text of each
+scene in a row names the goal.
 
 | Competition goal | Scenes |
 | --- | --- |
-| Data Science & Modeling | 6, 4 |
-| Impact & Viability | 9, 7 |
-| Functionality & User Experience | 2, 3, 5 |
+| Data Science & Modeling | 6 |
+| Impact & Viability | 9 |
+| Functionality & User Experience | 2 |
 | Operating Cost & Margin | 8 |
 | Writeup & Demo Video | 9 |
 
@@ -40,6 +40,7 @@ each goal in a scene of its row.
   new campaign stays in that browser.
 - The steps show what the viewer sees. Move to the next step when the voice comes to it.
 - The quoted text of a scene has only the words of the voice. Write each number in words, as the voice reads it.
+- A caption is a short text that the video shows on the picture. The voice does not read it.
 - A scene has a maximum of 140 spoken words for each minute.
 - The photo in scene 3 is `apps/web/public/photos/shelters/selangor-stray-care.jpg`, which is made with AI. The evidence is a
   small PDF file with the text "Demo evidence" and no personal data.
@@ -57,9 +58,9 @@ each goal in a scene of its row.
 3. The page moves down to the campaign "Vaccines for Milo".
 4. The page moves down to the list "Find an animal to help".
 
-> PawKind is a web app for animal shelters, first in Malaysia. We made it for shelters with little time, and for donors
-> who want to know where the money goes. Each campaign shows one need of one cat or dog. A moderator approves each new
-> campaign, and donors give a small gift. All payments are simulated.
+> PawKind is a web app for animal shelters, first in Malaysia. We made it for shelters with little time, and donors who
+> want to know where the money goes. Each campaign shows one need of one cat or dog. A new campaign needs moderator
+> approval before it becomes public. Donors give small gifts. All payments are simulated.
 
 ### Scene 2: A donor helps Milo
 
@@ -77,10 +78,10 @@ each goal in a scene of its row.
 9. Push "Back to the campaign", and move down. The raised amount is RM 50 higher.
 
 > Milo is an invented cat who needs vaccines. His campaign tells what the money pays for, and who verified the need. We
-> keep the user experience simple, so a donor needs no account. We select fifty ringgit, and we check the amount and the
-> campaign. We pay with a demo QR code. No real money moves, and the app asks for no card details. The receipt says that
-> the payment is simulated. We follow Milo, and we go back to the campaign. The raised amount is now fifty ringgit
-> higher.
+> keep the user experience simple, so a donor needs no account. We select fifty ringgit, and check the amount and the
+> campaign. We push the button below the demo QR code. No real money moves, and the app asks for no card details. The
+> receipt says that the payment is simulated. We follow Milo, and we go back to the campaign. The raised amount is now
+> fifty ringgit higher.
 
 ### Scene 3: A shelter makes a campaign
 
@@ -131,9 +132,12 @@ each goal in a scene of its row.
 
 - **Time:** 2:10–2:27
 - **Page:** `/en/help`
+- **Caption:** Notebook test set, agreement (QWK): our model 0.375, species and age rule 0.171. The notebook test used a
+  photo score. The app uses no photo score.
 
 1. The help page opens.
 2. The page moves down to "Labels on campaigns" and the explanation of "Needs extra help".
+3. The caption shows on the picture until the end of the scene.
 
 > Our modeling predicts which animals wait long for a home, for this label. On the test set, its agreement is zero point
 > three seven five, and a simple rule has zero point one seven one. Accuracy is almost equal.
@@ -160,8 +164,8 @@ each goal in a scene of its row.
 The bold sentence is the cost sentence.
 [TO DO: replace the cost sentence with the measured cost for each 1,000 active users (B-35)]
 
-> **Our cost estimate is ten to twelve US dollars each month for the database, and low for the app.** Our plan is that
-> company sponsors pay it later.
+> **Our demo's cost estimate is ten to twelve US dollars each month for the database, and low for the app.** We plan
+> that company sponsors pay it later.
 
 ### Scene 9: Safety, impact and the write-up
 
@@ -181,11 +185,11 @@ The bold sentence is the cost sentence.
 | --- | --- | --- |
 | 1 | PawKind is a web app for animal shelters, and Malaysia is the first market | [writeup.md](writeup.md#pawkind-small-gifts-for-shelter-animals-with-a-verified-need) |
 | 1 | We made it for shelters with little time, and for donors who want to know where the money goes. This is a planning assumption, not a research result | [writeup.md](writeup.md#the-problem-and-the-users) |
-| 1 | A campaign is for one cat or dog, and a moderator approves each new campaign | [writeup.md](writeup.md#the-safeguards-against-bots-and-abuse), [architecture.md](architecture.md#overview) |
+| 1 | A campaign is for one cat or dog, and a new campaign needs the approval of a moderator before it becomes public | [writeup.md](writeup.md#the-safeguards-against-bots-and-abuse), [architecture.md](architecture.md#overview) |
 | 1, 2, 7 | All payments are simulated, and no real money moves | [writeup.md](writeup.md#what-is-simulated) |
 | 2 | Milo is invented and needs vaccines. The page tells what the money pays for and who verified the need | [demo_fixtures.json](../services/api/app/seed/demo_fixtures.json), [writeup.md](writeup.md#the-data-and-the-disclosures) |
 | 2 | A donor needs no account, and the app asks for no card details | [writeup.md](writeup.md#the-product), [architecture.md](architecture.md#the-api) |
-| 2 | The QR code is a demo code, and the receipt says that the payment is simulated | [writeup.md](writeup.md#what-is-simulated) |
+| 2 | The QR code is a demo code, the button below it simulates the payment, and the receipt says that the payment is simulated | [writeup.md](writeup.md#what-is-simulated) |
 | 2 | The raised amount is higher after the donation | [architecture.md](architecture.md#the-path-of-one-donation) |
 | 3 | The demo shelter needs no login. A shelter adds a photo, the facts and an evidence file | [writeup.md](writeup.md#the-product) |
 | 3 | The demo puts the facts into a fixed template, and calls no AI for the text | [writeup.md](writeup.md#the-product), [architecture.md](architecture.md#the-path-of-one-campaign) |
@@ -195,6 +199,7 @@ The bold sentence is the cost sentence.
 | 5 | The app has English and Bahasa Melayu | [writeup.md](writeup.md#pawkind-small-gifts-for-shelter-animals-with-a-verified-need) |
 | 6 | The model predicts a long wait for an adoption, for the label "Needs extra help" | [writeup.md](writeup.md#the-models) |
 | 6 | On the test set, the QWK (the agreement) is 0.375 for the model and 0.171 for the species and age rule. The accuracy is 0.358 and 0.354 | [writeup.md](writeup.md#the-validation) |
+| 6 | The notebook test used a photo score, and the app uses no photo score | [writeup.md](writeup.md#the-limits), [writeup.md](writeup.md#the-models) |
 | 7 | PawKind splits one amount as evenly as possible over the selected campaigns | [writeup.md](writeup.md#what-is-simulated) |
 | 8 | The estimate is USD 10 to 12 each month for the database, and low for the web app and the API. It is for the staging environment and is not a measurement | [writeup.md](writeup.md#the-cost) |
 | 8 | The plan is that company sponsors pay the running cost in a later version. It is not built | [writeup.md](writeup.md#the-funding-flow) |
