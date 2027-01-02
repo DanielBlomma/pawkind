@@ -18,9 +18,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / "docs/demo-video-script.md"
 SCENE_10 = "### Scene 10: More\n\n- **Time:** 3:00–3:10\n- **Page:** `/en`\n\n> Thank you.\n\n"
 SOURCES = "## The sources of the spoken facts"
-SPONSOR_TEXT = (
-    "> A company sponsor selects two campaigns. PawKind splits one simulated amount evenly between them.\n"
-)
+SPONSOR_TEXT = "> A company sponsor selects two campaigns. PawKind splits one simulated amount evenly between them.\n"
 
 
 def run_check(path: Path) -> tuple[int, str]:
