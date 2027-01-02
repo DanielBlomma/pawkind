@@ -87,6 +87,7 @@ No data in this table comes from Kaggle or from a real person, shelter or animal
 | Demo data of the app: shelters, team persons, animals, campaigns and donations | The app shows it with the label "Demo" | [`demo_fixtures.json`](../services/api/app/seed/demo_fixtures.json) and the demo files in [`apps/web/lib`](../apps/web/lib). All of it is invented | PawKind | License of the code | Yes | Yes |
 | List of the 16 states and federal territories of Malaysia | The place of a shelter, in the API and the web app | [`places.json`](../services/api/app/places.json) | PawKind | License of the code | Yes | Yes |
 | Shelter texts of the translation tests | e2e tests | [`shelterTexts.json`](../tests/e2e/specs/b148t/shelterTexts.json) | PawKind | License of the code | Yes | Yes |
+| Numbered steps of the demo video script | e2e tests | [`steps.json`](../tests/e2e/specs/b135t/steps.json), with the same steps as [demo-video-script.md](demo-video-script.md) | PawKind | License of the code | Yes | Yes |
 
 ## Models
 
