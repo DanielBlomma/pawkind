@@ -1,8 +1,8 @@
-import type { Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 
 import type { SceneClock } from "./clock";
 import { opensAt } from "./opens";
-import { push, type } from "./viewer";
+import { push, show, type } from "./viewer";
 
 /** Scene 7: a sponsor splits RM 500 over two campaigns. */
 export async function sponsor(page: Page, clock: SceneClock) {
@@ -16,7 +16,9 @@ export async function sponsor(page: Page, clock: SceneClock) {
   await clock.step("one simulated amount", async () => {
     await type(page, main.getByLabel("Amount in RM"), "500");
     await push(page, main.getByRole("button", { name: "Continue to check" }));
-  }, main.getByRole("heading", { name: "Check your sponsorship" }), main.getByText(/^RM\s250(\.00)?$/).first(), main.getByText(/^RM\s250(\.00)?$/).nth(1));
+    await expect(main.getByRole("heading", { name: "Check your sponsorship" })).toBeVisible();
+    await show(main.getByRole("heading", { name: "Where the money goes" }));
+  }, main.getByText(/^RM\s250(\.00)?$/).first(), main.getByText(/^RM\s250(\.00)?$/).nth(1));
 }
 
 /** Scene 8: the card for the sponsors on the Discover page. */

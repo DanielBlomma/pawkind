@@ -25,5 +25,8 @@ export async function shelter(page: Page, clock: SceneClock) {
     await main.getByLabel("Evidence of the need").setInputFiles(pdf);
   }, main.getByText(pdf.name));
   await clock.step("PawKind puts", () => push(page, next), main.getByRole("heading", { name: "Edit the campaign text" }));
-  await clock.step("and we send it", () => push(page, main.getByRole("button", { name: "Send to the moderator" })), main.getByText("Waiting for review").first());
+  await clock.step("and we send it", async () => {
+    await push(page, main.getByRole("button", { name: "Send to the moderator" }));
+    await show(main.getByRole("heading", { name: "Your campaigns" }));
+  }, main.getByText("Waiting for review").first());
 }
